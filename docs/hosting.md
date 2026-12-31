@@ -649,7 +649,7 @@ agent reads of a comment with marks is in [Connecting agents](connecting-agents.
 - **E-mail and password** (`password`). There is no sign-up and no e-mail is sent. Sign in another way (the owner key
   or a provider), then within 10 minutes open `/auth/password/set` and choose a password of at least 12 characters. A
   forgotten password is replaced the same way. The account needs a verified address (for the owner: `OA_OWNERS`). A new
-  password signs the account's other browsers out, and 10 tries rest the password for 15 minutes.
+  password signs the account's other browsers out, and 10 tries rest the password for 15 minutes. On Cloudflare, one network address gets 5 wrong tries in 15 minutes.
 - **Linking accounts by email** (`OA_ACCOUNT_LINKING`). By default (`email`), a new identity joins an active account
   only when both have verified the same address. If the account has that address unverified, the site checks
   `OA_SIGNUP` first. If allowed, it moves the address to a separate new account and records `user.email_moved`.
@@ -674,10 +674,23 @@ The mapping grants no access. A single match is preselected in **Settings → De
 the person chooses. Only their saved choice affects [new artifacts](library.md#folders-on-a-site). To turn filing off,
 save **Top level**. Changing the mapping leaves saved preferences and existing artifacts alone.
 
+### Members
+
+Site admins invite and remove people on the site's home page, in **Settings → Members**.
+
+- **Invite** an email address. That person can then create an account by signing in with it (the address must be
+  verified by the sign-in provider). No email is sent: copy the sign-in link and pass it on. With
+  `OA_SIGNUP=owners-only` nobody can be invited.
+- **Remove** someone (the "⋯" on their row) to sign them out everywhere, revoke their tokens and stop them signing in. What they made stays.
+  They move to **Removed**, where **Invite again** restores the account.
+
+Admins cannot remove themselves or other admins. Removing an invite does not undo an artifact or folder already shared
+with that address: under `OA_SIGNUP=invite` the share still lets them create an account.
+
 ### Member sessions
 
-Site admins can sign a member out on all devices. On the site's home page, open **Settings → Member sessions**.
-Enter the member's full email address or user ID. Check the name, email (if any) and user ID before confirming.
+Site admins can sign a member out on all devices. On the site's home page, open **Settings → Members** and choose
+**Sign out everywhere** on the member's "⋯" menu.
 Admins cannot use this action on themselves or other admins.
 
 The site ends all browser sessions for that account and revokes its Link and MCP tokens. It shows both counts.

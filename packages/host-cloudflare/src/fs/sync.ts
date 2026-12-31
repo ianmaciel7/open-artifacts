@@ -319,8 +319,12 @@ const TEMP_CHARS = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ01234567
 export function mkdtempSync(prefix: string, _options?: unknown): string {
   for (let attempt = 0; ; attempt++) {
     let suffix = '';
-    const random = crypto.getRandomValues(new Uint8Array(6));
-    for (const byte of random) suffix += TEMP_CHARS[byte % TEMP_CHARS.length];
+    // Four equally likely bytes per character. Discard the incomplete bucket.
+    while (suffix.length < 6) {
+      for (const byte of crypto.getRandomValues(new Uint8Array(6 - suffix.length))) {
+        if (byte < 4 * TEMP_CHARS.length) suffix += TEMP_CHARS[byte >> 2];
+      }
+    }
     const path = prefix + suffix;
     try {
       mkdirSync(path, { mode: 0o700 });

@@ -57,7 +57,7 @@ export function getFunctionParameterNames(code: string): (string | null)[] {
 }
 
 function escapeIdentifier(name: string): string {
-  return name.replace(/\$/g, '\\$');
+  return name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
 /** The body declares the name again (a variable, function, class, catch binding or nested parameter). */

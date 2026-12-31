@@ -439,6 +439,9 @@ const TOPIC_ITEMS = {
   (\`Artifact {action: "publish", url, files, if_match}\`; \`ArtifactData\` \`set\` and \`delete\` of an existing document
   need it). On a \`conflict\`, merge your change into \`current\` and write again; \`executionStatus: "not_executed"\` on
   it means nothing was written.`,
+    `To change part of a text file without sending it whole, give \`{"path": {"edits": [{"old": "…", "new": "…"}]}}\` as
+  \`files\`, with its \`if_match\`: each \`old\` must occur exactly once, else nothing is written. Read only the part you
+  need with \`{action: "read", url, path, lines: "12-40"}\`.`,
     `Some apps keep you to your workspace: there a folder or a file path outside it (an action's \`file\` or \`out\`,
   ArtifactData's \`file_path\` or \`out_file\`) answers \`not_granted\`. Use a path inside the workspace instead.`,
   ],

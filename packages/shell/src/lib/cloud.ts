@@ -88,7 +88,7 @@ export function homeBootOf(value: unknown): HomeBootRead {
   const typePage = typePageOf(value);
   const siteAdmin = !!user && c.siteAdmin === true;
   const builtinTypes = [];
-  if (siteAdmin && c.siteTypes !== true && Array.isArray(c.builtinTypes)) {
+  if (siteAdmin && Array.isArray(c.builtinTypes)) {
     for (const type of c.builtinTypes) {
       if (typeof type?.id === 'string' && type.id && typeof type.title === 'string' && type.title) builtinTypes.push({ id: type.id, title: type.title });
     }

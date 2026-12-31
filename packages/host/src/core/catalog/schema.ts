@@ -611,6 +611,18 @@ export const MIGRATIONS: readonly Migration[] = [
       )`,
     ],
   },
+  {
+    version: 27,
+    name: 'password tries by address',
+    // Tries per network address (its SHA-256) since `window_start`; rows past the window are deleted.
+    statements: ['CREATE TABLE password_addresses (address_hash TEXT PRIMARY KEY, tries INTEGER NOT NULL, window_start TEXT NOT NULL)'],
+  },
+  {
+    version: 28,
+    name: 'invites',
+    // An address a site admin let in from Settings → People; the row goes once that person has an account.
+    statements: [`CREATE TABLE invites (email TEXT PRIMARY KEY, invited_by TEXT NOT NULL, created_at TEXT NOT NULL)`],
+  },
 ];
 
 /** Applies the migrations not yet applied; returns the versions it applied. */

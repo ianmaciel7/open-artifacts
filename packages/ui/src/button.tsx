@@ -1,5 +1,6 @@
 import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { cn } from './cn.ts';
+import { Button as ShadcnButton } from './components/button.tsx';
 import { Tooltip } from './tooltip.tsx';
 import { withRepeatGuard } from './keys.ts';
 import { ariaPressed } from './pressed.ts';
@@ -17,23 +18,20 @@ export type ButtonSize = 'sm' | 'md' | 'lg';
  */
 export type ButtonTone = 'danger' | 'success';
 
-const VARIANTS: Record<ButtonVariant, string> = {
-  primary: 'bg-accent text-accent-fg hover:brightness-110 active:brightness-95',
-  secondary: 'bg-surface border border-line hover:bg-hover',
-  soft: 'bg-surface-2 hover:bg-hover',
-  ghost: 'bg-transparent hover:bg-hover',
-  danger: 'bg-danger text-white hover:brightness-110',
-};
+/** The kit's variant names, as the shadcn button calls them. */
+const VARIANTS = {
+  primary: 'default',
+  secondary: 'outline',
+  soft: 'secondary',
+  ghost: 'ghost',
+  danger: 'destructive',
+} as const satisfies Record<ButtonVariant, string>;
 
 /** The label's colour on the variants that leave it to the tone. */
 const TONES: Record<ButtonTone | 'none', string> = { none: 'text-fg', danger: 'text-danger', success: 'text-success' };
 const TONED: ReadonlySet<ButtonVariant> = new Set(['secondary', 'soft', 'ghost']);
 
-const SIZES: Record<ButtonSize, string> = {
-  sm: 'h-6 px-2 text-xs gap-1',
-  md: 'h-7 px-2.5 text-[13px] gap-1.5',
-  lg: 'h-8 px-3 text-[13px] gap-2',
-};
+const SIZES = { sm: 'sm', md: 'default', lg: 'lg' } as const satisfies Record<ButtonSize, string>;
 
 /** Props of {@link Button}. */
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -52,24 +50,18 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
 ) {
   const kept = useFocusReturn(rest.disabled === true, ref);
   return (
-    <button
+    <ShadcnButton
       ref={kept}
       type={type}
-      className={cn(
-        'inline-flex shrink-0 select-none items-center justify-center whitespace-nowrap rounded-control font-medium transition-[background,filter]',
-        'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent',
-        'disabled:pointer-events-none disabled:opacity-45',
-        VARIANTS[variant],
-        TONED.has(variant) && TONES[tone ?? 'none'],
-        SIZES[size],
-        className,
-      )}
+      variant={VARIANTS[variant]}
+      size={SIZES[size]}
+      className={cn(TONED.has(variant) && TONES[tone ?? 'none'], className)}
       {...rest}
       onKeyDown={withRepeatGuard(onKeyDown)}
     >
       {icon}
       {children}
-    </button>
+    </ShadcnButton>
   );
 });
 
@@ -88,7 +80,7 @@ export interface IconButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonEle
   noTooltip?: boolean;
 }
 
-const ICON_SIZES: Record<ButtonSize, string> = { sm: 'size-6', md: 'size-7', lg: 'size-8' };
+const ICON_SIZES = { sm: 'icon-sm', md: 'icon', lg: 'icon-lg' } as const satisfies Record<ButtonSize, string>;
 
 /** A square icon-only button with a tooltip. A held Enter presses it once. */
 export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(function IconButton(
@@ -97,24 +89,19 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
 ) {
   const kept = useFocusReturn(rest.disabled === true, ref);
   const button = (
-    <button
+    <ShadcnButton
       ref={kept}
       type={type}
+      variant="icon"
+      size={ICON_SIZES[size]}
       aria-label={label}
       aria-pressed={ariaPressed(active, rest['aria-haspopup'])}
-      className={cn(
-        'inline-flex shrink-0 items-center justify-center rounded-control text-fg-muted transition-colors',
-        'hover:bg-hover hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent',
-        'disabled:pointer-events-none disabled:opacity-40',
-        active && 'bg-accent-soft text-accent hover:bg-accent-soft hover:text-accent',
-        ICON_SIZES[size],
-        className,
-      )}
+      className={cn(active && 'bg-accent-soft text-accent hover:bg-accent-soft hover:text-accent', className)}
       {...rest}
       onKeyDown={withRepeatGuard(onKeyDown)}
     >
       {icon}
-    </button>
+    </ShadcnButton>
   );
   if (noTooltip) return button;
   return <Tooltip label={label} shortcut={shortcut}>{button}</Tooltip>;

@@ -372,7 +372,7 @@ the site and your role.
 - **Models**, **Access & limits** and **Usage** apply when the site lets viewers use their own model keys in this browser.
 - [**Default folder**](library.md#folders-on-a-site) sets where new artifacts go.
 - **Language** shows the site's pages and editors in the language you choose, remembered by this browser.
-- [**Member sessions**](hosting.md#member-sessions) lets a site admin sign a member out on all devices.
+- [**Members**](hosting.md#members) lets a site admin invite people, sign them out everywhere and remove them.
 - **Trash** lets you restore an artifact. Its owner can also delete it forever.
 
 The older addresses `/#types`, `/#models` and `/#trash` open the corresponding sections when available.

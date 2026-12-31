@@ -58,6 +58,7 @@ async function mayCreate(identity: ExternalIdentity, ctx: BaseCtx): Promise<bool
   if (signup === 'open') return true;
   if (email && owners.includes(email)) return true;
   if (signup === 'owners-only') return false;
+  if (email && (await ctx.catalog.hasInvite(email))) return true;
   if (signup === 'invite') {
     const groups = qualifiedGroups(identity);
     if (!email && groups.length === 0) return false;
@@ -121,6 +122,7 @@ export async function signInWith(identity: ExternalIdentity, ctx: BaseCtx): Prom
       },
       { identity, moveEmailFrom: holder },
     );
+    if (email) await catalog.removeInvite(email);
     emitEvent(ctx, 'user.created', { user: { id: user.id, name: user.name, email: user.email }, provider: identity.provider });
   } else {
     if (user.disabledAt !== null) throw new SignInError('disabled', user.id);

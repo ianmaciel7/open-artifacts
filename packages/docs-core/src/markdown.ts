@@ -128,7 +128,8 @@ function scanFootnoteLabels(lines: Line[], inlineOnly = false): { refs: Set<stri
     const text = line.text;
     if (!inlineOnly) {
       if (fence) {
-        if (new RegExp(`^ *${fence.ch}{${fence.len},}\\s*$`).test(text)) fence = null;
+        const close = /^ *(`+|~+)\s*$/.exec(text)?.[1];
+        if (close && close[0] === fence.ch && close.length >= fence.len) fence = null;
         continue;
       }
       const open = FENCE.exec(text);

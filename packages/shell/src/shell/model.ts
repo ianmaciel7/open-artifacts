@@ -1182,7 +1182,13 @@ const REQUEST_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz01
 
 /** A fresh export request id (matches `CHROME_REQUEST`). */
 export function exportRequestId(random: (n: number) => Uint8Array = (n) => crypto.getRandomValues(new Uint8Array(n))): string {
-  return [...random(24)].map((b) => REQUEST_ALPHABET[b % REQUEST_ALPHABET.length]).join('');
+  let id = '';
+  while (id.length < 24) {
+    for (const byte of random(24 - id.length)) {
+      if (byte < 4 * REQUEST_ALPHABET.length) id += REQUEST_ALPHABET[byte >> 2];
+    }
+  }
+  return id;
 }
 
 /** How long the title's Save waits for the page to say whether a new title was saved. */
