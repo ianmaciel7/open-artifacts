@@ -549,7 +549,8 @@ export function authRoutes<C extends BaseCtx>(router: Router<C>, deps: ProviderD
       }
     }
     const provider = providerById(ctx.config, ctx.params.provider!, deps);
-    if (!provider?.finish || !provider.start) return refused(request, ctx, ctx.params.provider!, new SignInError('unknown_provider'), '/', clear);
+    // Not the owner key, which finishes from a posted form, nor a method that never leaves the site.
+    if (!provider?.finish || !provider.start || provider.id === OWNER_KEY_PROVIDER) return refused(request, ctx, ctx.params.provider!, new SignInError('unknown_provider'), '/', clear);
     try {
       const { identity, returnTo } = await provider.finish(request, ctx);
       return await complete(request, ctx, identity, returnTo, clear);

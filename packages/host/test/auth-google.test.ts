@@ -175,3 +175,9 @@ test('the placeholder of a preview site only says where Google works, and only o
     await host.close();
   }
 });
+
+test('the owner key and the password have no GET callback', async () => {
+  const host = await makeHost({ ...env, OA_AUTH: JSON.stringify([{ kind: 'owner-key' }, { kind: 'password' }]) });
+  for (const id of ['owner-key', 'password']) assert.equal((await host.fetch(`/auth/${id}/callback`, { headers: navigation })).status, 404);
+  await host.close();
+});
