@@ -89,7 +89,7 @@ export async function verifyJws(jwt: DecodedJwt, jwk: PublicJwk): Promise<boolea
 export const JWT_SKEW_SECONDS = 60;
 
 /** `url` without its trailing slashes. */
-export const trimSlash = (url: string): string => url.replace(/\/+$/, '');
+export const trimSlash = (url: string): string => url.replace(/(?<!\/)\/+$/, '');
 
 /** Whether an `iss` claim names `issuer`, trailing slashes aside. */
 export function sameIssuer(iss: unknown, issuer: string): boolean {

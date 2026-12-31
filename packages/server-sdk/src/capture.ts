@@ -210,7 +210,7 @@ export function classify(bytes: Buffer, contentType: string): FileKind {
   if (['OggS', 'fLaC'].includes(ascii(b, 0, 4)) || ascii(b, 0, 3) === 'ID3') return 'media';
   const head = b.subarray(0, 2048).toString('utf8').replace(/^\uFEFF/, '').trimStart();
   if (/^<(!doctype\s+html|html[\s>]|head[\s>]|body[\s>])/i.test(head)) return 'html';
-  if (/^(<\?xml[^>]*>\s*)?(<!--[\s\S]*?-->\s*)*(<!doctype\s+svg[^>]*>\s*)?<svg[\s>]/i.test(head) || type === 'image/svg+xml') return 'image';
+  if (/^(<\?xml[^>]*>\s*)?(<!--(?:(?!-->)[\s\S])*-->\s*)*(<!doctype\s+svg[^>]*>\s*)?<svg[\s>]/i.test(head) || type === 'image/svg+xml') return 'image';
   if (head.startsWith('WEBVTT') || type === 'text/vtt') return 'track';
   if (type === 'text/html' || type === 'application/xhtml+xml') return 'html';
   if (type === 'application/json' || type.endsWith('+json')) return 'json';
