@@ -6,12 +6,12 @@
 >
 > - **Why another name:** this project starts from Open Artifacts and is meant to grow beyond it, with parts that have
 >   nothing to do with Open Artifacts. None of those parts exist yet.
-> - **What is different today:** the name. The command is `open-handoff`, the skill is `/open-handoff` and the plugin id
->   is `open-handoff`. The features are the upstream ones.
-> - **What keeps the upstream name:** the `@openartifactsai/*` npm packages, the `OPEN_ARTIFACTS_*` environment
->   variables, the `~/OpenArtifacts` folder and the `open-artifacts.ai` addresses, which belong to upstream.
-> - **Installing:** this fork publishes no packages, plugins or releases yet. The install commands and downloads below
->   come from upstream and do not install this fork. To run it, [build from source](#build-from-source).
+> - **What is different today:** the name everywhere (command `open-handoff`, skill `/open-handoff`,
+>   `@openhandoff/*` packages, `OPEN_HANDOFF_*` variables, `~/OpenHandoff` folder), and nothing talks to the upstream
+>   author's services. Official sharing, official templates, statistics and automatic updates are off until this fork
+>   runs its own. There is no compatibility with data or installs from the upstream names.
+> - **Installing:** this fork publishes no packages, plugins or releases yet. To run it,
+>   [build from source](#build-from-source).
 > - **Issues:** report problems with this fork in this repository, not upstream.
 
 English · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) (the translations do not carry this note)
