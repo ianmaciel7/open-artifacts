@@ -19,6 +19,7 @@
     "@openhandoff/runtime": "0.43.2",
     "@openhandoff/server-sdk": "0.43.2",
     "@openhandoff/type-server": "0.43.2",
+    "better-auth": "1.7.32",
     "pg": "8.23.1"
   },
   "license": "Apache-2.0"

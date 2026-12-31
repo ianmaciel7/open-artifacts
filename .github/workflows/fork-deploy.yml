@@ -90,12 +90,23 @@ jobs:
           OA_WRANGLER_OVERRIDES: ${{ vars.OA_WRANGLER_OVERRIDES }}
           OA_SIGNING_KEYS: ${{ secrets.OA_SIGNING_KEYS }}
           OA_OWNER_KEY: ${{ secrets.OA_OWNER_KEY }}
+          # Optional Google sign-in (all three, or none): .github/fork/README.md.
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
           SECRETS_FILE: ${{ runner.temp }}/worker-secrets.json
         run: |
           node ../../.github/fork/wrangler-config.mjs
           node -e '
             const { OA_SIGNING_KEYS, OA_OWNER_KEY, SECRETS_FILE } = process.env;
             if (!OA_SIGNING_KEYS || !OA_OWNER_KEY) throw new Error("Set the OA_SIGNING_KEYS and OA_OWNER_KEY secrets.");
-            require("fs").writeFileSync(SECRETS_FILE, JSON.stringify({ OA_SIGNING_KEYS, OA_OWNER_KEY }), { mode: 0o600 });'
+            const secrets = { OA_SIGNING_KEYS, OA_OWNER_KEY };
+            const { GOOGLE_CLIENT_ID: clientId, GOOGLE_CLIENT_SECRET: clientSecret, OWNER_EMAIL } = process.env;
+            if (clientId || clientSecret || OWNER_EMAIL) {
+              if (!clientId || !clientSecret || !OWNER_EMAIL) throw new Error("Google sign-in needs GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET and OWNER_EMAIL.");
+              secrets.OA_AUTH = JSON.stringify([{ kind: "owner-key" }, { kind: "better-auth", clientId, clientSecret }]);
+              secrets.OA_OWNERS = OWNER_EMAIL;
+            }
+            require("fs").writeFileSync(SECRETS_FILE, JSON.stringify(secrets), { mode: 0o600 });'
           trap 'rm -f "$SECRETS_FILE"' EXIT
           ./node_modules/.bin/wrangler deploy -c wrangler.local.jsonc --secrets-file "$SECRETS_FILE"

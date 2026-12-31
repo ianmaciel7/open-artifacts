@@ -7,6 +7,7 @@
 
 import type { BaseCtx } from '../http.ts';
 import type { HostConfig } from '../types.ts';
+import { betterAuthProvider } from './better-auth.ts';
 import { cloudflareAccessProvider } from './cloudflare-access.ts';
 import { githubProvider, type GithubEndpoints } from './github.ts';
 import { oidcProvider } from './oidc.ts';
@@ -16,7 +17,7 @@ export { callbackUrl } from './fetch.ts';
 
 /** Who a provider says someone is. */
 export interface ExternalIdentity {
-  /** The provider id: `owner-key`, `oidc:<id>`, `github`, `cloudflare-access`. */
+  /** The provider id: `owner-key`, `oidc:<id>`, `github`, `google`, `cloudflare-access`. */
   provider: string;
   /** The provider's stable id for the account. */
   subject: string;
@@ -80,6 +81,8 @@ export function providersOf(config: HostConfig, deps: ProviderDeps = NO_DEPS): I
         return oidcProvider(auth, fetcher);
       case 'github':
         return githubProvider(auth, fetcher, deps.github);
+      case 'better-auth':
+        return betterAuthProvider(auth);
       case 'cloudflare-access':
         return cloudflareAccessProvider(auth, fetcher);
     }

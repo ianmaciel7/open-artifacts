@@ -432,6 +432,11 @@ too, in containers. **Not on Azure itself.**
   - An email counts only when the provider says it is verified (`email_verified`).
   - Groups come from the `groups` claim.
   - The callback URL to register with the provider is `<OA_APP_ORIGIN>/auth/oidc:<id>/callback`.
+- **Google, through Better Auth** (`{"kind":"better-auth","clientId":"…","clientSecret":"…"}`). The button reads
+  "Continue with Google". Register `<OA_APP_ORIGIN>/auth/google/callback` as the redirect URI. Better Auth runs without
+  a database of its own: it only proves who the person is, and the host's users and sessions stay the only ones. Only a
+  verified address counts. The first sign-in with the first address of `OA_OWNERS` joins the owner-key account, when
+  that account has no address yet.
 - **GitHub** (`{"kind":"github","clientId":"…","clientSecret":"…"}`). Create an OAuth app (not a GitHub App) with the
   callback URL `<OA_APP_ORIGIN>/auth/github/callback`. The host asks for `read:user user:email`.
 
