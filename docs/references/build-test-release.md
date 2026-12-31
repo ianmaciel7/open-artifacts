@@ -256,6 +256,7 @@ Check (`.github/workflows/ci.yml`) and Check (Windows) (`.github/workflows/ci-wi
 in `npm run check` on Node 24 for pull requests and pushes to `main`. Check (Windows) skips draft pull requests (it
 starts when one is marked ready for review) and runs a failed test suite once more. Each runner runs `npm ci`. Typechecking
 reads the sources while four runners each build and test a clean checkout. One runs `npm run test:unit`.
+On Linux, the isolated shards run six test files at once (`--concurrency 6`).
 The other three run `npm run test:integration -- --shard i/3`, one-based. The runner assigns isolated files
 round-robin after sorting slow suites first. `scripts/run-tests.test.mjs` checks both matrices against discovery
 for omissions and duplicates. The original Node 24 status checks require the typecheck and the entire matrix.
