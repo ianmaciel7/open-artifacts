@@ -190,6 +190,7 @@ export const UI_PATHS = { shell: '/_open-handoff/shell/', home: '/_open-handoff/
  * Site admins signed in in a browser only (an agent's Bearer token is refused on every app route).
  */
 export function adminPluginRoutes(router: Router<AppCtx>): void {
+  peopleRoutes(router);
   router.post(ADMIN_USERS_LOOKUP_PATH, async (request, ctx) => {
     const { member } = await sessionTarget(request, ctx, 'user');
     const { id, name, email, emailVerified } = member;
@@ -238,7 +239,6 @@ export function appRouter(options: { providers?: ProviderDeps } = {}): Router<Ap
   linkRoutes(router);
   eventRoutes(router);
   adminPluginRoutes(router);
-  peopleRoutes(router);
   siteMediaRoutes(router);
   router.get('/_open-handoff/*', uiFileAnswer);
   return router;
