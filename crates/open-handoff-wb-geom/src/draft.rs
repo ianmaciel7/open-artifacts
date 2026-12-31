@@ -5,10 +5,10 @@
 #[cfg(target_arch = "wasm32")]
 use wasm_bindgen::prelude::wasm_bindgen;
 
-fn grain(x: i32, y: i32, salt: u32) -> f32 {
+fn grain(x: i32, y: i32, seed: u32) -> f32 {
     let bits = (x as u32).wrapping_mul(0x9e37_79b1)
         ^ (y as u32).rotate_left(13).wrapping_mul(0x1b87_3593)
-        ^ salt;
+        ^ seed;
     let mixed = (bits ^ (bits >> 15)).wrapping_mul(0xb529_7a4d);
     (mixed >> 16) as f32 / 65535.0 - 0.5
 }
@@ -108,7 +108,7 @@ impl Mask<'_> {
 
     // Traverse each band in the local coordinates of the nib. Clip only the
     // centre line to intervals in the mask. Re-entering it starts a new mark.
-    fn shade(&self, pitch: f32, salt: u32, second: bool, layer: &mut [f32]) {
+    fn shade(&self, pitch: f32, seed: u32, second: bool, layer: &mut [f32]) {
         let [dx, dy] = self.axis;
         let w = self.width as f32;
         let h = self.height as f32;
@@ -117,7 +117,7 @@ impl Mask<'_> {
         let steps = (span * 0.5).ceil() as i32;
         let bend = self.bend(span, (dy.abs() * w + dx.abs() * h) * 0.5, pitch);
         for row in -count..=count {
-            let mut sweep = Sweep::new(row, span, pitch, salt, second);
+            let mut sweep = Sweep::new(row, span, pitch, seed, second);
             sweep.bow *= bend;
             let mut start = None;
             for i in -steps..=steps + 1 {
@@ -129,9 +129,9 @@ impl Mask<'_> {
                     }
                 } else if let Some(begin) = start.take() {
                     let finish = u - 1.;
-                    let over = pitch * (0.18 + 0.79 * grain(row, i, salt));
+                    let over = pitch * (0.18 + 0.79 * grain(row, i, seed));
                     let a = begin - over;
-                    let b = finish - pitch * (0.79 * grain(i, row, salt) - 0.09);
+                    let b = finish - pitch * (0.79 * grain(i, row, seed) - 0.09);
                     if b <= a {
                         continue;
                     }
@@ -167,7 +167,7 @@ impl Mask<'_> {
                             }
                             let width = half
                                 * (1.
-                                    + 0.21 * grain(row, 8, salt) * (along / span)
+                                    + 0.21 * grain(row, 8, seed) * (along / span)
                                     + 0.05 * off.signum());
                             let bevel = (ends - (width * 0.22)).max(0.);
                             let rounded = if bevel > 0. {

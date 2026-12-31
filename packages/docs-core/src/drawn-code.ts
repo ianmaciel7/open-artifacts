@@ -181,8 +181,8 @@ s .line-formula { background: linear-gradient(currentcolor 0 0) 0 55% / 100% 1px
 .formula { text-align: center; text-autospace: no-autospace; break-inside: avoid; }
 .formula .katex-display { margin: 0; }
 .formula.broken-up .katex-display > .katex { white-space: normal; text-wrap: balance; }
-.formula.broken-up .katex-html > .base { margin-block: .3em; }
-.formula.broken-up .katex-display > .katex > .katex-html > .tag { position: static; display: block; text-align: right; }`;
+.formula.broken-up .katex-html > .katex-base { margin-block: .3em; }
+.formula.broken-up .katex-display > .katex > .katex-html > .katex-tag { position: static; display: block; text-align: right; }`;
 
 /** The page as a browser needs it to draw in: laid out alike, without the bytes of its pictures. */
 export const pageToDraw = (page: string): string => page.replace(/ src="data:[^"]*"/g, '');
