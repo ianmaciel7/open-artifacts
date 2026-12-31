@@ -92,7 +92,7 @@ Each release also includes `open-handoff-gemini.zip`. The Gemini connector has n
 - `node scripts/build.mjs --only <part>` where `<part>` is one of:
   - `cli` — bundles `dist/server/cli.mjs` (type server + standalone CLI)
   - `support` — bundles `dist/server/support.js` (`.dc.html` runtime)
-  - `editors` — runs Vite builds for all 8 editors in `packages/*-editor` (each in its own process, several at once: one per core and at most one per 3 GB of memory)
+  - `editors` — runs Vite 8 (Rolldown) builds for all 8 editors in `packages/*-editor` (each in its own process, several at once: one per core and at most one per 3 GB of memory)
   - `types` — copies `dist/server/` into every `artifact-types/<type>/scripts/`
   - `shell` — builds `dist/daemon/shell/` and `dist/daemon/home/` (a site's home page and, in `home/library/`, the library page the daemon serves at `/` and MCP Apps views frame); the media providers' browser build (`packages/media-providers/browser-build.mjs`) goes into `dist/daemon/shell/assets/media-providers-<hash>.js`, which both pages load on a site's first media use
   - `frame` — builds `dist/daemon/frame-host/`; its `client/` holds `runtime.js`, `page.js`, `shell.js` and `imports.js`, plus `print.js`, `markdown.js`, `review.js` and `translate.js`, which `page.js` loads when the shell first asks for them, `sample.js`, `mcp.js` and `mcp-shell.js`, which a page loads only on its first `use("sample")` or `use("mcp")`, and `media-shell.js`, which the inner shell loads on a site page's first media call
@@ -116,7 +116,7 @@ is resolved from the build's working directory. See
 ## Testing & verification
 
 ```bash
-npm run typecheck                     # tsc -p tsconfig.json
+npm run typecheck                     # TypeScript 7 (@typescript/native) -p tsconfig.json
 npm test                              # scripts/run-tests.mjs across packages/*, plugins/*, examples/*, scripts (shared-process pure pool + process-isolated pool)
 npm run test:unit                     # Shared-process pure unit pool only
 npm run test:integration              # Process-isolated stateful, server, Chrome and subprocess tests only
@@ -390,7 +390,7 @@ to be the record's, is removed). macOS keeps each started app's preferences in t
 preferences file only inside the test's own `HOME` (the manage test plants one there and starts its desktop app with
 `CFFIXED_USER_HOME` set to that `HOME`); a file in the account's own folder is left and logged. Run `npm run package` before `npm run test:packaged`, never at the same time.
 
-Desktop owns its TypeScript 5.9 compiler and Electron, Node, React and Chrome DevTools Protocol types. Its strict
+Desktop owns its TypeScript 7 compiler and Electron, Node, React and Chrome DevTools Protocol types. Its strict
 `tsconfig.json` covers `src/`, `renderer/`, `scripts/`, `test/` (including packaged tests) and `build.ts`; root
 `npm run typecheck` does not include it. Run `npm run check` in `apps/desktop` for its typecheck and development
 tests. Node 22.18+ runs the erasable TypeScript scripts/tests directly; esbuild emits Electron’s ESM main process,
@@ -456,7 +456,7 @@ at a file that exists in this repository.
 
 `node scripts/build-npm.mjs` stages publishable packages into `dist/npm/`: the `@openhandoff/*` libraries, `@openhandoff/cli`, `@openhandoff/media-providers` (`dist/media-providers/` as `npm run build` made it: one bundled file, no dependencies; it must have the daemon's version, since a command-line daemon downloads exactly its own version into `~/.cache/open-handoff/media/<version>/` the first time a provider source runs, checked against the registry's sha512), `dsh-open-handoff`, `pi-open-handoff` (copied from `plugins/pi` as it is: Pi loads its TypeScript directly), `omp-open-handoff` (copied from `plugins/omp` as it is: OMP loads its TypeScript too, and scans its `skills/` folder as an extension package) and `opencode-open-handoff` (copied from `plugins/opencode` as it is: OpenCode 2 runs the server TypeScript under its built-in Bun. Staging checks the Desktop plugin files in `gui/`). The last three must have the release's version (the build stops otherwise), and each of their dependencies is pinned to it. `@openhandoff/library-page` is private and not staged: the DSH plugin bundles it into its `lib/client.js` and Open Handoff Desktop into its window page; publish it when a host outside this repository needs it.
 `@openhandoff/cli` is the skill folder: its `files` are `scripts/`, `vendor/`, `reference/` (the skill's guides, `new-template.md` and `new-type.md`) and `SKILL.md`. `--out <dir>` stages the packages somewhere else (the tests use it).
-The libraries are compiled with `tsc` (`rewriteRelativeImportExtensions`, which fixes `./x.ts` imports in the emitted JavaScript only); the script then rewrites relative `.ts`/`.tsx`/`.mts`/`.cts` specifiers in every staged `.d.ts` (compiled or authored) to `.js`/`.js`/`.mjs`/`.cjs` (`scripts/declaration-specifiers.mjs`, tested by `scripts/declaration-specifiers.test.mjs`) and fails the build if one is left.
+The libraries are compiled with TypeScript 7's `tsc` (from `@typescript/native`; the package named `typescript` is `@typescript/typescript6`, kept for tests that read sources with the compiler API, which TypeScript 7 does not offer) (`rewriteRelativeImportExtensions`, which fixes `./x.ts` imports in the emitted JavaScript only); the script then rewrites relative `.ts`/`.tsx`/`.mts`/`.cts` specifiers in every staged `.d.ts` (compiled or authored) to `.js`/`.js`/`.mjs`/`.cjs` (`scripts/declaration-specifiers.mjs`, tested by `scripts/declaration-specifiers.test.mjs`) and fails the build if one is left.
 
 1. **Bump versions in lockstep**: every `@openhandoff/*` package, `plugins/dsh`, `plugins/pi`, `plugins/omp`, `plugins/opencode`, `plugins/hermes/plugin.yaml` (the plugin reads its version there; its test checks it against the release), every plugin manifest (`plugins/orca/orca-plugin.json`, `plugins/doubao/plugin.json`, `plugins/grok-bot/plugin.json`, `plugins/kimi/kimi.plugin.json`, `plugins/minimax/.minimax-plugin/plugin.json`, `plugins/trae/.trae-plugin/plugin.json` and `plugins/gemini/plugin.json` included; `packages/daemon/test/kimi-plugin.test.ts`, `minimax-plugin.test.ts`, `trae-plugin.test.ts` and `gemini-plugin.test.ts` check Kimi Work's, MiniMax Code's, Trae's and the Gemini app's against the daemon's version), marketplace manifests, and Open Handoff Desktop (`apps/desktop/package.json` and `apps/desktop/package-lock.json`) share one version. The Doubao Work, MiniMax Code and Gemini launchers download exactly the version of `packages/daemon/package.json`.
 2. **Gather commits**: run `node scripts/changelog.mjs` (lists commits since last `v*` tag; pass `<from> <to>` for a custom range).

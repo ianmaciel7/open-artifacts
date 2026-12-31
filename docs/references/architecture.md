@@ -472,7 +472,7 @@ It is a Harness API host like the examples, built on `@openhandoff/harness-kit`:
   See `apps/desktop/README.md`.
 
 Desktop sources, preloads, renderer pages, build scripts and tests are TypeScript, checked by the desktop’s own
-strict `tsconfig.json`. `src/contracts.ts` defines the page bridges and IPC channel signatures; `src/ipc.ts` and
+TypeScript 7 compiler and strict `tsconfig.json`. `src/contracts.ts` defines the page bridges and IPC channel signatures; `src/ipc.ts` and
 `src/ipc-client.ts` share them between handlers and preloads. Electron’s untyped transport is confined to those
 adapters; sender checks and runtime input validation still run in the main process. Installed-app journals and
 states have concrete interfaces and discriminated unions in `src/installed-app-types.ts`.
