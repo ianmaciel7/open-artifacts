@@ -868,6 +868,32 @@ export class Catalog {
     ]);
   }
 
+  /** Lets a removed user sign in again. Their sessions and tokens stay ended. */
+  async enableUser(id: string): Promise<void> {
+    await this.driver.run('UPDATE users SET disabled_at = NULL WHERE id = ?', [id]);
+  }
+
+  // -------------------------------------------------------------------------
+  // Invites
+
+  async addInvite(email: string, invitedBy: string): Promise<void> {
+    await this.driver.run('INSERT INTO invites (email, invited_by, created_at) VALUES (?, ?, ?) ON CONFLICT (email) DO NOTHING', [normalizeEmail(email), invitedBy, this.#iso()]);
+  }
+
+  async hasInvite(email: string): Promise<boolean> {
+    return (await this.driver.get<{ email: string }>('SELECT email FROM invites WHERE email = ?', [normalizeEmail(email)])) !== undefined;
+  }
+
+  async listInvites(): Promise<{ email: string; createdAt: string }[]> {
+    const rows = await this.driver.all<{ email: string; created_at: string }>('SELECT email, created_at FROM invites ORDER BY created_at, email');
+    return rows.map((row) => ({ email: row.email, createdAt: row.created_at }));
+  }
+
+  /** Whether there was one to remove. */
+  async removeInvite(email: string): Promise<boolean> {
+    return (await this.driver.run('DELETE FROM invites WHERE email = ?', [normalizeEmail(email)])).changes === 1;
+  }
+
   // -------------------------------------------------------------------------
   // Identities
 
@@ -2942,6 +2968,23 @@ export class Catalog {
     );
     if (taken.changes !== 1) return undefined;
     return (await this.driver.get<{ hash: string }>('SELECT hash FROM passwords WHERE user_id = ?', [userId]))?.hash;
+  }
+
+  /** Counts a password try from an address; false when it has used up its window. */
+  async takeAddressTry(addressHash: string, limit: number, windowMs: number): Promise<boolean> {
+    const now = this.#iso();
+    const stale = new Date(Date.parse(now) - windowMs).toISOString();
+    await this.driver.run('DELETE FROM password_addresses WHERE window_start <= ?', [stale]);
+    const taken = await this.driver.run(
+      'INSERT INTO password_addresses (address_hash, tries, window_start) VALUES (?, 1, ?) ON CONFLICT (address_hash) DO UPDATE SET tries = password_addresses.tries + 1 WHERE password_addresses.tries < ?',
+      [addressHash, now, limit],
+    );
+    return taken.changes === 1;
+  }
+
+  /** Gives back the try a right password took. */
+  async returnAddressTry(addressHash: string): Promise<void> {
+    await this.driver.run('UPDATE password_addresses SET tries = tries - 1 WHERE address_hash = ? AND tries > 0', [addressHash]);
   }
 
   async clearPasswordTries(userId: string): Promise<void> {

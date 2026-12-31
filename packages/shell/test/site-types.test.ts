@@ -46,7 +46,7 @@ describe('the type page and Settings → Types', () => {
     assert.equal(siteTypeDetailOf({ ...detail, visibility: 'everyone' })?.visibility, 'private', 'an unknown visibility reads as the narrowest');
   });
 
-  it('reads a built-in list only for a signed-in site admin without a published catalog', () => {
+  it('reads a built-in list only for a signed-in site admin, with or without a published catalog', () => {
     const type = { id: 'docs', title: 'Docs' };
     const admin = { ...cloud, siteAdmin: true, builtinTypes: [type] };
     const read = (value: unknown) => homeBootOf({ cloud: value }).cloud?.builtinTypes;
@@ -54,7 +54,7 @@ describe('the type page and Settings → Types', () => {
     assert.deepEqual(read({ ...admin, builtinTypes: [null, { id: 'x' }, { ...type, skill: 'extra' }] }), [type]);
     assert.equal(read({ ...admin, siteAdmin: false }), undefined);
     assert.equal(read({ ...admin, user: null }), undefined);
-    assert.equal(read({ ...admin, siteTypes: true }), undefined);
+    assert.deepEqual(read({ ...admin, siteTypes: true }), [type]);
     assert.equal(read({ ...admin, builtinTypes: 'docs' }), undefined);
     assert.equal(read({ ...admin, builtinTypes: [{ id: '', title: 'Docs' }] }), undefined);
     assert.equal(read({ ...cloud, siteAdmin: true }), undefined);

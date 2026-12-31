@@ -435,7 +435,8 @@ too, in containers. **Not on Azure itself.**
 - **E-mail and password** (`{"kind":"password"}`), only for accounts that exist: there is no sign-up. A person who
   signed in another way less than 10 minutes ago chooses one at `/auth/password/set` (at least 12 characters), which
   also replaces a forgotten one: no e-mail is sent. It needs a verified address on the account, signs that account's
-  other browsers out, and rests for 15 minutes after 10 tries. Passwords are stored as salted scrypt hashes.
+  other browsers out, and rests for 15 minutes after 10 tries. On Cloudflare one network address gets 5 wrong tries in 15
+  minutes. Passwords are stored as salted scrypt hashes.
 - **Google, through Better Auth** (`{"kind":"better-auth","clientId":"…","clientSecret":"…"}`). The button reads
   "Continue with Google". Register `<OA_APP_ORIGIN>/auth/google/callback` as the redirect URI. Better Auth runs without
   a database of its own: it only proves who the person is, and the host's users and sessions stay the only ones. Only a
@@ -585,9 +586,16 @@ before stay in the catalog and in the Share panel, but `sharedRole` (and `folder
 while the kind is off, so they give no role, on a folder or on anything in it; turning the kind back on makes them count again. The discovery document and `link.hello`'s `capabilities` list only the kinds that are
 on.
 
+### Members
+
+**Settings → Members** lets a site admin [invite and remove people](../../docs/hosting.md#members):
+`GET /api/open-handoff.admin.people`, and `POST /api/open-handoff.admin.people.invite` or `.remove` with `{email}`
+(admin browser session only). An invite lets that verified address create an account, except under
+`OA_SIGNUP=owners-only`. Removing disables the account. Audit entries: `user.invited`, `user.removed`.
+
 ### Member sessions
 
-From **Settings → Member sessions** on the site home page, admins can sign out a member. They cannot target
+From **Settings → Members** on the site home page, admins can sign out a member. They cannot target
 themselves or another admin. [Look up the account](../../docs/hosting.md#member-sessions) by full email or user ID
 with `POST /api/open-handoff.admin.users.lookup`. Confirm the ID and send it as `userId` to
 `POST /api/open-handoff.admin.sessions.revoke`. The host ends all browser sessions and revokes Link and MCP tokens.

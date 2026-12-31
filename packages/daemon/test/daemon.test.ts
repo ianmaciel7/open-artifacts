@@ -268,6 +268,24 @@ test('MCP Apps: a client that shows them gets ShowArtifact and the view of the l
   assert.equal(missing.structuredContent, undefined);
 });
 
+test('Artifact publish edits part of a file and read returns part of it', async () => {
+  const id = await createDesign('Partial', 'partial-1');
+  const url = `open-handoff://artifact/${id}`;
+  const file = join(daemon.store.require(id).root, 'notes.txt');
+  writeFileSync(file, 'one\ntwo\ntwo\n');
+  const call = (args: Record<string, unknown>) => api<ToolCallResult>(state, 'tools.call', { name: 'Artifact', arguments: { url, ...args }, caller: { harness: 'dsh', session: 'partial-1', workspace } });
+  const part = await call({ action: 'read', path: 'notes.txt', lines: '2' });
+  assert.equal(part.content, 'two\n');
+  assert.equal(part.total_lines, 3);
+  const publish = (old: string, expected: unknown) => call({ action: 'publish', files: { 'notes.txt': { edits: [{ old, new: 'three' }] } }, if_match: { 'notes.txt': expected } });
+  for (const [old, expected] of [['four', part.sha256], ['two', part.sha256], ['one', 'a'.repeat(64)]]) {
+    assert.ok((await publish(String(old), expected)).error);
+    assert.equal(readFileSync(file, 'utf8'), 'one\ntwo\ntwo\n');
+  }
+  assert.equal((await publish('one', part.sha256)).error, undefined);
+  assert.equal(readFileSync(file, 'utf8'), 'three\ntwo\ntwo\n');
+});
+
 test('Artifact quickstart and publish make a design artifact from the built-in root', async () => {
   const call = async (args: Record<string, unknown>): Promise<ToolCallResult> => {
     const response = await mcp(

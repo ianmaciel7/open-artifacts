@@ -357,11 +357,11 @@ export interface SiteFacts {
 }
 
 /** A section of a site's Settings: the shared ones on this browser's models, and the site's own (types, member sessions, trash). */
-export type SiteSection = 'types' | 'models' | 'access' | 'usage' | 'default-folder' | 'member-sessions' | 'language' | 'trash';
+export type SiteSection = 'types' | 'models' | 'access' | 'usage' | 'default-folder' | 'members' | 'language' | 'trash';
 
 /**
  * A site's Settings sections, in order: Types (the published catalog or a read-only list), Models, Access & limits and Usage (a site whose
- * pages ask the viewer's own key), Default folder, Member sessions (admins only), Language (kept in this browser), and
+ * pages ask the viewer's own key), Default folder, Members (admins only), Language (kept in this browser), and
  * Trash. Visitors have no Settings.
  */
 export function siteSections(facts: SiteFacts): SiteSection[] {
@@ -371,7 +371,7 @@ export function siteSections(facts: SiteFacts): SiteSection[] {
   if (facts.models) sections.push('models', 'access', 'usage');
   else if (facts.media) sections.push('models', 'usage');
   sections.push('default-folder');
-  if (facts.siteAdmin) sections.push('member-sessions');
+  if (facts.siteAdmin) sections.push('members');
   return [...sections, 'language', 'trash'];
 }
 
