@@ -88,6 +88,25 @@ turn on **Private vulnerability reporting**, **Dependabot alerts** and **Dependa
 scanning** and **Push protection** on. Leave **CodeQL default setup** off: `fork-codeql.yml` does that job. All of
 these are free for a public repository.
 
+## Scanning before a push
+
+The CodeQL CLI runs the same queries as `fork-codeql.yml`. It is about 650 MB to download, so install it only when
+you need it:
+
+```bash
+mkdir -p /tmp/codeql && curl -fsSL https://github.com/github/codeql-action/releases/latest/download/codeql-bundle-linux64.tar.gz | tar -xz -C /tmp/codeql
+Q=/tmp/codeql/codeql/codeql
+$Q database create /tmp/db --language=actions --source-root=.   # or rust, python, javascript-typescript
+$Q database analyze /tmp/db codeql/actions-queries:codeql-suites/actions-code-scanning.qls --format=csv --output=/tmp/codeql.csv
+```
+
+Actions takes under a minute and Rust about three; JavaScript takes more than eight.
+
+## Changes to upstream workflows
+
+`desktop-release.yml` has no manual `workflow_dispatch` trigger here: it ran release code chosen by hand in the
+default branch's cache scope, and this fork publishes no Desktop release. Keep it removed when syncing.
+
 ## Going back
 
 `wrangler rollback -c wrangler.local.jsonc` in `deploy/cloudflare` makes the previous version active again, with no

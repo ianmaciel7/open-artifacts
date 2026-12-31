@@ -631,26 +631,26 @@
 
 /* A numbered equation of one line: the formula in the middle, its number at the end. */
 @media screen {
-  .doc-text .code-block-render .katex-display > .katex > .katex-html:has(> .tag):not(:has(> .newline)) {
+  .doc-text .code-block-render .katex-display > .katex > .katex-html:has(> .katex-tag):not(:has(> .katex-newline)) {
     display: flex;
     align-items: baseline;
     width: max-content;
     min-width: 100%;
   }
 
-  .doc-text .code-block-render .katex-display > .katex > .katex-html:has(> .tag):not(:has(> .newline))::before {
+  .doc-text .code-block-render .katex-display > .katex > .katex-html:has(> .katex-tag):not(:has(> .katex-newline))::before {
     content: "";
     flex: 1 1 0;
   }
 
-  .doc-text .code-block-render .katex-display > .katex > .katex-html > .tag:not(.newline ~ .tag) {
+  .doc-text .code-block-render .katex-display > .katex > .katex-html > .katex-tag:not(.katex-newline ~ .katex-tag) {
     position: static;
     flex: 1 1 0;
     text-align: right;
   }
 
   /* Room before the number, which doesn't push the formula off the middle. */
-  .doc-text .code-block-render .katex-display > .katex > .katex-html > .tag:not(.newline ~ .tag)::before {
+  .doc-text .code-block-render .katex-display > .katex > .katex-html > .katex-tag:not(.katex-newline ~ .katex-tag)::before {
     content: "";
     padding-left: 1em;
   }
