@@ -157,3 +157,21 @@ test('a password is set only by a fresh session, from this site, and guesses run
   assert.equal((await login(PASSWORD)).status, 401);
   await host.close();
 });
+
+test('the placeholder of a preview site only says where Google works, and only on a preview host', async () => {
+  const placeholder = {
+    ...env,
+    OA_AUTH: JSON.stringify([{ kind: 'owner-key' }, { kind: 'password' }, { kind: 'better-auth', clientId: 'preview-placeholder', clientSecret: 'preview-placeholder' }]),
+  };
+  for (const [origin, status, words] of [
+    ['https://oh-preview-7.someone.workers.dev', 400, 'only works on the main site'],
+    ['https://open-handoff.someone.workers.dev', 404, 'role="alert"'],
+  ] as const) {
+    const host = await makeHost({ ...placeholder, OA_APP_ORIGIN: origin, OA_CONTENT_ORIGIN: 'https://{id}.example.net' });
+    const start = await host.fetch('/auth/google/start', { headers: navigation });
+    assert.equal(start.status, status);
+    assert.equal(start.headers.get('location'), null);
+    assert.ok((await start.text()).includes(words));
+    await host.close();
+  }
+});

@@ -16,6 +16,8 @@ export type SignInFailure =
   | 'rate_limited'
   /** The sign-in's `state` cookie is missing, expired or does not match: start again. */
   | 'bad_state'
+  /** A preview site's Google button: it has no credential. */
+  | 'preview_only'
   /** The person cancelled at the provider, or it refused. */
   | 'cancelled'
   /** The provider could not be reached or answered something unusable. */
