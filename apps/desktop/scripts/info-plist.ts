@@ -7,8 +7,7 @@
  *
  * Nothing else by default: a package declares no URL scheme, so installing or running it never makes it the handler of
  * `open-handoff://`. With `OA_DESKTOP_URL_SCHEME=1` set when packaging, it declares the scheme
- * (`CFBundleURLTypes`), and the one of before the rename beside it (`open-handoff://`, `legacy.ts`: links written
- * down then still open): macOS then hands such links to it through `open-url` once the app has been run from where it
+ * (`CFBundleURLTypes`): macOS then hands such links to it through `open-url` once the app has been run from where it
  * is installed. Nothing here registers anything; that is the system's, on its own terms.
  *
  * Pure functions: the unit tests check what is generated without building a package.

@@ -1,7 +1,6 @@
 /** Entry point of the Slides editor page. */
 
 import './older-browsers.ts';
-// Then values kept under the names from before the rename move to their new keys before any other module reads them.
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { adoptSystemTextSize, Toaster, TooltipProvider, ControlLanguage } from '@openhandoff/ui';

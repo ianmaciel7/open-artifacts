@@ -1,9 +1,9 @@
 /**
- * DeepSeek Harness: its plugin is the npm package `dsh-open-handoff` (before 0.23, `dsh-open-handoff`) in a profile.
+ * DeepSeek Harness: its plugin is the npm package `dsh-open-handoff` in a profile.
  * The app's Plugins → Add plugin and its command line, `dsh plugin --profile <profile> add|remove <package>`, do the
  * same: pnpm in the profile's folder, DSH's compatibility check, under the profile's lock (the app's Plugins page takes
  * it too), put back when it fails. An install or an update runs `add dsh-open-handoff@<version carried here>`; an
- * uninstall `remove dsh-open-handoff`; the old name `remove dsh-open-handoff`.
+ * uninstall `remove dsh-open-handoff`.
  *
  * There are two command lines, and the app's own is looked at first (`programPlacesFirst`):
  *

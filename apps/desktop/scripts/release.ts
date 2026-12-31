@@ -28,9 +28,7 @@ export async function sha256(file: string) {
 }
 
 /**
- * Generated only from the final signed/notarized ZIP; uploaded with the immutable desktop release. While
- * `LEGACY_UPDATE_BRIDGE` (`legacy.ts`), also the update of the apps of before the rename (0.19.x): the same ZIP under
- * their name, and their feed, which names it in their repository (GitHub sends that on to this one).
+ * Generated only from the final signed/notarized ZIP; uploaded with the immutable desktop release.
  */
 export async function writeUpdateFeed(directory: string, version: string, repository = UPDATE_REPOSITORY) {
   const zip = join(directory, `Open-Handoff-${version}-darwin-arm64.zip`);
@@ -75,7 +73,7 @@ interface Report {
 
 export async function validateCandidate(
   directory: string,
-  expected: { tag: string; source: string; identity: string; team: string; repository?: string; bridge?: boolean },
+  expected: { tag: string; source: string; identity: string; team: string; repository?: string },
 ) {
   const report = json<Report>(join(directory, 'release.json'));
   const version = validateVersion(expected.tag, [report.version]);

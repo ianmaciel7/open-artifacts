@@ -1,8 +1,7 @@
 /**
- * Pi: its plugin is the npm package `pi-open-handoff` (before 0.23, `pi-open-handoff`). An install or an update runs
+ * Pi: its plugin is the npm package `pi-open-handoff`. An install or an update runs
  * `pi install npm:pi-open-handoff@<version carried here>` (pinned: Pi's own `pi update` then leaves it, and Open
- * Artifacts moves it with the runtime); an uninstall `pi remove npm:pi-open-handoff`; the old name `pi remove
- * npm:pi-open-handoff`. Pi fetches the package from npm.
+ * Handoff moves it with the runtime); an uninstall `pi remove npm:pi-open-handoff`. Pi fetches the package from npm.
  *
  * Measured with Pi in a throwaway `$PI_CODING_AGENT_DIR`: `pi install` of another version replaces the settings entry
  * (`npm:pi-open-handoff@0.24.0` becomes `…@0.25.0`) and the package; `pi remove npm:pi-open-handoff` removes a

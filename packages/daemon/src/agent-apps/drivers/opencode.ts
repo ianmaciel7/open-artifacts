@@ -1,9 +1,9 @@
 /**
  * OpenCode (version 2 only): its plugin is the npm package `opencode-open-handoff`. An install runs `opencode plugin
  * add opencode-open-handoff@<version carried here>` (pinned, so that OpenCode's own `plugin update` leaves it and Open
- * Artifacts moves it with the runtime); an update or a repair takes every entry of the package out first (`opencode
+ * Handoff moves it with the runtime); an update or a repair takes every entry of the package out first (`opencode
  * plugin remove <spec>`), then adds the pinned one; an uninstall removes every entry. OpenCode installs the package from
- * npm. There is no old name.
+ * npm.
  *
  * Measured with OpenCode 2.5.1 (the Desktop app's `opencode-cli`) under a throwaway HOME and XDG_* folders, with
  * `is-number` in place of our package (it is not on npm yet):

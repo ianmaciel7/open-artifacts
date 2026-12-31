@@ -21,7 +21,7 @@ test('Desktop launcher supplies isolated defaults and accepts explicit profile o
 });
 
 test('Desktop launcher --shared-home names the default home and no port of its own', () => {
-  // The person's own home is found where it is now (the home before 0.23 may be moved): never on this machine here.
+  // The person's own home is found via findHome: never touching this machine's real home.
   const asked = [];
   const findHome = (userHome) => (asked.push(userHome), join(userHome, '.agents/open-handoff'));
   const shared = developmentProfile(['--shared-home'], { findHome });

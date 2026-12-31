@@ -23,9 +23,8 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const suites = fs.readdirSync(here).filter(f => f.endsWith('.test.mjs')).map(f => f.slice(0, -'.test.mjs'.length)).sort();
 // The suites' environment: run() below starts each suite with this process's own.
 const env = process.env;
-// Our variables by their names before 0.23 (OPEN_HANDOFF_*), from an older plugin's session or a shell profile: every
-// process under test still reads them, so one would point a suite at this computer's own home or daemon. A suite that
-// tests them sets them itself.
+// Drop inherited OPEN_HANDOFF_* variables from the caller's shell so a suite is never pointed at this computer's own
+// home or daemon. A suite that needs one sets it itself.
 for (const name of Object.keys(env)) if (name.startsWith('OPEN_HANDOFF_')) delete env[name];
 // The suites' `open-handoff` commands stand for a person's own terminal. Run from inside an agent's session (these
 // variables), the command line would refuse publish and the remote changes (packages/daemon/src/agent-session.ts).

@@ -709,7 +709,7 @@ export function mediaToolVoicesOf(result: MediaToolResultLike, voices: Pick<Medi
 
 /** Every `https` address in a text (its end trimmed of punctuation). */
 export function mediaToolUrlsIn(text: string): string[] {
-  return [...text.matchAll(/https:\/\/[^\s'"<>[\]{}()\\`]+/g)].map((m) => m[0].replace(/[.,;:!?]+$/, ''));
+  return [...text.matchAll(/https:\/\/[^\s'"<>[\]{}()\\`]+/g)].map((m) => m[0].replace(/(?<![.,;:!?])[.,;:!?]+$/, ''));
 }
 
 /** Strings anywhere in a value (an object's values, a list's items). */

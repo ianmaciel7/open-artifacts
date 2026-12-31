@@ -547,9 +547,9 @@ export async function createHarness(options: HarnessOptions): Promise<Harness> {
   };
   // The harness's runtime is one candidate: the newest compatible runtime on this computer starts (`runtimes.ts`);
   // `daemon.bin` and $OPEN_HANDOFF_DAEMON_BIN override the choice.
-  if (!daemon.bin && !daemon.own && options.runtime?.dir) daemon.own = { dir: options.runtime.dir.replace(/[\\/]+$/, ''), version: options.runtime.version };
+  if (!daemon.bin && !daemon.own && options.runtime?.dir) daemon.own = { dir: options.runtime.dir.replace(/(?<![\\/])[\\/]+$/, ''), version: options.runtime.version };
   // The app's package manager updates a `bundled` runtime by replacing its folder: the daemon runs from a copy of it.
-  if (daemon.own?.dir && daemon.own.copy === undefined && options.runtime?.update === 'bundled' && options.runtime.dir && realOrResolved(daemon.own.dir) === realOrResolved(options.runtime.dir.replace(/[\\/]+$/, ''))) {
+  if (daemon.own?.dir && daemon.own.copy === undefined && options.runtime?.update === 'bundled' && options.runtime.dir && realOrResolved(daemon.own.dir) === realOrResolved(options.runtime.dir.replace(/(?<![\\/])[\\/]+$/, ''))) {
     daemon.own = { ...daemon.own, copy: true };
   }
   if (!daemon.version && options.runtime?.version) daemon.version = options.runtime.version;

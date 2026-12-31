@@ -25,8 +25,8 @@ export const GITHUB_ENDPOINTS: GithubEndpoints = { web: 'https://github.com', ap
 
 export function githubProvider(config: GithubConfig, fetcher: typeof fetch, endpoints: Partial<GithubEndpoints> = {}): IdentityProvider {
   const id = 'github';
-  const web = (endpoints.web ?? GITHUB_ENDPOINTS.web).replace(/\/+$/, '');
-  const api = (endpoints.api ?? GITHUB_ENDPOINTS.api).replace(/\/+$/, '');
+  const web = (endpoints.web ?? GITHUB_ENDPOINTS.web).replace(/(?<!\/)\/+$/, '');
+  const api = (endpoints.api ?? GITHUB_ENDPOINTS.api).replace(/(?<!\/)\/+$/, '');
 
   return {
     id,

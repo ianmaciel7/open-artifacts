@@ -29,7 +29,7 @@ const app = (id: string, title: string, state: string, actions: string[], notes:
   title,
   method: actions[0] === 'guide' ? 'guide' : 'copy',
   app: { found: true, by: 'bundle', cli: null, bundle: `/Applications/${title}.app` },
-  plugin: { state, version: state === 'absent' ? null : '0.24.0', path: state === 'absent' ? null : `${HOME}/.${id}/plugins/open-handoff`, source: state === 'absent' ? null : 'managed', legacy: null },
+  plugin: { state, version: state === 'absent' ? null : '0.24.0', path: state === 'absent' ? null : `${HOME}/.${id}/plugins/open-handoff`, source: state === 'absent' ? null : 'managed' },
   actions,
   notes,
   ...extra,
@@ -41,7 +41,7 @@ const LIST = {
     app('cursor', 'Cursor', 'absent', ['install']),
     app('antigravity', 'Antigravity', 'outdated', ['update', 'uninstall']),
     app('dsh', 'DeepSeek Harness', 'absent', ['guide', 'prepare'], [{ code: 'guide-only', args: { title: 'DeepSeek Harness' } }]),
-    app('codex', 'Codex', 'legacy', ['migrate', 'remove-legacy']),
+    app('codex', 'Codex', 'outdated', ['update', 'uninstall']),
     app('claude-code', 'Claude Code', 'absent', ['install'], [{ code: 'replaces-other-source', args: { path: '/elsewhere', source: 'git' } }]),
     app('grok', 'Grok', 'current', ['update', 'uninstall'], [{ code: 'daemon-in-use', args: { path: `${HOME}/.grok/plugins/open-handoff` } }]),
     { id: '../bad', title: 'Bad' },
@@ -136,7 +136,7 @@ describe('Agent plugins, as the main process keeps them', () => {
     );
     assert.equal(JSON.stringify(report.skills).includes('extra'), false);
     assert.equal(view.generation, 1);
-    // Outdated Antigravity and legacy Codex; not the guide app, whatever it says.
+    // Outdated Antigravity and outdated Codex; not the guide app, whatever it says.
     assert.equal(view.updatable, 2);
     assert.equal(updatable(reportOf({ ...LIST, apps: [app('dsh', 'DSH', 'outdated', ['guide'])] })), 0);
     assert.equal(reportOf({ apps: 'no' }), null);
@@ -339,14 +339,13 @@ describe('Agent plugins, as the main process keeps them', () => {
     assert.equal(agents.view().failure, null);
   });
 
-  it('uninstall, migrate and remove-legacy are asked first; only the ticket runs them', async () => {
+  it('uninstall is asked first; only the ticket runs it', async () => {
     const { agents, actions } = fake();
     await agents.open();
     let ran = 0;
     for (const [id, action] of [
       ['antigravity', 'uninstall'],
-      ['codex', 'migrate'],
-      ['codex', 'remove-legacy'],
+      ['codex', 'uninstall'],
     ]) {
       const confirm = confirmOf(await agents.do({ act: 'run', id, action }));
       assert.deepEqual(
@@ -360,11 +359,11 @@ describe('Agent plugins, as the main process keeps them', () => {
       // A ticket is good once.
       await assert.rejects(agents.do({ act: 'confirm', ticket: confirm.ticket }), { code: 'agents_no-ticket' });
     }
-    assert.deepEqual(actions(), ['agents uninstall antigravity --json', 'agents migrate codex --json', 'agents remove-legacy codex --json']);
+    assert.deepEqual(actions(), ['agents uninstall antigravity --json', 'agents uninstall codex --json']);
     // A newer question about the same app puts away the one before; one about another app keeps it.
     const a = confirmOf(await agents.do({ act: 'run', id: 'antigravity', action: 'uninstall' }));
-    const b = confirmOf(await agents.do({ act: 'run', id: 'codex', action: 'migrate' }));
-    confirmOf(await agents.do({ act: 'run', id: 'codex', action: 'remove-legacy' }));
+    const b = confirmOf(await agents.do({ act: 'run', id: 'codex', action: 'uninstall' }));
+    confirmOf(await agents.do({ act: 'run', id: 'codex', action: 'uninstall' }));
     await assert.rejects(agents.do({ act: 'confirm', ticket: b.ticket }), { code: 'agents_no-ticket' });
     resultOf(await agents.do({ act: 'confirm', ticket: a.ticket }));
   });
@@ -643,14 +642,13 @@ describe('Agent plugins, as the main process keeps them', () => {
     await assert.rejects(current.agents.do({ act: 'skill-update-all', generation: 1 }), { code: 'agents_not-offered' });
   });
 
-  it("Update All of the apps updates every older plugin in turn (not a move to the new name, a guide app or a current one); the others stay clickable, the skill's queue waits", async () => {
+  it("Update All of the apps updates every older plugin in turn (not a guide app or a current one); the others stay clickable, the skill's queue waits", async () => {
     const list = {
       ...LIST,
       apps: [
         app('cursor', 'Cursor', 'outdated', ['update', 'uninstall']),
         app('antigravity', 'Antigravity', 'outdated', ['update', 'uninstall']),
         app('dsh', 'DeepSeek Harness', 'outdated', ['guide', 'prepare']),
-        app('codex', 'Codex', 'legacy', ['migrate', 'remove-legacy']),
         app('pi', 'Pi', 'broken', ['repair', 'uninstall']),
         app('grok', 'Grok', 'current', ['uninstall']),
       ],
@@ -669,10 +667,10 @@ describe('Agent plugins, as the main process keeps them', () => {
     agents = gate.agents;
     const tick = () => new Promise((r) => setImmediate(r));
     await agents.open();
-    // Cursor and Antigravity; Codex is to be moved (asked on its own row), Grok is current, DeepSeek Harness is the person's.
+    // Cursor and Antigravity; Grok is current, DeepSeek Harness is the person's.
     // Pi has to be repaired, which is not an update.
     assert.equal(agents.view().appUpdates, 2);
-    assert.equal(agents.view().updatable, 3);
+    assert.equal(agents.view().updatable, 2);
     await assert.rejects(agents.do({ act: 'apps-update-all', generation: 0 }), { code: 'agents_stale' });
     const queue = agents.do({ act: 'apps-update-all', generation: agents.view().generation });
     await tick();
@@ -701,11 +699,11 @@ describe('Agent plugins, as the main process keeps them', () => {
     assert.deepEqual(gate.actions().filter((line) => !line.includes(' pi ') && !line.includes('skill')), ['agents update cursor --json', 'agents update antigravity --json']);
     // While Antigravity runs, the queue is at its second, and the page is told which app is under way.
     assert.deepEqual(atAntigravity, { queue: { kind: 'update-apps', done: 1, total: 2 }, busy: [{ kind: 'app', id: 'antigravity', action: 'update' }] });
-    // Nothing older (or only moves to the new name): nothing to run, and the button has nothing to do.
-    const current = fake(() => ok({ ok: true, steps: [] }), { ...LIST, apps: [app('codex', 'Codex', 'legacy', ['migrate', 'remove-legacy']), app('grok', 'Grok', 'current', ['uninstall'])] });
+    // Nothing older: nothing to run, and the button has nothing to do.
+    const current = fake(() => ok({ ok: true, steps: [] }), { ...LIST, apps: [app('grok', 'Grok', 'current', ['uninstall'])] });
     await current.agents.open();
     assert.equal(current.agents.view().appUpdates, 0);
-    assert.equal(current.agents.view().updatable, 1);
+    assert.equal(current.agents.view().updatable, 0);
     await assert.rejects(current.agents.do({ act: 'apps-update-all', generation: current.agents.view().generation }), { code: 'agents_not-offered' });
     assert.deepEqual(current.actions(), []);
     assert.equal(appUpdates(null), 0);
@@ -848,9 +846,9 @@ describe('Agent plugins, as the main process keeps them', () => {
     assert.deepEqual(seen.filter((state) => state !== 'current'), []);
   });
 
-  it('Update All of the skill’s copies: each row says so as its copy is done, the old name’s moved one too', async () => {
+  it('Update All of the skill’s copies: each row says so as its copy is done', async () => {
     const [, claude, ferry] = LIST.skills;
-    const list = { ...LIST, skills: LIST.skills.map((skill) => (skill === claude ? { ...skill!, path: `${HOME}/.claude/skills/open-handoff`, state: 'legacy' } : skill)) };
+    const list = { ...LIST, skills: LIST.skills.map((skill) => (skill === claude ? { ...skill!, path: `${HOME}/.claude/skills/open-handoff`, state: 'outdated' } : skill)) };
     const waiting: (() => void)[] = [];
     const { agents } = fake(async (args) => {
       if (args[3] === ferry!.path) await new Promise<void>((resolve) => waiting.push(resolve));
@@ -921,7 +919,7 @@ describe('Agent plugins, as the main process keeps them', () => {
     assert.equal(changes.length, before);
   });
 
-  it('the notice: on the first run of a new version, when an app has a plugin to update or migrate', () => {
+  it('the notice: on the first run of a new version, when an app has a plugin to update', () => {
     const report = reportOf(LIST);
     assert.equal(noticeDue('0.24.0', '0.25.0', report), 2);
     assert.equal(noticeDue('', '0.25.0', report), 2);
@@ -1283,9 +1281,9 @@ describe('Agent plugins: the words', () => {
   it('every word the page, the menu and the notice name is there in both languages, with the same arguments', () => {
     const source = ['renderer/src/AgentApps.tsx', 'renderer/src/Sidebar.tsx', 'src/main.ts', 'src/menu.ts'].map((file) => readFileSync(join(APP, file), 'utf8')).join('\n');
     const keys = new Set([...source.matchAll(/\bt\('((?:agents|menu\.agents|nav\.agents)[\w.-]*)'/g)].map((m) => m[1]));
-    for (const action of ['install', 'update', 'uninstall', 'migrate', 'repair', 'remove-legacy', 'prepare', 'send', 'how-to-remove']) keys.add(`agents.action.${action}`);
+    for (const action of ['install', 'update', 'uninstall', 'repair', 'prepare', 'send', 'how-to-remove']) keys.add(`agents.action.${action}`);
     for (const key of ['done.send', 'send.note.grok-bot', 'send.hint.grok-bot', 'code.grok-bot-press-send', 'code.grok-bot-no-message']) keys.add(`agents.${key}`);
-    for (const code of ['uninstall', 'migrate', 'remove-legacy', 'remove-skill', 'replace', 'restart', 'approve', 'approveGemini']) {
+    for (const code of ['uninstall', 'remove-skill', 'replace', 'restart', 'approve', 'approveGemini']) {
       keys.add(`agents.confirm.title.${code}`);
       keys.add(`agents.confirm.yes.${code}`);
       keys.add(`agents.confirm.${code}`);
@@ -1297,8 +1295,8 @@ describe('Agent plugins: the words', () => {
     for (const kind of ['projects', 'update-all', 'update-apps']) keys.add(`agents.batch.${kind}`);
     for (const key of ['updateAll', 'updateAllTitle', 'toUpdate', 'upToDate', 'othersOnly']) keys.add(`agents.apps.${key}`);
     keys.add('agents.queue.apps');
-    for (const state of ['absent', 'current', 'outdated', 'legacy', 'newer', 'broken', 'dev', 'unknown']) keys.add(`agents.badge.${state}`);
-    for (const action of ['install', 'update', 'uninstall', 'migrate', 'repair', 'remove-legacy', 'prepare', 'send', 'other']) keys.add(`agents.busy.${action}`);
+    for (const state of ['absent', 'current', 'outdated', 'newer', 'broken', 'dev', 'unknown']) keys.add(`agents.badge.${state}`);
+    for (const action of ['install', 'update', 'uninstall', 'repair', 'prepare', 'send', 'other']) keys.add(`agents.busy.${action}`);
     for (const format of ['json', 'vscode', 'toml', 'command']) {
       keys.add(`agents.mcp.format.${format}`);
       keys.add(`agents.mcp.where.${format}`);

@@ -37,7 +37,7 @@ import { missingSkillVendorFiles } from './vendor-types.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const outAt = process.argv.indexOf('--out');
-/** Where the packages are staged: dist/npm/, dist/npm-legacy/ for the bridge packages (`--legacy`), or `--out <dir>`. */
+/** Where the packages are staged: dist/npm/, or `--out <dir>`. */
 const OUT = outAt > 0 && process.argv[outAt + 1] ? resolve(process.argv[outAt + 1]) : join(ROOT, 'dist', 'npm');
 const TSC_OUT = join(ROOT, 'dist', 'npm-tsc');
 const REPOSITORY = 'https://github.com/ianmaciel7/open-handoff';
