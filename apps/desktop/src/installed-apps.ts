@@ -29,13 +29,6 @@ export type { InstalledAppsOptions, InstalledAppState, InstallRecord } from './i
  * `Info.plist`, icon, signature, placing, swapping, the Trash, the preferences, opening) goes through the `ops` given
  * (`installed-apps-macos.ts` on macOS; a test's own).
  *
- * **The install folder of before the rename** (`~/Applications/Open Handoff Apps`, `legacyDirs`, `legacy.ts`): the
- * apps installed there before 0.23.0 stay where they are (the Dock, Launchpad and the person's aliases know them by that
- * path): their records name them there, a rebuild builds and swaps them in that folder's own staging folder, a package
- * renamed there (or moved between the two folders) is claimed as in the install folder, and an uninstall moves them to
- * the Trash from there. New installs go to the install folder of now. Once that folder holds no app any more, it is
- * removed at start (`removeEmptyFolder`).
- *
  * **Names.** `artifactId` (the library's), `installId` (a random UUID per install), `bundleId`
  * (`dev.openhandoff.app.<installId>`). One app per `(home, artifactId)`: the records are kept per home, and calls of
  * one artifact run one after the other (`serial`). Two artifacts of the same title each get their own app.
@@ -424,7 +417,6 @@ const sleep = (ms: number) => new Promise((done) => setTimeout(done, ms));
 export class InstalledApps {
   home: string;
   installDir: string;
-  legacyDirs: readonly string[];
   template: InstalledAppsOptions['template'];
   packaged: boolean;
   platform: NodeJS.Platform;
@@ -445,7 +437,6 @@ export class InstalledApps {
   constructor({
     home,
     installDir = installDirOf(),
-    legacyDirs = [],
     template,
     packaged,
     platform = process.platform,
@@ -464,7 +455,6 @@ export class InstalledApps {
   }: InstalledAppsOptions) {
     this.home = home;
     this.installDir = installDir;
-    this.legacyDirs = legacyDirs;
     this.template = template;
     this.packaged = packaged;
     this.platform = platform;
@@ -523,20 +513,14 @@ export class InstalledApps {
     writeJsonAtomicSync(recordPathOf(this.home, record.installId), record);
   }
 
-  /** The install folders: this one, and the ones of before the rename. */
+  /** The install folder. */
   installDirs() {
-    return [this.installDir, ...this.legacyDirs];
+    return [this.installDir];
   }
 
-  /**
-   * The install folder `record`'s package is in: a folder of before the rename when the record names a package directly
-   * in one (compared as written: the package may be gone), else the install folder. Its staging folder is the one a
-   * rebuild uses (beside the package: the swap is a rename).
-   */
-  folderOf(record: Pick<InstallRecord, 'bundlePath'>) {
-    const written = (path: string) => resolve(path).normalize('NFC');
-    const dir = written(dirname(record.bundlePath));
-    return this.legacyDirs.find((legacy) => written(legacy) === dir) ?? this.installDir;
+  /** The install folder `record`'s package is in. */
+  folderOf(_record: Pick<InstallRecord, 'bundlePath'>) {
+    return this.installDir;
   }
 
   /** The packages in the install folders whose `artifact-app.json` names `record` (where a package renamed or moved went). */
@@ -686,8 +670,7 @@ export class InstalledApps {
 
   reconcileInstalled(record: InstallRecord): ReconcileVerdict {
     if (!this.ops.exists(record.bundlePath)) {
-      // Renamed in the install folder: exactly one package there names the record, and its signature checks (the folder
-      // of before the rename counts as the install folder too).
+      // Renamed in the install folder: exactly one package there names the record, and its signature checks.
       const found = this.packagesOf(record);
       if (found.length > 1) return { action: 'repair', reason: 'duplicates', detail: found.join(', ') };
       if (found.length === 1) {
@@ -801,37 +784,7 @@ export class InstalledApps {
     const ids = [...new Set(readRecords(this.home).map(({ record }) => record.artifactId))];
     const out: Record<string, (ReconcileVerdict & { installId: string })[]> = {};
     for (const id of ids) out[id] = await this.serial(id, () => this.reconcileOne(id));
-    this.removeEmptyLegacyDirs();
     return out;
-  }
-
-  /**
-   * Removes the install folders of before the rename that hold no app any more (nothing but an empty staging folder and
-   * the Finder's `.DS_Store`), and no record of this home names; answers the ones removed.
-   */
-  removeEmptyLegacyDirs() {
-    const removed: string[] = [];
-    if (!this.ops.removeEmptyFolder) return removed;
-    const named = new Set(readRecords(this.home).map(({ record }) => this.folderOf(record)));
-    for (const dir of this.legacyDirs) {
-      if (named.has(dir)) continue;
-      let names: string[];
-      try {
-        names = readdirSync(dir);
-      } catch {
-        continue;
-      }
-      if (!names.every((name) => name === '.DS_Store' || name === '.staging')) continue;
-      try {
-        if (this.ops.removeEmptyFolder(dir)) {
-          removed.push(dir);
-          this.log(`installed apps: ${dir} holds no app any more: removed`);
-        }
-      } catch (error) {
-        this.log(`installed apps: ${dir}: ${errorInfo(error).message ?? error}`);
-      }
-    }
-    return removed;
   }
 
   /**
@@ -1229,7 +1182,7 @@ export class InstalledApps {
   async rebuild(record: InstallRecord, { allowCopy = false, releaseDaemon = true }: RebuildOptions = {}): Promise<RebuildOutcome> {
     const { artifactId, installId } = record;
     if (this.isRunning(record)) return { rebuilt: false, stillRunning: true };
-    // In the package's own install folder (the one of before the rename, for an app installed then).
+    // In the package's own install folder.
     const folder = this.folderOf(record);
     const staging = stagingDirOf(folder);
     const fresh = newBundleOf(folder, installId);

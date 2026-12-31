@@ -182,7 +182,6 @@ export function openHandoff(options: OpenHandoffOmpOptions = {}): (omp: OmpExten
 }
 
 function setup(omp: OmpExtensionAPI, options: OpenHandoffOmpOptions): void {
-  // Our variables' names from before 0.23 (`OPEN_HANDOFF_*`) count, as their new ones.
   // Off in this session (`OPEN_HANDOFF_PLUGIN=off`): an app that runs OMP brings Open Handoff itself.
   if (pluginOff()) return;
   const log = options.log ?? (process.env.OMP_OPEN_HANDOFF_DEBUG ? (line: string) => process.stderr.write(`${line}\n`) : () => undefined);

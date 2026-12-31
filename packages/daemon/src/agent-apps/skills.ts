@@ -4,7 +4,7 @@
  * run the global copy (a few KB, fit to commit).
  *
  * Found where `installs.json` says, and in the skills folders known here (`~/.agents/skills`, and every harness
- * profile's `skillsDir`): a folder `open-handoff` (or `open-handoff`, the name before 0.23) is a full copy when it
+ * profile's `skillsDir`): a folder `open-handoff` is a full copy when it
  * has `vendor/runtime.json`, a light one when its SKILL.md says `generated-by: open-handoff <version>`; a link is
  * shown and never changed (`dev`). Anything else of that name is not ours and is left alone.
  *
@@ -391,8 +391,7 @@ export async function installSkill(ctx: AgentsContext, place: SkillPlace, option
 }
 
 /**
- * `agents skill update <path>`: a copy found here brought to this version, in its own form. A copy under the old name
- * (`open-handoff`) is written under the new one beside it, and the old folder removed. A project copy's links lead to
+ * `agents skill update <path>`: a copy found here brought to this version, in its own form. A project copy's links lead to
  * the same folder, so they stay as they are.
  */
 export async function updateSkill(ctx: AgentsContext, target: string, options: SkillActionOptions = {}): Promise<AgentsActionResult> {

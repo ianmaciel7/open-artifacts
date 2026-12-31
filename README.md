@@ -144,19 +144,11 @@ A package npm doesn't have yet is claimed once from a computer before its first 
 `node scripts/publish-npm.mjs --claim` publishes its staged version and sets the workflow as its trusted publisher.
 `node scripts/publish-npm.mjs` publishes from a computer too (`--dry-run` to look first).
 
-0.23.0, the first release as Open Handoff, is also published once under the old names, from a computer, so that what
-was installed by them updates onto it: `node scripts/build-npm.mjs --legacy` stages `@open-handoff/cli`,
-`dsh-open-handoff`, `pi-open-handoff` and `omp-open-handoff`, `node scripts/publish-npm.mjs --legacy` publishes
-them, and `node scripts/publish-npm.mjs --deprecate-legacy` then marks the old names deprecated (see
-[Build, test and release](docs/references/build-test-release.md#releasing)).
-
 Open Handoff Desktop uses the same version, with separate `desktop-v<version>` tags. Its [Desktop release workflow](.github/workflows/desktop-release.yml)
 signs the macOS app with Developer ID, notarizes it and publishes ZIP / DMG assets and update metadata to GitHub, with
 a Windows x64 installer and portable ZIP (not code signed yet) in the same release. The signed macOS Apple Silicon app
 checks GitHub for desktop updates by default; a button beside Settings in the sidebar offers download with progress
-and restart to install, and the update brings the matching local service with it. Automatic download is optional. Open
-Artifact Desktop 0.19.x updates to it in place and keeps its settings, sign-ins, installed artifact apps and
-`open-handoff://` links.
+and restart to install, and the update brings the matching local service with it. Automatic download is optional.
 See [desktop release setup](apps/desktop/RELEASING.md).
 
 ## Repository layout

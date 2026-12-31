@@ -20,11 +20,6 @@ artifact's address on the site in `artifact`. It sends nothing else and ignores 
 Every message is an object with the key `openHandoff` naming it. Host protocol version: `1` (`HOST_PROTOCOL`). Text
 fields are cut to 8000 characters (`MAX_HOST_TEXT`).
 
-Before the rename (0.22 and earlier) the key was `openHandoff`. The Shell, the home page and the kit send both keys, and
-read a message that has only `openHandoff` as if it had `openHandoff`, so a host on an older kit and a newer Shell (or
-the other way round) still understand each other. Write `openHandoff`; a Shell from before the rename may also send an
-artifact as `open-handoff://artifact/<id>`.
-
 ## Host → Shell
 
 | Message | Fields | |

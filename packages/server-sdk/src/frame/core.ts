@@ -157,8 +157,6 @@ export function mountFrameCore(root: string, env: FrameEnv): FrameCore {
 
 /** Where a served page loads the Frame Runtime from (sendIndex puts it first in the page's <head>). */
 const RUNTIME_SRC = '/_runtime/open-handoff-frame.js';
-/** {@link RUNTIME_SRC} before the rename: a page that saved its own document then may still hold it. */
-const LEGACY_RUNTIME_SRC = '/_runtime/open-handoff-frame.js';
 /** The page side of `sample`, which the runtime loads on the page's first `use("sample")` (client/sample.ts). */
 const SAMPLE_SRC = '/_runtime/open-handoff-sample.js';
 /** The page side of `mcp`, loaded on the page's first `use("mcp")` (client/mcp.ts); its inner shell side, `/mcp-shell.js`. */
@@ -189,7 +187,7 @@ export function withoutFrameRuntime(html: string): string {
   return html
     .replaceAll(SECURE_CONTEXT_SHIM, '')
     .replace(/<script>window\.__FRAME_PREAMBLE=[^<]*<\/script>/g, '')
-    .replace(new RegExp(`<script src="(?:${[RUNTIME_SRC, LEGACY_RUNTIME_SRC, PAGE_SRC].map((src) => src.replace(/[.]/g, '\\.')).join('|')})"></script>`, 'g'), '');
+    .replace(new RegExp(`<script src="(?:${[RUNTIME_SRC, PAGE_SRC].map((src) => src.replace(/[.]/g, '\\.')).join('|')})"></script>`, 'g'), '');
 }
 
 /** The origins one request is answered with ({@link FrameCore.originsOf}). */

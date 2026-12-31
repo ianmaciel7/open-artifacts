@@ -1374,14 +1374,6 @@ describe('the service panel and the runtime, as the page is sent them', async ()
       assert.equal(libraryDefaultFolder(home, { workspace: `${home}-workspace`, userHome: '/u' }), join(`${home}-workspace`, 'artifacts'));
       writeFileSync(join(home, 'settings.json'), JSON.stringify({ homeWorkspace: '~/Mine', artifactsDir: 'made' }));
       assert.equal(libraryDefaultFolder(home, { workspace: `${home}-workspace`, userHome: '/u' }), resolve('/u', 'Mine', 'made'));
-      // Nothing saved: ~/OpenHandoff, the folder before 0.23, while ~/OpenHandoff is not there; then the new one.
-      const user = join(base, 'user');
-      const plain = join(base, 'plain-home');
-      mkdirSync(plain);
-      mkdirSync(join(user, 'OpenHandoff'), { recursive: true });
-      assert.equal(libraryDefaultFolder(plain, { userHome: user }), join(user, 'OpenHandoff', 'artifacts'));
-      mkdirSync(join(user, 'OpenHandoff'));
-      assert.equal(libraryDefaultFolder(plain, { userHome: user }), join(user, 'OpenHandoff', 'artifacts'));
     } finally {
       rmSync(base, { recursive: true, force: true });
     }
@@ -1922,8 +1914,6 @@ describe('open-handoff:// links', async () => {
       'open-handoff://install?entry=%E0%A4%A@sample',
       'open-handoff://install?url=https://example.com/x.zip',
       'open-handoff://install/x?entry=translate@sample',
-      // An install link came after the rename: the old scheme never had one.
-      'open-handoff://install?entry=translate@sample',
       `open-handoff://install?entry=${'x'.repeat(400)}@sample`,
       null,
       7,
@@ -1960,7 +1950,7 @@ describe('open-handoff:// links', async () => {
 describe("the package's Info.plist additions", async () => {
   const { infoPlistAdditions, urlSchemeFromEnv, USAGE_DESCRIPTIONS } = await import('../scripts/info-plist.ts');
 
-  it("only the devices' usage descriptions by default; the URL type of open-handoff:// (and open-handoff://, the scheme of before) only with OA_DESKTOP_URL_SCHEME=1", () => {
+  it("only the devices' usage descriptions by default; the URL type of open-handoff:// only with OA_DESKTOP_URL_SCHEME=1", () => {
     assert.deepEqual(Object.keys(USAGE_DESCRIPTIONS), ['NSCameraUsageDescription', 'NSMicrophoneUsageDescription', 'NSLocationUsageDescription', 'NSLocationWhenInUseUsageDescription']);
     assert.deepEqual(infoPlistAdditions(), USAGE_DESCRIPTIONS);
     assert.deepEqual(infoPlistAdditions({ urlScheme: urlSchemeFromEnv({}) }), USAGE_DESCRIPTIONS);
@@ -1968,7 +1958,7 @@ describe("the package's Info.plist additions", async () => {
     assert.equal(urlSchemeFromEnv({ OA_DESKTOP_URL_SCHEME: '1' }), true);
     assert.deepEqual(infoPlistAdditions({ urlScheme: true, bundleId: 'dev.openhandoff.desktop' }), {
       ...USAGE_DESCRIPTIONS,
-      CFBundleURLTypes: [{ CFBundleURLName: 'dev.openhandoff.desktop.link', CFBundleURLSchemes: ['open-handoff', 'open-handoff'], CFBundleTypeRole: 'Viewer' }],
+      CFBundleURLTypes: [{ CFBundleURLName: 'dev.openhandoff.desktop.link', CFBundleURLSchemes: ['open-handoff'], CFBundleTypeRole: 'Viewer' }],
     });
   });
 });

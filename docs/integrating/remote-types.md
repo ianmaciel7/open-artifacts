@@ -82,15 +82,6 @@ policy for each remote type. `embedOrigins()` lists them with
 `kind: "url"` and `remote: true`; [`examples/harness-node/allowlist.mjs`](../../examples/harness-node/allowlist.mjs)
 leaves them out until `trust(origin)`.
 
-## Type servers from before the rename
-
-A type server built before the rename, on this computer or another, answers `/__open-handoff/*` rather than
-`/__open-handoff/*`. The daemon asks the new path first; on a 404 it asks the older one, and from then on goes there
-at once, calling reserved actions by their older names (`open-handoff.db.*`, `open-handoff.comments.*`). Its ready
-line and health may carry only the older marker, `openHandoff`; both are accepted. A server on the current
-`@openhandoff/server-sdk` answers both paths and both markers, reads the `OPEN_HANDOFF_*` variables an older daemon
-sets, and falls back from `/api/open-handoff.type.*` to `/api/open-handoff.type.*` the same way.
-
 ## Checking it
 
 `open-handoff doctor` probes each enabled remote type with a plain GET (no body, no token, no secret, no path, no

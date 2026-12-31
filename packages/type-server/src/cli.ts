@@ -28,7 +28,6 @@
  * `serve` itself and the other commands still work on the folder directly.
  */
 
-// First: the variables' names from before 0.23 count, before any module below reads one.
 import { spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { existsSync, openSync } from 'node:fs';

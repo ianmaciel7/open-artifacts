@@ -11,8 +11,7 @@ import type { AppPlist } from '../lib/plist.ts';
 /**
  * "Install as app", after the install (`npm run package` first; `npm run test:packaged`): the dialog state by state,
  * a desktop app that moved (the daemon from the app's own executable; the record following it), an agent's open with
- * "Open in App" off, a package renamed or moved in the Finder, an app in the install folder of before the rename
- * (`~/Applications/Open Handoff Apps`), refresh and repair, and uninstall (running and quitting
+ * "Open in App" off, a package renamed or moved in the Finder, refresh and repair, and uninstall (running and quitting
  * by itself; unsaved work kept, so given up after the timeout; not running; a new install id each time).
  *
  * As in `installed-apps.test.ts`: one throwaway profile (HOME, the Open Handoff home, the install folder under that
@@ -313,50 +312,6 @@ describe('install as app: the dialog, moves in the Finder, refresh, repair, unin
     const back = await apps('state', id);
     assert.deepEqual([back.state, appField(back, 'installId').installId], ['installed', one.installId], js(back));
   });
-
-  it(
-    'installed before the rename (in ~/Applications/Open Handoff Apps): claimed there by the app, listed and refreshed there by the desktop app; moved to the folder of now, claimed, and the emptied folder removed',
-    T,
-    async () => {
-      // No daemon running from this app's package (a refresh at start leaves such an app): the app starts the daemon
-      // from the desktop app its record names.
-      await stopAll();
-      const legacyDir = join(profile.home, 'Applications', 'Open Handoff Apps');
-      const now = one.bundle;
-      const there = join(legacyDir, 'Harbour then.app');
-      mkdirSync(legacyDir, { recursive: true });
-      renameSync(now, there);
-      try {
-        const app = await startApp(there);
-        const ready = await app.ready();
-        assert.equal(ready.problem, null, js(ready));
-        assert.match(app.lines.join('\n'), /claimed its record: .* is now .*\/Open Handoff Apps\/Harbour then\.app/);
-        assert.equal(record().bundlePath, there);
-        await stopApp(app, { force: true });
-
-        const version = record().templateVersion;
-        patchRecord({ templateVersion: '0.0.0+old' });
-        await startDesktop();
-        await present(desktop).line(/installed apps: refreshed at start .*"refreshed"/, 60_000);
-        const state = await apps('state', id);
-        assert.deepEqual(
-          [state.state, appField(state, 'installId').installId, appField(state, 'bundlePath').bundlePath],
-          ['installed', one.installId, there],
-          js(state),
-        );
-        assert.equal(record().templateVersion, version);
-        checkPackage(there, one.installId);
-      } finally {
-        if (existsSync(there)) renameSync(there, now);
-      }
-      const back = await apps('state', id);
-      assert.deepEqual([back.state, appField(back, 'bundlePath').bundlePath], ['installed', now], js(back));
-      await stopDesktop();
-      await startDesktop();
-      await present(desktop).line(/installed apps: .*Open Handoff Apps holds no app any more: removed/, 20_000);
-      assert.equal(existsSync(legacyDir), false);
-    },
-  );
 
   it(
     'refresh: busy while it rebuilds; Update in the dialog when stale; at start for an app that does not run; same id, path and bundle id, signed, it starts',

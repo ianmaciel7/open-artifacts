@@ -113,16 +113,10 @@ node scripts/build-wasm.mjs   # 需要 cargo + wasm32-unknown-unknown、wasm-bin
 在本机也可以运行 `node scripts/publish-npm.mjs` 发布 npm 包，可加 `--dry-run` 预览。
 新包首次发布时，用 `node scripts/publish-npm.mjs --claim` 发布已准备好的包，并将工作流设为其 trusted publisher。
 
-0.23.0 是改名为 Open Handoff 后的第一版，还要在本机用旧名字再发一次，让按旧名字装的东西能更新上来：
-`node scripts/build-npm.mjs --legacy` 准备 `@open-handoff/cli`、`dsh-open-handoff`、`pi-open-handoff` 和 `omp-open-handoff`，
-`node scripts/publish-npm.mjs --legacy` 发布它们，之后 `node scripts/publish-npm.mjs --deprecate-legacy` 把旧名字标为 deprecated
-（见 [Build, test and release](docs/references/build-test-release.md#releasing)）。
-
 Open Handoff Desktop 共用版本号，使用独立的 `desktop-v<版本>` tag。[Desktop release 工作流](.github/workflows/desktop-release.yml)
 为 macOS 应用完成 Developer ID 签名、Apple 公证并在 GitHub 发布 ZIP / DMG 和更新清单，同一个 release 里还有 Windows x64
 安装程序和免安装 ZIP（暂未做代码签名）。macOS Apple Silicon 正式签名版默认从
 GitHub 检查桌面应用更新；有更新时，侧边栏“设置”右边显示更新按钮，点击可查看下载进度并重启安装，本机服务随之一起更新，也可开启自动下载。
-Open Handoff Desktop 0.19.x 会原地更新到它，设置、登录状态、装成应用的作品和 `open-handoff://` 链接都保留。
 配置见[桌面应用发布指南](apps/desktop/RELEASING.zh-CN.md)。
 
 ## 仓库结构

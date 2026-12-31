@@ -225,7 +225,6 @@ export interface AdapterConnection {
   /** Takes `event` notifications. */
   subscribed: boolean;
   readonly polling: boolean;
-  /** Connected with the names from before the rename (see {@link wakeForPeer}). */
   /** Sessions attached through it, by key. */
   readonly sessions: Map<string, SessionRef>;
   /** Calls the adapter. */

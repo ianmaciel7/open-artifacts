@@ -25,7 +25,7 @@
  * In a repository checkout without vendor/ (before `node scripts/build-skill.mjs`), the daemon runs from source.
  */
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, lstatSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -44,13 +44,6 @@ if (!existsSync(bin)) {
 // ---------------------------------------------------------------- the daemon's environment
 
 const env = process.env;
-// Our variables' names before 0.23 (`OPEN_HANDOFF_*`, when Open Handoff was "Open Handoff"), which an older plugin,
-// hook or shell profile may still set: each counts under its new name when that one is not set.
-for (const key of Object.keys(env)) {
-  if (!key.startsWith('OPEN_HANDOFF_')) continue;
-  const name = `OPEN_HANDOFF_${key.slice('OPEN_HANDOFF_'.length)}`;
-  if (env[name] === undefined) env[name] = env[key];
-}
 /** Points a daemon variable at a vendored folder, unless the environment already names one. */
 const folder = (name, dir) => {
   if (!env[name] && existsSync(dir)) env[name] = dir;
@@ -84,14 +77,6 @@ if (!env.OPEN_HANDOFF_PLUGIN_DIR && pluginDir) env.OPEN_HANDOFF_PLUGIN_DIR = plu
 const home = (() => {
   const expand = (named) => resolve(named === '~' ? homedir() : named.startsWith('~/') ? join(homedir(), named.slice(2)) : named);
   if (env.OPEN_HANDOFF_HOME) return expand(env.OPEN_HANDOFF_HOME);
-  // The home before 0.23 while it is a folder (not the link the daemon leaves once it has moved it): the daemon uses it
-  // until it moves it, and keeps it when both are there.
-  try {
-    const old = lstatSync(expand('~/.agents/open-handoff'));
-    if (old.isDirectory() && !old.isSymbolicLink()) return expand('~/.agents/open-handoff');
-  } catch {
-    /* no old home */
-  }
   return expand('~/.agents/open-handoff');
 })();
 const shippedProfiles = env.OPEN_HANDOFF_HARNESS_PROFILES || (bin === vendoredBin ? join(vendor, 'harnesses') : resolve(dirname(sourceBin), '..', '..', 'harnesses'));

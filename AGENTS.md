@@ -192,8 +192,7 @@ Desktop's package and lockfile share the runtime version. Its `desktop-vx.y.z` t
 `.github/workflows/desktop-release.yml`: the macOS build (Developer ID signing, notarization, native checks) and the
 Windows x64 build (Squirrel installer and portable ZIP, unsigned, native checks), published together as immutable
 GitHub assets. Release packaging also generates `open-handoff-updates-darwin-arm64.json` from the signed ZIP for the
-desktop updater, plus the files Open Handoff 0.19.x apps update from (`desktop-updates-darwin-arm64.json`, the ZIP
-under its old name). Use `mode=validate` before the first release; secrets live in `macos-release`. See
+desktop updater. Use `mode=validate` before the first release; secrets live in `macos-release`. See
 `apps/desktop/RELEASING.md` (EN / zh-CN).
 
 ## Progressive-loading references

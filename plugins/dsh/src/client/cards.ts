@@ -83,7 +83,7 @@ export interface SessionEventLike {
 
 const str = (value: unknown) => (typeof value === 'string' ? value : '');
 
-/** Our wake kind; a chat's history from before the rename holds the older one. */
+/** Whether `kind` is our wake kind. */
 const isWakeKind = (kind: unknown): boolean => kind === WAKE_SOURCE_KIND;
 
 /** Whether the event is a wake message of ours, as it is added to the chat. */
