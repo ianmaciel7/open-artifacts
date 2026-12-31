@@ -5,16 +5,6 @@ name: Desktop release
 on:
   push:
     tags: ['desktop-v*']
-  workflow_dispatch:
-    inputs:
-      mode:
-        description: Validate credentials, build a candidate, or publish an existing desktop tag
-        type: choice
-        options: [validate, package, publish]
-        default: validate
-      tag:
-        description: Existing desktop-v<version> tag (required for publish; optional otherwise)
-        type: string
 
 permissions: {}
 
