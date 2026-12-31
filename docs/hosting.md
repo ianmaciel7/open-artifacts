@@ -646,7 +646,7 @@ agent reads of a comment with marks is in [Connecting agents](connecting-agents.
 - **E-mail and password** (`password`). There is no sign-up and no e-mail is sent. Sign in another way (the owner key
   or a provider), then within 10 minutes open `/auth/password/set` and choose a password of at least 12 characters. A
   forgotten password is replaced the same way. The account needs a verified address (for the owner: `OA_OWNERS`). A new
-  password signs the account's other browsers out, and 10 tries rest the password for 15 minutes.
+  password signs the account's other browsers out, and 10 tries rest the password for 15 minutes. On Cloudflare, one network address gets 5 tries in 15 minutes.
 - **Linking accounts by email** (`OA_ACCOUNT_LINKING`). By default (`email`), a new identity joins an active account
   only when both have verified the same address. If the account has that address unverified, the site checks
   `OA_SIGNUP` first. If allowed, it moves the address to a separate new account and records `user.email_moved`.
