@@ -4986,7 +4986,7 @@ class Component extends DCLogic { ${logic} }
         assert.ok(edited, `the artboard it wrote says so: ${JSON.stringify(shown)}`);
         assert.ok(working.x > edited.x, `the working outline is on the selected artboard, right of the one written: ${JSON.stringify(shown)}`);
         assert.equal(shown.filter(chip => chip.text === 'Agent is working').length, 1, 'the written artboard is not also marked as being worked on');
-        assert.equal(await page.evaluate(`document.querySelectorAll('[data-presence-layer] .agent-cursor').length`), 1, 'the agent\'s pointer is on the artboard being worked on');
+        assert.equal(await page.evaluate(`document.querySelectorAll('[data-presence-layer] .agent-glow').length`), 1, 'the light is on the artboard being worked on');
         assert.equal(await page.evaluate(`document.querySelectorAll('[data-presence-layer] .agent-check').length`), 1, 'the written artboard is ticked');
         assert.ok(await page.waitFor(`!${chips}.some(chip => chip.text === 'Agent is working')`, 20000), 'the outline goes when the agent stops');
         assert.deepEqual(page.problems, []);
