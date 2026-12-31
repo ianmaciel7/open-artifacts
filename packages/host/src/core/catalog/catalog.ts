@@ -868,6 +868,32 @@ export class Catalog {
     ]);
   }
 
+  /** Lets a removed user sign in again. Their sessions and tokens stay ended. */
+  async enableUser(id: string): Promise<void> {
+    await this.driver.run('UPDATE users SET disabled_at = NULL WHERE id = ?', [id]);
+  }
+
+  // -------------------------------------------------------------------------
+  // Invites
+
+  async addInvite(email: string, invitedBy: string): Promise<void> {
+    await this.driver.run('INSERT INTO invites (email, invited_by, created_at) VALUES (?, ?, ?) ON CONFLICT (email) DO NOTHING', [normalizeEmail(email), invitedBy, this.#iso()]);
+  }
+
+  async hasInvite(email: string): Promise<boolean> {
+    return (await this.driver.get<{ email: string }>('SELECT email FROM invites WHERE email = ?', [normalizeEmail(email)])) !== undefined;
+  }
+
+  async listInvites(): Promise<{ email: string; createdAt: string }[]> {
+    const rows = await this.driver.all<{ email: string; created_at: string }>('SELECT email, created_at FROM invites ORDER BY created_at, email');
+    return rows.map((row) => ({ email: row.email, createdAt: row.created_at }));
+  }
+
+  /** Whether there was one to remove. */
+  async removeInvite(email: string): Promise<boolean> {
+    return (await this.driver.run('DELETE FROM invites WHERE email = ?', [normalizeEmail(email)])).changes === 1;
+  }
+
   // -------------------------------------------------------------------------
   // Identities
 
