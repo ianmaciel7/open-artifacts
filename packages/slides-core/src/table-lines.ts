@@ -182,7 +182,7 @@ function linesOf(table: TableNode, axis: TableAxis, lines: readonly number[]): n
 }
 
 function scaledWidth(style: StyleMap, share: number): StyleMap {
-  const width = /^(\d*\.?\d+)(px|%)$/.exec(style.width ?? '');
+  const width = /^((?:\d*\.)?\d+)(px|%)$/.exec(style.width ?? '');
   return width ? { ...style, width: `${Math.round(Number(width[1]) * share * 100) / 100}${width[2]}` } : style;
 }
 

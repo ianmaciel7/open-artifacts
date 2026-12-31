@@ -109,11 +109,11 @@ export type CommentsAction = (typeof COMMENTS_ACTIONS)[number];
 export const TAKE_OVER_OTHER_HOME =
   'If adopt answers that there is no such artifact, your Open Handoff uses another home than the app this message came from: do not adopt its folder (the app would not see your changes); tell the person, in one line, to send it from an app on your home or to connect you to the app\'s.';
 
-/** A file to write with `publish`: text, or base64 bytes; `null` deletes. */
-export type PublishFile = string | { content: string; encoding?: 'utf8' | 'base64' } | null;
+/** A file to write with `publish`: text, base64 bytes, or edits of the file as it is; `null` deletes. */
+export type PublishFile = string | { content: string; encoding?: 'utf8' | 'base64' } | { edits: Array<{ old: string; new: string }> } | null;
 
 /** How to give `files` when a list of them was not readable. */
-export const PUBLISH_FILES_FIX = 'files: {"<rel/path>": "<text>"}, {"<rel/path>": {"content": "<base64>", "encoding": "base64"}}, or null to delete it.';
+export const PUBLISH_FILES_FIX = 'files: {"<rel/path>": "<text>"}, {"<rel/path>": {"content": "<base64>", "encoding": "base64"}}, {"<rel/path>": {"edits": [{"old": "…", "new": "…"}]}}, or null to delete it.';
 
 const LIST_FILE_KEYS = new Set(['path', 'content', 'encoding']);
 
@@ -184,6 +184,8 @@ export interface ArtifactArgs {
   path?: string;
   /** read: several files at once. */
   paths?: string[];
+  /** read with path: the lines to return ("12-40", from 1); the sha256 is still the whole file's. */
+  lines?: string;
   /** read: the files as this version (from `history`) left them. */
   at?: number;
   /** history: every kept version, not only the newest 30. */
@@ -534,7 +536,7 @@ const ARTIFACT_SCHEMA: ToolInputSchema = {
     files: {
       type: 'object',
       additionalProperties: true,
-      description: 'publish with url: files to write under the artifact root, as {"rel/path": "text"} or {"rel/path": {"content": "...", "encoding": "base64"}}; null deletes.',
+      description: 'publish with url: files to write under the artifact root, as {"rel/path": "text"} or {"rel/path": {"content": "...", "encoding": "base64"}}; null deletes. To change part of a text file, {"rel/path": {"edits": [{"old": "...", "new": "..."}]}} with its if_match: each old must occur exactly once, else nothing is written.',
     },
     if_match: {
       type: 'object',
@@ -562,6 +564,7 @@ const ARTIFACT_SCHEMA: ToolInputSchema = {
     related: { type: 'boolean', description: 'quickstart: list existing artifacts the recommended type can build on{{#design-system}}, such as design systems{{/}} (default true){{#design-system}}; a default design system comes first, marked default{{/}}.' },
     path: { type: 'string', description: "read: one file or folder under the root (omitted: the record and the file list). With type_url: one of the type's reference files (reference/<file>)." },
     paths: { type: 'array', items: { type: 'string' }, description: 'read: several files under the root at once.' },
+    lines: { type: 'string', description: 'read with path: only these lines of the file, as "12-40" (from 1); the result has total_lines and next_line.' },
     at: { type: 'integer', description: 'read: the files (path, paths, or without either the file list) as this version left them: its n from history.' },
     all: { type: 'boolean', description: 'history: every kept version, not only the newest 30.' },
     name: { type: 'string', description: "call: the action's name (check, upload, ...; read with url lists them; media is every local type's{{#docs}}, send a doc's{{/}}). help: an action of this tool, or a topic." },
@@ -681,9 +684,9 @@ const DESCRIPTIONS: Record<ToolName, string> = {
     'Make and change artifacts: typed folders of files that open as live pages the person can view, edit, comment on and export.{{#docs}} To send an existing local doc to WeChat Official Account drafts (微信公众号草稿箱), Feishu (飞书), Google Docs or a blog, check send_targets from read {url} first. Use call {url, name: "send", args: {}} for fields and permissions. WeChat saves drafts only.{{/}} Actions:',
     '- quickstart {intent, type?}: call first for a new artifact. With type (or an intent that names a type exactly) it returns the call that creates it, the steps for this app and similar artifacts that already exist — and if type is not installed locally, searches the official marketplace (open-handoff) and installs an exact match automatically. With any other intent it returns the catalog of installed templates and types plus uninstalled official_templates: choose one and call quickstart again with its type.',
     '- list {scope: "mine" | "all" | "types" | "folders", type?, query?}: find existing artifacts (each with its library_folder when it is in one), the installed types, or the person\'s library folders.',
-    "- publish {type_url, title, folder?, open?}: create an artifact; the result carries its root folder and the type's instructions. publish {url, files, if_match?, check?}: write files when you have no file tools of your own.{{#page}} A page artifact also takes capabilities (on create or write): the runtime capabilities its page may use.{{/}}",
+    "- publish {type_url, title, folder?, open?}: create an artifact; the result carries its root folder and the type's instructions. publish {url, files, if_match?, check?}: write files when you have no file tools of your own; a value {edits: [{old, new}]} changes passages of a file without sending it whole (needs its if_match).{{#page}} A page artifact also takes capabilities (on create or write): the runtime capabilities its page may use.{{/}}",
     '- move {url, library_folder, from?}: file an artifact in a library folder (fld_..., from list scope "folders"), or at the top level ("top"). Only when the person asks.',
-    "- read {url, path? | paths?, limit?, cursor?}: the artifact's record, files and actions, or some of its files with their sha256 (file listings page with limit and cursor). With at: the files as that version left them. read {type_url}: a type's instructions, before creating; with path (reference/<file>), one of the reference files those instructions name.",
+    "- read {url, path? | paths?, limit?, cursor?, lines?}: the artifact's record, files and actions, or some of its files with their sha256 (file listings page with limit and cursor). With path, lines 12-40: part of one file. With at: the files as that version left them. read {type_url}: a type's instructions, before creating; with path (reference/<file>), one of the reference files those instructions name.",
     '- history {url, all?}: its versions, newest first, as the page\'s History panel numbers them: who changed which files when, notes, restores. open marks a newest version its author may still add to.{{#docs|sheets}} {{or docs:A doc|sheets: a Sheet}} keeps its versions its own way.{{/}}',
     '- open {url, panel?}: show it to the person in the computer\'s browser (or the app, when it shows pages), once its content is written. When your app has a built-in browser, open view_url there instead. panel "share" or "export" opens its Share panel or Export page for them.',
     "- call {url, name, args?}: run one of the type's actions (check, upload, ...). A long one answers {task, pending: true}; its result comes later as a message.",

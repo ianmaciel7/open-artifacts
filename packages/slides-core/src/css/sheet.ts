@@ -168,7 +168,7 @@ function matchesQuery(query: string, viewport: MediaViewport): boolean {
     text = text.slice(4).trim();
   } else if (text.startsWith('only ')) text = text.slice(5).trim();
   let result = true;
-  for (const raw of text.split(/\s+and\s+/)) {
+  for (const raw of text.split(/(?<!\s)\s+and\s+/)) {
     const part = raw.trim();
     if (!part) continue;
     if (part === 'screen' || part === 'all') continue;
@@ -176,7 +176,7 @@ function matchesQuery(query: string, viewport: MediaViewport): boolean {
       result = false;
       break;
     }
-    const feature = /^\(\s*([a-z-]+)\s*(?::\s*([^)]+))?\)$/.exec(part);
+    const feature = /^\(\s*([a-z-]+)\s*(?::([^)]+))?\)$/.exec(part);
     if (!feature || !matchesFeature(feature[1]!, feature[2]?.trim(), viewport)) {
       result = false;
       break;

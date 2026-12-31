@@ -48,5 +48,6 @@ jobs:
             deploy/cloudflare/dist/site
             deploy/cloudflare/dist/assets
           include-hidden-files: true
-          retention-days: 1
+          # fork-preview.yml publishes it again when the setup changes on main, for as long as the preview is open.
+          retention-days: 30
           if-no-files-found: error

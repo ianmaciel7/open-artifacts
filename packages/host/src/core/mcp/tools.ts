@@ -49,6 +49,13 @@ import {
   PAGE_CONTENT_NOTICE,
   PUBLISH_FILES_FIX,
   publishFilesOfList,
+  applyFileEdits,
+  FILE_EDITS_FIX,
+  fileEditsOf,
+  isFileEdits,
+  lineRangeOf,
+  sliceLines,
+  type FileEdit,
   ANNOTATION_DIR,
   CARD_PAGE_META,
   INLINE_VIEW_FRAGMENT,
@@ -107,6 +114,7 @@ import type { McpConfig } from './config.ts';
 import type { McpScope } from './metadata.ts';
 import type { McpServices, McpTypeAction, McpTypeInfo } from './services.ts';
 import { McpStore } from './store.ts';
+import { trimSlashes } from '@openhandoff/protocol';
 
 /** The author MCP writes are reported as (`artifact-touched`), so a linked daemon hears them. */
 export const MCP_AUTHOR = 'mcp';
@@ -1076,7 +1084,7 @@ export class HostTools {
       entries = listed.entries;
     } else entries = Object.entries(given as Record<string, unknown>);
     if (!entries.length) throw invalid('files is empty.');
-    const plan = entries.map(([rel, value]) => {
+    const plan: Array<{ clean: string; bytes: Uint8Array | null; edits?: FileEdit[] }> = entries.map(([rel, value]) => {
       const clean = checkedPath(rel);
       const folded = clean.toLowerCase();
       if (folded.startsWith('doc/') || folded.startsWith('sheet/')) {
@@ -1085,7 +1093,15 @@ export class HostTools {
         });
       }
       if (/(^|\/)(\.artifact[^/]*|\.sharing\.json|_blobs)(\/|$)/.test(clean)) throw httpError('bad_path', `${rel} is the artifact's own bookkeeping.`);
-      if (value === null) return { clean, bytes: null as Uint8Array | null };
+      if (value === null) return { clean, bytes: null };
+      if (isFileEdits(value)) {
+        const parsed = fileEditsOf(value);
+        if ('problem' in parsed) throw invalid(`${rel}: ${parsed.problem}`, FILE_EDITS_FIX);
+        if (!Object.keys(isRecord(args.if_match) ? args.if_match : {}).some((key) => checkedPath(key) === clean)) {
+          throw invalid(`${rel}: edits need if_match, the sha256 you read (or "*"). Nothing was written.`, FILE_EDITS_FIX);
+        }
+        return { clean, bytes: null, edits: parsed.edits };
+      }
       const content = typeof value === 'string' ? value : isRecord(value) ? value.content : undefined;
       if (typeof content !== 'string') throw invalid(`${rel}: give text, or {content, encoding: "base64"}.`);
       if (isRecord(value) && value.encoding === 'base64') {
@@ -1109,6 +1125,18 @@ export class HostTools {
         if (current !== expected) conflicts.push(path);
       }
       if (conflicts.length) return this.#conflict(id, conflicts);
+    }
+    // Edits apply to the file as it is now; one that does not fit stops the whole write.
+    for (const entry of plan) {
+      if (!entry.edits) continue;
+      if (plan.filter((other) => other.clean === entry.clean).length > 1) throw invalid(`${entry.clean}: give one entry for a file you edit. Nothing was written.`);
+      const file = await this.#s.files.read(id, entry.clean);
+      if (!file) throw httpError('not_found', `No file ${entry.clean} to edit: nothing was written.`);
+      const made = applyFileEdits(file.bytes, entry.edits);
+      if ('problem' in made) throw invalid(`${entry.clean}: ${made.problem} Nothing was written.`, 'Read that part again (read with path and lines) and give old exactly as it is.');
+      entry.bytes = made.bytes;
+      // Also with "*": a write that lands between this read and the write below is not overwritten.
+      expectations.set(entry.clean, file.etag);
     }
     const writes: LinkWrite[] = plan.map(({ clean, bytes }) => ({
       path: clean,
@@ -1182,14 +1210,16 @@ export class HostTools {
     budget: number,
     manifest?: Record<string, { etag: string; size: number }>,
     page: { offset: number; limit: number } = { offset: 0, limit: MAX_LIST_FILES },
+    range?: { from: number; count: number },
   ): Promise<Record<string, unknown>> {
-    const clean = cleanPath(path).replace(/\/+$/, '');
+    const clean = trimSlashes(cleanPath(path));
     const file = clean ? await this.#s.files.read(id, clean) : null;
     if (!file) {
       const all = manifest ?? (await this.#s.files.manifest(id));
       const prefix = clean ? `${clean}/` : '';
       const inside = Object.entries(all).filter(([p]) => p.startsWith(prefix));
       if (!inside.length) throw httpError('not_found', `No file ${path} in this artifact.`, { fix: 'Artifact {action: "read", url} lists its files.' });
+      if (range) throw invalid(`lines reads one file; ${path} is a folder.`);
       return { path: clean, ...pagedFiles(inside, page) };
     }
     const { bytes, etag } = file;
@@ -1197,6 +1227,7 @@ export class HostTools {
     if (budget <= 0) return { path: clean, bytes: bytes.byteLength, sha256: etag, note: 'Not read: this result is full. Read it on its own.' };
     const text = new TextDecoder().decode(bytes);
     const max = Math.min(MAX_READ, budget);
+    if (range) return { path: clean, bytes: bytes.byteLength, sha256: etag, ...sliceLines(text, range, max) };
     return {
       path: clean,
       bytes: bytes.byteLength,
@@ -1211,7 +1242,10 @@ export class HostTools {
       throw invalid('read needs url (an artifact) or type_url (a type).');
     }
     const { artifact, role } = await this.#reach(args.url, 'viewer', 'artifacts.read', 'read it');
-    if (args.at !== undefined) return this.#readAt(artifact, args);
+    const range = lineRangeOf(args.lines);
+    if (range && 'problem' in range) throw invalid(range.problem);
+    if (range && (!args.path || args.paths !== undefined)) throw invalid('lines reads one file: give path.');
+    if (args.at !== undefined) return this.#readAt(artifact, args, range);
     const id = artifact.id;
     const manifest = await this.#s.files.manifest(id);
     const { etags, changed } = await this.#changes(id);
@@ -1234,7 +1268,7 @@ export class HostTools {
       return { url: artifactUrl(id), files, ...seen };
     }
     const page = readPage(args);
-    if (args.path) return { ...(await this.#readOne(id, args.path, MAX_READ, manifest, page)), ...seen };
+    if (args.path) return { ...(await this.#readOne(id, args.path, MAX_READ, manifest, page, range)), ...seen };
     const type = this.#s.types.get(artifact.type);
     return {
       url: artifactUrl(id),
@@ -1384,7 +1418,7 @@ export class HostTools {
    * `read {url, path | paths, at}`: files as version `at` left them, shaped as `read` answers them now (text cut at the
    * same sizes); without a path, the files that version held.
    */
-  async #readAt(artifact: ArtifactRow, args: ArtifactArgs): Promise<ToolCallResult> {
+  async #readAt(artifact: ArtifactRow, args: ArtifactArgs, range?: { from: number; count: number }): Promise<ToolCallResult> {
     const n = args.at;
     if (typeof n !== 'number' || !Number.isInteger(n) || n < 1) throw invalid('at: a version number, as history lists them.', 'Artifact {action: "history", url} lists the versions.');
     const url = artifactUrl(artifact.id);
@@ -1393,7 +1427,7 @@ export class HostTools {
       if (args.paths.length > MAX_PATHS) throw invalid(`paths: at most ${MAX_PATHS} files at once.`);
     }
     const asked = args.paths ?? (args.path ? [args.path] : undefined);
-    const out = await this.#historyCall(artifact, HISTORY_ACTIONS.read, { n, ...(asked ? { paths: asked.map((p) => cleanPath(p).replace(/\/+$/, '')) } : {}) });
+    const out = await this.#historyCall(artifact, HISTORY_ACTIONS.read, { n, ...(asked ? { paths: asked.map((p) => trimSlashes(cleanPath(p))) } : {}) });
     const files = (Array.isArray(out.files) ? out.files : []) as Array<{ path: string; sha256: string | null; size?: number; content?: string; binary?: boolean; note?: string }>;
     if (!asked) {
       const page = readPage(args);
@@ -1406,6 +1440,7 @@ export class HostTools {
       if (budget <= 0) return { path: f.path, bytes: f.size ?? 0, sha256: f.sha256, note: 'Not read: this result is full. Read it on its own.' };
       const max = Math.min(MAX_READ, budget);
       budget -= Math.min(f.content.length, max);
+      if (range) return { path: f.path, bytes: f.size ?? 0, sha256: f.sha256, ...sliceLines(f.content, range, max) };
       return { path: f.path, bytes: f.size ?? 0, sha256: f.sha256, content: f.content.length > max ? `${f.content.slice(0, max)}\n...(cut at ${max} characters)` : f.content };
     });
     if (args.paths !== undefined) return { url, at: n, files: shaped };

@@ -44,7 +44,7 @@ function wordPattern(words: string): RegExp {
   const parts = words.split(' ').map((word) => {
     const starts = word.startsWith('=') || word.startsWith('<');
     const ends = word.startsWith('=') || word.endsWith('>');
-    const bare = word.replace(/^[=<]|>$/g, '').replace(/-/g, '\\-');
+    const bare = word.replace(/^[=<]|>$/g, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     return (starts ? '\\b' : '') + bare + (ends ? '\\b' : '');
   });
   return new RegExp(parts.join('|'), 'i');
