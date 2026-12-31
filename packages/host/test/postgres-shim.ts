@@ -1,5 +1,5 @@
 /**
- * Stands in for `src/node/sqlite.ts` when the host's tests run on Postgres (`postgres-catalog.test.ts`): `openSqlite(path)`
+ * Stands in for `src/node/sqlite.ts` when the host's tests run on Postgres (`postgres-fixture.ts`): `openSqlite(path)`
  * answers a driver over a database of its own. That is Postgres compiled to WebAssembly in this process (PGlite), with the
  * host's own translation of SQL and values; or, when `OA_TEST_DATABASE_URL` names a server where databases may be made,
  * the host's own driver over a real one.

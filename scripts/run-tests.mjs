@@ -34,6 +34,10 @@ export const ISOLATION_HAZARD =
 const SLOW_ISOLATED = [
   'packages/host-cloudflare/test/catalog-d1.test.ts',
   'packages/server-sdk/test/frame-snapshot.test.ts',
+  // One part for each of CI's three runners; keep the three together.
+  'packages/host/test/postgres-server-1.test.ts',
+  'packages/host/test/postgres-server-2.test.ts',
+  'packages/host/test/postgres-server-3.test.ts',
   'packages/host/test/postgres-catalog.test.ts',
   'packages/host/test/stored-host.test.ts',
   'packages/host/test/postgres-host.test.ts',

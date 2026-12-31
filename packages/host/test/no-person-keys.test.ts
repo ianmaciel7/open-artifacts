@@ -92,7 +92,7 @@ describe('no server keeps a person’s API keys', () => {
 
   /** Everything the site's database holds, as text. */
   async function kept(): Promise<string> {
-    // The table list of SQLite, or of Postgres (`postgres-catalog.test.ts` runs this test there too).
+    // The table list of SQLite, or of Postgres (`postgres-server-*.test.ts` run this test there too).
     const list = (sql: string): Promise<Array<{ name: string }>> => app.catalog.driver.all<{ name: string }>(sql);
     const tables = await list("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'").catch(() =>
       list('SELECT table_name AS name FROM information_schema.tables WHERE table_schema = current_schema()'),

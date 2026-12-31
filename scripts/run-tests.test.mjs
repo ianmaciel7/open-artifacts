@@ -32,7 +32,7 @@ test('discovers workspace test files and partitions pure vs isolated pools clean
   assert.deepEqual(firstThree, [
     'packages/host-cloudflare/test/catalog-d1.test.ts',
     'packages/server-sdk/test/frame-snapshot.test.ts',
-    'packages/host/test/postgres-catalog.test.ts',
+    'packages/host/test/postgres-server-1.test.ts',
   ]);
 
   // Pure chunks cover every pure file exactly once.
