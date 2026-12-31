@@ -9,9 +9,9 @@
  * Nothing here touches the DOM when imported, so the tests run it in Node.
  */
 import type { CardAction, PageApi, PageHost, SettingsApi } from '@openhandoff/library-page';
-import { deleteAnswer, folderList, pageView, RouteError, type PageArtifact, type PageFolder, type SettingsRoute } from '@openhandoff/library-page/library';
+import { deleteAnswer, folderList, pageView, typeTiles, RouteError, type PageArtifact, type PageFolder, type SettingsRoute } from '@openhandoff/library-page/library';
 import type { Key } from '@openhandoff/library-page/words';
-import { LIBRARY_ROUTES, type ArtifactView, type FolderView, type HomeToHost, type LibraryEvent } from '@openhandoff/protocol';
+import { LIBRARY_ROUTES, SITE_NEW_TYPES_ROUTE, type ArtifactView, type FolderView, type HomeToHost, type LibraryEvent, type TypeView } from '@openhandoff/protocol';
 import type { MediaDescribeRequest, MediaDescribeResult, MediaListResponse, MediaSetRequest, MediaTestRequest, MediaTestResult, UsageSummaryResponse } from '@openhandoff/protocol';
 import { loadInChoice } from '../lib/host-language.ts';
 import { libraryText, type Locale, type MessageKey } from '../lib/i18n.ts';
@@ -41,7 +41,7 @@ export interface SiteApiOptions {
   fetcher?: typeof fetch;
   /** The app that frames the home page (null: none): the list keeps what its hello asks for. */
   app?: () => Pick<HomeHost, 'library'> | null;
-  /** The person is signed in: the site keeps folders for them (`GET folders` answers 401 to anyone else). */
+  /** The person is signed in: the site keeps folders for them and makes artifacts (both answer 401 to anyone else). */
   folders: boolean;
   /**
    * The site's library events (`subscribeLibraryEvents`); returns a stop. `onOpen`: they came through, for the first time
@@ -58,8 +58,7 @@ function folderOf(answer: { folder?: FolderView }): PageFolder {
 }
 
 /**
- * The page's routes over the site's Library API (same-origin, JSON). A site makes no artifact from the home page (it
- * has its Upload), takes no picture of one (a card shows what its page names) and opens nothing in a session: an
+ * The page's routes over the site's Library API (same-origin, JSON). A site takes no picture of one (a card shows what its page names) and opens nothing in a session: an
  * artifact opens at its Shell's address. A refusal throws a `RouteError` with the site's code, and with the error
  * body's `preview` for a move that changes who can open something (`move_preview_required`, `move_preview_stale`).
  */
@@ -71,11 +70,14 @@ export function siteApi(options: SiteApiOptions): PageApi {
   let listed = new Map<string, PageArtifact>();
   return {
     async list() {
-      const answer = await get<{ artifacts?: ArtifactView[] }>(LIBRARY_ROUTES.artifacts);
-      // No types: a site's home page makes nothing of a type (its Upload brings artifacts in).
+      const [answer, types] = await Promise.all([
+        get<{ artifacts?: ArtifactView[] }>(LIBRARY_ROUTES.artifacts),
+        // A list that cannot be read leaves New without types, not the page without artifacts.
+        options.folders ? get<{ types?: TypeView[] }>(SITE_NEW_TYPES_ROUTE).catch(() => ({ types: [] })) : { types: [] },
+      ]);
       const artifacts = forHost(answer.artifacts ?? [], options.app?.()?.library ?? null).map(siteArtifact);
       listed = new Map(artifacts.map((a) => [a.id, a]));
-      return { artifacts, types: [] };
+      return { artifacts, types: typeTiles(types.types ?? []) };
     },
     async open(id) {
       const artifact = listed.get(id);
@@ -140,17 +142,35 @@ export interface SiteHostEnv {
   typeOf(id: string): string;
   /** Opens the folder's Share dialog; none: the person has no folders here (signed out). */
   shareFolder?(folder: PageFolder): void;
+  /** Makes artifacts from New; none: the person is signed out. */
+  make?: {
+    fetcher?: typeof fetch;
+    /** What a new artifact of that type is called. */
+    untitled(typeTitle: string): string;
+    /** Files the new artifact in the folder New was used in (asking when that changes who can open it), then opens it. */
+    finish(artifact: PageArtifact, into: string | null): Promise<void>;
+    failed(message: string): void;
+  };
 }
 
 /**
- * The page's {@link PageHost} on a site: it starts no session and makes no artifact here (the home page's Upload
- * does), so the page's New offers folders only. An artifact opens in the app that frames the home page when it shows
+ * The page's {@link PageHost} on a site: it starts no session. Picking a type in New makes an empty artifact of it
+ * and opens it. An artifact opens in the app that frames the home page when it shows
  * artifacts, else at its Shell's address in the page's place. A folder's link is its page on the site (`/f/<id>`).
  */
 export function siteHost(env: SiteHostEnv): PageHost {
   return {
-    canCreate: () => false,
-    create: () => {},
+    canCreate: () => !!env.make,
+    create(type, into) {
+      const make = env.make;
+      if (!make || !type) return;
+      const fetcher = make.fetcher ?? ((...args: Parameters<typeof fetch>) => fetch(...args));
+      void (async () => {
+        // At the top level the site files it in the person's default folder, as an upload there.
+        const made = await libraryCall<Partial<ArtifactView>>(fetcher, LIBRARY_ROUTES.create, { body: { type: type.id, title: make.untitled(type.title), ...(into ? {} : { useDefaultFolder: true }) } });
+        if (made.id) await make.finish(siteArtifact(made), into ?? null);
+      })().catch((error: unknown) => make.failed(error instanceof Error ? error.message : String(error)));
+    },
     folderLink: (id) => `${env.appOrigin}${pathOfFolder(id)}`,
     ...(env.shareFolder ? { shareFolder: (folder: PageFolder) => env.shareFolder!(folder) } : {}),
     away: () => false,

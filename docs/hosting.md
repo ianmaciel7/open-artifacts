@@ -61,6 +61,9 @@ The product and the code use different words for the same things. The guides use
   request before it reaches your computer. Staged requests and messages with a separate list of comment threads
   bypass the plugin's delivery hook. A plugin can subscribe to [`agent.comments_queued`](plugins.md#events) to
   learn when comments enter the owner's outbox without taking the message.
+- **New**, on the home page, makes an empty artifact of a built-in type (Docs, Slides, Sheets, Design, Design
+  System, Data, Whiteboard, Motion and, on a site that runs pages, Page) for a signed-in person, and opens it.
+  Inside a library folder it is filed there. No agent is started: connect one to have it write the artifact.
 - **Unpublish** moves the site's copy to the site's trash. The folder stays on your computer with the latest changes.
   The trash keeps it for `OA_TRASH_DAYS` days (30 by default; `0` keeps it until its owner deletes it forever), and
   the home page's **Settings → Trash** says how long. **Upload**, at the top of the home page (or a `.zip` dropped on
