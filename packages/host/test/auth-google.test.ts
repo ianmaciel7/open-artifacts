@@ -181,3 +181,22 @@ test('the owner key and the password have no GET callback', async () => {
   for (const id of ['owner-key', 'password']) assert.equal((await host.fetch(`/auth/${id}/callback`, { headers: navigation })).status, 404);
   await host.close();
 });
+
+test('one address runs out before it can pause the account', async () => {
+  const host = await makeHost(withPassword);
+  const origin = host.config.appOrigin;
+  const login = (password: string, address: string) => {
+    const init = form({ email: OWNER, password }, origin);
+    return host.fetch('/auth/password', { ...init, headers: { ...(init.headers as Record<string, string>), 'cf-connecting-ip': address } });
+  };
+  const cookies = await signedInByKey(host);
+  await host.fetch('/auth/password/set', { ...form({ password: PASSWORD }, origin), cookies });
+  // Ten wrong guesses from one address: only five reach the account.
+  for (let i = 0; i < 10; i++) assert.equal((await login('wrong password here', '203.0.113.9')).status, 401);
+  assert.equal((await login(PASSWORD, '203.0.113.9')).status, 401);
+  assert.equal((await login(PASSWORD, '198.51.100.7')).status, 303);
+  // After the window the first address may try again.
+  host.advance(16 * 60_000);
+  assert.equal((await login(PASSWORD, '203.0.113.9')).status, 303);
+  await host.close();
+});

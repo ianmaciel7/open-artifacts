@@ -2944,6 +2944,22 @@ export class Catalog {
     return (await this.driver.get<{ hash: string }>('SELECT hash FROM passwords WHERE user_id = ?', [userId]))?.hash;
   }
 
+  /** Counts a password try from an address; false when it has used up its window. */
+  async takeAddressTry(addressHash: string, limit: number, windowMs: number): Promise<boolean> {
+    const now = this.#iso();
+    const stale = new Date(Date.parse(now) - windowMs).toISOString();
+    await this.driver.run('DELETE FROM password_addresses WHERE window_start <= ?', [stale]);
+    const taken = await this.driver.run(
+      'INSERT INTO password_addresses (address_hash, tries, window_start) VALUES (?, 1, ?) ON CONFLICT (address_hash) DO UPDATE SET tries = password_addresses.tries + 1 WHERE password_addresses.tries < ?',
+      [addressHash, now, limit],
+    );
+    return taken.changes === 1;
+  }
+
+  async clearAddressTries(addressHash: string): Promise<void> {
+    await this.driver.run('DELETE FROM password_addresses WHERE address_hash = ?', [addressHash]);
+  }
+
   async clearPasswordTries(userId: string): Promise<void> {
     await this.driver.run('UPDATE passwords SET tries = 0 WHERE user_id = ?', [userId]);
   }
