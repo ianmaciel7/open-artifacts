@@ -19,8 +19,29 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # The event's draft flag can be stale: after a push seconds before "ready for review", the push's run still says
+  # draft and no run may come for the ready event, so the check would be skipped, which counts as passed. Ask again.
+  ready:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      run: ${{ steps.state.outputs.run }}
+    steps:
+      - id: state
+        env:
+          DRAFT: ${{ github.event.pull_request.draft }}
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          draft="$DRAFT"
+          if [[ "$draft" == true ]]; then
+            draft=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$NUMBER" --jq .draft) || draft=false
+          fi
+          echo "run=$([[ "$draft" == true ]] && echo false || echo true)" | tee -a "$GITHUB_OUTPUT"
+
   typecheck:
-    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    needs: ready
+    if: needs.ready.outputs.run == 'true'
     runs-on: windows-latest
     timeout-minutes: 30
     steps:
@@ -48,7 +69,8 @@ jobs:
       - run: npm run typecheck
 
   tests:
-    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    needs: ready
+    if: needs.ready.outputs.run == 'true'
     strategy:
       fail-fast: false
       matrix:
@@ -94,12 +116,14 @@ jobs:
             test/menu.test.ts test/navigation.test.ts test/offline.test.ts test/release.test.ts \
             test/settings.test.ts test/stale-tab.test.ts
 
-  # Keep the existing status check, including when a dependency fails or is skipped.
+  # Keep the existing status check, including when a dependency fails or is skipped. A skipped required check counts
+  # as passed, so this job is never skipped: on a draft it takes another name, and "Node 24 (Windows)" stays pending.
   check-windows:
-    name: Node 24 (Windows)
-    needs: [typecheck, tests]
-    if: always() && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
+    name: ${{ needs.ready.outputs.run == 'false' && 'Windows not run (draft)' || 'Node 24 (Windows)' }}
+    needs: [ready, typecheck, tests]
+    if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - run: test "${{ needs.typecheck.result }}" = success && test "${{ needs.tests.result }}" = success
+      - if: needs.ready.outputs.run != 'false'
+        run: test "${{ needs.typecheck.result }}" = success && test "${{ needs.tests.result }}" = success

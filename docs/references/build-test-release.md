@@ -254,7 +254,9 @@ CI and release workflows use `actions/checkout@v7` and `actions/setup-node@v7`, 
 
 Check (`.github/workflows/ci.yml`) and Check (Windows) (`.github/workflows/ci-windows.yml`) run all the checks
 in `npm run check` on Node 24 for pull requests and pushes to `main`. Check (Windows) skips draft pull requests (it
-starts when one is marked ready for review) and runs a failed test suite once more. Each runner runs `npm ci`. Typechecking
+starts when one is marked ready for review; it asks GitHub for the current draft state, since a push just before that click
+still says draft) and runs a failed test suite once more. On a draft the required check "Node 24 (Windows)" stays pending: a
+skipped one would count as passed. Each runner runs `npm ci`. Typechecking
 reads the sources while four runners each build and test a clean checkout. One runs `npm run test:unit`.
 On Linux, the isolated shards run six test files at once (`--concurrency 6`).
 The other three run `npm run test:integration -- --shard i/3`, one-based. The runner assigns isolated files
