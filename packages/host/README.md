@@ -446,7 +446,7 @@ too, in containers. **Not on Azure itself.**
   callback URL `<OA_APP_ORIGIN>/auth/github/callback`. The host asks for `read:user user:email`.
 
 A signed-in person opens **Your account** from the account menu (`/auth/account`): the sign-in methods, the browser
-sessions (end one or all) and the connected agents (app, scopes, last used; disconnect).
+sessions (sign out one or all the others) and the connected agents (app, scopes, last used; disconnect).
 
 Google, with the callback `https://artifacts.example.com/auth/oidc:google/callback` registered in the Google Cloud console:
 

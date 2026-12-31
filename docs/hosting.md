@@ -647,8 +647,8 @@ agent reads of a comment with marks is in [Connecting agents](connecting-agents.
   or a provider), then within 10 minutes open `/auth/password/set` and choose a password of at least 12 characters. A
   forgotten password is replaced the same way. The account needs a verified address (for the owner: `OA_OWNERS`). A new
   password signs the account's other browsers out, and 10 tries rest the password for 15 minutes.
-- **Your account** (`/auth/account`, also in the account menu). A signed-in person sees their sign-in methods, ends
-  one browser session or all of them, and disconnects a connected agent.
+- **Your account** (`/auth/account`, also in the account menu). A signed-in person sees their sign-in methods, signs
+  out one of their other browser sessions or all of them, and disconnects a connected agent.
 - **Linking accounts by email** (`OA_ACCOUNT_LINKING`). By default (`email`), a new identity joins an active account
   only when both have verified the same address. If the account has that address unverified, the site checks
   `OA_SIGNUP` first. If allowed, it moves the address to a separate new account and records `user.email_moved`.

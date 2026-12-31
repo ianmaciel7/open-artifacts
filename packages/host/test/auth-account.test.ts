@@ -46,22 +46,26 @@ test('it lists sessions and agents, ends one session and disconnects an agent', 
   await host.close();
 });
 
-test('ending all sessions signs this browser out too', async () => {
+test('signing out the other sessions keeps this one', async () => {
   const host = await makeHost(env);
   const mine = await signIn(host);
   await signIn(host);
-  const answer = await post(host, mine, { action: 'sessions' });
-  assert.equal(answer.status, 303);
-  assert.ok(Object.values(setCookies(answer)).includes(''));
+  await signIn(host);
+  const answer = await post(host, mine, { action: 'others' });
+  assert.equal(answer.headers.get('location'), '/auth/account?done=others');
   const [user] = await host.catalog.listUsers();
-  assert.equal((await host.catalog.listSessions(user!.id)).length, 0);
+  const left = await host.catalog.listSessions(user!.id);
+  assert.equal(left.length, 1);
+  assert.equal(left[0]!.idHash, (await host.catalog.findSession(decodeURIComponent(Object.values(mine)[0]!)))!.idHash);
+  // This browser's own session is not ended from the page.
+  assert.equal((await post(host, mine, { action: 'session', id: left[0]!.idHash })).status, 404);
   await host.close();
 });
 
 test("another origin and another person's agent are refused", async () => {
   const host = await makeHost(env);
   const mine = await signIn(host);
-  assert.equal((await post(host, mine, { action: 'sessions' }, 'https://evil.example')).status, 403);
+  assert.equal((await post(host, mine, { action: 'others' }, 'https://evil.example')).status, 403);
   assert.equal((await post(host, mine, { action: 'agent', id: 'agt_nobody' })).status, 404);
   assert.equal((await post(host, mine, { action: 'session', id: 'nope' })).status, 404);
   await host.close();
