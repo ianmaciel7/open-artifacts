@@ -2,12 +2,10 @@
 # The unit runner also checks Desktop regressions with the same build.
 name: Check (Windows)
 
-# Not on pull requests, so they do not queue behind it: it runs after a merge and once a day.
 on:
+  pull_request:
   push:
     branches: [main]
-  schedule:
-    - cron: '17 7 * * *'
   workflow_dispatch:
 
 permissions:

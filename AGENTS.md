@@ -55,8 +55,7 @@ Use major version tags for GitHub Actions across CI and release workflows.
 
 Render Doubao Work's packaged skill with temporary OS and Open Artifacts home directories so its catalog lists only built-in types.
 
-Check and Check (Windows) run all of `npm run check` on Node 24. Check runs for every pull request and push to `main`;
-Check (Windows) runs for pushes to `main` and once a day, so run it by hand on a branch that touches Windows behavior.
+Check and Check (Windows) run all of `npm run check` on Node 24 for every pull request and push to `main`.
 Typechecking, the unit pool and three isolated shards run in parallel. Each test runner builds its own checkout.
 Reproduce a shard with `npm run test:integration -- --shard 1/3` after building. The Ubuntu unit runner stages
 the skill and npm packages and runs `test:packaging`. Windows reuses its unit build for Desktop regressions.

@@ -253,8 +253,7 @@ does it fetch release notes from the web. A test that needs one gives the daemon
 CI and release workflows use `actions/checkout@v7` and `actions/setup-node@v7`, which run on Node 24.
 
 Check (`.github/workflows/ci.yml`) and Check (Windows) (`.github/workflows/ci-windows.yml`) run all the checks
-in `npm run check` on Node 24. Check runs for every pull request and push to `main`; Check (Windows) runs for pushes
-to `main`, once a day and by hand (`workflow_dispatch`). Each runner runs `npm ci`. Typechecking
+in `npm run check` on Node 24 for every pull request and push to `main`. Each runner runs `npm ci`. Typechecking
 reads the sources while four runners each build and test a clean checkout. One runs `npm run test:unit`.
 The other three run `npm run test:integration -- --shard i/3`, one-based. The runner assigns isolated files
 round-robin after sorting slow suites first. `scripts/run-tests.test.mjs` checks both matrices against discovery
