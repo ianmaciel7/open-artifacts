@@ -46,21 +46,20 @@ export function sectionsOf(index: Pick<DeckIndex, 'sections'>): SectionEntry[] {
 
 /** Writes a section list back as the index map. */
 export function sectionsMap(sections: readonly SectionEntry[]): Record<string, DeckSection> {
-  const out: Record<string, DeckSection> = {};
-  for (const { key, ...section } of sections) {
+  return Object.fromEntries(sections.map(({ key, ...section }) => {
     const clean: DeckSection = { description: section.description };
     if (section.start !== undefined) clean.start = section.start;
     else {
       clean.before = section.before ?? null;
       if (section.seq !== undefined) clean.seq = section.seq;
     }
-    out[key] = { ...section, ...clean };
+    const entry = { ...section, ...clean };
     if (clean.start !== undefined) {
-      delete out[key]!.before;
-      delete out[key]!.seq;
-    } else delete out[key]!.start;
-  }
-  return out;
+      delete entry.before;
+      delete entry.seq;
+    } else delete entry.start;
+    return [key, entry];
+  }));
 }
 
 /** The sectioned slice of an index (with order already resolved against files). */

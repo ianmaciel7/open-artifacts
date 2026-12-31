@@ -52,7 +52,7 @@ const attr = (text: string): string => text.replace(/&/g, '&amp;').replace(/"/g,
  */
 export function previewDocument(address: string, preview: string, head: string, id: string, { bare = false, first = '' } = {}): string {
   const base = `<base href="${attr(address)}">`;
-  const report = `<script>(function(){var id=${JSON.stringify(id)};function send(m){try{parent.postMessage({openHandoffPreviewError:String(m).slice(0,600),id:id},'*')}catch(e){}}addEventListener('error',function(e){send(e.message||'Error')});addEventListener('unhandledrejection',function(e){send(e.reason&&e.reason.message||e.reason)});})();</script>`;
+  const report = `<script>(function(){var id=${JSON.stringify(id).replaceAll('<', '\\u003c')};function send(m){try{parent.postMessage({openHandoffPreviewError:String(m).slice(0,600),id:id},'*')}catch(e){}}addEventListener('error',function(e){send(e.message||'Error')});addEventListener('unhandledrejection',function(e){send(e.reason&&e.reason.message||e.reason)});})();</script>`;
   // Browsers leave backgrounds off paper unless the page asks to keep its colors.
   const reset = bare
     ? ''
