@@ -15,10 +15,10 @@ export function SelectValue(props: SelectPrimitive.Value.Props) {
 
 export function SelectTrigger({ className, children, ...props }: Omit<SelectPrimitive.Trigger.Props, 'className'> & { className?: string }) {
   return (
-    <SelectPrimitive.Trigger data-slot="select-trigger" className={cn(inputClass, 'flex items-center justify-between gap-1 text-left', className)} {...props}>
+    <SelectPrimitive.Trigger data-slot="select-trigger" className={cn(inputClass, 'flex select-none items-center justify-between gap-1.5 py-2 pr-2 text-left text-sm md:text-sm', className)} {...props}>
       {children}
       <SelectPrimitive.Icon>
-        <ChevronDown className="size-3.5 text-fg-subtle" />
+        <ChevronDown className="size-4 text-muted-foreground" />
       </SelectPrimitive.Icon>
     </SelectPrimitive.Trigger>
   );
@@ -44,15 +44,15 @@ export function SelectItem({ children, ...props }: Omit<SelectPrimitive.Item.Pro
   return (
     <SelectPrimitive.Item
       data-slot="select-item"
-      className="flex min-h-7 cursor-default select-none items-center gap-2 rounded-md px-2 py-1 outline-none data-[highlighted]:bg-hover data-[disabled]:text-fg-subtle"
+      className="relative flex w-full cursor-default select-none items-center gap-1.5 rounded-md py-1 pr-8 pl-1.5 text-sm outline-none data-highlighted:bg-muted data-disabled:pointer-events-none data-disabled:opacity-50"
       {...props}
     >
-      <span className="flex size-4 shrink-0 items-center justify-center">
+      <SelectPrimitive.ItemText className="min-w-0 flex-1 break-words">{children}</SelectPrimitive.ItemText>
+      <span className="pointer-events-none absolute right-2 flex size-4 items-center justify-center">
         <SelectPrimitive.ItemIndicator>
-          <Check className="size-3.5" />
+          <Check className="size-4" />
         </SelectPrimitive.ItemIndicator>
       </span>
-      <SelectPrimitive.ItemText className="min-w-0 break-words">{children}</SelectPrimitive.ItemText>
     </SelectPrimitive.Item>
   );
 }
