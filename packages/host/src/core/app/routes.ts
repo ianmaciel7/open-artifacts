@@ -149,12 +149,12 @@ function peopleRoutes(router: Router<AppCtx>): void {
   router.get(ADMIN_PEOPLE_PATH, async (request, ctx) => {
     const admin = await peopleAdmin(request, ctx);
     const users = await ctx.catalog.listUsers();
-    const people = users
-      .filter((user) => !user.disabledAt)
-      .map(({ id, name, email, siteRole }) => ({ id, name, email, admin: siteRole === 'admin', you: id === admin.id }));
+    const shown = ({ id, name, email, avatar, siteRole }: (typeof users)[number]) => ({ id, name, email, avatar, admin: siteRole === 'admin', you: id === admin.id });
+    const people = users.filter((user) => !user.disabledAt).map(shown);
+    const removed = users.filter((user) => user.disabledAt).map(shown);
     const has = new Set(people.map((person) => person.email));
     const invites = (await ctx.catalog.listInvites()).filter((invite) => !has.has(invite.email));
-    return json({ invitesWork: ctx.config.signup !== 'owners-only', people, invites }, { headers: { 'cache-control': 'no-store' } });
+    return json({ invitesWork: ctx.config.signup !== 'owners-only', people, invites, removed }, { headers: { 'cache-control': 'no-store' } });
   });
   router.post(`${ADMIN_PEOPLE_PATH}.invite`, async (request, ctx) => {
     const admin = await peopleAdmin(request, ctx);

@@ -15,7 +15,7 @@ test('an invited address can sign up, a removed person cannot sign in, and invit
     const admin = await app.person('Ada', 'ada@example.com', { siteRole: 'admin' });
     const post = (path: string, email: string) => app.fetch(path, { cookie: admin.cookie, body: { email } });
     const signIn = (email: string, verified?: boolean) => signInWith(google(email, verified), { config: app.config, catalog: app.catalog, now: () => new Date(), log: () => {} });
-    const list = async () => (await app.fetch(PEOPLE, { cookie: admin.cookie })).json() as Promise<{ people: { email: string }[]; invites: { email: string }[] }>;
+    const list = async () => (await app.fetch(PEOPLE, { cookie: admin.cookie })).json() as Promise<{ people: { email: string }[]; invites: { email: string }[]; removed: { email: string }[] }>;
 
     await assert.rejects(signIn('bo@example.com'), /not_invited/);
     assert.equal((await post(INVITE, ' Bo@Example.com ')).status, 200);
@@ -32,6 +32,7 @@ test('an invited address can sign up, a removed person cannot sign in, and invit
     assert.equal((await app.catalog.listSessions(bo.id)).length, 0);
     await assert.rejects(signIn('bo@example.com'), /disabled/);
     assert.ok(!(await list()).people.some((p) => p.email === 'bo@example.com'));
+    assert.deepEqual((await list()).removed.map((p) => p.email), ['bo@example.com']);
 
     assert.equal((await post(INVITE, 'bo@example.com')).status, 200);
     assert.equal((await signIn('bo@example.com')).id, bo.id);

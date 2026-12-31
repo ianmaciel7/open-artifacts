@@ -1244,7 +1244,7 @@ validate(config) {                          // optional, synchronous
 ### 从外部目录移除用户
 
 `auth.signIn` 只在登录时核验身份。站点给会话续期时不会再调用 `finish`。`auth.recheck` 只适用于 `auth.authenticate`。
-站点管理员可以在**设置 → 成员会话**里[结束普通成员的会话](hosting.zh-CN.md#成员会话)，账号仍然有效。
+站点管理员可以在**设置 → 成员**里[结束普通成员的会话](hosting.zh-CN.md#成员会话)，账号仍然有效。
 `POST /api/open-handoff.auth.sessions.revoke` 只能结束调用者自己的会话。
 
 如果目录能发送移除通知，登录插件可以自动处理。先在[插件路由](#路由)里验证通知签名。

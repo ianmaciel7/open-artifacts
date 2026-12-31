@@ -198,14 +198,14 @@ describe('host plugins on the Node host, behind a proxy', () => {
       await page.close();
     });
 
-    it('only an admin can open Member sessions and confirm signing out a member', T, async () => {
+    it('only an admin can open Members and confirm signing out a member', T, async () => {
       const shots = screenshots();
-      const section = '.oa-set-nav-item[data-section=member-sessions]';
+      const section = '.oa-set-nav-item[data-section=members]';
       const home = email => ctx.browser.load(`${ctx.app}/__as/${encodeURIComponent(email)}`, { ready: "document.querySelector('[data-testid=tab-settings]')", ignore: IGNORE });
       const member = await home(MEMBER);
-      await member.evaluate("location.hash = '#settings/member-sessions'");
+      await member.evaluate("location.hash = '#settings/members'");
       assert.ok(await member.waitFor("document.querySelector('[data-settings-section]')", 10000), 'no settings for the member');
-      assert.equal(await member.evaluate(`!!document.querySelector('${section}, [data-member-sessions]')`), false);
+      assert.equal(await member.evaluate(`!!document.querySelector('${section}, [data-members]')`), false);
       await member.close();
 
       // Use a separate account and read the audit log. Visiting the site as the target would sign them back in.
@@ -221,39 +221,31 @@ describe('host plugins on the Node host, behind a proxy', () => {
       };
       await click('[data-testid=tab-settings]');
       await click(section);
-      const input = '[data-member-sessions] input';
-      await click(input);
-      assert.equal(await page.evaluate('location.hash'), '#settings/member-sessions');
-      const replaceQuery = async value => {
-        await click(input);
-        await page.press('a', { meta: process.platform === 'darwin', ctrl: process.platform !== 'darwin', commands: ['selectAll'] });
-        await page.type(value);
+      const menu = `[data-member-menu="${target.name}"]`;
+      const signOut = async () => {
+        await click(menu);
+        await click('[data-action=sign-out]');
       };
-      await page.type(OWNER);
-      await page.press('Enter');
-      assert.ok(await page.waitFor("document.querySelector('[data-member-sessions] [role=alert]')", 10000), 'cannot target the admin');
-      await replaceQuery(target.email);
-      const submit = '[data-member-sessions] button[type=submit]';
       const confirm = "document.querySelector('[data-revoke-member]')";
-      await click(submit);
-      assert.ok(await page.waitFor(confirm, 10000), 'no confirmation after lookup');
+      await signOut();
+      assert.equal(await page.evaluate('location.hash'), '#settings/members');
+      assert.ok(await page.waitFor(confirm, 10000), 'no confirmation');
       assert.ok(await page.evaluate(`${confirm}.closest('[role=dialog], [role=alertdialog], dialog')?.innerText.includes('${target.email}')`), 'the dialog does not identify the member');
       assert.ok(await page.waitFor("document.activeElement?.matches('[role=dialog] button:not([data-revoke-member])')", 5000), 'Cancel gets the keyboard');
-      await shots(page, 'site-member-sessions-confirm.png');
+      await shots(page, 'site-members-confirm.png');
       await page.press('Escape');
       assert.ok(await page.waitFor(`!${confirm}`, 10000), 'Escape did not cancel');
       assert.deepEqual(await events(), []);
 
-      await replaceQuery(target.id);
-      await click(submit);
+      await signOut();
       await click('[data-revoke-member]');
-      assert.ok(await page.waitFor("document.querySelector('[data-member-result]')?.innerText", 10000), 'no result after confirmation');
-      assert.deepEqual(await page.evaluate("document.querySelector('[data-member-result]').innerText.match(/[0-9]+/g)"), ['1', '0']);
+      assert.ok(await page.waitFor("document.querySelector('[data-members-done]')?.innerText", 10000), 'no result after confirmation');
+      assert.deepEqual(await page.evaluate("document.querySelector('[data-members-done]').innerText.match(/[0-9]+/g)"), ['1', '0']);
       const ended = await events();
       assert.equal(ended.length, 1);
       assert.equal(ended[0].actorId, admin.id);
       assert.deepEqual(ended[0].detail, { user: target.id, sessions: 1, tokens: 0 });
-      await shots(page, 'site-member-sessions-result.png');
+      await shots(page, 'site-members-result.png');
       assert.deepEqual(page.problems, []);
       await page.close();
     });

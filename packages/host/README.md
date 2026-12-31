@@ -585,16 +585,16 @@ before stay in the catalog and in the Share panel, but `sharedRole` (and `folder
 while the kind is off, so they give no role, on a folder or on anything in it; turning the kind back on makes them count again. The discovery document and `link.hello`'s `capabilities` list only the kinds that are
 on.
 
-### People
+### Members
 
-**Settings → People** lets a site admin [invite and remove people](../../docs/hosting.md#people):
+**Settings → Members** lets a site admin [invite and remove people](../../docs/hosting.md#members):
 `GET /api/open-handoff.admin.people`, and `POST /api/open-handoff.admin.people.invite` or `.remove` with `{email}`
 (admin browser session only). An invite lets that verified address create an account, except under
 `OA_SIGNUP=owners-only`. Removing disables the account. Audit entries: `user.invited`, `user.removed`.
 
 ### Member sessions
 
-From **Settings → Member sessions** on the site home page, admins can sign out a member. They cannot target
+From **Settings → Members** on the site home page, admins can sign out a member. They cannot target
 themselves or another admin. [Look up the account](../../docs/hosting.md#member-sessions) by full email or user ID
 with `POST /api/open-handoff.admin.users.lookup`. Confirm the ID and send it as `userId` to
 `POST /api/open-handoff.admin.sessions.revoke`. The host ends all browser sessions and revokes Link and MCP tokens.
