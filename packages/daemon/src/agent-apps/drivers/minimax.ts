@@ -16,7 +16,7 @@
  * a link in our folder's place, which it never loads (`minimax-link-skipped`).
  *
  * Its plugin is a light one (`plugins/minimax`): the wrapper is the whole plugin, its skill's launcher runs the Open
- * Artifacts runtime of this computer.
+ * Handoff runtime of this computer.
  */
 
 import { readdirSync, type Dirent } from 'node:fs';

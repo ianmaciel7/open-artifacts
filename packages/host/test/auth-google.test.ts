@@ -67,6 +67,20 @@ test('the owner who signed in by key without an address keeps one account with G
   await bare.close();
 });
 
+test('the owner who signed in with Google first keeps one account with the key', async () => {
+  const host = await makeHost({ ...env, OA_OWNERS: OWNER });
+  claims = { sub: 'g-4', email: OWNER, email_verified: true, name: 'Ada' };
+  assert.equal((await google(host)).callback.status, 303);
+  const signIn = await host.fetch('/auth/owner-key', form({ key: KEY }, host.config.appOrigin));
+  assert.equal(signIn.status, 303);
+  assert.equal(await host.catalog.countUsers(), 1);
+  const user = (await host.catalog.findUserByEmail(OWNER))!;
+  assert.equal(user.name, 'Ada');
+  assert.equal(user.siteRole, 'admin');
+  assert.equal((await host.catalog.findIdentity('owner-key', 'owner'))!.userId, user.id);
+  await host.close();
+});
+
 test('Google obeys owners-only signup, and an unverified address is not the owner', async () => {
   const host = await makeHost({ ...env, OA_OWNERS: OWNER });
   for (const bad of [{ sub: 'g-2', email: 'someone@example.com', email_verified: true }, { sub: 'g-3', email: OWNER, email_verified: false }]) {
@@ -90,4 +104,80 @@ test('a callback that this browser did not start, or that was cancelled, is refu
 
 test('better-auth needs its client id and secret', async () => {
   await assert.rejects(makeHost({ OA_AUTH: '[{"kind":"better-auth","clientId":"c"}]' }), /clientSecret/);
+});
+
+const withPassword = { ...env, OA_AUTH: JSON.stringify([{ kind: 'owner-key' }, { kind: 'password' }, { kind: 'better-auth', clientId: 'client', clientSecret: 'secret' }]), OA_OWNERS: OWNER };
+const PASSWORD = 'correct horse battery';
+const cookiesOf = (response: Response) =>
+  Object.fromEntries(Object.entries(setCookies(response)).filter(([, v]) => v).map(([k, v]) => [k, encodeURIComponent(v)]));
+
+async function signedInByKey(host: TestHost) {
+  return cookiesOf(await host.fetch('/auth/owner-key', form({ key: KEY }, host.config.appOrigin)));
+}
+
+test('a password chosen after signing in opens the same account as Google and the key', async () => {
+  const host = await makeHost(withPassword);
+  const origin = host.config.appOrigin;
+  const login = (password: string) => host.fetch('/auth/password', form({ email: OWNER.toUpperCase(), password, return_to: '/a/x' }, origin));
+  const set = (password: string, cookies: Record<string, string>) => host.fetch('/auth/password/set', { ...form({ password }, origin), cookies });
+  assert.equal((await login(PASSWORD)).status, 401);
+  claims = { sub: 'g-5', email: OWNER, email_verified: true };
+  const google1 = cookiesOf((await google(host)).callback);
+  const key = await signedInByKey(host);
+  assert.equal((await set('too short', key)).status, 400);
+  assert.match(await (await set(PASSWORD, key)).text(), /Password saved/);
+  const signedIn = await login(PASSWORD);
+  assert.equal(signedIn.status, 303, await signedIn.clone().text());
+  assert.equal(signedIn.headers.get('location'), '/a/x');
+  assert.equal(await host.catalog.countUsers(), 1);
+  const me = await (await host.fetch('/api/open-handoff.auth.me', { cookies: cookiesOf(signedIn) })).json();
+  assert.equal(me.principal.id, (await host.catalog.findUserByEmail(OWNER))!.id);
+  // Choosing a password signed the other browser out.
+  const other = await (await host.fetch('/api/open-handoff.auth.me', { cookies: google1 })).json();
+  assert.equal(other.principal.kind, 'anonymous');
+  await host.close();
+});
+
+test('a password is set only by a fresh session, from this site, and guesses run out', async () => {
+  const host = await makeHost(withPassword);
+  const origin = host.config.appOrigin;
+  const login = (password: string) => host.fetch('/auth/password', form({ email: OWNER, password }, origin));
+  const signedOut = await host.fetch('/auth/password/set', form({ password: PASSWORD }, origin));
+  assert.match(await signedOut.text(), /first sign in another way/);
+  const cookies = await signedInByKey(host);
+  const foreign = await host.fetch('/auth/password/set', { ...form({ password: PASSWORD }, 'https://evil.example'), cookies });
+  assert.equal(foreign.status, 403);
+  const user = (await host.catalog.findUserByEmail(OWNER))!;
+  assert.equal(await host.catalog.takePasswordTry(user.id, 1, 1000), undefined);
+  await host.fetch('/auth/password/set', { ...form({ password: PASSWORD }, origin), cookies });
+  await host.catalog.driver.run('UPDATE sessions SET created_at = ?', ['2020-01-01T00:00:00.000Z']);
+  assert.match(await (await host.fetch('/auth/password/set', { ...form({ password: 'another long password' }, origin), cookies })).text(), /first sign in another way/);
+  for (let i = 0; i < 10; i++) assert.equal((await login('wrong password here')).status, 401);
+  // Out of tries: even the right one waits, and the answer is the same.
+  assert.equal((await login(PASSWORD)).status, 401);
+  await host.close();
+});
+
+test('the placeholder of a preview site only says where Google works, and only on a preview host', async () => {
+  const placeholder = {
+    ...env,
+    OA_AUTH: JSON.stringify([{ kind: 'owner-key' }, { kind: 'password' }, { kind: 'better-auth', clientId: 'preview-placeholder', clientSecret: 'preview-placeholder' }]),
+  };
+  for (const [origin, status, words] of [
+    ['https://oh-preview-7.someone.workers.dev', 400, 'only works on the main site'],
+    ['https://open-handoff.someone.workers.dev', 404, 'role="alert"'],
+  ] as const) {
+    const host = await makeHost({ ...placeholder, OA_APP_ORIGIN: origin, OA_CONTENT_ORIGIN: 'https://{id}.example.net' });
+    const start = await host.fetch('/auth/google/start', { headers: navigation });
+    assert.equal(start.status, status);
+    assert.equal(start.headers.get('location'), null);
+    assert.ok((await start.text()).includes(words));
+    await host.close();
+  }
+});
+
+test('the owner key and the password have no GET callback', async () => {
+  const host = await makeHost({ ...env, OA_AUTH: JSON.stringify([{ kind: 'owner-key' }, { kind: 'password' }]) });
+  for (const id of ['owner-key', 'password']) assert.equal((await host.fetch(`/auth/${id}/callback`, { headers: navigation })).status, 404);
+  await host.close();
 });

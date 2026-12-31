@@ -8,8 +8,6 @@
 //      app's commands, and the plugin the app runs is the built skill's, byte for byte.
 //  (c) Cursor and Antigravity (copy): the folder in their plugin folder, with its install mark.
 //  (d) uninstall everything: the apps' registries are empty again and the managed folder holds nothing of theirs.
-//  (e) migrate from the name before 0.23 (Codex from a checkout, Cursor copied by hand) and remove a leftover old
-//      marketplace (Claude Code).
 //  (f) skills: a global whole copy, a light project copy (`--light`) that runs it by a `~` path, linked from the
 //      project's `.claude/skills` (`--link`), list (every global folder, installed or not; the project's links) and
 //      remove (the copy and its link); then a project with no `--light`, which gets a whole copy with its runtime.
@@ -23,7 +21,7 @@
 //      macOS, fake `Orca.app` and `DeepSeek Harness.app` with their command lines inside): `update --all` updates OMP;
 //      Hermes is uninstalled and installed again (linked, turned on, its skill rendered by the real node from the
 //      linked plugin); Pi reinstalled pinned; Devin refused signed out (`sign_in_first`), then installed and shown from
-//      the ledger; Orca refused while not running (`app_not_running`), then migrated once `--approve` gives the
+//      the ledger; Orca refused while not running (`app_not_running`), then updated once `--replace` and `--approve` give the
 //      fingerprint it asked for; DeepSeek Harness installed into its desktop profile, with no check that the app is
 //      quit, and told to reopen it; npm's dsh on PATH, without the app, installs into the web profile.
 //  (j) WorkBuddy, whose command line is only the one inside its `.app`: a `codebuddy` on PATH is not it; a fake one named
@@ -449,10 +447,10 @@ describe('open-handoff agents', { skip }, () => {
     assert.ok(appOf(report, 'devin').notes.some(n => n.code === 'cli-not-found'));
     const found = appOf(report, 'orca');
     if (process.platform === 'darwin') {
-      assert.deepEqual([found.app.by, found.plugin.state, found.plugin.version, found.plugin.source], ['config', 'legacy', '0.20.0', 'git']);
+      assert.deepEqual([found.app.by, found.plugin.state, found.plugin.version, found.plugin.source], ['config', 'outdated', '0.20.0', 'git']);
       assert.deepEqual(found.actions, ['guide']);
       const guide = (await agents(['guide', 'orca', '--json'])).json;
-      assert.equal(guide.steps.at(-1).command, 'orca plugin uninstall someone.open-handoff');
+      assert.ok(guide.steps.some(step => step.command === `orca plugin install ianmaciel7/open-handoff@v${version}`), JSON.stringify(guide.steps));
     } else {
       assert.equal(found.app.found, false, 'Orca is only looked for on macOS');
     }
@@ -577,29 +575,29 @@ describe('open-handoff agents', { skip }, () => {
       clearCalls();
       const orcaDir = path.join(home, 'Library', 'Application Support', 'orca');
       fs.writeFileSync(path.join(orcaDir, 'fake-open-fails'), '');
-      const closed = await act('migrate', 'orca');
+      const closed = await act('update', 'orca', '--replace');
       assert.equal(closed.json.error.code, 'app_not_running');
-      assert.deepEqual(closed.json.steps.map((step) => [step.label, step.code]), [['step-app-open', 1], ['step-plugin-install', 1]]);
-      const said = await agents(['migrate', 'orca'], withApps);
+      assert.deepEqual(closed.json.steps.map((step) => [step.label, step.code]), [['step-app-open', 1], ['step-plugin-update', 1]]);
+      const said = await agents(['update', 'orca', '--replace'], withApps);
       assert.match(said.stdout, /^exit 1 +Open the app in the background\. +\S*orca open --json$/m, said.stdout);
       assert.match(said.stdout, /^Not done: Orca is not running: open it, then run again\./m, said.stdout);
       assert.equal(fs.existsSync(path.join(orcaDir, 'orca-runtime.json')), false);
       fs.rmSync(path.join(orcaDir, 'fake-open-fails'));
       clearCalls();
-      const asked = await act('migrate', 'orca');
+      const asked = await act('update', 'orca', '--replace');
       assert.equal(asked.code, 1);
       assert.equal(asked.json.error.code, 'needs_approval');
       assert.deepEqual(callLines(), ['orca status --json', 'orca open --json', `orca plugin install ianmaciel7/open-handoff@v${version} --json`]);
-      assert.deepEqual(asked.json.steps.map((step) => [step.label, step.code]), [['step-app-open', 0], ['step-plugin-install', 3]]);
+      assert.deepEqual(asked.json.steps.map((step) => [step.label, step.code]), [['step-app-open', 0], ['step-plugin-update', 3]]);
       assert.equal(fs.existsSync(path.join(orcaDir, 'orca-runtime.json')), true, 'Orca was not opened');
       const fingerprint = /--approve (\S+?)\.$/.exec(asked.json.error.message)[1];
-      assert.equal(appOf((await act('list')).json, 'orca').plugin.state, 'legacy', 'nothing changed before the approval');
+      assert.equal(appOf((await act('list')).json, 'orca').plugin.state, 'outdated', 'nothing changed before the approval');
       clearCalls();
-      const migrated = await act('migrate', 'orca', '--approve', fingerprint);
-      assert.equal(migrated.code, 0, migrated.stdout + migrated.stderr);
+      const updatedOrca = await act('update', 'orca', '--replace', '--approve', fingerprint);
+      assert.equal(updatedOrca.code, 0, updatedOrca.stdout + updatedOrca.stderr);
       // Running now: asked, not opened again.
       assert.deepEqual(callLines(), ['orca status --json', `orca plugin install ianmaciel7/open-handoff@v${version} --json --approve ${fingerprint}`, 'orca plugin uninstall someone.open-handoff --json']);
-      assert.deepEqual([migrated.json.app.plugin.state, migrated.json.app.plugin.legacy], ['current', null]);
+      assert.equal(updatedOrca.json.app.plugin.state, 'current');
 
       // DeepSeek Harness: its own command line, in the desktop profile it made, whether the app is open or not.
       clearCalls();

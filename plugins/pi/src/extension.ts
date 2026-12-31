@@ -73,17 +73,15 @@ export interface OpenHandoffPiOptions {
   log?: (line: string) => void;
 }
 
-/** The prompt block's tag before the rename: a daemon from then still running sends `<open_handoff>` … in `skill.get`. */
-const LEGACY_PROMPT_TAG = 'open_handoff';
 /** How long a command in `pi -p` waits for the run of the message it sent to begin. */
 const COMMAND_START_MS = 10_000;
 
-/** The prompt's text without its outer `<open_handoff>` tags (or the older ones), which Pi's section adds. */
+/** The prompt's text without its outer `<open_handoff>` tags, which Pi's section adds. */
 export function promptSection(prompt: string): string {
   return prompt
     .trim()
-    .replace(new RegExp(`^<(?:open_handoff|${LEGACY_PROMPT_TAG})>\\s*`), '')
-    .replace(new RegExp(`\\s*<\\/(?:open_handoff|${LEGACY_PROMPT_TAG})>$`), '');
+    .replace(/^<open_handoff>\s*/, '')
+    .replace(/\s*<\/open_handoff>$/, '');
 }
 
 /** A path as Pi's file tools take it (`@` prefix, `~`), made absolute against the session's folder. */
@@ -132,7 +130,6 @@ export function openHandoff(options: OpenHandoffPiOptions = {}): (pi: PiExtensio
 }
 
 function setup(pi: PiExtensionAPI, options: OpenHandoffPiOptions): void {
-  // Our variables' names from before 0.23 (`OPEN_HANDOFF_*`) count, as their new ones.
   // Off in this session (`OPEN_HANDOFF_PLUGIN=off`): an app that runs Pi brings Open Handoff itself.
   if (pluginOff()) return;
   const log = options.log ?? (process.env.PI_OPEN_HANDOFF_DEBUG ? (line: string) => process.stderr.write(`${line}\n`) : () => undefined);

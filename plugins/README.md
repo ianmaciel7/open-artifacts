@@ -250,10 +250,7 @@ too, which would make the type skills in the skill's `vendor/artifact-types/` sk
 loads `SKILL.md` alone; Kimi Work takes the root `SKILL.md` as a plugin's only skill when its manifest names no
 `skills`. A plugin that gives its app the tools has a short `SKILL.md`
 ([The skill, in steps too](#when-a-session-gets-the-tools)). `dist/plugins/kimi/` is in no marketplace file: Kimi Work registers a plugin folder in its Personal plugins
-instead. The skill folder, like
-every runtime folder built here, also has `scripts/open-handoff.mjs` and `vendor/open-handoff.mjs` (small files that
-run the new entry and bundle) and the `openHandoff.protocols` field beside `openHandoff.protocols`: an
-`open-handoff` plugin of 0.22 still installed on the same computer finds and starts this runtime by those names.
+instead.
 
 `node scripts/build-plugins.mjs --only codex` builds one; `--no-skill` reuses the built skill.
 

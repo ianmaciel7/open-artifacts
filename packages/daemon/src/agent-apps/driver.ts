@@ -244,7 +244,7 @@ export interface AgentDriver {
   byHand?: boolean;
   cli?: CliSteps;
   copy?: CopyTarget;
-  /** What the person does after an action that worked (`install` also stands for update, repair and migrate). */
+  /** What the person does after an action that worked (`install` also stands for update and repair). */
   next?: Partial<Record<AgentAction, AgentCode[]>>;
   /** The steps to do it by hand. */
   guide(ctx: AgentsContext, status: AgentAppStatus): AgentGuide['steps'];

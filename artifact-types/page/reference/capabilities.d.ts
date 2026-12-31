@@ -698,7 +698,5 @@ declare global {
     readonly openHandoff: PageRuntime;
     /** The same object, for a page written for claude.ai. */
     readonly claude: PageRuntime;
-    /** The same object, under its name before the rename. */
-    readonly openHandoff: PageRuntime;
   }
 }

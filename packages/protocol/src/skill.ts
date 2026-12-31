@@ -516,8 +516,8 @@ const TOPIC_ITEMS = {
   \`reference/live-artifacts.md\` in docs|page: \`embed\` in page}}{{/}}.`,
   ],
   plugins: [
-    `Installing, updating, removing or moving off the old name the Open Handoff plugin in an agent app
-  (\`open-handoff agents install | update | uninstall | migrate | repair | remove-legacy | prepare\`,
+    `Installing, updating, repairing or removing the Open Handoff plugin in an agent app
+  (\`open-handoff agents install | update | uninstall | repair | prepare\`,
   \`agents update --all\`, \`agents skill install | update | remove\`) requires full access or the person doing it in their terminal or Desktop's
   Agent plugins page. \`open-handoff agents list\` only reads: it shows which plugin
   version each app has and whether it needs an update. For manual installation, use the [app's guide](https://github.com/ianmaciel7/open-handoff/blob/main/plugins/README.md#install-and-upgrade).
@@ -550,7 +550,7 @@ const TOPIC_WORDS: Record<HelpTopic, string> = {
   import: 'share and claude.ai links{{#motion}}, a film\'s ZIP{{/}}',
   ownership: 'no session, taking over, deleting',
   embedding: 'an artifact shown inside another',
-  plugins: 'the plugins in agent apps, names from before 0.23',
+  plugins: 'the plugins in agent apps',
 };
 
 const REMINDERS = [

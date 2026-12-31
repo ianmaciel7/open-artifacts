@@ -10,8 +10,8 @@ import { fileURLToPath } from 'node:url';
 import { quietEnv } from './no-browser.mjs';
 
 /**
- * The environment the CLI sees: none of node:test's own variables, no daemon (OPEN_HANDOFF_*, or OPEN_HANDOFF_*, their
- * names before 0.23, which the CLI still reads), no design systems from this machine, and the state folder and HOME the
+ * The environment the CLI sees: none of node:test's own variables, no daemon (OPEN_HANDOFF_*),
+ * no design systems from this machine, and the state folder and HOME the
  * suite gave it. What keeps pages off the person's screen stays (no-browser.mjs).
  */
 function childEnv(base, extra = {}) {
@@ -20,7 +20,7 @@ function childEnv(base, extra = {}) {
   delete env.NODE_OPTIONS;
   delete env.OPEN_HANDOFF_DESIGN_SYSTEMS;
   delete env.OPEN_HANDOFF_ASSETS;
-  for (const key of Object.keys(env)) if (/^OPEN_HANDOFF?_/.test(key) && !(key in base) && !(key in extra) && !(key in quietEnv)) delete env[key];
+  for (const key of Object.keys(env)) if (/^OPEN_HANDOFF_/.test(key) && !(key in base) && !(key in extra) && !(key in quietEnv)) delete env[key];
   return env;
 }
 

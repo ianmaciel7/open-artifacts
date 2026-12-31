@@ -12,6 +12,7 @@ import { cloudflareAccessProvider } from './cloudflare-access.ts';
 import { githubProvider, type GithubEndpoints } from './github.ts';
 import { oidcProvider } from './oidc.ts';
 import { ownerKeyProvider } from './owner-key.ts';
+import { passwordProvider } from './password.ts';
 
 export { callbackUrl } from './fetch.ts';
 
@@ -77,6 +78,8 @@ export function providersOf(config: HostConfig, deps: ProviderDeps = NO_DEPS): I
     switch (auth.kind) {
       case 'owner-key':
         return ownerKeyProvider();
+      case 'password':
+        return passwordProvider();
       case 'oidc':
         return oidcProvider(auth, fetcher);
       case 'github':

@@ -1,4 +1,3 @@
-// First: values kept under the names from before the rename move to their new keys before any module reads them.
 import { loadLanguage } from './i18n/locale.ts';
 import './styles.css';
 

@@ -94,7 +94,6 @@ export function missingSkillVendorFiles(skillDir, { repo, types = readBuiltinTyp
     { path: 'vendor/open-handoff.mjs', kind: 'file' },
     { path: 'vendor/runtime.json', kind: 'file' },
     { path: 'vendor/CHANGELOG.md', kind: 'file' },
-    // The old entry and bundle, so the harness-kit and daemon of 0.22 still take the folder for a runtime.
     { path: 'vendor/shell/index.html', kind: 'file' },
     { path: 'vendor/home/index.html', kind: 'file' },
     { path: 'vendor/frame-host/frame-host.mjs', kind: 'file' },

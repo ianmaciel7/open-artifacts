@@ -73,6 +73,8 @@ The owner key keeps working, and `OA_SIGNUP=owners-only` still lets no one else 
    `OWNER_EMAIL` (your Google address).
 3. Run Deploy (fork) with "dry_run" unticked, or merge to `main`.
 
+The same three secrets turn e-mail and password on: sign in with Google, then choose one at `/auth/password/set`.
+
 The first Google sign-in with `OWNER_EMAIL` joins the account the owner key already signs in as. To turn it off,
 delete the `OA_AUTH` and `OA_OWNERS` secrets of the Worker on Cloudflare, and these three on GitHub.
 

@@ -188,7 +188,7 @@ const IN_TOPICS: Record<string, string[]> = {
   import: ['/copy`)', 'https://claude.ai/artifact/<id>', 'is refused, its `fix` saying how to bring it over', "a Motion film's source ZIP"],
   ownership: ['If publish says no session could be identified', 'An artifact no session owns', 'action: "adopt", url}` first', 'another home: do not adopt its folder', 'Deleting keeps its folder'],
   embedding: ['no camera, microphone, location or clipboard', '`reference/live-artifacts.md` in slides', '`embed` in page'],
-  plugins: ['agents install | update | uninstall | migrate', '`open-handoff agents list` only reads', 'open-handoff-doubao.zip', 'open-handoff-minimax.zip', 'open-handoff-trae.zip'],
+  plugins: ['agents install | update | uninstall | repair', '`open-handoff agents list` only reads', 'open-handoff-doubao.zip', 'open-handoff-minimax.zip', 'open-handoff-trae.zip'],
 };
 const flat = (text: string): string => text.replace(/\s+/g, ' ');
 

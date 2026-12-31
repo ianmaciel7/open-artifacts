@@ -125,7 +125,7 @@ its own `settings.json`; what that app decides (its types, its marketplaces, its
 | --- | --- | --- |
 | `artifactsLocation` | unset | `home` or `workspace`. Unset: the app's default, as in the table above. |
 | `artifactsDir` | `artifacts` | The folder's name under a workspace, and for home-page artifacts under the Open Handoff folder. |
-| `homeWorkspace` | `~/OpenHandoff` | Your Open Handoff folder. `OPEN_HANDOFF_HOME_WORKSPACE` sets it when the file does not; a development or test run of Desktop sets it to `<home>-workspace`. Unset, with no `~/OpenHandoff` but a `~/OpenHandoff` (its name before 0.23): that one. |
+| `homeWorkspace` | `~/OpenHandoff` | Your Open Handoff folder. `OPEN_HANDOFF_HOME_WORKSPACE` sets it when the file does not; a development or test run of Desktop sets it to `<home>-workspace`. |
 | `projects` | unset | Your own settings for single projects, by the project's folder: `{"~/code/shop": {"artifactsLocation": "home"}}`. Written by `config set --local`. An `artifactsDir` here is relative to the project's folder. |
 
 Its other keys (types, trusted projects, sites, the port, the runtime) have commands of their own: see
@@ -197,10 +197,6 @@ everyone who works in the repository gets the same answer. It may set two keys:
 Every other key in that file is ignored. A repository is something anyone may have written: it does not get to trust
 itself, move your Open Handoff folder, add a site or turn publishing on. `open-handoff config list` names the keys it
 ignored.
-
-A repository set up before 0.23 has the file at `.agents/open-handoff/settings.json`: it is read when there is no
-`.agents/open-handoff/settings.json` beside it, and `config set --project` writes to it, so nothing in your repository
-is moved (see [Names from before 0.23](#names-from-before-023)).
 
 Open Handoff looks for the file from the session's folder upward to the top of the Git checkout, and uses the nearest
 one. It does not look above the checkout, nor in a folder with no checkout around it other than the session's own, and
@@ -279,25 +275,6 @@ Open Handoff relies on apps identifying their sessions. Use operating system per
 `config unset agentAccess` restores `protected`. This stops new delegated actions. Existing links, per-site and per-target grants,
 automatic updates and published content keep working until you turn them off separately. A plugin may have cached its
 instructions. Reconnect it or start a new conversation to refresh them.
-
-## Names from before 0.23
-
-Before 0.23, Open Handoff was called Open Handoff, and its folders and variables had that name. They still work, so
-an install, an older app or plugin and your own files carry on as they were. New things get the new names only.
-
-| Before 0.23 | Now | What happens |
-| --- | --- | --- |
-| The home `~/.agents/open-handoff` | `~/.agents/open-handoff` | The first program of 0.23 or later that starts (the daemon, the command line, Desktop, an app's adapter) moves it to the new place and leaves a link at the old one (a junction on Windows), so an older version still finds your library. If another program is moving the folder, startup can briefly retry and pick up the new path. If the move still fails, for example because an older program keeps a file open on Windows, startup uses the old folder and tries again next time. When both folders are there, startup uses the old one and `open-handoff doctor` explains how to keep one. A home named with `OPEN_HANDOFF_HOME` or `--home` is used as it is, unless it names one of these two places. |
-| Your Open Handoff folder `~/OpenHandoff` | `~/OpenHandoff` | Used while your settings name no `homeWorkspace`, `~/OpenHandoff` is not there and `~/OpenHandoff` is. Nothing is moved. |
-| A project's `.agents/open-handoff/settings.json` | `.agents/open-handoff/settings.json` | Read when the new file is not there; `config set --project` writes to it. Rename the folder yourself once everyone who works in the repository has 0.23 or later. |
-| `.open-handoff-project.json` in a project's folder under the Open Handoff folder | `.open-handoff-project.json` | Still says which project the folder holds. A new folder gets the new name. |
-| Variables `OPEN_HANDOFF_*` (`OPEN_HANDOFF_HOME`, `OPEN_HANDOFF_PORT`, …) | `OPEN_HANDOFF_*` | Each counts under the new name when that one is not set. The programs Open Handoff starts (the daemon, type servers, the runtime's command line) get both names. |
-| The machine policy file `/Library/Application Support/Open Handoff/policy.json`, `/etc/open-handoff/policy.json`, `%ProgramData%\Open Handoff\policy.json` | `Open Handoff`, `open-handoff` | Read when the new file is not there ([Runtime and updates](integrating/runtime.md)). |
-| A self-hosted site's data `~/.open-handoff-host` | `~/.open-handoff-host` | Used while `OA_DATA_DIR` is not set and only the old folder is there ([Self-hosting](hosting.md)). |
-| The Motion voice-over package in `~/.cache/open-handoff/tts` | `~/.cache/open-handoff/media/speech-sdk` | No longer read. The Speech SDK [media provider](#media-sound-pictures-and-video) installs the package into the new folder on first use, and uses a copy of the version it needs in `~/.cache/open-handoff/tts` where it is. |
-
-On macOS and Linux, if you set up the old home as a symbolic link, migration creates a link to the same library at
-the new path and keeps your original link.
 
 ## Settings on the home page
 
@@ -380,8 +357,7 @@ and Install, Update or Uninstall; **Add Projects…** puts a whole copy into sev
 by default, with a link to it from `.claude/skills` and any other folder you check or add), and **Update All** brings
 every older copy to this version. **MCP server** gives the entry to paste into an MCP client, in its format. Each row's
 state is a badge (Not installed, Up to date, Update available…); **Update all**, at the top of the list, updates every
-older plugin in one go (beside it, how many and to which version; it is off when all are up to date, and leaves a move
-to the new name to that app's own button); while an action runs the row says so ("Installing…"),
+older plugin in one go (beside it, how many and to which version; it is off when all are up to date); while an action runs the row says so ("Installing…"),
 and how it went, done or the error with the step that failed, shows under that row. Each row runs on its own: while one
 installs, you can install or update the others. **Re-detect** becomes available once the list has refreshed for all
 completed actions. Use it after changing a plugin outside Desktop to see the new version.
@@ -991,16 +967,13 @@ Among its checks, seven are about this page:
 | `media` | Who makes speech, transcripts, pictures, music, sound effects and video, and where the providers package is. A warning when a source takes its key from a variable that is not set here, or binds a tool of a connector that `connectors.json` lacks or turns off. It reads `models.json` and `connectors.json` only: no source or connector runs, nothing is sent. |
 | `keys` | Where the keys of model and media sources and of send targets are kept. A warning when this computer's key store could not be used for all of them, with why and how many keys are in the file. It does not open the key store. |
 
-Its `home` check says when the home from before 0.23 was moved, and warns when it is still in use (both folders are
-there, or it could not be moved), with what to do.
-
 doctor only reads: it changes neither your settings nor another app's.
 
 ## For agents
 
 - Do not make up a folder. Leave `folder` out: the daemon chooses it and names it from the title.
 - The person asks for the project ("in the repo", "commit it with the code"): `location: "workspace"`. For their Open
-  Artifact folder: `location: "home"`. For an exact path: `folder`. A workspace-confined app refuses `location: "home"`
+  Handoff folder: `location: "home"`. For an exact path: `folder`. A workspace-confined app refuses `location: "home"`
   (`not_granted`).
 - The create result's `root` is where the files go. When it is outside your working folder the result's `notes` say
   so: tell the person where the folder is, and if your app does not let you write there, send the files with

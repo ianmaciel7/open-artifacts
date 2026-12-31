@@ -621,7 +621,7 @@ function orca(args, home) {
     const match = /^([\w.-]+)\/([\w.-]+)@v?(.+)$/.exec(target ?? '');
     if (!match) return answer(1, { code: 'invalid_argument', message: `Cannot install ${target}` });
     const [, owner, repo, version] = match;
-    const id = (repo === 'open-handoff-orca' || repo === 'open-handoff-orca') ? 'open-handoff' : repo;
+    const id = repo === 'open-handoff-orca' ? 'open-handoff' : repo;
     const key = `${owner.toLowerCase()}.${id}`;
     const fingerprint = `ap1-${Buffer.from(`${key}@${version}`).toString('hex').slice(0, 32)}`;
     const kept = lock.plugins[key]?.approved === true;

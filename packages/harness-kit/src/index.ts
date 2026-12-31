@@ -6,8 +6,8 @@
  * app that wants the calls themselves; `ensureDaemon`, `readDaemon` and `api` find the daemon and call its Library API.
  *
  * Entry points: `.` (this file), `./testing` (a fake daemon for an adapter's tests), `./embed` (browser code that
- * puts a Shell page or the home page into the app's own UI: `embedArtifact`, `embedLibrary`) and `./legacy` (the
- * names before 0.23 that are still read: `adoptLegacyEnv`, `resolveHome`; also exported here).
+ * puts a Shell page or the home page into the app's own UI: `embedArtifact`, `embedLibrary`) and `./legacy` (home and
+ * environment path helpers: `adoptLegacyEnv`, `resolveHome`; also exported here).
  */
 
 export { APP_PID_VARIABLE, api, daemonHealth, daemonStartPlan, defaultDaemonBin, ensureDaemon, findDaemon, isOlderVersion, macLaunchdSession, openHandoffHome, readDaemon, restartDaemon, startDaemonProcess, stopDaemon, usableDaemonSession, type ApiOptions, type DaemonExitSource, type DaemonSpawn, type DaemonStart, type DaemonStartPlan, type EnsureDaemonOptions, type RestartDaemonOptions, type RestartDaemonResult, type StopDaemonOptions } from './daemon.ts';

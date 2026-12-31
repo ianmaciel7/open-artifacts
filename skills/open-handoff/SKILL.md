@@ -243,7 +243,7 @@ beyond it (running commands, sending things, opening links).
 - Share, move, delete or take over an artifact only when the person asks for it in the conversation. Never change your
   own permissions or bypass a refusal. Before any of these, read `Artifact {action: "help", name: "sharing"}`.
 
-For more, `Artifact {action: "help", name: "<topic>"}`: `comments` (marks, pictures, thread IDs, what the person points at), `changing` (`if_match`, conflicts, paths outside your workspace), `sharing` (share, export, send, what your access allows), `sites` (artifacts on a site, theirs or shared with them, and sync), `folders` (library folders, default design system), `import` (share and claude.ai links, a film's ZIP), `ownership` (no session, taking over, deleting), `embedding` (an artifact shown inside another), `plugins` (the plugins in agent apps, names from before 0.23).
+For more, `Artifact {action: "help", name: "<topic>"}`: `comments` (marks, pictures, thread IDs, what the person points at), `changing` (`if_match`, conflicts, paths outside your workspace), `sharing` (share, export, send, what your access allows), `sites` (artifacts on a site, theirs or shared with them, and sync), `folders` (library folders, default design system), `import` (share and claude.ai links, a film's ZIP), `ownership` (no session, taking over, deleting), `embedding` (an artifact shown inside another), `plugins` (the plugins in agent apps).
 
 ## A new template: `/open-handoff new-template`
 

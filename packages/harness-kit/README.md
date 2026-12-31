@@ -54,11 +54,6 @@ harness.on('artifact', ({ session, artifact, change }) => myApp.card(session, ar
   `wake.mode`.
 - Under `embed.remote: 'ask'` (the default) a remote type's page reaches `open` only after `allowRemote` said yes.
 - Check `harness.features` by name before using anything newer than the base protocol.
-- Names from before the rename still work: the kit asks for the `open-handoff-harness` subprotocol and then the older
-  `open-handoff-harness`, takes `open-handoff://` links as its own, and `./embed` sends and reads both envelope keys,
-  `openHandoff` and `openHandoff`, so a Shell of that time works too. A 0.22 daemon still running is found
-  (`readDaemon`, `daemonHealth`) and called (`api`) at its older paths, and `ensureDaemon` replaces it with a newer
-  runtime ([harness API](../../docs/spec/harness-api.md#names-from-before-the-rename)).
 - `daemon: { endWithApp: true }` ties a daemon the kit starts to your process: once it is gone, the daemon stops its type
   servers and exits within about a second. For an app on Windows whose updater replaces its executable in place, which
   fails while a daemon runs on it; a daemon that already ran is not tied
@@ -267,13 +262,6 @@ It answers `skill.get` (the protocol's template for your caps) and `commands.lis
   The Shell may send its title while the editor still [waits for capabilities](../../docs/spec/embed.md#artifact-page--shell-initial-view-and-saving).
   A [trusted portal](../../docs/hosting.md#embedding-an-artifact-in-a-portal) can use a site's `/a/<id>` in a plain
   iframe. It hears which artifact is shown and cannot answer. See [docs/spec/embed.md](../../docs/spec/embed.md).
-- `./legacy` (also exported from `.`): the names from before 0.23, when Open Handoff was "Open Handoff", that
-  installs still use. `adoptLegacyEnv(env)` copies each `OPEN_HANDOFF_*` variable to its `OPEN_HANDOFF_*` name when
-  that one is unset (call it first thing in a process's entry; `ensureDaemon` and `createHarness` also read both).
-  `resolveHome()` finds the home: a named home as is; else `~/.agents/open-handoff`, after renaming
-  `~/.agents/open-handoff` to it and leaving a link at the old path when only the old one exists; the old one when
-  both are folders (nothing is moved, and `open-handoff doctor` says so). A POSIX symlink at the old path is copied
-  to the new path. Concurrent starts briefly retry on filesystem contention to find the moved home.
-  `resolveHomeDetail()` also says which case it was. `withLegacyEnv(env)` gives a
-  child process both spellings, and `defaultHomeWorkspace()` is
-  `~/OpenHandoff`, or `~/OpenHandoff` when only that one exists.
+- `./legacy` (also exported from `.`): home and environment path helpers. `resolveHome()` finds the home: a named home
+  as is, else `~/.agents/open-handoff` (`resolveHomeDetail()` also reports whether it was default or explicit).
+  `defaultHomeWorkspace()` returns `~/OpenHandoff`.

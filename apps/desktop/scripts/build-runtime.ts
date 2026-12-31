@@ -8,9 +8,6 @@
  *
  *   scripts/open-handoff.mjs        the entry the kit starts (`runtimeInfo` looks for it); points the daemon at vendor/
  *   vendor/open-handoff.mjs         the daemon and its CLI, one bundled file
- *   scripts/open-handoff.mjs, vendor/open-handoff.mjs
- *                                    the two names before the rename (shims), with the package.json field
- *                                    `openHandoff.protocols`: what the harness-kit and daemon of 0.22, still in adapters
  *   vendor/runtime.json              the version and the Harness API range (`runtimeInfo` reads it)
  *   vendor/shell/, vendor/home/      the Shell every artifact page opens in, and the daemon's home page
  *   vendor/frame-host/               the server of page types
