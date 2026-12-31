@@ -116,3 +116,20 @@ jobs:
             require("fs").writeFileSync(SECRETS_FILE, JSON.stringify({ OA_SIGNING_KEYS, OA_OWNER_KEY }), { mode: 0o600 });'
           trap 'rm -f "$SECRETS_FILE"' EXIT
           ./node_modules/.bin/wrangler deploy -c wrangler.local.jsonc --secrets-file "$SECRETS_FILE"
+
+      # The first proof a publication worked: the site answers, and serves this bundle's board runtime byte for byte.
+      - name: Check the published site
+        if: steps.tip.outputs.publish == 'true' && env.DRY_RUN != 'true' && vars.DEPLOY_ENABLED == 'true'
+        working-directory: deploy/cloudflare
+        run: |
+          origin="$(node -p 'JSON.parse(require("fs").readFileSync("wrangler.local.jsonc", "utf8")).vars.OA_APP_ORIGIN')"
+          file="$(cd dist/assets && ls */support.js)"
+          for attempt in 1 2 3 4 5 6 7 8 9 10; do
+            if curl -fsS -o /dev/null "$origin/" && curl -fsS "$origin/$file" | cmp -s - "dist/assets/$file"; then
+              echo "Published and serving $file."
+              exit 0
+            fi
+            sleep 6
+          done
+          echo "::error::$origin is not serving this build."
+          exit 1
