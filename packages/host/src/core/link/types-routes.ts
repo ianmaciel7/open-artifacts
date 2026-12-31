@@ -10,9 +10,9 @@
 
 import { ARCHIVE_CONTENT_TYPE, LINK_API_PREFIX, LINK_ROUTES, SITE_TYPE_VISIBILITIES, THIRD_PARTY_NOTICE, TYPE_ID, TYPE_PUBLISHER_HEADER, type LinkSiteType, type LinkTypeImportResult, type LinkTypeUnpublishResult, type LinkTypesResult, type SiteTypeVisibility } from '@openhandoff/protocol';
 import { httpError, json, readBody, readJson, type BaseCtx, type Router } from '../http.ts';
-import type { AgentPrincipal } from '../types.ts';
+import type { AgentPrincipal, Principal } from '../types.ts';
 import { guards } from '../plugins/hooks.ts';
-import { managesSiteType, mayDownloadSiteType, mayListSiteType, SiteTypes, typesPublishRefusal, type SiteTypeActor, type SiteTypeRow } from '../catalog/site-types.ts';
+import { managesSiteType, mayDownloadSiteType, mayListSiteType, SiteTypes, typesPublishRefusal, type SiteTypeActor, type SiteTypePlan, type SiteTypeRow } from '../catalog/site-types.ts';
 import { LINK_JSON_BYTES, LINK_MAX_BODY_BYTES, type SiteTypeServices } from './services.ts';
 
 type AgentRoute<C extends BaseCtx> = (handler: (request: Request, ctx: C & { params: Record<string, string> }, agent: AgentPrincipal) => Promise<Response>) => (request: Request, ctx: C & { params: Record<string, string> }) => Promise<Response>;
@@ -61,6 +61,37 @@ export async function unpublishSiteType(ctx: BaseCtx, site: SiteTypeServices, ro
   return { id: row.id, uid: row.uid, removed: artifacts === 0, artifacts };
 }
 
+/**
+ * Publishes a package to the site, for a linked computer (`types.import`) or an admin's browser (`types.upload`):
+ * read and checked, the catalog's rules, the `type.publish` guard, the files, the row, the audit entry. The caller
+ * has checked who may publish.
+ */
+export async function publishSiteType(
+  ctx: BaseCtx,
+  site: SiteTypeServices,
+  bytes: Uint8Array,
+  visibility: SiteTypeVisibility | undefined,
+  by: { principal: Principal; kind: 'agent' | 'user'; actorId: string; actor: SiteTypeActor },
+): Promise<{ row: SiteTypeRow; plan: SiteTypePlan }> {
+  const candidate = await site.read(bytes);
+  const catalog = new SiteTypes(ctx.catalog.driver, () => ctx.now());
+  const plan = await catalog.plan(candidate, by.actor);
+  const kept = plan.change === 'new' ? undefined : plan.previous;
+  const finalVisibility = visibility ?? kept?.visibility ?? 'private';
+  await guards.typePublish(ctx, by.principal, { id: candidate.id, uid: candidate.uid, version: candidate.version, bytes: candidate.bytes, visibility: finalVisibility, replaces: plan.change !== 'new' });
+  if (plan.change !== 'unchanged') await site.store(candidate, bytes);
+  const row = await catalog.save(candidate, by.actor, plan, visibility);
+  if (plan.change !== 'unchanged' || kept?.unpublished || (visibility && visibility !== kept?.visibility)) await site.activated(row);
+  if (plan.change === 'version') await site.removeFiles(row.uid, plan.previous.version).catch((error: unknown) => ctx.log(`types: removing ${row.id} ${plan.previous.version}: ${error instanceof Error ? error.message : String(error)}`));
+  await ctx.catalog.appendAudit({
+    actorKind: by.kind,
+    actorId: by.actorId,
+    action: 'type.publish',
+    detail: { id: row.id, uid: row.uid, version: row.version, change: plan.change, ...(kept ? { previous: kept.version } : {}), visibility: row.visibility, bytes: row.bytes, sha256: row.sha256, user: by.actor.id },
+  });
+  return { row, plan };
+}
+
 /** The package download's answer: never run or rendered (`attachment`, `nosniff`), never cached. */
 export function siteTypePackageResponse(row: SiteTypeRow, bytes: Uint8Array, method: string, publisher: string | null = null): Response {
   return new Response(method === 'HEAD' ? null : (bytes as Uint8Array<ArrayBuffer>), {
@@ -102,23 +133,7 @@ export function linkTypeRoutes<C extends BaseCtx>(router: Router<C>, services: S
       if (contentType !== ARCHIVE_CONTENT_TYPE && contentType !== 'application/x-zip-compressed') throw httpError('invalid_argument', 'Send the type package as Content-Type: application/zip.', { status: 415 });
       const bytes = await readBody(request, LINK_MAX_BODY_BYTES);
       if (bytes.byteLength === 0) throw httpError('invalid_argument', 'The package is empty.', { status: 400 });
-      const candidate = await site.read(bytes);
-      const catalog = new SiteTypes(ctx.catalog.driver, () => ctx.now());
-      const actor = actorOf(agent);
-      const plan = await catalog.plan(candidate, actor);
-      const kept = plan.change === 'new' ? undefined : plan.previous;
-      const finalVisibility = visibility ?? kept?.visibility ?? 'private';
-      await guards.typePublish(ctx, agent, { id: candidate.id, uid: candidate.uid, version: candidate.version, bytes: candidate.bytes, visibility: finalVisibility, replaces: plan.change !== 'new' });
-      if (plan.change !== 'unchanged') await site.store(candidate, bytes);
-      const row = await catalog.save(candidate, actor, plan, visibility);
-      if (plan.change !== 'unchanged' || kept?.unpublished || (visibility && visibility !== kept?.visibility)) await site.activated(row);
-      if (plan.change === 'version') await site.removeFiles(row.uid, plan.previous.version).catch((error: unknown) => ctx.log(`types: removing ${row.id} ${plan.previous.version}: ${error instanceof Error ? error.message : String(error)}`));
-      await ctx.catalog.appendAudit({
-        actorKind: 'agent',
-        actorId: agent.id,
-        action: 'type.publish',
-        detail: { id: row.id, uid: row.uid, version: row.version, change: plan.change, ...(kept ? { previous: kept.version } : {}), visibility: row.visibility, bytes: row.bytes, sha256: row.sha256, user: agent.user.id },
-      });
+      const { row, plan } = await publishSiteType(ctx, site, bytes, visibility, { principal: agent, kind: 'agent', actorId: agent.id, actor: actorOf(agent) });
       const [type] = await linkSiteTypes(ctx, [row], agent.user.id);
       const answer: LinkTypeImportResult = { type: type!, change: plan.change, ...(plan.change === 'version' ? { previous: plan.previous.version } : {}) };
       return json(answer, { status: plan.change === 'new' ? 201 : 200 });

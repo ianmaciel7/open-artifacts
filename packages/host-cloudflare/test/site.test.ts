@@ -245,6 +245,26 @@ test('a site with published types still lists its built-in types to admins', asy
   }
 });
 
+test('a site admin adds a type package from the browser; nobody else does', async () => {
+  const app = await makeApp({ frames: FRAMES, env: { OA_TYPES_PUBLISH: 'members' } });
+  try {
+    const admin = await app.person('Admin', 'admin@example.com', { siteRole: 'admin' });
+    const member = await app.person('Bob');
+    const path = siteTypeApiPath(SITE_TYPE_ROUTES.upload);
+    const send = (cookie: string, origin?: string) => app.fetch(path, { cookie, ...(origin ? { origin } : {}), headers: { 'content-type': 'application/zip' }, body: packageOf() });
+    assert.equal((await send(member.cookie)).status, 403, 'a member, even where members may publish from their computers');
+    assert.equal((await send(admin.cookie, 'https://evil.example')).status, 403, 'another origin');
+    const added = await send(admin.cookie);
+    assert.equal(added.status, 201);
+    const type = (await added.json()) as { id: string; visibility: string };
+    assert.deepEqual([type.id, type.visibility], ['poll-kit', 'private']);
+    const list = (await (await app.fetch(siteTypeApiPath(SITE_TYPE_ROUTES.list), { cookie: admin.cookie })).json()) as { types: { id: string }[] };
+    assert.deepEqual(list.types.map(({ id }) => id), ['poll-kit']);
+  } finally {
+    await app.close();
+  }
+});
+
 test('health answers on any host without a session; HEAD has no body', async () => {
   const app = await makeApp();
   try {
