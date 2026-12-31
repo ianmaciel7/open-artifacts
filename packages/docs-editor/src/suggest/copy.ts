@@ -260,7 +260,7 @@ export function clipboardSuggestionsPlugin(): Plugin {
         if (suggestingNow() || !dragging || dragging.node || !view.editable) return false;
         const at = view.posAtCoords({ left: event.clientX, top: event.clientY });
         if (!at) return false;
-        const outcome = dropSuggested(view.state, dragging.slice, at.pos, moved);
+        const outcome = dropSuggested(view.state, dragging.slice, at.pos, !!moved);
         if (!outcome) return false;
         event.preventDefault();
         let said = outcome.said;

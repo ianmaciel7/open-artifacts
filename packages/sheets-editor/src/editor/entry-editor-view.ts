@@ -553,7 +553,7 @@ export function createEntryEditorView(
         return true;
       },
       handleDoubleClick: (_view, pos) => ((doubleClickPos = pos), false),
-      handleDrop: (_view, event, _slice, isMove) => dropIntoEntry(view, event, isMove),
+      handleDrop: (_view, event, _slice, isMove) => dropIntoEntry(view, event, !!isMove),
       handleScrollToSelection: scrollCaretIntoEntry,
       transformPastedHTML: () => '',
       clipboardTextSerializer: ({ content }) =>
