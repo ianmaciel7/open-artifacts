@@ -29,6 +29,25 @@
   --color-success: var(--open-handoff-success);
   --color-select: var(--open-handoff-select);
 
+  /* The names shadcn components use, on the same variables. `accent` is not one of them: here it is the brand
+     colour, so a component added from the registry has its `accent` (a hover wash) rewritten to `hover`. */
+  --color-background: var(--open-handoff-surface);
+  --color-foreground: var(--open-handoff-fg);
+  --color-card: var(--open-handoff-surface);
+  --color-card-foreground: var(--open-handoff-fg);
+  --color-popover: var(--open-handoff-surface);
+  --color-popover-foreground: var(--open-handoff-fg);
+  --color-primary: var(--open-handoff-accent);
+  --color-primary-foreground: var(--open-handoff-accent-fg);
+  --color-secondary: var(--open-handoff-surface-2);
+  --color-secondary-foreground: var(--open-handoff-fg);
+  --color-muted: var(--open-handoff-surface-2);
+  --color-muted-foreground: var(--open-handoff-fg-muted);
+  --color-destructive: var(--open-handoff-danger);
+  --color-border: var(--open-handoff-line);
+  --color-input: var(--open-handoff-line-strong);
+  --color-ring: var(--open-handoff-accent);
+
   --radius-control: 6px;
   --shadow-popup: 0 8px 24px -6px rgb(0 0 0 / 0.18), 0 0 0 1px var(--open-handoff-line);
 }
