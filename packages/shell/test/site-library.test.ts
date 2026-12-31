@@ -68,11 +68,21 @@ const FOLDER = { id: 'fld_aaaaaaaaaa', name: 'Design', parentId: null, path: [],
 const PREVIEW: FolderMovePreview = { gains: { people: 1, link: false }, loses: { people: 0, link: false }, from: null, to: 'Design', digest: 'd1' };
 
 describe('site library: routes', () => {
-  it("lists the site's artifacts in the page's shape: no type tiles, Opened as when it last changed, the role and folder kept", async () => {
+  it('lists the types New offers to a signed-in person, and still the artifacts when they cannot be read', async () => {
+    const offered = fakeFetch({ artifacts: { artifacts: [ARTIFACT] }, 'artifacts.types': { types: [{ id: 'docs', title: 'Docs', description: '', scope: 'builtin' }] } });
+    assert.deepEqual((await siteApi({ fetcher: offered.fetcher, folders: true }).list()).types.map((type) => type.id), ['docs']);
+    const broken = fakeFetch({ artifacts: { artifacts: [ARTIFACT] } });
+    const list = await siteApi({ fetcher: broken.fetcher, folders: true }).list();
+    assert.deepEqual([list.types, list.artifacts.length], [[], 1]);
+    const signedOut = fakeFetch({ artifacts: { artifacts: [] } });
+    await siteApi({ fetcher: signedOut.fetcher, folders: false }).list();
+    assert.equal(signedOut.calls.length, 1, 'signed out: no types asked for');
+  });
+
+  it("lists the site's artifacts in the page's shape: Opened as when it last changed, the role and folder kept", async () => {
     const { fetcher, calls } = fakeFetch({ artifacts: { artifacts: [ARTIFACT] } });
     const list = await siteApi({ fetcher, folders: true }).list();
     assert.equal(calls[0]!.url, '/api/open-handoff.artifacts');
-    assert.deepEqual(list.types, []);
     assert.equal(list.artifacts[0]!.openedAt, '2026-12-03T00:00:00Z');
     assert.equal(list.artifacts[0]!.role, 'viewer');
     assert.equal(list.artifacts[0]!.folderId, FOLDER.id);
@@ -99,7 +109,7 @@ describe('site library: routes', () => {
       'artifacts.delete': { deleted: 'art_1', folderKept: '' },
       'artifacts.restore': ARTIFACT,
     });
-    const api = siteApi({ fetcher, folders: true });
+    const api = siteApi({ fetcher, folders: false });
     await api.list();
     assert.deepEqual(await api.open('art_1'), { url: '/a/art_1', sessionId: '', title: 'Deck' });
     assert.equal((await api.update('art_1', { title: 'Plan' })).title, 'Plan');
@@ -181,7 +191,7 @@ describe('site library: routes', () => {
 });
 
 describe('site library: the home page', () => {
-  function env(app: HomeHost | null, shareFolder?: SiteHostEnv['shareFolder']) {
+  function env(app: HomeHost | null, shareFolder?: SiteHostEnv['shareFolder'], make?: SiteHostEnv['make']) {
     const sent: HomeToHost[] = [];
     const went: string[] = [];
     const host = siteHost({
@@ -194,11 +204,28 @@ describe('site library: the home page', () => {
       storage: null,
       typeOf: () => 'slides',
       ...(shareFolder ? { shareFolder } : {}),
+      ...(make ? { make } : {}),
     });
     return { host, sent, went };
   }
 
-  it('makes nothing and starts no session; a folder links to its page on the site', () => {
+  it('makes an artifact of the picked type and hands it on to be filed and opened', async () => {
+    const { fetcher, calls } = fakeFetch({ 'artifacts.create': { id: 'art_9', title: 'Untitled Docs' } });
+    const failed: string[] = [];
+    const finished: unknown[] = [];
+    const { host } = env(null, undefined, { fetcher, untitled: (type) => `Untitled ${type}`, finish: async (artifact, into) => void finished.push([artifact.id, into]), failed: (message) => failed.push(message) });
+    assert.equal(host.canCreate(), true);
+    host.create({ id: 'docs', title: 'Docs' }, FOLDER.id);
+    host.create({ id: 'docs', title: 'Docs' }, null);
+    await new Promise((done) => setTimeout(done, 20));
+    assert.deepEqual(calls.map(bodyOf), [
+      { type: 'docs', title: 'Untitled Docs' },
+      { type: 'docs', title: 'Untitled Docs', useDefaultFolder: true },
+    ], 'a folder\'s New leaves the default folder out');
+    assert.deepEqual([finished, failed], [[['art_9', FOLDER.id], ['art_9', null]], []]);
+  });
+
+  it('a signed-out visitor makes nothing and starts no session; a folder links to its page on the site', () => {
     const { host } = env(null);
     assert.equal(host.canCreate(), false);
     assert.equal(host.folderLink!('fld_aaaaaaaaaa'), 'https://site.test/f/fld_aaaaaaaaaa');
@@ -292,7 +319,7 @@ describe('site library: Settings', () => {
   it('has sections only for a person who is signed in: Types where the site keeps them, the models where `sample` is the viewer’s, the language and Trash always', () => {
     assert.deepEqual(siteSections({ signedIn: false, types: true, models: true }), []);
     assert.deepEqual(siteSections({ signedIn: false, types: false, models: false, siteAdmin: true }), []);
-    assert.deepEqual(siteSections({ signedIn: true, types: false, models: false, siteAdmin: true }), ['default-folder', 'member-sessions', 'language', 'trash']);
+    assert.deepEqual(siteSections({ signedIn: true, types: false, models: false, siteAdmin: true }), ['default-folder', 'members', 'language', 'trash']);
     assert.deepEqual(siteSections({ signedIn: true, types: false, models: false }), ['default-folder', 'language', 'trash']);
     assert.deepEqual(siteSections({ signedIn: true, types: true, models: false }), ['types', 'default-folder', 'language', 'trash']);
     assert.deepEqual(siteSections({ signedIn: true, types: true, models: true }), ['types', 'models', 'access', 'usage', 'default-folder', 'language', 'trash']);

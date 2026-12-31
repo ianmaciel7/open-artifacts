@@ -8,16 +8,16 @@ import type { TestProfile } from './lib/env.ts';
  * `.app` folders. The sidebar's Agent plugins row opens its page on the home tab (that row in front, not Library or
  * Settings; no such section in Settings), and the Library and Settings rows leave it; the app menu's Agent Plugins… opens
  * it too. Each row's state is a badge (Not installed, Up to date, Update available…), "Installing…" while it works, and
- * how an action went shows under its row. Install is blue; Update and Migrate are orange, like their badge. Install and Uninstall (asked first) on Cursor; the folder of the old name
- * moved to the new one with Migrate;
+ * how an action went shows under its row. Install is blue; Update is orange, like its badge. Install and Uninstall (asked first) on Cursor; an outdated folder
+ * updated with Update;
  * DeepSeek Harness's Steps; Grok Bot's, with Download the ZIP and Copy the Prompt; in an app of its own whose Open
- * Artifacts home is in the home folder, Grok Bot's Install or Update (its link, only logged), the message it copies, and
+ * Handoff home is in the home folder, Grok Bot's Install or Update (its link, only logged), the message it copies, and
  * How to Uninstall; the skill for other agents: every global folder listed (not installed), Install in
  * `~/.agents/skills`, an older copy in `~/.claude/skills` (the dot) brought up to date, two projects at once through
  * the folders the test picks (`test.pickNext`), linked from `.claude/skills` by default, one of them uninstalled (asked
  * first) with its link; a third installed in `.claude/skills`, linked from a folder added in the dialog, which remembers
  * the choice. The MCP entry in each format, and its Install button while no global copy is there. A second app: a new version of
- * this app with a plugin to move says so once in the notice, whose button opens the page (in Chinese); the sidebar's
+ * this app with a plugin to update says so once in the notice, whose button opens the page (in Chinese); the sidebar's
  * Agent plugins has a dot.
  *
  * While one row installs, the others can be clicked, and each result shows under its own row. Update all (plain, off while
@@ -43,6 +43,7 @@ import { APP, cleanEnv, freePort, leftovers, makeProfile, stopDaemon, until } fr
 const T = { timeout: 180_000 };
 const js = (value: unknown) => JSON.stringify(value);
 const VERSION = (JSON.parse(readFileSync(join(APP, 'package.json'), 'utf8')) as { version: string }).version;
+const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 /** Whether `link` is a link (a junction on Windows) that leads to the folder `to`. */
 const linksTo = (link: string, to: string) => {
   try {
@@ -79,8 +80,8 @@ function fakeProgram(file: string, app: string) {
   writeFileSync(file, `#!/bin/sh\nexec ${js(process.execPath)} ${js(join(APP, '..', '..', 'e2e', 'lib', 'fake-agent-bin.mjs'))} ${app} "$@"\n`);
   chmodSync(file, 0o755);
 }
-/** Cursor's plugin folder under the old name, as Open Handoff 0.22 put it. */
-function legacyCursor(profile: TestProfile) {
+/** An outdated Cursor plugin folder copied by hand (0.22.0). */
+function outdatedCursor(profile: TestProfile) {
   const dir = join(profile.home, '.cursor', 'plugins', 'local', 'open-handoff');
   mkdirSync(join(dir, '.cursor-plugin'), { recursive: true });
   writeFileSync(join(dir, '.cursor-plugin', 'plugin.json'), js({ name: 'open-handoff', version: '0.22.0' }));
@@ -207,7 +208,7 @@ describe('Agent plugins', () => {
     assert.equal(await ui.click('[data-testid=agent-missing][data-app=claude-code] [data-testid=agent-docs]'), true);
     assert.ok(await present(app).line(/plugins\/claude-code/, 5000));
     // The carried version, Node not found here (no node on the test's PATH), no dot on Agent plugins.
-    assert.match(present(await ui.text('[data-testid=agents-version]')), new RegExp(VERSION.replace(/\./g, '\\.')));
+    assert.match(present(await ui.text('[data-testid=agents-version]')), new RegExp(escapeRegExp(VERSION)));
     assert.ok(await ui.run<boolean>(`!!document.querySelector('[data-testid=agents-node]')`));
     assert.equal(await ui.run<boolean>(`!!document.querySelector('[data-testid=agents-dot]')`), false);
   });
@@ -249,19 +250,18 @@ describe('Agent plugins', () => {
     assert.equal(existsSync(folder), false, 'the plugin folder is still there');
   });
 
-  it('the folder of the old name is found again on Re-detect and moved with Migrate; Agent plugins has a dot meanwhile', T, async () => {
-    const old = legacyCursor(profile);
+  it('an outdated plugin folder is found again on Re-detect and updated with Update; Agent plugins has a dot meanwhile', T, async () => {
+    outdatedCursor(profile);
     await ui.idle();
     assert.equal(await ui.click('[data-testid=agents-redetect]'), true);
-    assert.ok(await ui.waitFor(`document.querySelector(${js(ui.row('cursor'))})?.dataset.state === 'legacy'`));
+    assert.ok(await ui.waitFor(`document.querySelector(${js(ui.row('cursor'))})?.dataset.state === 'outdated'`));
     assert.ok(await ui.waitFor(`!!document.querySelector('[data-testid=agents-dot]')`), 'no dot on Agent plugins');
     assert.equal(await ui.run(`document.querySelector('[data-testid=agents-dot]').getAttribute('aria-label')`), 'Updates available');
-    assert.equal(await ui.run(`document.querySelector('${ui.row('cursor')} [data-testid=agent-primary]')?.dataset.action`), 'migrate');
-    assert.ok(await ui.filled(`${ui.row('cursor')} [data-testid=agent-primary]`, 'update'), 'Migrate is not orange like Update');
+    assert.equal(await ui.run(`document.querySelector('${ui.row('cursor')} [data-testid=agent-primary]')?.dataset.action`), 'update');
+    assert.ok(await ui.filled(`${ui.row('cursor')} [data-testid=agent-primary]`, 'update'), 'Update is not orange');
     assert.equal(await ui.click(`${ui.row('cursor')} [data-testid=agent-primary]`), true);
     await ui.yes();
     assert.ok(await ui.waitFor(`document.querySelector(${js(ui.row('cursor'))})?.dataset.state === 'current'`), await ui.text('[data-testid=agents-result]') ?? '');
-    assert.equal(existsSync(old), false, 'the old folder is still there');
     assert.ok(existsSync(join(profile.home, '.cursor', 'plugins', 'local', 'open-handoff', '.cursor-plugin', 'plugin.json')));
     assert.ok(await ui.waitFor(`!document.querySelector('[data-testid=agents-dot]')`), 'the dot stayed');
   });
@@ -418,7 +418,7 @@ describe('Agent plugins', () => {
     assert.equal(await ui.click('[data-testid=agents-redetect]'), true);
     assert.ok(await ui.waitFor(`document.querySelector(${js(ui.place({ target: 'claude-code' }))})?.dataset.state === 'outdated'`));
     assert.ok(await ui.waitFor(`!!document.querySelector('[data-testid=agents-dot]')`), 'no dot on Agent plugins');
-    assert.match(present(await ui.text(`${ui.place({ target: 'claude-code' })} [data-testid=agent-skill-state]`)), new RegExp(`0\\.0\\.1 → ${VERSION.replace(/\./g, '\\.')}`));
+    assert.match(present(await ui.text(`${ui.place({ target: 'claude-code' })} [data-testid=agent-skill-state]`)), new RegExp(`0\\.0\\.1 → ${escapeRegExp(VERSION)}`));
     assert.deepEqual(await ui.badge(ui.place({ target: 'claude-code' })), { state: 'outdated', text: 'Update available' });
     await ui.idle();
     assert.ok(await ui.filled(`${ui.place({ target: 'claude-code' })} [data-testid=agent-skill-update]`, 'update'), 'Update is not orange');
@@ -459,7 +459,7 @@ describe('Agent plugins', () => {
       assert.equal(await ui.run(`document.querySelector(${js(row)})?.dataset.form`), 'full');
       assert.ok(existsSync(join(copy, 'vendor', 'runtime.json')), `${project}: not a whole copy`);
       assert.deepEqual(await ui.badge(row), { state: 'current', text: 'Up to date' });
-      assert.match(present(await ui.text(`${row} [data-testid=agent-skill-state]`)), new RegExp(`^\\.agents/skills · linked from \\.claude/skills · Version ${VERSION.replace(/\./g, '\\.')}$`));
+      assert.match(present(await ui.text(`${row} [data-testid=agent-skill-state]`)), new RegExp(`^\\.agents/skills · linked from \\.claude/skills · Version ${escapeRegExp(VERSION)}$`));
     }
 
     await ui.idle();
@@ -783,14 +783,14 @@ describe('Agent plugins: the notice of a new version, in Chinese', () => {
   before(async () => {
     profile = makeProfile('oa-desktop-agents-notice-');
     port = await freePort();
-    legacyCursor(profile);
+    outdatedCursor(profile);
     mkdirSync(join(profile.oaHome, 'desktop', 'user-data'), { recursive: true });
     writeFileSync(join(profile.oaHome, 'desktop', 'user-data', 'settings.json'), js({ locale: 'zh-CN', agentsNoticeVersion: '0.0.1' }));
   });
 
   after(() => finish(app, profile));
 
-  it('says once that an app has a plugin to move; its button opens Agent plugins', T, async () => {
+  it('says once that an app has a plugin to update; its button opens Agent plugins', T, async () => {
     app = await launchApp(profile, port, { env: fakeApps(profile), defaultLocale: false });
     await app.line(/\[desktop\] ready /);
     await app.connect();
@@ -809,10 +809,10 @@ describe('Agent plugins: the notice of a new version, in Chinese', () => {
     assert.ok(await ui.waitFor(`!!document.querySelector('[data-testid=agents-page]')`), 'Agent plugins did not open');
     assert.equal(await ui.run(`document.querySelector('[data-testid=nav-agents]').getAttribute('aria-current')`), 'page');
     assert.equal((await ui.text('[data-testid=nav-agents]'))?.trim(), 'Agent 插件');
-    assert.ok(await ui.waitFor(`document.querySelector(${js(ui.row('cursor'))})?.dataset.state === 'legacy'`));
+    assert.ok(await ui.waitFor(`document.querySelector(${js(ui.row('cursor'))})?.dataset.state === 'outdated'`));
     // The page in Chinese.
     assert.equal(await ui.text('[data-testid=agents-page] h1'), 'Agent 插件');
-    assert.equal(await ui.run(`document.querySelector('${ui.row('cursor')} [data-testid=agent-primary]')?.textContent.trim()`), '迁移');
+    assert.equal(await ui.run(`document.querySelector('${ui.row('cursor')} [data-testid=agent-primary]')?.textContent.trim()`), '升级');
     assert.match(present(await ui.text(`${ui.row('cursor')} [data-testid=agent-state]`)), /0\.22\.0/);
     assert.equal(await ui.run<boolean>(`/[\\u4e00-\\u9fff]/.test(document.querySelector('[data-testid=agents-detected]').textContent)`), true);
     assert.equal(await present(app).chrome.evaluate(`desktop.test.notice()`), null);

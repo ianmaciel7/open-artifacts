@@ -26,7 +26,8 @@ export function previewSecrets({ OA_SIGNING_KEYS, OA_OWNER_KEY }) {
 
 /**
  * The sign-in screen as production shows it: e-mail and password, and a Google button with placeholder values, so no
- * production credential reaches a preview. Only for a build that knows the placeholder; another keeps the owner key alone.
+ * production credential reaches a preview: its Google button signs in through the main site. Only for a build that
+ * knows the placeholder; another keeps the owner key alone.
  */
 const SIGN_IN_SCREEN = {
   OA_AUTH: JSON.stringify([
@@ -35,6 +36,8 @@ const SIGN_IN_SCREEN = {
     { kind: 'better-auth', clientId: 'preview-placeholder', clientSecret: 'preview-placeholder' },
   ]),
   OA_OWNERS: 'preview@example.com',
+  // The key is the only way in here: the Google button is a placeholder and no password exists yet.
+  OA_OWNER_KEY_SIGNIN: 'true',
 };
 
 /** The preview's config: the template, with only the account, zone and subdomain taken from production's overrides. */
@@ -53,6 +56,8 @@ export function previewConfig(template, production, pr, databaseId, { signInScre
     account_id: account,
     workers_dev: true,
     preview_urls: false,
+    // To redeem a sign-in at the main site: a Worker of the same account (Cloudflare error 1042 without it).
+    ...(signInScreen ? { compatibility_flags: [...(template.compatibility_flags ?? []), 'global_fetch_strictly_public'] } : {}),
     triggers: { crons: [] },
     routes: [{ pattern: `*-pr${pr}.${zone}/*`, zone_name: zone }],
     d1_databases: [{ binding: 'DB', database_name: name, database_id: databaseId }],
@@ -62,7 +67,7 @@ export function previewConfig(template, production, pr, databaseId, { signInScre
       OA_SIGNUP: 'owners-only',
       OA_PUBLIC_ACCESS: 'false',
       OA_GUESTS: 'false',
-      ...(signInScreen ? SIGN_IN_SCREEN : {}),
+      ...(signInScreen ? { ...SIGN_IN_SCREEN, OA_RELAY_FROM: production.vars.OA_APP_ORIGIN } : {}),
     },
   };
 }
@@ -73,6 +78,11 @@ export function stale(databaseNames, stateOf) {
     const pr = new RegExp(`^${PREFIX}([1-9]\\d*)$`).exec(name)?.[1];
     return pr !== undefined && stateOf(pr) === 'closed';
   });
+}
+
+/** For the job of the workflow that writes the pull request's comment: this one has no right to. */
+function output(name, value) {
+  if (process.env.GITHUB_OUTPUT) writeFileSync(process.env.GITHUB_OUTPUT, `${name}=${value}\n`, { flag: 'a' });
 }
 
 function main(action, pr) {
@@ -89,6 +99,7 @@ function main(action, pr) {
   if (action === 'sweep') {
     const stateOf = (number) =>
       execFileSync('gh', ['api', `repos/${process.env.GITHUB_REPOSITORY}/pulls/${number}`, '--jq', '.state'], { encoding: 'utf8' }).trim();
+    const removed = [];
     for (const name of stale(databases().map((db) => db.name), stateOf)) {
       try {
         wrangler(['delete', name, '--force'], { stdio: ['ignore', 'pipe', 'pipe'] });
@@ -97,6 +108,9 @@ function main(action, pr) {
       }
       wrangler(['d1', 'delete', name, '--skip-confirmation']);
       console.log(`Preview ${name} removed.`);
+      removed.push(`${name.slice(PREFIX.length)}:removed`);
+      // Written each time, so a later removal that fails does not lose the ones done.
+      output('comments', removed.join(' '));
     }
     return;
   }
@@ -107,9 +121,12 @@ function main(action, pr) {
 
   let all = databases();
   if (!all.some((db) => db.name === name)) {
+    // Publishing again after a change of the setup takes no new slot.
+    if (process.env.PREVIEW_ONLY_OPEN) return;
     const max = Number(process.env.PREVIEW_MAX || 3);
     if (all.length >= max) {
       console.log(`::warning::No preview: ${all.length} are open and the limit is ${max} (variable PREVIEW_MAX).`);
+      output('state', 'full');
       return;
     }
     wrangler(['d1', 'create', name]);
@@ -127,6 +144,7 @@ function main(action, pr) {
   } finally {
     rmSync(secrets, { force: true });
   }
+  output('state', 'ready');
   console.log(`::notice::Preview: ${config.vars.OA_APP_ORIGIN}`);
   if (process.env.GITHUB_STEP_SUMMARY) {
     writeFileSync(process.env.GITHUB_STEP_SUMMARY, `Preview: ${config.vars.OA_APP_ORIGIN}\n`, { flag: 'a' });

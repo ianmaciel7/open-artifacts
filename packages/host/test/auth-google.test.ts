@@ -24,6 +24,7 @@ after(() => {
 
 const env = {
   OA_AUTH: JSON.stringify([{ kind: 'owner-key' }, { kind: 'better-auth', clientId: 'client', clientSecret: 'secret' }]),
+  OA_OWNER_KEY_SIGNIN: 'true',
   OA_OWNER_KEY: KEY,
   OA_SIGNUP: 'owners-only',
 };
@@ -106,7 +107,7 @@ test('better-auth needs its client id and secret', async () => {
   await assert.rejects(makeHost({ OA_AUTH: '[{"kind":"better-auth","clientId":"c"}]' }), /clientSecret/);
 });
 
-const withPassword = { ...env, OA_AUTH: JSON.stringify([{ kind: 'owner-key' }, { kind: 'password' }, { kind: 'better-auth', clientId: 'client', clientSecret: 'secret' }]), OA_OWNERS: OWNER };
+const withPassword = { ...env, OA_AUTH: JSON.stringify([{ kind: 'owner-key' }, { kind: 'password' }, { kind: 'better-auth', clientId: 'client', clientSecret: 'secret' }]), OA_OWNERS: OWNER, OA_OWNER_KEY_SIGNIN: 'true' };
 const PASSWORD = 'correct horse battery';
 const cookiesOf = (response: Response) =>
   Object.fromEntries(Object.entries(setCookies(response)).filter(([, v]) => v).map(([k, v]) => [k, encodeURIComponent(v)]));
@@ -180,4 +181,59 @@ test('the owner key and the password have no GET callback', async () => {
   const host = await makeHost({ ...env, OA_AUTH: JSON.stringify([{ kind: 'owner-key' }, { kind: 'password' }]) });
   for (const id of ['owner-key', 'password']) assert.equal((await host.fetch(`/auth/${id}/callback`, { headers: navigation })).status, 404);
   await host.close();
+});
+
+test('one address runs out before it can pause the account', async () => {
+  const host = await makeHost(withPassword);
+  const origin = host.config.appOrigin;
+  const login = (password: string, address: string) => {
+    const init = form({ email: OWNER, password }, origin);
+    return host.fetch('/auth/password', { ...init, headers: { ...(init.headers as Record<string, string>), 'cf-connecting-ip': address } });
+  };
+  const cookies = await signedInByKey(host);
+  await host.fetch('/auth/password/set', { ...form({ password: PASSWORD }, origin), cookies });
+  // Ten wrong guesses from one address: only five reach the account.
+  for (let i = 0; i < 10; i++) assert.equal((await login('wrong password here', '203.0.113.9')).status, 401);
+  assert.equal((await login(PASSWORD, '203.0.113.9')).status, 401);
+  assert.equal((await login(PASSWORD, '198.51.100.7')).status, 303);
+  // After the window the first address may try again.
+  host.advance(16 * 60_000);
+  assert.equal((await login(PASSWORD, '203.0.113.9')).status, 303);
+  await host.close();
+});
+
+test('a right password does not forgive the address its wrong guesses', async () => {
+  const host = await makeHost(withPassword);
+  const origin = host.config.appOrigin;
+  const login = (email: string, password: string) => {
+    const init = form({ email, password }, origin);
+    return host.fetch('/auth/password', { ...init, headers: { ...(init.headers as Record<string, string>), 'cf-connecting-ip': '203.0.113.9' } });
+  };
+  const cookies = await signedInByKey(host);
+  await host.fetch('/auth/password/set', { ...form({ password: PASSWORD }, origin), cookies });
+  for (let i = 0; i < 4; i++) assert.equal((await login('other@example.com', 'wrong password here')).status, 401);
+  assert.equal((await login(OWNER, PASSWORD)).status, 303);
+  assert.equal((await login('other@example.com', 'wrong password here')).status, 401);
+  assert.equal((await login(OWNER, PASSWORD)).status, 401);
+  await host.close();
+});
+
+test('the owner key is off where an owner has another way in, unless OA_OWNER_KEY_SIGNIN turns it on', async () => {
+  const off = await makeHost({ ...withPassword, OA_OWNER_KEY_SIGNIN: 'false' });
+  const page = await (await off.fetch('/auth/sign-in')).text();
+  assert.doesNotMatch(page, /auth\/owner-key|owner key/i);
+  assert.equal((await off.fetch('/auth/owner-key', form({ key: 'any' }, off.config.appOrigin))).status, 404);
+  const me = (await (await off.fetch('/api/open-handoff.auth.me')).json()) as { providers: { id: string }[] };
+  assert.ok(!me.providers.some((p) => p.id === 'owner-key'));
+  await off.close();
+});
+
+test('the owner key stays where it is the only way an owner gets in, so nobody is locked out', async () => {
+  const onlyPassword = { OA_AUTH: JSON.stringify([{ kind: 'owner-key' }, { kind: 'password' }]), OA_OWNERS: OWNER };
+  const noOwners = { OA_AUTH: JSON.stringify([{ kind: 'owner-key' }, { kind: 'better-auth', clientId: 'client', clientSecret: 'secret' }]) };
+  for (const settings of [onlyPassword, noOwners]) {
+    const host = await makeHost({ ...env, OA_OWNER_KEY_SIGNIN: 'false', OA_OWNERS: '', ...settings });
+    assert.match(await (await host.fetch('/auth/sign-in')).text(), /auth\/owner-key/);
+    await host.close();
+  }
 });

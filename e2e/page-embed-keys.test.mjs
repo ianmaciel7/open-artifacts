@@ -238,6 +238,8 @@ describe('a live card and its board', { skip: skipFor('slides') || skipFor('whit
 
   // ---- a page in an element of another page
 
+  /** A JSON value embedded inside an HTML `<script>` tag. */
+  const inScript = value => JSON.stringify(value).replace(/</g, '\\u003c');
   /** A page that runs `script` with `embed` and shows these elements. */
   const embedder = (title, body, script, head = '') => `<!doctype html><html><head><title>${title}</title>${head}<style>body { margin: 0; background: #fff } .slot { margin: 10px }</style></head>
 <body>${body}<script>(async () => { const embed = await openHandoff.use('embed'); const views = window.views = {}; ${script}; window.ready = true })();</script></body></html>`;
@@ -266,7 +268,7 @@ describe('a live card and its board', { skip: skipFor('slides') || skipFor('whit
     const calls = { costs: '#costs', sales: '#sales', setup: '#setup', people: '#people', none: '#nowhere', route: '?path=shop/index.html%3Ftab%3D2#/orders/7', gone: '?path=gone.html' };
     const report = await make('page', 'Parts', {
       'index.html': embedder('Parts', Object.keys(calls).map(id => `<div class="slot" id="${id}"></div>`).join(''),
-        `for (const [id, at] of Object.entries(${JSON.stringify(calls)})) views[id] = await embed.render(document.getElementById(id), { slug: ${JSON.stringify(guide.id)} + at })`),
+        `for (const [id, at] of Object.entries(${inScript(calls)})) views[id] = await embed.render(document.getElementById(id), { slug: ${inScript(guide.id)} + at })`),
     });
     const page = await openPage(t, report, 'Parts');
     // Frames below the view load as they come near it.
@@ -304,7 +306,7 @@ describe('a live card and its board', { skip: skipFor('slides') || skipFor('whit
         openHandoff.use('embed').then(embed => embed.onInput(input => { if (input) { end.scrollIntoView(); end.focus(); window.heard = true } }))</script></body></html>`,
     });
     const report = await make('page', 'Around', {
-      'index.html': embedder('Around', '<div class="slot" id="one"></div><p style="height:1500px"></p>', `views.one = await embed.render(document.getElementById('one'), { slug: ${JSON.stringify(mover.id)} })`),
+      'index.html': embedder('Around', '<div class="slot" id="one"></div><p style="height:1500px"></p>', `views.one = await embed.render(document.getElementById('one'), { slug: ${inScript(mover.id)} })`),
     });
     const page = await openPage(t, report, 'Around');
     await hit(page, inPage('Around', `views.one.status === 'live' && document.getElementById('one').offsetHeight > 700`), 'the embed did not take the height of its page');
@@ -333,7 +335,7 @@ describe('a live card and its board', { skip: skipFor('slides') || skipFor('whit
         on('ask', () => dialog.showModal());</script></body></html>`,
     });
     const report = await make('page', 'Outside', {
-      'index.html': embedder('Outside', '<div class="slot" id="one"></div><p style="height:1500px"></p>', `views.one = await embed.render(document.getElementById('one'), { slug: ${JSON.stringify(long.id)} })`),
+      'index.html': embedder('Outside', '<div class="slot" id="one"></div><p style="height:1500px"></p>', `views.one = await embed.render(document.getElementById('one'), { slug: ${inScript(long.id)} })`),
     });
     const page = await openPage(t, report, 'Outside');
     await hit(page, inPage('Outside', `views.one.status === 'live' && document.getElementById('one').offsetHeight > 1600`), 'the embed did not take the height of its page');
@@ -370,7 +372,7 @@ describe('a live card and its board', { skip: skipFor('slides') || skipFor('whit
     const ids = Array.from({ length: 16 }, (_, i) => `s${i}`);
     const many = await make('page', 'Many', {
       'index.html': embedder('Many', ids.map(id => `<div class="slot" id="${id}" style="min-height:900px"></div>`).join(''),
-        `for (const id of ${JSON.stringify(ids)}) views[id] = await embed.render(document.getElementById(id), { slug: ${JSON.stringify(one.id)} })`),
+        `for (const id of ${inScript(ids)}) views[id] = await embed.render(document.getElementById(id), { slug: ${inScript(one.id)} })`),
     });
     const page = await openPage(t, many, 'Many');
     const waiting = () => read(page, inPage('Many', `Object.keys(views).filter(id => views[id].reason === 'over_cap')`));
@@ -394,7 +396,7 @@ describe('a live card and its board', { skip: skipFor('slides') || skipFor('whit
     assert.ok(await until(async () => await running() === before - 1, 9000), 'it was never taken away');
 
     const strict = await make('page', 'Strict', {
-      'index.html': embedder('Strict', '<div class="slot" id="one"></div>', `views.one = await embed.render(document.getElementById('one'), { slug: ${JSON.stringify(one.id)} })`,
+      'index.html': embedder('Strict', '<div class="slot" id="one"></div>', `views.one = await embed.render(document.getElementById('one'), { slug: ${inScript(one.id)} })`,
         `<meta http-equiv="Content-Security-Policy" content="frame-src 'none'">`),
     });
     const closed = await openPage(t, strict, 'Strict');

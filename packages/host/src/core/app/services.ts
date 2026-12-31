@@ -37,6 +37,11 @@ export interface AppServices {
   refreshAccessMany?(artifactIds: string[]): Promise<void>;
   /** The built-in editors this site can open, independent of the remote agent's type manifests. */
   builtinTypes(): { id: string; title: string }[];
+  /**
+   * Makes a new artifact's folder with its built-in type's starting files (the catalog row is the caller's). Without it
+   * the home page makes nothing: `types` lists none.
+   */
+  createContent?(artifact: { id: string; type: string; title: string }): Promise<void>;
   /** A known type's title, or null when the type is not installed. */
   typeInfo(type: string): { title: string } | null;
   /** The artifact's folder as a zip; `HEAD` answers the same headers (or 413 for a folder too big to zip) without zipping. */

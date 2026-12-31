@@ -21,8 +21,6 @@ import { describeWake, wakeHandler } from '../../harness-node/wakes.mjs';
 import { spawnDaemonInUtilityProcess, stopDaemonUtilityProcess } from './daemon-spawn.mjs';
 import { ArtifactPane } from './pane.mjs';
 
-// First: variables set under their names from before 0.23 (`OPEN_HANDOFF_*`) count as their new ones.
-
 // The bundle sits in `out/`, beside `preload.cjs`; the renderer is in `../renderer`.
 const here = import.meta.dirname;
 

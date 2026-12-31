@@ -112,13 +112,17 @@ of claude.ai artifact is refused in the dialog, which says how to bring a Claude
 | Write the page | Your file tools into `root`, or `Artifact {action: "publish", url, files: {"index.html": "…"}}` |
 | Change the declaration | `Artifact {action: "publish", url, capabilities: {…}}` (files may be left out) |
 | Read or write its database | `ArtifactData {action: "list" \| "get" \| "set" \| "batch", url, …}` |
-| Look at it | `Artifact {action: "call", url, name: "snapshot", args: {width?, height?, scheme?, scroll?, screens?, compare_capture?, hovers?, clicks?, wait_ms?, after_ms?}}` |
+| Look at it | `Artifact {action: "call", url, name: "snapshot", args: {width?, height?, scheme?, scroll?, screens?, compare_capture?, hovers?, clicks?, wait_ms?, after_ms?, inspect?}}` |
 | Mirror a web page into the folder | `Artifact {action: "call", url, name: "capture", args: {source, width?, index?, html_file?, collected_file?, screens_dir?}}` |
 | Generate a picture or a spoken clip | `Artifact {action: "call", url, name: "media", args: {kind: "image", prompt, aspect?}}` or `{kind: "speech", lines: [{text}]}`. A page has no uploads, so the files land in its folder under `media/`, and each `ref` (`media/image-1.png`, `media/line-001.mp3`) is the relative URL for `<img src>` or `<audio src>` |
 | Generate music, a sound effect or a video clip | The same call with `{kind: "music", prompt, seconds?}`, `{kind: "sfx", prompt, seconds?, loop?}` or `{kind: "video", prompt, seconds?, aspect?}` (video answers as a task); each `ref` goes in `<audio src>` or `<video src>` |
 | Answer comments | `ArtifactComments` |
 
 There is no standalone type CLI: a page needs the daemon to be served.
+
+`inspect` takes a CSS selector: the answer adds `element`, the measures of the first visible match and of what it holds
+(place, size, type, colours, padding, margin, gap, radius, border, shadow and the CSS custom properties its rules name), and `element_image`, a PNG of that match alone. It works on this computer only, as
+snapshots do.
 
 ### The `capabilities` argument
 
@@ -418,9 +422,6 @@ if (room.available) room.on('vote', renderVote);
 `doc.set(data)` replaces the document. `doc.set(data, { merge: true })` keeps the fields `data` does not name, by the rules of `doc.update()`, and creates the document when there is none. Data that is not plain JSON is refused with `invalid_argument`.
 
 `at(name)` returns a stable reference synchronously. The default `use(name)` waits for the frame handshake and resolves to that same reference. Use `available` to check this viewer's declaration and grant. Calls on an unavailable reference reject with `not_granted`. An explicit contract can be requested with `/_/openhandoff:db@0.2.92` or `at('db', {contract: '0.2.92'})`. The host accepts its current contract exactly. The page's existing `window.openHandoff.use(name)` still resolves to its namespace or `null`.
-
-A page written before the rename keeps working: `/_/openhandoff:<name>` imports the same module as
-`/_/openhandoff:<name>`, and `window.openHandoff` is the same object as `window.openHandoff`.
 
 TypeScript pages can import `at` and the default `use` from `@openhandoff/server-sdk/frame/imports`. To use that specifier directly in a browser, place this import map before the page's module scripts. Both names then resolve to the host's accessor.
 

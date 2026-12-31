@@ -296,6 +296,7 @@ naming the variable and what is wrong with it.
 | `OA_ALLOW_HTTP` | `false` | `true` allows plain http for any name, not only localhost and a private network. |
 | `OA_SIGNING_KEYS` | required, except on localhost or a private network, where `<OA_DATA_DIR>/keys.json` is made | Comma-separated secrets of at least 32 characters each. The first one signs and encrypts; all of them verify. |
 | `OA_OWNER_KEY` | none: the host makes one and prints it once | The owner-key sign-in secret, at least 24 characters. When it is set, `owner-key` refuses to run; change the variable instead. |
+| `OA_OWNER_KEY_SIGNIN` | `false` | `true` offers the owner key even where another sign-in method can let an owner in; see [Sign-in](#sign-in). |
 | `OA_OWNER_NAME` | `Owner` | The name the owner-key user starts with. |
 | `OA_SITE_NAME` | the app origin's host | What a client calls this site in its list of sites and on its Share panel (its [discovery document](../../docs/spec/site-discovery.md)); at most 80 characters, one line. The site's pages are titled with it too, after a plugin's brand name ([What clients see of your site](../../docs/hosting.md#what-clients-see-of-your-site)); unset, they keep their own titles. |
 | `OA_SITE_ICON` | none | An `https` address of a picture for it, in the same document, declared as the tab icon of every page of the app origin (and, unless it is an SVG, as its `apple-touch-icon`) and where `/favicon.ico` redirects. An SVG is also an icon of the web app manifest. |
@@ -323,6 +324,8 @@ that; do not set it on a real site.
 | `OA_AUTH` | `[{"kind":"owner-key"}]` | A JSON array of sign-in methods; `[]` for none, so people sign in only through plugins; see [Sign-in](#sign-in). |
 | `OA_ACCOUNT_LINKING` | `email` | `email` links a new identity to an active account when both have verified the same address. `off` matches only by provider and subject. See [Accounts and sharing](#accounts-and-sharing). |
 | `OA_OWNERS` | none | Site admins, as comma-separated emails. They can open and manage every artifact. |
+| `OA_RELAY_TO` | none | Preview sites that may sign in through this one: an https origin where `{n}` stands for digits, such as `https://preview-{n}.example.com`. Only verified addresses of `OA_OWNERS` are handed on. |
+| `OA_RELAY_FROM` | none | On a preview whose Google values are `preview-placeholder`: the site its Google button signs in through. That site makes the person an admin of the preview, so set it only to a site you trust. |
 | `OA_SIGNUP` | `invite` | Who can create an account: `owners-only`, `invite`, `domain:<name>` or `open`. |
 | `OA_LINK_MAX_ROLE` | `editor` | The highest role a share link can give: `editor`, `commenter` or `viewer`. |
 | `OA_PUBLIC_ACCESS` | `true` | Whether an artifact can be made public, meaning anyone with the address can view it. |
@@ -333,7 +336,7 @@ that; do not set it on a real site.
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `OA_DATA_DIR` | `~/.open-handoff-host` (`~/.open-handoff-host` when only that one exists: a host set up before 0.23) | The catalog (`host.db`), `artifacts/`, and `keys.json` on localhost. The Docker image sets `/data`. One host at a time: a second one on the same folder refuses to start. |
+| `OA_DATA_DIR` | `~/.open-handoff-host` | The catalog (`host.db`), `artifacts/`, and `keys.json` on localhost. The Docker image sets `/data`. One host at a time: a second one on the same folder refuses to start. |
 | `OA_DATABASE_URL` | none: `host.db` in the data folder | The catalog's Postgres database (tested on version 17), `postgres://user:password@host:5432/database`. See [Without a disk to keep](#without-a-disk-to-keep-postgres-and-azure-blob-storage). |
 | `OA_DATABASE_AUTH` | `password` | `azure` signs in to the database with the Azure managed identity the host runs as; the address then has the identity's name as its user and no password. |
 | `OA_ARTIFACTS_URL` | none: `artifacts/` and `types/` in the data folder | The Azure Blob Storage container the artifacts and published types are kept in, `https://<account>.blob.core.windows.net/<container>`, with a folder after it if you like. The data folder then holds copies of what is in use. |
@@ -426,6 +429,9 @@ too, in containers. **Not on Azure itself.**
 - **Owner key** (`{"kind":"owner-key"}`). This is a secret sign-in address for the person who runs the host. The key
   is in the address fragment, so it never reaches access logs. Repeated wrong keys are slowed down. If you remove
   `owner-key` from `OA_AUTH`, the owner signs in with another method.
+  Where `OA_OWNERS` is set and another method than a password is listed (Google, GitHub, OIDC, Cloudflare Access, a
+  plugin's button), the key is off: no form, and its route answers 404. `OA_OWNER_KEY_SIGNIN=true` turns it back on,
+  which is also the way in if that provider stops working and the owner has no password.
 - **OIDC.** Give it an `id` (lower-case letters, digits, `-` and `_`), a display `name`, the `issuer`, a `clientId`
   and usually a `clientSecret`.
   - The default scopes are `openid email profile`. You can change them with `"scopes": [...]`.
@@ -435,7 +441,8 @@ too, in containers. **Not on Azure itself.**
 - **E-mail and password** (`{"kind":"password"}`), only for accounts that exist: there is no sign-up. A person who
   signed in another way less than 10 minutes ago chooses one at `/auth/password/set` (at least 12 characters), which
   also replaces a forgotten one: no e-mail is sent. It needs a verified address on the account, signs that account's
-  other browsers out, and rests for 15 minutes after 10 tries. Passwords are stored as salted scrypt hashes.
+  other browsers out, and rests for 15 minutes after 10 tries. On Cloudflare one network address gets 5 wrong tries in 15
+  minutes. Passwords are stored as salted scrypt hashes.
 - **Google, through Better Auth** (`{"kind":"better-auth","clientId":"…","clientSecret":"…"}`). The button reads
   "Continue with Google". Register `<OA_APP_ORIGIN>/auth/google/callback` as the redirect URI. Better Auth runs without
   a database of its own: it only proves who the person is, and the host's users and sessions stay the only ones. Only a
@@ -585,9 +592,16 @@ before stay in the catalog and in the Share panel, but `sharedRole` (and `folder
 while the kind is off, so they give no role, on a folder or on anything in it; turning the kind back on makes them count again. The discovery document and `link.hello`'s `capabilities` list only the kinds that are
 on.
 
+### Members
+
+**Settings → Members** lets a site admin [invite and remove people](../../docs/hosting.md#members):
+`GET /api/open-handoff.admin.people`, and `POST /api/open-handoff.admin.people.invite` or `.remove` with `{email}`
+(admin browser session only). An invite lets that verified address create an account, except under
+`OA_SIGNUP=owners-only`. Removing disables the account. Audit entries: `user.invited`, `user.removed`.
+
 ### Member sessions
 
-From **Settings → Member sessions** on the site home page, admins can sign out a member. They cannot target
+From **Settings → Members** on the site home page, admins can sign out a member. They cannot target
 themselves or another admin. [Look up the account](../../docs/hosting.md#member-sessions) by full email or user ID
 with `POST /api/open-handoff.admin.users.lookup`. Confirm the ID and send it as `userId` to
 `POST /api/open-handoff.admin.sessions.revoke`. The host ends all browser sessions and revokes Link and MCP tokens.
@@ -683,6 +697,8 @@ There are four ways to get an artifact onto the host:
   `docker compose cp my.zip host:/data/my.zip && docker compose exec host node packages/host/src/node/main.ts import /data/my.zip`.
 - **Upload:** `POST /api/open-handoff.artifacts.import` takes a `.zip` of up to 100 MiB from a signed-in person. The
   home page's Upload button (or dropping a `.zip` on the page) uses it.
+- **New** on the home page: `GET /api/open-handoff.artifacts.types` lists the built-in types a signed-in person can
+  make, and `POST /api/open-handoff.artifacts.create` (`{type, title?}`) makes an empty one.
 - **Link a computer's daemon and publish** (next section).
 - **Create one over remote MCP.**
 
@@ -877,10 +893,6 @@ when the new version starts. Back up first.
 
 On [Cloudflare](../../docs/hosting-cloudflare.md), requests can check the D1 schema concurrently on first use.
 The Worker caches only a completed check, so another request can proceed if the first one stops.
-
-A host set up before 0.23 without `OA_DATA_DIR` keeps its data in `~/.open-handoff-host`, the old name. It goes on
-using that folder while there is no `~/.open-handoff-host`; nothing is moved. To use the new name, stop the host and
-rename the folder.
 
 Without Docker (each step was run here except the restart of a service):
 

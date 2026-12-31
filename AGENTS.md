@@ -12,7 +12,7 @@ plain folders on disk.
 | --- | --- |
 | `artifact-types/<type>/` | Self-contained type skills (`SKILL.md`, `reference/`, `artifact-type.json`, built `scripts/`). |
 | `skills/open-handoff/` | Unified `/open-handoff <type or template>` skill + vendored daemon. |
-| `packages/` | Core platform (`daemon`, `shell`, `protocol`, `runtime`, `type-server`, `server-sdk`, `live-store`, `host*`, `harness-kit`, `library-page`, `model-gateway`, `media-providers`: the only place vendor media calls live: speech, transcripts, pictures, music, sound effects, video), 8 type pairs (`<type>-core` + `<type>-editor`), shared UI/canvas/export kits, and `wasm-*` bindings. |
+| `packages/` | Core platform (`daemon`, `shell`, `protocol`, `runtime`, `type-server`, `server-sdk`, `live-store`, `host*`, `harness-kit`, `library-page`, `model-gateway`, `media-providers`: the only place vendor media calls live: speech, transcripts, pictures, music, sound effects, video), 8 type pairs (`<type>-core` + `<type>-editor`), shared UI/canvas/export kits (`ui` also holds the shadcn components), and `wasm-*` bindings. |
 | `crates/` | Rust crates compiled to WebAssembly (`packages/wasm-*/generated/` is committed). |
 | `plugins/` | Per-app agent plugins (`claude-code`, `codex`, `cursor`, `copilot`, `antigravity`, `grok`, `zcode`, `devin`, `workbuddy`, `kimi`, `dsh`, `pi`, `omp`, `opencode`, `hermes`, `chatgpt`, `trae`, `minimax`, a light plugin whose launcher runs the computer's runtime, `doubao`, a light skill uploaded as a ZIP, and `grok-bot`, a skill given to a Bot as a ZIP) and the Orca app plugin (`orca`). |
 | `examples/` | Runnable agent-app integrations (`harness-node`, `harness-electron`, `harness-stdio`, `host-app`), host plugins, and `blog-endpoint`, a blog that docs can be sent to. |
@@ -61,6 +61,9 @@ Typechecking, the unit pool and three isolated shards run in parallel. Each test
 Reproduce a shard with `npm run test:integration -- --shard 1/3` after building. The Ubuntu unit runner stages
 the skill and npm packages and runs `test:packaging`. Windows reuses its unit build for Desktop regressions.
 Desktop release still runs the full native suites. Run `npm run e2e` locally.
+`packages/daemon/test/surface-parity.test.ts` keeps the CLI, the local and site MCP servers, the Harness API and the
+skills offering the same things: add a tool, action, argument or CLI command to every surface, or list why not there.
+
 Tests must pass on both platforms. See "Tests that also run on Windows" in `docs/references/build-test-release.md`.
 
 ## Git workflow
@@ -192,8 +195,7 @@ Desktop's package and lockfile share the runtime version. Its `desktop-vx.y.z` t
 `.github/workflows/desktop-release.yml`: the macOS build (Developer ID signing, notarization, native checks) and the
 Windows x64 build (Squirrel installer and portable ZIP, unsigned, native checks), published together as immutable
 GitHub assets. Release packaging also generates `open-handoff-updates-darwin-arm64.json` from the signed ZIP for the
-desktop updater, plus the files Open Handoff 0.19.x apps update from (`desktop-updates-darwin-arm64.json`, the ZIP
-under its old name). Use `mode=validate` before the first release; secrets live in `macos-release`. See
+desktop updater. Use `mode=validate` before the first release; secrets live in `macos-release`. See
 `apps/desktop/RELEASING.md` (EN / zh-CN).
 
 ## Progressive-loading references

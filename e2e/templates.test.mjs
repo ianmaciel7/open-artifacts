@@ -174,12 +174,19 @@ describe("what someone else's templates make", { skip: skip() }, () => {
         await page.close();
       }
     };
+    const originOf = (u) => {
+      try {
+        return new URL(u).origin;
+      } catch {
+        return '';
+      }
+    };
     const restricted = await probe();
-    assert.ok(restricted.some(v => v.uri.startsWith(UNDECLARED) && v.directive === 'connect-src'), `the undeclared origin was not blocked: ${JSON.stringify(restricted)}`);
-    assert.equal(restricted.some(v => v.uri.startsWith(DECLARED)), false, `the declared origin was blocked: ${JSON.stringify(restricted)}`);
+    assert.ok(restricted.some(v => originOf(v.uri) === UNDECLARED && v.directive === 'connect-src'), `the undeclared origin was not blocked: ${JSON.stringify(restricted)}`);
+    assert.equal(restricted.some(v => originOf(v.uri) === DECLARED), false, `the declared origin was blocked: ${JSON.stringify(restricted)}`);
 
     await cli(ctx.c, 'unrestrict', id);
     const open = await probe();
-    assert.equal(open.some(v => v.uri.startsWith(UNDECLARED)), false, `still blocked after it was lifted: ${JSON.stringify(open)}`);
+    assert.equal(open.some(v => originOf(v.uri) === UNDECLARED), false, `still blocked after it was lifted: ${JSON.stringify(open)}`);
   });
 });

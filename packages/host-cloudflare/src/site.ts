@@ -405,6 +405,10 @@ export class Site {
         }
       },
       builtinTypes: () => [...Array.from(this.#types.values(), ({ id, title }) => ({ id, title })), ...(this.pages ? [{ id: PAGE_TYPE, title: PAGE_TITLE }] : [])],
+      createContent: async ({ id, type, title }) => {
+        await this.room(id).create(type, title);
+        this.#known.set(id, Date.now());
+      },
       typeInfo: (type) => this.typeInfo(type),
       archive: async (id, method) => {
         const artifact = await catalog.getArtifact(id);

@@ -302,7 +302,7 @@ describe('page artifacts on the site', () => {
     const shell = await at(contentHost(page.id), path);
     assert.equal(shell.status, 200, shell.body);
     assert.match(shell.body, /inner shell/);
-    assert.match(String(shell.headers['content-security-policy']), new RegExp(`frame-src[^;]*${pageHostSource(config).replace(/[.*]/g, '\\$&')}`));
+    assert.match(String(shell.headers['content-security-policy']), new RegExp(`frame-src[^;]*${pageHostSource(config).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`));
     assert.equal(shell.headers['referrer-policy'], 'no-referrer');
     const bare = await at(contentHost(page.id), path.slice(0, -1));
     assert.equal(bare.status, 302, 'the address without its slash is sent to it');

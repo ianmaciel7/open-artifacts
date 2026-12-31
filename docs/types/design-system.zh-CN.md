@@ -94,6 +94,7 @@ open-handoff import https://claude.ai/artifact/<id> --folder ./brand     # 放�
 | 创建 | `Artifact {action: "publish", type_url: "open-handoff://type/design-system", title, open: "after_first_write"}` | `open-handoff open <root> --type design-system --title "<名称>" --json` |
 | 生成派生文件 | `Artifact {action: "call", url, name: "generate"}` | `open-handoff generate <root>` |
 | 上传素材到分组 | `Artifact {action: "call", url, name: "upload", args: {file, group}}` | `open-handoff upload <root> <file> --group <Group>` |
+| 查找组件、令牌、样式、章节或素材 | `Artifact {action: "call", url, name: "search", args: {query: "primary button"}}`（`kinds` 和 `limit` 可选） | （直接读文件） |
 | 校验 | `Artifact {action: "call", url, name: "check"}` | `open-handoff check <root>` |
 
 ### Agent 关键规则

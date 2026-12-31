@@ -47,7 +47,7 @@ export function fitTableRow(row: string, columns: number, bars: readonly number[
     if (outside.length < columns - 1) break;
     left = outside;
   }
-  const end = row.replace(/[|\s]+$/, '').length;
+  const end = row.replace(/(?<![|\s])[|\s]+$/, '').length;
   const kept = new Set(left.filter((at, index) => index < columns - 1 || at >= end));
   let out = '';
   for (let at = 0; at < row.length; at++) out += bars.includes(at) && !kept.has(at) ? '\\|' : row[at];

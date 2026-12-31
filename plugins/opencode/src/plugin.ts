@@ -55,7 +55,6 @@ export function openHandoff(options: OpenHandoffOpenCodeOptions = {}): OpenCodeP
 
 /** Sets up one location's instance; the cleanup it returns takes it out of the hub. */
 export async function setup(ctx: OpenCodeContext, options: OpenHandoffOpenCodeOptions = {}): Promise<OpenCodeCleanup> {
-  // Our variables' names from before 0.23 (`OPEN_HANDOFF_*`) count, as their new ones.
   // Off in this session (`OPEN_HANDOFF_PLUGIN=off`): an app that runs OpenCode brings Open Handoff itself.
   if (pluginOff()) return async () => undefined;
   /** The instance went away: nothing registers any more. */

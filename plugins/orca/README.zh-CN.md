@@ -27,10 +27,6 @@ Node.js 进程里以你的用户权限运行，这样才能连上本机的 Open 
 从源码检出：`node scripts/build-plugins.mjs --only orca --no-skill`，然后
 `orca plugin dev load dist/plugins/orca --approve <fingerprint>`（Orca 会打印 fingerprint；先跑 `orca plugin validate dist/plugins/orca`）。
 
-## 从 `open-handoff` 换过来
-
-0.22 及以前这个插件叫 **Open Handoff**（`open-handoff`）。换之前它照常能用。`open-handoff agents migrate orca`（Desktop：**迁移**）会先装上新的（第一次要带 `--approve <fingerprint>`），再删掉旧的。手动换装：在 设置 → 插件 里移除它，再按上面的步骤安装 `ianmaciel7/open-handoff`。如果你给[其他 agent](#其他-agent) 加过命令为 `open-handoff` 的 MCP server，装上 `@openhandoff/cli` 后把这个 server 的名字和命令改成 `open-handoff`（只要 `@open-handoff/cli` 还装着，旧命令就还能用）。
-
 ## 它做什么
 
 - **页面在 Orca 里打开。** agent 打开 artifact 时，页面会作为标签页出现在 Orca 浏览器里，落在那个 agent 的工作区；

@@ -18,9 +18,7 @@ or password manager. Verify restoration by importing into a temporary keychain a
 The local setup stores encrypted material under `~/.open-handoff-release/signing/`, with an inventory identifying
 the certificate, Team ID and the password's keychain service/account. A local backup still needs a separate secure
 backup for recovery on another Mac. Never commit or upload private keys, `.p12`, `.p8`, passwords or keychain databases
-as release files or Actions artifacts. A setup made before the rename to Open Handoff can keep its
-`~/.open-handoff-release/` folder and its `open-handoff-notary` profile: nothing reads the folder by name, and
-`OA_NOTARY_PROFILE` names the profile.
+as release files or Actions artifacts.
 
 Public identity lookup:
 
@@ -75,9 +73,7 @@ job imports signing credentials, after typechecking. A candidate can finish befo
 requires all three test jobs and both package jobs to pass.
 
 `package` builds and tests the runtime and desktop app, signs and notarizes the app and DMG, and uploads only the ZIP,
-DMG, two `.sha256` files, `release.json` and `open-handoff-updates-darwin-arm64.json`, plus the update files of
-Open Handoff 0.19.x apps (`Open-Handoff-<VERSION>-darwin-arm64.zip` and `desktop-updates-darwin-arm64.json`, see
-[below](#from-open-handoff-019x)), as the `open-handoff-desktop-macos-arm64` Actions artifact (14 days). Beside
+DMG, two `.sha256` files, `release.json` and `open-handoff-updates-darwin-arm64.json`, as the `open-handoff-desktop-macos-arm64` Actions artifact (14 days). Beside
 it, the Windows job builds and tests the Windows candidate and uploads it as `open-handoff-desktop-windows-x64`
 ([Windows](#windows)). It creates no GitHub Release. The development tests run on arm64 `macos-15` and
 `windows-latest`. Generated WASM is committed, so these jobs need no Rust/WASM rebuild.
@@ -149,7 +145,7 @@ For 0.31.1, use the manual command above on main. Both platforms typecheck with 
 Both paths build from the tag, run desktop checks, notarize/staple the app before archiving, verify the extracted ZIP's
 signature, fingerprint, ticket and Gatekeeper assessment, separately sign/notarize/staple the DMG, and test the signed
 packaged app and artifact apps. URL-scheme registration remains the existing explicit `OA_DESKTOP_URL_SCHEME=1` packaging option;
-it declares `open-handoff` and, for links written before the rename, `open-handoff`.
+it declares `open-handoff`.
 
 The separate publisher receives no Apple secrets. It checks the source, signer and file hashes of the macOS candidate
 and the source and hashes of the Windows one. It checks any existing assets before uploading missing files in a batch.

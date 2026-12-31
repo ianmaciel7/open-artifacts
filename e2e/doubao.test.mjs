@@ -168,7 +168,7 @@ describe('Doubao Work plugin: the ZIP, the launcher and the runtime it downloads
   it('(d) the first call downloads this version, verifies it and runs it as harness doubao', T, async () => {
     const r = await launch(['artifact', '{"action":"list","scope":"types"}']);
     assert.equal(r.code, 0, `${r.stdout}\n${r.stderr}`);
-    assert.match(r.stderr, new RegExp(`正在下载 Open Handoff 运行时 ${version.replace(/\./g, '\\.')}`));
+    assert.match(r.stderr, new RegExp(`正在下载 Open Handoff 运行时 ${version.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`));
     assert.match(r.stderr, /已装好（sha512 已核对）/);
     assert.deepEqual(ctx.registry.requests, ['/@openhandoff%2fcli', '/tarballs/cli.tgz']);
     const installed = path.join(ctx.home, 'runtime', version);

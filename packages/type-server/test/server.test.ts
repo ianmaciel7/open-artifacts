@@ -597,7 +597,7 @@ describe('type server', () => {
     const list = (await (await call('/__open-handoff/actions')).json()) as { actions: { name: string; schema: { properties: object } }[] };
     assert.deepEqual(
       list.actions.map((a) => a.name),
-      ['check', 'upload', 'context', 'asking', 'snapshot', 'read-captions', 'show', 'read', 'update', 'refresh', 'batch', 'widget', 'info', 'export', 'duplicate', 'create', 'read', 'update', 'delete', 'batch', 'export', 'import', 'coverage', 'upgrade'],
+      ['check', 'upload', 'context', 'asking', 'snapshot', 'read-captions', 'show', 'read', 'update', 'refresh', 'batch', 'widget', 'info', 'export', 'duplicate', 'create', 'read', 'update', 'delete', 'batch', 'export', 'import', 'coverage', 'upgrade', 'search'],
     );
     // upgrade is a motion film's alone.
     assert.equal((await call('/__open-handoff/actions/upgrade', { id: 'x', root, args: { dry_run: true } })).status, 404);

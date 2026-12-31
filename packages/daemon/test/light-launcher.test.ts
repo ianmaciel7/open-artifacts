@@ -170,7 +170,7 @@ test('minimax: the lines for the agent are in English', async () => {
   assert.equal(dir, join(home, 'runtime', RUNTIME_VERSION));
   const text = said.join('\n');
   assert.match(text, /answered 404\.; downloading from 127\.0\.0\.1:\d+ instead\./);
-  assert.match(text, new RegExp(`first use: downloading the Open Handoff runtime ${RUNTIME_VERSION.replace(/\./g, '\\.')} \\(about 1 MB, from 127\\.0\\.0\\.1:\\d+\\)`));
+  assert.match(text, new RegExp(`first use: downloading the Open Handoff runtime ${RUNTIME_VERSION.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} \\(about 1 MB, from 127\\.0\\.0\\.1:\\d+\\)`));
   assert.match(said.at(-1)!, /is installed \(sha512 checked\)/);
   assert.doesNotMatch(text, /[　-鿿]/, 'no Chinese');
   await assert.rejects(downloadRuntime({ home: app().home, registries: [`${origin.url}/missing/`], say: () => {}, words: MINIMAX.words }), /@openhandoff\/cli@.* was not found \(.*answered 404/);

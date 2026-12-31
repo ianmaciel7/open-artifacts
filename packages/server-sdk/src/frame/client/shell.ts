@@ -2489,16 +2489,17 @@ type Any = any;
   }
 
   /** What the page shows and what is wrong with it, for a snapshot to hand the agent with its picture. */
-  async function lookAtPage(): Promise<{ outline: string; problems: string[] } | null> {
-    const [view, problems] = await Promise.all([askPage('view'), askPage('problems')]);
+  async function lookAtPage(inspect?: string): Promise<{ outline: string; problems: string[]; element?: string } | null> {
+    const [view, problems, part] = await Promise.all([askPage('view'), askPage('problems'), inspect ? askPage('look', { path: inspect }) : undefined]);
     if (!isObj(view)) return null;
     return {
       outline: typeof view.outline === 'string' ? view.outline : '',
       problems: Array.isArray(problems) ? problems.filter((p): p is string => typeof p === 'string').slice(0, 40) : [],
+      ...(isObj(part) && typeof part.outline === 'string' ? { element: part.outline } : {}),
     };
   }
   // The camera's: a snapshot visit asks it once the page is drawn (frame/snapshot-action.ts).
-  Object.defineProperty(window, '__openHandoffLook', { value: () => (session?.snapshot ? lookAtPage() : Promise.resolve(null)) });
+  Object.defineProperty(window, '__openHandoffLook', { value: (inspect?: string) => (session?.snapshot ? lookAtPage(inspect) : Promise.resolve(null)) });
 
   /** `action {id}` from the outer Shell: runs a declared, enabled page action. */
   function runAction(id: unknown): void {

@@ -113,7 +113,7 @@ const busyWord = (t: Translate, action: string) => {
 
 /** How a badge looks: up to date, something to do, not working, not installed, or under way. */
 type Tone = 'success' | 'warning' | 'danger' | 'info' | 'neutral' | 'busy';
-const TONES: Record<string, Tone> = { absent: 'neutral', current: 'success', outdated: 'warning', legacy: 'warning', newer: 'info', broken: 'danger', dev: 'neutral' };
+const TONES: Record<string, Tone> = { absent: 'neutral', current: 'success', outdated: 'warning', newer: 'info', broken: 'danger', dev: 'neutral' };
 
 /** An app's state for its badge: `unknown` when nothing on this computer shows whether it has the plugin. */
 const badgeOf = (app: AgentAppView) => (app.plugin.state === 'absent' && app.notes.some((note) => note.code === 'detection-unknown') ? 'unknown' : app.plugin.state);
@@ -131,7 +131,7 @@ function Badge({ t, state, busy }: WordsProps & { state: string; busy: string | 
 
 /** An app's plugin's version, as the badge does not say it (null: nothing to add). */
 export function stateText(t: Translate, app: AgentAppView, carried: string): string | null {
-  const { state, version, legacy } = app.plugin;
+  const { state, version } = app.plugin;
   const v = version ?? t('agents.version.unknown');
   switch (state) {
     case 'absent':
@@ -142,8 +142,6 @@ export function stateText(t: Translate, app: AgentAppView, carried: string): str
       return t('agents.state.outdated', { version: v, carried });
     case 'newer':
       return t('agents.state.newer', { version: v });
-    case 'legacy':
-      return t('agents.state.legacy', { version: legacy?.version ?? version ?? t('agents.version.unknown'), carried });
     case 'broken':
       return version ? t('agents.version', { version }) : null;
     case 'dev':
@@ -157,25 +155,23 @@ function copyText(t: Translate, skill: SkillView | null, carried: string): strin
   const v = skill.version ?? t('agents.version.unknown');
   return skill.state === 'outdated'
     ? t('agents.state.outdated', { version: v, carried })
-    : skill.state === 'legacy'
-      ? t('agents.state.legacy', { version: v, carried })
-      : skill.state === 'dev'
-        ? skill.version
-          ? t('agents.state.devVersion', { version: v })
-          : t('agents.state.dev')
-        : skill.state === 'newer'
-          ? t('agents.state.newer', { version: v })
-          : t('agents.version', { version: v });
+    : skill.state === 'dev'
+      ? skill.version
+        ? t('agents.state.devVersion', { version: v })
+        : t('agents.state.dev')
+      : skill.state === 'newer'
+        ? t('agents.state.newer', { version: v })
+        : t('agents.version', { version: v });
 }
 /** Update is the main button of a copy older than the one here (never a link's). */
-const canUpdate = (skill: SkillView | null) => !!skill && (skill.state === 'outdated' || skill.state === 'legacy');
+const canUpdate = (skill: SkillView | null) => !!skill && skill.state === 'outdated';
 
 /** The app is shown with the detected ones: found, or with something of its plugin's here. */
 const detected = (app: AgentAppView) => app.app.found || app.plugin.state !== 'absent';
 /** The actions a menu shows in the danger colour (never an app's main button). */
 const DANGER = DANGER_ACTIONS;
 /** The main buttons that bring an older copy up to date: orange, like the badge that asks for them, not Install's blue. */
-const UPDATES = new Set(['update', 'migrate']);
+const UPDATES = new Set(['update']);
 /** An app's main button and the actions of its ⋯ menu (`rowActions`). */
 const split = (app: AgentAppView) => rowActions(app);
 
@@ -378,7 +374,7 @@ function AppRow({
   onMenu,
 }: WordsProps & { app: AgentAppView; carried: string; busy: string | null; locked: boolean; onAct(action: string): void; onMenu(anchor: HTMLElement): void }) {
   const { primary, rest } = split(app);
-  const more = rest.length > 0 || !!app.plugin.path || !!app.plugin.legacy?.path;
+  const more = rest.length > 0 || !!app.plugin.path;
   const version = stateText(t, app, carried);
   return (
     <SettingsRow
@@ -591,7 +587,7 @@ function ConfirmDialog({ t, confirm, onYes, onClose }: WordsProps & { confirm: A
       : confirm.subject.kind === 'skill'
         ? { title: confirm.subject.path, path: confirm.subject.path }
         : { title: '', path: '' };
-  const danger = first === 'uninstall' || first === 'remove-legacy' || first === 'remove-skill';
+  const danger = first === 'uninstall' || first === 'remove-skill';
   const title = t(`agents.confirm.title.${first}`, { ...subject, ...(confirm.reasons[0]?.args ?? {}) });
   return (
     <Dialog label={title} onClose={onClose} testId="agents-confirm">
@@ -1526,7 +1522,7 @@ function AgentAppsList({ t, agents, windows, onDialog }: WordsProps & { agents: 
               }}
             />
           ))}
-          {(menuApp.plugin.path || menuApp.plugin.legacy?.path) && (
+          {menuApp.plugin.path && (
             <>
               {split(menuApp).rest.length > 0 && <div className="oa-menu-rule" role="separator" />}
               <MenuItem

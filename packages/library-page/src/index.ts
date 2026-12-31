@@ -27,6 +27,7 @@ export {
 } from './api.ts';
 export { ArtifactsPage, type ArtifactsPageProps, type CardAction, type TypeGroup } from './components/ArtifactsPage.tsx';
 export { Dialog } from './components/Dialog.tsx';
+export { Menu } from './components/Menu.tsx';
 export { MoveDialog, MoveConfirmDialog } from './components/Folders.tsx';
 export { sendMove, type MoveResult } from './move.ts';
 export type { StartChoice, StartTo } from './start-target.ts';

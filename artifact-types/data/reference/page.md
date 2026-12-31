@@ -114,5 +114,4 @@ for saved rows ("Saved rows" in `reference/features.md`); `"user"`, whose `me()`
 whose `save({name, data})` hands the reader a file; and `"assets"`, uploads, only for those who can edit. In the
 embedded view (`#view-inline`, in `reference/sharing.md`) only `"db"`, to read, and `"user"` are there. There is no
 top-level `await`, so call it inside a function, on what the reader does. What the page shows from saved rows still
-comes from their dataset, through `dash.data`. A script written before the rename may say `openhandoff`: it is the
-same object.
+comes from their dataset, through `dash.data`.

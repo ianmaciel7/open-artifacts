@@ -32,3 +32,26 @@
   --radius-control: 6px;
   --shadow-popup: 0 8px 24px -6px rgb(0 0 0 / 0.18), 0 0 0 1px var(--open-handoff-line);
 }
+
+/* The names shadcn components use, on the same variables, `inline` as shadcn asks of a token that reads another
+   variable. `accent` is the brand colour here, so a component added from the registry that means a hover wash by it
+   has it rewritten to `hover`. */
+@theme inline {
+  --color-background: var(--open-handoff-surface);
+  --color-foreground: var(--open-handoff-fg);
+  --color-card: var(--open-handoff-surface);
+  --color-card-foreground: var(--open-handoff-fg);
+  --color-popover: var(--open-handoff-surface);
+  --color-popover-foreground: var(--open-handoff-fg);
+  --color-primary: var(--open-handoff-accent);
+  --color-primary-foreground: var(--open-handoff-accent-fg);
+  --color-secondary: var(--open-handoff-surface-2);
+  --color-secondary-foreground: var(--open-handoff-fg);
+  --color-muted: var(--open-handoff-surface-2);
+  --color-muted-foreground: var(--open-handoff-fg-muted);
+  --color-destructive: var(--open-handoff-danger);
+  --color-border: var(--open-handoff-line);
+  --color-input: var(--open-handoff-line-strong);
+  --color-ring: var(--open-handoff-accent);
+  --color-accent-foreground: var(--open-handoff-accent-fg);
+}

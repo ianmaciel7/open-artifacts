@@ -5,7 +5,7 @@ import { EditorState, TextSelection } from 'prosemirror-state';
 import { schema } from '../src/editor/schema.ts';
 import { betweenLines, landed, lineAfterTable } from '../src/paste/landing.ts';
 import { markdownSlice } from '../src/paste/paste.ts';
-import { type Block, caret, code, h, li, ol, p, quote, shown, table, ul } from './press.ts';
+import { type Block, caret, code, findCaret, h, li, ol, p, quote, shown, table, ul } from './press.ts';
 
 const { nodes } = schema;
 const docOf = (blocks: Block[]) => nodes.doc!.create(null, blocks.map(block => p(block)));
@@ -14,13 +14,7 @@ const copied = (...blocks: Block[]) => Slice.maxOpen(Fragment.from(blocks.map(bl
 /** The doc after `slice` was pasted at `line` (`tw|o`, or `one|-tw|o` over a selection). */
 function after(slice: Slice | string, blocks: Block[], line: string): EditorState {
   const doc = docOf(blocks);
-  const [from, to = from] = line.split(/(?<=\|.*)-(?=.*\|)/).map(place => {
-    let pos = -1;
-    doc.descendants((node, at) => {
-      if (pos < 0 && node.isTextblock && node.textContent === place.replace('|', '')) pos = at + 1 + place.indexOf('|');
-    });
-    return pos;
-  });
+  const [from, to = from] = line.split(/(?<=\|.*)-(?=.*\|)/).map(place => findCaret(doc, place));
   const state = EditorState.create({ schema, doc, selection: TextSelection.create(doc, from!, to) });
   return state.apply(state.tr.replaceSelection(landed(typeof slice === 'string' ? markdownSlice(slice)! : slice, state.selection)));
 }
@@ -133,11 +127,7 @@ describe('lines pasted into an item', () => {
   it('over a part of two lines leave the rest of the second on a line of its own', () => {
     const over = (blocks: Block[], line: string) => {
       const doc = docOf(blocks);
-      const [from, to] = line.split('-').map(place => {
-        let pos = -1;
-        doc.descendants((node, at) => void (node.isTextblock && node.textContent === place.replace('|', '') && (pos = at + 1 + place.indexOf('|'))));
-        return pos;
-      });
+      const [from, to] = line.split('-').map(place => findCaret(doc, place, { last: true }));
       const state = EditorState.create({ doc, selection: TextSelection.create(doc, from!, to) });
       const tr = betweenLines(state, lines);
       return tr && state.apply(tr).doc.children.map(shown).join(' ');

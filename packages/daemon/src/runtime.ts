@@ -9,10 +9,8 @@
  *
  * Updates. Source: the npm package `@openhandoff/cli`, from the registry of the usual npm configuration
  * (`$npm_config_registry`, the `@openhandoff:registry` or `registry` of `~/.npmrc`, then of the global npmrc
- * `$NPM_CONFIG_GLOBALCONFIG` names; the old scope's `@open-handoff:registry` still counts), overridden by `$OPEN_HANDOFF_REGISTRY` or `settings.json`
- * `runtime.registry`; plain `http` only for a loopback registry. A runtime installed as the last `@open-handoff/cli`
- * (the 0.23.0 bridge release, so 0.22 runtimes reach the renamed package) runs this same code and updates from
- * `@openhandoff/cli` like any other. A check
+ * `$NPM_CONFIG_GLOBALCONFIG` names), overridden by `$OPEN_HANDOFF_REGISTRY` or `settings.json`
+ * `runtime.registry`; plain `http` only for a loopback registry. A check
  * requests the package's metadata (no credentials, no cookies, nothing about the person or their artifacts) and picks
  * the newest version that is no pre-release, not deprecated, within the person's pin, runs on this Node, and speaks the
  * Harness API of every adapter seen lately. An update downloads its tarball, refuses it unless its sha512 matches the
@@ -564,7 +562,7 @@ export class RuntimeManager {
 
   /**
    * Copies a registered runtime into `<home>/runtime/<version>/` when it is newer than every shared one with its built-in
-   * types and is complete (`vendor/open-handoff.mjs` beside the entry, or the old bundle of a 0.22 runtime), so the
+   * types and is complete (`vendor/open-handoff.mjs` beside the entry), so the
    * machine keeps it after its host is gone.
    */
   private adopt(record: RuntimeRecord): void {

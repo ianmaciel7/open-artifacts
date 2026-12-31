@@ -65,7 +65,7 @@ export function manualSteps(id: string, commands: string[]): AgentGuide['steps']
 
 /**
  * The first guide step of an app the engine can also set up: the command that does it, when the first action offered
- * now is one that puts the plugin in place (install, update, migrate, repair); else none.
+ * now is one that puts the plugin in place (install, update, repair); else none.
  */
 export function engineStep(id: string, status: AgentAppStatus): AgentGuide['steps'] {
   const action = status.actions[0];
