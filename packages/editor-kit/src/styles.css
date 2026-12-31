@@ -196,7 +196,8 @@
   }
 }
 
-/* The agent on a box: a light passes over it while the agent works on it, and the check draws once. */
+/* The agent on a box: a light passes over it while the agent works on it, and the check draws once.
+   The soft falloff follows shadcn's shimmer and the light on the outline Magic UI's shine border (both MIT). */
 .agent-glow {
   background: color-mix(in srgb, var(--agent-color) 7%, transparent);
 }
@@ -206,11 +207,31 @@
   }
   .agent-box.agent-glow {
     background:
-      linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--agent-color) 20%, transparent) 50%, transparent 70%) 0 0 / 250% 100%,
+      linear-gradient(
+        100deg,
+        transparent 30%,
+        color-mix(in srgb, var(--agent-color) 9%, transparent) 40%,
+        color-mix(in srgb, var(--agent-color) 18%, transparent) 50%,
+        color-mix(in srgb, var(--agent-color) 9%, transparent) 60%,
+        transparent 70%
+      ) 0 0 / 250% 100%,
       color-mix(in srgb, var(--agent-color) 5%, transparent);
     animation:
       agent-box-in 200ms ease-out,
       agent-glow-sweep 2.2s linear infinite;
+    border-color: color-mix(in srgb, var(--agent-color) 35%, transparent) !important;
+  }
+  .agent-glow::after {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    border-radius: inherit;
+    padding: 2px;
+    background: radial-gradient(transparent, transparent, var(--agent-color), transparent, transparent) 0 0 / 300% 300%;
+    mask:
+      linear-gradient(#fff 0 0) content-box exclude,
+      linear-gradient(#fff 0 0);
+    animation: agent-shine-border 5s linear infinite;
   }
   .agent-check path {
     stroke-dasharray: 24;
@@ -228,6 +249,11 @@
   }
   to {
     background-position: 0 0, 0 0;
+  }
+}
+@keyframes agent-shine-border {
+  50% {
+    background-position: 100% 100%;
   }
 }
 @keyframes agent-check {
