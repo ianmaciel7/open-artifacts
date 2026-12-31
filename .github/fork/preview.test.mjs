@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { previewConfig, previewSecrets, stale } from './preview.mjs';
+import { previewConfig, previewSecrets, stale, workerGone } from './preview.mjs';
 import { parseJsonc } from './wrangler-config.mjs';
 
 const template = parseJsonc(readFileSync(new URL('../../deploy/cloudflare/wrangler.jsonc', import.meta.url), 'utf8'));
@@ -42,4 +42,18 @@ test('a preview needs only the owner key: the signing key is made when none is s
   assert.notEqual(made.OA_SIGNING_KEYS, previewSecrets({ OA_OWNER_KEY: 'owner' }).OA_SIGNING_KEYS);
   assert.equal(previewSecrets({ OA_OWNER_KEY: 'owner', OA_SIGNING_KEYS: 'mine' }).OA_SIGNING_KEYS, 'mine');
   assert.throws(() => previewSecrets({}), /PREVIEW_OWNER_KEY/);
+});
+
+test('a Worker is gone when there was none, or only the KV lookup after deleting it failed', () => {
+  assert.ok(workerGone('This Worker does not exist on your account. [code: 10007]'));
+  assert.ok(workerGone('A request to the Cloudflare API (/accounts/a/storage/kv/namespaces) failed. Authentication error [code: 10000]'));
+  assert.ok(!workerGone('A request to the Cloudflare API (/accounts/a/workers/services/oh-preview-1) failed. Authentication error [code: 10000]'));
+});
+
+test('the sign-in screen, with placeholders only, goes to a build that knows them', () => {
+  assert.equal(previewConfig(template, production, 1, 'DB').vars.OA_AUTH, undefined);
+  const { vars } = previewConfig(template, production, 1, 'DB', { signInScreen: true });
+  assert.deepEqual(JSON.parse(vars.OA_AUTH).map((auth) => auth.kind), ['owner-key', 'password', 'better-auth']);
+  assert.match(vars.OA_AUTH, /"clientSecret":"preview-placeholder"/);
+  assert.equal(vars.OA_OWNERS, 'preview@example.com');
 });

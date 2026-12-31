@@ -20,6 +20,9 @@ Worker has no cron triggers.
 **Who can open it.** The address is public on the internet, but signing in needs `PREVIEW_OWNER_KEY`: sign-up is
 `owners-only`, public artifacts and guests are off.
 
+**Sign-in screen.** A build that knows the placeholder `preview-placeholder` shows e-mail and password and the Google
+button, as production does. The Google values are placeholders, so the button cannot sign anyone in.
+
 **Who gets no preview.** Pull requests from other forks and from Dependabot: their build is never published.
 
 A full Worker per pull request is used instead of Cloudflare's Worker Previews because each artifact needs its own
@@ -40,6 +43,7 @@ A change to `deploy/cloudflare/wrangler.jsonc` (a new binding, for example) reac
 2. In `preview`, add the secrets `CLOUDFLARE_API_TOKEN` (same permissions as production's) and `PREVIEW_OWNER_KEY`
    (a new password of at least 24 characters, not production's; you sign in to a preview with it).
    `PREVIEW_SIGNING_KEYS` is optional: without it each deploy makes its own, so a new push signs you out.
+   With the GitHub CLI, `gh secret set <NAME> --env preview` asks for the value, so it stays out of the shell history.
 3. Settings > Variables: `PREVIEW_ENABLED` = `true`. Optional `PREVIEW_MAX`, how many previews may be open (3).
 
 The API token permission "D1 Edit" covers the whole account: Cloudflare does not limit it to the preview databases.
