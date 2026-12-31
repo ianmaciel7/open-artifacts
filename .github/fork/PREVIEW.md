@@ -17,6 +17,9 @@ Account, zone and subdomain are read from `OA_WRANGLER_OVERRIDES`; nothing else 
 pull request deletes the Worker, its Durable Object data and the database (a daily run retries what failed). The preview
 Worker has no cron triggers.
 
+**Where it is.** One comment on the pull request, edited in place: building, ready (with the address), failed, no room
+or removed.
+
 **Who can open it.** The address is public on the internet, but signing in needs `PREVIEW_OWNER_KEY`: sign-up is
 `owners-only`, public artifacts and guests are off.
 

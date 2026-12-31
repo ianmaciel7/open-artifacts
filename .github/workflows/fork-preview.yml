@@ -5,7 +5,7 @@ name: Preview (fork)
 on:
   workflow_run:
     workflows: [Preview build (fork)]
-    types: [completed]
+    types: [requested, completed]
   # A second chance for a removal that failed. No pull_request_target: GitHub blocks it by default in public repositories.
   schedule:
     - cron: '40 5 * * *'
@@ -14,9 +14,44 @@ permissions:
   contents: read
 
 jobs:
+  # Says on the pull request that its preview is on the way.
+  building:
+    if: >-
+      github.event.action == 'requested' &&
+      vars.PREVIEW_ENABLED == 'true' &&
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.actor.login != 'dependabot[bot]' &&
+      github.event.workflow_run.pull_requests[0].number
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
+    concurrency:
+      group: preview-comment-${{ github.event.workflow_run.pull_requests[0].number }}
+    env:
+      PR: ${{ github.event.workflow_run.pull_requests[0].number }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OA_WRANGLER_OVERRIDES: ${{ vars.OA_WRANGLER_OVERRIDES }}
+        run: |
+          if [ "$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq .state)" = open ]; then
+            node .github/fork/preview-comment.mjs "$PR" building
+          fi
+
   deploy:
     if: >-
-      github.event_name == 'workflow_run' &&
+      github.event.action == 'completed' &&
       vars.PREVIEW_ENABLED == 'true' &&
       github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.event == 'pull_request' &&
@@ -29,7 +64,7 @@ jobs:
     permissions:
       contents: read
       actions: read
-      pull-requests: read
+      pull-requests: write
     concurrency:
       group: preview-${{ github.event.workflow_run.pull_requests[0].number }}
     env:
@@ -62,6 +97,7 @@ jobs:
           run-id: ${{ github.event.workflow_run.id }}
           github-token: ${{ github.token }}
       - name: Publish the preview
+        id: publish
         if: steps.open.outputs.yes == 'true'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -74,16 +110,23 @@ jobs:
           rm -rf deploy/cloudflare/dist
           mv "$RUNNER_TEMP/preview-dist" deploy/cloudflare/dist
           node .github/fork/preview.mjs deploy "$PR"
+      - name: Say where it is
+        if: always() && steps.open.outputs.yes == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OA_WRANGLER_OVERRIDES: ${{ vars.OA_WRANGLER_OVERRIDES }}
+          STATE: ${{ steps.publish.outputs.state || 'failed' }}
+        run: node .github/fork/preview-comment.mjs "$PR" "$STATE"
 
   remove:
     # Any value of PREVIEW_ENABLED, so turning previews off still cleans up the open ones.
-    if: vars.PREVIEW_ENABLED != ''
+    if: github.event.action != 'requested' && vars.PREVIEW_ENABLED != ''
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: preview
     permissions:
       contents: read
-      pull-requests: read
+      pull-requests: write
     concurrency:
       group: preview-sweep
     steps:
