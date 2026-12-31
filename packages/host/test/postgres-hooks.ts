@@ -1,5 +1,5 @@
 /**
- * Loaded with `--import` by `postgres-catalog.test.ts`: points the host's tests' `../src/node/sqlite.ts` at
+ * Loaded with `--import` by `postgres-fixture.ts`: points the host's tests' `../src/node/sqlite.ts` at
  * `postgres-shim.ts`, so the same tests run on Postgres.
  */
 import { registerHooks } from 'node:module';

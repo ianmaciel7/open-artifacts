@@ -2516,7 +2516,7 @@ one per artifact where the adapter names it (`sendChoiceOf`, Sheets). Only the b
 - **A Node site with no disk to keep** (`packages/host/src/node/`): what makes a host replaceable on a container platform.
   - *The catalog on Postgres* (`postgres.ts`, loaded only with `OA_DATABASE_URL`): the catalog's SQL is written once, for
     SQLite and D1, and `postgres-sql.ts` rewrites it (placeholders, `json_each`, `INTEGER` as `BIGINT`, …). A new query
-    has to stay within what it knows; `test/postgres-catalog.test.ts` runs the catalog's tests on Postgres. Every write
+    has to stay within what it knows; `test/postgres-catalog.test.ts` (PGlite) and `test/postgres-server-*.test.ts` (a real server) run the catalog's tests on Postgres. Every write
     goes over one connection, the one that holds the site's advisory lock: when the session ends, Postgres frees the
     lock and no write of that host can land any more. Reads use a small pool.
   - *One active host* (`lease.ts`: `SiteLease`; `front.ts`): with Postgres, the listener opens before the lock is held,
