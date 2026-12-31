@@ -1458,6 +1458,16 @@ export function hasScreen(platform: string, env: Record<string, string | undefin
 }
 
 /**
+ * The program that opens `url` in this computer's browser. Never through a shell: Windows' `cmd /c start` would read
+ * `&` and `%` in a link as its own syntax and run what follows, so Windows gets the handler Explorer itself uses.
+ */
+export function browserCommand(platform: string, url: string, env: Record<string, string | undefined>): [string, string[]] {
+  if (platform === 'darwin') return ['open', [url]];
+  if (platform === 'win32') return [`${env.SystemRoot || 'C:\\Windows'}\\System32\\rundll32.exe`, ['url.dll,FileProtocolHandler', url]];
+  return ['xdg-open', [url]];
+}
+
+/**
  * Whether `$OPEN_HANDOFF_BROWSER` says that no page opens by itself (`none`, `off`, `0` or `false`). Every program of
  * ours that opens a link in the computer's browser asks this first, a command that was told to open it (`--browser`) too:
  * tests, and people who want no window, count on it.
