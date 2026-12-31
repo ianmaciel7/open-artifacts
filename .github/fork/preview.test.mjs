@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { commentBody, MARKER } from './preview-comment.mjs';
 import { previewConfig, previewSecrets, stale, workerGone } from './preview.mjs';
 import { parseJsonc } from './wrangler-config.mjs';
 
@@ -56,4 +57,11 @@ test('the sign-in screen, with placeholders only, goes to a build that knows the
   assert.deepEqual(JSON.parse(vars.OA_AUTH).map((auth) => auth.kind), ['owner-key', 'password', 'better-auth']);
   assert.match(vars.OA_AUTH, /"clientSecret":"preview-placeholder"/);
   assert.equal(vars.OA_OWNERS, 'preview@example.com');
+});
+
+test('the pull request comment says the state and, when there is one, the address', () => {
+  assert.ok(commentBody('ready', 'https://x.workers.dev').startsWith(MARKER));
+  assert.match(commentBody('building', 'https://x.workers.dev'), /building.*https:\/\/x\.workers\.dev/);
+  assert.doesNotMatch(commentBody('removed', 'https://x.workers.dev'), /x\.workers\.dev/);
+  assert.throws(() => commentBody('other', ''), /Unknown state/);
 });
