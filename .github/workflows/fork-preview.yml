@@ -22,6 +22,9 @@ permissions:
   contents: read
 
 jobs:
+  # `pull-requests: write` belongs to the two jobs that only comment. The ones that install packages or hold secrets
+  # have no right to write: they hand what to say to `comment`, as `<pr>:<state>` pairs.
+
   # Says on the pull request that its preview is on the way.
   building:
     if: >-
@@ -72,9 +75,10 @@ jobs:
     permissions:
       contents: read
       actions: read
-      pull-requests: write
     concurrency:
       group: preview-${{ github.event.workflow_run.pull_requests[0].number }}
+    outputs:
+      comments: ${{ steps.say.outputs.comments }}
     env:
       PR: ${{ github.event.workflow_run.pull_requests[0].number }}
     steps:
@@ -119,12 +123,11 @@ jobs:
           mv "$RUNNER_TEMP/preview-dist" deploy/cloudflare/dist
           node .github/fork/preview.mjs deploy "$PR"
       - name: Say where it is
+        id: say
         if: always() && steps.open.outputs.yes == 'true'
         env:
-          GH_TOKEN: ${{ github.token }}
-          OA_WRANGLER_OVERRIDES: ${{ vars.OA_WRANGLER_OVERRIDES }}
           STATE: ${{ steps.publish.outputs.state || 'failed' }}
-        run: node .github/fork/preview-comment.mjs "$PR" "$STATE"
+        run: echo "comments=$PR:$STATE" >> "$GITHUB_OUTPUT"
 
   # Publishes again what each open pull request last built, with main's current setup.
   refresh:
@@ -135,9 +138,10 @@ jobs:
     permissions:
       contents: read
       actions: read
-      pull-requests: write
     concurrency:
       group: preview-refresh
+    outputs:
+      comments: ${{ steps.publish.outputs.comments }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -149,6 +153,7 @@ jobs:
       - name: Install wrangler
         run: cd deploy/cloudflare && npm ci
       - name: Publish the open previews again
+        id: publish
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           OA_OWNER_KEY: ${{ secrets.PREVIEW_OWNER_KEY }}
@@ -158,6 +163,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh api "repos/$GITHUB_REPOSITORY/pulls?state=open&per_page=100" --jq ".[] | select(.head.repo.full_name == \"$GITHUB_REPOSITORY\" and .user.login != \"dependabot[bot]\") | \"\(.number) \(.head.sha)\"" > "$RUNNER_TEMP/open"
+          said=""
           while read -r pr sha; do
             run="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/fork-preview-build.yml/runs?head_sha=$sha&status=success" --jq '.workflow_runs[0].id // empty')"
             rm -rf "$RUNNER_TEMP/preview-dist" "$RUNNER_TEMP/state"
@@ -166,7 +172,8 @@ jobs:
             rm -rf deploy/cloudflare/dist
             mv "$RUNNER_TEMP/preview-dist" deploy/cloudflare/dist
             GITHUB_OUTPUT="$RUNNER_TEMP/state" node .github/fork/preview.mjs deploy "$pr" || echo "state=failed" > "$RUNNER_TEMP/state"
-            node .github/fork/preview-comment.mjs "$pr" "$(tail -n1 "$RUNNER_TEMP/state" | cut -d= -f2)" || echo "::warning::No comment on $pr"
+            said="$said $pr:$(tail -n1 "$RUNNER_TEMP/state" | cut -d= -f2)"
+            echo "comments=$said" >> "$GITHUB_OUTPUT"
           done < "$RUNNER_TEMP/open"
 
   remove:
@@ -177,9 +184,10 @@ jobs:
     environment: preview
     permissions:
       contents: read
-      pull-requests: write
     concurrency:
       group: preview-sweep
+    outputs:
+      comments: ${{ steps.sweep.outputs.comments }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -189,6 +197,7 @@ jobs:
         with:
           node-version: 24
       - name: Remove the previews of closed pull requests
+        id: sweep
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           GH_TOKEN: ${{ github.token }}
@@ -196,3 +205,32 @@ jobs:
         run: |
           (cd deploy/cloudflare && npm ci)
           node .github/fork/preview.mjs sweep
+
+  comment:
+    needs: [deploy, refresh, remove]
+    # Also after a job that failed: what it did before failing is still said.
+    if: >-
+      always() &&
+      (needs.deploy.outputs.comments || needs.refresh.outputs.comments || needs.remove.outputs.comments)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OA_WRANGLER_OVERRIDES: ${{ vars.OA_WRANGLER_OVERRIDES }}
+          COMMENTS: ${{ needs.deploy.outputs.comments }} ${{ needs.refresh.outputs.comments }} ${{ needs.remove.outputs.comments }}
+        run: |
+          for said in $COMMENTS; do
+            node .github/fork/preview-comment.mjs "${said%%:*}" "${said#*:}" || echo "::warning::No comment on ${said%%:*}"
+          done

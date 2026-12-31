@@ -6,7 +6,6 @@ import { execFileSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { setPreviewComment } from './preview-comment.mjs';
 import { parseJsonc } from './wrangler-config.mjs';
 
 export const PREFIX = 'oh-preview-';
@@ -76,9 +75,9 @@ export function stale(databaseNames, stateOf) {
   });
 }
 
-/** For the next step of the workflow, which writes the pull request's comment. */
-function output(state) {
-  if (process.env.GITHUB_OUTPUT) writeFileSync(process.env.GITHUB_OUTPUT, `state=${state}\n`, { flag: 'a' });
+/** For the job of the workflow that writes the pull request's comment: this one has no right to. */
+function output(name, value) {
+  if (process.env.GITHUB_OUTPUT) writeFileSync(process.env.GITHUB_OUTPUT, `${name}=${value}\n`, { flag: 'a' });
 }
 
 function main(action, pr) {
@@ -95,6 +94,7 @@ function main(action, pr) {
   if (action === 'sweep') {
     const stateOf = (number) =>
       execFileSync('gh', ['api', `repos/${process.env.GITHUB_REPOSITORY}/pulls/${number}`, '--jq', '.state'], { encoding: 'utf8' }).trim();
+    const removed = [];
     for (const name of stale(databases().map((db) => db.name), stateOf)) {
       try {
         wrangler(['delete', name, '--force'], { stdio: ['ignore', 'pipe', 'pipe'] });
@@ -103,11 +103,9 @@ function main(action, pr) {
       }
       wrangler(['d1', 'delete', name, '--skip-confirmation']);
       console.log(`Preview ${name} removed.`);
-      try {
-        setPreviewComment(name.slice(PREFIX.length), 'removed');
-      } catch (error) {
-        console.log(`::warning::Could not update the comment: ${error.message}`);
-      }
+      removed.push(`${name.slice(PREFIX.length)}:removed`);
+      // Written each time, so a later removal that fails does not lose the ones done.
+      output('comments', removed.join(' '));
     }
     return;
   }
@@ -121,7 +119,7 @@ function main(action, pr) {
     const max = Number(process.env.PREVIEW_MAX || 3);
     if (all.length >= max) {
       console.log(`::warning::No preview: ${all.length} are open and the limit is ${max} (variable PREVIEW_MAX).`);
-      output('full');
+      output('state', 'full');
       return;
     }
     wrangler(['d1', 'create', name]);
@@ -139,7 +137,7 @@ function main(action, pr) {
   } finally {
     rmSync(secrets, { force: true });
   }
-  output('ready');
+  output('state', 'ready');
   console.log(`::notice::Preview: ${config.vars.OA_APP_ORIGIN}`);
   if (process.env.GITHUB_STEP_SUMMARY) {
     writeFileSync(process.env.GITHUB_STEP_SUMMARY, `Preview: ${config.vars.OA_APP_ORIGIN}\n`, { flag: 'a' });
