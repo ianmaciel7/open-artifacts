@@ -12,6 +12,8 @@
  * | `OA_AUTH` | `[{"kind":"owner-key"}]` (JSON array of `AuthConfig`; `[]`: no built-in sign-in, plugins only) |
  * | `OA_ACCOUNT_LINKING` | `email` (`email`, `off`): link only when both the identity and an active account verified the address |
  * | `OA_OWNERS` | none (comma-separated emails) |
+ * | `OA_RELAY_TO` | off (preview origins that may sign in through this site; `{n}` stands for digits) |
+ * | `OA_RELAY_FROM` | off (the site a preview signs in through) |
  * | `OA_SIGNUP` | `invite` (`owners-only`, `invite`, `domain:<name>`, `open`) |
  * | `OA_LINK_MAX_ROLE` | `editor` |
  * | `OA_PUBLIC_ACCESS` | `true` |
@@ -99,6 +101,9 @@ export function parseConfig(env: Record<string, string | undefined>): HostConfig
   const owners = (value('OA_OWNERS') ?? '').split(',').map((email) => email.trim().toLowerCase()).filter(Boolean);
   for (const email of owners) if (!/^[^\s@]+@[^\s@]+$/.test(email)) throw new ConfigError('OA_OWNERS', `"${email}" is not an email address.`);
 
+  const relayTo = parseRelay('OA_RELAY_TO', value('OA_RELAY_TO'), '{n}');
+  const relayFrom = parseRelay('OA_RELAY_FROM', value('OA_RELAY_FROM'));
+
   const signup = parseSignup(value('OA_SIGNUP') ?? 'invite');
   const linkMaxRole = value('OA_LINK_MAX_ROLE') ?? 'editor';
   if (!isShareRole(linkMaxRole)) throw new ConfigError('OA_LINK_MAX_ROLE', `must be editor, commenter or viewer, not "${linkMaxRole}".`);
@@ -130,6 +135,8 @@ export function parseConfig(env: Record<string, string | undefined>): HostConfig
     auth,
     accountLinking,
     owners,
+    ...(relayTo ? { relayTo } : {}),
+    ...(relayFrom ? { relayFrom } : {}),
     signup,
     linkMaxRole,
     publicAccess,
@@ -273,6 +280,14 @@ function parseBoolean(variable: string, text: string): boolean {
   if (['true', '1', 'yes', 'on'].includes(lower)) return true;
   if (['false', '0', 'no', 'off'].includes(lower)) return false;
   throw new ConfigError(variable, `must be true or false, not "${text}".`);
+}
+
+/** An https origin; `OA_RELAY_TO` has one `{n}` in its first label, so it can only name hosts of one domain. */
+function parseRelay(variable: string, raw: string | undefined, hole?: string): string | undefined {
+  if (raw === undefined) return undefined;
+  const origin = hole ? /^https:\/\/[a-z0-9-]*\{n\}[a-z0-9-]*(\.[a-z0-9-]+){2,}$/ : /^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)+$/;
+  if (!origin.test(raw)) throw new ConfigError(variable, `must be an https origin${hole ? ` with ${hole} in its first label` : ''}, not "${raw}".`);
+  return raw;
 }
 
 function parseSignup(text: string): SignupPolicy {

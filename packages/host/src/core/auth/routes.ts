@@ -9,6 +9,7 @@
  * | `GET`, `POST /auth/password/set` | choose or replace one's own password, just after signing in |
  * | `GET /auth/:provider/start?return_to=` | starts a redirect sign-in |
  * | `GET /auth/:provider/callback` | the provider's callback |
+ * | `GET /auth/relay`, `POST /auth/relay/redeem` | a preview's sign-in through this site (`OA_RELAY_TO`, `relay.ts`) |
  * | `POST /auth/sign-out` | ends the session (same origin only) |
  * | `GET /api/open-handoff.auth.me` | who is asking, the providers, the sign-in and sign-out addresses |
  * | `GET /api/open-handoff.auth.sessions` | the signed-in user's sessions |
@@ -46,6 +47,7 @@ import { OWNER_KEY_PROVIDER, readForm } from './owner-key.ts';
 import { FRESH_SIGN_IN_MS, hashPassword, PASSWORD_MAX, PASSWORD_MIN, PASSWORD_PROVIDER } from './password.ts';
 import { escapeHtml, htmlPage, pageLanguage, siteTitle, type PageLanguage } from './pages.ts';
 import { providerById, providersOf, type ExternalIdentity, type ProviderDeps } from './provider.ts';
+import { relayRoutes } from './relay.ts';
 import { KEEP_PLACE, KEEP_PLACE_SCRIPT } from './return-place.ts';
 import { authenticate, clearSessionCookie, invalidBearer, startSession } from './session.ts';
 import { siteUi } from '../plugins/hooks.ts';
@@ -492,6 +494,8 @@ export function authRoutes<C extends BaseCtx>(router: Router<C>, deps: ProviderD
   }
   router.get(SET_PASSWORD_PATH, setPassword);
   router.post(SET_PASSWORD_PATH, setPassword);
+
+  relayRoutes(router);
 
   router.get('/auth/:provider/start', async (request, ctx) => {
     assertNavigation(request);

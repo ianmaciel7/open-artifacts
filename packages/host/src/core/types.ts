@@ -141,6 +141,10 @@ export interface HostConfig {
   accountLinking?: AccountLinking;
   /** Site admins, by (lower-case) email. */
   owners: string[];
+  /** `OA_RELAY_TO`: the preview origins that may sign in through this site. */
+  relayTo?: string;
+  /** `OA_RELAY_FROM`: the site this preview signs in through. */
+  relayFrom?: string;
   signup: SignupPolicy;
   /** The highest role a link guest may hold. */
   linkMaxRole: ShareRole;

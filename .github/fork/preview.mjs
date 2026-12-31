@@ -26,7 +26,8 @@ export function previewSecrets({ OA_SIGNING_KEYS, OA_OWNER_KEY }) {
 
 /**
  * The sign-in screen as production shows it: e-mail and password, and a Google button with placeholder values, so no
- * production credential reaches a preview. Only for a build that knows the placeholder; another keeps the owner key alone.
+ * production credential reaches a preview: its Google button signs in through the main site. Only for a build that
+ * knows the placeholder; another keeps the owner key alone.
  */
 const SIGN_IN_SCREEN = {
   OA_AUTH: JSON.stringify([
@@ -53,6 +54,8 @@ export function previewConfig(template, production, pr, databaseId, { signInScre
     account_id: account,
     workers_dev: true,
     preview_urls: false,
+    // To redeem a sign-in at the main site: a Worker of the same account (Cloudflare error 1042 without it).
+    ...(signInScreen ? { compatibility_flags: [...(template.compatibility_flags ?? []), 'global_fetch_strictly_public'] } : {}),
     triggers: { crons: [] },
     routes: [{ pattern: `*-pr${pr}.${zone}/*`, zone_name: zone }],
     d1_databases: [{ binding: 'DB', database_name: name, database_id: databaseId }],
@@ -62,7 +65,7 @@ export function previewConfig(template, production, pr, databaseId, { signInScre
       OA_SIGNUP: 'owners-only',
       OA_PUBLIC_ACCESS: 'false',
       OA_GUESTS: 'false',
-      ...(signInScreen ? SIGN_IN_SCREEN : {}),
+      ...(signInScreen ? { ...SIGN_IN_SCREEN, OA_RELAY_FROM: production.vars.OA_APP_ORIGIN } : {}),
     },
   };
 }
