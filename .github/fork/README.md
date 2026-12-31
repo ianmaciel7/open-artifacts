@@ -10,6 +10,7 @@ never conflicts.
 | Check, Check (Windows) | `ci.yml`, `ci-windows.yml` (upstream's) | Test every pull request and every commit on `main`. |
 | Deploy (fork) | `fork-deploy.yml` | Publishes the site to Cloudflare after **Check** passed for the SAME `main` commit. Off by default. |
 | Audit (fork) | `fork-audit.yml` | Daily `npm audit` of what ships. Not required on any pull request. |
+| Linked issue (fork) | `fork-linked-issue.yml` | Fails a pull request with no open issue (`Closes #N`), or a second one for the same issue. Dependabot and the `no-issue` label pass. |
 | CodeQL (fork) | `fork-codeql.yml` | Code scanning on pull requests, `main` and weekly. Not required; the deploy does not wait. |
 
 ## What went wrong before, and what changes
@@ -51,6 +52,11 @@ Nothing is published while the `DEPLOY_ENABLED` variable does not exist.
 
 To try it without publishing: Actions > Deploy (fork) > Run workflow, with "dry_run" ticked. It builds everything and
 uploads nothing.
+
+## Requiring the linked issue (the owner, once)
+
+Add the `Linked issue` check to the rule for `main`, after the pull requests that were already open are merged.
+Until then it only warns.
 
 ## Security settings (the owner, once)
 
