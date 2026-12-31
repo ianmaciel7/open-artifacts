@@ -10,6 +10,14 @@ import { parseJsonc } from './wrangler-config.mjs';
 
 export const PREFIX = 'oh-preview-';
 
+/**
+ * Whether a failed `wrangler delete` still left no Worker: there was none (10007), or wrangler deleted it and then could not
+ * list the KV namespaces of Workers Sites, which the API token may not read and a preview never has.
+ */
+export function workerGone(output) {
+  return /10007|does not exist|\/storage\/kv\/namespaces\)/.test(output);
+}
+
 /** The preview Worker's secrets. Without a signing key each deploy makes its own, which only signs people out. */
 export function previewSecrets({ OA_SIGNING_KEYS, OA_OWNER_KEY }) {
   if (!OA_OWNER_KEY) throw new Error('Set the PREVIEW_OWNER_KEY secret.');
@@ -71,8 +79,7 @@ function main(action, pr) {
       try {
         wrangler(['delete', name, '--force'], { stdio: ['ignore', 'pipe', 'pipe'] });
       } catch (error) {
-        // 10007: no Worker of that name (its deploy never finished).
-        if (!/10007|does not exist/.test(`${error.stdout}${error.stderr}`)) throw new Error(`${error.stdout}${error.stderr}`);
+        if (!workerGone(`${error.stdout}${error.stderr}`)) throw new Error(`${error.stdout}${error.stderr}`);
       }
       wrangler(['d1', 'delete', name, '--skip-confirmation']);
       console.log(`Preview ${name} removed.`);
