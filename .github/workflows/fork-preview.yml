@@ -1,0 +1,103 @@
+# This fork only. Publishes the preview of a pull request and removes it when the pull request closes. Both jobs run the
+# scripts and config of `main`, never the pull request's: its build is only data here (.github/fork/PREVIEW.md).
+name: Preview (fork)
+
+on:
+  workflow_run:
+    workflows: [Preview build (fork)]
+    types: [completed]
+  # Safe here: nothing of the pull request is checked out or run.
+  pull_request_target:
+    branches: [main]
+    types: [closed]
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: >-
+      github.event_name == 'workflow_run' &&
+      vars.PREVIEW_ENABLED == 'true' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.actor.login != 'dependabot[bot]' &&
+      github.event.workflow_run.pull_requests[0].number
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: preview
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+    concurrency:
+      group: preview-${{ github.event.workflow_run.pull_requests[0].number }}
+    env:
+      PR: ${{ github.event.workflow_run.pull_requests[0].number }}
+    steps:
+      # A late run must not bring back the preview of a closed pull request.
+      - name: Still open at this commit
+        id: open
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          now="$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq '.state + " " + .head.sha')"
+          if [ "$now" = "open $SHA" ]; then echo "yes=true" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/checkout@v7
+        if: steps.open.outputs.yes == 'true'
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        if: steps.open.outputs.yes == 'true'
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v8
+        if: steps.open.outputs.yes == 'true'
+        with:
+          name: preview-dist
+          path: deploy/cloudflare/dist
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+      - name: Publish the preview
+        if: steps.open.outputs.yes == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          OA_OWNER_KEY: ${{ secrets.PREVIEW_OWNER_KEY }}
+          OA_SIGNING_KEYS: ${{ secrets.PREVIEW_SIGNING_KEYS }}
+          OA_WRANGLER_OVERRIDES: ${{ vars.OA_WRANGLER_OVERRIDES }}
+          PREVIEW_MAX: ${{ vars.PREVIEW_MAX }}
+        run: |
+          (cd deploy/cloudflare && npm ci)
+          node .github/fork/preview.mjs deploy "$PR"
+
+  remove:
+    # Any value of PREVIEW_ENABLED, so turning previews off still cleans up the open ones.
+    if: >-
+      github.event_name == 'pull_request_target' &&
+      vars.PREVIEW_ENABLED != '' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: preview
+    concurrency:
+      group: preview-${{ github.event.pull_request.number }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Remove the preview
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          OA_WRANGLER_OVERRIDES: ${{ vars.OA_WRANGLER_OVERRIDES }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          (cd deploy/cloudflare && npm ci)
+          node .github/fork/preview.mjs delete "$PR"
