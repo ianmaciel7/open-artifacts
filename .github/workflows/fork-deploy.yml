@@ -120,7 +120,7 @@ jobs:
             const secrets = { OA_SIGNING_KEYS, OA_OWNER_KEY };
             const { GOOGLE_CLIENT_ID: clientId, GOOGLE_CLIENT_SECRET: clientSecret, OWNER_EMAIL } = process.env;
             if (clientId && clientSecret && OWNER_EMAIL) {
-              secrets.OA_AUTH = JSON.stringify([{ kind: "owner-key" }, { kind: "better-auth", clientId, clientSecret }]);
+              secrets.OA_AUTH = JSON.stringify([{ kind: "owner-key" }, { kind: "password" }, { kind: "better-auth", clientId, clientSecret }]);
               secrets.OA_OWNERS = OWNER_EMAIL;
             } else if (clientId || clientSecret || OWNER_EMAIL) {
               console.log("::warning::Google sign-in stays off: it needs GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET and OWNER_EMAIL.");
