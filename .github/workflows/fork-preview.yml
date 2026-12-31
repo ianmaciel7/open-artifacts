@@ -129,7 +129,7 @@ jobs:
           STATE: ${{ steps.publish.outputs.state || 'failed' }}
         run: echo "comments=$PR:$STATE" >> "$GITHUB_OUTPUT"
 
-  # Publishes again what each open pull request last built, with main's current setup.
+  # Publishes the open previews again, from what each pull request last built, with main's current setup.
   refresh:
     if: github.event_name == 'push' && vars.PREVIEW_ENABLED == 'true'
     runs-on: ubuntu-latest
@@ -160,6 +160,7 @@ jobs:
           OA_SIGNING_KEYS: ${{ secrets.PREVIEW_SIGNING_KEYS }}
           OA_WRANGLER_OVERRIDES: ${{ vars.OA_WRANGLER_OVERRIDES }}
           PREVIEW_MAX: ${{ vars.PREVIEW_MAX }}
+          PREVIEW_ONLY_OPEN: 'true'
           GH_TOKEN: ${{ github.token }}
         run: |
           gh api "repos/$GITHUB_REPOSITORY/pulls?state=open&per_page=100" --jq ".[] | select(.head.repo.full_name == \"$GITHUB_REPOSITORY\" and .user.login != \"dependabot[bot]\") | \"\(.number) \(.head.sha)\"" > "$RUNNER_TEMP/open"
@@ -172,6 +173,8 @@ jobs:
             rm -rf deploy/cloudflare/dist
             mv "$RUNNER_TEMP/preview-dist" deploy/cloudflare/dist
             GITHUB_OUTPUT="$RUNNER_TEMP/state" node .github/fork/preview.mjs deploy "$pr" || echo "state=failed" > "$RUNNER_TEMP/state"
+            # Nothing written: it has no preview open.
+            [ -f "$RUNNER_TEMP/state" ] || continue
             said="$said $pr:$(tail -n1 "$RUNNER_TEMP/state" | cut -d= -f2)"
             echo "comments=$said" >> "$GITHUB_OUTPUT"
           done < "$RUNNER_TEMP/open"

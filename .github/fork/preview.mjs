@@ -116,6 +116,8 @@ function main(action, pr) {
 
   let all = databases();
   if (!all.some((db) => db.name === name)) {
+    // Publishing again after a change of the setup takes no new slot.
+    if (process.env.PREVIEW_ONLY_OPEN) return;
     const max = Number(process.env.PREVIEW_MAX || 3);
     if (all.length >= max) {
       console.log(`::warning::No preview: ${all.length} are open and the limit is ${max} (variable PREVIEW_MAX).`);
