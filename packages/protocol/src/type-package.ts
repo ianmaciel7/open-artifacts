@@ -11,6 +11,7 @@
 
 import type { ArtifactTypeManifest } from './manifest.ts';
 import type { TypeCheckProblem } from './type-authoring.ts';
+import { trimSlashes } from './trim.ts';
 
 /** The extension `types pack` and the home page's Export write: a package is a plain zip of the type's folder. */
 export const TYPE_PACKAGE_EXTENSION = '.zip';
@@ -225,7 +226,7 @@ export function parseGithubTypeSource(input: string): GithubTypeSource | null {
     path = short[3] ? short[3].replace(/^\//, '') : undefined;
   }
   if (!GITHUB_NAME.test(owner) || !GITHUB_NAME.test(repo) || owner.startsWith('.') || repo.startsWith('.')) return null;
-  const clean = path?.replace(/^\/+|\/+$/g, '');
+  const clean = path === undefined ? undefined : trimSlashes(path);
   if (clean && clean.split('/').some((step) => !step || step === '.' || step === '..')) return null;
   return { repo: `${owner}/${repo}`, ...(clean ? { path: clean } : {}), ...(ref ? { ref } : {}) };
 }
