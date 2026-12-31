@@ -1,0 +1,94 @@
+// Deploys or removes the preview site of one pull request (.github/fork/PREVIEW.md). Runs from the checkout of `main`,
+// never from the pull request: the pull request only supplies the built files in deploy/cloudflare/dist.
+//   node preview.mjs deploy <pr>
+//   node preview.mjs delete <pr>
+import { execFileSync } from 'node:child_process';
+import { readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { parseJsonc } from './wrangler-config.mjs';
+
+export const PREFIX = 'oh-preview-';
+
+/** The preview's config: the template, with only the account, zone and subdomain taken from production's overrides. */
+export function previewConfig(template, production, pr, databaseId) {
+  if (!/^[1-9]\d*$/.test(String(pr))) throw new Error(`Not a pull request number: ${pr}`);
+  const account = production.account_id;
+  const zone = production.routes?.[0]?.zone_name;
+  const subdomain = /^https:\/\/[^.]+\.([a-z0-9-]+)\.workers\.dev$/.exec(production.vars?.OA_APP_ORIGIN ?? '')?.[1];
+  if (!account || !zone || !subdomain) {
+    throw new Error('OA_WRANGLER_OVERRIDES needs "account_id", "routes[0].zone_name" and a workers.dev "vars.OA_APP_ORIGIN".');
+  }
+  const name = `${PREFIX}${pr}`;
+  return {
+    ...template,
+    name,
+    account_id: account,
+    workers_dev: true,
+    preview_urls: false,
+    triggers: { crons: [] },
+    routes: [{ pattern: `*-pr${pr}.${zone}/*`, zone_name: zone }],
+    d1_databases: [{ binding: 'DB', database_name: name, database_id: databaseId }],
+    vars: {
+      OA_APP_ORIGIN: `https://${name}.${subdomain}.workers.dev`,
+      OA_CONTENT_ORIGIN: `https://{id}-pr${pr}.${zone}`,
+      OA_SIGNUP: 'owners-only',
+      OA_PUBLIC_ACCESS: 'false',
+      OA_GUESTS: 'false',
+    },
+  };
+}
+
+function main(action, pr) {
+  const dir = new URL('../../deploy/cloudflare/', import.meta.url);
+  const cwd = fileURLToPath(dir);
+  const production = JSON.parse(process.env.OA_WRANGLER_OVERRIDES || '{}');
+  const template = parseJsonc(readFileSync(new URL('wrangler.jsonc', dir), 'utf8'));
+  const name = `${PREFIX}${pr}`;
+  const env = { ...process.env, CLOUDFLARE_ACCOUNT_ID: production.account_id };
+  const wrangler = (args, options = {}) =>
+    execFileSync('./node_modules/.bin/wrangler', args, { cwd, env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'], ...options });
+  const databases = () => JSON.parse(wrangler(['d1', 'list', '--json'])).filter((db) => db.name.startsWith(PREFIX));
+  previewConfig(template, production, pr, 'check'); // Fails on bad input before anything is touched.
+
+  if (action === 'delete') {
+    try {
+      wrangler(['delete', name, '--force'], { stdio: ['ignore', 'pipe', 'pipe'] });
+    } catch (error) {
+      // 10007: no Worker of that name (the pull request never had a preview).
+      if (!/10007|does not exist/.test(`${error.stdout}${error.stderr}`)) throw new Error(`${error.stdout}${error.stderr}`);
+    }
+    if (databases().some((db) => db.name === name)) wrangler(['d1', 'delete', name, '--skip-confirmation']);
+    console.log(`Preview ${name} removed.`);
+    return;
+  }
+  if (action !== 'deploy') throw new Error(`Unknown action: ${action}`);
+
+  let all = databases();
+  if (!all.some((db) => db.name === name)) {
+    const max = Number(process.env.PREVIEW_MAX || 3);
+    if (all.length >= max) {
+      console.log(`::warning::No preview: ${all.length} are open and the limit is ${max} (variable PREVIEW_MAX).`);
+      return;
+    }
+    wrangler(['d1', 'create', name]);
+    all = databases();
+  }
+  const config = previewConfig(template, production, pr, all.find((db) => db.name === name).uuid);
+  writeFileSync(new URL('wrangler.preview.jsonc', dir), JSON.stringify(config, null, 2));
+
+  const { OA_SIGNING_KEYS, OA_OWNER_KEY } = process.env;
+  if (!OA_SIGNING_KEYS || !OA_OWNER_KEY) throw new Error('Set the PREVIEW_SIGNING_KEYS and PREVIEW_OWNER_KEY secrets.');
+  const secrets = new URL('preview-secrets.json', dir);
+  writeFileSync(secrets, JSON.stringify({ OA_SIGNING_KEYS, OA_OWNER_KEY }), { mode: 0o600 });
+  try {
+    wrangler(['deploy', '-c', 'wrangler.preview.jsonc', '--secrets-file', 'preview-secrets.json'], { stdio: 'inherit' });
+  } finally {
+    rmSync(secrets, { force: true });
+  }
+  console.log(`::notice::Preview: ${config.vars.OA_APP_ORIGIN}`);
+  if (process.env.GITHUB_STEP_SUMMARY) {
+    writeFileSync(process.env.GITHUB_STEP_SUMMARY, `Preview: ${config.vars.OA_APP_ORIGIN}\n`, { flag: 'a' });
+  }
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) main(...process.argv.slice(2));

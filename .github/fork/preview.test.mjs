@@ -1,0 +1,32 @@
+// node --test .github/fork/preview.test.mjs
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+import { previewConfig } from './preview.mjs';
+import { parseJsonc } from './wrangler-config.mjs';
+
+const template = parseJsonc(readFileSync(new URL('../../deploy/cloudflare/wrangler.jsonc', import.meta.url), 'utf8'));
+const production = {
+  name: 'site',
+  account_id: 'acc',
+  d1_databases: [{ binding: 'DB', database_name: 'site', database_id: 'PRODUCTION-DB' }],
+  routes: [{ pattern: '*-oh.example.com/*', zone_name: 'example.com' }],
+  vars: { OA_APP_ORIGIN: 'https://site.someone.workers.dev', OA_PUBLIC_ACCESS: 'true', OA_PLUGINS: 'secret-ish' },
+};
+
+test('a preview shares nothing with production but the account and the zone', () => {
+  const config = previewConfig(template, production, 12, 'PREVIEW-DB');
+  assert.equal(config.name, 'oh-preview-12');
+  assert.deepEqual(config.d1_databases, [{ binding: 'DB', database_name: 'oh-preview-12', database_id: 'PREVIEW-DB' }]);
+  assert.deepEqual(config.routes, [{ pattern: '*-pr12.example.com/*', zone_name: 'example.com' }]);
+  assert.equal(config.vars.OA_APP_ORIGIN, 'https://oh-preview-12.someone.workers.dev');
+  assert.equal(config.vars.OA_CONTENT_ORIGIN, 'https://{id}-pr12.example.com');
+  assert.deepEqual([config.vars.OA_SIGNUP, config.vars.OA_PUBLIC_ACCESS, config.vars.OA_GUESTS], ['owners-only', 'false', 'false']);
+  assert.deepEqual(config.triggers, { crons: [] });
+  assert.doesNotMatch(JSON.stringify(config), /PRODUCTION-DB|secret-ish|-oh\./);
+});
+
+test('bad input is refused', () => {
+  assert.throws(() => previewConfig(template, production, '1; rm -rf /', 'x'), /pull request number/);
+  assert.throws(() => previewConfig(template, {}, 1, 'x'), /OA_WRANGLER_OVERRIDES/);
+});
