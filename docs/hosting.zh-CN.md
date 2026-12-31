@@ -499,6 +499,8 @@ Agent 读到的带标注评论是什么样，见[连接电脑和 Agent](connecti
   可以移除，但不能再给角色。公开访问仍由 `OA_PUBLIC_ACCESS` 决定：两个都关掉时，站点上没有任何东西对没登录的人开放。
 - **站点管理员**是 `OA_OWNERS` 里的邮箱，加上用 **owner key** 登录的人。owner key 是给运行站点的人用的一个秘密登录地址。
   `OA_OWNERS` 为空时，第一个创建的账号也是管理员。
+- **预览站点**无法接收 Google 的回调。在主站设置 `OA_RELAY_TO`、在预览站设置 `OA_RELAY_FROM`，主站的所有者就能经由主站登录
+  预览站，预览站不持有任何凭据（见 [host README](../packages/host/README.md)）。
 - **谁可以注册**（`OA_SIGNUP`）：`invite`（默认：有作品分享给他的人）、`owners-only`、`domain:<域名>` 或 `open`。
 - **文件夹**也能分享：每个人的作品库文件夹（首页上的文件夹，地址是 `/f/<id>`）在**分享**对话框里分享，和作品的一样：同样的角色（**查看者**、**评论者**、**编辑者**）、
   邮箱、域名和按角色的链接，共享文件夹里的东西都跟着它。文件夹的链接（`/s/<令牌>`）把已登录的人带到文件夹页面；`OA_GUESTS`
@@ -509,6 +511,8 @@ Agent 读到的带标注评论是什么样，见[连接电脑和 Agent](connecti
   （"This site does not let folders be shared with …"），之前已经做出的这类文件夹分享仍列出，但不给任何权限，对文件夹本身和
   其中的任何东西都是。见[在站点上的文件夹](library.zh-CN.md#在站点上的文件夹)。
 - **怎么登录**（`OA_AUTH`）：默认是 owner key，还可以用邮箱和密码（`password`，只给已有账号用）、Google（`better-auth`，回调地址 `<OA_APP_ORIGIN>/auth/google/callback`）、OIDC、GitHub、Cloudflare Access 和[插件](plugins.zh-CN.md)。
+  设了 `OA_OWNERS` 且列出了密码以外的其他登录方式时，owner key 默认关闭；设 `OA_OWNER_KEY_SIGNIN=true` 才打开（那个提供方
+  出故障时靠它进站）。
   `OA_AUTH=[]` 关掉所有内置登录方式，owner key 也在内（这时不需要 `OA_OWNER_KEY`，它的路由也不存在）：人们只能通过插件的
   登录按钮（`auth.signIn`）登录，或由插件认出（`auth.authenticate`）。设了 `OA_AUTH=[]` 却没有一个运行中的插件做这两件事之一，
   站点就谁也进不去，所以它拒绝启动（在 Cloudflare 上每个请求都回答 "Open Handoff is not configured: OA_AUTH: …"）。

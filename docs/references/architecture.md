@@ -61,7 +61,7 @@ across modules must be accessible to the declaration emitter, even inside a libr
 
 | Package / Crate | Responsibility |
 | --- | --- |
-| `packages/ui` | Shared UI primitives (Base UI + Tailwind CSS), the browser-style `TabStrip` among them; `theme.css` holds the tokens alone for an app that builds only the utilities it uses. shadcn (Base UI base, `components.json`) puts its components in `src/components/`, behind the kit's own (`Button` and `IconButton` so far). Two things differ from a registry component: `cn` does not merge conflicting utilities (no `tailwind-merge`), and `accent` is the brand colour, so a hover wash written as `accent` becomes `hover`. |
+| `packages/ui` | Shared UI primitives (Base UI + Tailwind CSS), the browser-style `TabStrip` among them; `theme.css` holds the tokens alone for an app that builds only the utilities it uses. shadcn (Base UI base, `components.json`) puts its components in `src/components/`, behind the kit's own (`Button`, `IconButton` and `Tooltip` so far). Two things differ from a registry component: `cn` does not merge conflicting utilities (no `tailwind-merge`), and `accent` is the brand colour, so a hover wash written as `accent` becomes `hover`. |
 | `packages/editor-kit` | Shared editor controllers & React views (comments, version history, presence, find, merge, Shell bridge). See `packages/editor-kit/README.md`. |
 | `packages/export-kit` | Browser-side export helpers shared by the Slides, Design, Whiteboard and Data editors: DOM capture to pictures and SVG, a rendered document's pages as pictures, measuring and paginating a long document for a PDF, its text layer, font embedding. |
 | `packages/canvas-engine` | Shared WebGL2 infinite canvas rendering engine. |

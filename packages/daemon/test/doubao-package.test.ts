@@ -203,7 +203,7 @@ test('doubao zip: a symbolic link, an encrypted entry and a file twice are refus
   patched.writeUInt16LE((3 << 8) | 20, at + 4);
   patched.writeUInt32LE((0o120777 << 16) >>> 0, at + 38);
   const name = zipEntries(patched).entries[0]!.name;
-  has(doubaoZipProblems(patched), new RegExp(`${name.replace(/[.]/g, '\\.')}: a symbolic link`));
+  has(doubaoZipProblems(patched), new RegExp(`${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}: a symbolic link`));
   const encrypted = Buffer.from(good);
   encrypted.writeUInt16LE(encrypted.readUInt16LE(at + 8) | 1, at + 8);
   has(doubaoZipProblems(encrypted), /encrypted/);

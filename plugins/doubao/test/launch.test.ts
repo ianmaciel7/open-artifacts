@@ -148,7 +148,7 @@ test('download: the next registry when one lacks the version or answers 404; ver
   assert.equal(record.registry, origin.url);
   assert.equal(tarballRequests(mirror), 0);
   assert.match(said.join('\n'), /answered 404\.，改从 127\.0\.0\.1:\d+ 下载/);
-  assert.match(said.join('\n'), new RegExp(`上还没有 ${RUNTIME_VERSION.replace(/\./g, '\\.')}，改从`));
+  assert.match(said.join('\n'), new RegExp(`上还没有 ${RUNTIME_VERSION.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}，改从`));
   assert.match(said.join('\n'), /第一次使用，正在下载 Open Handoff 运行时 .*（约 1 MB，来自 127\.0\.0\.1:\d+）/);
   assert.match(said.at(-1)!, /已装好（sha512 已核对）/);
   // Installed: the next one is not downloaded again.

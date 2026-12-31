@@ -70,6 +70,9 @@ test('language: only a language the pages have, only the person, and not from an
 
 test('language: a hand-written value nothing knows is ignored, never written into a page', async () => {
   writeFileSync(join(TEST_HOME, 'settings.json'), JSON.stringify({ language: '"><script>' }));
-  for (const html of await pages()) assert.doesNotMatch(html, /data-ui-language|<script>/);
+  for (const html of await pages()) {
+    assert.equal(html.includes('data-ui-language'), false);
+    assert.equal(html.includes('<script>'), false);
+  }
   writeFileSync(join(TEST_HOME, 'settings.json'), '{}');
 });

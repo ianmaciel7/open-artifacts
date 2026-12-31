@@ -4,6 +4,7 @@ import { applyOps, type Block, type DocState, isAtom, parseMarkdown, type Sessio
 import { EditorState } from 'prosemirror-state';
 import { pmDocOf, posOfIdPlace } from '../src/editor/binding.ts';
 import { type Plan, type PlanContext, planInsert, textContent } from '../src/suggest/typing.ts';
+import { findCaret } from './press.ts';
 
 /** What holds the tab: a page of a type server, or a tab kept in memory. */
 export interface Desk {
@@ -107,10 +108,7 @@ export function sit(markdown: string): Typist {
 
 /** Position of `line` (`tw|o`) in the tab. */
 export function placeOf(typist: Typist, line: string): number {
-  let pos = -1;
-  typist.state.doc.descendants((node, at) => {
-    if (pos < 0 && node.isTextblock && node.textContent === line.replace('|', '')) pos = at + 1 + line.indexOf('|');
-  });
+  const pos = findCaret(typist.state.doc, line);
   assert.ok(pos > 0, `no line ${line}`);
   return pos;
 }

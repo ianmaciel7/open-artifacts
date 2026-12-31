@@ -296,6 +296,7 @@ naming the variable and what is wrong with it.
 | `OA_ALLOW_HTTP` | `false` | `true` allows plain http for any name, not only localhost and a private network. |
 | `OA_SIGNING_KEYS` | required, except on localhost or a private network, where `<OA_DATA_DIR>/keys.json` is made | Comma-separated secrets of at least 32 characters each. The first one signs and encrypts; all of them verify. |
 | `OA_OWNER_KEY` | none: the host makes one and prints it once | The owner-key sign-in secret, at least 24 characters. When it is set, `owner-key` refuses to run; change the variable instead. |
+| `OA_OWNER_KEY_SIGNIN` | `false` | `true` offers the owner key even where another sign-in method can let an owner in; see [Sign-in](#sign-in). |
 | `OA_OWNER_NAME` | `Owner` | The name the owner-key user starts with. |
 | `OA_SITE_NAME` | the app origin's host | What a client calls this site in its list of sites and on its Share panel (its [discovery document](../../docs/spec/site-discovery.md)); at most 80 characters, one line. The site's pages are titled with it too, after a plugin's brand name ([What clients see of your site](../../docs/hosting.md#what-clients-see-of-your-site)); unset, they keep their own titles. |
 | `OA_SITE_ICON` | none | An `https` address of a picture for it, in the same document, declared as the tab icon of every page of the app origin (and, unless it is an SVG, as its `apple-touch-icon`) and where `/favicon.ico` redirects. An SVG is also an icon of the web app manifest. |
@@ -323,6 +324,8 @@ that; do not set it on a real site.
 | `OA_AUTH` | `[{"kind":"owner-key"}]` | A JSON array of sign-in methods; `[]` for none, so people sign in only through plugins; see [Sign-in](#sign-in). |
 | `OA_ACCOUNT_LINKING` | `email` | `email` links a new identity to an active account when both have verified the same address. `off` matches only by provider and subject. See [Accounts and sharing](#accounts-and-sharing). |
 | `OA_OWNERS` | none | Site admins, as comma-separated emails. They can open and manage every artifact. |
+| `OA_RELAY_TO` | none | Preview sites that may sign in through this one: an https origin where `{n}` stands for digits, such as `https://preview-{n}.example.com`. Only verified addresses of `OA_OWNERS` are handed on. |
+| `OA_RELAY_FROM` | none | On a preview whose Google values are `preview-placeholder`: the site its Google button signs in through. That site makes the person an admin of the preview, so set it only to a site you trust. |
 | `OA_SIGNUP` | `invite` | Who can create an account: `owners-only`, `invite`, `domain:<name>` or `open`. |
 | `OA_LINK_MAX_ROLE` | `editor` | The highest role a share link can give: `editor`, `commenter` or `viewer`. |
 | `OA_PUBLIC_ACCESS` | `true` | Whether an artifact can be made public, meaning anyone with the address can view it. |
@@ -426,6 +429,9 @@ too, in containers. **Not on Azure itself.**
 - **Owner key** (`{"kind":"owner-key"}`). This is a secret sign-in address for the person who runs the host. The key
   is in the address fragment, so it never reaches access logs. Repeated wrong keys are slowed down. If you remove
   `owner-key` from `OA_AUTH`, the owner signs in with another method.
+  Where `OA_OWNERS` is set and another method than a password is listed (Google, GitHub, OIDC, Cloudflare Access, a
+  plugin's button), the key is off: no form, and its route answers 404. `OA_OWNER_KEY_SIGNIN=true` turns it back on,
+  which is also the way in if that provider stops working and the owner has no password.
 - **OIDC.** Give it an `id` (lower-case letters, digits, `-` and `_`), a display `name`, the `issuer`, a `clientId`
   and usually a `clientSecret`.
   - The default scopes are `openid email profile`. You can change them with `"scopes": [...]`.

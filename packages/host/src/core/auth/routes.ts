@@ -4,12 +4,13 @@
  * | Route | |
  * |---|---|
  * | `GET /auth/sign-in?return_to=` | the sign-in page: one button per provider, the owner-key form (`&choose=1`: always the page) |
- * | `POST /auth/owner-key` | the owner-key form (an unknown route on a site without the owner-key sign-in) |
+ * | `POST /auth/owner-key` | the owner-key form (an unknown route where the key is not offered: `offeredProviders`) |
  * | `POST /auth/password` | the e-mail and password form (a site with the password sign-in) |
  * | `GET`, `POST /auth/password/set` | choose or replace one's own password, just after signing in |
  * | `GET /auth/:provider/start?return_to=` | starts a redirect sign-in |
  * | `GET /auth/:provider/callback` | the provider's callback |
  * | `GET`, `POST /auth/account` | the person's account: sessions and connected agents (`account.ts`) |
+ * | `GET /auth/relay`, `POST /auth/relay/redeem` | a preview's sign-in through this site (`OA_RELAY_TO`, `relay.ts`) |
  * | `POST /auth/sign-out` | ends the session (same origin only) |
  * | `GET /api/open-handoff.auth.me` | who is asking, the providers, the sign-in and sign-out addresses |
  * | `GET /api/open-handoff.auth.sessions` | the signed-in user's sessions |
@@ -47,7 +48,8 @@ import { GOOGLE_PROVIDER } from './better-auth.ts';
 import { OWNER_KEY_PROVIDER, readForm } from './owner-key.ts';
 import { FRESH_SIGN_IN_MS, hashPassword, PASSWORD_MAX, PASSWORD_MIN, PASSWORD_PROVIDER } from './password.ts';
 import { escapeHtml, htmlPage, pageLanguage, siteTitle, type PageLanguage } from './pages.ts';
-import { providerById, providersOf, type ExternalIdentity, type ProviderDeps } from './provider.ts';
+import { providerById, providersOf, type ExternalIdentity, type IdentityProvider, type ProviderDeps } from './provider.ts';
+import { relayRoutes } from './relay.ts';
 import { KEEP_PLACE, KEEP_PLACE_SCRIPT } from './return-place.ts';
 import { authenticate, clearSessionCookie, invalidBearer, startSession } from './session.ts';
 import { siteUi } from '../plugins/hooks.ts';
@@ -245,7 +247,7 @@ const KEY_FRAGMENT_SCRIPT =
 async function signInPage(request: Request, ctx: BaseCtx, deps: ProviderDeps, options: { returnTo: string; failure?: SignInError; principal?: Principal; headers?: Headers; lead?: string }): Promise<Response> {
   const lang = pageLanguage(request);
   const w = wordsOf(lang);
-  const providers = providersOf(ctx.config, deps);
+  const providers = offeredProviders(ctx, deps);
   const rt = encodeURIComponent(options.returnTo);
   const logoUrl = siteUi(ctx)?.brand?.logoUrl;
   const site = pageSite(ctx);
@@ -321,12 +323,25 @@ async function signInPage(request: Request, ctx: BaseCtx, deps: ProviderDeps, op
 }
 
 /**
+ * The providers a person is offered. The owner key is left out, and its route refused, unless `OA_OWNER_KEY_SIGNIN`
+ * turns it on, but only where an owner has another way in: `OA_OWNERS` names one and a provider or plugin can prove
+ * the address (a password cannot, it is first chosen signed in). Elsewhere the key stays, so nobody is locked out.
+ */
+export function offeredProviders(ctx: BaseCtx, deps: ProviderDeps = {}): IdentityProvider[] {
+  const providers = providersOf(ctx.config, deps);
+  const another =
+    providers.some((p) => p.id !== OWNER_KEY_PROVIDER && p.id !== PASSWORD_PROVIDER) || (ctx.plugins?.signInButtons().length ?? 0) > 0;
+  if (ctx.config.ownerKeySignIn || ctx.config.owners.length === 0 || !another) return providers;
+  return providers.filter((p) => p.id !== OWNER_KEY_PROVIDER);
+}
+
+/**
  * The site's one sign-in method when it has exactly one and it is a redirect (an OAuth or OIDC provider, or a plugin's
  * `auth.signIn`): its id, else null. The owner key and Cloudflare Access are not redirects; a plugin's
  * `auth.authenticate` is no button, so it does not count.
  */
 export function soleRedirect(ctx: BaseCtx, deps: ProviderDeps = {}): string | null {
-  const providers = providersOf(ctx.config, deps);
+  const providers = offeredProviders(ctx, deps);
   const buttons = ctx.plugins?.signInButtons() ?? [];
   if (providers.length + buttons.length !== 1) return null;
   if (buttons.length === 1) return buttons[0]!.id;
@@ -429,7 +444,7 @@ export function authRoutes<C extends BaseCtx>(router: Router<C>, deps: ProviderD
   });
 
   router.post('/auth/owner-key', async (request, ctx) => {
-    const provider = providerById(ctx.config, OWNER_KEY_PROVIDER, deps);
+    const provider = offeredProviders(ctx, deps).find((p) => p.id === OWNER_KEY_PROVIDER);
     // A site without the owner-key sign-in has no such route.
     if (!provider?.finish) throw httpError('not_found', `No route for POST ${new URL(request.url).pathname}.`);
     assertSameOrigin(request, ctx.config);
@@ -494,6 +509,8 @@ export function authRoutes<C extends BaseCtx>(router: Router<C>, deps: ProviderD
   }
   router.get(SET_PASSWORD_PATH, setPassword);
   router.post(SET_PASSWORD_PATH, setPassword);
+
+  relayRoutes(router);
 
   router.get('/auth/:provider/start', async (request, ctx) => {
     assertNavigation(request);
@@ -604,7 +621,7 @@ export function authRoutes<C extends BaseCtx>(router: Router<C>, deps: ProviderD
     if (auth.invalid.includes('bearer')) return bearerRefused();
     const me: AuthMe = {
       principal: meView(auth.principal),
-      providers: providersOf(ctx.config, deps).map((p) => ({
+      providers: offeredProviders(ctx, deps).map((p) => ({
         id: p.id,
         name: p.name,
         url: p.id === OWNER_KEY_PROVIDER || !p.start ? `${ctx.config.appOrigin}${SIGN_IN_PATH}` : `${ctx.config.appOrigin}/auth/${p.id}/start`,

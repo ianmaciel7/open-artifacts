@@ -56,6 +56,17 @@ function withIds(state: EditorState): EditorState['tr'] {
 }
 let ids = 0;
 
+/** Finds the position of `place` (`tw|o`) in `doc`, or `-1` when no textblock matches. */
+export function findCaret(doc: PMNode, place: string, { last = false } = {}): number {
+  const offset = place.indexOf('|');
+  const text = offset < 0 ? place : place.slice(0, offset) + place.slice(offset + 1);
+  let pos = -1;
+  doc.descendants((node, at) => {
+    if ((last || pos < 0) && node.isTextblock && node.textContent === text) pos = at + 1 + offset;
+  });
+  return pos;
+}
+
 /**
  * The doc after these keys, pressed on the editor's own plugins from the caret at `line` (`tw|o`, or `one|-tw|o` for a
  * selection).
@@ -64,10 +75,7 @@ export function press(blocks: Block[], line: string, ...keys: string[]): string 
   const doc = nodes.doc!.create(null, blocks.map(block => p(block)));
   let state = EditorState.create({ doc, plugins: docPlugins(actions, { writable: true }) });
   const placeAt = (place: string) => {
-    let pos = -1;
-    state.doc.descendants((node, at) => {
-      if (pos < 0 && node.isTextblock && node.textContent === place.replace('|', '')) pos = at + 1 + place.indexOf('|');
-    });
+    const pos = findCaret(state.doc, place);
     assert.ok(pos >= 0, `no line ${place}`);
     return pos;
   };

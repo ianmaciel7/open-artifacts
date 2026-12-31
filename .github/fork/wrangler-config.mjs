@@ -18,6 +18,9 @@ export function configFor(template, overrides) {
   if (/localhost/.test(`${config.vars.OA_APP_ORIGIN} ${config.vars.OA_CONTENT_ORIGIN}`)) {
     throw new Error('OA_WRANGLER_OVERRIDES needs "vars" with https OA_APP_ORIGIN and OA_CONTENT_ORIGIN.');
   }
+  // The fork's previews may sign in through this site (packages/host/src/core/auth/relay.ts).
+  const subdomain = /^https:\/\/[^.]+\.([a-z0-9-]+)\.workers\.dev$/.exec(config.vars.OA_APP_ORIGIN ?? '')?.[1];
+  if (subdomain) config.vars.OA_RELAY_TO ??= `https://oh-preview-{n}.${subdomain}.workers.dev`;
   return config;
 }
 
