@@ -262,17 +262,9 @@ async function signInPage(request: Request, ctx: BaseCtx, deps: ProviderDeps, op
   const pluginButtons = ctx.plugins?.signInButtons() ?? [];
   // After a failure, the only way in says so: the page is where a failed straight-to-provider sign-in lands.
   const only = options.failure && soleRedirect(ctx, deps) !== null;
-  for (const provider of redirects) {
-    const google = provider.id === GOOGLE_PROVIDER || provider.id === 'oidc:google';
-    parts.push(`<a class="button${google ? ' google' : ''}" ${KEEP_PLACE} href="/auth/${escapeHtml(encodeURIComponent(provider.id))}/start?return_to=${escapeHtml(rt)}">${google ? GOOGLE_MARK : ''}${escapeHtml(only ? w.tryAgainWith(provider.name) : w.continueWith(provider.name))}</a>`);
-  }
-  for (const button of pluginButtons) {
-    parts.push(`<a class="button" ${KEEP_PLACE} href="/auth/${escapeHtml(encodeURIComponent(button.id))}/start?return_to=${escapeHtml(rt)}">${escapeHtml(only ? w.tryAgainWith(button.label) : button.label)}</a>`);
-  }
   // Not on the page that asks someone to sign in first so as to choose a password.
   const password = providers.some((p) => p.id === PASSWORD_PROVIDER) && options.returnTo !== SET_PASSWORD_PATH;
   if (password) {
-    if (redirects.length + pluginButtons.length > 0) parts.push(`<p class="or">${escapeHtml(w.or)}</p>`);
     parts.push(
       `<form method="post" action="/auth/password">` +
         `<input type="hidden" ${KEEP_PLACE} name="return_to" value="${escapeHtml(options.returnTo)}">` +
@@ -281,6 +273,15 @@ async function signInPage(request: Request, ctx: BaseCtx, deps: ProviderDeps, op
         `<button type="submit">${escapeHtml(w.signIn)}</button></form>` +
         `<p class="aside"><a href="${SET_PASSWORD_PATH}">${escapeHtml(w.forgot)}</a></p>`,
     );
+    // The other ways in sit below the form.
+    if (redirects.length + pluginButtons.length > 0) parts.push(`<p class="or">${escapeHtml(w.or)}</p>`);
+  }
+  for (const provider of redirects) {
+    const google = provider.id === GOOGLE_PROVIDER || provider.id === 'oidc:google';
+    parts.push(`<a class="button${google ? ' google' : ''}" ${KEEP_PLACE} href="/auth/${escapeHtml(encodeURIComponent(provider.id))}/start?return_to=${escapeHtml(rt)}">${google ? GOOGLE_MARK : ''}${escapeHtml(only ? w.tryAgainWith(provider.name) : w.continueWith(provider.name))}</a>`);
+  }
+  for (const button of pluginButtons) {
+    parts.push(`<a class="button" ${KEEP_PLACE} href="/auth/${escapeHtml(encodeURIComponent(button.id))}/start?return_to=${escapeHtml(rt)}">${escapeHtml(only ? w.tryAgainWith(button.label) : button.label)}</a>`);
   }
   const ownerKey = providers.some((p) => p.id === OWNER_KEY_PROVIDER);
   if (ownerKey) {
