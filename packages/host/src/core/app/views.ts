@@ -203,7 +203,7 @@ export function sitePeople(people: HostConfig['sharePeople']): Pick<ShellCloud, 
 /** The home page's boot (`returnTo`: where signing in comes back to; a type's page passes its own path). */
 export function homeBoot(ctx: AppCtx, principal: Principal, returnTo = '/'): HomeBoot {
   const siteAdmin = principal.kind === 'user' && principal.siteRole === 'admin';
-  const builtinTypes = siteAdmin && ctx.config.contentSameSite && !ctx.siteTypes ? ctx.builtinTypes() : undefined;
+  const builtinTypes = siteAdmin && (ctx.siteTypes || ctx.config.contentSameSite) ? ctx.builtinTypes() : undefined;
   return {
     cloud: {
       ...cloudAccount(ctx, principal, returnTo),
