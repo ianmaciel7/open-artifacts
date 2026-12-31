@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { previewConfig } from './preview.mjs';
+import { previewConfig, stale } from './preview.mjs';
 import { parseJsonc } from './wrangler-config.mjs';
 
 const template = parseJsonc(readFileSync(new URL('../../deploy/cloudflare/wrangler.jsonc', import.meta.url), 'utf8'));
@@ -29,4 +29,9 @@ test('a preview shares nothing with production but the account and the zone', ()
 test('bad input is refused', () => {
   assert.throws(() => previewConfig(template, production, '1; rm -rf /', 'x'), /pull request number/);
   assert.throws(() => previewConfig(template, {}, 1, 'x'), /OA_WRANGLER_OVERRIDES/);
+});
+
+test('only previews of closed pull requests are removed', () => {
+  const state = { 1: 'open', 2: 'closed' };
+  assert.deepEqual(stale(['oh-preview-1', 'oh-preview-2', 'oh-preview-x', 'open-handoff'], (pr) => state[pr]), ['oh-preview-2']);
 });

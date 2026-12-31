@@ -14,7 +14,8 @@ Off until the repository variable `PREVIEW_ENABLED` is `true`. Only this fork ha
 | Owner key and signing keys | `PREVIEW_OWNER_KEY`, `PREVIEW_SIGNING_KEYS` | No |
 
 Account, zone and subdomain are read from `OA_WRANGLER_OVERRIDES`; nothing else of it is used. Closing or merging the
-pull request deletes the Worker, its Durable Object data and the database. There are no cron triggers.
+pull request deletes the Worker, its Durable Object data and the database (a daily run retries what failed). The preview
+Worker has no cron triggers.
 
 **Who can open it.** The address is public on the internet, but signing in needs `PREVIEW_OWNER_KEY`: sign-up is
 `owners-only`, public artifacts and guests are off.
