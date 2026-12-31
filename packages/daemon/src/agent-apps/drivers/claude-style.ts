@@ -30,7 +30,7 @@ export interface ClaudeStyleFiles {
   marketplaceOf(ctx: AgentsContext, name: string): Marketplace | null;
   /** The installed entry of `<name>@<name>` (the `user` scope's, else the first), or `null`. */
   installedOf(ctx: AgentsContext, name: string): { installPath: string | null; version: string | null } | null;
-  /** The plugin under its name and its old name, a marketplace of the name from elsewhere, and the folders it is read from. */
+  /** The plugin, a marketplace of the name from elsewhere, and the folders it is read from. */
   detect(ctx: AgentsContext): Detection;
 }
 

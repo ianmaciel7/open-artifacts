@@ -42,9 +42,8 @@ interface ArtifactStartOptions {
  *   about; kept if the person says so, and the desktop app then gives the uninstall up).
  * - **The daemon** is the home's, shared with the desktop app and the agents. When none runs, it is started with a
  *   desktop app's own executable and runtime: the package the record names (`templatePath`), else the one another
- *   record of this home names, else `/Applications/Open Handoff.app` or `~/Applications/Open Handoff.app` (or
- *   `Open Handoff.app` there: an app updated from before the rename keeps that name; never in test mode: a test never
- *   runs an app installed on the computer), each only with a runtime it carries; else this
+ *   record of this home names, else `/Applications/Open Handoff.app` or `~/Applications/Open Handoff.app` (never in
+ *   test mode: a test never runs an app installed on the computer), each only with a runtime it carries; else this
  *   package's own: `ELECTRON_RUN_AS_NODE=1`, detached, its output appended to `<home>/logs/daemon.out`, as the kit
  *   itself would. A daemon started from this package is said in `<home>/desktop/daemon-host.json`
  *   (`daemon-host.ts`), so the desktop app restarts it from its own before it moves or removes this package. Once
@@ -210,7 +209,6 @@ async function start({ manifest, profile, settings, startLocale, settingsDir, se
 
   // ---- the install record: this very package, installed, of this artifact ----
   const installDir = installDirOf(homedir());
-  // The install folders: this one, and the one of before the rename, where the apps installed then stay (`legacy.ts`).
   const installDirs = [installDir];
   let launch = checkLaunch({ manifest, bundlePath: bundlePath ?? '' });
   if (!launch.ok && bundlePath && !installDirs.some((dir) => inInstallDir(bundlePath, dir))) {
@@ -234,15 +232,14 @@ async function start({ manifest, profile, settings, startLocale, settingsDir, se
   }
   const record = launch.ok ? launch.record : null;
   // The desktop app the record names (its executable starts the daemon and takes what leaves this artifact), else this one.
-  // Its executable is named as this package's (a copy of a desktop app), else as a desktop app's now or before the rename.
+  // Its executable is named as this package's (a copy of a desktop app), else as the desktop app's.
   const exeNames = [...new Set([basename(process.execPath), PRODUCT_NAME])];
   const exeOf = (bundle: string | null | undefined) =>
     (bundle && exeNames.map((name) => join(bundle, 'Contents', 'MacOS', name)).find((exe) => existsSync(exe))) || null;
   const templateExe = exeOf(record?.templatePath);
   // The desktop apps that may be on this computer, best first: the record's, the ones other records of this home name,
-  // then the usual places, and there the package's name of before the rename, which an update keeps (never in test
-  // mode: a test never runs an app installed on the computer). This package and the other apps made by "install as
-  // app" are not desktop apps (they carry artifact-app.json).
+  // then the usual places (never in test mode: a test never runs an app installed on the computer). This package and
+  // the other apps made by "install as app" are not desktop apps (they carry artifact-app.json).
   const isDesktop = (bundle: string | undefined) =>
     !!bundle && !existsSync(join(bundle, 'Contents', 'Resources', ARTIFACT_APP_FILE)) && !(bundlePath && pathWithin(bundle, bundlePath));
   const desktops = [
@@ -938,9 +935,9 @@ async function start({ manifest, profile, settings, startLocale, settingsDir, se
 
 /**
  * A package renamed in the install folder claims its record (see the module comment): the record says `installed`,
- * the package it names is gone, this package is directly in one of `installDirs` (the install folder, and the one of
- * before the rename) and the only one in them of its record, and its signature checks (`codesign --verify --strict` of
- * this very package). Answers the record as written, or null.
+ * the package it names is gone, this package is directly in one of `installDirs` and the only one in them of its
+ * record, and its signature checks (`codesign --verify --strict` of this very package). Answers the record as written,
+ * or null.
  */
 function claimSelf(record: InstallRecord | undefined, bundlePath: string, installDirs: readonly string[]) {
   if (!record || record.phase !== 'installed' || existsSync(record.bundlePath) || !installDirs.some((dir) => inInstallDir(bundlePath, dir))) return null;

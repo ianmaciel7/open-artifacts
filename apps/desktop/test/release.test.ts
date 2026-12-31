@@ -160,8 +160,7 @@ test('batch publication checks existing bytes before upload, then the complete d
 test('publication detects corrupted archives and checksum files before upload', async () => {
   const { directory, report } = await fixture();
   try {
-    // The ZIP, the DMG, their checksums, release.json, the feed, and the update of 0.19.x apps (the ZIP under its old
-    // name, the old feed: `legacy.ts`).
+    // The ZIP, the DMG, their checksums, release.json and the update feed.
     assert.deepEqual((await validateCandidate(directory, expected)).names, [
       'Open-Handoff-0.16.0-darwin-arm64.zip',
       'Open-Handoff-0.16.0-darwin-arm64.dmg',
@@ -170,7 +169,6 @@ test('publication detects corrupted archives and checksum files before upload', 
       'release.json',
       UPDATE_FEED,
     ]);
-    assert.equal((await validateCandidate(directory, { ...expected, bridge: false })).names.length, 6);
     const file = join(directory, report.files[0].name);
     const bytes = readFileSync(file);
     writeFileSync(file, 'tampered');

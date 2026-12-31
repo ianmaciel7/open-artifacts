@@ -86,7 +86,7 @@ Agent 的回答和状态一起发过去：`reply` 和 `repliedAt`，站点的 `h
 | `session`、`workspace` | 目标会话 |
 | `artifact`、`artifactId` | `open-handoff://artifact/<id>` 和 id |
 | `text` | 完整的消息，写给 Agent 看 |
-| `source` | 同一条消息的数据形式：`kind`（`open-handoff.event`；只讲改名前名字的适配器收到 `open-handoff.event`，见[改名前的名字](../spec/harness-api.zh-CN.md#改名前的名字)）、`artifactId`、`url`、`title`、`root`、`viewUrl`、`threads`（`id`、`where`、`text`，有 `wake.comment.marks` 时还有 `n`、`target`、`space`、`annotation`、`picture`）、`requests`（`id`、`label`、`text`，有 `wake.request.parts` 时还有 `userText` 和 `selectionSnapshot`；有 `wake.comment.marks` 时评论还有 `n`、`target`、`space`、`annotation`、`picture`；有 `wake.request.attachments` 时还有从 Ask 面板发来的图片 `attachments`）、`task`（`id`、`action`、`ok`）、`summary`（一行，最多 120 个字符）、`reason`、`from` |
+| `source` | 同一条消息的数据形式：`kind`（`open-handoff.event`）、`artifactId`、`url`、`title`、`root`、`viewUrl`、`threads`（`id`、`where`、`text`，有 `wake.comment.marks` 时还有 `n`、`target`、`space`、`annotation`、`picture`）、`requests`（`id`、`label`、`text`，有 `wake.request.parts` 时还有 `userText` 和 `selectionSnapshot`；有 `wake.comment.marks` 时评论还有 `n`、`target`、`space`、`annotation`、`picture`；有 `wake.request.attachments` 时还有从 Ask 面板发来的图片 `attachments`）、`task`（`id`、`action`、`ok`）、`summary`（一行，最多 120 个字符）、`reason`、`from` |
 
 一条评论时，文本是这个样子：
 

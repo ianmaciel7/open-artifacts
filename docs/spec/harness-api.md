@@ -30,19 +30,6 @@ feature by name before using it; never compare daemon versions. Ignore fields an
 From 0.14.0, every release whose Harness API, Shell or wake messages, kit, shipped profiles or stdio framing changed has
 an `### Integrators` section in [CHANGELOG.md](../../CHANGELOG.md) saying what changed for you.
 
-### Names from before the rename
-
-Up to 0.22 the product was Open Handoff, and its names had no `s`. Use the names on this page. The daemon still
-answers an adapter built on 0.22: the subprotocol `open-handoff-harness`, the routes `/api/open-handoff.*` and
-`/__open-handoff/health` (which answers `openHandoff: 1` beside `openHandoff: 1`), the headers `X-Open-Handoff-*`,
-and links `open-handoff://artifact/<id>` and `open-handoff://type/<id>` in tool arguments (answers give
-`open-handoff://`). An adapter that asked for `open-handoff-harness` only, or attached at
-`/api/open-handoff.session.attach`, gets wakes whose `source.kind` is `open-handoff.event`; every other adapter gets
-`open-handoff.event`. A connection by `open-handoff-harness` is also sent every `open-handoff://` link as
-`open-handoff://`, the scheme a 0.22 kit's `owns()` knows. The kit asks for both subprotocols, the new one first; it
-still finds a 0.22 daemon that is running (by `/__open-handoff/health`) and calls its Library API at
-`/api/open-handoff.*`, so `ensureDaemon` replaces it with a newer runtime as it does any older daemon.
-
 ## Features
 
 `hello`'s answer lists `features`. A daemon lists only what it implements.

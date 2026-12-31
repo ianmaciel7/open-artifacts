@@ -419,9 +419,6 @@ if (room.available) room.on('vote', renderVote);
 
 `at(name)` returns a stable reference synchronously. The default `use(name)` waits for the frame handshake and resolves to that same reference. Use `available` to check this viewer's declaration and grant. Calls on an unavailable reference reject with `not_granted`. An explicit contract can be requested with `/_/openhandoff:db@0.2.92` or `at('db', {contract: '0.2.92'})`. The host accepts its current contract exactly. The page's existing `window.openHandoff.use(name)` still resolves to its namespace or `null`.
 
-A page written before the rename keeps working: `/_/openhandoff:<name>` imports the same module as
-`/_/openhandoff:<name>`, and `window.openHandoff` is the same object as `window.openHandoff`.
-
 TypeScript pages can import `at` and the default `use` from `@openhandoff/server-sdk/frame/imports`. To use that specifier directly in a browser, place this import map before the page's module scripts. Both names then resolve to the host's accessor.
 
 ```html

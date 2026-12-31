@@ -147,7 +147,7 @@ test('hermes: a link to another folder is dev and never changed; a folder copied
   assert.ok(codes(copied).includes('replaces-other-source'));
 });
 
-test('hermes: the old name, a link to nowhere, a manifest that is not ours or not readable', { skip: SKIP_LINKS }, async () => {
+test('hermes: a link to nowhere, a manifest that is not ours or not readable', { skip: SKIP_LINKS }, async () => {
   const dangling = world({ programs: ['hermes'] });
   link(join(dangling.market, 'hermes'), join(dangling.userHome, '.hermes', 'plugins', 'open-handoff'));
   const gone = await statusOf(dangling, 'hermes');
@@ -404,7 +404,7 @@ test('devin: the guide offers the install, signs in, prepares the folder, instal
 
 // ---- Pi
 
-test('pi: found by its command line or folder; installed current, outdated, old name, a local path', async () => {
+test('pi: found by its command line or folder; installed current, outdated, a local path', async () => {
   assert.equal((await statusOf(world(), 'pi')).app.found, false);
 
   const empty = world({ programs: ['pi'] });
@@ -457,7 +457,7 @@ test('pi: a listed package whose folder is gone is broken; settings it cannot re
   assert.equal((await statusOf(moved, 'pi', ctx)).plugin.state, 'current');
 });
 
-test('pi: the guide installs this version (also over an older one), then removes the old name', async () => {
+test('pi: the guide installs this version (also over an older one)', async () => {
   const absent = world({ programs: ['pi'] });
   absent.plant('pi/no-packages');
   assert.deepEqual(commands(await guideFor(absent.ctx, 'pi')), ['open-handoff agents install pi', 'pi install npm:pi-open-handoff@0.25.0']);
@@ -599,7 +599,7 @@ test('opencode: the guide adds this version, takes an older entry out first', as
 
 // ---- OMP
 
-test('omp: not found; installed (inferred layout) outdated, linked, old name', async () => {
+test('omp: not found; installed (inferred layout) outdated, linked', async () => {
   const none = world();
   assert.equal((await statusOf(none, 'omp')).app.found, false);
 
@@ -670,7 +670,7 @@ test('orca: a plugin whose folder or manifest is gone, a version that disagrees,
   assert.equal((await statusOf(w, 'orca', ctx)).plugin.state, 'absent');
 });
 
-test('orca: the guide adds it in Settings or with the pinned command line and approves; an old name is removed', async () => {
+test('orca: the guide adds it in Settings or with the pinned command line and approves', async () => {
   const absent = world();
   mkdirSync(join(absent.userHome, 'Library', 'Application Support', 'orca'), { recursive: true });
   const ctx = withApps(absent, 'Orca.app');
