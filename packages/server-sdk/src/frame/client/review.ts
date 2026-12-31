@@ -110,6 +110,22 @@
     return `${pathOf(el)}${classes} ${at} ${type}${overflowsHidden(el) ? ' CLIPPED' : ''} "${labelOf(el)}"`;
   }
 
+  /** How an element is laid out and drawn, for one the agent asked about: only what is set, in CSS's own words. */
+  function measures(el: Element): string {
+    const s = getComputedStyle(el);
+    const sides = (a: string, b: string, c: string, d: string): string => ([a, b, c, d].every((v) => v === '0px') ? '' : [a, b, c, d].join(' '));
+    const all: [string, string][] = [
+      ['padding', sides(s.paddingTop, s.paddingRight, s.paddingBottom, s.paddingLeft)],
+      ['margin', sides(s.marginTop, s.marginRight, s.marginBottom, s.marginLeft)],
+      ['gap', s.gap === 'normal' ? '' : s.gap],
+      ['radius', s.borderRadius === '0px' ? '' : s.borderRadius],
+      ['border', px(s.borderTopWidth) ? `${s.borderTopWidth} ${s.borderTopStyle} ${s.borderTopColor}` : ''],
+      ['shadow', isSet(s.boxShadow) ? s.boxShadow : ''],
+      ['font', `${clip(s.fontFamily, 60)} / ${s.lineHeight}`],
+    ];
+    return all.map(([name, value]) => (value ? ` | ${name} ${value}` : '')).join('');
+  }
+
   /** The landmarks in view, or `part` and what it holds, after where the window is scrolled to. */
   function outline(part: Element | null): string {
     const inView = (el: Element): boolean => {
@@ -118,7 +134,7 @@
     };
     const els = part ? [part, ...part.querySelectorAll(':not(svg *)')].filter(shown).slice(0, PART_LINES) : [...document.querySelectorAll(LANDMARKS)].filter((el) => shown(el) && inView(el)).slice(0, VIEW_LINES);
     const head = `Scrolled to ${Math.round(scrollY)} of ${document.documentElement.scrollHeight}`;
-    return [head, ...els.map(describe)].join('\n').slice(0, MAX_OUTLINE_CHARS);
+    return [head, ...els.map((el) => (part ? describe(el) + measures(el) : describe(el)))].join('\n').slice(0, MAX_OUTLINE_CHARS);
   }
 
   // ---- text the page cuts off ----------------------------------------------------------------------------------------

@@ -98,13 +98,15 @@ open-handoff import https://claude.ai/artifact/<id> --folder ./quiz      # 放�
 | 写页面 | 用文件工具写入 `root`，或 `Artifact {action: "publish", url, files: {"index.html": "…"}}` |
 | 修改能力声明 | `Artifact {action: "publish", url, capabilities: {…}}`（可以不带 files） |
 | 读写数据库 | `ArtifactData {action: "list" \| "get" \| "set" \| "batch", url, …}` |
-| 看一眼页面 | `Artifact {action: "call", url, name: "snapshot", args: {width?, height?, scheme?, scroll?, screens?, compare_capture?, hovers?, clicks?, wait_ms?, after_ms?}}` |
+| 看一眼页面 | `Artifact {action: "call", url, name: "snapshot", args: {width?, height?, scheme?, scroll?, screens?, compare_capture?, hovers?, clicks?, wait_ms?, after_ms?, inspect?}}` |
 | 把一张网页镜像到文件夹 | `Artifact {action: "call", url, name: "capture", args: {source, width?, index?, html_file?, collected_file?, screens_dir?}}` |
 | 生成图片或一段语音 | `Artifact {action: "call", url, name: "media", args: {kind: "image", prompt, aspect?}}` 或 `{kind: "speech", lines: [{text}]}`。页面没有上传，文件落在它的文件夹的 `media/` 下，每个 `ref`（`media/image-1.png`、`media/line-001.mp3`）就是 `<img src>` 或 `<audio src>` 用的相对 URL |
 | 生成配乐、音效或视频片段 | 同一个调用，`{kind: "music", prompt, seconds?}`、`{kind: "sfx", prompt, seconds?, loop?}` 或 `{kind: "video", prompt, seconds?, aspect?}`（视频按任务回答）；每个 `ref` 用在 `<audio src>` 或 `<video src>` 里 |
 | 回复评论 | `ArtifactComments` |
 
 Page 没有独立的类型 CLI：页面需要守护进程来提供。
+
+`inspect` 接受一个 CSS 选择器：返回值会多出 `element`，即第一个可见匹配元素及其内部元素的尺寸数据（位置、大小、字体、颜色、内外边距、间距、圆角、边框和阴影）。和截图一样，只在本机可用。
 
 ### `capabilities` 参数
 
