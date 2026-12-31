@@ -19,7 +19,7 @@ export default defineConfig({
     // The workbook engine is a file of its own, fetched by the worker.
     assetsInlineLimit: 0,
     chunkSizeWarningLimit: 4000,
-    rollupOptions: {
+    rolldownOptions: {
       onwarn(warning, warn) {
         // Base UI marks its modules "use client"; meaningless in a client bundle.
         if (warning.code === 'MODULE_LEVEL_DIRECTIVE') return;

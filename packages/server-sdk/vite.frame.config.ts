@@ -27,7 +27,7 @@ export default defineConfig({
       fileName: () => 'comments.js',
       cssFileName: 'comments',
     },
-    rollupOptions: {
+    rolldownOptions: {
       onwarn(warning, warn) {
         // Base UI marks its modules "use client"; meaningless in a client bundle.
         if (warning.code === 'MODULE_LEVEL_DIRECTIVE') return;
