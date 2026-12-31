@@ -57,10 +57,10 @@ const widthOf = (element: Element): number => element.getBoundingClientRect().wi
 /** Makes a formula fit the line it stands on: smaller, or over several lines where it would get too small to read. */
 function fitFormula(holder: HTMLElement): void {
   const display = holder.querySelector<HTMLElement>('.katex-display');
-  const parts = [...holder.querySelectorAll('.katex-html > .base')];
+  const parts = [...holder.querySelectorAll('.katex-html > .katex-base')];
   if (!display || !parts.length) return;
   const line = display.clientWidth;
-  const tag = holder.querySelector('.katex-html > .tag');
+  const tag = holder.querySelector('.katex-html > .katex-tag');
   // The number stands at the end of the line and the formula in the middle of it, so it takes its room on both sides.
   const onOneLine = () => {
     const { left, right } = spanOf(parts.map(part => part.getBoundingClientRect()));
@@ -93,7 +93,7 @@ function fitDiagram(holder: HTMLElement): void {
 
 /** A formula in a line goes over to the next between its parts; a part wider than the whole line is made smaller. */
 function fitInLine(holder: HTMLElement): void {
-  const widest = Math.max(0, ...[...holder.querySelectorAll('.katex-html > .base')].map(widthOf));
+  const widest = Math.max(0, ...[...holder.querySelectorAll('.katex-html > .katex-base')].map(widthOf));
   const line = widthOf(holder);
   if (widest > line + 1) holder.style.fontSize = `${Math.floor(((line * FORMULA_FILL) / widest) * 1000) / 1000}em`;
 }
@@ -165,14 +165,14 @@ const boxesOf = (holder: HTMLElement, selector: string): DOMRect[] => [...holder
 
 /** Where a formula alone on its line is, on whole pixels for a picture of it to be cut out clean; null for one that shows nothing. */
 function boxInLine(holder: HTMLElement): { x: number; y: number; width: number; height: number; below: number } | null {
-  const parts = boxesOf(holder, '.katex-html > .base');
+  const parts = boxesOf(holder, '.katex-html > .katex-base');
   if (!parts.length) return null;
   const foot = document.createElement('span');
   foot.style.display = 'inline-block';
   holder.append(foot);
   const { left, right } = spanOf(parts);
   // Each part has a strut as high and as deep as what it draws; the part's own box is a line high at least.
-  const struts = boxesOf(holder, '.katex-html > .base > .strut');
+  const struts = boxesOf(holder, '.katex-html > .katex-base > .katex-strut');
   const x = Math.floor(left - LINE_EDGE);
   const y = Math.floor(Math.min(...struts.map(strut => strut.top)) - LINE_EDGE);
   const bottom = Math.ceil(Math.max(...struts.map(strut => strut.bottom)) + LINE_EDGE);
@@ -258,7 +258,7 @@ function show(at: number): DrawnCode | null {
     title = svg.querySelector(':scope > title')?.textContent?.trim() ?? '';
   } else {
     // Off its card. With a number at the end of the line, or over several lines, it is the whole line; else as wide as it is.
-    const whole = line && (holder.querySelector('.tag') || holder.classList.contains('broken-up'));
+    const whole = line && (holder.querySelector('.katex-tag') || holder.classList.contains('broken-up'));
     holder.style.cssText = `margin:0;padding:${PICTURE_EDGE}px;background:none;box-sizing:content-box;width:${whole ? `${line}px` : 'max-content'}`;
   }
   const { width, height } = holder.getBoundingClientRect();

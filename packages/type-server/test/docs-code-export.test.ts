@@ -109,13 +109,13 @@ test('a formula much wider than the page goes over several lines, its number ins
     await page.navigate(pathToFileURL(file).href);
     const seen = await page.evaluate<{ lines: number; apart: boolean; inside: boolean; size: number; whole: boolean }>(`(() => {
       const [wide, plain, whole] = document.querySelectorAll('.formula');
-      const boxes = [...wide.querySelectorAll('.katex-html > .base')].map(base => base.getBoundingClientRect());
+      const boxes = [...wide.querySelectorAll('.katex-html > .katex-base')].map(base => base.getBoundingClientRect());
       const tops = [...new Set(boxes.map(box => Math.round(box.bottom)))].sort((a, b) => a - b);
-      const card = wide.getBoundingClientRect(), tag = wide.querySelector('.tag').getBoundingClientRect();
+      const card = wide.getBoundingClientRect(), tag = wide.querySelector('.katex-tag').getBoundingClientRect();
       const within = box => box.left >= card.left && box.right <= card.right + 1 && box.top >= card.top && box.bottom <= card.bottom;
       const ink = [...wide.querySelectorAll('.mfrac')].map(part => part.getBoundingClientRect()).sort((a, b) => a.top - b.top);
       const rows = ink.reduce((all, box) => { const row = all.at(-1); if (row && Math.abs(row.top - box.top) < 4) row.bottom = Math.max(row.bottom, box.bottom); else all.push({ top: box.top, bottom: box.bottom }); return all; }, []);
-      const one = whole.querySelector('.katex-html > .base').getBoundingClientRect(), its = whole.getBoundingClientRect();
+      const one = whole.querySelector('.katex-html > .katex-base').getBoundingClientRect(), its = whole.getBoundingClientRect();
       return { whole: one.left >= its.left && one.right <= its.right, lines: rows.length, apart: rows.every((row, at) => !at || row.top >= rows[at - 1].bottom), inside: [...boxes, tag].every(within), size: parseFloat(getComputedStyle(wide.querySelector('.katex')).fontSize) / parseFloat(getComputedStyle(plain.querySelector('.katex')).fontSize) };
     })()`);
     assert.ok(seen.lines > 1, `on ${seen.lines} line`);
