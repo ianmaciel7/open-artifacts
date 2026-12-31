@@ -52,26 +52,9 @@ details[open] summary::after { content: "▴"; }
 .or { display: flex; align-items: center; gap: 12px; font-size: 13px; margin: 6px 0 16px; }
 .or::before, .or::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
 .aside { font-size: 13px; text-align: center; margin: 2px 0 14px; }
-.rows ~ .aside { margin: 20px 0 0; }
 .aside a { color: var(--muted); }
 .note { font-size: 12px; margin: 14px 0 0; }
 a { color: var(--accent); overflow-wrap: anywhere; }
-/* The account page: the same card, each section a heading over its rows. */
-h2 { font-size: 13px; margin: 24px 0 2px; color: var(--muted); }
-.rows { list-style: none; margin: 0; padding: 0; }
-.rows li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; padding: 10px 0; }
-.rows li + li { border-top: 1px solid var(--line); }
-.rows li > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.rows li > div span { display: block; font-size: 13px; color: var(--muted); }
-.rows em { font-style: normal; font-weight: 400; font-size: 12px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; margin-left: 6px; white-space: nowrap; }
-.button.small { width: auto; margin: 0; font-size: 13px; font-weight: 500; white-space: nowrap; }
-summary.button.small::after { content: none; }
-.button.danger { color: var(--warn); }
-.rows details[open] { flex-basis: 100%; }
-.rows details[open] summary { width: fit-content; margin: 8px 0 8px auto; }
-.rows details p { font-size: 13px; margin: 0 0 8px; text-align: right; }
-.rows details .button.small { margin: 0 0 0 auto; }
-.rows + details p { font-size: 13px; text-align: center; margin: 0 0 8px; }
 .brand { display: block; height: 32px; width: auto; max-width: 100%; margin: 0 0 16px; }
 @media (prefers-reduced-motion: reduce) { * { transition: none; } }
 `;

@@ -123,7 +123,7 @@ export function Account({ cloud }: { cloud: Pick<HomeCloud, 'user' | 'signInUrl'
         </MenuItem>
       ))}
       {links.length > 0 ? <MenuSeparator /> : null}
-      <MenuItem icon={<CircleUserRound className="size-3.5" />} onSelect={() => goToSite(new URL('account', cloud.signInUrl).href, cloud)}>
+      <MenuItem icon={<CircleUserRound className="size-3.5" />} onSelect={() => goToSite(new URL('/#settings/account', cloud.signInUrl).href, cloud)}>
         {t('yourAccount')}
       </MenuItem>
       <MenuItem icon={<LogOut className="size-3.5" />} onSelect={() => void signOut(cloud.signOutUrl, accountOf(cloud.user))}>

@@ -1,6 +1,6 @@
 /**
  * A site's own sections of the library page's Settings tab, drawn with the page's settings blocks: Types (the published
- * catalog or a one-domain site's built-in editors for admins), Default folder, Members and Trash
+ * catalog or a one-domain site's built-in editors for admins), Default folder, Members, Account and Trash
  * (Restore, and the owner's Delete forever after a confirmation; how long the site keeps it). The models of this browser
  * are the page's shared sections (site-library.ts's `siteSettings`). Every result is a line in its section.
  */
@@ -16,7 +16,7 @@ import {
   type SettingsSectionEntry,
 } from '@openhandoff/library-page';
 import type { LinkSiteType, SiteTypesResult, SiteTypeVisibility } from '@openhandoff/protocol';
-import { FolderInput, Shapes, Trash2, Users } from 'lucide-react';
+import { CircleUserRound, FolderInput, Shapes, Trash2, Users } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { HomeCloud } from '../../lib/cloud.ts';
 import { ago } from '../../lib/format.ts';
@@ -27,6 +27,7 @@ import { homeBoot } from '../host.ts';
 import type { SiteSection } from '../site-library.ts';
 import { useHome } from '../store.ts';
 import { keepNote, offersPurge, trashRows, type TrashRow } from '../trash.ts';
+import { AccountSettings } from './AccountSettings.tsx';
 import { DefaultFolder } from './DefaultFolder.tsx';
 import { Members } from './Members.tsx';
 import { siteStore } from './SiteHome.tsx';
@@ -235,6 +236,8 @@ export function siteSettingsSections(sections: readonly SiteSection[]): Settings
         return { id: section, label: t('defaultFolder'), icon: <FolderInput {...ICON} />, description: t('defaultFolderSub'), render: () => <DefaultFolder /> };
       case 'members':
         return { id: section, label: t('people'), icon: <Users {...ICON} />, description: t('peopleSub'), render: () => <Members /> };
+      case 'account':
+        return { id: section, label: t('account'), icon: <CircleUserRound {...ICON} />, description: t('accountSub'), render: () => <AccountSettings /> };
       case 'trash':
         return { id: 'trash', label: t('trash'), icon: <Trash2 {...ICON} />, description: t('trashSub'), render: () => <TrashSection /> };
       default:

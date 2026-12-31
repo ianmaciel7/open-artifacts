@@ -9,7 +9,7 @@
  * | `GET`, `POST /auth/password/set` | choose or replace one's own password, just after signing in |
  * | `GET /auth/:provider/start?return_to=` | starts a redirect sign-in |
  * | `GET /auth/:provider/callback` | the provider's callback |
- * | `GET`, `POST /auth/account` | the account page: sessions and connected agents (`account-page.ts`) |
+ * | `GET`, `POST /auth/account` | the person's account: sessions and connected agents (`account.ts`) |
  * | `POST /auth/sign-out` | ends the session (same origin only) |
  * | `GET /api/open-handoff.auth.me` | who is asking, the providers, the sign-in and sign-out addresses |
  * | `GET /api/open-handoff.auth.sessions` | the signed-in user's sessions |
@@ -37,7 +37,7 @@
 
 import { httpError, isTopLevelNavigation, json, readJson, assertSameOrigin, parseCookies, sessionCookie, type BaseCtx, type Router } from '../http.ts';
 import type { Principal } from '../types.ts';
-import { ACCOUNT_PATH, accountRoutes } from './account-page.ts';
+import { ACCOUNT_PATH, accountRoutes } from './account.ts';
 import { signInWith } from './accounts.ts';
 import { SignInError, statusOfFailure, type SignInFailure } from './errors.ts';
 import { clearFlow, openFlow, redirect, safeReturnTo, sealFlow } from './flow.ts';
