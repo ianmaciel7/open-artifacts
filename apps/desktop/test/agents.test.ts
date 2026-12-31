@@ -43,6 +43,7 @@ import { APP, cleanEnv, freePort, leftovers, makeProfile, stopDaemon, until } fr
 const T = { timeout: 180_000 };
 const js = (value: unknown) => JSON.stringify(value);
 const VERSION = (JSON.parse(readFileSync(join(APP, 'package.json'), 'utf8')) as { version: string }).version;
+const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 /** Whether `link` is a link (a junction on Windows) that leads to the folder `to`. */
 const linksTo = (link: string, to: string) => {
   try {
@@ -207,7 +208,7 @@ describe('Agent plugins', () => {
     assert.equal(await ui.click('[data-testid=agent-missing][data-app=claude-code] [data-testid=agent-docs]'), true);
     assert.ok(await present(app).line(/plugins\/claude-code/, 5000));
     // The carried version, Node not found here (no node on the test's PATH), no dot on Agent plugins.
-    assert.match(present(await ui.text('[data-testid=agents-version]')), new RegExp(VERSION.replace(/\./g, '\\.')));
+    assert.match(present(await ui.text('[data-testid=agents-version]')), new RegExp(escapeRegExp(VERSION)));
     assert.ok(await ui.run<boolean>(`!!document.querySelector('[data-testid=agents-node]')`));
     assert.equal(await ui.run<boolean>(`!!document.querySelector('[data-testid=agents-dot]')`), false);
   });
@@ -417,7 +418,7 @@ describe('Agent plugins', () => {
     assert.equal(await ui.click('[data-testid=agents-redetect]'), true);
     assert.ok(await ui.waitFor(`document.querySelector(${js(ui.place({ target: 'claude-code' }))})?.dataset.state === 'outdated'`));
     assert.ok(await ui.waitFor(`!!document.querySelector('[data-testid=agents-dot]')`), 'no dot on Agent plugins');
-    assert.match(present(await ui.text(`${ui.place({ target: 'claude-code' })} [data-testid=agent-skill-state]`)), new RegExp(`0\\.0\\.1 → ${VERSION.replace(/\./g, '\\.')}`));
+    assert.match(present(await ui.text(`${ui.place({ target: 'claude-code' })} [data-testid=agent-skill-state]`)), new RegExp(`0\\.0\\.1 → ${escapeRegExp(VERSION)}`));
     assert.deepEqual(await ui.badge(ui.place({ target: 'claude-code' })), { state: 'outdated', text: 'Update available' });
     await ui.idle();
     assert.ok(await ui.filled(`${ui.place({ target: 'claude-code' })} [data-testid=agent-skill-update]`, 'update'), 'Update is not orange');
@@ -458,7 +459,7 @@ describe('Agent plugins', () => {
       assert.equal(await ui.run(`document.querySelector(${js(row)})?.dataset.form`), 'full');
       assert.ok(existsSync(join(copy, 'vendor', 'runtime.json')), `${project}: not a whole copy`);
       assert.deepEqual(await ui.badge(row), { state: 'current', text: 'Up to date' });
-      assert.match(present(await ui.text(`${row} [data-testid=agent-skill-state]`)), new RegExp(`^\\.agents/skills · linked from \\.claude/skills · Version ${VERSION.replace(/\./g, '\\.')}$`));
+      assert.match(present(await ui.text(`${row} [data-testid=agent-skill-state]`)), new RegExp(`^\\.agents/skills · linked from \\.claude/skills · Version ${escapeRegExp(VERSION)}$`));
     }
 
     await ui.idle();

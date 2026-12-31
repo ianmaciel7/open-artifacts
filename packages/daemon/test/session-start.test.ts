@@ -529,7 +529,7 @@ test('artifacts.start: an effort without a model, a model the app does not let p
     // An app that starts sessions but lists no models: a model is refused, with what to do instead.
     const noPick = await refused({ adapter: plain.id, model: 'opus' });
     assert.match(noPick.message, /starter-app does not offer a choice of model .*caps\.sessions\.models/);
-    assert.match(noPick.fix ?? '', new RegExp(`harnesses\\.models\\?adapter=${plain.id}`));
+    assert.ok((noPick.fix ?? '').includes(`harnesses.models?adapter=${plain.id}`), noPick.fix ?? '');
     assert.equal(plain.starts.length, 0);
     assert.equal(daemon.store.require(artifact.id).owner, null);
   } finally {

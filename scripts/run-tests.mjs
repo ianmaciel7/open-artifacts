@@ -216,8 +216,8 @@ function runIsolatedPool(isolatedFiles, concurrency, { namePattern, skipPattern 
       concurrency,
       isolation: 'process',
       execArgv: ['--import', testEnvUrl],
-      ...(namePattern ? { testNamePatterns: [new RegExp(namePattern)] } : {}),
-      ...(skipPattern ? { testSkipPatterns: [new RegExp(skipPattern)] } : {}),
+      ...(namePattern ? { testNamePatterns: [namePattern] } : {}),
+      ...(skipPattern ? { testSkipPatterns: [skipPattern] } : {}),
     });
     stream.on('test:pass', ({ skip, details }) => {
       if (details?.type === 'suite') return;

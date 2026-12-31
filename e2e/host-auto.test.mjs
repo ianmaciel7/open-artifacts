@@ -94,7 +94,7 @@ describe('a computer set up in advance publishes to a LAN host by itself', { ski
     // The administrator mints a Link token for the person (before the host serves: the same data folder).
     const minted = spawnSync(process.execPath, [MAIN, 'link-token', '--user', EMAIL, '--label', 'e2e laptop'], { env: ctx.env, encoding: 'utf8', timeout: 60000 });
     assert.equal(minted.status, 0, `link-token failed: ${minted.stderr}`);
-    assert.match(minted.stdout, new RegExp(`OPEN_HANDOFF_REMOTE=${ctx.app.replace(/\./g, '\\.')}$`, 'm'));
+    assert.match(minted.stdout, new RegExp(`OPEN_HANDOFF_REMOTE=${ctx.app.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'm'));
     ctx.token = /OPEN_HANDOFF_REMOTE_TOKEN=(\S+)/.exec(minted.stdout)?.[1];
     assert.ok(ctx.token?.startsWith('oa_rt_'), 'link-token printed no token');
 

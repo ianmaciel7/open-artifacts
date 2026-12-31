@@ -9,6 +9,7 @@ import { schema } from '../src/editor/schema.ts';
 import { cellWithWord, inCode, isAppleTouch, isMacSafari, picks, picksMarks, rewrites, touchKeyboard } from '../src/editor/touch-keyboard.ts';
 import { insertMenusPlugin } from '../src/insert/plugin.ts';
 import { markDecidedHere } from '../src/suggest/focused-card.ts';
+import { findCaret } from './press.ts';
 
 const { nodes } = schema;
 type Block = string | PMNode;
@@ -22,10 +23,7 @@ const ul = (...items: PMNode[]) => nodes.list!.create({ kind: 'bullet' }, items)
 function stateAt(blocks: Block[], from: string, to = from, plugins: Plugin[] = []): EditorState {
   const doc = nodes.doc!.create(null, blocks.map(block => p(block)));
   const find = (place: string) => {
-    let pos = -1;
-    doc.descendants((node, at) => {
-      if (pos < 0 && node.isTextblock && node.textContent === place.replace('|', '')) pos = at + 1 + place.indexOf('|');
-    });
+    const pos = findCaret(doc, place);
     assert.ok(pos >= 0, `no line ${place}`);
     return pos;
   };

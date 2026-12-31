@@ -100,6 +100,7 @@ of claude.ai artifact is refused in the dialog, which says how to bring a Claude
 | Create | `Artifact {action: "publish", type_url: "open-handoff://type/design-system", title, open: "after_first_write"}` | `open-handoff open <root> --type design-system --title "<name>" --json` |
 | Generate derived files | `Artifact {action: "call", url, name: "generate"}` | `open-handoff generate <root>` |
 | Upload media to group | `Artifact {action: "call", url, name: "upload", args: {file, group}}` | `open-handoff upload <root> <file> --group <Group>` |
+| Find a component, token, style, section or asset | `Artifact {action: "call", url, name: "search", args: {query: "primary button"}}` (`kinds` and `limit` optional) | (read the files) |
 | Validate | `Artifact {action: "call", url, name: "check"}` | `open-handoff check <root>` |
 
 ### Key rules for agents

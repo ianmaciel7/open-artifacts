@@ -9,7 +9,7 @@ import { editHistory, undo } from '../src/editor/edit-history.ts';
 import { schema } from '../src/editor/schema.ts';
 import { closeOffer, markdownOffers, maybeMarkdown, offerIn, overWholeLines, takeOffer } from '../src/paste/offer.ts';
 import { useSuggestMode } from '../src/suggest/mode.ts';
-import { type Block, caret, li, p, shown, table, ul } from './press.ts';
+import { type Block, caret, findCaret, li, p, shown, table, ul } from './press.ts';
 
 const { nodes } = schema;
 const TEXT = '# Title\nbody text';
@@ -18,11 +18,7 @@ const TEXT = '# Title\nbody text';
 function open(blocks: Block[], line: string) {
   const plugin: Plugin = markdownOffers();
   const doc = nodes.doc!.create(null, blocks.map(block => p(block)));
-  const [from, to = from] = line.split(/(?<=\|.*)-(?=.*\|)/).map(place => {
-    let pos = -1;
-    doc.descendants((node, at) => void (pos < 0 && node.isTextblock && node.textContent === place.replace('|', '') && (pos = at + 1 + place.indexOf('|'))));
-    return pos;
-  });
+  const [from, to = from] = line.split(/(?<=\|.*)-(?=.*\|)/).map(place => findCaret(doc, place));
   let state = EditorState.create({ doc, selection: TextSelection.create(doc, from!, to), plugins: [plugin, ...editHistory(() => {})] });
   const view = {
     get state() {

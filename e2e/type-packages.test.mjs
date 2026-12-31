@@ -195,9 +195,16 @@ describe('a type shared between two computers', { skip: skip() }, () => {
           Promise.allSettled([fetch(${JSON.stringify(`${UNDECLARED}/x`)}), fetch(${JSON.stringify(`${DECLARED}/x`)})]).then(() => setTimeout(() => resolve(seen), 300));
         })`,
       );
+      const originOf = (u) => {
+        try {
+          return new URL(u).origin;
+        } catch {
+          return '';
+        }
+      };
       assert.ok(Array.isArray(blocked), 'the probe ran in the page');
-      assert.ok(blocked.some(v => v.uri.startsWith(UNDECLARED) && v.directive === 'connect-src'), `the undeclared origin was not blocked: ${JSON.stringify(blocked)}`);
-      assert.equal(blocked.some(v => v.uri.startsWith(DECLARED)), false, `the declared origin was blocked: ${JSON.stringify(blocked)}`);
+      assert.ok(blocked.some(v => originOf(v.uri) === UNDECLARED && v.directive === 'connect-src'), `the undeclared origin was not blocked: ${JSON.stringify(blocked)}`);
+      assert.equal(blocked.some(v => originOf(v.uri) === DECLARED), false, `the declared origin was blocked: ${JSON.stringify(blocked)}`);
     } finally {
       await page.close();
     }

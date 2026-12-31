@@ -66,10 +66,14 @@ function skip() {
  * The https front: `route(host, req)` answers `{ port, path?, headers? }` to pass a request on to a server on this
  * computer (WebSockets too), or `{ dir, file }` for a file of a folder.
  */
+let frontCert;
+
 async function startFront(route) {
   const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.json': 'application/json', '.wasm': 'application/wasm' };
   const target = req => route(String(req.headers.host).replace(/:\d+$/, ''), req);
-  const server = https.createServer(selfSignedCert(['*.example.test', '*.artifacts.test']), (req, res) => {
+  const tls = selfSignedCert(['*.example.test', '*.artifacts.test']);
+  frontCert = tls.cert;
+  const server = https.createServer(tls, (req, res) => {
     const to = target(req);
     if (to?.dir) {
       const file = path.join(to.dir, ...to.file.split('/').map(decodeURIComponent));
@@ -119,7 +123,7 @@ async function startFront(route) {
 function fetchAsStranger(address) {
   const url = new URL(address);
   return new Promise((resolve, reject) => {
-    const req = https.get({ host: '127.0.0.1', port: url.port, path: url.pathname + url.search, headers: { host: url.host }, rejectUnauthorized: false, agent: false }, res => {
+    const req = https.get({ host: '127.0.0.1', port: url.port, path: url.pathname + url.search, headers: { host: url.host }, servername: url.hostname, ca: frontCert, agent: false }, res => {
       const chunks = [];
       res.on('data', chunk => chunks.push(chunk));
       res.on('end', () => resolve({ status: res.statusCode, headers: res.headers, bytes: Buffer.concat(chunks) }));

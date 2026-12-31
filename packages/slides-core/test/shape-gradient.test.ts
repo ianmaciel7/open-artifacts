@@ -15,7 +15,7 @@ describe('a gradient on a shape', () => {
       const { node, diagnostics, written } = shape(`width:100px;height:80px;background:${GRADIENT}`, kind);
       assert.deepEqual(diagnostics, [], kind);
       assert.equal(node.style.background, GRADIENT, kind);
-      assert.match(written, new RegExp(`style="width:100px;height:80px;background:${GRADIENT.replace(/[()]/g, '\\$&')}"`), kind);
+      assert.match(written, new RegExp(`style="width:100px;height:80px;background:${GRADIENT.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"`), kind);
     }
   });
 

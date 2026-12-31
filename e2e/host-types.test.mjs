@@ -374,7 +374,8 @@ describe('a person\'s own type on the site in Chrome', { skip: skip() }, () => {
     const pageUrl = `${app}/t/team-tally`;
     const tp = await owner.load(pageUrl, { ready: "document.querySelector('[data-type-page=team-tally]')", ignore: IGNORE });
     assert.equal(await tp.evaluate("document.querySelector('[data-testid=type-page-publisher]').textContent"), 'Owner');
-    assert.match(await tp.evaluate("document.querySelector('[data-testid=type-page-install]').textContent"), new RegExp(`^open-handoff types install ${pageUrl.replace(/[.]/g, '\\.')}$`));
+    const escapedPageUrl = pageUrl.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    assert.match(await tp.evaluate("document.querySelector('[data-testid=type-page-install]').textContent"), new RegExp(`^open-handoff types install ${escapedPageUrl}$`));
     assert.match(await tp.evaluate("document.querySelector('[data-testid=type-page-skill]').textContent"), /team-tally/, 'its SKILL.md, as text');
     assert.equal(await tp.evaluate("document.querySelector('[data-testid=type-page-skill]').children.length"), 0, 'drawn as text, not HTML');
     assert.ok(await tp.evaluate("!!document.querySelector('[data-site-type-manage]')"), 'its publisher manages it here');
@@ -416,7 +417,7 @@ describe('a person\'s own type on the site in Chrome', { skip: skip() }, () => {
     assert.match(art.url, /^open-handoff:\/\/artifact\/art_/, JSON.stringify(art));
     const update = await member.cli(['types', 'update', 'tally-from-site', '--yes']);
     assert.equal(update.code, 0, update.stdout + update.stderr);
-    assert.match(update.stderr, new RegExp(`from: +${pageUrl.replace(/[.]/g, '\\.')}`), 'update reads it from the page\'s site again');
+    assert.match(update.stderr, new RegExp(`from: +${escapedPageUrl}`), 'update reads it from the page\'s site again');
 
     // The owner makes it private on its page: the member is told it is not shared; anonymous is sent to sign in.
     await clickOn(tp, "[...document.querySelectorAll('[data-site-type-manage] button')].find(b => b.textContent === 'Private')", 'Private');
