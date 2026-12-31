@@ -5,6 +5,8 @@
  * |---|---|
  * | `GET /auth/sign-in?return_to=` | the sign-in page: one button per provider, the owner-key form (`&choose=1`: always the page) |
  * | `POST /auth/owner-key` | the owner-key form (an unknown route on a site without the owner-key sign-in) |
+ * | `POST /auth/password` | the e-mail and password form (a site with the password sign-in) |
+ * | `GET`, `POST /auth/password/set` | choose or replace one's own password, just after signing in |
  * | `GET /auth/:provider/start?return_to=` | starts a redirect sign-in |
  * | `GET /auth/:provider/callback` | the provider's callback |
  * | `POST /auth/sign-out` | ends the session (same origin only) |
@@ -32,7 +34,7 @@
  * at the provider.
  */
 
-import { httpError, isTopLevelNavigation, json, readJson, assertSameOrigin, type BaseCtx, type Router } from '../http.ts';
+import { httpError, isTopLevelNavigation, json, readJson, assertSameOrigin, parseCookies, sessionCookie, type BaseCtx, type Router } from '../http.ts';
 import type { Principal } from '../types.ts';
 import { signInWith } from './accounts.ts';
 import { SignInError, statusOfFailure, type SignInFailure } from './errors.ts';
@@ -40,7 +42,8 @@ import { clearFlow, openFlow, redirect, safeReturnTo, sealFlow } from './flow.ts
 import { randomToken } from '../crypto.ts';
 import { accessLogoutUrl, CLOUDFLARE_ACCESS_PROVIDER } from './cloudflare-access.ts';
 import { GOOGLE_PROVIDER } from './better-auth.ts';
-import { OWNER_KEY_PROVIDER } from './owner-key.ts';
+import { OWNER_KEY_PROVIDER, readForm } from './owner-key.ts';
+import { FRESH_SIGN_IN_MS, hashPassword, PASSWORD_MAX, PASSWORD_MIN, PASSWORD_PROVIDER } from './password.ts';
 import { escapeHtml, htmlPage, pageLanguage, siteTitle, type PageLanguage } from './pages.ts';
 import { providerById, providersOf, type ExternalIdentity, type ProviderDeps } from './provider.ts';
 import { KEEP_PLACE, KEEP_PLACE_SCRIPT } from './return-place.ts';
@@ -53,6 +56,7 @@ import type { CloudSiteUi } from '@openhandoff/protocol';
 
 export const SIGN_IN_PATH = '/auth/sign-in';
 export const SIGN_OUT_PATH = '/auth/sign-out';
+export const SET_PASSWORD_PATH = '/auth/password/set';
 /** A plugin's sign-in provider id starts with it (`plugin:<id>`). */
 export const PLUGIN_PROVIDER_PREFIX = 'plugin:';
 
@@ -106,6 +110,18 @@ interface Words {
   ownerKey: string;
   /** The summary that opens the owner-key form under the other buttons. */
   useOwnerKey: string;
+  or: string;
+  email: string;
+  password: string;
+  forgot: string;
+  setTitle: string;
+  setLead: (email: string) => string;
+  newPassword: string;
+  save: string;
+  saved: string;
+  tooShort: string;
+  noEmail: string;
+  signInFirst: string;
   yourName: string;
   signIn: string;
   signedInAs(name: string): string;
@@ -128,6 +144,18 @@ const EN: Words = {
   continueWith: (name) => `Continue with ${name}`,
   ownerKey: 'Owner key',
   useOwnerKey: 'Use the owner key instead',
+  or: 'or',
+  email: 'E-mail',
+  password: 'Password',
+  forgot: 'Forgot your password, or have none yet?',
+  setTitle: 'Choose a password',
+  setLead: (email) => `For ${email}. It replaces the one you had and signs out your other browsers.`,
+  newPassword: `New password (at least ${PASSWORD_MIN} characters)`,
+  save: 'Save password',
+  saved: 'Password saved. You can now sign in with it.',
+  tooShort: `Use ${PASSWORD_MIN} to ${PASSWORD_MAX} characters.`,
+  noEmail: 'This account has no verified e-mail address, so it cannot have a password. Sign in with Google once.',
+  signInFirst: 'To choose a password, first sign in another way (Google or the owner key).',
   yourName: 'Your name (optional)',
   signIn: 'Sign in',
   signedInAs: (name) => `You are signed in as ${name}.`,
@@ -141,6 +169,7 @@ const EN: Words = {
     disabled: 'This account is disabled. Ask the site’s admin.',
     not_invited: 'This site only lets invited people in, and this account is not invited. Ask the person who shared with you, or sign in with the address they invited.',
     wrong_key: 'That is not the owner key.',
+    wrong_password: 'Wrong e-mail or password. After too many tries the password rests for 15 minutes; the other ways still work.',
     rate_limited: 'Too many wrong keys. Wait a moment, then try again.',
     bad_state: 'The sign-in took too long or was started elsewhere. Start again.',
     cancelled: 'The sign-in was cancelled.',
@@ -158,6 +187,18 @@ const ZH: Words = {
   continueWith: (name) => `使用 ${name} 继续`,
   ownerKey: '所有者密钥',
   useOwnerKey: '改用所有者密钥',
+  or: '或',
+  email: '邮箱',
+  password: '密码',
+  forgot: '忘记密码，或还没有密码？',
+  setTitle: '设置密码',
+  setLead: (email) => `用于 ${email}。它会替换原来的密码，并让你在其他浏览器上退出登录。`,
+  newPassword: `新密码（至少 ${PASSWORD_MIN} 个字符）`,
+  save: '保存密码',
+  saved: '密码已保存，现在可以用它登录。',
+  tooShort: `请使用 ${PASSWORD_MIN} 到 ${PASSWORD_MAX} 个字符。`,
+  noEmail: '这个账号没有已验证的邮箱，不能设置密码。请先用 Google 登录一次。',
+  signInFirst: '要设置密码，请先用其他方式登录（Google 或所有者密钥）。',
   yourName: '你的名字（可选）',
   signIn: '登录',
   signedInAs: (name) => `你已登录为 ${name}。`,
@@ -171,6 +212,7 @@ const ZH: Words = {
     disabled: '这个账号已被停用。请联系站点管理员。',
     not_invited: '这个站点只允许受邀的人加入，而这个账号没有受邀。请联系分享给你的人，或用对方邀请的邮箱登录。',
     wrong_key: '所有者密钥不对。',
+    wrong_password: '邮箱或密码不对。尝试次数过多时，密码会暂停 15 分钟；其他登录方式仍然可用。',
     rate_limited: '错误次数太多。请稍等片刻再试。',
     bad_state: '登录超时，或者是在别处开始的。请重新开始。',
     cancelled: '登录已取消。',
@@ -196,7 +238,7 @@ const KEY_FRAGMENT_SCRIPT =
 // ---------------------------------------------------------------------------
 // Pages
 
-async function signInPage(request: Request, ctx: BaseCtx, deps: ProviderDeps, options: { returnTo: string; failure?: SignInError; principal?: Principal; headers?: Headers }): Promise<Response> {
+async function signInPage(request: Request, ctx: BaseCtx, deps: ProviderDeps, options: { returnTo: string; failure?: SignInError; principal?: Principal; headers?: Headers; lead?: string }): Promise<Response> {
   const lang = pageLanguage(request);
   const w = wordsOf(lang);
   const providers = providersOf(ctx.config, deps);
@@ -211,7 +253,7 @@ async function signInPage(request: Request, ctx: BaseCtx, deps: ProviderDeps, op
     const text = failure.reason === 'plugin_refused' && failure.plugin ? w.pluginRefused(failure.plugin.sentence) : w.failures[failure.reason];
     parts.push(`<p class="error" role="alert">${escapeHtml(text)}</p>`);
   }
-  else parts.push(`<p>${escapeHtml(w.lead)}</p>`);
+  else parts.push(`<p>${escapeHtml(options.lead ?? w.lead)}</p>`);
   if (options.principal?.kind === 'user') {
     parts.push(`<p>${escapeHtml(w.signedInAs(options.principal.name))}</p><a class="button secondary" ${KEEP_PLACE} href="${escapeHtml(options.returnTo)}">${escapeHtml(w.continue)}</a>`);
   }
@@ -227,10 +269,23 @@ async function signInPage(request: Request, ctx: BaseCtx, deps: ProviderDeps, op
   for (const button of pluginButtons) {
     parts.push(`<a class="button" ${KEEP_PLACE} href="/auth/${escapeHtml(encodeURIComponent(button.id))}/start?return_to=${escapeHtml(rt)}">${escapeHtml(only ? w.tryAgainWith(button.label) : button.label)}</a>`);
   }
+  // Not on the page that asks someone to sign in first so as to choose a password.
+  const password = providers.some((p) => p.id === PASSWORD_PROVIDER) && options.returnTo !== SET_PASSWORD_PATH;
+  if (password) {
+    if (redirects.length + pluginButtons.length > 0) parts.push(`<p class="or">${escapeHtml(w.or)}</p>`);
+    parts.push(
+      `<form method="post" action="/auth/password">` +
+        `<input type="hidden" ${KEEP_PLACE} name="return_to" value="${escapeHtml(options.returnTo)}">` +
+        `<label for="email">${escapeHtml(w.email)}</label><input id="email" name="email" type="email" autocomplete="username" required>` +
+        `<label for="password">${escapeHtml(w.password)}</label><input id="password" name="password" type="password" autocomplete="current-password" maxlength="${PASSWORD_MAX}" required>` +
+        `<button type="submit">${escapeHtml(w.signIn)}</button></form>` +
+        `<p class="aside"><a href="${SET_PASSWORD_PATH}">${escapeHtml(w.forgot)}</a></p>`,
+    );
+  }
   const ownerKey = providers.some((p) => p.id === OWNER_KEY_PROVIDER);
   if (ownerKey) {
     // With another way in, the key is the fallback: folded away, and open again after a wrong key.
-    const folded = redirects.length + pluginButtons.length > 0;
+    const folded = redirects.length + pluginButtons.length > 0 || password;
     const open = options.failure?.reason === 'wrong_key' || options.failure?.reason === 'rate_limited';
     const form =
       `<form method="post" action="/auth/owner-key">` +
@@ -384,6 +439,57 @@ export function authRoutes<C extends BaseCtx>(router: Router<C>, deps: ProviderD
     }
   });
 
+  router.post('/auth/password', async (request, ctx) => {
+    const provider = providerById(ctx.config, PASSWORD_PROVIDER, deps);
+    if (!provider?.finish) throw httpError('not_found', `No route for POST ${new URL(request.url).pathname}.`);
+    assertSameOrigin(request, ctx.config);
+    const body = await request.clone().text().catch(() => '');
+    const returnTo = safeReturnTo(new URLSearchParams(body).get('return_to'), ctx.config);
+    try {
+      const { identity, returnTo: target } = await provider.finish(request, ctx);
+      return await complete(request, ctx, identity, target, []);
+    } catch (error) {
+      return refused(request, ctx, PASSWORD_PROVIDER, error, returnTo, []);
+    }
+  });
+
+  /**
+   * Choosing or replacing the password: the person's own session, made moments ago (an old one left open somewhere
+   * cannot set it), and a verified address to sign in with.
+   */
+  async function setPassword(request: Request, ctx: BaseCtx): Promise<Response> {
+    if (!providerById(ctx.config, PASSWORD_PROVIDER, deps)) throw httpError('not_found', `No route for ${new URL(request.url).pathname}.`);
+    if (request.method === 'POST') assertSameOrigin(request, ctx.config);
+    const lang = pageLanguage(request);
+    const w = wordsOf(lang);
+    const auth = await authenticate(request, ctx);
+    const token = parseCookies(request.headers.get('cookie'))[sessionCookie(ctx.config).name];
+    const session = token ? (await ctx.catalog.findSessionUser(token))?.session : undefined;
+    const fresh = session && ctx.now().getTime() - Date.parse(session.createdAt) < FRESH_SIGN_IN_MS;
+    if (auth.credential !== 'session' || auth.principal.kind !== 'user' || !fresh) {
+      return signInPage(request, ctx, deps, { returnTo: SET_PASSWORD_PATH, lead: w.signInFirst });
+    }
+    const user = (await ctx.catalog.getUser(auth.principal.id))!;
+    const page = (body: string, status = 200) => htmlPage({ title: w.setTitle, site: pageSite(ctx), body: `<h1>${escapeHtml(w.setTitle)}</h1>${body}`, lang, status });
+    if (!user.email || !user.emailVerified) return page(`<p>${escapeHtml(w.noEmail)}</p>`, 403);
+    const form = (note: string) =>
+      `${note}<form method="post" action="${SET_PASSWORD_PATH}">` +
+      // For the browser's password manager: which account the new password belongs to.
+      `<input type="email" autocomplete="username" value="${escapeHtml(user.email!)}" readonly hidden>` +
+      `<label for="password">${escapeHtml(w.newPassword)}</label><input id="password" name="password" type="password" autocomplete="new-password" minlength="${PASSWORD_MIN}" maxlength="${PASSWORD_MAX}" required>` +
+      `<button type="submit">${escapeHtml(w.save)}</button></form>`;
+    if (request.method !== 'POST') return page(form(`<p>${escapeHtml(w.setLead(user.email))}</p>`));
+    const password = (await readForm(request)).get('password') ?? '';
+    if (password.length < PASSWORD_MIN || password.length > PASSWORD_MAX) return page(form(`<p class="error" role="alert">${escapeHtml(w.tooShort)}</p>`), 400);
+    await ctx.catalog.setPassword(user.id, await hashPassword(password));
+    await ctx.catalog.linkIdentity(PASSWORD_PROVIDER, user.id, user.id);
+    await ctx.catalog.revokeOtherSessions(user.id, session.idHash);
+    await ctx.catalog.appendAudit({ actorKind: 'user', actorId: user.id, action: 'auth.password_set' });
+    return page(`<p>${escapeHtml(w.saved)}</p><a class="button" href="/">${escapeHtml(w.continue)}</a>`);
+  }
+  router.get(SET_PASSWORD_PATH, setPassword);
+  router.post(SET_PASSWORD_PATH, setPassword);
+
   router.get('/auth/:provider/start', async (request, ctx) => {
     assertNavigation(request);
     const returnTo = safeReturnTo(new URL(request.url).searchParams.get('return_to'), ctx.config);
@@ -440,7 +546,7 @@ export function authRoutes<C extends BaseCtx>(router: Router<C>, deps: ProviderD
       }
     }
     const provider = providerById(ctx.config, ctx.params.provider!, deps);
-    if (!provider?.finish || provider.id === OWNER_KEY_PROVIDER) return refused(request, ctx, ctx.params.provider!, new SignInError('unknown_provider'), '/', clear);
+    if (!provider?.finish || !provider.start) return refused(request, ctx, ctx.params.provider!, new SignInError('unknown_provider'), '/', clear);
     try {
       const { identity, returnTo } = await provider.finish(request, ctx);
       return await complete(request, ctx, identity, returnTo, clear);

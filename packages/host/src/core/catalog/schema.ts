@@ -597,6 +597,20 @@ export const MIGRATIONS: readonly Migration[] = [
     // artifacts: every start looks. This version writes both times together, so none of its own rows are ever in it.
     statements: [`CREATE INDEX artifacts_uncounted ON artifacts (updated_at, id) WHERE ${UNCOUNTED}`],
   },
+  {
+    version: 26,
+    name: 'passwords',
+    // One salted scrypt hash per account that chose a password, with the tries since `window_start`.
+    statements: [
+      `CREATE TABLE passwords (
+        user_id TEXT PRIMARY KEY,
+        hash TEXT NOT NULL,
+        tries INTEGER NOT NULL DEFAULT 0,
+        window_start TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      )`,
+    ],
+  },
 ];
 
 /** Applies the migrations not yet applied; returns the versions it applied. */

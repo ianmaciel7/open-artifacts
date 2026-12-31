@@ -48,6 +48,9 @@ summary::after { content: "▾"; }
 details[open] summary { margin-bottom: 8px; }
 details[open] summary::after { content: "▴"; }
 .error { color: var(--warn); }
+.or { display: flex; align-items: center; gap: 12px; font-size: 13px; margin: 6px 0 16px; }
+.or::before, .or::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
+.aside { font-size: 13px; text-align: center; margin: 2px 0 14px; }
 .note { font-size: 12px; margin: 14px 0 0; }
 a { color: var(--accent); overflow-wrap: anywhere; }
 .brand { display: block; height: 32px; width: auto; max-width: 100%; margin: 0 0 16px; }

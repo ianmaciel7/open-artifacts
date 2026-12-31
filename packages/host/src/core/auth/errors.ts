@@ -10,6 +10,8 @@ export type SignInFailure =
   | 'not_invited'
   /** The owner key was wrong (or the site has none). */
   | 'wrong_key'
+  /** The e-mail and password do not sign anyone in (also said while an account is paused after too many tries). */
+  | 'wrong_password'
   /** Too many wrong owner keys: wait (`retryAfter` seconds). */
   | 'rate_limited'
   /** The sign-in's `state` cookie is missing, expired or does not match: start again. */
@@ -54,6 +56,7 @@ export function statusOfFailure(reason: SignInFailure): number {
     case 'plugin_refused':
       return 403;
     case 'wrong_key':
+    case 'wrong_password':
       return 401;
     case 'rate_limited':
       return 429;

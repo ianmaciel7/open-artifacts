@@ -506,7 +506,7 @@ Agent 读到的带标注评论是什么样，见[连接电脑和 Agent](connecti
   可以通过 Link API（`link.folders`，需要 `share` 权限范围）把它作品库里的一个文件夹放到站点上。`OA_SHARE_PEOPLE` 对文件夹和对作品一样：关掉的那类人会被拒绝
   （"This site does not let folders be shared with …"），之前已经做出的这类文件夹分享仍列出，但不给任何权限，对文件夹本身和
   其中的任何东西都是。见[在站点上的文件夹](library.zh-CN.md#在站点上的文件夹)。
-- **怎么登录**（`OA_AUTH`）：默认是 owner key，还可以用 Google（`better-auth`，回调地址 `<OA_APP_ORIGIN>/auth/google/callback`）、OIDC、GitHub、Cloudflare Access 和[插件](plugins.zh-CN.md)。
+- **怎么登录**（`OA_AUTH`）：默认是 owner key，还可以用邮箱和密码（`password`，只给已有账号用）、Google（`better-auth`，回调地址 `<OA_APP_ORIGIN>/auth/google/callback`）、OIDC、GitHub、Cloudflare Access 和[插件](plugins.zh-CN.md)。
   `OA_AUTH=[]` 关掉所有内置登录方式，owner key 也在内（这时不需要 `OA_OWNER_KEY`，它的路由也不存在）：人们只能通过插件的
   登录按钮（`auth.signIn`）登录，或由插件认出（`auth.authenticate`）。设了 `OA_AUTH=[]` 却没有一个运行中的插件做这两件事之一，
   站点就谁也进不去，所以它拒绝启动（在 Cloudflare 上每个请求都回答 "Open Handoff is not configured: OA_AUTH: …"）。

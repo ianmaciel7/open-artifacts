@@ -104,7 +104,9 @@ export type AuthConfig =
   /** People signed in by Cloudflare Access in front of the site: `teamDomain` is `https://<team>.cloudflareaccess.com`, `aud` the application's AUD tag. */
   | { kind: 'cloudflare-access'; teamDomain: string; aud: string }
   /** Google, through Better Auth. */
-  | { kind: 'better-auth'; clientId: string; clientSecret: string };
+  | { kind: 'better-auth'; clientId: string; clientSecret: string }
+  /** E-mail and password for accounts that exist already: a signed-in person sets theirs (`auth/password.ts`). */
+  | { kind: 'password' };
 
 /** {@link HostConfig.accountLinking}: link a new sign-in to the user with its verified e-mail address, or never. */
 export type AccountLinking = 'email' | 'off';
