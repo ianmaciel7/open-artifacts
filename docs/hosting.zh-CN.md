@@ -506,7 +506,7 @@ Agent 读到的带标注评论是什么样，见[连接电脑和 Agent](connecti
   可以通过 Link API（`link.folders`，需要 `share` 权限范围）把它作品库里的一个文件夹放到站点上。`OA_SHARE_PEOPLE` 对文件夹和对作品一样：关掉的那类人会被拒绝
   （"This site does not let folders be shared with …"），之前已经做出的这类文件夹分享仍列出，但不给任何权限，对文件夹本身和
   其中的任何东西都是。见[在站点上的文件夹](library.zh-CN.md#在站点上的文件夹)。
-- **怎么登录**（`OA_AUTH`）：默认是 owner key，还可以用 Google（`better-auth`，回调地址 `<OA_APP_ORIGIN>/auth/google/callback`）、OIDC、GitHub、Cloudflare Access 和[插件](plugins.zh-CN.md)。
+- **怎么登录**（`OA_AUTH`）：默认是 owner key，还可以用邮箱和密码（`password`，只给已有账号用）、Google（`better-auth`，回调地址 `<OA_APP_ORIGIN>/auth/google/callback`）、OIDC、GitHub、Cloudflare Access 和[插件](plugins.zh-CN.md)。
   `OA_AUTH=[]` 关掉所有内置登录方式，owner key 也在内（这时不需要 `OA_OWNER_KEY`，它的路由也不存在）：人们只能通过插件的
   登录按钮（`auth.signIn`）登录，或由插件认出（`auth.authenticate`）。设了 `OA_AUTH=[]` 却没有一个运行中的插件做这两件事之一，
   站点就谁也进不去，所以它拒绝启动（在 Cloudflare 上每个请求都回答 "Open Handoff is not configured: OA_AUTH: …"）。
@@ -515,6 +515,9 @@ Agent 读到的带标注评论是什么样，见[连接电脑和 Agent](connecti
   写明原因并给一个“再试一次”按钮，不会再自动跳一轮。
 - **登录后回到那一处。** 链接可以在 `#` 后面指明作品里的一处：某一页、某张幻灯片、某一屏的预览。要先登录的人，登录完回到那一处。
   站点直接跳到唯一的登录方式时，要在那边登录的人会落在作品开头；再打开一次链接，就到那一处。
+- **邮箱和密码**（`password`）。没有注册，也不发邮件。先用别的方式登录（owner key 或某个提供方），10 分钟内打开
+  `/auth/password/set`，设一个至少 12 个字符的密码。忘记密码时用同样的办法重设。账号需要有已验证的邮箱（站点所有者用
+  `OA_OWNERS`）。设新密码会让该账号的其他浏览器退出登录；连续尝试 10 次后，密码暂停 15 分钟。
 - **按邮箱关联账号**（`OA_ACCOUNT_LINKING`）。默认（`email`）时，只有新身份和已有账号都验证过同一个邮箱，且账号未被禁用，
   站点才会关联两者。若只有新身份验证过该邮箱，站点先检查 `OA_SIGNUP`。允许注册时，站点会把邮箱移到独立的新账号，
   并记录 `user.email_moved`。原账号保留自己的登录方式、角色和作品。若已验证该邮箱的账号被禁用，站点会拒绝这次

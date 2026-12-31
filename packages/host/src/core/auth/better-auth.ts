@@ -21,6 +21,12 @@ type BetterAuthConfig = Extract<AuthConfig, { kind: 'better-auth' }>;
 export const GOOGLE_PROVIDER = 'google';
 const BASE_PATH = '/auth/better-auth';
 
+/**
+ * The client id and secret a fork's preview sites are deployed with, so that the sign-in page shows the button without
+ * any real credential. It only ever refuses: on a preview it says where Google does work.
+ */
+export const PREVIEW_PLACEHOLDER = 'preview-placeholder';
+
 /** The claims of Google's ID token that the host reads. */
 interface GoogleProfile {
   sub?: unknown;
@@ -64,6 +70,10 @@ export function betterAuthProvider(config: BetterAuthConfig): IdentityProvider {
     name: 'Google',
 
     async start(_request, ctx, returnTo) {
+      if (config.clientId === PREVIEW_PLACEHOLDER) {
+        const preview = new URL(ctx.config.appOrigin).hostname.startsWith('oh-preview-');
+        throw new SignInError(preview ? 'preview_only' : 'unknown_provider');
+      }
       const auth = await instance(ctx.config, () => {});
       const answer = await auth.api.signInSocial({ body: { provider: 'google', callbackURL: '/', disableRedirect: true }, asResponse: true });
       const body = (await answer.json().catch(() => null)) as { url?: unknown } | null;
