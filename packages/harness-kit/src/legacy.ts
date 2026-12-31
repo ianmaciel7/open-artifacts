@@ -25,15 +25,15 @@ export interface HomeResolution {
   /** The home folder, absolute. */
   path: string;
   choice: HomeChoice;
-  /** The default home and the old one, absolute. */
+  /** The default home, absolute. */
   defaultPath: string;
-  /** One line for the daemon's log and for `open-handoff doctor` when the old home is involved. */
+  /** Optional diagnostic note for the daemon's log and `open-handoff doctor`. */
   note?: string;
 }
 
 /** Options of {@link resolveHome}. */
 export interface ResolveHomeOptions {
-  /** The home asked for (a `--home` argument, a host's option). Left out: `OPEN_HANDOFF_HOME` of `env` (or its old name). */
+  /** The home asked for (a `--home` argument, a host's option). Left out: `OPEN_HANDOFF_HOME` of `env`. */
   home?: string;
   env?: NodeJS.ProcessEnv;
   /** The person's home folder (`~`). Default `os.homedir()`. */

@@ -26,8 +26,6 @@ import { installSkill } from './skill.mjs';
 import { registerTools, reportWrites } from './tools.mjs';
 import { describeWake, requestBubbles, wakeHandler } from './wakes.mjs';
 
-// First: variables set under their names from before 0.23 (`OPEN_HANDOFF_*`) count as their new ones.
-
 const { values: args } = parseArgs({
   options: { workspace: { type: 'string', default: process.cwd() }, type: { type: 'string' }, once: { type: 'boolean', default: false } },
 });

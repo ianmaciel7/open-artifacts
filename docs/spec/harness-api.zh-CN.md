@@ -24,10 +24,6 @@
 
 从 0.14.0 起，凡是改动了 Harness API、Shell 或唤醒消息、kit、随附 profile 或 stdio 分帧的版本，[CHANGELOG.md](../../CHANGELOG.md) 里都有一节 `### Integrators`，说明对你有什么变化。
 
-### 改名前的名字
-
-0.22 及以前产品叫 Open Handoff，名字里没有 `s`。请用本页的名字。daemon 仍然回答基于 0.22 写的适配器：子协议 `open-handoff-harness`，路由 `/api/open-handoff.*` 和 `/__open-handoff/health`（回答里 `openHandoff: 1` 旁边还有 `openHandoff: 1`），请求头 `X-Open-Handoff-*`，以及工具参数里的链接 `open-handoff://artifact/<id>` 和 `open-handoff://type/<id>`（回答给出 `open-handoff://`）。只要了 `open-handoff-harness` 子协议、或在 `/api/open-handoff.session.attach` 挂接的适配器，收到的唤醒 `source.kind` 是 `open-handoff.event`；其他适配器收到 `open-handoff.event`。以 `open-handoff-harness` 连上的连接，收到的 `open-handoff://` 链接都写成 `open-handoff://`，这是 0.22 的 kit 的 `owns()` 认的写法。kit 两个子协议都要，新的在前；还在运行的 0.22 daemon 它也找得到（按 `/__open-handoff/health`），调它的 Library API 走 `/api/open-handoff.*`，所以 `ensureDaemon` 会像对待任何更旧的 daemon 一样，用更新的运行时替换它。
-
 ## 功能
 
 `hello` 的回答列出 `features`。daemon 只列出它实现了的功能。

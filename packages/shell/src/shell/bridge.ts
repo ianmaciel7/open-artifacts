@@ -42,10 +42,6 @@
  * - **embed overlays**, on a site: the page frame's inner shell names the artifacts its page shows in its elements
  *   (`embed_frame`, `embed_place`, `embed_drop`), and the Shell frames their Shells over the page itself, speaking the
  *   embed protocol with each on its own origin and passing what they say back as `embed_event` (`embed-overlay.ts`).
- *
- * The page and the host may be older than the rename (a type server on an older SDK, a host page on an older
- * `harness-kit`): what goes to them carries the envelope under both keys, and what comes with `openHandoff` only is
- * read as `openHandoff` (`legacy-wire.ts`).
  */
 
 import { copyShellLink, frameDenied, openForCall } from './actions.ts';

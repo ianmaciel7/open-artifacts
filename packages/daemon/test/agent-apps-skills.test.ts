@@ -1,6 +1,6 @@
 /**
  * The skill for agents not in the list: a whole copy in a global skills folder or a project (the default), a light
- * SKILL.md in a project that runs the global copy (`light`, `--light`), what the list finds (its own installs, `npx skills add` ones, the old name, links), update and remove, a
+ * SKILL.md in a project that runs the global copy (`light`, `--light`), what the list finds (its own installs, `npx skills add` ones, links), update and remove, a
  * project copy linked from the project's other skills folders (`--link`), and the person-only guard of the `agents`
  * command.
  */
@@ -105,7 +105,7 @@ test('a light copy runs the global copy by "$HOME/…" (what every shell expands
   assert.equal(lightCli(w.ctx, outside), `node "${join(outside, 'scripts', 'open-handoff.mjs').split(sep).join('/')}"`);
 });
 
-test('the list finds copies made elsewhere (npx skills add), the old name, and links; update and remove', async () => {
+test('the list finds copies made elsewhere (npx skills add) and links; update and remove', async () => {
   const w = world();
   const claudeSkills = join(w.userHome, '.claude', 'skills');
   writeJsonAt(join(claudeSkills, 'open-handoff', 'vendor', 'runtime.json'), { version: '0.24.0' });
@@ -114,7 +114,7 @@ test('the list finds copies made elsewhere (npx skills add), the old name, and l
   const report = skillsReport(ctx, profiles);
   assert.deepEqual(report.skillTargets.map((t) => t.id), ['default', 'claude-code']);
   assert.deepEqual(report.skills.map((s) => [s.state, s.version, s.managed]), [['outdated', '0.24.0', false]]);
-  // Every global folder, with the copy in it (the current name's before the old name's) or none.
+  // Every global folder, with the copy in it or none.
   assert.deepEqual(report.skillTargets.map((t) => [t.id, t.display, t.title, t.skill]), [['default', '~/.agents/skills', null, null], ['claude-code', '~/.claude/skills', 'Claude Code', 0]]);
   assert.equal(report.skillUpdates, 1);
   assert.equal(report.mcp, null, 'no global copy in the default folder');

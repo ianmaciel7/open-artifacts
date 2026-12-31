@@ -50,7 +50,7 @@ function withApp(env: NodeJS.ProcessEnv, endWithApp: boolean | undefined): NodeJ
   return endWithApp ? { ...out, [APP_PID_VARIABLE]: String(process.pid) } : out;
 }
 
-/** `env` with the old names of its variables adopted, as a copy (the caller's object is left alone). */
+/** A shallow copy of `env` (the caller's object is left alone). */
 function adopted(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
   const copy = { ...env };
   return copy;

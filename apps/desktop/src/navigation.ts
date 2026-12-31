@@ -345,10 +345,10 @@ export function subframeAllowed(address: string, allowlist: OriginAllowlist, fra
 }
 
 
-/** The start of an artifact's link, of the scheme or of the one before the rename (`links.ts` takes the whole link). */
+/** The start of an artifact's link (`links.ts` takes the whole link). */
 const ARTIFACT_LINK_START = new RegExp(`^open-handoff:\\/\\/artifact\\/([^/?#]+)`);
 
-/** `open-handoff://artifact/<id>` (or `open-handoff://`, the scheme of before the rename), `/a/<id>` or a bare id → the id. */
+/** `open-handoff://artifact/<id>`, `/a/<id>` or a bare id → the id. */
 export function artifactIdOf(ref: unknown) {
   const text = String(ref ?? '').trim();
   const link = ARTIFACT_LINK_START.exec(text);

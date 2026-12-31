@@ -36,8 +36,7 @@ import { projectMatcher, projectOf, projectPath, type ProjectInfo } from './proj
  * `~` expanded. `$OPEN_HANDOFF_USER_TYPES`, `$OPEN_HANDOFF_EXTRA_TYPES` (colon separated) and
  * `$OPEN_HANDOFF_PORT` move the type roots and the port without touching the file
  * (tests, dev checkouts). `$OPEN_HANDOFF_HOME_WORKSPACE` is the person's Open Handoff folder (`homeWorkspace`) while
- * the file does not set it, so a test never writes into the real one; without either, `~/OpenHandoff` (or the old
- * `~/OpenHandoff` when only that one exists). `preset` (the environment's and `preset.json`'s cloud presets, `preset.ts`) fills
+ * the file does not set it, so a test never writes into the real one; without either, `~/OpenHandoff`. `preset` (the environment's and `preset.json`'s cloud presets, `preset.ts`) fills
  * `cloud.publish` when the file does not set it: what the person saved wins (`sharing.autoShare` over both, `sharingOf`).
  * In the home of an app that carries Open Handoff, what that app offers is applied last (`embedding-host.ts`).
  */
@@ -66,7 +65,6 @@ export function loadSettings(preset: Pick<CloudPreset, 'publish'> = {}): OpenHan
   merged.typeRoots.user = expandHome(merged.typeRoots.user);
   merged.typeRoots.extra = merged.typeRoots.extra.map(expandHome);
   if (typeof saved.homeWorkspace !== 'string') {
-    // Not saved: `~/OpenHandoff`, or `~/OpenHandoff` for a person who has only that one (from before 0.23).
     merged.homeWorkspace = process.env.OPEN_HANDOFF_HOME_WORKSPACE || defaultHomeWorkspace();
   }
   merged.homeWorkspace = expandHome(merged.homeWorkspace);

@@ -1,7 +1,7 @@
 /**
- * OMP: its plugin is the npm package `omp-open-handoff` (before 0.23, `omp-open-handoff`). An install or an update
+ * OMP: its plugin is the npm package `omp-open-handoff`. An install or an update
  * runs `omp plugin install omp-open-handoff@<version carried here>` (pinned, like Pi's); an uninstall `omp plugin
- * uninstall omp-open-handoff`; the old name `omp plugin uninstall omp-open-handoff`.
+ * uninstall omp-open-handoff`.
  *
  * NOT MEASURED (OMP is not installed on the machine this was written on); read from OMP 19.4.6's source
  * (`@oh-my-pi/pi-coding-agent`): `plugin install <name>@<version>` is an npm install (a version after the `@` is never

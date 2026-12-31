@@ -108,7 +108,7 @@ agent 用自己的文件工具写作品的文件。多数 agent 应用只让这�
 | --- | --- | --- |
 | `artifactsLocation` | 不设 | `home` 或 `workspace`。不设：用应用的默认值，见上表。 |
 | `artifactsDir` | `artifacts` | 工作区下那个文件夹的名字；主页上做的作品在 Open Handoff 文件夹下也用它。 |
-| `homeWorkspace` | `~/OpenHandoff` | 你的 Open Handoff 文件夹。文件里没设时，`OPEN_HANDOFF_HOME_WORKSPACE` 可以指定它；Desktop 的开发或测试运行会把它设为 `<home>-workspace`。不设、没有 `~/OpenHandoff` 而有 `~/OpenHandoff`（0.23 之前的名字）时，用后者。 |
+| `homeWorkspace` | `~/OpenHandoff` | 你的 Open Handoff 文件夹。文件里没设时，`OPEN_HANDOFF_HOME_WORKSPACE` 可以指定它；Desktop 的开发或测试运行会把它设为 `<home>-workspace`。 |
 | `projects` | 不设 | 你对单个项目的设置，按项目文件夹：`{"~/code/shop": {"artifactsLocation": "home"}}`。由 `config set --local` 写入。这里的 `artifactsDir` 相对于项目的文件夹。 |
 
 其余的键（类型、信任的项目、站点、端口、运行时）各有自己的命令，见[自己做作品类型](custom-types.zh-CN.md)、
@@ -174,9 +174,6 @@ daemon 往它的终端输入（在聊天里就是发送）固定的一行，它�
 这个文件里其他的键一律忽略。仓库可能是任何人写的：它不能让自己被信任，不能挪走你的 Open Handoff 文件夹，不能
 添加站点，也不能打开发布。`open-handoff config list` 会列出被忽略的键。
 
-0.23 之前设好的仓库，这个文件在 `.agents/open-handoff/settings.json`：旁边没有 `.agents/open-handoff/settings.json`
-时读它，`config set --project` 也写进它，你仓库里的东西一概不挪（见 [0.23 之前的名字](#023-之前的名字)）。
-
 Open Handoff 从会话的文件夹往上找这个文件，找到 Git 检出目录的顶层为止，用最近的那一份。它不会找到检出目录
 之外；周围没有检出目录时，只看会话自己的文件夹；它也绝不会把你自己的设置文件当成项目的。（项目的**类型**仍然
 只在会话的文件夹里找，见[自定义类型](custom-types.zh-CN.md)。）
@@ -240,24 +237,6 @@ open-handoff config set agentAccess protected
 `config unset agentAccess` 恢复保护模式，立即限制后续操作。已有链接、站点和发送目标的单独授权、自动更新和已发布的内容会保留，需要单独关闭。
 如果插件缓存了旧指引，重新连接插件或新建对话即可刷新。
 
-## 0.23 之前的名字
-
-0.23 之前 Open Handoff 叫 Open Handoff，文件夹和环境变量也用这个名字。它们照样能用：已有的安装、旧版的应用和
-插件、你自己的文件都和原来一样。新建的东西只用新名字。
-
-| 0.23 之前 | 现在 | 怎么处理 |
-| --- | --- | --- |
-| 主目录 `~/.agents/open-handoff` | `~/.agents/open-handoff` | 0.23 及以后的程序（daemon、命令行、Desktop、应用的适配器）第一次启动时，把它挪到新位置，并在旧位置留一个链接（Windows 上是 junction），旧版本照样找得到你的作品库。如果另一个程序正在迁移目录，启动时会短暂重试，以便找到新路径。如果迁移仍然失败，例如 Windows 上旧版程序还开着目录里的文件，本次使用旧目录，下次启动再试。两个目录都在时，启动时使用旧目录，`open-handoff doctor` 会说明怎么只留一个。用 `OPEN_HANDOFF_HOME` 或 `--home` 指定的主目录原样使用，除非指的正是这两个位置之一。 |
-| Open Handoff 文件夹 `~/OpenHandoff` | `~/OpenHandoff` | 你的设置没指定 `homeWorkspace`、没有 `~/OpenHandoff` 而有 `~/OpenHandoff` 时用它。不挪。 |
-| 项目的 `.agents/open-handoff/settings.json` | `.agents/open-handoff/settings.json` | 没有新文件时读它；`config set --project` 写进它。等仓库里的每个人都用上 0.23 或更新的版本，再自己把文件夹改名。 |
-| Open Handoff 文件夹下项目文件夹里的 `.open-handoff-project.json` | `.open-handoff-project.json` | 仍然表明这个文件夹属于哪个项目。新建的文件夹用新名字。 |
-| 环境变量 `OPEN_HANDOFF_*`（`OPEN_HANDOFF_HOME`、`OPEN_HANDOFF_PORT` 等） | `OPEN_HANDOFF_*` | 新名字没设时，旧名字当新名字用。Open Handoff 启动的程序（daemon、类型服务、运行时的命令行）两套名字都拿到。 |
-| 机器策略文件 `/Library/Application Support/Open Handoff/policy.json`、`/etc/open-handoff/policy.json`、`%ProgramData%\Open Handoff\policy.json` | `Open Handoff`、`open-handoff` | 新文件不在时读它（[运行时与更新](integrating/runtime.zh-CN.md)）。 |
-| 自托管站点的数据 `~/.open-handoff-host` | `~/.open-handoff-host` | 没设 `OA_DATA_DIR`、只有旧目录时用它（[自托管](hosting.zh-CN.md)）。 |
-| Motion 配音用的包 `~/.cache/open-handoff/tts` | `~/.cache/open-handoff/media/speech-sdk` | 不再读取。[媒体来源](#媒体声音图片和视频)的 Speech SDK provider 第一次用时把包装进新目录；`~/.cache/open-handoff/tts` 里有它要的那个版本时，原地使用。 |
-
-在 macOS 和 Linux 上，如果你把旧主目录设成了符号链接，迁移会在新位置创建一个指向同一作品库的链接，并保留原来的链接。
-
 ## 首页上的设置
 
 首页（`open-handoff open`，或者 daemon 的地址 `http://127.0.0.1:<port>/`）就是作品库页面，和 Open Handoff Desktop
@@ -313,8 +292,7 @@ Orca 的插件由 Orca 自己装，所以它没开时，**安装**、**升级**�
 Skill 文件夹（装没装都列）和每个装了 Skill 的项目，各自显示版本，可以安装、升级或卸载；**添加项目…** 一次给多个项目各装一份完整的 Skill
 （默认装在 `.agents/skills`，再从 `.claude/skills` 以及你勾选或添加的其他文件夹放一个指向它的链接），**全部升级** 把所有
 旧版本的副本升到这里的版本。**MCP 服务器** 给出粘贴到 MCP 客户端的配置，按客户端的格式。每一行的状态是一个标签（未安装、
-已是最新、可升级……）；列表顶部的 **全部更新** 一次把所有旧版本的插件更新到这里的版本（旁边写着有几个、更新到哪个版本；都已是最新时按钮不可点，
-迁到新名的那种留给那个应用自己的按钮）；操作进行中这一行会显示（「正在安装…」），结果（完成，或出错和出错的那一步）就显示在这一行下面。
+已是最新、可升级……）；列表顶部的 **全部更新** 一次把所有旧版本的插件更新到这里的版本（旁边写着有几个、更新到哪个版本；都已是最新时按钮不可点）；操作进行中这一行会显示（「正在安装…」），结果（完成，或出错和出错的那一步）就显示在这一行下面。
 一行在安装时，其他行照样可以安装或升级。等所有已完成操作的结果都刷新到列表后，就可以再次点击**重新检测**。
 如果你在桌面应用之外改动了插件，可以用它查看最新版本。
 
@@ -817,9 +795,6 @@ open-handoff doctor --harness claude-code      # 在项目里运行；--workspac
 | `local-copies` | 你在每个站点的[本地副本](connecting-agents.zh-CN.md#你电脑上的副本)：从第一次同步到现在，有多少次同步带来或送出了改动，其中多少次两边都有改动，又有多少次要你来选。只在这台电脑上计数，不发到任何地方；经常要你选，就可以让它同步得勤一些（`sharing.syncEvery`）。 |
 | `media` | 语音、转写、图片、配乐、音效和视频各由谁来做，以及 providers 包在哪。某个来源的密钥来自一个这里没设的环境变量，或者绑定的连接器在 `connectors.json` 里没有或被关掉时，给出警告。它只读 `models.json` 和 `connectors.json`：不运行任何来源或连接器，什么都不发出去。 |
 | `keys` | 模型和媒体来源、发送目标的密钥各存在哪里。有密钥没能存进这台电脑的密钥库时给出警告，写明原因和文件里还有几个。它不会打开密钥库。 |
-
-它的 `home` 检查会说 0.23 之前的主目录是不是已经挪过来；旧目录还在用（两个目录都在，或者挪不动）时给出警告和
-处理办法。
 
 doctor 只读取：它不改你的设置，也不改别的应用的设置。
 

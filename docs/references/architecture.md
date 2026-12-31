@@ -97,10 +97,10 @@ checked in recently, the window reports failure or no answer arrives within eigh
 #### The `agents` command
 
 `open-handoff agents …` (`packages/daemon/src/agent-apps/`, wired in `src/bin/open-handoff.ts`) finds the agent apps on a
-computer, reports the Open Handoff plugin in each, and installs, updates, removes and migrates it; Desktop's **Agent
+computer, reports the Open Handoff plugin in each, and installs, updates, repairs and removes it; Desktop's **Agent
 plugins** page (its sidebar's row, the app menu's Agent Plugins…) is a UI over the same engine and shows `--json` output.
 
-- **Contract** (`contract.ts`): `AgentsReport` / `AgentAppStatus` (state `absent | current | outdated | newer | legacy |
+- **Contract** (`contract.ts`): `AgentsReport` / `AgentAppStatus` (state `absent | current | outdated | newer |
   broken | dev`, source, method `cli | copy | guide`, offered actions), `AgentsActionResult`, `AgentGuide`, and every sentence
   a person reads as a code with arguments (`AGENT_CODES`; the command line words them in English, Desktop in its own). The
   skill's places: each `SkillInstall` has its `~` path (`display`) and, in a project, its `project` (folder and skills
@@ -194,7 +194,7 @@ plugins** page (its sidebar's row, the app menu's Agent Plugins…) is a UI over
   named and missing turns npx off too), else the `npx` beside a `node` of 22.13.0 or later (`node --version`, once per
   context; on Windows `node node_modules/npm/bin/npx-cli.js`, else `npx.cmd`) run as `npx -y @doubao-dev/cli@1`, the
   prefix in `Inspection.cliArgs`. Its `install` and `update` are one flow (`installUpdates`: install is offered for a
-  broken plugin, and after an upload no task has loaded yet; there is no `uninstall`, `repair` or `remove-legacy`,
+  broken plugin, and after an upload no task has loaded yet; there is no `uninstall` or `repair`,
   `CliSteps` leaving them out): `dbx auth status`; signed out, `dbx auth login --complete <device code>` with the code
   an earlier run saved (`<home>/agent-plugins/.doubao-sign-in.json`, mode 0600, at most 600 s old, deleted whatever
   happens), else `dbx auth login --begin`, the code saved and `doubao_sign_in {url, code}` thrown (the URL must be
@@ -216,8 +216,8 @@ plugins** page (its sidebar's row, the app menu's Agent Plugins…) is a UI over
   (`drivers/kimi.ts`, macOS only, `detection-other-system` elsewhere) is a `cli` app whose command line is the one
   inside its `.app`, `Contents/Resources/resources/daimon-bundle/bin/kimi-daimon` (a `kimi` on PATH is Kimi Code's own;
   `OPEN_HANDOFF_KIMI_BIN` names another), run with `DAIMON_BUNDLE_NODE_BIN` set to the Node.js the app carries,
-  `…/resources/runtime/node` (`programEnv`). Its `install` and `update` are one flow (`installUpdates`; no `uninstall`,
-  `repair` or `remove-legacy`: Kimi Work has no command that removes a plugin, and its guide says how in the app,
+  `…/resources/runtime/node` (`programEnv`). Its `install` and `update` are one flow (`installUpdates`; no `uninstall`
+  or `repair`: Kimi Work has no command that removes a plugin, and its guide says how in the app,
   `guide-kimi-remove`): `kimi-plugin register-personal <home>/agent-plugins/kimi --share-dir <share> --json` registers
   the managed folder in Kimi Work's Personal plugins without installing it (no sign-in; the app need not run;
   `{"ok": true}`, else `kimi_refused` with Kimi's `error`), refused before it runs with `kimi_installed_elsewhere` while
@@ -266,8 +266,7 @@ plugins** page (its sidebar's row, the app menu's Agent Plugins…) is a UI over
   the global copy through a `~` path, `SkillPlace.light`; `--full` is still taken; the ledger keeps its project; each `--link <dir>` makes `<project>/<dir>/open-handoff`
   a link to the copy, relative, or a junction on Windows (`files.ts` `linkFolder`), replacing a copy of the skill there
   and refusing anything else, the ledger keeping the links with the copy and the report giving the ones that lead to it
-  as `SkillInstall.links`), `skill update` (a copy under the old name is written under the new one and the old folder
-  removed; links stay), `skill remove` (the copy and its links; a link's path names its copy), and the MCP server entry
+  as `SkillInstall.links`), `skill update` (links stay), `skill remove` (the copy and its links; a link's path names its copy), and the MCP server entry
   `agents list` prints. Desktop installs a whole copy (`--full`, the default) into several projects, and updates every older copy
   (Update All), and every app's older plugin (Update all, the apps `agents update --all` updates), as a queue of these
   commands, one at a time.
@@ -338,17 +337,10 @@ It is a Harness API host like the examples, built on `@openhandoff/harness-kit`:
   view is hidden meanwhile). A tab with `saved` null is never asked about.
 - **Single instance and links** (`apps/desktop/src/links.ts`): `app.requestSingleInstanceLock` on the userData folder
   (so per home in development and test runs); a second start's arguments come as `second-instance`'s
-  `additionalData`. `open-handoff://artifact/<id>` is the only link taken (start arguments, `open-url` queued before
-  ready, second starts; `open-handoff://artifact/<id>`, of before the rename, too). The app never registers the
-  scheme; a package declares both in `Info.plist` only with `OA_DESKTOP_URL_SCHEME=1`
+  `additionalData`. `open-handoff://artifact/<id>` and `open-handoff://install?entry=…` are the links taken (start arguments, `open-url` queued before
+  ready, second starts). The app never registers the
+  scheme; a package declares it in `Info.plist` only with `OA_DESKTOP_URL_SCHEME=1`
   (`apps/desktop/scripts/info-plist.ts`).
-- **Names of before the rename** (`apps/desktop/src/legacy.ts`, the only place they are spelled): an app updated in
-  place from Open Handoff 0.19.x renames `~/Library/Application Support/Open Handoff` to `Open Handoff` before the
-  single-instance lock (a link left at the old path; the old folder kept while an app of before runs in it or the
-  rename fails), keeps the keychain item "Open Handoff Safe Storage" for a session folder made before
-  (`safe-storage.json`), renames the `persist:open-handoff-*` partitions, and reads `~/Applications/Open Handoff Apps`
-  beside the install folder of now (its apps stay there). Each desktop release carries the update files 0.19.x apps
-  read (`desktop-updates-darwin-arm64.json`, `Open-Handoff-<version>-darwin-arm64.zip`).
 - **Missing folders**: the Library API's `ArtifactView.folderMissing` (true when the record's `root` is not on disk;
   additive, optional) marks an artifact whose folder went away outside the app. Its tab loads no Shell and offers
   Relocate… (`artifacts.relocate`) and Remove from Library (`artifacts.delete`, which forgets the record only).
@@ -449,7 +441,7 @@ It is a Harness API host like the examples, built on `@openhandoff/harness-kit`:
   the browser when neither worked, or the running app declined. A host that shows the page itself (`host.open` of the
   caller) comes first and is unaffected. `Artifact open` answers `opened_in: "desktop"`; doctor's conformance open
   step warns on it. The launcher has unit tests only, no run on a real machine.
-- **Profile**: a development build refuses the default home (and the one from before 0.23) and port 4800 and keeps Electron's folders under
+- **Profile**: a development build refuses the default home and port 4800 and keeps Electron's folders under
   `<home>/desktop/`; so does a test-mode run of the packaged app. Test mode only: `--locale`, `--theme` (both before
   the settings), `--thumbnails`, `--offline` (every session's requests past this computer refused and listed).
 - **Packaging** (`apps/desktop/scripts/package.ts`): a folder-form arm64 `.app`, the code in `app.asar`, the runtime
@@ -458,8 +450,7 @@ It is a Harness API host like the examples, built on `@openhandoff/harness-kit`:
   `artifact-app.ts`, `renderer/src/InstallAppDialog.tsx`): **Install as App…** in a card's More menu (the library
   page's `cardActions`), a sidebar row's and a tab's right-click menu and the File menu opens one dialog (unavailable,
   available, installing, installed, needs repair). An APFS clone of the packaged app in
-  `~/Applications/Open Handoff Apps/` (apps installed before the rename stay in `~/Applications/Open Handoff Apps/`,
-  read beside it), with its own display name, bundle id and type icon and
+  `~/Applications/Open Handoff Apps/`, with its own display name, bundle id and type icon and
   `Contents/Resources/artifact-app.json`, signed ad hoc on the outer package; records in `<home>/desktop/apps/`
   (`installing`, `installed`, `uninstalling`, `refreshing`), checked again at every start. Uninstall asks a running app
   to quit through its record (its pid in `running.json`; 15 s, then given up), then the package goes to the Trash,
@@ -513,7 +504,7 @@ The 0.27.0 and 0.28.0 manual retries use pinned Windows and macOS test fixes dur
 The 0.31.1 retry uses the library response type from `55c7f809` for TypeScript checks on both platforms and restores the
 tag before packaging. The development tests have their own unmodified copy of that tag. The release build
 requires a clean checkout of the tag. Its publisher (`scripts/release.ts`) validates tag/source/signer and hashes and uploads only public
-ZIP/DMG/checksums/report/update feed (plus the 0.19.x apps' ZIP and feed) and the Windows installer/ZIP/checksums/report
+ZIP/DMG/checksums/report/update feed and the Windows installer/ZIP/checksums/report
 to an independent `desktop-v*` GitHub Release,
 preserving existing assets and npm's Latest release. It checks existing bytes before a batch upload, verifies
 the complete draft, and verifies anonymous downloads in a fresh directory after publication. `src/app-update.ts` owns desktop update state and scheduling;
@@ -1986,37 +1977,6 @@ one per artifact where the adapter names it (`sendChoiceOf`, Sheets). Only the b
   `similarTo` and `relatedTo` to it. `inFolder` makes an artifact at a workspace's top count as the workspace's (in
   every mode). A refused precondition (`if_match` conflict) carries `executionStatus: "not_executed"`, set by the
   dispatcher only (an action's own is removed). Tested in `packages/daemon/test/workspace-confinement.test.ts`.
-- **Names from before 0.23** (when Open Handoff was "Open Handoff"): the new names are the only ones written; the
-  old ones are read where installs, older runtimes or a person's files still use them, and are defined only in
-  `packages/harness-kit/src/legacy.ts` (exported as `@openhandoff/harness-kit/legacy` and from `.`),
-  `packages/daemon/src/legacy.ts` and one small module per other package. Every process entry first imports a
-  side-effect module that calls `adoptLegacyEnv` (each `OPEN_HANDOFF_*` variable copied to its `OPEN_HANDOFF_*`
-  name when that one is unset; an empty value counts as set): `packages/daemon/src/bin/legacy-env.ts`,
-  `packages/type-server/src/legacy-env.ts` (the same rule inline, so the self-hosted site, which imports the type
-  server, does not depend on the kit), the skill's `open-handoff.mjs`, the plugins' servers and extensions, the
-  examples, and the kit's `createHarness`/`ensureDaemon` for the env they are given; a type server built with the SDK
-  reads either name (`envOrLegacy` in `packages/server-sdk/src/legacy-env.ts`, for a daemon of 0.22). Children get
-  both spellings (`withLegacyEnv`: the daemon's type servers in `servers.ts`, the kit's daemon start, which also sets
-  `OPEN_HANDOFF_HOME` to the home it found so an older runtime uses the same one). `resolveHomeDetail` finds the home
-  (`paths.ts` `homeResolution()` keeps it): a named home that is not one of the two defaults is used as is; else, with
-  `~/.agents/open-handoff` a folder, it is used unless `~/.agents/open-handoff` is a real folder too, then the old
-  one is used and nothing moves (`both`); with only the old one, it is renamed to the new path and a link (a junction
-  on Windows, built at a temporary path before renaming it into place) is left at the old one (`moved`; if the link
-  cannot be made the rename is undone, and a failed rename uses the old one, `move-failed`). A user-created POSIX
-  symlink is copied to the new path with exclusive creation, so a concurrent migration cannot replace it with a link
-  to itself. With neither home, it uses the new path. It checks the new folder before the old one, treats two
-  observations of the same directory as one home, and retries briefly on contention before falling back. The result
-  is cached per user home. The daemon logs the
-  choice's `note` to `daemon.log`, and the `home` doctor check warns with its `fix` for `both` and `move-failed`.
-  Desktop's `profile.ts` resolves it only for an unguarded run (`findHome`), and a guarded one refuses either default.
-  Also read: the project file `.agents/open-handoff/settings.json` when the new one is missing
-  (`projectSettingsFileIn`; `config set --project` writes whichever exists), the project marker
-  `.open-handoff-project.json`, `~/OpenHandoff` as the default `homeWorkspace` when `~/OpenHandoff` is missing
-  (`defaultHomeWorkspace`, also Desktop's `folders.ts`), the machine policy file under `Open Handoff`/`open-handoff`
-  (`newOrLegacy`), the host's `~/.open-handoff-host` (`dataDirOf`) and the motion type's old TTS cache. Tested in
-  `packages/harness-kit/test/legacy.test.ts`, `packages/daemon/test/legacy-names.test.ts`,
-  `packages/type-server/test/legacy-env.test.ts`, `packages/host/test/data-dir.test.ts` and
-  `packages/daemon/test/legacy-home.test.ts`. User docs: `docs/settings.md#names-from-before-023`.
 
 - **Types people make**: `open-handoff types new | check | from | enable | disable | trust | untrust | list` and the
   Library routes `types.new`, `types.check`, `types.from`, `types.enable`, `types.disable`, `types.trust`
@@ -3085,7 +3045,7 @@ Agent apps integrate through the Harness API, JSON-RPC 2.0 over the WebSocket `/
 | `harness-skill.ts` | `skill.get` and `commands.list`: the skill and the per-type commands rendered for a harness. The menu lists built-in types, other types, then templates with their `base`; a marketplace's template goes by its entry. |
 | `harness-embed.ts`, `harness-view.ts` | Declared host origins and view tickets for top-level views; `view.open` (this daemon's own artifacts only, `localArtifactIdOf`; no session); `view.resume` (a view goes on with a new connection of its harness); `view.context` for the owner session. |
 | `ownership.ts`, `release-guard.ts` | Which session owns an artifact (and when that moves); artifacts written by a newer type release are read-only. |
-| `runtime.ts`, `cli-runtime.ts`, `sea.ts` | Runtimes on this computer, update policy and checked updates, `open-handoff runtime …` (`runtime pack` runs without a daemon, on the kit's `packRuntime`); the single executable's entry (`scripts/build-sea.mjs`). Updates always come from `@openhandoff/cli`, also when the running runtime is the bridge `@open-handoff/cli` 0.23.0 (`REGISTRY_SCOPES`: an `.npmrc` registry for either scope, the new one first); a runtime registered by a 0.22 adapter is copied in as well. |
+| `runtime.ts`, `cli-runtime.ts`, `sea.ts` | Runtimes on this computer, update policy and checked updates, `open-handoff runtime …` (`runtime pack` runs without a daemon, on the kit's `packRuntime`); the single executable's entry (`scripts/build-sea.mjs`). Updates come from `@openhandoff/cli`. |
 | `runtime-download.ts` | Downloading and installing one runtime version, with nothing of the daemon (Node built-ins, the kit's runtime folders, the protocol's error), exported as `@openhandoff/daemon/runtime-download`: the machine policy (`machineOff`), the registry of npm's configuration (`npmRegistryUrl`: `$npm_config_*`, the user `.npmrc`, then the global npmrc `$NPM_CONFIG_GLOBALCONFIG` names), https only but for loopback, `fetchPackument`, the sha512 check, the tarball reader (plain files and folders only), and `installVersion` (a staging folder renamed into `<home>/runtime/<version>/`; the second of two installs at once drops its own). `runtime.ts` and the light launcher share it. |
 | `light-launcher.ts` | The launcher of a light plugin, exported as `@openhandoff/daemon/light-launcher` and bundled with each plugin's settings (`LightPlugin`: harness, credential patterns, the lines for its agent, its folder) into the skill's `scripts/open-handoff.mjs` (`plugins/doubao/src/`, `plugins/minimax/src/`): it picks the highest runtime here at least the plugin's version, within the pin and the Harness API range, downloads exactly that version when there is none (never for `hook`, which then exits 0), runs it with the plugin's harness and `OPEN_HANDOFF_PLUGIN_DIR`, the credentials taken out, and answers `runtime-path`. |
 | `plugin-off.ts` | What a plugin's commands answer in a session started with `OPEN_HANDOFF_PLUGIN=off`. |
@@ -3101,7 +3061,7 @@ the daemon's of the newest runtime a host registered, and `ensureDaemon`'s of an
 package manager replaces in place, which then starts from its copy; `pruneShared` in the daemon's `runtime.ts` removes the
 old ones: three stay in a shared home, one app's own keeps the version that runs), `runtime-pack.ts` (`packRuntime`:
 a runtime folder with some of the built-in types, below), `daemon.ts` (`ensureDaemon`; a host's `daemon.spawn` starts
-the process itself, as an Electron app does with `utilityProcess.fork`), `host.ts` (`host.json`: `declareHost`, `servesHost`), `templates.ts` (`Harness.templates`, over the Library API), `skill.ts`, `context.ts`, `legacy.ts` (the names before 0.23), `embed/` and `testing.ts`.
+the process itself, as an Electron app does with `utilityProcess.fork`), `host.ts` (`host.json`: `declareHost`, `servesHost`), `templates.ts` (`Harness.templates`, over the Library API), `skill.ts`, `context.ts`, `legacy.ts` (home and env helpers), `embed/` and `testing.ts`.
 A runtime made by `packRuntime` (`open-handoff runtime pack`) lists its types in `vendor/runtime.json`; without that
 list a runtime has all of them. The rules that follow from it: `runtimeInfo().types` and `coversTypes` in `runtimes.ts`
 decide which runtime starts and whether a running daemon (`types` in `daemon.json`) will do, so one with fewer types than
@@ -3109,10 +3069,6 @@ the caller's is replaced and one with more is kept; `runtimeFolderName` names th
 daemon's `builtin-types.ts` (`packagedTypes`) and `embedding-host.ts` (`builtinsHere`, `refusalHere`) treat a type that is
 not there like one `host.json` does not offer, with a reason of its own; `packagedNotes` refuses to start such a runtime
 in the shared home, and `RuntimeManager` neither records nor adopts it there.
-A runtime folder built here also answers to its names before the rename (`LEGACY_RUNTIME` in `runtimes.ts`; the folder's
-`scripts/open-handoff.mjs`, `vendor/open-handoff.mjs` and `openHandoff.protocols`, see
-`docs/references/build-test-release.md`), so the kit and daemon of 0.22 inside plugins installed then find, copy and
-start it; this kit reads either entry and either field, and keeps the old runtime variables out of a started daemon.
 Shell-side, `packages/shell/src/shell/bridge.ts`, `view-channel.ts` and `lib/host-origins.ts` speak the host messages
 of `packages/protocol/src/shell.ts`. `bridge.ts` relays the page's `saved` and `leaveLosesWork` to the host as `saved`
 (deduplicated, `null` while a page loads); `caps.switcher` (`offersSwitch` in `shell/model.ts`) drops the title menu's
@@ -3121,21 +3077,6 @@ title, which sends `close` as Close does (`closeShell`), and leaves Close out. `
 `shell/model.ts`) puts Open in browser in the title menu in place of Open in new tab; `openInBrowser` in `bridge.ts`
 sends `open_browser` with `browserAddress` (the Shell's address at the last `place`, else its own fragment, without
 `oa_view`), which `toHostMessage` passes to an undeclared host too.
-
-Names from before the rename are kept in `packages/protocol/src/legacy-wire.ts` (browser storage keys also in
-`packages/runtime/src/legacy-storage.ts` and `packages/shell/src/lib/legacy-storage.ts`): the subprotocol
-`open-handoff-harness`, `/api/open-handoff.*` and `/__open-handoff/*`, `X-Open-Handoff-*` headers, the
-`openHandoff` marker and envelope key, `open-handoff.*` reserved actions, `open-handoff://`, `/_/openhandoff:*`,
-`window.openHandoff` and `window.openhandoff`, the `OPEN_HANDOFF_*` variables a type server reads, and the manifest's
-`openHandoff` fields. What comes in under an older name is rewritten to the new one where it enters (`adoptLegacyRequest`
-in the daemon's, hosts' and type servers' request handlers; `adoptLegacyEnvelope` for messages; `adoptLegacyManifest`).
-Toward a peer that may be older, messages carry both keys (`withLegacyEnvelope`), HTTP asks the new path and, on a 404,
-the older one, remembered per peer (`fetchCurrentOrLegacy`), and an adapter that asked only for the older subprotocol, or
-attached at the older poll path, gets wakes whose `source.kind` is `open-handoff.event` (`wakeForPeer` in
-`harness.ts`); a socket by the older subprotocol is also sent `open-handoff://` links as `open-handoff://`
-(`linksForPeer`, in its `send`). The kit's `readDaemon`, `daemonHealth` and `api` find and call a 0.22 daemon still
-running at its older paths (`daemonFetch` in `packages/harness-kit/src/daemon.ts`), so it is replaced like any older
-daemon; the doctor's remote probes retry a remote type server's older paths too.
 
 What the Shell's bar shows is one model, `barSlots` in `packages/shell/src/shell/bar.ts`, from the boot, the role
 (`roleOf`) and the host (`caps.toolbar`, `caps.home`): the local owner, a type server's own Shell and its guests, a cloud site's

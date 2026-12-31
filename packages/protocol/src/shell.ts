@@ -29,10 +29,6 @@
  *
  * Messages only go to, and are only accepted from, the origin each side
  * named.
- *
- * Before the rename the field was `openHandoff`: a peer that may be older (a host page on an older `harness-kit`, a
- * page served by a type server on an older `server-sdk`) gets both fields, and a message with only the older one is
- * read as if it had the new one (`withLegacyEnvelope` and `adoptLegacyEnvelope` in `legacy-wire.ts`).
  */
 
 import type { SampleStreamEvent } from './sample.ts';

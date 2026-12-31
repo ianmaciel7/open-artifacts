@@ -5,8 +5,7 @@ the page's own scripts run. `window.openHandoff.use(name)` resolves to the capab
 or to `null` when it is not declared or not available here. A declared capability is also a property from the start
 (`window.openHandoff.db`), but `use()` is the call that works everywhere.
 
-`window.claude` is the same object, so a page written for claude.ai runs as it is, and so is `window.openHandoff`, the
-name before the rename. Write `window.openHandoff` in a new page.
+`window.claude` is the same object, so a page written for claude.ai runs as it is. Write `window.openHandoff` in a new page.
 
 Declare capabilities with `Artifact` `publish`'s `capabilities` argument (see `SKILL.md`). `artifact`,
 `permissions` and `hot` are always there, and so is `embed` on this computer and on a site; every other one needs

@@ -44,7 +44,7 @@ test('claude-code: enabledPlugins false is reported as turned off', async () => 
   assert.ok(codes(status).includes('disabled'));
 });
 
-test('claude-code: empty registries are absent; a leftover old marketplace is a note and remove-legacy', async () => {
+test('claude-code: empty registries are absent', async () => {
   const empty = world({ programs: ['claude'] });
   empty.plant('claude/uninstalled');
   const none = await statusOf(empty, 'claude-code');
@@ -84,7 +84,7 @@ test('claude-code: a marketplace of the name from another folder is another sour
   assert.deepEqual(codes(status), ['replaces-other-source']);
 });
 
-test('codex: installed (cached version), the old name alone (legacy), both, and CODEX_HOME', async () => {
+test('codex: installed (cached version) and CODEX_HOME', async () => {
   const w = world({ programs: ['codex'] });
   w.plant('codex/installed');
   const status = await statusOf(w, 'codex');
@@ -95,7 +95,7 @@ test('codex: installed (cached version), the old name alone (legacy), both, and 
   assert.equal((await statusOf(w, 'codex', ctx)).plugin.state, 'absent');
 });
 
-test('copilot: enabled true is installed, false (left by uninstall) is not; the old name enabled with its plugin gone is dangling', async () => {
+test('copilot: enabled true is installed, false (left by uninstall) is not', async () => {
   const w = world({ programs: ['copilot'] });
   w.plant('copilot/installed');
   manifestAt(join(w.market, 'copilot'), 'plugin.json', 'open-handoff', '0.25.0');

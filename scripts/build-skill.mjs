@@ -11,11 +11,8 @@
  *                                                  folder of an installed extension package; an installed copy's
  *                                                  extension rewrites it with the installed types (never in this repo)
  *   skills/open-handoff/scripts/open-handoff.mjs the command the agent runs: points the daemon at vendor/ (tracked)
- *   skills/open-handoff/scripts/open-handoff.mjs  the entry's name before the rename, a shim that runs the one above,
- *                                                  for the harness-kit and daemon of 0.22 (tracked; scripts/legacy-runtime.mjs)
  *   skills/open-handoff/vendor/                   built here, git ignores it:
  *     open-handoff.mjs                            the daemon and its CLI, one Node ESM file
- *     open-handoff.mjs                             the bundle's name before the rename: a shim, for the 0.22 daemon
  *     shell/, home/                                the Shell every artifact page opens in, and the home page
  *     frame-host/                                  the type server of original hosted types (found next to open-handoff.mjs)
  *     harnesses/                                   the harness profiles
