@@ -88,6 +88,14 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           OA_WRANGLER_OVERRIDES: ${{ vars.OA_WRANGLER_OVERRIDES }}
+          OA_SIGNING_KEYS: ${{ secrets.OA_SIGNING_KEYS }}
+          OA_OWNER_KEY: ${{ secrets.OA_OWNER_KEY }}
+          SECRETS_FILE: ${{ runner.temp }}/worker-secrets.json
         run: |
           node ../../.github/fork/wrangler-config.mjs
-          ./node_modules/.bin/wrangler deploy -c wrangler.local.jsonc
+          node -e '
+            const { OA_SIGNING_KEYS, OA_OWNER_KEY, SECRETS_FILE } = process.env;
+            if (!OA_SIGNING_KEYS || !OA_OWNER_KEY) throw new Error("Set the OA_SIGNING_KEYS and OA_OWNER_KEY secrets.");
+            require("fs").writeFileSync(SECRETS_FILE, JSON.stringify({ OA_SIGNING_KEYS, OA_OWNER_KEY }), { mode: 0o600 });'
+          trap 'rm -f "$SECRETS_FILE"' EXIT
+          ./node_modules/.bin/wrangler deploy -c wrangler.local.jsonc --secrets-file "$SECRETS_FILE"
