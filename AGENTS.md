@@ -69,6 +69,21 @@ Tests must pass on both platforms. See "Tests that also run on Windows" in `docs
 - Once a task is complete and verified, proactively merge the changes into `main`.
 - When merging into `main`, squash all commits for the task into a single commit on `main` (e.g. `git merge --squash <branch>` and commit), keeping any `Co-authored-by` trailers.
 
+## Which branch holds an issue (this fork)
+
+Before working on issue `N`, look for its pull request (drafts included):
+
+```bash
+gh api 'repos/{owner}/{repo}/pulls?state=open&per_page=100' --jq '.[] | select(.user.login != "dependabot[bot]" and ((.body // "") | test("(close[sd]?|fix(e[sd])?|resolve[sd]?):? +#N\\b"; "i"))) | "#\(.number) \(.head.ref)"'
+```
+
+- Found one: check out that branch and continue. Never open a second branch or pull request for the issue.
+- Found none: open a **draft** pull request with your first push, with `Closes #N` in its description. That link fills
+  the issue's and the pull request's Development section. A new branch of your own is named `N-short-title`.
+- No issue for the change: create one. Only an upstream sync or a similar chore takes the `no-issue` label instead.
+
+The `Linked issue` check enforces this. Changes reach `main` through the pull request, not by a direct merge.
+
 ## Issue attribution
 
 When a commit addresses a GitHub issue, include the issue author as a co-author by default. Leave a blank line after

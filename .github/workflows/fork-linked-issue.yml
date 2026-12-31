@@ -1,0 +1,34 @@
+# This fork only. Fails a pull request that links no open issue, or that starts a second branch for one that already
+# has a pull request. Read-only token. See .github/fork/linked-issue.mjs.
+name: Linked issue (fork)
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize, ready_for_review, labeled, unlabeled]
+
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+
+concurrency:
+  group: linked-issue-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  linked-issue:
+    name: Linked issue
+    if: github.repository != 'openartifactsai/open-artifacts'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: node --test .github/fork/linked-issue.test.mjs
+      - run: node .github/fork/linked-issue.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
