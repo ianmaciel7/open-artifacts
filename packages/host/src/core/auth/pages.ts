@@ -52,18 +52,14 @@ details[open] summary::after { content: "▴"; }
 .or { display: flex; align-items: center; gap: 12px; font-size: 13px; margin: 6px 0 16px; }
 .or::before, .or::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
 .aside { font-size: 13px; text-align: center; margin: 2px 0 14px; }
+.rows ~ .aside { margin: 20px 0 0; }
 .aside a { color: var(--muted); }
 .note { font-size: 12px; margin: 14px 0 0; }
 a { color: var(--accent); overflow-wrap: anywhere; }
-/* A settings page: a title, then each section as a heading, one line about it and its rows in one group. */
-body.settings { place-items: start center; padding: 24px 16px 48px; }
-.settings main { width: min(600px, 100%); background: none; border: 0; padding: 0; }
-.settings h1 { font-size: 24px; margin: 0 0 4px; }
-.settings h2 { font-size: 15px; margin: 32px 0 2px; }
-.settings h2 + p { font-size: 13px; margin: 0 0 10px; }
-.back { display: inline-flex; align-items: center; min-height: 44px; margin: 0 0 4px; font-size: 13px; color: var(--muted); }
-.rows { list-style: none; margin: 0; padding: 0 16px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
-.rows li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; padding: 12px 0; min-height: 64px; }
+/* The account page: the same card, each section a heading over its rows. */
+h2 { font-size: 13px; margin: 24px 0 2px; color: var(--muted); }
+.rows { list-style: none; margin: 0; padding: 0; }
+.rows li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; padding: 10px 0; }
 .rows li + li { border-top: 1px solid var(--line); }
 .rows li > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .rows li > div span { display: block; font-size: 13px; color: var(--muted); }
@@ -74,7 +70,8 @@ summary.button.small::after { content: none; }
 .rows details[open] { flex-basis: 100%; }
 .rows details[open] summary { width: fit-content; margin: 8px 0 8px auto; }
 .rows details p { font-size: 13px; margin: 0 0 8px; text-align: right; }
-.rows details .button.small { margin: 0 0 0 auto; color: var(--warn); }
+.rows details .button.small { margin: 0 0 0 auto; }
+.rows + details p { font-size: 13px; text-align: center; margin: 0 0 8px; }
 .brand { display: block; height: 32px; width: auto; max-width: 100%; margin: 0 0 16px; }
 @media (prefers-reduced-motion: reduce) { * { transition: none; } }
 `;
@@ -115,8 +112,6 @@ export interface PageOptions {
   scripts?: readonly string[];
   /** One of the scripts may add a web app manifest, as a `data:` address. */
   manifest?: boolean;
-  /** A full settings page (sections of rows) instead of the one centred card. */
-  settings?: boolean;
   /** More headers (`Set-Cookie`, `Retry-After`…). */
   headers?: HeadersInit;
 }
@@ -148,7 +143,7 @@ export async function htmlPage(options: PageOptions): Promise<Response> {
     // iOS draws no SVG here.
     (options.site?.icon && !isSvgIconUrl(options.site.icon) ? `<link rel="apple-touch-icon" href="${escapeHtml(options.site.icon)}">` : '') +
     `<style>${PAGE_CSS}</style></head>` +
-    `<body${options.settings ? ' class="settings"' : ''}><main>${options.body}</main>${scripts.map((s) => `<script>${s}</script>`).join('')}</body></html>`;
+    `<body><main>${options.body}</main>${scripts.map((s) => `<script>${s}</script>`).join('')}</body></html>`;
   const headers = new Headers(options.headers);
   headers.set('content-type', 'text/html; charset=utf-8');
   headers.set('cache-control', 'no-store');

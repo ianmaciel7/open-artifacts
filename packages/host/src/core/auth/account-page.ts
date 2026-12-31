@@ -29,23 +29,19 @@ interface Words {
   back: string;
   signIn: string;
   methods: string;
-  methodsAbout: string;
   ownerKey: string;
   password: string;
   notSet: string;
   setPassword: string;
   changePassword: string;
   sessions: string;
-  sessionsAbout: string;
   thisDevice: string;
   unknownDevice: string;
   lastActive(when: string): string;
   signOut: string;
   others: string;
-  othersAbout: string;
   othersWarning: string;
   agents: string;
-  agentsAbout: string;
   noAgents: string;
   can(scopes: string[]): string;
   connected(when: string): string;
@@ -58,27 +54,23 @@ interface Words {
 }
 
 const EN: Words = {
-  title: 'Account',
-  back: '← Library',
+  title: 'Your account',
+  back: 'Back to the library',
   signIn: 'Sign in to see your account.',
   methods: 'Sign-in methods',
-  methodsAbout: 'How you get into this account.',
   ownerKey: 'Owner key',
   password: 'Email and password',
   notSet: 'Not set',
   setPassword: 'Set password',
   changePassword: 'Change password',
   sessions: 'Sessions',
-  sessionsAbout: 'Browsers and devices signed in now. Sign out any you do not recognise.',
   thisDevice: 'This device',
   unknownDevice: 'Unknown device',
   lastActive: (when) => `Active ${when}`,
   signOut: 'Sign out',
   others: 'Sign out all other sessions',
-  othersAbout: 'This device stays signed in.',
   othersWarning: 'Every other browser and device will have to sign in again.',
   agents: 'Connected agents',
-  agentsAbout: 'Agents and apps that can act on your behalf.',
   noAgents: 'No agent is connected.',
   can: (scopes) => `Can ${new Intl.ListFormat('en').format(scopes)}`,
   connected: (when) => `Connected ${when}`,
@@ -96,27 +88,23 @@ const EN: Words = {
 };
 
 const ZH: Words = {
-  title: '账号',
-  back: '← 资料库',
+  title: '你的账号',
+  back: '返回资料库',
   signIn: '登录后查看你的账号。',
   methods: '登录方式',
-  methodsAbout: '进入这个账号的方式。',
   ownerKey: '所有者密钥',
   password: '邮箱和密码',
   notSet: '未设置',
   setPassword: '设置密码',
   changePassword: '修改密码',
   sessions: '会话',
-  sessionsAbout: '当前已登录的浏览器和设备。不认识的请退出。',
   thisDevice: '当前设备',
   unknownDevice: '未知设备',
   lastActive: (when) => `${when}活跃`,
   signOut: '退出登录',
   others: '退出所有其他会话',
-  othersAbout: '当前设备保持登录。',
   othersWarning: '其他浏览器和设备都需要重新登录。',
   agents: '已连接的 agent',
-  agentsAbout: '可以代表你操作的 agent 和应用。',
   noAgents: '还没有连接任何 agent。',
   can: (scopes) => `可以${new Intl.ListFormat('zh-CN').format(scopes)}`,
   connected: (when) => `连接于${when}`,
@@ -195,7 +183,7 @@ export function accountRoutes<C extends BaseCtx>(router: Router<C>, deps: Provid
       `<details><summary class="button secondary small danger">${escapeHtml(label)}</summary><p>${escapeHtml(warning)}</p>${submit}</details>`;
     const row = (title: string, details: string[], action = '') =>
       `<li><div><strong>${title}</strong>${details.map((d) => `<span>${escapeHtml(d)}</span>`).join('')}</div>${action}</li>`;
-    const section = (heading: string, about: string, rows: string[]) => `<h2>${escapeHtml(heading)}</h2><p>${escapeHtml(about)}</p><ul class="rows">${rows.join('')}</ul>`;
+    const section = (heading: string, rows: string[]) => `<h2>${escapeHtml(heading)}</h2><ul class="rows">${rows.join('')}</ul>`;
 
     const methods = new Set(identities.map((i) => i.provider));
     const canSetPassword = providerById(ctx.config, PASSWORD_PROVIDER, deps) !== undefined && user.email !== null && user.emailVerified;
@@ -217,7 +205,8 @@ export function accountRoutes<C extends BaseCtx>(router: Router<C>, deps: Provid
         isCurrent(s) ? '' : form('session', w.signOut, name, s.idHash),
       );
     });
-    if (sessions.length > 1) sessionRows.push(row(escapeHtml(w.others), [w.othersAbout], confirm(w.signOut, w.othersWarning, form('others', w.others, ''))));
+    const signOutOthers =
+      sessions.length > 1 ? `<details><summary>${escapeHtml(w.others)}</summary><p>${escapeHtml(w.othersWarning)}</p>${form('others', w.signOut, '')}</details>` : '';
 
     const plain = (text: string) => text.toLowerCase().replace(/[^a-z0-9]/g, '');
     const agentRows = agents.map((t) => {
@@ -232,13 +221,14 @@ export function accountRoutes<C extends BaseCtx>(router: Router<C>, deps: Provid
 
     const done = new URL(request.url).searchParams.get('done');
     const body =
-      `<a class="back" href="/">${escapeHtml(w.back)}</a>` +
       `<h1>${escapeHtml(w.title)}</h1><p>${escapeHtml(user.email ? `${user.name} · ${user.email}` : user.name)}</p>` +
       (done === 'session' || done === 'others' || done === 'agent' ? `<p role="status">${escapeHtml(w.done[done])}</p>` : '') +
-      section(w.methods, w.methodsAbout, methodRows) +
-      section(w.sessions, w.sessionsAbout, sessionRows) +
-      section(w.agents, w.agentsAbout, agentRows.length > 0 ? agentRows : [`<li><div><span>${escapeHtml(w.noAgents)}</span></div></li>`]);
-    return htmlPage({ title: w.title, site: pageSite(ctx), body, lang, settings: true, ...(me.setCookie ? { headers: { 'set-cookie': me.setCookie } } : {}) });
+      section(w.methods, methodRows) +
+      section(w.sessions, sessionRows) +
+      signOutOthers +
+      section(w.agents, agentRows.length > 0 ? agentRows : [`<li><div><span>${escapeHtml(w.noAgents)}</span></div></li>`]) +
+      `<p class="aside"><a href="/">${escapeHtml(w.back)}</a></p>`;
+    return htmlPage({ title: w.title, site: pageSite(ctx), body, lang, ...(me.setCookie ? { headers: { 'set-cookie': me.setCookie } } : {}) });
   });
 
   router.post(ACCOUNT_PATH, async (request, ctx) => {
