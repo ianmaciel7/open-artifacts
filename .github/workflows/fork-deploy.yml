@@ -17,6 +17,8 @@ on:
 
 permissions:
   contents: read
+  # To download the bundle from the Check run that triggered this one.
+  actions: read
 
 concurrency:
   # One publication at a time. Of several waiting, only the newest stays queued: a batch of merges is one deploy.
@@ -67,14 +69,29 @@ jobs:
             package-lock.json
             deploy/cloudflare/package-lock.json
 
+      # A run started by hand has no Check run to take a bundle from, so it builds its own.
       - name: Build
-        if: steps.tip.outputs.publish == 'true'
+        if: steps.tip.outputs.publish == 'true' && github.event_name == 'workflow_dispatch'
         run: |
           npm ci
           npm run build
           cd deploy/cloudflare
           npm ci
           npm run build
+
+      - name: Install wrangler
+        if: steps.tip.outputs.publish == 'true' && github.event_name == 'workflow_run'
+        working-directory: deploy/cloudflare
+        run: npm ci
+
+      - name: Take the bundle Check built for this commit
+        if: steps.tip.outputs.publish == 'true' && github.event_name == 'workflow_run'
+        uses: actions/download-artifact@v8
+        with:
+          name: worker-bundle
+          path: deploy/cloudflare/dist
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
 
       - name: Check the bundle (uploads nothing)
         if: steps.tip.outputs.publish == 'true'
