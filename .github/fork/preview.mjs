@@ -10,14 +10,35 @@ import { parseJsonc } from './wrangler-config.mjs';
 
 export const PREFIX = 'oh-preview-';
 
+/**
+ * Whether a failed `wrangler delete` still left no Worker: there was none (10007), or wrangler deleted it and then could not
+ * list the KV namespaces of Workers Sites, which the API token may not read and a preview never has.
+ */
+export function workerGone(output) {
+  return /10007|does not exist|\/storage\/kv\/namespaces\)/.test(output);
+}
+
 /** The preview Worker's secrets. Without a signing key each deploy makes its own, which only signs people out. */
 export function previewSecrets({ OA_SIGNING_KEYS, OA_OWNER_KEY }) {
   if (!OA_OWNER_KEY) throw new Error('Set the PREVIEW_OWNER_KEY secret.');
   return { OA_SIGNING_KEYS: OA_SIGNING_KEYS || randomBytes(48).toString('base64'), OA_OWNER_KEY };
 }
 
+/**
+ * The sign-in screen as production shows it: e-mail and password, and a Google button with placeholder values, so no
+ * production credential reaches a preview. Only for a build that knows the placeholder; another keeps the owner key alone.
+ */
+const SIGN_IN_SCREEN = {
+  OA_AUTH: JSON.stringify([
+    { kind: 'owner-key' },
+    { kind: 'password' },
+    { kind: 'better-auth', clientId: 'preview-placeholder', clientSecret: 'preview-placeholder' },
+  ]),
+  OA_OWNERS: 'preview@example.com',
+};
+
 /** The preview's config: the template, with only the account, zone and subdomain taken from production's overrides. */
-export function previewConfig(template, production, pr, databaseId) {
+export function previewConfig(template, production, pr, databaseId, { signInScreen = false } = {}) {
   if (!/^[1-9]\d*$/.test(String(pr))) throw new Error(`Not a pull request number: ${pr}`);
   const account = production.account_id;
   const zone = production.routes?.[0]?.zone_name;
@@ -41,6 +62,7 @@ export function previewConfig(template, production, pr, databaseId) {
       OA_SIGNUP: 'owners-only',
       OA_PUBLIC_ACCESS: 'false',
       OA_GUESTS: 'false',
+      ...(signInScreen ? SIGN_IN_SCREEN : {}),
     },
   };
 }
@@ -71,8 +93,7 @@ function main(action, pr) {
       try {
         wrangler(['delete', name, '--force'], { stdio: ['ignore', 'pipe', 'pipe'] });
       } catch (error) {
-        // 10007: no Worker of that name (its deploy never finished).
-        if (!/10007|does not exist/.test(`${error.stdout}${error.stderr}`)) throw new Error(`${error.stdout}${error.stderr}`);
+        if (!workerGone(`${error.stdout}${error.stderr}`)) throw new Error(`${error.stdout}${error.stderr}`);
       }
       wrangler(['d1', 'delete', name, '--skip-confirmation']);
       console.log(`Preview ${name} removed.`);
@@ -94,7 +115,8 @@ function main(action, pr) {
     wrangler(['d1', 'create', name]);
     all = databases();
   }
-  const config = previewConfig(template, production, pr, all.find((db) => db.name === name).uuid);
+  const signInScreen = readFileSync(new URL('dist/site/worker.js', dir), 'utf8').includes('preview-placeholder');
+  const config = previewConfig(template, production, pr, all.find((db) => db.name === name).uuid, { signInScreen });
   writeFileSync(new URL('wrangler.preview.jsonc', dir), JSON.stringify(config, null, 2));
 
   const values = previewSecrets(process.env);

@@ -20,6 +20,9 @@ Worker has no cron triggers.
 **Who can open it.** The address is public on the internet, but signing in needs `PREVIEW_OWNER_KEY`: sign-up is
 `owners-only`, public artifacts and guests are off.
 
+**Sign-in screen.** A build that knows the placeholder `preview-placeholder` shows e-mail and password and the Google
+button, as production does. The Google values are placeholders, so the button cannot sign anyone in.
+
 **Who gets no preview.** Pull requests from other forks and from Dependabot: their build is never published.
 
 A full Worker per pull request is used instead of Cloudflare's Worker Previews because each artifact needs its own
