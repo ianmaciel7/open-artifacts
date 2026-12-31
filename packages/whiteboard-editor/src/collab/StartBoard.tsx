@@ -6,9 +6,9 @@
  */
 
 import { useCallback, useEffect, useState, useSyncExternalStore, type CSSProperties, type ReactElement } from 'react';
-import { moveAmongCards } from '@openartifactsai/editor-kit';
-import { blockColorHex } from '@openartifactsai/whiteboard-core';
-import { toast } from '@openartifactsai/ui';
+import { moveAmongCards } from '@openhandoff/editor-kit';
+import { blockColorHex } from '@openhandoff/whiteboard-core';
+import { toast } from '@openhandoff/ui';
 import {
   SKETCH_H,
   SKETCH_TOP_PX,

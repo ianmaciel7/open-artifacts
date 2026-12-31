@@ -7,9 +7,9 @@
 
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import type { ShellBoot } from '@openartifactsai/protocol';
-import { ArtifactError, type CapabilityMap, type CapabilityName, type CapabilityProvider, createLocalProvider, type DocCapability, type Viewer } from '@openartifactsai/runtime';
-import { Toaster, TooltipProvider } from '@openartifactsai/ui';
+import type { ShellBoot } from '@openhandoff/protocol';
+import { ArtifactError, type CapabilityMap, type CapabilityName, type CapabilityProvider, createLocalProvider, type DocCapability, type Viewer } from '@openhandoff/runtime';
+import { Toaster, TooltipProvider } from '@openhandoff/ui';
 import { loadBoot } from '../../../packages/shell/src/shell/actions.ts';
 import { App } from '../../../packages/shell/src/shell/App.tsx';
 import { resetBroker } from '../../../packages/shell/src/shell/broker.ts';
@@ -17,7 +17,7 @@ import '../../../packages/shell/src/styles.css';
 
 declare global {
   interface Window {
-    __OPEN_ARTIFACTS_BOOT__?: ShellBoot | null;
+    __OPEN_HANDOFF_BOOT__?: ShellBoot | null;
   }
 }
 
@@ -50,7 +50,7 @@ const provider: CapabilityProvider = { get: (name) => offered[name]?.() ?? null 
 resetBroker(() => provider);
 
 const page = new URLSearchParams(location.search).get('page')!;
-window.__OPEN_ARTIFACTS_BOOT__ = {
+window.__OPEN_HANDOFF_BOOT__ = {
   id: 'art_shared',
   url: location.href,
   title: 'Shared doc',
@@ -68,7 +68,7 @@ window.__OPEN_ARTIFACTS_BOOT__ = {
   userName: VISITOR.name,
   version: 'e2e',
   typeServer: { role: 'viewer' },
-  snapshot: { brand: { label: 'Open Artifacts', href: '/' }, updatedAt: new Date().toISOString() },
+  snapshot: { brand: { label: 'Open Handoff', href: '/' }, updatedAt: new Date().toISOString() },
 };
 void loadBoot();
 createRoot(document.getElementById('root')!).render(

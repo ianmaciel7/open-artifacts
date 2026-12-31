@@ -63,7 +63,7 @@ describe('automatic sync of design systems on a site', { skip: skip() }, () => {
   const views = {};
 
   const upload = async folder => {
-    const answer = await fetch(`${ctx.app}/api/open-artifacts.artifacts.import`, { method: 'POST', headers: { cookie: `oa_session=${ctx.session}`, origin: ctx.app, 'content-type': 'application/zip' }, body: await zipFolder(folder) });
+    const answer = await fetch(`${ctx.app}/api/open-handoff.artifacts.import`, { method: 'POST', headers: { cookie: `oa_session=${ctx.session}`, origin: ctx.app, 'content-type': 'application/zip' }, body: await zipFolder(folder) });
     const text = await answer.text();
     assert.equal(answer.status, 201, text);
     return JSON.parse(text).id;
@@ -78,7 +78,7 @@ describe('automatic sync of design systems on a site', { skip: skip() }, () => {
     const index = path.join(root, 'project', source === DECK ? 'deck.json' : 'canvas.json');
     const data = JSON.parse(fs.readFileSync(index, 'utf8'));
     data.title = title;
-    data.designSystems = [{ title: 'Harbor', namespace: 'harbor', artifact: `open-artifacts://artifact/${ids.system}`, version: null, copiedAt: '2026-01-01T00:00:00Z' }];
+    data.designSystems = [{ title: 'Harbor', namespace: 'harbor', artifact: `open-handoff://artifact/${ids.system}`, version: null, copiedAt: '2026-01-01T00:00:00Z' }];
     fs.writeFileSync(index, JSON.stringify(data));
     return upload(root);
   };

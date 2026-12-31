@@ -8,7 +8,7 @@
  * reading order. A static artboard can share a sequence with a prototype.
  */
 
-import { boardsOnPage, notesOnPage, pageOf, readingOrder, readingRows, type BoardEntry, type Canvas } from '@openartifactsai/design-core';
+import { boardsOnPage, notesOnPage, pageOf, readingOrder, readingRows, type BoardEntry, type Canvas } from '@openhandoff/design-core';
 import type { DesignAnchor } from './comment-anchors.ts';
 
 /** One page's screens. */

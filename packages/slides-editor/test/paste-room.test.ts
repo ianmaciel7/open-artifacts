@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { compileSlide, LIMITS, type Diagnostic, type Slide, type SlideNode } from '@openartifactsai/slides-core';
+import { compileSlide, LIMITS, type Diagnostic, type Slide, type SlideNode } from '@openhandoff/slides-core';
 import { changeRefusal, deckFullWords, effectsRefusal, nodesRefusal, overSize, pasteRefusal, readRefusal, slidesRefusal } from '../src/lib/paste-room.ts';
 
 const FULL = 'This slide is full \u2014 remove an element first.';

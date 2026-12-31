@@ -4,14 +4,14 @@
  *
  * A link points at
  * - an element of the same board (`#element=<element id>`);
- * - another artifact (`open-artifacts://artifact/<id>`), optionally at a place
+ * - another artifact (`open-handoff://artifact/<id>`), optionally at a place
  *   in it (`…#element=<element id>` on a board, or the place fragment that
  *   artifact's type reads, such as `#slide-3`), which the Shell resolves;
  * - a web page (`http(s)://…`, no credentials, no whitespace or control
  *   characters).
  */
 
-import { ARTIFACT_ID } from '@openartifactsai/protocol';
+import { ARTIFACT_ID } from '@openhandoff/protocol';
 import { ELEMENT_ID_PATTERN, LINK_KIND_LABELS, LINK_KINDS, MAX_IMAGE_HREF_CHARS, MAX_LINK_HREF_CHARS, MAX_LINK_TITLE_CHARS, type ElementId, type LinkElement, type LinkKind } from './schema.ts';
 import { percentEncodeMarkdownChars } from './image-source.ts';
 import { hashCommentAnchorId } from './comment-anchors.ts';
@@ -44,7 +44,7 @@ export function normalizeHttpUrl(href: unknown, maxChars = MAX_IMAGE_HREF_CHARS)
 export const ELEMENT_ANCHOR_PREFIX = '#element=';
 
 /** The prefix of artifact addresses. */
-export const ARTIFACT_ADDRESS_PREFIX = 'open-artifacts://artifact/';
+export const ARTIFACT_ADDRESS_PREFIX = 'open-handoff://artifact/';
 
 /** A place fragment an artifact address may carry (the Shell reads it; the board only bounds it). */
 const ARTIFACT_PLACE_PATTERN = /^#[A-Za-z0-9_.~:@+\-=&%/]{1,200}$/;
@@ -130,8 +130,8 @@ export function artifactAddressParts(href: unknown): ArtifactAddressParts | unde
   if (typeof href !== 'string') return undefined;
   const text = href.trim();
   if (text.length > MAX_LINK_HREF_CHARS || /[\s\p{Cc}]/u.test(text)) return undefined;
-  // `open-artifact://` is the same address as boards from before the rename wrote it (read, then written the new way).
-  const match = /^open-artifacts?:\/\/artifact\/([^/?#]+)(#.*)?$/u.exec(text);
+  // `open-handoff://` is the same address as boards from before the rename wrote it (read, then written the new way).
+  const match = /^open-handoff:\/\/artifact\/([^/?#]+)(#.*)?$/u.exec(text);
   if (match === null || !ARTIFACT_ID.test(match[1]!)) return undefined;
   const place = match[2];
   if (place === undefined) return { artifact: match[1]! };
@@ -145,7 +145,7 @@ export function artifactAddress(artifact: string, place?: string): string {
   return ARTIFACT_ADDRESS_PREFIX + artifact + (place ?? '');
 }
 
-/** The canonical `open-artifacts://artifact/<id>[#place]` form of an artifact address, if it is one. */
+/** The canonical `open-handoff://artifact/<id>[#place]` form of an artifact address, if it is one. */
 export function normalizeArtifactAddress(href: unknown): string | undefined {
   const parts = artifactAddressParts(href);
   return parts === undefined ? undefined : artifactAddress(parts.artifact, parts.place);
@@ -154,7 +154,7 @@ export function normalizeArtifactAddress(href: unknown): string | undefined {
 /**
  * The artifact address a page URL of the Shell stands for: `<origin>/a/<id>`,
  * with the place in its fragment when it has one the address may carry,
- * becomes `open-artifacts://artifact/<id>[#place]`. Only URLs on one of
+ * becomes `open-handoff://artifact/<id>[#place]`. Only URLs on one of
  * `origins` (the Shell's) count; `undefined` for anything else.
  */
 export function artifactAddressOfUrl(text: unknown, origins: readonly string[]): string | undefined {

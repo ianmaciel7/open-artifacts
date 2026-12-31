@@ -47,7 +47,7 @@ import {
   type WakeRequestItem,
   type WakeSender,
   type WakeThread,
-} from '@openartifactsai/protocol';
+} from '@openhandoff/protocol';
 import { feedbackEventIdOf } from '../link/outbox.ts';
 import type { Catalog } from '../catalog/catalog.ts';
 import type { HostEvents } from '../events.ts';

@@ -8,7 +8,7 @@ import type { Node as PMNode, Slice } from 'prosemirror-model';
 import { type EditorState, Plugin, PluginKey, Selection, TextSelection, type Transaction } from 'prosemirror-state';
 import { AttrStep } from 'prosemirror-transform';
 import type { EditorView } from 'prosemirror-view';
-import { isComposingKey } from '@openartifactsai/ui/keys';
+import { isComposingKey } from '@openhandoff/ui/keys';
 import { isSyncedTransaction } from '../editor/binding.ts';
 import { inTable } from '../editor/commands.ts';
 import { schema } from '../editor/schema.ts';

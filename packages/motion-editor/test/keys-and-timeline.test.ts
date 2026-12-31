@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { isTextEntryTarget, TEXT_ENTRY_SELECTOR } from '../src/keyboard/install.ts';
 import { comboMatches, createKeyRegistry, normalizeKey, type KeyPress } from '../src/keyboard/registry.ts';
 import { formatSceneSeconds, partSpans, scrubTime, spanAt, thumbnailTimes, timeToX, xToTime } from '../src/timeline/timeline-math.ts';
-import { highlightedWords, validateVideoViewContext } from '@openartifactsai/motion-core';
+import { highlightedWords, validateVideoViewContext } from '@openhandoff/motion-core';
 import { videoViewContext, viewMode } from '../src/app/view-shape.ts';
 
 const press = (key: string, more: Partial<KeyPress> = {}): KeyPress => ({ key, shiftKey: false, metaKey: false, ctrlKey: false, altKey: false, repeat: false, ...more });

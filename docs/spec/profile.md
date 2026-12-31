@@ -10,16 +10,16 @@ profiles that ship. The type is `HarnessProfile` in `packages/protocol/src/harne
 
 | Order | Source | File | `source` |
 | --- | --- | --- | --- |
-| 1 | the person's own, `open-artifacts harness add <profile.json>` | `<home>/harnesses/<name>.json` | `user` (or none) |
+| 1 | the person's own, `open-handoff harness add <profile.json>` | `<home>/harnesses/<name>.json` | `user` (or none) |
 | 2 | what your adapter reported in `hello` (`profile`) | the same file | `adapter` |
-| 3 | shipped with Open Artifacts | `packages/daemon/harnesses/<name>.json` (`$OPEN_ARTIFACTS_HARNESS_PROFILES` to override the folder) | `shipped` |
+| 3 | shipped with Open Handoff | `packages/daemon/harnesses/<name>.json` (`$OPEN_HANDOFF_HARNESS_PROFILES` to override the folder) | `shipped` |
 | 4 | none of these | — | the default: `level: "L1"`, `entry: "mcp"`, `wake: ["inbox"]`, `agentName: "Agent"` |
 
 - The person's file **replaces** the shipped profile (laid over the default). An adapter's report never overwrites it.
 - An adapter's report is laid over the shipped profile. Fields an adapter may not set, or with the wrong shape, are
   dropped.
-- `open-artifacts harness list [--json]` shows the profile in effect for each harness and where it comes from.
-- `open-artifacts harness remove <name>` removes the file in `<home>/harnesses/`; the shipped profile is in effect again.
+- `open-handoff harness list [--json]` shows the profile in effect for each harness and where it comes from.
+- `open-handoff harness remove <name>` removes the file in `<home>/harnesses/`; the shipped profile is in effect again.
   A shipped profile is never removed.
 - In an agent session, `harness add` and `harness remove` require `agentAccess: "full"`. Only a person sets
   [agent permissions](../settings.md#agent-permissions). A harness profile or a project cannot grant them.
@@ -32,7 +32,7 @@ profiles that ship. The type is `HarnessProfile` in `packages/protocol/src/harne
 | `title` | string | yes | shown to people: the Shell's Ask pane, open-session button and menu, and the home page's owner badge (left out, the harness name is shown as it is) |
 | `agentName` | string | yes | what the harness calls its agent |
 | `level` | `L1` \| `L2` \| `L3` | yes | a short name: MCP only (or the command line only), MCP and hooks, a full adapter |
-| `entry` | `harness-api` \| `mcp` \| `mod` \| `cli` | yes | how the harness reaches the daemon: its adapter over the Harness API, an MCP server, a mod of the app, or the command line its agent runs (`cli`: a skill whose launcher runs `open-artifacts`, for an app whose plugins can carry only skills) |
+| `entry` | `harness-api` \| `mcp` \| `mod` \| `cli` | yes | how the harness reaches the daemon: its adapter over the Harness API, an MCP server, a mod of the app, or the command line its agent runs (`cli`: a skill whose launcher runs `open-handoff`, for an app whose plugins can carry only skills) |
 | `plugin` | string | yes | the package of the harness plugin |
 | `mcp` | `{ command, args }` | **no** | how to start the MCP bridge |
 | `cli` | string, one line of at most 300 characters | **no** | the command line the harness's agent runs, when it is not this computer's launcher ([below](#cli)) |
@@ -40,7 +40,7 @@ profiles that ship. The type is `HarnessProfile` in `packages/protocol/src/harne
 | `skillsDir` | path | **no** | where the harness looks for skills |
 | `wake` | `("live" \| "inbox")[]` | yes | wake routes, in order |
 | `wakesIdle` | boolean | yes | `false`: nothing can start a turn in an idle session; messages wait for the person's next turn. Left out, for an app with a `hookDialect`, no `nudge` and no `live` wake: each session is woken while its own hook or monitor listens ([Waking](../integrating/wake.md)) |
-| `open` | `"browser"` | yes | where a page goes when no adapter shows it; left out: the agent gives the link. With the person's "Open agents' artifacts in this app" on (`settings.json`'s `openInDesktop`), the browser step goes to Open Artifacts Desktop first. Where the browser does not open (no screen, as on a server, or `OPEN_ARTIFACTS_BROWSER=orca`) and Orca's command line is there, a tab in the Orca workspace that holds the session's folder (`opened_in: "orca"`) |
+| `open` | `"browser"` | yes | where a page goes when no adapter shows it; left out: the agent gives the link. With the person's "Open agents' artifacts in this app" on (`settings.json`'s `openInDesktop`), the browser step goes to Open Handoff Desktop first. Where the browser does not open (no screen, as on a server, or `OPEN_HANDOFF_BROWSER=orca`) and Orca's command line is there, a tab in the Orca workspace that holds the session's folder (`opened_in: "orca"`) |
 | `markers` | string[] | yes | environment variables the harness sets in its agent's commands (person-only commands are refused where they are set) |
 | `hookDialect` | name or mapping | yes | the hook format ([below](#hook-dialects)) |
 | `nudge` | `{ command, args, env?, envFile? }` | **no** | the command that starts a turn in an idle session |
@@ -64,11 +64,11 @@ open an app (`link`), write somewhere (`skillsDir`) or read files (`sessionWorks
 ### `cli`
 
 The skill rendered for a harness (`skill install --harness <name>`, `skill.get`) and the steps `quickstart` gives name the
-command line to run: `node <skill>/scripts/open-artifacts.mjs`, a file of this computer. Where the agent works somewhere
+command line to run: `node <skill>/scripts/open-handoff.mjs`, a file of this computer. Where the agent works somewhere
 else, `cli` is the command line to give instead. `${version}` in it is this runtime's version:
 
 ```json
-"cli": "npx -y @openartifactsai/cli@${version} --harness my-agent --session-env MY_CHAT_ID"
+"cli": "npx -y @openhandoff/cli@${version} --harness my-agent --session-env MY_CHAT_ID"
 ```
 
 `--harness <name>` and `--session-env <VAR>` before the command name the app and the variable that holds its session, for
@@ -81,7 +81,7 @@ its app this way is that app's agent's: what only the person may do is refused, 
 | --- | --- | --- |
 | `offer` | `asked` (default), `allowed` | make artifacts only when asked, or offer them for the types the person allowed |
 | `reuse` | `workspace` (default), `session`, `none` | how far `quickstart` looks for an existing artifact to reuse |
-| `artifacts` | `home`, `workspace` | where a session's new artifacts go when the call names no folder and neither the person nor the project chose: under the person's Open Artifacts folder (`~/OpenArtifacts/<project>/<slug>`), or in the session's workspace (`<workspace>/artifacts/<slug>`, with a `.gitignore` when the daemon makes that folder in a Git checkout). Left out: `home`. Say `workspace` when your app does not let its agent write outside the working folder ([Settings](../settings.md)) This policy controls files on this computer. The [site default folder](../library.md#folders-on-a-site) applies separately. |
+| `artifacts` | `home`, `workspace` | where a session's new artifacts go when the call names no folder and neither the person nor the project chose: under the person's Open Handoff folder (`~/OpenHandoff/<project>/<slug>`), or in the session's workspace (`<workspace>/artifacts/<slug>`, with a `.gitignore` when the daemon makes that folder in a Git checkout). Left out: `home`. Say `workspace` when your app does not let its agent write outside the working folder ([Settings](../settings.md)) This policy controls files on this computer. The [site default folder](../library.md#folders-on-a-site) applies separately. |
 | `roles` | `{ <role>: { create?, modify?, remove?, reply? } }` | what a session of each role may do ([tools](../integrating/tools.md#session-permissions)) |
 | `confirm` | `ActionKind[]` | the action kinds the person approves each time; the skill tells the agent so |
 
@@ -90,7 +90,7 @@ its app this way is that app's agent's: what only the person may do is refused, 
 ```json
 {
   "nudge": {
-    "command": ["${env:OPEN_ARTIFACTS_CODEX_BIN}", "/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex", "codex"],
+    "command": ["${env:OPEN_HANDOFF_CODEX_BIN}", "/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex", "codex"],
     "args": ["queue", "--thread", "${session}", "--message", "${text}"]
   }
 }
@@ -108,7 +108,7 @@ sessions** (`recent` of `GET harnesses`, [Harness API](harness-api.md#other-http
 then runs with how to take the artifact over as `${text}`, and the session becomes the owner when the command
 succeeds.
 
-`~/` in `command` and `envFile.dir`, here and in `start`, is the person's home folder, or `$OPEN_ARTIFACTS_APP_HOME`
+`~/` in `command` and `envFile.dir`, here and in `start`, is the person's home folder, or `$OPEN_HANDOFF_APP_HOME`
 when that is set (the tests set it to an empty folder, so they never find an app that keeps its files there, such as
 a running Antigravity).
 
@@ -122,7 +122,7 @@ adapter declares `caps.sessions.start` is asked with `session.start` instead.
 ```json
 {
   "start": {
-    "command": ["${env:OPEN_ARTIFACTS_ANTIGRAVITY_AGENTAPI}", "~/.gemini/antigravity/bin/agentapi",
+    "command": ["${env:OPEN_HANDOFF_ANTIGRAVITY_AGENTAPI}", "~/.gemini/antigravity/bin/agentapi",
                 ["~/AppData/Local/Programs/antigravity/resources/bin/language_server.exe", "agentapi"],
                 ["/Applications/Antigravity.app/Contents/Resources/bin/language_server", "agentapi"],
                 ["C:/Program Files/antigravity/resources/bin/language_server.exe", "agentapi"]],
@@ -187,7 +187,7 @@ person is sending, the artifact leaves its owner once the app opened, and the co
 | --- | --- |
 | `id` | the link's name in this profile: lower-case letters, digits and hyphens, at most 64 characters, no name twice |
 | `title` | what the person picks it by, at most 100 characters |
-| `url` | the link, at most 500 characters, of a scheme the app registered. `${text}` stands once, as the whole value of one query field, and is replaced by the message, URL-encoded. Schemes that the browser or the system opens itself (`http`, `https`, `file`, `mailto`, `ssh` and others) and Open Artifacts' own are refused |
+| `url` | the link, at most 500 characters, of a scheme the app registered. `${text}` stands once, as the whole value of one query field, and is replaced by the message, URL-encoded. Schemes that the browser or the system opens itself (`http`, `https`, `file`, `mailto`, `ssh` and others) and Open Handoff' own are refused |
 | `maxChars` | the longest message the app takes, 500 to 100,000 characters (default 4,000, `HARNESS_LINK_MAX_CHARS`). A longer one is not cut: `artifacts.start` answers `too_large`, and the person copies the prompt instead |
 
 One link that is not of this shape drops the whole list. A link is offered only while this computer has an app for its
@@ -197,7 +197,7 @@ by itself, through its adapter or a `start`, is not offered by its links too. No
 from another device, as the app would open on this computer's screen.
 
 Like `start`, `link` is read only from a shipped profile or the person's own file; one in a profile an adapter reports
-is dropped and never opened. `OPEN_ARTIFACTS_APP_LINKS=off` on the daemon offers none.
+is dropped and never opened. `OPEN_HANDOFF_APP_LINKS=off` on the daemon offers none.
 
 Shipped: `claude-code`, the example above, and `codex` (`codex://new?prompt=${text}`). Checked by hand on macOS for
 Claude Code in a terminal and Codex; not on Windows or Linux.
@@ -219,11 +219,11 @@ to open it from an artifact's page (the empty-artifact state, Ask pane, title me
 
 | Key | Means |
 | --- | --- |
-| `url` | a deep-link template (at most 500 characters) of a custom scheme the app registered. `${session}` appears once and is replaced by the URL-encoded session id (when it passes the safe session-id check). Browser/system schemes and Open Artifacts' own schemes are refused. Preferred when this computer has an app for its scheme (`mode: "session"`) |
+| `url` | a deep-link template (at most 500 characters) of a custom scheme the app registered. `${session}` appears once and is replaced by the URL-encoded session id (when it passes the safe session-id check). Browser/system schemes and Open Handoff' own schemes are refused. Preferred when this computer has an app for its scheme (`mode: "session"`) |
 | `app.darwinBundleId` | a macOS bundle identifier (`com.google.antigravity`) used to bring the app to the front (`open -b`) when the app has no per-session deep link yet, offered while Launch Services finds the bundle (`mode: "app"`) |
 
 Like `link` and `start`, `openSession` is read only from a shipped profile or the person's own file; one in a profile an
-adapter reports is dropped and never used. `OPEN_ARTIFACTS_APP_LINKS=off` disables it. Shipped: `codex`
+adapter reports is dropped and never used. `OPEN_HANDOFF_APP_LINKS=off` disables it. Shipped: `codex`
 (`codex://threads/${session}`), `claude-code` (`claude://resume?session=${session}`, Claude Desktop) and `antigravity`
 (macOS `com.google.antigravity`).
 
@@ -254,7 +254,7 @@ command line).
 ```json
 {
   "generate": {
-    "command": ["${env:OPEN_ARTIFACTS_CLAUDE_BIN}", "claude"],
+    "command": ["${env:OPEN_HANDOFF_CLAUDE_BIN}", "claude"],
     "args": ["-p", "--output-format", "stream-json", "--tools", "", "--system-prompt", "${system}",
              ["--model", "${model}"], ["--effort", "${effort}"], "--max-turns", "1"],
     "input": "stdin",
@@ -299,7 +299,7 @@ Each round:
   MCP servers come with it. Its environment holds only what a command line needs: the home folder and user, `PATH`,
   locale and time zone, the temp and platform folders, proxies and extra certificates, and the apps' own config-folder
   variables (`CLAUDE_CONFIG_DIR`, `CODEX_HOME`, `COPILOT_HOME`), plus the profile's `env`. No API keys, no agent
-  session markers, no Open Artifacts variables.
+  session markers, no Open Handoff variables.
 - The round has its own time limit (`SAMPLE_ROUND_TIMEOUT_MS`, 295 s). The program runs in its own process group: a
   cancel or a time out ends the whole group, and so does its own end, so a helper it left running (as Cursor's
   `worker-server`) does not outlive it. Once the program itself has exited, only what is left of its group is
@@ -314,10 +314,10 @@ Shipped:
 
 | App | Program | `isolation` | `output` | Tiers |
 | --- | --- | --- | --- | --- |
-| Claude Code | `$OPEN_ARTIFACTS_CLAUDE_BIN`, `claude` | `no-tools` | `claude-stream-json` | `haiku`, `sonnet`, `opus` |
-| Cursor | `$OPEN_ARTIFACTS_CURSOR_BIN`, `cursor-agent`, `~/.local/bin/cursor-agent` | `read-only` (`--mode ask`) | `cursor-stream-json` | the CLI's default |
-| GitHub Copilot | `$OPEN_ARTIFACTS_COPILOT_BIN`, `copilot` | `no-tools` | `copilot-jsonl` | the CLI's default |
-| Codex | `$OPEN_ARTIFACTS_CODEX_BIN`, the ChatGPT app's bundled `codex`, `codex` | `read-only` (`--sandbox read-only`) | `codex-jsonl` | the CLI's default |
+| Claude Code | `$OPEN_HANDOFF_CLAUDE_BIN`, `claude` | `no-tools` | `claude-stream-json` | `haiku`, `sonnet`, `opus` |
+| Cursor | `$OPEN_HANDOFF_CURSOR_BIN`, `cursor-agent`, `~/.local/bin/cursor-agent` | `read-only` (`--mode ask`) | `cursor-stream-json` | the CLI's default |
+| GitHub Copilot | `$OPEN_HANDOFF_COPILOT_BIN`, `copilot` | `no-tools` | `copilot-jsonl` | the CLI's default |
+| Codex | `$OPEN_HANDOFF_CODEX_BIN`, the ChatGPT app's bundled `codex`, `codex` | `read-only` (`--sandbox read-only`) | `codex-jsonl` | the CLI's default |
 
 Each was checked against a captured run of the real command line; the readers' tests use those captures.
 
@@ -332,7 +332,7 @@ What the person can choose for each in Settings → Models:
 
 ### Hook dialects
 
-`open-artifacts hook <event> --harness <name>` maps the harness's hook events to the daemon's `SessionStart`,
+`open-handoff hook <event> --harness <name>` maps the harness's hook events to the daemon's `SessionStart`,
 `UserPromptSubmit` and `Stop`.
 
 | Name | Used by |
@@ -349,7 +349,7 @@ field, wrap? } }, session?: [<input field names>], workspace?: [<input field nam
 
 ## `harness add`
 
-`open-artifacts harness add <profile.json>` checks the file before writing it: `name` must be a harness name, `rules` at
+`open-handoff harness add <profile.json>` checks the file before writing it: `name` must be a harness name, `rules` at
 most 4000 characters, `nudge` `{ command, args }`, `start` as [above](#start), `generate` as [above](#generate), `markers` environment variable names, `cli` one line of at most 300 characters with no backtick, `hookDialect` a known name or a
 mapping, `sessionWorkspace` and `sessionInfo` known names. A bad field is refused with a sentence saying its shape.
 
@@ -365,7 +365,7 @@ mapping, `sessionWorkspace` and `sessionInfo` known names. A bad field is refuse
   "markers": ["MY_AGENT_SESSION_ID"],
   "hookDialect": "claude-code",
   "open": "browser",
-  "caps": { "tools": "mcp", "commands": { "names": ["open-artifacts"] } }
+  "caps": { "tools": "mcp", "commands": { "names": ["open-handoff"] } }
 }
 ```
 
@@ -400,7 +400,7 @@ Every shipped profile but `chatgpt`, `dsh`, `kimi` and `workbuddy` says `"open":
 `hermes`, `gemini` and `grok-bot` says `"policy": { "artifacts": "workspace" }`.
 
 `doubao` (Doubao Work, whose personal plugins carry only skills) has `entry: "cli"`: its agent runs the skill's
-launcher, `node "<skill>/scripts/open-artifacts.mjs" …`, which runs the runtime with `OPEN_ARTIFACTS_HARNESS=doubao`.
+launcher, `node "<skill>/scripts/open-handoff.mjs" …`, which runs the runtime with `OPEN_HANDOFF_HARNESS=doubao`.
 Its `sessionEnv`, `MCP_VM_CONVERSATION_ID`, is one per Doubao task and stays the same across the task's turns, so an
 artifact belongs to the task that made it and its comments go back to that task. Its `markers` is
 `DOUBAO_OFFICE_AGENT_NAME`, which Doubao Work sets in its agent's commands; Doubao Work has no terminal for the person,
@@ -420,10 +420,10 @@ commands. Kimi Work gives MCP servers no session variable, so the session reache
 (`session_id`, with the chat's folder as `cwd`), and the daemon uses a recent session only when
 just one matches ([the Kimi Work plugin](../../plugins/kimi/README.md#send-to-agent)).
 
-`gemini` (the Gemini app for macOS, added as a local MCP server: `open-artifacts mcp --harness gemini`; see
+`gemini` (the Gemini app for macOS, added as a local MCP server: `open-handoff mcp --harness gemini`; see
 [the Gemini guide](../../plugins/gemini/README.md)) has no `sessionEnv`, hooks or file tools. The app starts the server
 in the temporary folder, which the bridge takes for no workspace, so the profile sets no `policy.artifacts`: new
-artifacts go to the Open Artifacts folder. A bridge of an `L1` profile with no `sessionEnv` and no `hookDialect` that
+artifacts go to the Open Handoff folder. A bridge of an `L1` profile with no `sessionEnv` and no `hookDialect` that
 has no workspace and no session of its own (and no `--no-workspace` or `--session-env`) sends the session `app`. All
 of Gemini's chats are then one session, `gemini:app`: what one chat made is `mine` in the others, and comments sent from
 a page wait for that session. Nothing can start a Gemini turn, so its `rules` have the agent write files with
@@ -432,9 +432,9 @@ and say "check the comments", and start no `ArtifactComments wait`.
 
 `minimax` (MiniMax Code) has no `sessionEnv` or `markers`: MiniMax Code gives neither its MCP server nor its agent's
 shell commands a session variable. It starts the plugin's MCP server once for all its sessions, in the home folder, so
-the server's command runs `open-artifacts mcp --harness minimax --no-workspace`: the bridge names no workspace, the hooks
+the server's command runs `open-handoff mcp --harness minimax --no-workspace`: the bridge names no workspace, the hooks
 register each session (`session_id`, with the session's folder as `cwd`), and the daemon uses a session's folder
-when it can identify the session. Otherwise new artifacts have no owner and default to the Open Artifacts folder ([the MiniMax Code plugin](../../plugins/minimax/README.md#send-to-agent)).
+when it can identify the session. Otherwise new artifacts have no owner and default to the Open Handoff folder ([the MiniMax Code plugin](../../plugins/minimax/README.md#send-to-agent)).
 
 `trae` (Trae) starts the plugin's MCP server once per window, in the plugin's folder, so its command has `--no-workspace`
 too. Trae names the chat with each call (`_meta.chatSessionId`), and the hooks register each chat with its folder, so
@@ -442,9 +442,9 @@ several chats of one window keep apart. Its `sessionEnv`, `TRAE_CHAT_SESSION_ID`
 runs. Trae takes no hooks from a plugin: `agents install trae` writes them to `~/.trae/hooks.json`
 ([the Trae plugin](../../plugins/trae/README.md#hooks)).
 
-`orca` (the MCP server added in Orca's settings for agents that have no Open Artifacts plugin of their own; see the [Orca plugin](../../plugins/orca/README.md)) has no
+`orca` (the MCP server added in Orca's settings for agents that have no Open Handoff plugin of their own; see the [Orca plugin](../../plugins/orca/README.md)) has no
 `sessionEnv`: Orca sets `ORCA_PANE_KEY` in every terminal, the person's own commands included, so as a `sessionEnv` it would mark them as
-an agent's. Its MCP command names it instead, with `open-artifacts mcp --session-env ORCA_PANE_KEY`.
+an agent's. Its MCP command names it instead, with `open-handoff mcp --session-env ORCA_PANE_KEY`.
 
 `workbuddy` has no `open`: WorkBuddy's agent shows the page from its link in WorkBuddy's own preview panel. WorkBuddy
 gives MCP servers no session variable, so its `CODEBUDDY_SESSION_ID` reaches the daemon through the hooks. All

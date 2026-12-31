@@ -57,9 +57,9 @@ import {
   type SlideNode,
   type StyleMap,
   type Track,
-} from '@openartifactsai/slides-core';
-import { cn } from '@openartifactsai/ui';
-import { ALT, ChromeMenu, ChromeMenuItem } from '@openartifactsai/editor-kit/react';
+} from '@openhandoff/slides-core';
+import { cn } from '@openhandoff/ui';
+import { ALT, ChromeMenu, ChromeMenuItem } from '@openhandoff/editor-kit/react';
 import { IconButton, Note, NumberInput, QuadRow, Row, Section, Segmented, SelectInput, SwitchInput, type Quad } from './kit.tsx';
 import { ALIGN_KEYS, alignRefusal, alignSelection, changeCurrent, selectionLockRefusal } from '../../services/commands.ts';
 import { drawnBox, drawnPlaces } from '../../services/stage-measure.ts';
@@ -257,7 +257,7 @@ function spanOf(value: string | undefined): number {
 
 /** The element at `path` on the stage. */
 function stageElement(path: NodePath): HTMLElement | null {
-  return document.querySelector<HTMLElement>(`[data-open-artifacts-stage] [data-open-artifacts-path="${path.join('.')}"]`);
+  return document.querySelector<HTMLElement>(`[data-open-handoff-stage] [data-open-handoff-path="${path.join('.')}"]`);
 }
 
 /**

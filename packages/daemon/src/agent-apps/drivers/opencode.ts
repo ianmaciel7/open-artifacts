@@ -1,6 +1,6 @@
 /**
- * OpenCode (version 2 only): its plugin is the npm package `opencode-open-artifacts`. An install runs `opencode plugin
- * add opencode-open-artifacts@<version carried here>` (pinned, so that OpenCode's own `plugin update` leaves it and Open
+ * OpenCode (version 2 only): its plugin is the npm package `opencode-open-handoff`. An install runs `opencode plugin
+ * add opencode-open-handoff@<version carried here>` (pinned, so that OpenCode's own `plugin update` leaves it and Open
  * Artifacts moves it with the runtime); an update or a repair takes every entry of the package out first (`opencode
  * plugin remove <spec>`), then adds the pinned one; an uninstall removes every entry. OpenCode installs the package from
  * npm. There is no old name.
@@ -43,7 +43,7 @@
 import { readdirSync, statSync } from 'node:fs';
 import { isAbsolute, join, resolve } from 'node:path';
 import { stripVTControlCharacters } from 'node:util';
-import { compareVersions } from '@openartifactsai/harness-kit';
+import { compareVersions } from '@openhandoff/harness-kit';
 import type { AgentCode, AgentMessage } from '../contract.ts';
 import type { AgentsContext } from '../context.ts';
 import { expandTilde } from '../context.ts';
@@ -52,7 +52,7 @@ import { readJsoncFile, record, text } from '../files.ts';
 import { childEnv } from '../programs.ts';
 import { engineStep, npmPackageAt, runStep } from './shared.ts';
 
-const PACKAGE = 'opencode-open-artifacts';
+const PACKAGE = 'opencode-open-handoff';
 const TITLE = 'OpenCode';
 /** The oldest major version of OpenCode that has the plugin commands this driver runs. */
 const MAJOR_MIN = 2;

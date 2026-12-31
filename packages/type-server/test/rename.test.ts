@@ -3,8 +3,8 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
-import { TYPE_SERVER_ROUTES } from '@openartifactsai/protocol';
-import { WorkspaceDirectory } from '@openartifactsai/protocol/workspace-files';
+import { TYPE_SERVER_ROUTES } from '@openhandoff/protocol';
+import { WorkspaceDirectory } from '@openhandoff/protocol/workspace-files';
 import { DocStore, docDirOf } from '../src/docs/store.ts';
 import { createTypeServer, type TypeServer } from '../src/server.ts';
 import { TYPES, contentDirOf, type TypeName } from '../src/types.ts';
@@ -15,7 +15,7 @@ describe('library renames through the type server', () => {
   let dir: string;
   let server: TypeServer;
   before(async () => {
-    dir = await mkdtemp(join(tmpdir(), 'open-artifacts-rename-'));
+    dir = await mkdtemp(join(tmpdir(), 'open-handoff-rename-'));
     server = createTypeServer({ assetsDir: join(dir, 'assets'), secret, idleMs: 0 });
     await server.listen();
   });

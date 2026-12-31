@@ -10,7 +10,7 @@ const label = 'oa-sign-' + 'c'.repeat(32);
 const offer = [sha, now / 1000, label].join(':');
 const run = {
   id: 42, path: '.github/workflows/desktop-release.yml', head_sha: sha, event: 'workflow_dispatch',
-  head_branch: 'main', head_repository: { full_name: 'openartifactsai/open-artifacts' }, run_attempt: 1,
+  head_branch: 'main', head_repository: { full_name: 'ianmaciel7/open-handoff' }, run_attempt: 1,
 };
 
 test('the guest hook rejects unrelated jobs and malformed tags even on macOS Bash 3.2', {

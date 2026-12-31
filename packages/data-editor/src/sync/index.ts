@@ -7,10 +7,10 @@
  */
 
 import { uiText } from '../i18n/locale.ts';
-import type { ChromeCommand, ChromeReport } from '@openartifactsai/runtime';
-import { localStorageCache, LiveWriteError, type LiveSnapshot, type SyncChangeEvent, type SyncTransport } from '@openartifactsai/live-store';
-import { toast } from '@openartifactsai/ui';
-import type { UnknownRecord } from '@openartifactsai/data-core';
+import type { ChromeCommand, ChromeReport } from '@openhandoff/runtime';
+import { localStorageCache, LiveWriteError, type LiveSnapshot, type SyncChangeEvent, type SyncTransport } from '@openhandoff/live-store';
+import { toast } from '@openhandoff/ui';
+import type { UnknownRecord } from '@openhandoff/data-core';
 import { noteLoadRetry } from '../app/load-retry.ts';
 import { recordDocumentEdit } from '../platform/edit-count.ts';
 import { session } from '../services/session.ts';
@@ -20,8 +20,8 @@ import type { DataDocuments } from './codec.ts';
 import { leaveHolds, onLeaveHoldsChange } from './leave.ts';
 import { createDataLiveDocument, createDocumentViewer, LIVE_SYNC_UNAVAILABLE, WRITE_RETRY_NOTICE, type DataLiveDocument, type WriteFileOptions } from './live-document.ts';
 
-export { DELETE_FIELD } from '@openartifactsai/data-core';
-export { LiveWriteError } from '@openartifactsai/live-store';
+export { DELETE_FIELD } from '@openhandoff/data-core';
+export { LiveWriteError } from '@openhandoff/live-store';
 export type { DataDocuments } from './codec.ts';
 export { createDataLiveCodec, dataCollections, ownCollection, refuseDataDocument } from './codec.ts';
 export {

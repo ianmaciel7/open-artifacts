@@ -1,5 +1,5 @@
 /** Calendar dates as a date chip keeps them (`YYYY-MM-DD`, local), the month grid and the dates words name. */
-import { uiText } from '@openartifactsai/ui/language';
+import { uiText } from '@openhandoff/ui/language';
 import { dateLocale } from '../i18n/dates.ts';
 import { searchWords } from './search-words.ts';
 

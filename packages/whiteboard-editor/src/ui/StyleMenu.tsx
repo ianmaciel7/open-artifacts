@@ -11,7 +11,7 @@
 
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react';
 import { Palette, Pin } from 'lucide-react';
-import { BOARD_THEME_COLORS, imageCropCss, type DrawingStyle, type ImageElement } from '@openartifactsai/whiteboard-core';
+import { BOARD_THEME_COLORS, imageCropCss, type DrawingStyle, type ImageElement } from '@openhandoff/whiteboard-core';
 import { drawingTakesStyle, drawnImageSrc, type DrawnPen } from '../export/drawn-svg.ts';
 import { useDrawnPen } from '../elements/hooks.ts';
 import { isRasterLook } from '../lib/drawing-looks.ts';

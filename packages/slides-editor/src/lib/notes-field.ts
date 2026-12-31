@@ -14,7 +14,7 @@ import {
   type NoteRow,
   type NoteSpan,
   type NotesState,
-} from '@openartifactsai/slides-core';
+} from '@openhandoff/slides-core';
 import { uiFormat } from '../i18n/locale.ts';
 import { placeFloatingAcross } from './floating.ts';
 

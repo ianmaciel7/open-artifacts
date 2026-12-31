@@ -5,11 +5,11 @@
   "agentMedia": ["image"],
   "level": "L2",
   "entry": "mcp",
-  "plugin": "open-artifacts",
+  "plugin": "open-handoff",
   "mcp": {
     "command": "node",
     "args": [
-      "${PLUGIN_ROOT}/skills/open-artifacts/scripts/open-artifacts.mjs",
+      "${PLUGIN_ROOT}/skills/open-handoff/scripts/open-handoff.mjs",
       "mcp",
       "--harness",
       "codex"
@@ -39,7 +39,7 @@
   ],
   "nudge": {
     "command": [
-      "${env:OPEN_ARTIFACTS_CODEX_BIN}",
+      "${env:OPEN_HANDOFF_CODEX_BIN}",
       "/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex",
       "codex"
     ],
@@ -53,7 +53,7 @@
   },
   "generate": {
     "command": [
-      "${env:OPEN_ARTIFACTS_CODEX_BIN}",
+      "${env:OPEN_HANDOFF_CODEX_BIN}",
       "/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex",
       "codex"
     ],
@@ -100,7 +100,7 @@
     "tools": "mcp",
     "commands": {
       "names": [
-        "open-artifacts"
+        "open-handoff"
       ]
     }
   },

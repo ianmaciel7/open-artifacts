@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { MAX_VERSIONS } from '@openartifactsai/docs-core';
-import type { DocVersion } from '@openartifactsai/runtime/doc-api';
+import { MAX_VERSIONS } from '@openhandoff/docs-core';
+import type { DocVersion } from '@openhandoff/runtime/doc-api';
 import { askerName, learnNames } from '../src/app/people.ts';
 import { compareBase, dayKey, dayLabel, foldVersions, madeFor, offlineLabel, restoredLabel, versionBefore, versionsLabel, whenLabel, whoOf } from '../src/history/groups.ts';
 

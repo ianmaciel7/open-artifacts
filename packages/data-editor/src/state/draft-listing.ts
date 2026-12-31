@@ -1,4 +1,4 @@
-import type { DbCapability, DbChangeEvent, DbDocument, DbListing, JsonRecord } from '@openartifactsai/runtime';
+import type { DbCapability, DbChangeEvent, DbDocument, DbListing, JsonRecord } from '@openhandoff/runtime';
 
 export interface DraftListing {
   refresh(): void;

@@ -6,7 +6,7 @@ plugins:
   clone_timeout_seconds: 300
   enabled:
     - orca-status
-    - open-artifacts  # ours
+    - open-handoff  # ours
   disabled: []
 toolsets:
   - web

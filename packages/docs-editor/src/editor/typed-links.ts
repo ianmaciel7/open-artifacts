@@ -6,7 +6,7 @@
 import { closeHistory, isHistoryTransaction } from 'prosemirror-history';
 import { type EditorState, Plugin, PluginKey, type Transaction } from 'prosemirror-state';
 import { RemoveMarkStep, ReplaceStep, type StepMap } from 'prosemirror-transform';
-import { formulasIn, inStartedFormula } from '@openartifactsai/docs-core';
+import { formulasIn, inStartedFormula } from '@openhandoff/docs-core';
 import { checkHref } from '../selbar/link-url.ts';
 import { mixesAddedWords, typedAddress } from './addresses.ts';
 import { isSyncedTransaction } from './binding.ts';

@@ -1,4 +1,4 @@
-import type { RetouchedRecord } from '@openartifactsai/motion-core';
+import type { RetouchedRecord } from '@openhandoff/motion-core';
 import { inOwnColors } from '../snapshot/serialize.ts';
 import { stageParts } from '../stage.ts';
 import { ART, isWords, pictured } from '../layers/parts.ts';

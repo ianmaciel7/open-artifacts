@@ -4,8 +4,8 @@ import { readFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 import { it } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { useExportDelivery } from '@openartifactsai/editor-kit';
-import { BLANK_GIF } from '@openartifactsai/export-kit';
+import { useExportDelivery } from '@openhandoff/editor-kit';
+import { BLANK_GIF } from '@openhandoff/export-kit';
 import { transformSync } from 'esbuild';
 
 registerHooks({

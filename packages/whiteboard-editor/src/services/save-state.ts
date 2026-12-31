@@ -5,8 +5,8 @@
  */
 
 import { uiText } from '../i18n/locale.ts';
-import type { ChromeReport } from '@openartifactsai/runtime';
-import { LIVE_MESSAGES, type LiveSnapshot } from '@openartifactsai/whiteboard-core';
+import type { ChromeReport } from '@openhandoff/runtime';
+import { LIVE_MESSAGES, type LiveSnapshot } from '@openhandoff/whiteboard-core';
 
 /** Why edits wait on this page. */
 export const SAVE_WAIT_WORDS = {

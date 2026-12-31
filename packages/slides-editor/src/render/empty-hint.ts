@@ -1,4 +1,4 @@
-import { runsText, type TextBoxNode, type TextNode } from '@openartifactsai/slides-core';
+import { runsText, type TextBoxNode, type TextNode } from '@openhandoff/slides-core';
 import { uiText } from '../i18n/locale.ts';
 
 /** What an empty text shows on the canvas in place of its words. */

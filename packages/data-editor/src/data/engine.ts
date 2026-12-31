@@ -1,4 +1,4 @@
-import type { AgentCapability, McpCapability } from '@openartifactsai/runtime';
+import type { AgentCapability, McpCapability } from '@openhandoff/runtime';
 import {
   EMPTY_DASHBOARD_CONTENT,
   EMPTY_PARAMS,
@@ -31,7 +31,7 @@ import {
   type ResultMetadata,
   type Row,
   type Table,
-} from '@openartifactsai/data-core';
+} from '@openhandoff/data-core';
 import { maybeSession } from '../services/session.ts';
 import { useShown, type ShownMode } from '../state/shown.ts';
 import { useAgentActivity } from '../platform/agent-activity.ts';

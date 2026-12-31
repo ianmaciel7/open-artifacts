@@ -19,33 +19,7 @@
 import { randomBytes } from 'node:crypto';
 import { readFileSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import {
-  ARTIFACT_ID,
-  FRAME_BACKED_CAPABILITIES,
-  FRAME_MCP_ROUTES,
-  FRAME_MEDIA_ROUTES,
-  FRAME_SITE_MEDIA_ROUTES,
-  SITE_MEDIA_EDITORS_ONLY,
-  FRAME_SAMPLE_ROUTES,
-  declaredMcpServers,
-  FRAME_DEVICE_CAPABILITIES,
-  declaredDeviceCapabilities,
-  FRAME_STUBBED_CAPABILITIES,
-  LEGACY_CAPABILITY_IMPORT_PREFIX,
-  adoptLegacyManifest,
-  artifactUrl,
-  RESTRICTED_FRAME_SANDBOX,
-  declaredCapabilities,
-  pagePathOf,
-  readCommentPlace,
-  titleInHtml,
-  type CommentPlace,
-  type SampleError,
-  type FrameSampleState,
-  type SampleLimits,
-  type TypeApiSampleRequest,
-  type TypeApiMediaRequest,
-} from '@openartifactsai/protocol';
+import { ARTIFACT_ID, FRAME_BACKED_CAPABILITIES, FRAME_MCP_ROUTES, FRAME_MEDIA_ROUTES, FRAME_SITE_MEDIA_ROUTES, SITE_MEDIA_EDITORS_ONLY, FRAME_SAMPLE_ROUTES, declaredMcpServers, FRAME_DEVICE_CAPABILITIES, declaredDeviceCapabilities, FRAME_STUBBED_CAPABILITIES, artifactUrl, RESTRICTED_FRAME_SANDBOX, declaredCapabilities, pagePathOf, readCommentPlace, titleInHtml, type CommentPlace, type SampleError, type FrameSampleState, type SampleLimits, type TypeApiSampleRequest, type TypeApiMediaRequest } from '@openhandoff/protocol';
 import { SECURE_CONTEXT_SHIM } from '../secure-context.ts';
 import type { ArtifactRef, ServerAction } from '../serve.ts';
 import { AGENT_AUTHOR, COMMENTS_FILE, CommentStore, agentView, pageAnnotation, type AgentViewOptions, type Author, type Thread } from './comments.ts';
@@ -169,7 +143,7 @@ const EMPTY_PAGE =
   '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Empty page</title>' +
   '<style>:root{color-scheme:light dark}html,body{height:100%;margin:0}body{display:grid;place-items:center;font:15px/1.5 system-ui,-apple-system,sans-serif;color:#6b6f76;background:Canvas}' +
   'p{margin:0;text-align:center;max-width:28em;padding:0 16px}</style></head>' +
-  '<body data-open-artifacts-empty><p>This page is empty for now. It shows up here as soon as its index.html is written.</p></body></html>';
+  '<body data-open-handoff-empty><p>This page is empty for now. It shows up here as soon as its index.html is written.</p></body></html>';
 
 /**
  * Mounts one artifact folder on an environment. Throws when the type carries no declaration, or when the page is
@@ -182,23 +156,23 @@ export function mountFrameCore(root: string, env: FrameEnv): FrameCore {
 }
 
 /** Where a served page loads the Frame Runtime from (sendIndex puts it first in the page's <head>). */
-const RUNTIME_SRC = '/_runtime/open-artifacts-frame.js';
+const RUNTIME_SRC = '/_runtime/open-handoff-frame.js';
 /** {@link RUNTIME_SRC} before the rename: a page that saved its own document then may still hold it. */
-const LEGACY_RUNTIME_SRC = '/_runtime/open-artifact-frame.js';
+const LEGACY_RUNTIME_SRC = '/_runtime/open-handoff-frame.js';
 /** The page side of `sample`, which the runtime loads on the page's first `use("sample")` (client/sample.ts). */
-const SAMPLE_SRC = '/_runtime/open-artifacts-sample.js';
+const SAMPLE_SRC = '/_runtime/open-handoff-sample.js';
 /** The page side of `mcp`, loaded on the page's first `use("mcp")` (client/mcp.ts); its inner shell side, `/mcp-shell.js`. */
-const MCP_SRC = '/_runtime/open-artifacts-mcp.js';
+const MCP_SRC = '/_runtime/open-handoff-mcp.js';
 /** The page's own behaviors (client/page.ts): sendIndex puts it right after the runtime. */
-const PAGE_SRC = '/_runtime/open-artifacts-page.js';
+const PAGE_SRC = '/_runtime/open-handoff-page.js';
 /** The page laid out for paper (client/print.ts), which page.js loads the first time the shell prints. */
-const PRINT_SRC = '/_runtime/open-artifacts-print.js';
+const PRINT_SRC = '/_runtime/open-handoff-print.js';
 /** The page as Markdown (client/markdown.ts), which page.js loads the first time the shell asks for the file. */
-const MARKDOWN_SRC = '/_runtime/open-artifacts-markdown.js';
+const MARKDOWN_SRC = '/_runtime/open-handoff-markdown.js';
 /** The page's review module (client/review.ts), which page.js loads when the shell first asks for it. */
-const REVIEW_SRC = '/_runtime/open-artifacts-review.js';
+const REVIEW_SRC = '/_runtime/open-handoff-review.js';
 /** The page's translation (client/translate.ts), which page.js loads when the shell first asks for it. */
-const TRANSLATE_SRC = '/_runtime/open-artifacts-translate.js';
+const TRANSLATE_SRC = '/_runtime/open-handoff-translate.js';
 /** What a declared `sample` answers where nothing serves it ({@link FrameEnv.sample} absent). */
 const SAMPLE_UNSERVED = 'tools_unavailable';
 
@@ -328,8 +302,8 @@ export class FrameCore {
     this.files = new FileStore(root, { ownIndex: this.pageMode, ...guard });
     this.blobs = new BlobStore(root, guard);
     this.announced = this.files.manifest();
-    // A type written before the rename keeps its hints under `openArtifact`.
-    this.config = adoptLegacyManifest(env.type.manifest());
+    // A type written before the rename keeps its hints under `openHandoff`.
+    this.config = env.type.manifest();
     this.typeVer = env.type.fingerprint();
     this.applyDeclaration(declaration);
     this.db.on('change', (paths: string[]) => this.dbChanged(paths));
@@ -472,7 +446,7 @@ export class FrameCore {
   }
 
   /**
-   * The viewer of a request. An inner shell shown view-only (`open_artifacts_card=read`: an embed that is not to be
+   * The viewer of a request. An inner shell shown view-only (`open_handoff_card=read`: an embed that is not to be
    * edited) asks with `card=read` on every request: its viewer is then at most `view` and may not comment, whoever it
    * is; nothing else of it changes.
    */
@@ -840,7 +814,7 @@ export class FrameCore {
           if (signal.aborted) return;
           log(`media: not started: ${(error as Error)?.message ?? error}`);
           const code = (error as { code?: unknown })?.code === 'not_found' ? 'capability_removed' : 'upstream_error';
-          yield mediaErrorLine(code, code === 'capability_removed' ? "This computer's Open Artifacts does not make media for pages." : String((error as Error)?.message ?? error));
+          yield mediaErrorLine(code, code === 'capability_removed' ? "This computer's Open Handoff does not make media for pages." : String((error as Error)?.message ?? error));
           return;
         }
         yield* relayMedia(source, signal);
@@ -1116,8 +1090,8 @@ export class FrameCore {
     const outer = origins.outer ?? this.env.origins.outer;
     this.capabilitiesChanged();
     const flags: Record<string, boolean> = {};
-    const openArtifacts = isObject(this.config.openArtifacts) ? this.config.openArtifacts : {};
-    const configured = (isObject(openArtifacts.flags) ? openArtifacts.flags : isObject(this.config.flags) ? this.config.flags : {}) as Record<string, unknown>;
+    const openHandoff = isObject(this.config.openHandoff) ? this.config.openHandoff : {};
+    const configured = (isObject(openHandoff.flags) ? openHandoff.flags : isObject(this.config.flags) ? this.config.flags : {}) as Record<string, unknown>;
     for (const k of this.flagKeys) flags[k] = configured[k] === true;
     return {
       id: this.id,
@@ -1931,9 +1905,8 @@ export class FrameCore {
     if (p === MARKDOWN_SRC) return this.sendScript(req, 'markdown');
     if (p === REVIEW_SRC) return this.sendScript(req, 'review');
     if (p === TRANSLATE_SRC) return this.sendScript(req, 'translate');
-    if (p.startsWith('/_/openartifacts:')) return this.capabilityModule(req, p);
-    // A page written before the rename imports `/_/openartifact:<name>`: the same module.
-    if (p.startsWith(LEGACY_CAPABILITY_IMPORT_PREFIX)) return this.capabilityModule(req, `/_/openartifacts:${p.slice(LEGACY_CAPABILITY_IMPORT_PREFIX.length)}`, true);
+    if (p.startsWith('/_/openhandoff:')) return this.capabilityModule(req, p);
+    // A page written before the rename imports `/_/openhandoff:<name>`: the same module.
     const blob = /^\/_blob\/([0-9a-f]{32})$/.exec(p);
     if (blob) return this.sendBlob(req, blob[1]!);
     const m = /^\/_f\/([A-Za-z0-9_-]{1,128})\/(.*)$/.exec(p);
@@ -1945,7 +1918,7 @@ export class FrameCore {
       return deny(400, 'Bad path');
     }
     if (rel === '' || rel === 'index.html') {
-      if (!this.loadedByShell(req)) return deny(403, 'This page opens inside its Open Artifacts page.');
+      if (!this.loadedByShell(req)) return deny(403, 'This page opens inside its Open Handoff page.');
       return this.sendIndex(req, reader);
     }
     if (rel === '_files.json') {
@@ -1984,7 +1957,7 @@ export class FrameCore {
    * Who may load the page: the inner shell's frame (it sends its origin as the Referer), the page itself, a visit
    * typed into the address bar, or a client with no fetch metadata (a script, an old browser). A frame put up by
    * anyone else is refused here, not by CSP `frame-ancestors`: that directive checks every ancestor, and the app
-   * around the Open Artifacts Shell may be a `file://` page or a scheme of its own (`app://`), which no source list
+   * around the Open Handoff Shell may be a `file://` page or a scheme of its own (`app://`), which no source list
    * written on this computer can name.
    */
   private loadedByShell(req: FrameRequest): boolean {
@@ -2032,7 +2005,7 @@ export class FrameCore {
     const safe = (v: unknown): string => JSON.stringify(v).replace(/[<\u2028\u2029]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`);
     const inject =
       (reader.network ? SECURE_CONTEXT_SHIM : '') +
-      `<script>window.__FRAME_PREAMBLE=${safe({ origins: [shell] })};window.__OPEN_ARTIFACTS_FRAME=${safe(boot)};</script>` +
+      `<script>window.__FRAME_PREAMBLE=${safe({ origins: [shell] })};window.__OPEN_HANDOFF_FRAME=${safe(boot)};</script>` +
       `<script src="${RUNTIME_SRC}"></script><script src="${PAGE_SRC}"></script>`;
     const head = /<head\b[^>]*>/i.exec(html);
     const out = head ? html.slice(0, head.index + head[0].length) + inject + html.slice(head.index + head[0].length) : inject + html;
@@ -2087,17 +2060,17 @@ export class FrameCore {
 
   /** ESM addresses contain only the capability name and the optional contract of this host. */
   private capabilityModule(req: FrameRequest, pathname: string, legacy = false): FrameReply {
-    const match = /^\/_\/openartifacts:([a-z][a-z0-9]{0,23})(?:@(\d+\.\d+\.\d+))?$/.exec(pathname);
+    const match = /^\/_\/openhandoff:([a-z][a-z0-9]{0,23})(?:@(\d+\.\d+\.\d+))?$/.exec(pathname);
     if (!match) return deny(404, 'Unknown capability module.');
     const [, name, version] = match;
     if (version !== undefined && version !== CONTRACT) return deny(404, 'Contract not served by this frame.');
-    // The older `/_/openartifact:use` re-exports the one module, as the others do: a second copy of it at another
+    // The older `/_/openhandoff:use` re-exports the one module, as the others do: a second copy of it at another
     // address would be a second module instance, with references of its own.
     if (name === 'use' && !version && !legacy) return this.sendScript(req, 'imports');
     if (name !== 'use' && name !== 'self' && name !== 'hot' && !BACKED.has(name) && !Object.hasOwn(STUBBED, name)) return deny(404, 'Unknown capability module.');
     const body = Buffer.from(name === 'use'
-      ? 'export { at, default } from "/_/openartifacts:use";\n'
-      : `import { at } from "/_/openartifacts:use"; export default at(${JSON.stringify(name)});\n`);
+      ? 'export { at, default } from "/_/openhandoff:use";\n'
+      : `import { at } from "/_/openhandoff:use"; export default at(${JSON.stringify(name)});\n`);
     return sendFile(req, { size: body.length, mtimeMs: null, body }, 'text/javascript; charset=utf-8');
   }
 
@@ -2256,8 +2229,8 @@ function frameOf(artifact: ArtifactRef): FrameCore {
 }
 
 /**
- * The type's actions (`/__open-artifacts/actions/<name>`): `info` for Artifact `call`,
- * and the hidden `open-artifacts.db.*` and `open-artifacts.comments.*` that ArtifactData and
+ * The type's actions (`/__open-handoff/actions/<name>`): `info` for Artifact `call`,
+ * and the hidden `open-handoff.db.*` and `open-handoff.comments.*` that ArtifactData and
  * ArtifactComments use, in the shapes `libraryActions` answers.
  */
 export const frameActions: Record<string, ServerAction> = {
@@ -2293,7 +2266,7 @@ export const frameActions: Record<string, ServerAction> = {
   },
   // A file the daemon's media gateway made for the page (`FRAME_MEDIA_STORE_ACTION`): kept as one of its uploads, which
   // the page loads as /_blob/<id>. Only the daemon calls it (reserved names are never an agent's to call).
-  'open-artifacts.media.store': {
+  'open-handoff.media.store': {
     hidden: true,
     run: (artifact, a) => {
       const site = frameOf(artifact);
@@ -2303,12 +2276,12 @@ export const frameActions: Record<string, ServerAction> = {
       return { upload: { url: out.url, id: out.id, contentType: out.contentType, sizeBytes: out.sizeBytes } };
     },
   },
-  'open-artifacts.db.read': { hidden: true, run: (artifact, a) => frameOf(artifact).db.readDb(a.path || undefined, { query: a.query, limit: a.limit, cursor: a.cursor }) },
-  'open-artifacts.db.write': {
+  'open-handoff.db.read': { hidden: true, run: (artifact, a) => frameOf(artifact).db.readDb(a.path || undefined, { query: a.query, limit: a.limit, cursor: a.cursor }) },
+  'open-handoff.db.write': {
     hidden: true,
     run: (artifact, a) => ({ writes: frameOf(artifact).db.writeDb(Array.isArray(a.writes) ? a.writes : [], { requireIfMatch: a.require_if_match === true }) }),
   },
-  'open-artifacts.comments.read': {
+  'open-handoff.comments.read': {
     hidden: true,
     run: (artifact, a) => ({
       threads: frameOf(artifact)
@@ -2318,7 +2291,7 @@ export const frameActions: Record<string, ServerAction> = {
       sent_tracked: true,
     }),
   },
-  'open-artifacts.comments.reply': {
+  'open-handoff.comments.reply': {
     hidden: true,
     run: (artifact, a) => {
       const site = frameOf(artifact);
@@ -2327,7 +2300,7 @@ export const frameActions: Record<string, ServerAction> = {
       return { thread: agentView(thread, site.agentViewOptions()) };
     },
   },
-  'open-artifacts.comments.resolve': {
+  'open-handoff.comments.resolve': {
     hidden: true,
     run: (artifact, a) => {
       const site = frameOf(artifact);

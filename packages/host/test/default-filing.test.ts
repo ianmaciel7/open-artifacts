@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { LINK_API_PREFIX, type ArtifactView } from '@openartifactsai/protocol';
+import { LINK_API_PREFIX, type ArtifactView } from '@openhandoff/protocol';
 import { makeApp } from './app-fixture.ts';
 import { makeLinkHost } from './link-fixture.ts';
 import { makeMcpHost } from './mcp-fixture.ts';
@@ -13,7 +13,7 @@ test('site uploads use the owner’s chosen folder and its current sharing only 
   const ada = await app.person('Ada');
   const bo = await app.person('Bo');
   const upload = async (cookie: string, query = '?useDefaultFolder=1'): Promise<ArtifactView> => {
-    const response = await app.fetch('/api/open-artifacts.artifacts.import' + query, { cookie, ...archive });
+    const response = await app.fetch('/api/open-handoff.artifacts.import' + query, { cookie, ...archive });
     assert.equal(response.status, 201);
     return await response.json() as ArtifactView;
   };
@@ -63,7 +63,7 @@ test('a denied default move keeps the upload at the top without granting folder 
   const team = await app.catalog.createFolder({ name: 'Team', createdBy: ada.user.id });
   await app.catalog.setDefaultFolderId(ada.user.id, team.id);
   await app.catalog.upsertFolderGrant({ folderId: team.id, subjectKind: 'user', subject: bo.user.id, role: 'viewer', createdBy: ada.user.id });
-  const response = await app.fetch('/api/open-artifacts.artifacts.import?useDefaultFolder=1', { cookie: ada.cookie, ...archive });
+  const response = await app.fetch('/api/open-handoff.artifacts.import?useDefaultFolder=1', { cookie: ada.cookie, ...archive });
   assert.equal(response.status, 201);
   const made = await response.json() as ArtifactView;
   assert.deepEqual(asked, ['site']);
@@ -142,7 +142,7 @@ test('site MCP applies the saved default only on create without a destination, n
   await host.catalog.upsertFolderGrant({ folderId: team.id, subjectKind: 'user', subject: bo.user.id, role: 'viewer', createdBy: ada.user.id });
   const read = await host.connect(ada.cookie, { scope: 'artifacts.read' });
   const write = await host.connect(ada.cookie, { scope: 'artifacts.write' });
-  const create = { action: 'publish', type_url: 'open-artifacts://type/whiteboard', title: 'Plans' };
+  const create = { action: 'publish', type_url: 'open-handoff://type/whiteboard', title: 'Plans' };
   const refused = await host.tool(read.access_token, 'Artifact', create);
   assert.equal((refused.error as { code: string }).code, 'not_granted');
   const call = (args: Record<string, unknown>) => host.tool(write.access_token, 'Artifact', args);

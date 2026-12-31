@@ -1,7 +1,7 @@
 /** Carry the library's Undo across the navigation from the Shell, once, within this tab and account. */
-import type { PageActions, Translate } from '@openartifactsai/library-page';
+import type { PageActions, Translate } from '@openhandoff/library-page';
 
-const KEY = 'open-artifacts.trash-notice';
+const KEY = 'open-handoff.trash-notice';
 type Tab = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 type Notice = { id: string; title: string; account: string | null; at: number };
 

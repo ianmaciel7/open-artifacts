@@ -11,8 +11,8 @@ import {
   type TextareaHTMLAttributes,
 } from 'react';
 import { Check, Copy } from 'lucide-react';
-import { announce } from '@openartifactsai/editor-kit';
-import { IconButton, cn, toast, isComposingKey } from '@openartifactsai/ui';
+import { announce } from '@openhandoff/editor-kit';
+import { IconButton, cn, toast, isComposingKey } from '@openhandoff/ui';
 import { getHighlightedPieces, getPlaceholderName, isHighlightableLang, type CodeKind, type CodePiece, type CodeReading } from './sql.ts';
 import { COPIED_LABEL, COPY_FAILED_MESSAGE, SHOW_LESS_LABEL, SHOW_MORE_LABEL } from './words.ts';
 

@@ -137,7 +137,7 @@ const page = {
 };
 const parent = { postMessage: (message: Fields): void => void said.push(message) };
 const stand: Fields = {
-  window: globalThis, parent, frameElement: null, name: '', document: page, __OPEN_ARTIFACTS_FRAME: { shellOrigin: SHELL },
+  window: globalThis, parent, frameElement: null, name: '', document: page, __OPEN_HANDOFF_FRAME: { shellOrigin: SHELL },
   location: { pathname: '/_f/v1/index.html', hash: '' }, sessionStorage: undefined,
   addEventListener: win.addEventListener, removeEventListener: win.removeEventListener,
   Element: FakeElement, HTMLInputElement: NumberField, KeyboardEvent: FakeEvent, InputEvent: FakeEvent,

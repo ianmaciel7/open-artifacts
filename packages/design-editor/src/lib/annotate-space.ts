@@ -3,8 +3,8 @@
  * file as its id, or the pixels of a canvas page. Pure, so it can be tested without a canvas.
  */
 
-import type { BoardEntry } from '@openartifactsai/design-core';
-import type { AnnotationSpace } from '@openartifactsai/editor-kit';
+import type { BoardEntry } from '@openhandoff/design-core';
+import type { AnnotationSpace } from '@openhandoff/editor-kit';
 
 /** Where the marks of a comment are kept: an artboard's pixels, or the canvas's. */
 export type MarksPlace = { kind: 'artboard'; board: string } | { kind: 'canvas' };

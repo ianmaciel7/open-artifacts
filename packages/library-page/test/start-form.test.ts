@@ -7,7 +7,7 @@
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { START_FILE_LIMITS, TEMPLATE_LIMITS, startFileNames, type ManifestI18n } from '@openartifactsai/protocol';
+import { START_FILE_LIMITS, TEMPLATE_LIMITS, startFileNames, type ManifestI18n } from '@openhandoff/protocol';
 import { canSaveAsTemplate, restrictionSites, templateBaseChoices, templateCheckCommand, templateIdFrom, templateIdProblem } from '../src/artifact-template.ts';
 import { pageView, SETTINGS_ROUTES, startedCreateBody, startFileRoute, startFileUploads, type TypeTile } from '../src/library/index.ts';
 import type { PageApi } from '../src/api.ts';
@@ -259,7 +259,7 @@ const language = { id: 'language', label: 'Output language', type: 'select' as c
 
 describe('the prompt a start form makes', () => {
   const words = (table: Record<Key, string>): Translate => (key, params) => fill(table[key], params);
-  const url = 'open-artifacts://type/talk-kit@market';
+  const url = 'open-handoff://type/talk-kit@market';
 
   it('says everything chosen on the form, in its order, omits Auto options, and says what is still missing', () => {
     const view = startFormView(tile, 'en');
@@ -267,7 +267,7 @@ describe('the prompt a start form makes', () => {
     assert.equal(
       startPromptText(words(en), view, state, url),
       [
-        'Use the Open Artifacts template “Tech talk” (open-artifacts://type/talk-kit@market).',
+        'Use the Open Handoff template “Tech talk” (open-handoff://type/talk-kit@market).',
         '',
         '- Make it as: you decide, once you have read the template’s instructions and the material; Slides unless it cannot do the job well: Slides (base: slides) / Docs (base: docs)',
         '- Audience: experts',
@@ -300,7 +300,7 @@ describe('the prompt a start form makes', () => {
     assert.equal(
       startPromptText(words(en), autoView, { ...s, values: { ...s.values, topic: 'Fast and Slow' } }, url),
       [
-        'Use the Open Artifacts template “Cards” (open-artifacts://type/talk-kit@market).',
+        'Use the Open Handoff template “Cards” (open-handoff://type/talk-kit@market).',
         '',
         '- Topic: Fast and Slow',
         `- Language: ${en['start.languageRule']}`,
@@ -309,7 +309,7 @@ describe('the prompt a start form makes', () => {
     assert.equal(
       startPromptText(words(en), autoView, { ...s, prompt: 'notes', values: { topic: 'Fast and Slow', count: '8', style: 'navy' } }, url),
       [
-        'Use the Open Artifacts template “Cards” (open-artifacts://type/talk-kit@market).',
+        'Use the Open Handoff template “Cards” (open-handoff://type/talk-kit@market).',
         '',
         '- What to make: Notes [notes]',
         '- Topic: Fast and Slow',
@@ -334,7 +334,7 @@ describe('the prompt a start form makes', () => {
     assert.equal(
       startPromptText(words(zh), view, state, url),
       [
-        '请用 Open Artifacts 模板「技术分享」（open-artifacts://type/talk-kit@market）。',
+        '请用 Open Handoff 模板「技术分享」（open-handoff://type/talk-kit@market）。',
         '',
         '- 做什么：Walk through code [walk]',
         `- ${zh['start.base']}：${zh['type.docs']} (base: docs)`,
@@ -427,7 +427,7 @@ describe('the prompt a start form makes', () => {
 
     const view = startFormView(tile, 'en');
     const zhView = startFormView(tile, 'zh-CN');
-    const url = 'open-artifacts://type/talk-kit';
+    const url = 'open-handoff://type/talk-kit';
     const onPrompt = startPromptText(words(en), view, initialStartForm(view), url);
     assert.equal(onPrompt.includes('Template attribution'), false, 'default on adds no extra line');
     const offState: StartFormState = { ...initialStartForm(view), attribution: false };
@@ -437,7 +437,7 @@ describe('the prompt a start form makes', () => {
     assert.equal(carryStartForm(view, initialStartForm(view), view).attribution, undefined);
     // A custom type with no base (not a template) does not emit the template attribution line.
     const customView = startFormView({ id: 'board', title: 'Board', description: '', inputs: [{ id: 'topic', label: 'Topic', type: 'text' }] }, 'en');
-    assert.equal(startPromptText(words(en), customView, { ...initialStartForm(customView), attribution: false }, 'open-artifacts://type/board').includes('Template attribution'), false);
+    assert.equal(startPromptText(words(en), customView, { ...initialStartForm(customView), attribution: false }, 'open-handoff://type/board').includes('Template attribution'), false);
   });
 
   it('More options summary shows default-true booleans as their label when on and as no when turned off', () => {
@@ -493,11 +493,11 @@ describe('the prompt a start form makes', () => {
       assert.equal(rememberedLanguageOption(url, ['English', '日本語']), null, 'not offered');
       saveLanguageOption(url, 'English');
       assert.equal(rememberedLanguageOption(url, language.options), 'English');
-      assert.equal(rememberedLanguageOption('open-artifacts://type/other', language.options), 'Simplified Chinese');
+      assert.equal(rememberedLanguageOption('open-handoff://type/other', language.options), 'Simplified Chinese');
       assert.equal(readPromptLanguage(), 'zh-CN');
-      for (let i = 0; i < 60; i++) saveLanguageOption(`open-artifacts://type/t${i}`, 'English');
-      assert.equal(Object.keys(JSON.parse(kept.get('open-artifacts.template-prompt.own-language')!) as object).length, 50, 'the last ones');
-      kept.set('open-artifacts.template-prompt.own-language', '{nope');
+      for (let i = 0; i < 60; i++) saveLanguageOption(`open-handoff://type/t${i}`, 'English');
+      assert.equal(Object.keys(JSON.parse(kept.get('open-handoff.template-prompt.own-language')!) as object).length, 50, 'the last ones');
+      kept.set('open-handoff.template-prompt.own-language', '{nope');
       assert.equal(rememberedLanguageOption(url, language.options), 'Simplified Chinese');
     } finally {
       if (before) Object.defineProperty(globalThis, 'localStorage', before);
@@ -549,7 +549,7 @@ describe('a host makes the artifact from it', () => {
     assert.deepEqual(startFileUploads(files, ['sources/a.md', 'sources/a (2).md']).map((u) => u.name), ['a.md', 'a (2).md']);
     // An older daemon answers no names: the file's own, cleaned.
     assert.deepEqual(startFileUploads([file('../.x.md')], undefined).map((u) => u.name), ['x.md']);
-    assert.equal(startFileRoute('art_1', 'a (2).md'), '/api/open-artifacts.artifacts.source?id=art_1&name=a+%282%29.md');
+    assert.equal(startFileRoute('art_1', 'a (2).md'), '/api/open-handoff.artifacts.source?id=art_1&name=a+%282%29.md');
   });
 });
 
@@ -573,7 +573,7 @@ describe("an artifact's template on its card", () => {
     assert.equal(templateIdProblem('-x'), 'saveTemplate.idInvalid');
     assert.equal(templateIdProblem('slides'), 'saveTemplate.idTaken');
     assert.equal(templateIdProblem('new-type'), 'saveTemplate.idTaken');
-    assert.equal(templateCheckCommand('q3-review'), 'open-artifacts types check q3-review --for-share');
+    assert.equal(templateCheckCommand('q3-review'), 'open-handoff types check q3-review --for-share');
   });
 
   it('the list carries the template and the restriction; the card lists the sites by host', () => {

@@ -117,7 +117,7 @@ function page(answer: (cap: string, method: string, arg: Json) => unknown = () =
     },
   };
   const win: Json = {
-    __OPEN_ARTIFACTS_FRAME: { shellOrigin: SHELL, id: 'art_x', grants: ['db', 'user'], stubs: [], contract: '0.2.92' },
+    __OPEN_HANDOFF_FRAME: { shellOrigin: SHELL, id: 'art_x', grants: ['db', 'user'], stubs: [], contract: '0.2.92' },
     location: { pathname: '/_f/abc/' },
     document: { readyState: 'complete', addEventListener: noop, removeEventListener: noop, createElement: element, documentElement: element(), body: element(), querySelectorAll: () => [] },
     addEventListener: (type: string, listener: typeof hear) => { if (type === 'message') hear = listener; },
@@ -130,7 +130,7 @@ function page(answer: (cap: string, method: string, arg: Json) => unknown = () =
   const realm = vm.createContext(win);
   vm.runInContext(RUNTIME, realm);
   if (framed) hear?.({ source: shell, origin: SHELL, data: { __frame_init: { capabilities: { db: {}, user: { config: { id: 'u_editor', canEdit: true, profile: true } } } } } });
-  return { runtime: win.openArtifacts as FramePageRuntime, own: <T>(expression: string) => vm.runInContext(`(${expression})`, realm) as T, calls };
+  return { runtime: win.openHandoff as FramePageRuntime, own: <T>(expression: string) => vm.runInContext(`(${expression})`, realm) as T, calls };
 }
 
 const plain = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;

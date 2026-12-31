@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'node:test';
-import { normalizePages, type BoardElement } from '@openartifactsai/whiteboard-core';
+import { normalizePages, type BoardElement } from '@openhandoff/whiteboard-core';
 import { linkAction } from '../src/ui/selection-links.ts';
 import { EMPTY_BOARD, setBoardSnapshot, useBoard } from '../src/state/board.ts';
 

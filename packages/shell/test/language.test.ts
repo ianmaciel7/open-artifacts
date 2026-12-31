@@ -81,8 +81,8 @@ describe('the language an app says for the pages it shows', () => {
     assert.equal(from('?lang=zh-Hans&oa_view=abc', false), 'zh-Hans', 'a view an app opened by itself');
     assert.equal(from('?lang=zh-Hans', false), null, 'an ordinary tab');
     assert.equal(from('?lang=zh-Hans', true, ['http://127.0.0.1:5000', origin]), null, 'inside another artifact');
-    assert.equal(from('?lang=zh-Hans&open_artifacts_embed=1', true), null, 'an embed, where the browser names no ancestors');
-    assert.equal(from('?lang=zh-Hans&open_artifacts_card=read', true), null);
+    assert.equal(from('?lang=zh-Hans&open_handoff_embed=1', true), null, 'an embed, where the browser names no ancestors');
+    assert.equal(from('?lang=zh-Hans&open_handoff_card=read', true), null);
     assert.equal(from('', true, ['app://myagent']), null);
   });
 

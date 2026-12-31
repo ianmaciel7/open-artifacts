@@ -12,7 +12,7 @@
  * still loading when it runs out is left out of the picture.
  */
 
-import type { BoardElement, ColorScheme } from '@openartifactsai/whiteboard-core';
+import type { BoardElement, ColorScheme } from '@openhandoff/whiteboard-core';
 import { emojiArtKey, notoEmojiArt, stickerEmoji } from '../lib/noto-emoji.ts';
 import { drawnImagePenFor, drawnImageSrc } from './drawn-svg.ts';
 import { paintsDrawingEdits } from './drawing-edits.ts';

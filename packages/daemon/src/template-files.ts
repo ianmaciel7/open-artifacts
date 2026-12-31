@@ -5,7 +5,7 @@
 
 import { lstatSync, readdirSync, realpathSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
-import { starterFolderOf } from '@openartifactsai/protocol';
+import { starterFolderOf } from '@openhandoff/protocol';
 import type { TypeInfo } from './types.ts';
 
 /**

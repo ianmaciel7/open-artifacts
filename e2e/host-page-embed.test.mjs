@@ -8,7 +8,7 @@
 //
 // A site's page cannot frame the app, so the report's Shell draws each embedded artifact's Shell over the report, where
 // its element is. Frames, from the top: the report's Shell; in it, the report's inner shell (the report inside it), and
-// beside it one overlay per embed: `/a/<id>?toolbar=0&ask=0&open_artifacts_embed=1`, with that artifact's own frames.
+// beside it one overlay per embed: `/a/<id>?toolbar=0&ask=0&open_handoff_embed=1`, with that artifact's own frames.
 //
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
@@ -75,7 +75,7 @@ const TOTALS = `<!doctype html>
     const show = () => document.body.classList.toggle('part', location.hash === '#totals');
     addEventListener('hashchange', show);
     show();
-    const oa = window.openArtifacts;
+    const oa = window.openHandoff;
     const [embed, db, user] = await Promise.all([oa.use('embed'), oa.use('db'), oa.use('user')]);
     const me = await user.me();
     document.documentElement.dataset.canEdit = String(me.canEdit);
@@ -119,7 +119,7 @@ function report(totals, sheet) {
     window.states = {};
     window.msgs = [];
     const self = 'art_' + location.hostname.split('--')[0].slice(4);
-    const embed = await window.openArtifacts.use('embed');
+    const embed = await window.openHandoff.use('embed');
     window.hasEmbed = !!embed;
     const show = async (name, call) => {
       const view = await embed.render(document.getElementById(name), call);
@@ -158,7 +158,7 @@ describe('a page on the site that embeds other artifacts of the site', { skip: s
   const inTotals = async (page, expression) => (await page.evaluateAll(`${IN_TOTALS} ? (${expression}) : undefined`).catch(() => [])).filter(v => v !== undefined);
   /** The overlays the report's Shell draws: their frames' addresses and boxes, in the top document. */
   const overlays = page =>
-    page.evaluate(`window === window.top ? [...document.querySelectorAll('iframe')].filter(f => f.src.includes('open_artifacts_embed=1')).map(f => { const r = f.getBoundingClientRect(); return { src: f.src, x: r.x, y: r.y, width: r.width, height: r.height }; }) : []`);
+    page.evaluate(`window === window.top ? [...document.querySelectorAll('iframe')].filter(f => f.src.includes('open_handoff_embed=1')).map(f => { const r = f.getBoundingClientRect(); return { src: f.src, x: r.x, y: r.y, width: r.width, height: r.height }; }) : []`);
   async function poll(fn, ms = 20000) {
     const end = Date.now() + ms;
     for (;;) {
@@ -216,14 +216,14 @@ describe('a page on the site that embeds other artifacts of the site', { skip: s
   });
 
   it('frames an artifact\'s Shell from its own app only when it is asked for as an embed', T, async () => {
-    const headers = await ctx.page.evaluate(`Promise.all(['', '?open_artifacts_embed=1'].map(q => fetch('/a/${ctx.totals}' + q).then(r => ({ csp: r.headers.get('content-security-policy'), xfo: r.headers.get('x-frame-options'), status: r.status }))))`);
+    const headers = await ctx.page.evaluate(`Promise.all(['', '?open_handoff_embed=1'].map(q => fetch('/a/${ctx.totals}' + q).then(r => ({ csp: r.headers.get('content-security-policy'), xfo: r.headers.get('x-frame-options'), status: r.status }))))`);
     const ancestors = csp => /frame-ancestors ([^;]+)/.exec(csp)?.[1];
     assert.equal(headers[0].status, 200);
     assert.equal(ancestors(headers[0].csp), "'none'", 'a plain visit may not be framed');
     assert.equal(ancestors(headers[1].csp), "'self'", 'an embed may be framed by the app itself');
     assert.equal(headers[1].xfo, 'DENY', 'older browsers still refuse');
     assert.match(/frame-src ([^;]+)/.exec(headers[1].csp)?.[1] ?? '', /'self'/, 'the Shell may frame the app');
-    const refused = await ctx.page.evaluate(`fetch('/a/art_gone0000000?open_artifacts_embed=1').then(r => ({ status: r.status, csp: r.headers.get('content-security-policy') }))`);
+    const refused = await ctx.page.evaluate(`fetch('/a/art_gone0000000?open_handoff_embed=1').then(r => ({ status: r.status, csp: r.headers.get('content-security-policy') }))`);
     assert.notEqual(refused.status, 200);
     assert.equal(ancestors(refused.csp), "'none'", 'an answer that is not the Shell is never framed');
   });
@@ -262,7 +262,7 @@ describe('a page on the site that embeds other artifacts of the site', { skip: s
       assert.equal(url.searchParams.get('toolbar'), '0');
       assert.equal(url.searchParams.get('ask'), '0');
     }
-    assert.equal(drawn.filter(o => new URL(o.src).searchParams.get('open_artifacts_card') === 'read').length, 2, 'the view-only totals and the sheet');
+    assert.equal(drawn.filter(o => new URL(o.src).searchParams.get('open_handoff_card') === 'read').length, 2, 'the view-only totals and the sheet');
     assert.ok(of(ctx.totals).some(o => new URL(o.src).hash === '#totals'), 'the part');
     // The spreadsheet's editor runs in its overlay.
     assert.ok(await poll(async () => (await ctx.page.evaluateAll("location.hostname.endsWith('.content.localhost') && !!document.querySelector('[role=grid], .sheet, canvas, table')")).includes(true)), 'the sheet shows');
@@ -280,7 +280,7 @@ describe('a page on the site that embeds other artifacts of the site', { skip: s
       const rects = await ctx.page.evaluateAll(`(() => {
         if (${IN_REPORT}) { const r = document.getElementById('part').getBoundingClientRect(); return { el: [r.x, r.y, r.width] }; }
         const outer = window === window.top || (location.hostname.endsWith('.content.localhost') && location.pathname.startsWith('/page/'));
-        const f = outer && [...document.querySelectorAll('iframe')].find(f => !f.src.includes('open_artifacts_embed'));
+        const f = outer && [...document.querySelectorAll('iframe')].find(f => !f.src.includes('open_handoff_embed'));
         if (!f) return undefined;
         const r = f.getBoundingClientRect();
         return { frame: [r.x + f.clientLeft, r.y + f.clientTop] };
@@ -335,7 +335,7 @@ describe('a page on the site that embeds other artifacts of the site', { skip: s
     // has stayed in place a moment.
     await sleep(900);
     const at = await ctx.page.evaluate(`(() => {
-      const f = [...document.querySelectorAll('iframe')].find(f => f.src.includes('open_artifacts_embed=1') && new URL(f.src).pathname === '/a/${ctx.totals}' && !new URL(f.src).hash && !f.src.includes('open_artifacts_card'));
+      const f = [...document.querySelectorAll('iframe')].find(f => f.src.includes('open_handoff_embed=1') && new URL(f.src).pathname === '/a/${ctx.totals}' && !new URL(f.src).hash && !f.src.includes('open_handoff_card'));
       let box = f;
       while (box && !box.querySelector('button')) box = box.parentElement;
       const b = box && [...box.querySelectorAll('button')].find(b => /open/i.test(b.textContent));
@@ -347,7 +347,7 @@ describe('a page on the site that embeds other artifacts of the site', { skip: s
     await ctx.page.click(...at);
     const opened = await poll(async () => {
       const { targetInfos } = await ctx.page.cdp('Target.getTargets').catch(() => ({ targetInfos: [] }));
-      return targetInfos.find(t => t.type === 'page' && t.url.startsWith(`${ctx.app}/a/${ctx.totals}`) && !t.url.includes('open_artifacts_embed'));
+      return targetInfos.find(t => t.type === 'page' && t.url.startsWith(`${ctx.app}/a/${ctx.totals}`) && !t.url.includes('open_handoff_embed'));
     }, 10000);
     assert.ok(opened, 'a tab with the totals page opened');
   });
@@ -358,7 +358,7 @@ describe('a page on the site that embeds other artifacts of the site', { skip: s
     assert.deepEqual(states.missing, { status: 'blocked', reason: 'not_found' });
     const words = await inReport(ctx.page, "['self-words', 'missing-words'].map(id => document.getElementById(id).getBoundingClientRect().height)");
     assert.ok(words.every(h => h > 0), `the words show: ${JSON.stringify(words)}`);
-    const nested = await inTotals(ctx.page, "location.hash === '' ? window.openArtifacts.use('embed').then(async e => { const v = await e.render(document.getElementById('totals'), { slug: " + JSON.stringify(ctx.report) + " }); const s = v.status; v.remove(); return { embedded: e.embedded, s }; }) : undefined");
+    const nested = await inTotals(ctx.page, "location.hash === '' ? window.openHandoff.use('embed').then(async e => { const v = await e.render(document.getElementById('totals'), { slug: " + JSON.stringify(ctx.report) + " }); const s = v.status; v.remove(); return { embedded: e.embedded, s }; }) : undefined");
     assert.deepEqual(nested, [{ embedded: true, s: 'blocked' }, { embedded: true, s: 'blocked' }]);
   });
 
@@ -391,7 +391,7 @@ describe('a page on the site that embeds other artifacts of the site', { skip: s
   it('shows a viewer only what they may open themselves', T, async () => {
     // The report shared by link as viewer: the guest opens it, but the totals page and the sheet are not shared with
     // them, so their embeds are refused (as an artifact that is not there), and the elements' own words show.
-    const share = await ctx.page.evaluate(`fetch('/api/open-artifacts.artifact.share', { method: 'POST', headers: { 'content-type': 'application/json' }, body: ${JSON.stringify(JSON.stringify({ id: ctx.report, access: 'link', links: { viewer: true } }))} }).then(r => r.json())`);
+    const share = await ctx.page.evaluate(`fetch('/api/open-handoff.artifact.share', { method: 'POST', headers: { 'content-type': 'application/json' }, body: ${JSON.stringify(JSON.stringify({ id: ctx.report, access: 'link', links: { viewer: true } }))} }).then(r => r.json())`);
     assert.ok(share.links?.viewer?.url, JSON.stringify(share));
     const join = await ctx.guest.load(share.links.viewer.url, { ready: "document.querySelector('input[name=name]')", ignore: IGNORE });
     await clickOn(join, "document.querySelector('input[name=name]')", 'the name field');

@@ -3,7 +3,7 @@
  * are a list, whatever stands between them; rows of cells parted by tabs, as a spreadsheet copies them, are a table; and
  * blank lines between groups of lines keep the groups apart.
  */
-import { numberedRuns, type NumberedLine, type PastedInto, startsOver } from '@openartifactsai/docs-core';
+import { numberedRuns, type NumberedLine, type PastedInto, startsOver } from '@openhandoff/docs-core';
 import type { Node as PMNode } from 'prosemirror-model';
 import { schema } from '../editor/schema.ts';
 import { talliedLines } from './reads-as-markdown.ts';

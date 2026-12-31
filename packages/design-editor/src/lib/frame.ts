@@ -4,7 +4,7 @@
  */
 
 import { REDUCED_MOTION_STYLE } from './reduced-motion.ts';
-import { attributeValue, parseDcDocument, parseTemplate, SUPPORT_SCRIPT_TAG, supportScriptTag, escapeAttribute, escapeText } from '@openartifactsai/dc';
+import { attributeValue, parseDcDocument, parseTemplate, SUPPORT_SCRIPT_TAG, supportScriptTag, escapeAttribute, escapeText } from '@openhandoff/dc';
 
 /** URLs the frame document needs. */
 export interface FrameUrls {

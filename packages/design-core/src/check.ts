@@ -5,7 +5,7 @@
 
 import {
   attributeValue, checkDcFile, isBoardPath, parseDcDocument, parseHtml, type Diagnostic, type HtmlNode,
-} from '@openartifactsai/dc';
+} from '@openhandoff/dc';
 import {
   CANVAS_VERSION,
   canvasProblem,

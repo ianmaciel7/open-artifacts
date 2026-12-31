@@ -3,18 +3,18 @@ import { test } from 'node:test';
 import { artifactHref, artifactLink, parseMarkdown, safeHref, sameButForSize, withLive } from '../src/index.ts';
 
 const ID = 'art_0123456789ab';
-const LINK = `open-artifacts://artifact/${ID}`;
+const LINK = `open-handoff://artifact/${ID}`;
 const HERE = 'http://localhost:4911';
 
 test('a link names an artifact by its address, or by its page on this computer or this site', () => {
   assert.deepEqual(artifactLink(LINK), { id: ID, hash: '', live: null });
-  assert.deepEqual(artifactLink(`open-artifact://artifact/${ID}#slide-2`), { id: ID, hash: '#slide-2', live: null });
+  assert.deepEqual(artifactLink(`open-handoff://artifact/${ID}#slide-2`), { id: ID, hash: '#slide-2', live: null });
   assert.deepEqual(artifactLink(`${HERE}/a/${ID}?live=1`, HERE), { id: ID, hash: '', live: [0, 0] });
   assert.deepEqual(artifactLink(`/a/${ID}?live=1#`, HERE), { id: ID, hash: '', live: [0, 0] });
   assert.equal(artifactLink(`http://127.0.0.1:7000/a/${ID}`, HERE)?.id, ID, 'another port of this computer');
   assert.equal(artifactLink(`https://example.com/a/${ID}/`, 'https://example.com')?.id, ID);
   for (const other of [
-    `https://example.com/a/${ID}`, `http://127.0.0.1:7000/a/${ID}/copy`, `http://me@localhost:4911/a/${ID}`, 'open-artifacts://type/slides', 'open-artifacts://artifact/slides',
+    `https://example.com/a/${ID}`, `http://127.0.0.1:7000/a/${ID}/copy`, `http://me@localhost:4911/a/${ID}`, 'open-handoff://type/slides', 'open-handoff://artifact/slides',
     `${LINK}/more`, `${LINK}#a b`, `${LINK}#view/2`, `${LINK}#${'a'.repeat(129)}`, 'https://example.com', '#top', '', null, 4,
   ]) assert.equal(artifactLink(other, HERE), null, String(other));
   assert.equal(artifactLink(`${HERE}/a/${ID}`), null, 'a page needs to know where it is itself');
@@ -52,7 +52,7 @@ test('a file gets the artifact’s address alone', () => {
   assert.equal(safeHref(`${LINK}?live=1`), LINK);
   assert.equal(safeHref(`https://example.com/a/${ID}?live=1`), `https://example.com/a/${ID}`);
   assert.equal(safeHref('https://example.com/?live=1'), 'https://example.com/?live=1');
-  assert.equal(safeHref('open-artifacts://type/slides'), undefined);
+  assert.equal(safeHref('open-handoff://type/slides'), undefined);
 });
 
 test('Markdown reads such a link in words or between angle brackets', () => {

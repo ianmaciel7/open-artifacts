@@ -6,8 +6,8 @@
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { Bot, ChevronDown, RotateCcw, SlidersHorizontal } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import { componentProps, type ComponentInfo, type PropInfo } from '@openartifactsai/design-system-core';
-import { Button, CommitInput, Menu, MenuLabel, MenuRadioGroup, MenuRadioItem, Popover, Segmented, SelectInput, SwitchInput, TextInput } from '@openartifactsai/ui';
+import { componentProps, type ComponentInfo, type PropInfo } from '@openhandoff/design-system-core';
+import { Button, CommitInput, Menu, MenuLabel, MenuRadioGroup, MenuRadioItem, Popover, Segmented, SelectInput, SwitchInput, TextInput } from '@openhandoff/ui';
 import { controlFor, initialProps, type PropControl } from './live-props.ts';
 import { CommentBadge } from '../comments/Comments.tsx';
 import { unpagedComponents } from '../own-pages/own-page-rules.ts';

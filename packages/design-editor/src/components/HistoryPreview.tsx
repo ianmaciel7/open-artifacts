@@ -1,6 +1,6 @@
 /**
  * Version history on the design: the shared panel and preview frame
- * (`@openartifactsai/editor-kit`, HistoryViews.tsx) with what the design draws of a version.
+ * (`@openhandoff/editor-kit`, HistoryViews.tsx) with what the design draws of a version.
  *
  * The preview draws the version's own canvas.json: its artboards rendered
  * from that version's files (static, no interaction) and its notes, on the
@@ -12,10 +12,10 @@
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { NoteStill } from './NotePicture.tsx';
-import type { BoardBoot } from '@openartifactsai/dc';
-import { boardsOnPage, notesOnPage, unionRect, type BoardEntry, type Canvas, type CanvasNote, boardRadiusCss } from '@openartifactsai/design-core';
-import { cn } from '@openartifactsai/ui';
-import { HistoryAside as SharedAside, VersionPreview } from '@openartifactsai/editor-kit/react';
+import type { BoardBoot } from '@openhandoff/dc';
+import { boardsOnPage, notesOnPage, unionRect, type BoardEntry, type Canvas, type CanvasNote, boardRadiusCss } from '@openhandoff/design-core';
+import { cn } from '@openhandoff/ui';
+import { HistoryAside as SharedAside, VersionPreview } from '@openhandoff/editor-kit/react';
 import { savedPreview } from '../lib/saved-preview.ts';
 import { frameDocument } from '../lib/frame.ts';
 import { DEFAULT_STICKY, dashArray, noteBounds, noteColor } from '../lib/notes.ts';

@@ -1,6 +1,6 @@
 /** What the presses on a source failure notice do, apart from drawing it. */
 
-import type { Dataset } from '@openartifactsai/data-core';
+import type { Dataset } from '@openhandoff/data-core';
 import type { SourcesFailureNotice } from './status.ts';
 
 export type NoticeAction = 'fix' | 'requestAccess' | 'ask' | 'retry' | 'sources';

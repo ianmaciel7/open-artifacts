@@ -1,6 +1,6 @@
 /** A formula started from the insert menu: an empty one, open for its LaTeX. */
-import { announce } from '@openartifactsai/editor-kit';
-import { uiText } from '@openartifactsai/ui/language';
+import { announce } from '@openhandoff/editor-kit';
+import { uiText } from '@openhandoff/ui/language';
 import { type EditorState, TextSelection } from 'prosemirror-state';
 import type { EditorView } from 'prosemirror-view';
 import { takesFormula } from './dollars.ts';

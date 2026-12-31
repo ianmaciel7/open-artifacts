@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it } from 'node:test';
-import { CURVED_ARROW_BOW, type ArrowElement, type Board, type BoardElement, type ShapeElement } from '@openartifactsai/whiteboard-core';
+import { CURVED_ARROW_BOW, type ArrowElement, type Board, type BoardElement, type ShapeElement } from '@openhandoff/whiteboard-core';
 import { arrowShapeLabel, setArrowRoute } from '../src/services/actions.ts';
 import { EMPTY_BOARD, setBoardSink, setBoardSnapshot, useBoard, type ChangeOptions } from '../src/state/board.ts';
 import { useSelection } from '../src/state/selection.ts';

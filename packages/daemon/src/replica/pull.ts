@@ -14,7 +14,7 @@
 import { existsSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import {
-  OpenArtifactsError,
+  OpenHandoffError,
   artifactAddress,
   artifactUrl,
   capabilitiesProblem,
@@ -24,8 +24,8 @@ import {
   type ArtifactRemote,
   type LinkArtifactSummary,
   type LinkManifest,
-} from '@openartifactsai/protocol';
-import { WorkspaceDirectory } from '@openartifactsai/protocol/workspace-files';
+} from '@openhandoff/protocol';
+import { WorkspaceDirectory } from '@openhandoff/protocol/workspace-files';
 import { readArtifactArchive, unpackArtifactArchive } from '../artifact-import.ts';
 import { FolderEtags, etagNow, etagOf } from '../link-files.ts';
 import type { LinkHub } from '../link.ts';
@@ -75,18 +75,18 @@ const originOf = (host: string): string | null => {
 
 export async function pullArtifact(link: string, o: PullOptions): Promise<PulledCopy> {
   const address = artifactAddress(link);
-  if (!address) throw new OpenArtifactsError('invalid_argument', `${JSON.stringify(link)} is not an artifact's address on a site.`, { fix: 'Give the address of its page on the site: https://<site>/a/<id>.' });
+  if (!address) throw new OpenHandoffError('invalid_argument', `${JSON.stringify(link)} is not an artifact's address on a site.`, { fix: 'Give the address of its page on the site: https://<site>/a/<id>.' });
   const { origin, id } = address;
   const remotes = Object.entries(o.hub.remotes.list()).filter(([, remote]) => originOf(remote.host) === origin);
   const name = (remotes.find(([, remote]) => !!remote.refreshToken) ?? remotes[0])?.[0];
-  if (!name) throw new OpenArtifactsError('not_found', `This computer is not connected to ${origin}.`, { status: 404, fix: `Sign in to its site first: open-artifacts site add ${origin}.` });
+  if (!name) throw new OpenHandoffError('not_found', `This computer is not connected to ${origin}.`, { status: 404, fix: `Sign in to its site first: open-handoff site add ${origin}.` });
 
   /** What is here under that id: the answer when it is this one, a refusal when it is another. */
   const isHere = (): boolean => {
     const record = o.store.get(id);
     if (!record) return false;
     if (record.remote?.name === name) return true;
-    throw new OpenArtifactsError('conflict', `${artifactUrl(id)} is on this computer already, ${record.remote ? `published to ${record.remote.name}` : 'and not linked to that site'}: it is not written over.`, {
+    throw new OpenHandoffError('conflict', `${artifactUrl(id)} is on this computer already, ${record.remote ? `published to ${record.remote.name}` : 'and not linked to that site'}: it is not written over.`, {
       status: 409,
       fix: `Its folder is ${record.root}. Delete it from the library here first, or keep working on the one that is here.`,
     });
@@ -98,20 +98,20 @@ export async function pullArtifact(link: string, o: PullOptions): Promise<Pulled
   if (isHere()) return already();
   const trashed = o.store.trashed(id);
   if (trashed && existsSync(trashed.root)) {
-    throw new OpenArtifactsError('conflict', `${artifactUrl(id)} was deleted from the library here, and its folder is still at ${trashed.root}: it is not written over.`, {
+    throw new OpenHandoffError('conflict', `${artifactUrl(id)} was deleted from the library here, and its folder is still at ${trashed.root}: it is not written over.`, {
       status: 409,
       fix: 'Restore it from the library, or delete that folder and take the artifact from the site again.',
     });
   }
 
   const client = o.hub.client(name);
-  if (!client.signedIn()) throw new OpenArtifactsError('unauthorized', `not signed in to ${name}`, { status: 401, fix: `Sign in again: open-artifacts remote add ${name} ${client.host}` });
+  if (!client.signedIn()) throw new OpenHandoffError('unauthorized', `not signed in to ${name}`, { status: 401, fix: `Sign in again: open-handoff remote add ${name} ${client.host}` });
   const own = (await client.artifacts()).find((artifact) => artifact.id === id);
   const theirs = own ? null : await someoneElses(id, { client, name, origin }, o);
   if (theirs && theirs.role !== 'editor') return unlinked(id, theirs, { client, name, origin }, o);
   const there: Pick<LinkArtifactSummary, 'id' | 'title' | 'url'> = own ?? { id, title: theirs!.title, url: `${client.host}/a/${id}` };
-  const missing = (type: string, why: string): OpenArtifactsError =>
-    new OpenArtifactsError('type_missing', `"${there.title}" is made with the type ${type}, and ${why}.`, { fix: `Install it first: open-artifacts types install ${origin}/t/${type}` });
+  const missing = (type: string, why: string): OpenHandoffError =>
+    new OpenHandoffError('type_missing', `"${there.title}" is made with the type ${type}, and ${why}.`, { fix: `Install it first: open-handoff types install ${origin}/t/${type}` });
   if (own && !o.types.get(own.type, o.workspace())) throw missing(own.type, 'it is not installed here');
 
   for (let attempt = 1; ; attempt++) {
@@ -120,11 +120,11 @@ export async function pullArtifact(link: string, o: PullOptions): Promise<Pulled
     const zip = await client.export(id);
     const read = await readArtifactArchive(zip, `${origin}/a/${id}`, { registry: o.types, workspace: o.workspace() }).catch((error: unknown) => {
       // Of someone else's artifact only the archive says which type it is.
-      throw own && (error as OpenArtifactsError).code === 'type_missing' ? missing(own.type, 'the one of that id here is another type') : error;
+      throw own && (error as OpenHandoffError).code === 'type_missing' ? missing(own.type, 'the one of that id here is another type') : error;
     });
     if (isHere()) return already();
     if (theirs && !(await o.isLocal({ id, root: '', type: read.type.id, typeSource: read.type.scope, remote: { name } } as ArtifactRecord))) {
-      throw new OpenArtifactsError('unsupported', `${o.siteName(name)} needs an update before Docs and Sheets can be edited on this computer.`, { status: 400, fix: `Edit it on its page there: ${there.url}` });
+      throw new OpenHandoffError('unsupported', `${o.siteName(name)} needs an update before Docs and Sheets can be edited on this computer.`, { status: 400, fix: `Edit it on its page there: ${there.url}` });
     }
     const { root } = await unpackArtifactArchive(zip, read, o.place(manifest.title || there.title || read.top));
     try {
@@ -138,7 +138,7 @@ export async function pullArtifact(link: string, o: PullOptions): Promise<Pulled
       throw error;
     }
     rmSync(root, { recursive: true, force: true });
-    if (attempt >= TRIES) throw new OpenArtifactsError('error', 'The artifact on the site kept changing while it was brought here.', { fix: 'Try again in a moment.' });
+    if (attempt >= TRIES) throw new OpenHandoffError('error', 'The artifact on the site kept changing while it was brought here.', { fix: 'Try again in a moment.' });
   }
 }
 
@@ -155,24 +155,24 @@ const HELLO_MS = 5 * 60_000;
 async function someoneElses(id: string, { client, name, origin }: Site, o: PullOptions): Promise<Theirs & { title: string }> {
   // One that was updated since it was asked can do it now.
   if (!(await o.hub.sharesCopies(name, HELLO_MS)) && !(await o.hub.sharesCopies(name, 0))) {
-    throw new OpenArtifactsError('unsupported', `${id} is not one of your own artifacts on ${origin}, and ${o.siteName(name)} needs an update before someone else's can be copied to this computer.`, {
+    throw new OpenHandoffError('unsupported', `${id} is not one of your own artifacts on ${origin}, and ${o.siteName(name)} needs an update before someone else's can be copied to this computer.`, {
       status: 400,
       fix: 'Whoever runs the site can update it. Until then, work on the artifact on its page there.',
     });
   }
   const manifest = await client.manifest(id).catch((error: unknown) => {
-    if ((error as OpenArtifactsError).status !== 404) throw error;
+    if ((error as OpenHandoffError).status !== 404) throw error;
     return null;
   });
   if (!manifest?.role || !manifest.owner) {
-    throw new OpenArtifactsError('not_found', `${origin} has no artifact ${id} that you may open.`, { status: 404, fix: "Check the address, and that its owner shared it with you there. An artifact shared to the web is copied with its copy link." });
+    throw new OpenHandoffError('not_found', `${origin} has no artifact ${id} that you may open.`, { status: 404, fix: "Check the address, and that its owner shared it with you there. An artifact shared to the web is copied with its copy link." });
   }
   return { owner: { name: String(manifest.owner.name ?? '') }, role: manifest.role, title: manifest.title };
 }
 
 /** A copy with no link to the site, for a person who may see the artifact there, not edit it. */
 async function unlinked(id: string, { owner, role, title }: Theirs & { title: string }, { client, name, origin }: Site, o: PullOptions): Promise<PulledCopy> {
-  if (!o.unlinked) throw new OpenArtifactsError('unsupported', 'This daemon makes no copies of artifacts that do not sync.');
+  if (!o.unlinked) throw new OpenHandoffError('unsupported', 'This daemon makes no copies of artifacts that do not sync.');
   const record = await o.unlinked(await client.export(id), { label: `${origin}/a/${id}`, title });
   const may = role === 'commenter' ? 'comment on' : 'view';
   o.log(`sync: ${record.id} is a copy of ${origin}/a/${id} that does not sync: the person may ${may} that one`);

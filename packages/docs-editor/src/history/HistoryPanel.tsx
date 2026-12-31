@@ -1,7 +1,7 @@
 /** The panel beside the page: the open tab's versions, newest first, and the files added to the document. */
-import { Tip } from '@openartifactsai/editor-kit/react';
-import { Button, cn, isComposingKey } from '@openartifactsai/ui';
-import { uiText } from '@openartifactsai/ui/language';
+import { Tip } from '@openhandoff/editor-kit/react';
+import { Button, cn, isComposingKey } from '@openhandoff/ui';
+import { uiText } from '@openhandoff/ui/language';
 import { X } from 'lucide-react';
 import { type KeyboardEvent, type ReactNode, useEffect, useMemo, useState } from 'react';
 import { docClient } from '../app/doc-client.ts';

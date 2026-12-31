@@ -10,8 +10,8 @@ import http from 'node:http';
 import net from 'node:net';
 import path from 'node:path';
 import { after, before, describe, it } from 'node:test';
-import { createHarness } from '@openartifactsai/harness-kit';
-import { embedArtifact, withLanguage } from '@openartifactsai/harness-kit/embed';
+import { createHarness } from '@openhandoff/harness-kit';
+import { embedArtifact, withLanguage } from '@openhandoff/harness-kit/embed';
 import { buildSync } from 'esbuild';
 import { findChrome, launch } from './lib/browser.mjs';
 import { cli } from './lib/cli.mjs';
@@ -53,12 +53,12 @@ describe('the editors’ language', { skip: skip() }, () => {
 
   before(async () => {
     const tmp = tmpDir('shell-language');
-    for (const name of ['OPEN_ARTIFACTS_EXTRA_TYPES', 'OPEN_ARTIFACTS_SHELL_DIR', 'OPEN_ARTIFACTS_HOME_DIR', 'OPEN_ARTIFACTS_REMOTE', 'OPEN_ARTIFACTS_REMOTE_TOKEN', 'OPEN_ARTIFACTS_HARNESS', 'OPEN_ARTIFACTS_SESSION']) delete process.env[name];
+    for (const name of ['OPEN_HANDOFF_EXTRA_TYPES', 'OPEN_HANDOFF_SHELL_DIR', 'OPEN_HANDOFF_HOME_DIR', 'OPEN_HANDOFF_REMOTE', 'OPEN_HANDOFF_REMOTE_TOKEN', 'OPEN_HANDOFF_HARNESS', 'OPEN_HANDOFF_SESSION']) delete process.env[name];
     Object.assign(process.env, {
-      OPEN_ARTIFACTS_HOME: path.join(tmp, 'home'),
-      OPEN_ARTIFACTS_USER_TYPES: path.join(tmp, 'types'),
-      OPEN_ARTIFACTS_INSTALLED_TYPES: path.join(tmp, 'installed-types'),
-      OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmp, 'servers'),
+      OPEN_HANDOFF_HOME: path.join(tmp, 'home'),
+      OPEN_HANDOFF_USER_TYPES: path.join(tmp, 'types'),
+      OPEN_HANDOFF_INSTALLED_TYPES: path.join(tmp, 'installed-types'),
+      OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmp, 'servers'),
     });
     const { startDaemon } = await import('../packages/daemon/src/daemon.ts');
     ctx.daemon = await startDaemon({ port: await freePort(), idleMs: 0, quiet: true, browse: null, harnessCli: async () => [] });
@@ -73,7 +73,7 @@ describe('the editors’ language', { skip: skip() }, () => {
     ctx.board = ctx.daemon.store.create({ root: board, type: 'whiteboard', title: 'Board' }).id;
 
     // A doc and a Sheet as an agent makes them.
-    const env = { OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmp, 'commands'), HOME: tmp, OPEN_ARTIFACTS_USER: 'E2E' };
+    const env = { OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmp, 'commands'), HOME: tmp, OPEN_HANDOFF_USER: 'E2E' };
     const source = path.join(tmp, 'plan.md');
     fs.writeFileSync(source, '# Plan\n\nA short plan.\n');
     const doc = path.join(tmp, 'doc');
@@ -274,7 +274,7 @@ describe('the editors’ language', { skip: skip() }, () => {
 
   /** Opens a page of an app, on an origin of its own, that runs `script` with the embed module as `kit` over its frame `f`. */
   async function inApp(browser, script) {
-    const kit = buildSync({ stdin: { contents: "export * from '@openartifactsai/harness-kit/embed';", resolveDir: repoRoot, loader: 'js' }, bundle: true, format: 'iife', globalName: 'kit', write: false }).outputFiles[0].text;
+    const kit = buildSync({ stdin: { contents: "export * from '@openhandoff/harness-kit/embed';", resolveDir: repoRoot, loader: 'js' }, bundle: true, format: 'iife', globalName: 'kit', write: false }).outputFiles[0].text;
     ctx.app?.close();
     ctx.app = http.createServer((_req, res) => res.writeHead(200, { 'Content-Type': 'text/html' }).end(`<!doctype html><title>app</title><body style="margin:0"><iframe id="f" style="display:block;width:100vw;height:100vh;border:0"></iframe><script>${kit}</script><script>window.f = document.getElementById('f'); ${script}</script>`));
     await new Promise(done => ctx.app.listen(0, '127.0.0.1', done));
@@ -338,11 +338,11 @@ describe('the editors’ language', { skip: skip() }, () => {
 
   it('follows an app’s switch in a top-level view, which stays the app’s', T, () => inBrowser('en-US', async (_open, _home, browser) => {
     const host = (ctx.host = await createHarness({
-      harness: 'language-e2e', agentName: 'Linguist', home: process.env.OPEN_ARTIFACTS_HOME, autoStart: false,
+      harness: 'language-e2e', agentName: 'Linguist', home: process.env.OPEN_HANDOFF_HOME, autoStart: false,
       caps: { tools: 'native', library: 'own', open: { embed: 'view', origins: ['http://127.0.0.1:1'] } }, open: () => true,
     }));
     await host.ready();
-    const opened = await host.view(`open-artifacts://artifact/${ctx.board}`);
+    const opened = await host.view(`open-handoff://artifact/${ctx.board}`);
     const embedded = embedArtifact(
       { send: command => host.shellCommand(opened.view, command), onEvent: listener => host.on('shell', e => e.view === opened.view && listener(e.event)) },
       { url: opened.embedUrl, toolbar: true, language: 'zh-Hans' },

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { CommentMessage, CommentThread } from '@openartifactsai/runtime';
+import type { CommentMessage, CommentThread } from '@openhandoff/runtime';
 import { EMPTY_FILTER, filterSaid, inFilter, involvesMe } from '../src/comments/threads.ts';
 
 let next = 0;

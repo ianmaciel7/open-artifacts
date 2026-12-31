@@ -1,4 +1,4 @@
-import type { RuleInIds } from '@openartifactsai/sheets-core';
+import type { RuleInIds } from '@openhandoff/sheets-core';
 import type { MenuCommand } from '../search-menu/matching.ts';
 /** A row of the rules part of the cell menu: what it shows, and what taking it does. */
 export type RuleMenuItem = Pick<MenuCommand, 'id' | 'label' | 'icon' | 'whyNot' | 'run'>;

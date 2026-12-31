@@ -8,7 +8,7 @@
 import { articleJob, assertClean, failureOf, picture, rigOf, type Rig } from './send-provider-rig.ts';
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
-import type { SendErrorCode } from '@openartifactsai/protocol';
+import type { SendErrorCode } from '@openhandoff/protocol';
 import { sendProviders } from '../src/send/providers/index.ts';
 import { wechat } from '../src/send/providers/wechat.ts';
 import type { SendJob } from '../src/send/provider.ts';
@@ -396,7 +396,7 @@ test('a picture the text names and nothing holds leaves the text, and is counted
 });
 
 test('there is a provider for every service of the protocol', async () => {
-  const { SEND_PROVIDERS } = await import('@openartifactsai/protocol');
+  const { SEND_PROVIDERS } = await import('@openhandoff/protocol');
   assert.deepEqual(sendProviders.map((provider) => provider.info), [...SEND_PROVIDERS]);
   for (const provider of sendProviders) assert.equal(!!provider.signIn, !!provider.info.signIn, provider.info.id);
 });

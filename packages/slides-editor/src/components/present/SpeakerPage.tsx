@@ -13,8 +13,8 @@
 import { uiFormat, uiText } from '../../i18n/locale.ts';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { SLIDE_HEIGHT, SLIDE_WIDTH, slideTitle, type Slide } from '@openartifactsai/slides-core';
-import { IconButton, cn } from '@openartifactsai/ui';
+import { SLIDE_HEIGHT, SLIDE_WIDTH, slideTitle, type Slide } from '@openhandoff/slides-core';
+import { IconButton, cn } from '@openhandoff/ui';
 import { useElementSize } from '../../render/SlideView.tsx';
 import { EXIT_LABEL, resetClock, speakerRows, toggleClock } from '../../lib/present-controls.ts';
 import { blankScreenWords } from '../../lib/show-keys.ts';

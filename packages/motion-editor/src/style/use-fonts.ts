@@ -1,7 +1,7 @@
 import { videoFlags } from '../host/flags.ts';
 import { useEffect, useMemo, useRef } from 'react';
-import { toast } from '@openartifactsai/ui';
-import { REFACED_MODULE, applyRetyped, builtinFontsCoverText, normalizeOfferedFontFamilies, recordText, type FontModule } from '@openartifactsai/motion-core';
+import { toast } from '@openhandoff/ui';
+import { REFACED_MODULE, applyRetyped, builtinFontsCoverText, normalizeOfferedFontFamilies, recordText, type FontModule } from '@openhandoff/motion-core';
 import { useFilm } from '../stores/film.ts';
 import { useWorking } from '../stores/working.ts';
 import { fontRows, refacedEditable, type FontSlotRow } from './font-rows.ts';

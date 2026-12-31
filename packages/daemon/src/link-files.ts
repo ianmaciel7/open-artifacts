@@ -6,7 +6,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, statSync, type Dirent } from 'node:fs';
 import { join } from 'node:path';
-import { keptHashHolds, linkSynced, type KeptFileHash } from '@openartifactsai/protocol';
+import { keptHashHolds, linkSynced, type KeptFileHash } from '@openhandoff/protocol';
 import { inside } from './paths.ts';
 
 /** A file's etag, as every site gives it. */

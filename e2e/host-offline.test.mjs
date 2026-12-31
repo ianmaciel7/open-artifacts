@@ -35,7 +35,7 @@ describe('a published artifact while its site is idle or away', { skip: skip() }
     const root = tmpDir('host-offline');
     ctx.site = await startSite({ root });
     // The folder is looked at every 250 ms (30 s as shipped): a minute here is two hours there.
-    ctx.computer = await startComputer({ root, env: { OPEN_ARTIFACTS_LINK_RESCAN_MS: '250' } });
+    ctx.computer = await startComputer({ root, env: { OPEN_HANDOFF_LINK_RESCAN_MS: '250' } });
     ctx.owner = await launch({ width: 1280, height: 860 });
     await ctx.site.signIn(ctx.owner);
     await ctx.computer.link(ctx.site, ctx.owner);

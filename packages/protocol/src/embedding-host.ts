@@ -1,5 +1,5 @@
 /**
- * An embedding host: an app that carries Open Artifacts inside its own product, in an Open Artifacts home of its own.
+ * An embedding host: an app that carries Open Handoff inside its own product, in an Open Handoff home of its own.
  *
  * The app says once what its product offers ({@link EmbeddingHost}): which types, whose templates, which marketplaces
  * are there from the start, and where in its own pages a person does what our home page does elsewhere. The kit writes
@@ -8,7 +8,7 @@
  *
  * Rules that hold everywhere:
  * - A field left out changes nothing. Only the home's own folders are always used ({@link EMBEDDING_HOST_DIRS}).
- * - It belongs to a home of the app's own, never to the shared `~/.agents/open-artifacts`.
+ * - It belongs to a home of the app's own, never to the shared `~/.agents/open-handoff`.
  * - No setting, command or agent tool changes it. A file that does not read is an error, not "no limits".
  * - What it rules out is marked with the reason, never hidden: artifacts already made stay in the library.
  * - A host's marketplace is never "official": that word, and the public install counts, are the official one's alone.
@@ -27,7 +27,7 @@ export const EMBEDDING_HOST_FILE = 'host.json';
 export const EMBEDDING_HOST_DIRS = Object.freeze({
   /** Instead of `~/.agents/artifact-types`. */
   userTypes: 'artifact-types',
-  /** Instead of `~/OpenArtifacts`. */
+  /** Instead of `~/OpenHandoff`. */
   homeWorkspace: 'workspace',
 });
 
@@ -40,7 +40,7 @@ export const THIRD_PARTY_LEVELS: readonly ThirdPartyLevel[] = Object.freeze(['al
 
 /** A marketplace that is there from the start. */
 export interface HostMarketplace {
-  /** Its short name here; entries are `<slug>@<name>`. `open-artifacts` names the official one, and only that one. */
+  /** Its short name here; entries are `<slug>@<name>`. `open-handoff` names the official one, and only that one. */
   name: string;
   /** As `marketplace add` takes it: `owner/repo[/path][#ref]`, an `https://` address or an absolute folder. Left out only for the official one. */
   source?: string;
@@ -244,7 +244,7 @@ export function hostTemplate<T extends { base: readonly string[] | null; templat
  */
 export function hostRefusal(host: EmbeddingHost | null, type: AdmissionSubject, included?: readonly string[]): HostRefusal | null {
   if (!host && !included) return null;
-  const app = host ? hostTitle(host) : 'This copy of Open Artifacts';
+  const app = host ? hostTitle(host) : 'This copy of Open Handoff';
   const { builtins, thirdParty = 'all', local = true } = host?.types ?? {};
   if (type.scope === 'builtin') {
     if (builtins && !builtins.includes(type.id)) return { code: 'builtin', reason: `${app} does not offer ${type.id} artifacts.` };
@@ -256,7 +256,7 @@ export function hostRefusal(host: EmbeddingHost | null, type: AdmissionSubject, 
     if (thirdParty === 'scriptless' && type.scripts !== false) return { code: 'scripts', reason: `${app} offers only templates without code of their own, and ${type.id} brings some.` };
     if (type.elsewhere && host?.marketplaces?.sameSourceOnly) return { code: 'source', reason: `${app} takes from a marketplace only what is in its own folder, and ${type.id} is kept somewhere else.` };
   } else if (!local) return { code: 'local', reason: `${app} does not use types from folders on this computer.` };
-  if (type.base.length && !hostBases(host, type.base, included).length) return { code: 'base', reason: `${type.id} makes ${type.base.join(' or ')} artifacts, which ${host ? app : 'this copy of Open Artifacts'} does not offer.` };
+  if (type.base.length && !hostBases(host, type.base, included).length) return { code: 'base', reason: `${type.id} makes ${type.base.join(' or ')} artifacts, which ${host ? app : 'this copy of Open Handoff'} does not offer.` };
   return null;
 }
 

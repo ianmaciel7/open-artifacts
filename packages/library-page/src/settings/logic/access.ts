@@ -13,7 +13,7 @@ import {
   type ModelsListResponse,
   type ModelsSetRequest,
   type ProviderRef,
-} from '@openartifactsai/protocol';
+} from '@openhandoff/protocol';
 import type { SettingsKey } from '../words.ts';
 
 /** "Always allow": on with its source, or off. */

@@ -1,7 +1,7 @@
 /**
  * How Settings → About describes the local runtime's standing (`runtime.status`).
  */
-import type { RuntimeStatus } from '@openartifactsai/protocol';
+import type { RuntimeStatus } from '@openhandoff/protocol';
 import type { Translate } from '../../i18n.ts';
 import { isNewer } from '../../library/routes.ts';
 

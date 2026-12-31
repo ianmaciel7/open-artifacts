@@ -7,12 +7,12 @@
 
 import { Database, History, LoaderCircle, Palette, RefreshCw } from 'lucide-react';
 import { useEffect, type ReactElement, type ReactNode } from 'react';
-import { isComposingKey } from '@openartifactsai/ui/keys';
+import { isComposingKey } from '@openhandoff/ui/keys';
 import { hasOpenOverlay } from '../edit/marks.tsx';
 import { editKeyOf } from '../drafts/keys.ts';
-import { DEFAULT_DASHBOARD_TITLE } from '@openartifactsai/data-core';
-import { CommentsButton, MOD, ToolButton } from '@openartifactsai/editor-kit/react';
-import { cn } from '@openartifactsai/ui';
+import { DEFAULT_DASHBOARD_TITLE } from '@openhandoff/data-core';
+import { CommentsButton, MOD, ToolButton } from '@openhandoff/editor-kit/react';
+import { cn } from '@openhandoff/ui';
 import { maybeDataEngine } from '../data/engine.ts';
 import { askSnapshotRefresh, snapshotFailure, snapshotLine, snapshotWords, useLiveSnapshot } from '../data/live-snapshot.ts';
 import { joinSentences } from '../data/util.ts';

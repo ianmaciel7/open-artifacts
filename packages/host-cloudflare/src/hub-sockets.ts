@@ -24,8 +24,8 @@
  * did. A socket silent for {@link SOCKET_SILENT_MS} (a laptop closed, a network gone) counts as gone when someone asks.
  */
 
-import { EVENT_SOCKET_PING, EVENT_SOCKET_PING_MS, EVENT_SOCKET_PONG, EVENT_SOCKET_REVOKED } from '@openartifactsai/protocol';
-import { LibraryFeed, LinkDelivery, type AccessCache, type Catalog, type HostEvents, type LibraryAudience } from '@openartifactsai/host';
+import { EVENT_SOCKET_PING, EVENT_SOCKET_PING_MS, EVENT_SOCKET_PONG, EVENT_SOCKET_REVOKED } from '@openhandoff/protocol';
+import { LibraryFeed, LinkDelivery, type AccessCache, type Catalog, type HostEvents, type LibraryAudience } from '@openhandoff/host';
 import type { WebSocketPairFactory, WorkersWebSocket } from './bridge/ws.ts';
 import type { HubSql } from './hub-rooms.ts';
 import { MAX_ATTACHMENT_BYTES, RESUME_FAILED_CODE, type HibernatableWebSocket, type HibernationState } from './sockets.ts';

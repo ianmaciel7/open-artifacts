@@ -1,5 +1,5 @@
 /**
- * `open-artifacts marketplace add | list | update | remove | build` and `open-artifacts types search`: the command line
+ * `open-handoff marketplace add | list | update | remove | build` and `open-handoff types search`: the command line
  * of the marketplaces (`marketplaces.ts`). All but `build` go through the daemon; `build` writes a marketplace's lock
  * in this process (`marketplace-build.ts`). Adding, removing and reading a marketplace again are the person's: refused
  * inside an agent's session.
@@ -15,7 +15,7 @@ import {
   type MarketplaceSearchResponse,
   type MarketplacesResponse,
   type MarketplaceView,
-} from '@openartifactsai/protocol';
+} from '@openhandoff/protocol';
 import type { ShareCommandIo } from './cli-share.ts';
 import { marketplaceBuild } from './marketplace-build.ts';
 import { expandHome } from './paths.ts';
@@ -56,7 +56,7 @@ function entryText(e: GalleryEntry): string {
   return `${e.key}\t${e.version}\t${e.name} (${kind})${pitch ? ` — ${pitch}` : ''}${here}`;
 }
 
-/** `open-artifacts marketplace …`; answers the exit code. */
+/** `open-handoff marketplace …`; answers the exit code. */
 export async function marketplaceCommand(sub: string | undefined, io: MarketplaceCommandIo): Promise<number> {
   const args = io.args;
   const json = take(args, 'json');
@@ -64,29 +64,29 @@ export async function marketplaceCommand(sub: string | undefined, io: Marketplac
     case 'add': {
       const as = valueOf(args, 'as');
       const [input] = args;
-      if (!input) throw new Error(`usage: open-artifacts ${USAGE_LINE}`);
+      if (!input) throw new Error(`usage: open-handoff ${USAGE_LINE}`);
       // A folder is sent as an absolute path: the daemon has no working folder of the person's.
       const parsed = parseMarketplaceSource(input);
       const source = parsed?.source === 'directory' ? resolve(io.cwd, expandHome(parsed.path)) : input;
-      io.personOnly('marketplace-add', `open-artifacts marketplace add ${source}${as ? ` --as ${as}` : ''}`);
+      io.personOnly('marketplace-add', `open-handoff marketplace add ${source}${as ? ` --as ${as}` : ''}`);
       const added = await io.call<MarketplaceAddResponse & { notes?: string[] }>(LIBRARY_ROUTES.marketplacesAdd, { source, ...(as ? { as } : {}) });
       if (json) io.out(added);
       else {
         io.out(`Added ${added.marketplace.name}${added.marketplace.official ? ' (official)' : ''} (${added.marketplace.sourceText}): ${added.entries} entries.`);
         for (const note of added.notes ?? []) io.say(`  note: ${note}`);
-        io.say('Adding a marketplace installs nothing and does not trust it: each install still shows what the package is and asks (open-artifacts types search, then types install <slug>@<marketplace>).');
+        io.say('Adding a marketplace installs nothing and does not trust it: each install still shows what the package is and asks (open-handoff types search, then types install <slug>@<marketplace>).');
       }
       return 0;
     }
     case 'list': {
       const answer = await io.call<MarketplacesResponse>(LIBRARY_ROUTES.marketplaces);
       if (json) io.out(answer);
-      else io.out(answer.marketplaces.length ? answer.marketplaces.map(viewText).join('\n') : 'No marketplaces. Add one: open-artifacts marketplace add <owner/repo | https://… | folder>');
+      else io.out(answer.marketplaces.length ? answer.marketplaces.map(viewText).join('\n') : 'No marketplaces. Add one: open-handoff marketplace add <owner/repo | https://… | folder>');
       return 0;
     }
     case 'update': {
       const [name] = args;
-      io.personOnly('marketplace-update', `open-artifacts marketplace update${name ? ` ${name}` : ''}`);
+      io.personOnly('marketplace-update', `open-handoff marketplace update${name ? ` ${name}` : ''}`);
       if (name) {
         const one = await io.call<MarketplaceAddResponse & { notes?: string[] }>(LIBRARY_ROUTES.marketplacesUpdate, { name });
         if (json) io.out(one);
@@ -102,13 +102,13 @@ export async function marketplaceCommand(sub: string | undefined, io: Marketplac
     }
     case 'remove': {
       const [name] = args;
-      if (!name) throw new Error('usage: open-artifacts marketplace remove <name>');
-      io.personOnly('marketplace-remove', `open-artifacts marketplace remove ${name}`);
+      if (!name) throw new Error('usage: open-handoff marketplace remove <name>');
+      io.personOnly('marketplace-remove', `open-handoff marketplace remove ${name}`);
       const removed = await io.call<{ removed: string; installed: string[] }>(LIBRARY_ROUTES.marketplacesRemove, { name });
       if (json) io.out(removed);
       else {
         io.out(`Removed ${removed.removed}.`);
-        if (removed.installed.length) io.say(`The types installed from it stay: ${removed.installed.join(', ')} (open-artifacts types uninstall <id> removes one).`);
+        if (removed.installed.length) io.say(`The types installed from it stay: ${removed.installed.join(', ')} (open-handoff types uninstall <id> removes one).`);
       }
       return 0;
     }
@@ -121,7 +121,7 @@ export async function marketplaceCommand(sub: string | undefined, io: Marketplac
         const built = await marketplaceBuild(dir, { settings, registry, check });
         if (json) io.out(built);
         else if (check) {
-          io.out(built.ok ? `${built.file} is up to date (${built.entries} entries).` : `${built.file} is out of date:\n${(built.stale ?? []).map((s) => `  ${s}`).join('\n')}\nRun open-artifacts marketplace build ${args[0] ?? '.'} and commit it.`);
+          io.out(built.ok ? `${built.file} is up to date (${built.entries} entries).` : `${built.file} is out of date:\n${(built.stale ?? []).map((s) => `  ${s}`).join('\n')}\nRun open-handoff marketplace build ${args[0] ?? '.'} and commit it.`);
         } else io.out(`${built.changed ? 'Wrote' : 'Unchanged:'} ${built.file} (${built.entries} entries).`);
         for (const note of built.notes) io.say(`  note: ${note}`);
         return built.ok ? 0 : 1;
@@ -130,11 +130,11 @@ export async function marketplaceCommand(sub: string | undefined, io: Marketplac
       }
     }
     default:
-      throw new Error(`usage: open-artifacts ${USAGE_LINE}`);
+      throw new Error(`usage: open-handoff ${USAGE_LINE}`);
   }
 }
 
-/** `open-artifacts types search <words> [--json]`: the entries of every marketplace, as last read, that match. */
+/** `open-handoff types search <words> [--json]`: the entries of every marketplace, as last read, that match. */
 export async function typesSearchCommand(io: ShareCommandIo): Promise<number> {
   const json = take(io.args, 'json');
   const q = io.args.join(' ').trim();
@@ -144,9 +144,9 @@ export async function typesSearchCommand(io: ShareCommandIo): Promise<number> {
     return 0;
   }
   io.out(answer.entries.length ? answer.entries.map(entryText).join('\n') : q ? `No entry matches ${JSON.stringify(q)}.` : 'No entries.');
-  if (answer.unread.length) io.say(`Not read yet (or not readable): ${answer.unread.join(', ')}. open-artifacts marketplace update reads them.`);
+  if (answer.unread.length) io.say(`Not read yet (or not readable): ${answer.unread.join(', ')}. open-handoff marketplace update reads them.`);
   if (answer.entries.length) {
-    io.say('Install one with open-artifacts types install <slug>@<marketplace>: it shows what the package is and asks first.');
+    io.say('Install one with open-handoff types install <slug>@<marketplace>: it shows what the package is and asks first.');
     io.say(MARKETPLACE_NOTICE);
   }
   return 0;

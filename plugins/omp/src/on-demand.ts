@@ -1,19 +1,19 @@
 /**
- * Loading on demand in OMP (the rules every adapter keeps are in `@openartifactsai/protocol`'s `on-demand.ts`): the
- * artifact tools are registered but inactive, and a session starts with `open_artifacts` in their place.
+ * Loading on demand in OMP (the rules every adapter keeps are in `@openhandoff/protocol`'s `on-demand.ts`): the
+ * artifact tools are registered but inactive, and a session starts with `open_handoff` in their place.
  *
  * Which tools a session has is OMP's own active set. OMP does not restore it when a session is resumed or forked, and
  * keeps it when `/new` replaces the session in place, so each start and each switch reads the session's history: one
  * that had the tools gets them back, a new one waits for them.
  *
  * OMP takes the system prompt when a turn starts, so tools that come during one bring their instructions in
- * `open_artifacts`'s answer. While that answer is in the conversation, the prompt stays the short one.
+ * `open_handoff`'s answer. While that answer is in the conversation, the prompt stays the short one.
  */
-import { ENTRY_TOOL, ENTRY_TOOL_DEFINITION, entryToolAnswer, onDemandPrompt, sessionPrompt } from '@openartifactsai/protocol';
+import { ENTRY_TOOL, ENTRY_TOOL_DEFINITION, entryToolAnswer, onDemandPrompt, sessionPrompt } from '@openhandoff/protocol';
 import type { OmpContext, OmpExtensionAPI } from './omp.ts';
 
 /** The `customType` of the entry a session keeps once it has the tools (not sent to the model). */
-export const GIVEN_ENTRY = 'open-artifacts.tools';
+export const GIVEN_ENTRY = 'open-handoff.tools';
 
 /** What {@link ENTRY_TOOL}'s result keeps in the session beside its text. */
 interface EntryDetails {
@@ -68,7 +68,7 @@ export function onDemand(omp: OmpExtensionAPI, options: { prompt: () => string }
 
   omp.registerTool({
     name: ENTRY_TOOL,
-    label: 'Open Artifacts',
+    label: 'Open Handoff',
     description: ENTRY_TOOL_DEFINITION.description,
     parameters: ENTRY_TOOL_DEFINITION.inputSchema,
     loadMode: 'essential',

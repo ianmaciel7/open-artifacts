@@ -23,11 +23,11 @@
 
 import { uiText } from '../i18n/locale.ts';
 import { create } from 'zustand';
-import { toast } from '@openartifactsai/ui';
-import type { CommentAnnotation, CommentThread } from '@openartifactsai/runtime';
-import { COMMENT_TEXT_BYTES, canSendComment, createComments, openMessageCount, type AnnotatePress } from '@openartifactsai/editor-kit';
-import { ALL_COMMENTS_RIGHT, COMMENT_ROOM } from '@openartifactsai/editor-kit/react';
-import { boardPages, boardPointTarget, commentAnchorPage, elementBounds, elementBoundsWithTitle, type Box, type PageId } from '@openartifactsai/whiteboard-core';
+import { toast } from '@openhandoff/ui';
+import type { CommentAnnotation, CommentThread } from '@openhandoff/runtime';
+import { COMMENT_TEXT_BYTES, canSendComment, createComments, openMessageCount, type AnnotatePress } from '@openhandoff/editor-kit';
+import { ALL_COMMENTS_RIGHT, COMMENT_ROOM } from '@openhandoff/editor-kit/react';
+import { boardPages, boardPointTarget, commentAnchorPage, elementBounds, elementBoundsWithTitle, type Box, type PageId } from '@openhandoff/whiteboard-core';
 import { surfaceRef } from '../canvas/surface.ts';
 import { screenToBoard, type Point } from '../lib/camera.ts';
 import { revealComment } from '../services/navigation.ts';
@@ -42,7 +42,7 @@ import { useCamera } from '../state/camera.ts';
 import { currentMeasures } from '../state/measures.ts';
 import { useTool } from '../state/tool.ts';
 import { noteThreadChanged, sendThreadToAgent, type AskTarget } from './asks.ts';
-import { isComposingKey } from '@openartifactsai/ui/keys';
+import { isComposingKey } from '@openhandoff/ui/keys';
 import { boardAnnotate, boardPlace } from './annotate.ts';
 import { anchorGone, anchorPlace, areaCommentDraft, commentElementAt, draftOnPage, isCommentDraft, pointCommentDraft, threadAnchor, type BoardAnchor } from './comment-places.ts';
 import { sayCommentShown } from './comment-reveal.ts';

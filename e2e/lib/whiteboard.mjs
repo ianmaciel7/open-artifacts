@@ -24,7 +24,7 @@ export async function openWhiteboard(browser, run, t, items, ready, options = {}
   }
   const { url } = await run.json(['open', folder, '--type', 'whiteboard', '--json']);
   const entry = new URL(url);
-  entry.searchParams.set('open_artifacts_bench', '1');
+  entry.searchParams.set('open_handoff_bench', '1');
   if (options.lang) entry.searchParams.set('lang', options.lang);
   if (options.meeting) entry.searchParams.set('meeting', '1');
   let page;

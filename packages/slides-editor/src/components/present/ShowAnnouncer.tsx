@@ -1,8 +1,8 @@
 /** What a screen reader hears during a show: the slide and what each step brings in on the stage, the slide alone in the speaker views. */
 
 import { useEffect, useEffectEvent, useRef, useState, type ReactNode, type RefObject } from 'react';
-import type { Slide } from '@openartifactsai/slides-core';
-import { useAnnouncer } from '@openartifactsai/editor-kit';
+import type { Slide } from '@openhandoff/slides-core';
+import { useAnnouncer } from '@openhandoff/editor-kit';
 import { blankScreenWords, type BlankScreen } from '../../lib/show-keys.ts';
 import type { BuildStep } from '../../services/present.ts';
 import { stepWords, type Spoken } from '../../services/words-brought-in.ts';

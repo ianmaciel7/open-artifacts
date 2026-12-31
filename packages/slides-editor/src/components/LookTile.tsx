@@ -6,8 +6,8 @@
 
 import type { ReactNode } from 'react';
 import { Check } from 'lucide-react';
-import { SLIDE_HEIGHT, SLIDE_WIDTH } from '@openartifactsai/slides-core';
-import { cn } from '@openartifactsai/ui';
+import { SLIDE_HEIGHT, SLIDE_WIDTH } from '@openhandoff/slides-core';
+import { cn } from '@openhandoff/ui';
 import type { ShownLook } from '../services/theme/look-plan.ts';
 import type { LookOption } from '../services/theme/theme.ts';
 import { SlideThumb } from './SlideThumb.tsx';

@@ -1,5 +1,5 @@
 import type { CSSProperties, KeyboardEvent, ReactNode } from 'react';
-import { cn } from '@openartifactsai/ui';
+import { cn } from '@openhandoff/ui';
 
 const LINE_PX = 40;
 const SCROLL: Record<string, (box: Element) => number> = {

@@ -29,7 +29,7 @@ describe('motion scene audio', { skip, timeout: 90_000 }, () => {
 
   const open = async (flags) => {
     await browser?.close();
-    browser = await launch({ initialStorage: { 'open-artifacts.video.flags': JSON.stringify(flags) } });
+    browser = await launch({ initialStorage: { 'open-handoff.video.flags': JSON.stringify(flags) } });
     page = await browser.load(url, { ready: element('[data-video-transport] button[aria-label="Play"], [data-video-transport] button[aria-label="Pause"]') });
     await page.cdp('Emulation.setDeviceMetricsOverride', { width: 1280, height: 860, deviceScaleFactor: 1, mobile: false });
   };
@@ -48,7 +48,7 @@ describe('motion scene audio', { skip, timeout: 90_000 }, () => {
       text: recordingSceneModule({ id: screen, from: 0, shows: 'screen', parts: [[file, 0, 2]], face: null, voice: file }),
     });
     run = cli(dir, {
-      HOME: tmpDir('motion-audio-home'), OPEN_ARTIFACTS_TYPE_SERVER_HOME: tmpDir('motion-audio-state'), OPEN_ARTIFACTS_USER: 'E2E',
+      HOME: tmpDir('motion-audio-home'), OPEN_HANDOFF_TYPE_SERVER_HOME: tmpDir('motion-audio-state'), OPEN_HANDOFF_USER: 'E2E',
     });
     const opened = await run.json(['open', root, '--type', 'motion', '--json']);
     url = new URL('index.html', opened.url).href;

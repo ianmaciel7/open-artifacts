@@ -5,7 +5,7 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ASK_ATTACHMENT_BYTES, ASK_ATTACHMENT_MAX } from '@openartifactsai/protocol';
+import { ASK_ATTACHMENT_BYTES, ASK_ATTACHMENT_MAX } from '@openhandoff/protocol';
 import { ASK_IMAGE_SIZE_TEXT, askImagesHold, pasteHasWords, pickAskImages } from '../src/shell/ask-images.ts';
 import { appendSent, parseSent, sentAfterRequests } from '../src/shell/model.ts';
 

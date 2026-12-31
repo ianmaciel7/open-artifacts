@@ -2,12 +2,12 @@
  * The Shell: the daemon's page at `/a/<id>` that frames an artifact page
  * and draws the shared top bar (title, comments, share, export, ask agent).
  *
- * Three `postMessage` protocols meet in it, each message keyed by its `openArtifacts` field:
+ * Three `postMessage` protocols meet in it, each message keyed by its `openHandoff` field:
  *
  * - **chrome** (Shell ⇄ artifact page, in the iframe named
  *   {@link SHELL_FRAME_NAME}): the page reports what it can do and answers
- *   commands. The page side is `connectShell()` in `@openartifactsai/runtime`.
- * - **capability broker** (also Shell ⇄ page): `window.openartifacts`
+ *   commands. The page side is `connectShell()` in `@openhandoff/runtime`.
+ * - **capability broker** (also Shell ⇄ page): `window.openhandoff`
  *   calls travel to the Shell, which runs them against the page's backend
  *   and answers. This is the design of frame runtime
  *   (`__frame_cap*` messages): the page asks for a capability
@@ -30,7 +30,7 @@
  * Messages only go to, and are only accepted from, the origin each side
  * named.
  *
- * Before the rename the field was `openArtifact`: a peer that may be older (a host page on an older `harness-kit`, a
+ * Before the rename the field was `openHandoff`: a peer that may be older (a host page on an older `harness-kit`, a
  * page served by a type server on an older `server-sdk`) gets both fields, and a message with only the older one is
  * read as if it had the new one (`withLegacyEnvelope` and `adoptLegacyEnvelope` in `legacy-wire.ts`).
  */
@@ -39,7 +39,7 @@ import type { SampleStreamEvent } from './sample.ts';
 import type { SiteMediaEvent } from './media-site.ts';
 import type { DeviceCapability, DeviceStates } from './page-capabilities.ts';
 import { languageTagOf } from './language.ts';
-import { adoptLegacyEnvelope } from './legacy-wire.ts';
+
 import { ARTIFACT_ID } from './refs.ts';
 import { cardGestureOf, cardKeyOf, cardTakesOf, type CardGesture, type CardKey, type CardTakes } from './card-input.ts';
 
@@ -49,14 +49,14 @@ export function shellPath(id: string): string {
 }
 
 /** Name of the iframe the Shell puts the artifact page in. */
-export const SHELL_FRAME_NAME = 'open-artifacts-shell';
+export const SHELL_FRAME_NAME = 'open-handoff-shell';
 
 /** URL parameters the Shell adds to the page URL. */
 export const SHELL_PARAMS = {
   /** The Shell's origin. */
-  shell: 'open_artifacts_shell',
+  shell: 'open_handoff_shell',
   /** The artifact id. */
-  id: 'open_artifacts_id',
+  id: 'open_handoff_id',
   /** A comment thread to open on load. */
   comment: 'comment',
   /** A panel of the Shell to open on load: `share` (the Share panel) or `export` (its Export page). */
@@ -66,9 +66,9 @@ export const SHELL_PARAMS = {
    * channel to the page that frames it (`embed_input`, `embed_size`, `embed_emit`) and passes the parameter on to its
    * page.
    */
-  embed: 'open_artifacts_embed',
+  embed: 'open_handoff_embed',
   /** With {@link SHELL_PARAMS.embed}: the id of the page artifact that shows this one (its page's `embed.host()`). */
-  embedder: 'open_artifacts_host',
+  embedder: 'open_handoff_host',
   /** The page of a page artifact to open, by its path in the folder ({@link pagePathOf}); absent: `index.html`. */
   path: 'path',
 } as const;
@@ -487,20 +487,20 @@ export type CapToPage =
    * capability (`use()` resolves to `null`). `config` carries what the page
    * may know without asking again (the artifact id, the viewer).
    */
-  | { openArtifacts: 'cap_grant'; cap: string; ok: boolean; gen: number; config?: Record<string, unknown> }
+  | { openHandoff: 'cap_grant'; cap: string; ok: boolean; gen: number; config?: Record<string, unknown> }
   /** The answer to `cap`: a result or an error. */
-  | { openArtifacts: 'cap_r'; id: string; result?: unknown; error?: CapError }
+  | { openHandoff: 'cap_r'; id: string; result?: unknown; error?: CapError }
   /** The call is alive but slow (consent, a large upload): suspend its timeout. */
-  | { openArtifacts: 'cap_ack'; id: string }
+  | { openHandoff: 'cap_ack'; id: string }
   /** An event of a granted capability (`artifact`/`files`, `agent`/`status`, `room`/`peers`). */
-  | { openArtifacts: 'cap_ev'; cap: string; event: string; data: unknown }
+  | { openHandoff: 'cap_ev'; cap: string; event: string; data: unknown }
   /**
    * The broker was rewired (a new backend, a new page base): calls sent
    * under another `gen` will not be answered and reject with
    * {@link REWIRED_MESSAGE}. `caps`, when present, lists the capabilities
    * the broker still serves; pending calls to any other are cut too.
    */
-  | { openArtifacts: 'cap_rewired'; gen: number; caps?: string[] };
+  | { openHandoff: 'cap_rewired'; gen: number; caps?: string[] };
 
 /** Capability messages, page → Shell. */
 export type CapToShell =
@@ -508,12 +508,12 @@ export type CapToShell =
    * Asks for a capability. `base` is the page's own API base (its directory
    * URL); the Shell only uses it when it is on the page frame's origin.
    */
-  | { openArtifacts: 'cap_want'; cap: string; protocol: number; base: string }
+  | { openHandoff: 'cap_want'; cap: string; protocol: number; base: string }
   /**
    * A call. Sent with `includeUserActivation` where the browser supports it,
    * so the Shell can tell a click from a script (agent turns need a click).
    */
-  | { openArtifacts: 'cap'; id: string; cap: string; method: string; args: unknown[]; gen: number };
+  | { openHandoff: 'cap'; id: string; cap: string; method: string; args: unknown[]; gen: number };
 
 /**
  * The person can choose which agent session gets their comments (`chrome_hello.agentTarget`): what the page's own
@@ -600,56 +600,56 @@ export type ShellToPage =
    * `asked`: the id of the newest request the person sent the agent from the Ask pane, while it is being worked on: a
    * page may go to what a new version changed for it. Absent when there is none. Sent again when it changes.
    */
-  | { openArtifacts: 'chrome_hello'; draws?: ChromeDraw[]; clipboard?: boolean; theme?: HostTheme; sidebar?: boolean; shown?: boolean; agentTarget?: AgentTargetOffer; agentWaiting?: AgentWaiting; asked?: string }
+  | { openHandoff: 'chrome_hello'; draws?: ChromeDraw[]; clipboard?: boolean; theme?: HostTheme; sidebar?: boolean; shown?: boolean; agentTarget?: AgentTargetOffer; agentWaiting?: AgentWaiting; asked?: string }
   /** The answer to an `agent_target`. */
-  | { openArtifacts: 'agent_target_r'; id: string; result: AgentTargetResult }
+  | { openHandoff: 'agent_target_r'; id: string; result: AgentTargetResult }
   /** The choice `target.pick` reads differently now (its app has said which models it offers). */
-  | { openArtifacts: 'agent_target_ev'; target: AgentTarget }
-  | ({ openArtifacts: 'chrome_cmd' } & ChromeCommand)
+  | { openHandoff: 'agent_target_ev'; target: AgentTarget }
+  | ({ openHandoff: 'chrome_cmd' } & ChromeCommand)
   /** Files of the artifact changed on disk (agent writes). */
-  | { openArtifacts: 'files_changed'; paths: string[] }
+  | { openHandoff: 'files_changed'; paths: string[] }
   /** What became of a `clipboard_write`: written, or the reason it was not. */
-  | { openArtifacts: 'clipboard_done'; id: string; error?: string }
+  | { openHandoff: 'clipboard_done'; id: string; error?: string }
   /**
    * The answer to `sample_permission`: the page's `sample` permission after the person answered (`request`), or `null`
    * once the AI models panel opened (`manage`) or when this Shell cannot ask.
    */
-  | { openArtifacts: 'sample_permission_r'; id: string; state: SamplePermissionState | null }
+  | { openHandoff: 'sample_permission_r'; id: string; state: SamplePermissionState | null }
   /**
    * The answer to `devices`: where each of the named devices stands, or `null` when this Shell could not (for `manage`,
    * the Permissions panel did not open; for `manage` that did open, this comes once it closes).
    */
-  | { openArtifacts: 'devices_r'; id: string; states: DeviceStates | null }
+  | { openHandoff: 'devices_r'; id: string; states: DeviceStates | null }
   /** The person changed a decision without the page asking: in the Permissions panel, or in another tab. */
-  | { openArtifacts: 'devices_changed'; states: DeviceStates }
+  | { openHandoff: 'devices_changed'; states: DeviceStates }
   /**
    * On a site that answers `sample` with the viewer's own key ({@link SiteSampleConfig}): one event of a
    * `sample_call` the Shell runs. `sample` gets the call's events as the local stream carries them, ending with `done`
    * or `error`; every other method gets one `result` (or an `error` event).
    */
-  | { openArtifacts: 'sample_ev'; id: string; ev: SampleStreamEvent | { t: 'result'; value: unknown } }
+  | { openHandoff: 'sample_ev'; id: string; ev: SampleStreamEvent | { t: 'result'; value: unknown } }
   /**
    * On a site that makes media ({@link SiteMediaConfig}): one event of a `media_call` the Shell runs. A call ends with
    * `made` (the files as bytes, which the inner shell stores through its frame) or `error`.
    */
-  | { openArtifacts: 'media_ev'; id: string; ev: SiteMediaEvent }
+  | { openHandoff: 'media_ev'; id: string; ev: SiteMediaEvent }
   /**
    * Page translation, into `target` (a language tag: the viewer's). `probe` asks what language the page is in and
    * whether it can be translated (answered with a `translate_status` that has `usable`); `translate` translates it,
    * with the Shell's translator when `engineHost` (the page then sends its text as `translate_text`); `revert` puts
    * the page's own words back.
    */
-  | { openArtifacts: 'translate'; action: 'probe' | 'translate' | 'revert'; target: string; engineHost?: boolean }
+  | { openHandoff: 'translate'; action: 'probe' | 'translate' | 'revert'; target: string; engineHost?: boolean }
   /** The answer to a `translate_text`: the texts translated, in order, or why not (`cap`: no more for this page). */
-  | { openArtifacts: 'translate_text_r'; id: number; texts?: string[]; error?: string }
+  | { openHandoff: 'translate_text_r'; id: number; texts?: string[]; error?: string }
   /**
    * An embedded Shell's ({@link SHELL_PARAMS.embed}): what the page that embeds the artifact gives it (JSON, or `null`),
    * on each `embed_input` the Shell takes and again after each load of the page frame. Only a page artifact's inner
    * shell reads it.
    */
-  | { openArtifacts: 'embed_input'; input: unknown }
+  | { openHandoff: 'embed_input'; input: unknown }
   /** Shown as a live card: what the board takes of the input the page has no use for (`card-input.ts`). */
-  | { openArtifacts: 'card_takes'; takes: CardTakes }
+  | { openHandoff: 'card_takes'; takes: CardTakes }
   /**
    * On a site, about an embed the Shell draws over the page ({@link EmbedOverlayMessage}), for the inner shell to pass
    * on to the page: the framed Shell said hello (`hello`), the embedded page's height (`size`) and message (`emit`), the
@@ -681,7 +681,7 @@ export interface EmbedAspect {
 }
 
 export interface EmbedSize {
-  openArtifacts: 'embed_size';
+  openHandoff: 'embed_size';
   height: number | null;
   /** With no height: the page is as tall as whatever it is given (`height: 100vh`), so its embed picks a height. */
   fills?: true;
@@ -693,12 +693,12 @@ export interface EmbedSize {
  * it). See {@link ShellToPage}.
  */
 export type EmbedEvent =
-  | { openArtifacts: 'embed_event'; key: string; event: 'hello' }
-  | { openArtifacts: 'embed_event'; key: string; event: 'size'; height: number | null; fills?: true }
-  | { openArtifacts: 'embed_event'; key: string; event: 'emit'; data: unknown }
-  | { openArtifacts: 'embed_event'; key: string; event: 'refused'; reason: string }
-  | { openArtifacts: 'embed_event'; key: string; event: 'scroll'; dx: number; dy: number }
-  | { openArtifacts: 'embed_event'; key: string; event: 'part'; found: boolean };
+  | { openHandoff: 'embed_event'; key: string; event: 'hello' }
+  | { openHandoff: 'embed_event'; key: string; event: 'size'; height: number | null; fills?: true }
+  | { openHandoff: 'embed_event'; key: string; event: 'emit'; data: unknown }
+  | { openHandoff: 'embed_event'; key: string; event: 'refused'; reason: string }
+  | { openHandoff: 'embed_event'; key: string; event: 'scroll'; dx: number; dy: number }
+  | { openHandoff: 'embed_event'; key: string; event: 'part'; found: boolean };
 
 /**
  * A site's inner shell, for a page that shows another artifact of the site in one of its elements: on a site the page
@@ -713,7 +713,7 @@ export type EmbedEvent =
  */
 export type EmbedOverlayMessage =
   | {
-      openArtifacts: 'embed_frame';
+      openHandoff: 'embed_frame';
       key: string;
       id: string;
       type: string;
@@ -724,8 +724,8 @@ export type EmbedOverlayMessage =
       scheme: 'light' | 'dark';
       input: unknown;
     }
-  | { openArtifacts: 'embed_place'; key: string; rect: EmbedRect; clip: EmbedRect | null; inert: boolean }
-  | { openArtifacts: 'embed_drop'; key: string | null };
+  | { openHandoff: 'embed_place'; key: string; rect: EmbedRect; clip: EmbedRect | null; inert: boolean }
+  | { openHandoff: 'embed_drop'; key: string | null };
 
 /** Where a page's translation is, as the page tells the Shell. */
 export interface TranslateStatus {
@@ -745,61 +745,61 @@ export type SamplePermissionState = 'granted' | 'prompt' | 'denied';
 
 /** Page → Shell. */
 export type PageToShell =
-  | { openArtifacts: 'sheet_page' | 'copy_sheet_link'; page: string | null }
+  | { openHandoff: 'sheet_page' | 'copy_sheet_link'; page: string | null }
   /**
    * The page a design canvas shows; `hash`, a {@link DESIGN_PLACE_FRAGMENT}, while an artboard is shown on its own (and
    * the artboard a framed part view shows, {@link DESIGN_PART_FRAGMENT}).
    */
-  | { openArtifacts: 'design_page'; page: string | null; hash?: string }
-  | { openArtifacts: 'doc_place'; hash: string }
-  | { openArtifacts: 'current_slide'; hash: string }
+  | { openHandoff: 'design_page'; page: string | null; hash?: string }
+  | { openHandoff: 'doc_place'; hash: string }
+  | { openHandoff: 'current_slide'; hash: string }
   /** The view a page or dashboard shows, as its fragment ({@link isPagePlace}), or `''` for its start view. */
-  | { openArtifacts: 'page_anchor'; hash: string }
-  | { openArtifacts: 'copy_dashboard_link'; hash: string }
-  | { openArtifacts: 'copy_slide_link'; hash: string }
+  | { openHandoff: 'page_anchor'; hash: string }
+  | { openHandoff: 'copy_dashboard_link'; hash: string }
+  | { openHandoff: 'copy_slide_link'; hash: string }
   /** Copy the link to a whiteboard element (the Shell's address at `#element=<id>`). */
-  | { openArtifacts: 'copy_element_link'; id: string }
-  | { openArtifacts: 'copy_group_link'; group: string }
+  | { openHandoff: 'copy_element_link'; id: string }
+  | { openHandoff: 'copy_group_link'; group: string }
   /** Copy the link to a page of a whiteboard or design canvas (the Shell's address at `#page-<id>`). */
-  | { openArtifacts: 'copy_board_page_link'; page: string }
+  | { openHandoff: 'copy_board_page_link'; page: string }
   /** Copy the link to a place on a design canvas (the Shell's address at a {@link DESIGN_PLACE_FRAGMENT}). */
-  | { openArtifacts: 'copy_design_place_link'; hash: string }
+  | { openHandoff: 'copy_design_place_link'; hash: string }
   /** Copy the Shell URL for a Motion page, version, or moment ({@link FILM_PLACE_FRAGMENT}). */
-  | { openArtifacts: 'copy_moment_link'; hash: string }
+  | { openHandoff: 'copy_moment_link'; hash: string }
   /** The selected Motion cut and watch mode. An empty fragment returns to the original with editing tools. */
-  | { openArtifacts: 'film_place'; hash: string }
+  | { openHandoff: 'film_place'; hash: string }
   /** Show or hide the embedding host's sidebar (only when `chrome_hello` said it has one). */
-  | { openArtifacts: 'host_sidebar'; show: boolean }
-  | { openArtifacts: 'request_comment_mode'; on: boolean; anchor?: string }
-  | { openArtifacts: 'chrome_report'; protocol: number; report: ChromeReport }
-  | { openArtifacts: 'chrome_exports'; id: string; items: ChromeExportItem[] }
+  | { openHandoff: 'host_sidebar'; show: boolean }
+  | { openHandoff: 'request_comment_mode'; on: boolean; anchor?: string }
+  | { openHandoff: 'chrome_report'; protocol: number; report: ChromeReport }
+  | { openHandoff: 'chrome_exports'; id: string; items: ChromeExportItem[] }
   /** What became of an `export_format` request (`started`, then `done` or `declined`; or at once `busy`/`unsupported`). */
-  | { openArtifacts: 'chrome_export'; request: string; state: ChromeExportState; reason?: string }
+  | { openHandoff: 'chrome_export'; request: string; state: ChromeExportState; reason?: string }
   /** What became of a `rename` that carried this `request`. */
-  | { openArtifacts: 'chrome_rename'; request: string; state: ChromeRenameState }
+  | { openHandoff: 'chrome_rename'; request: string; state: ChromeRenameState }
   /** The page applied `files_changed` itself; the Shell does not reload it. */
-  | { openArtifacts: 'files_changed_ok' }
+  | { openHandoff: 'files_changed_ok' }
   /** How tall the page is, px: the Shell's own document prints it whole (the browser's File > Print). */
-  | { openArtifacts: 'page_height'; height: number }
+  | { openHandoff: 'page_height'; height: number }
   /**
    * Sent to `*` by the small document a page server answers a framed navigation with when it cannot show the page
    * ({@link FRAME_DENIED_REASONS}). It carries no secret. The Shell takes it only from its own frame, asks for the
    * page's address again once, and shows the problem when that fails too.
    */
-  | { openArtifacts: 'frame_denied'; reason: FrameDeniedReason }
+  | { openHandoff: 'frame_denied'; reason: FrameDeniedReason }
   /**
    * The page runs on an address that ended (a site signs one for some hours) and hears no more changes. The Shell says
    * so and offers to load the page again.
    */
-  | { openArtifacts: 'page_ended' }
+  | { openHandoff: 'page_ended' }
   /**
    * Write these formats ({@link CLIPBOARD_TYPES}) to the clipboard. Sent at
    * once on the person's press, while the Shell may still write; the content
    * follows in `clipboard_data` (an image can take a while to draw).
    */
-  | { openArtifacts: 'clipboard_write'; id: string; types: string[] }
+  | { openHandoff: 'clipboard_write'; id: string; types: string[] }
   /** The content of a `clipboard_write`, one Blob per format, or why there is none. */
-  | { openArtifacts: 'clipboard_data'; id: string; items?: Record<string, Blob>; error?: string }
+  | { openHandoff: 'clipboard_data'; id: string; items?: Record<string, Blob>; error?: string }
   /**
    * Which agent session gets the person's comments, for a page whose Shell offered it (`chrome_hello.agentTarget`).
    * The Shell answers each with an `agent_target_r`.
@@ -812,23 +812,23 @@ export type PageToShell =
    * - `again`: opens the session that has the artifact, or the app it waits for once more ({@link AgentWaiting}).
    * - `fresh`: opens an app with a new session that takes the artifact over once the person sends its first message.
    */
-  | { openArtifacts: 'agent_target'; id: string; op: 'menu'; rect: EmbedRect; pick?: string }
-  | { openArtifacts: 'agent_target'; id: string; op: 'models'; rect: EmbedRect; pick: string }
-  | { openArtifacts: 'agent_target'; id: string; op: 'apply'; pick: string }
-  | { openArtifacts: 'agent_target'; id: string; op: 'again' | 'fresh' }
+  | { openHandoff: 'agent_target'; id: string; op: 'menu'; rect: EmbedRect; pick?: string }
+  | { openHandoff: 'agent_target'; id: string; op: 'models'; rect: EmbedRect; pick: string }
+  | { openHandoff: 'agent_target'; id: string; op: 'apply'; pick: string }
+  | { openHandoff: 'agent_target'; id: string; op: 'again' | 'fresh' }
   /**
    * The page's `permissions.request("sample")` (`request`: the Shell asks the person, as a call's consent dialog does,
    * without a model call) or `permissions.manage()` (`manage`: the Shell opens its AI models panel). Answered with
    * `sample_permission_r`.
    */
-  | { openArtifacts: 'sample_permission'; id: string; op: 'request' | 'manage' }
+  | { openHandoff: 'sample_permission'; id: string; op: 'request' | 'manage' }
   /**
    * The page's devices (page-capabilities.ts), from its inner shell to the Shell that keeps the person's decisions.
    * `states` names the ones this browser can give the page and asks where each stands; `request` asks the person about
    * those not decided (`gesture`: a click is behind the call); `manage` opens the Permissions panel (`models`: the page
    * also uses AI models, so the panel offers those too). Answered by `devices_r`.
    */
-  | { openArtifacts: 'devices'; id: string; op: 'states' | 'request' | 'manage'; names: DeviceCapability[]; gesture?: boolean; models?: boolean }
+  | { openHandoff: 'devices'; id: string; op: 'states' | 'request' | 'manage'; names: DeviceCapability[]; gesture?: boolean; models?: boolean }
   /**
    * On a site that answers `sample` with the viewer's own key: the inner shell hands the page's `sample` methods to
    * the Shell, which calls the endpoint from the browser (the key never reaches the page, the inner shell or the site).
@@ -836,7 +836,7 @@ export type PageToShell =
    * `cancel` (args: that id), `state`, `limits`. `images`: whether the page declared `sample: {images: true}`.
    * Answered with `sample_ev`.
    */
-  | { openArtifacts: 'sample_call'; id: string; method: 'sample' | 'toolResults' | 'cancel' | 'state' | 'limits'; args: unknown[]; images?: boolean }
+  | { openHandoff: 'sample_call'; id: string; method: 'sample' | 'toolResults' | 'cancel' | 'state' | 'limits'; args: unknown[]; images?: boolean }
   /**
    * On a site that makes media: the inner shell hands the page's `media` methods to the Shell, which makes the files in
    * the browser (with the viewer's own key, or the site's own source) and hands them back as bytes (`media_ev`): the
@@ -845,31 +845,31 @@ export type PageToShell =
    * `{error}`), once the inner shell stored what a call made (`made`) and answered the page: the Shell then records the
    * call.
    */
-  | { openArtifacts: 'media_call'; id: string; method: 'call' | 'cancel' | 'limits' | 'stored'; args: unknown[] }
+  | { openHandoff: 'media_call'; id: string; method: 'call' | 'cancel' | 'limits' | 'stored'; args: unknown[] }
   /**
    * Where the page's translation is. `fresh`: a new document came into the page's frame, so what the Shell knew of
    * the last one no longer holds.
    */
-  | { openArtifacts: 'translate_status'; status: TranslateStatus; fresh?: boolean }
+  | { openHandoff: 'translate_status'; status: TranslateStatus; fresh?: boolean }
   /** Texts for the Shell's translator to translate (after `translate` with `engineHost`); answered with `translate_text_r`. */
-  | { openArtifacts: 'translate_text'; id: number; texts: string[] }
+  | { openHandoff: 'translate_text'; id: number; texts: string[] }
   /**
    * An embedded page's height, px ({@link MAX_EMBED_HEIGHT} at most), for the embed to take; `null`: it fills the
    * height the embed gives it. An embedded Shell passes it on to the page that embeds the artifact.
    */
   | EmbedSize
   /** An embedded page's message (JSON of at most {@link MAX_EMBED_EMIT_BYTES}) for the page that embeds it. */
-  | { openArtifacts: 'embed_emit'; data: unknown }
+  | { openHandoff: 'embed_emit'; data: unknown }
   /**
    * From a page another one shows: the place its address names is not there (`found: false`), or is there again. An
    * embedded Shell, and a Shell drawn as a live card, pass it on to the window that frames them.
    */
-  | { openArtifacts: 'embed_part'; found: boolean }
+  | { openHandoff: 'embed_part'; found: boolean }
   /** Escape was pressed in the page and nothing there took it. A Shell drawn as a live card passes it on to its board. */
-  | { openArtifacts: 'embed_escape' }
+  | { openHandoff: 'embed_escape' }
   /** What the page left of the input its board takes (`card_takes`). A Shell drawn as a live card passes it on. */
-  | { openArtifacts: 'card_key'; key: CardKey }
-  | { openArtifacts: 'card_gesture'; gesture: CardGesture }
+  | { openHandoff: 'card_key'; key: CardKey }
+  | { openHandoff: 'card_gesture'; gesture: CardGesture }
   /** On a site: an embed for the Shell to draw over the page ({@link EmbedOverlayMessage}). */
   | EmbedOverlayMessage
   | CapToShell;
@@ -890,10 +890,10 @@ export interface HostTheme {
 }
 
 /** The custom properties a host accent sets on the Shell's root and the page's. */
-export const HOST_ACCENT_VARS = ['--open-artifacts-accent', '--open-artifacts-accent-fg', '--open-artifacts-accent-soft'] as const;
+export const HOST_ACCENT_VARS = ['--open-handoff-accent', '--open-handoff-accent-fg', '--open-handoff-accent-soft'] as const;
 
 /**
- * The CSS variables a host's accent sets (`--open-artifacts-accent`, its text colour and soft tint); none for no accent
+ * The CSS variables a host's accent sets (`--open-handoff-accent`, its text colour and soft tint); none for no accent
  * or one that is not `#rrggbb`.
  */
 export function accentVars(accent: string | null): Record<string, string> {
@@ -902,9 +902,9 @@ export function accentVars(accent: string | null): Record<string, string> {
   const lin = (c: number): number => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
   const luminance = 0.2126 * lin(r!) + 0.7152 * lin(g!) + 0.0722 * lin(b!);
   return {
-    '--open-artifacts-accent': accent.toLowerCase(),
-    '--open-artifacts-accent-fg': luminance > 0.4 ? '#0b1220' : '#ffffff',
-    '--open-artifacts-accent-soft': `${accent.toLowerCase()}1f`,
+    '--open-handoff-accent': accent.toLowerCase(),
+    '--open-handoff-accent-fg': luminance > 0.4 ? '#0b1220' : '#ffffff',
+    '--open-handoff-accent-soft': `${accent.toLowerCase()}1f`,
   };
 }
 
@@ -949,11 +949,11 @@ export interface HostCaps {
   sessions?: boolean;
   /** The host draws its own toolbar: the Shell hides its close button. */
   toolbar?: boolean;
-  /** The home page only: the host shows artifacts itself, so a click on one sends `open_artifact` instead of navigating. */
+  /** The home page only: the host shows artifacts itself, so a click on one sends `open_handoff` instead of navigating. */
   artifacts?: boolean;
   /**
    * The home page only, with `artifacts`: the page is shown in a conversation, and the host puts the `message` of an
-   * `open_artifact` into it in the person's name. A template's start form then hands the work to that conversation.
+   * `open_handoff` into it in the person's name. A template's start form then hands the work to that conversation.
    */
   message?: boolean;
   /**
@@ -1019,7 +1019,7 @@ export type HostToShell =
    * it speaks. `destinations`: at most {@link MAX_HOST_DESTINATIONS}.
    */
   | {
-      openArtifacts: 'host_hello';
+      openHandoff: 'host_hello';
       caps: HostCaps;
       agentName?: string;
       harness?: string;
@@ -1047,16 +1047,16 @@ export type HostToShell =
       language?: string;
     }
   /** Show this place of the artifact (a fragment from `place`, or a link's own); the Shell answers with `place`. */
-  | { openArtifacts: 'goto'; hash: string }
+  | { openHandoff: 'goto'; hash: string }
   /**
    * From a page that shows the artifact inside one of its elements: the input it gives the artifact (JSON of at most
    * {@link MAX_EMBED_INPUT_BYTES}, or `null`), after each `shell_hello` and when it changes. Taken only by a framed
    * Shell whose address has {@link SHELL_PARAMS.embed} and that holds no view ticket, only from its parent window;
    * that window's origin then gets the Shell's `embed_size` and `embed_emit`.
    */
-  | { openArtifacts: 'embed_input'; input: unknown }
+  | { openHandoff: 'embed_input'; input: unknown }
   /** A board's, to its live card's Shell: what it takes of the input the card's page has no use for. */
-  | { openArtifacts: 'card_takes'; takes: CardTakes };
+  | { openHandoff: 'card_takes'; takes: CardTakes };
 
 /** Shell → host. */
 export type ShellToHost =
@@ -1065,89 +1065,89 @@ export type ShellToHost =
    * version ({@link HOST_PROTOCOL}). A site's artifact sends it only to the listed portal that frames it
    * (`ShellCloud.portals`), again when the title changes, and takes no answer.
    */
-  | { openArtifacts: 'shell_hello'; version: string; protocol: number; artifact: string; id: string; title: string; type: string }
+  | { openHandoff: 'shell_hello'; version: string; protocol: number; artifact: string; id: string; title: string; type: string }
   /** The Shell took `host_hello` (sent to the host's origin). */
-  | { openArtifacts: 'shell_ready'; artifact: string }
+  | { openHandoff: 'shell_ready'; artifact: string }
   /**
    * Start a new agent session with this prompt about the artifact. To a host whose origin no adapter declared
    * (`caps.open.origins`), `prompt` is empty.
    */
-  | { openArtifacts: 'new_session'; prompt: string; artifact: string }
+  | { openHandoff: 'new_session'; prompt: string; artifact: string }
   /** Show the session that owns the artifact. */
-  | { openArtifacts: 'open_session'; session: string | null; harness: string }
+  | { openHandoff: 'open_session'; session: string | null; harness: string }
   /** Close the Shell's pane. */
-  | { openArtifacts: 'close' }
+  | { openHandoff: 'close' }
   /**
    * Where the artifact is now: a slide, a Docs tab or block, a sheet. The
    * host can keep the fragment and send it back with `goto`. Sent after
    * `shell_ready`, whenever the place changes, and in answer to `goto`.
    */
-  | { openArtifacts: 'place'; artifact: string; hash: string }
+  | { openHandoff: 'place'; artifact: string; hash: string }
   /** A comment was sent to the agent; the host may show the session. To an undeclared host's origin `text` is empty. */
-  | { openArtifacts: 'comment_summon'; text: string }
+  | { openHandoff: 'comment_summon'; text: string }
   /**
    * The person followed a link out of the Shell (an `http(s)` address): the host opens it by its own rules (a browser,
    * its own tab, or not). Only to a declared host; a page inside the Shell that opens a window is the host's view's
    * own new-window request.
    */
-  | { openArtifacts: 'open_external'; url: string }
+  | { openHandoff: 'open_external'; url: string }
   /** The page asked to show (`true`) or hide the host's sidebar; sent only to a host that told `sidebar` in `host_hello`. */
-  | { openArtifacts: 'sidebar'; show: boolean }
+  | { openHandoff: 'sidebar'; show: boolean }
   /**
    * "Open in browser" in the title menu (offered when the host's caps have `browser`): the host opens `url`, the Shell's
    * own address with the place it shows (no view ticket), in the computer's browser. Sent to any host that asked for it,
    * declared or not: it carries only the address the host framed and the place `place` tells it.
    */
-  | { openArtifacts: 'open_browser'; url: string }
+  | { openHandoff: 'open_browser'; url: string }
   /**
    * An export was saved to this file (absolute path, by the page's server on the computer that runs it). Only to a
    * declared host. Exports that are browser downloads (the folder's zip, a page with no server) are not reported:
    * the host's view handles them as downloads.
    */
-  | { openArtifacts: 'saved_file'; path: string }
+  | { openHandoff: 'saved_file'; path: string }
   /**
    * The page's save state ({@link ChromeSaved}; `null` before the page said one, or while a page loads) and whether
    * leaving now would lose work (the page's `leaveLosesWork`), so a host can warn before it closes its view. Sent right
    * after `shell_ready` and whenever either changes. A host that does not know it ignores it.
    */
-  | { openArtifacts: 'saved'; state: ChromeSaved | null; leaveLosesWork: boolean }
+  | { openHandoff: 'saved'; state: ChromeSaved | null; leaveLosesWork: boolean }
   /**
    * A top-level view ended with the connection it was opened on (the daemon started again, or the connection dropped):
    * its Shell shows the artifact on, but hears no host any more. Not said by a Shell: the harness kit says it for each
    * view it opened, once it is connected again and can be asked for a new one.
    */
-  | { openArtifacts: 'view_ended' }
+  | { openHandoff: 'view_ended' }
   /**
    * The AI mark, for a view whose Shell bar is hidden (`?toolbar=0`, an inline view): the artifact used a model.
    * `source`: the newest call's source, by name; `running`: calls running now; `calls` and `tokens`: today's (tokens
    * `null` when none were reported); `approx`: some of today's token numbers were estimated or not reported. Sent on
    * each call's start and end. Only to a declared host.
    */
-  | { openArtifacts: 'model_use'; artifact: string; source: string; running: number; calls: number; tokens: number | null; approx: boolean }
+  | { openHandoff: 'model_use'; artifact: string; source: string; running: number; calls: number; tokens: number | null; approx: boolean }
   /**
    * For a view whose Shell bar is hidden: the page started using a model without a dialog, because its type's
    * permission (`scope: 'type'`) or "Always allow" (`'all'`) let it. The Shell bar would show a notice with "Manage" and
    * "Not this page"; a host that shows its own may send the person to the Shell page. Only to a declared host.
    */
-  | { openArtifacts: 'model_notice'; artifact: string; source: string; scope: 'type' | 'all' }
+  | { openHandoff: 'model_notice'; artifact: string; source: string; scope: 'type' | 'all' }
   /**
    * An embedded Shell's, to the origin the last `embed_input` came from: its page's height (`embed_size`, px up to
    * {@link MAX_EMBED_HEIGHT}, or `null`) and messages (`embed_emit`, JSON of at most {@link MAX_EMBED_EMIT_BYTES}), as
    * the page said them. Until an `embed_input` came, the Shell keeps the last height and the first 32 messages.
    */
   | EmbedSize
-  | { openArtifacts: 'embed_emit'; data: unknown }
+  | { openHandoff: 'embed_emit'; data: unknown }
   /** An embedded Shell's or a live card's: its page's `embed_part`. A card's goes to its parent window (`*`). */
-  | { openArtifacts: 'embed_part'; found: boolean }
+  | { openHandoff: 'embed_part'; found: boolean }
   /** A live card's, to its parent window (`*`): its page made nothing of an Escape, so the board takes the keyboard back. */
-  | { openArtifacts: 'embed_escape' }
+  | { openHandoff: 'embed_escape' }
   /** A live card's, to its parent window (`*`): it hears `card_takes` from now on. */
-  | { openArtifacts: 'card_ready' }
+  | { openHandoff: 'card_ready' }
   /** A live card's, to its parent window (`*`): input of the kinds its board takes that its page had no use for. */
-  | { openArtifacts: 'card_key'; key: CardKey }
-  | { openArtifacts: 'card_gesture'; gesture: CardGesture }
+  | { openHandoff: 'card_key'; key: CardKey }
+  | { openHandoff: 'card_gesture'; gesture: CardGesture }
   /** A live card's, to its parent window (`*`): the slide its deck shows now, on load and at each turn. */
-  | { openArtifacts: 'embed_turn'; hash: string };
+  | { openHandoff: 'embed_turn'; hash: string };
 
 /** The save states {@link ChromeSaved} names, for checking a message's. */
 const CHROME_SAVED: readonly ChromeSaved[] = ['saved', 'saving', 'unsaved', 'reconnecting', 'readonly'];
@@ -1158,15 +1158,15 @@ const CHROME_SAVED: readonly ChromeSaved[] = ['saved', 'saving', 'unsaved', 'rec
  * `home_ready` to the host's origin. Then it may ask for sessions as the Shell does.
  */
 export type HomeToHost =
-  | { openArtifacts: 'home_hello' }
-  | { openArtifacts: 'home_ready' }
+  | { openHandoff: 'home_hello' }
+  | { openHandoff: 'home_ready' }
   /**
    * Show this artifact (sent instead of navigating when the host's caps have `artifacts`). The verb "open artifact".
    * `message` (only when the caps have `message`; at most {@link MAX_HOST_TEXT} characters): put it into the
    * conversation too, as the person's words. The person pressed Start for it.
    */
-  | { openArtifacts: 'open_artifact'; url: string; id: string; title: string; type: string; message?: string }
-  | Extract<ShellToHost, { openArtifacts: 'open_session' | 'new_session' }>;
+  | { openHandoff: 'open_handoff'; url: string; id: string; title: string; type: string; message?: string }
+  | Extract<ShellToHost, { openHandoff: 'open_session' | 'new_session' }>;
 
 const hostText = (value: unknown, max = MAX_HOST_TEXT): string => (typeof value === 'string' ? value.slice(0, max) : '');
 const isRecord = (value: unknown): value is Record<string, unknown> => !!value && typeof value === 'object' && !Array.isArray(value);
@@ -1196,13 +1196,13 @@ export function embedHeightOf(value: unknown): number | null | undefined {
 }
 
 /** An embedded page's `embed_size`, `embed_emit` or `embed_part`, reduced to its checked fields; `null` when it is none. */
-export function pageEmbedOf(received: unknown): Extract<PageToShell, { openArtifacts: 'embed_size' | 'embed_emit' | 'embed_part' }> | null {
-  const value = adoptLegacyEnvelope(received);
+export function pageEmbedOf(received: unknown): Extract<PageToShell, { openHandoff: 'embed_size' | 'embed_emit' | 'embed_part' }> | null {
+  const value = received;
   if (!isRecord(value)) return null;
-  if (value.openArtifacts === 'embed_size') {
+  if (value.openHandoff === 'embed_size') {
     const height = embedHeightOf(value.height);
     if (height === undefined) return null;
-    const size: EmbedSize = { openArtifacts: 'embed_size', height, ...(height === null && value.fills === true ? { fills: true } : {}) };
+    const size: EmbedSize = { openHandoff: 'embed_size', height, ...(height === null && value.fills === true ? { fills: true } : {}) };
     if (height !== null && isRecord(value.tall)) {
       const { shape, across, room } = value.tall;
       if (typeof shape === 'number' && shape > 0 && Number.isFinite(shape)
@@ -1211,12 +1211,12 @@ export function pageEmbedOf(received: unknown): Extract<PageToShell, { openArtif
     }
     return size;
   }
-  if (value.openArtifacts === 'embed_emit') {
+  if (value.openHandoff === 'embed_emit') {
     const data = embedJsonOf(value.data, MAX_EMBED_EMIT_BYTES);
-    return data === undefined ? null : { openArtifacts: 'embed_emit', data };
+    return data === undefined ? null : { openHandoff: 'embed_emit', data };
   }
-  if (value.openArtifacts === 'embed_part') {
-    return typeof value.found === 'boolean' ? { openArtifacts: 'embed_part', found: value.found } : null;
+  if (value.openHandoff === 'embed_part') {
+    return typeof value.found === 'boolean' ? { openHandoff: 'embed_part', found: value.found } : null;
   }
   return null;
 }
@@ -1236,10 +1236,10 @@ export function embedRectOf(value: unknown): EmbedRect | null {
 
 /** A site inner shell's `embed_frame`, `embed_place` or `embed_drop`, reduced to its checked fields; `null` when it is none. */
 export function embedOverlayOf(received: unknown): EmbedOverlayMessage | null {
-  const value = adoptLegacyEnvelope(received);
+  const value = received;
   if (!isRecord(value)) return null;
   const key = typeof value.key === 'string' && EMBED_KEY.test(value.key) ? value.key : null;
-  switch (value.openArtifacts) {
+  switch (value.openHandoff) {
     case 'embed_frame': {
       if (!key || typeof value.id !== 'string' || !ARTIFACT_ID.test(value.id)) return null;
       const part = value.part === undefined || value.part === '' ? '' : typeof value.part === 'string' && EMBED_PART.test(value.part) ? value.part : null;
@@ -1248,7 +1248,7 @@ export function embedOverlayOf(received: unknown): EmbedOverlayMessage | null {
       const input = value.input === undefined ? null : embedJsonOf(value.input, MAX_EMBED_INPUT_BYTES);
       if (input === undefined) return null;
       return {
-        openArtifacts: 'embed_frame',
+        openHandoff: 'embed_frame',
         key,
         id: value.id,
         type: hostText(value.type, 100),
@@ -1264,10 +1264,10 @@ export function embedOverlayOf(received: unknown): EmbedOverlayMessage | null {
       const rect = embedRectOf(value.rect);
       const clip = value.clip === null ? null : embedRectOf(value.clip);
       if (!key || !rect || (value.clip !== null && !clip)) return null;
-      return { openArtifacts: 'embed_place', key, rect, clip, inert: value.inert === true };
+      return { openHandoff: 'embed_place', key, rect, clip, inert: value.inert === true };
     }
     case 'embed_drop':
-      return value.key === null ? { openArtifacts: 'embed_drop', key: null } : key ? { openArtifacts: 'embed_drop', key } : null;
+      return value.key === null ? { openHandoff: 'embed_drop', key: null } : key ? { openHandoff: 'embed_drop', key } : null;
     default:
       return null;
   }
@@ -1275,32 +1275,32 @@ export function embedOverlayOf(received: unknown): EmbedOverlayMessage | null {
 
 /** The Shell's `embed_event` for a site's inner shell, reduced to its checked fields; `null` when it is none. */
 export function embedEventOf(received: unknown): EmbedEvent | null {
-  const value = adoptLegacyEnvelope(received);
-  if (!isRecord(value) || value.openArtifacts !== 'embed_event') return null;
+  const value = received;
+  if (!isRecord(value) || value.openHandoff !== 'embed_event') return null;
   const key = typeof value.key === 'string' && EMBED_KEY.test(value.key) ? value.key : null;
   if (!key) return null;
   switch (value.event) {
     case 'hello':
-      return { openArtifacts: 'embed_event', key, event: 'hello' };
+      return { openHandoff: 'embed_event', key, event: 'hello' };
     case 'size': {
       const height = embedHeightOf(value.height);
       if (height === undefined) return null;
-      return { openArtifacts: 'embed_event', key, event: 'size', height, ...(height === null && value.fills === true ? { fills: true } : {}) };
+      return { openHandoff: 'embed_event', key, event: 'size', height, ...(height === null && value.fills === true ? { fills: true } : {}) };
     }
     case 'emit': {
       const data = embedJsonOf(value.data, MAX_EMBED_EMIT_BYTES);
-      return data === undefined ? null : { openArtifacts: 'embed_event', key, event: 'emit', data };
+      return data === undefined ? null : { openHandoff: 'embed_event', key, event: 'emit', data };
     }
     case 'refused': {
       const reason = hostText(value.reason, 64);
-      return reason ? { openArtifacts: 'embed_event', key, event: 'refused', reason } : null;
+      return reason ? { openHandoff: 'embed_event', key, event: 'refused', reason } : null;
     }
     case 'part':
-      return typeof value.found === 'boolean' ? { openArtifacts: 'embed_event', key, event: 'part', found: value.found } : null;
+      return typeof value.found === 'boolean' ? { openHandoff: 'embed_event', key, event: 'part', found: value.found } : null;
     case 'scroll': {
       const dx = embedNumber(value.dx, -MAX_EMBED_RECT);
       const dy = embedNumber(value.dy, -MAX_EMBED_RECT);
-      return dx === undefined || dy === undefined ? null : { openArtifacts: 'embed_event', key, event: 'scroll', dx, dy };
+      return dx === undefined || dy === undefined ? null : { openHandoff: 'embed_event', key, event: 'scroll', dx, dy };
     }
     default:
       return null;
@@ -1309,12 +1309,12 @@ export function embedEventOf(received: unknown): EmbedEvent | null {
 
 /** A Shell's message to its host, reduced to its fields; `null` when it is none. */
 export function shellToHostOf(received: unknown): ShellToHost | null {
-  const value = adoptLegacyEnvelope(received);
+  const value = received;
   if (!isRecord(value)) return null;
-  switch (value.openArtifacts) {
+  switch (value.openHandoff) {
     case 'shell_hello':
       return {
-        openArtifacts: 'shell_hello',
+        openHandoff: 'shell_hello',
         version: hostText(value.version, 64),
         protocol: Number.isInteger(value.protocol) ? (value.protocol as number) : 1,
         artifact: hostText(value.artifact, 200),
@@ -1323,41 +1323,41 @@ export function shellToHostOf(received: unknown): ShellToHost | null {
         type: hostText(value.type, 100),
       };
     case 'shell_ready':
-      return { openArtifacts: 'shell_ready', artifact: hostText(value.artifact, 200) };
+      return { openHandoff: 'shell_ready', artifact: hostText(value.artifact, 200) };
     case 'new_session':
-      return { openArtifacts: 'new_session', prompt: hostText(value.prompt), artifact: hostText(value.artifact, 200) };
+      return { openHandoff: 'new_session', prompt: hostText(value.prompt), artifact: hostText(value.artifact, 200) };
     case 'open_session':
-      return { openArtifacts: 'open_session', session: typeof value.session === 'string' ? value.session.slice(0, 200) : null, harness: hostText(value.harness, 64) };
+      return { openHandoff: 'open_session', session: typeof value.session === 'string' ? value.session.slice(0, 200) : null, harness: hostText(value.harness, 64) };
     case 'close':
-      return { openArtifacts: 'close' };
+      return { openHandoff: 'close' };
     case 'place':
-      return { openArtifacts: 'place', artifact: hostText(value.artifact, 200), hash: hostText(value.hash, 2000) };
+      return { openHandoff: 'place', artifact: hostText(value.artifact, 200), hash: hostText(value.hash, 2000) };
     case 'comment_summon':
-      return { openArtifacts: 'comment_summon', text: hostText(value.text) };
+      return { openHandoff: 'comment_summon', text: hostText(value.text) };
     case 'open_external': {
       const url = hostText(value.url, 4000);
-      return /^https?:\/\//i.test(url) ? { openArtifacts: 'open_external', url } : null;
+      return /^https?:\/\//i.test(url) ? { openHandoff: 'open_external', url } : null;
     }
     case 'open_browser': {
       const url = hostText(value.url, 4000);
-      return /^https?:\/\//i.test(url) ? { openArtifacts: 'open_browser', url } : null;
+      return /^https?:\/\//i.test(url) ? { openHandoff: 'open_browser', url } : null;
     }
     case 'sidebar':
-      return typeof value.show === 'boolean' ? { openArtifacts: 'sidebar', show: value.show } : null;
+      return typeof value.show === 'boolean' ? { openHandoff: 'sidebar', show: value.show } : null;
     case 'saved_file': {
       const path = hostText(value.path, 4096);
-      return path ? { openArtifacts: 'saved_file', path } : null;
+      return path ? { openHandoff: 'saved_file', path } : null;
     }
     case 'saved': {
       const state = value.state === null || value.state === undefined ? null : CHROME_SAVED.includes(value.state as ChromeSaved) ? (value.state as ChromeSaved) : undefined;
-      return state === undefined ? null : { openArtifacts: 'saved', state, leaveLosesWork: value.leaveLosesWork === true };
+      return state === undefined ? null : { openHandoff: 'saved', state, leaveLosesWork: value.leaveLosesWork === true };
     }
     case 'view_ended':
-      return { openArtifacts: 'view_ended' };
+      return { openHandoff: 'view_ended' };
     case 'model_use': {
       const count = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? Math.floor(v) : 0);
       return {
-        openArtifacts: 'model_use',
+        openHandoff: 'model_use',
         artifact: hostText(value.artifact, 200),
         source: hostText(value.source, 200),
         running: count(value.running),
@@ -1368,23 +1368,23 @@ export function shellToHostOf(received: unknown): ShellToHost | null {
     }
     case 'model_notice':
       return value.scope === 'type' || value.scope === 'all'
-        ? { openArtifacts: 'model_notice', artifact: hostText(value.artifact, 200), source: hostText(value.source, 200), scope: value.scope }
+        ? { openHandoff: 'model_notice', artifact: hostText(value.artifact, 200), source: hostText(value.source, 200), scope: value.scope }
         : null;
     case 'embed_size':
     case 'embed_emit':
     case 'embed_part':
       return pageEmbedOf(value);
     case 'embed_escape':
-      return { openArtifacts: 'embed_escape' };
+      return { openHandoff: 'embed_escape' };
     case 'card_ready':
-      return { openArtifacts: 'card_ready' };
+      return { openHandoff: 'card_ready' };
     case 'card_key': {
       const key = cardKeyOf(value.key);
-      return key && { openArtifacts: 'card_key', key };
+      return key && { openHandoff: 'card_key', key };
     }
     case 'card_gesture': {
       const gesture = cardGestureOf(value.gesture);
-      return gesture && { openArtifacts: 'card_gesture', gesture };
+      return gesture && { openHandoff: 'card_gesture', gesture };
     }
     default:
       return null;
@@ -1393,22 +1393,22 @@ export function shellToHostOf(received: unknown): ShellToHost | null {
 
 /** A host's message to the Shell, reduced to its fields; `null` when it is none. */
 export function hostToShellOf(received: unknown): HostToShell | null {
-  const value = adoptLegacyEnvelope(received);
+  const value = received;
   if (!isRecord(value)) return null;
-  if (value.openArtifacts === 'goto') {
+  if (value.openHandoff === 'goto') {
     const hash = hostText(value.hash, 2000);
-    return hash ? { openArtifacts: 'goto', hash } : null;
+    return hash ? { openHandoff: 'goto', hash } : null;
   }
-  if (value.openArtifacts === 'embed_input') {
+  if (value.openHandoff === 'embed_input') {
     // No input is `null` input.
     const input = value.input === undefined ? null : embedJsonOf(value.input, MAX_EMBED_INPUT_BYTES);
-    return input === undefined ? null : { openArtifacts: 'embed_input', input };
+    return input === undefined ? null : { openHandoff: 'embed_input', input };
   }
-  if (value.openArtifacts === 'card_takes') return { openArtifacts: 'card_takes', takes: cardTakesOf(value.takes) };
-  if (value.openArtifacts !== 'host_hello') return null;
+  if (value.openHandoff === 'card_takes') return { openHandoff: 'card_takes', takes: cardTakesOf(value.takes) };
+  if (value.openHandoff !== 'host_hello') return null;
   const caps = isRecord(value.caps) ? value.caps : {};
-  const hello: Extract<HostToShell, { openArtifacts: 'host_hello' }> = {
-    openArtifacts: 'host_hello',
+  const hello: Extract<HostToShell, { openHandoff: 'host_hello' }> = {
+    openHandoff: 'host_hello',
     caps: {
       ...(caps.sessions === true ? { sessions: true } : {}),
       ...(caps.toolbar === true ? { toolbar: true } : {}),
@@ -1448,9 +1448,9 @@ export function hostToShellOf(received: unknown): HostToShell | null {
 export type ShellMessage = ShellToPage | PageToShell | HostToShell | ShellToHost | HomeToHost;
 
 /**
- * True for an object with a string `openArtifacts` field. A message received from a peer that may be older goes through
- * {@link adoptLegacyEnvelope} first, which gives an `openArtifact`-only message its `openArtifacts` field.
+ * True for an object with a string `openHandoff` field. A message received from a peer that may be older goes through
+ * {@link adoptLegacyEnvelope} first, which gives an `openHandoff`-only message its `openHandoff` field.
  */
 export function isShellMessage(value: unknown): value is ShellMessage {
-  return !!value && typeof value === 'object' && typeof (value as { openArtifacts?: unknown }).openArtifacts === 'string';
+  return !!value && typeof value === 'object' && typeof (value as { openHandoff?: unknown }).openHandoff === 'string';
 }

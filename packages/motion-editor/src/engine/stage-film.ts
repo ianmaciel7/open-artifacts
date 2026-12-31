@@ -1,4 +1,4 @@
-import { DEFAULT_NARRATION_LIMITS } from '@openartifactsai/motion-audio';
+import { DEFAULT_NARRATION_LIMITS } from '@openhandoff/motion-audio';
 import { videoFlags } from '../host/flags.ts';
 import { previewFor } from '../footage/files.ts';
 import {
@@ -12,9 +12,9 @@ import {
   type Film,
   type FilmAsset,
   type FilmModule,
-} from '@openartifactsai/motion-core';
-import { namesAnimFile, namesMotifs } from '@openartifactsai/motion-stage';
-import type { RenderMode, StageAsset, StageFaces, StageFilm, StageModule } from '@openartifactsai/motion-stage';
+} from '@openhandoff/motion-core';
+import { namesAnimFile, namesMotifs } from '@openhandoff/motion-stage';
+import type { RenderMode, StageAsset, StageFaces, StageFilm, StageModule } from '@openhandoff/motion-stage';
 import type { StandInFont } from './stand-in-fonts.ts';
 
 /** Reads an asset's bytes (`null`: not to be had) and the URL a clip streams from. */

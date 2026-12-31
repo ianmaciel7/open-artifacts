@@ -1,4 +1,4 @@
-import type { ColumnId, ValueContents } from '@openartifactsai/sheets-core';
+import type { ColumnId, ValueContents } from '@openhandoff/sheets-core';
 import type { ColumnHolds, TableHolds } from '../state/initial-state.ts';
 import type { TypedWord } from './tokens.ts';
 import type { SignsOfNumbers } from '../model/workbook.ts';

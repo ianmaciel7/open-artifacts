@@ -7,7 +7,7 @@
  *  - On B `types install` shows the base and the starter and `--yes` installs it. An artifact made with it is a slides
  *    artifact with the starter's slides, the template recorded in its record and .artifact.json, and the template's
  *    SKILL.md in its instructions behind the publisher's notice.
- *  - A page made with another publisher's page template is restricted to the origin it declares. `open-artifacts
+ *  - A page made with another publisher's page template is restricted to the origin it declares. `open-handoff
  *    unrestrict` is refused inside an agent session; from the person's terminal it lifts the restriction.
  *
  * What the restriction stops in Chrome, and the deck in its editor, are `e2e/templates.test.mjs`.
@@ -19,7 +19,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { after, before, describe, it } from 'node:test';
-import { artifactIdOf } from '@openartifactsai/protocol';
+import { artifactIdOf } from '@openhandoff/protocol';
 
 const REPO = path.join(import.meta.dirname, '..', '..', '..');
 const DECK = path.join(REPO, 'test-artifacts', 'slides', 'locks');
@@ -38,7 +38,7 @@ describe('templates between two computers', { skip }, () => {
   let deckPackage: string;
   let pagePackage: string;
   /** Where A leaves the packages for B. */
-  const sent = tempDir('open-artifacts-sent-');
+  const sent = tempDir('open-handoff-sent-');
 
   before(() => {
     a = newComputer();
@@ -88,7 +88,7 @@ describe('templates between two computers', { skip }, () => {
     await turnOn(a);
     const { dir } = json(await cli(a, ['types', 'new', 'page-kit', '--base', 'page', '--name', 'Page kit']));
     const file = path.join(dir, 'artifact-type.json');
-    fs.writeFileSync(file, `${JSON.stringify({ ...readJson(file), openArtifacts: { network: [DECLARED], capabilities: ['db'] } }, null, 2)}\n`);
+    fs.writeFileSync(file, `${JSON.stringify({ ...readJson(file), openHandoff: { network: [DECLARED], capabilities: ['db'] } }, null, 2)}\n`);
     fs.writeFileSync(path.join(dir, 'starter', 'index.html'), '<!doctype html><html><head><meta charset="utf-8"><title>Kit page</title></head><body><p id="kit">kit</p></body></html>\n');
     // A program in a template is refused for sharing.
     fs.mkdirSync(path.join(dir, 'scripts'));
@@ -118,8 +118,8 @@ describe('templates between two computers', { skip }, () => {
 
   it("B: an artifact made with it is a slides artifact with the starter's slides and the template recorded", { timeout: 120_000 }, async () => {
     await turnOn(b);
-    const made = await artifactCall(b, { action: 'publish', type_url: 'open-artifacts://type/deck-kit', title: 'Q3 review', open: 'never' });
-    assert.equal(made.type_url, 'open-artifacts://type/slides');
+    const made = await artifactCall(b, { action: 'publish', type_url: 'open-handoff://type/deck-kit', title: 'Q3 review', open: 'never' });
+    assert.equal(made.type_url, 'open-handoff://type/slides');
     assert.equal(made.template.slug, 'deck-kit');
     assert.equal(made.source, 'installed');
     assert.match(made.third_party_notice, /written by the type's publisher/);
@@ -145,7 +145,7 @@ describe('templates between two computers', { skip }, () => {
   it("B: a page made with someone else's page template is restricted to its origin until the person lifts it", async () => {
     await turnOn(b);
     json(await cli(b, ['types', 'install', pagePackage, '--yes']));
-    const made = await artifactCall(b, { action: 'publish', type_url: 'open-artifacts://type/page-kit', title: 'Kit page', open: 'never' });
+    const made = await artifactCall(b, { action: 'publish', type_url: 'open-handoff://type/page-kit', title: 'Kit page', open: 'never' });
     const id = artifactIdOf(made.url)!;
     assert.equal(record(b, id).type, 'page');
     assert.deepEqual(record(b, id).restricted, { by: 'template', network: [DECLARED], capabilities: ['db'] });

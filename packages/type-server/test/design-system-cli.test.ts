@@ -46,7 +46,7 @@ describe('design system commands', () => {
   };
 
   before(async () => {
-    dir = await mkdtemp(join(tmpdir(), 'open-artifacts-design-system-cli-'));
+    dir = await mkdtemp(join(tmpdir(), 'open-handoff-design-system-cli-'));
     useOwnState(dir);
   });
   after(() => rm(dir, { recursive: true, force: true }));
@@ -167,7 +167,7 @@ describe('design system commands', () => {
       const groupKey = '~e5~93~81~e7~89~8c~20A';
       const uploaded = await cliJson<Upload>('upload', root, file, '--group', group);
       assert.equal(uploaded.indexPath[1], groupKey);
-      const action = await fetch(new URL('/__open-artifacts/actions/upload', url), {
+      const action = await fetch(new URL('/__open-handoff/actions/upload', url), {
         method: 'POST',
         headers: { authorization: `Bearer ${secret}`, 'content-type': 'application/json' },
         body: JSON.stringify({ root, args: { group, file } }),

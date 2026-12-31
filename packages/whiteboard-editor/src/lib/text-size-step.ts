@@ -3,7 +3,7 @@
  * smaller, on the selected items or the text being edited.
  */
 
-import { TEXT_SIZE_PIXEL_RANGE, type TextAlign } from '@openartifactsai/whiteboard-core';
+import { TEXT_SIZE_PIXEL_RANGE, type TextAlign } from '@openhandoff/whiteboard-core';
 import { isApplePlatform } from './tools.ts';
 
 /**

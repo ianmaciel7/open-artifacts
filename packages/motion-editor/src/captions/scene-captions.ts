@@ -5,8 +5,8 @@
  */
 
 import { useMemo } from 'react';
-import { announce } from '@openartifactsai/editor-kit';
-import { toast } from '@openartifactsai/ui';
+import { announce } from '@openhandoff/editor-kit';
+import { toast } from '@openhandoff/ui';
 import {
   MODULES_COLLECTION,
   SAID_LINES_HARD_MAX,
@@ -34,7 +34,7 @@ import {
   type LaidPart,
   type LaidRecord,
   type SaidLine,
-} from '@openartifactsai/motion-core';
+} from '@openhandoff/motion-core';
 import { changeLaid, laidBlock, laidNow, laidParts, useLaidParts, useLaidRecord } from '../laid/state.ts';
 import { filmSource, type FilmDocuments } from '../host/live-film.ts';
 import { useFilm } from '../stores/film.ts';

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
-import { setUiLanguage } from '@openartifactsai/ui/language';
+import { setUiLanguage } from '@openhandoff/ui/language';
 
 it('never starts a past time with a sign, and has a word for this moment', async () => {
   setUiLanguage({ lang: 'fr-FR', messages: {} });

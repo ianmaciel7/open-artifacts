@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { LineLook, TableCell } from '@openartifactsai/slides-core';
+import type { LineLook, TableCell } from '@openhandoff/slides-core';
 import { cellLines, type DrawnLine } from '../src/lib/text-lines.ts';
 import { textBodyXml, type Paragraph } from '../src/services/export/ooxml.ts';
 import { cellLineIndent, cellMarkers, countPlaces, listMarker } from '../src/services/export/pptx-lists.ts';

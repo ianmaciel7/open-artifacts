@@ -20,7 +20,7 @@ import {
   type ShapeElement,
   type TableElement,
   type TextElement,
-} from '@openartifactsai/whiteboard-core';
+} from '@openhandoff/whiteboard-core';
 import { inheritTextStyle } from '../elements/replacement.ts';
 import { replacedImage } from './image-replace.ts';
 import { isAutomaticPictureName } from './picture-names.ts';

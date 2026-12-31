@@ -1,5 +1,5 @@
 /**
- * The bridge to an Open Artifacts Shell framing this page. The editor
+ * The bridge to an Open Handoff Shell framing this page. The editor
  * reports its agent status, save state, page actions, export formats and
  * comments; the Shell sends commands back (actions, exports, comment mode).
  * File changes are merged live by the sync service, so the Shell never
@@ -7,9 +7,9 @@
  */
 
 import { uiText } from '../i18n/locale.ts';
-import type { ChromeExportState, ChromeReport } from '@openartifactsai/runtime';
+import type { ChromeExportState, ChromeReport } from '@openhandoff/runtime';
 import { slideHistory } from './history.ts';
-import { agentChrome, chromeReporter, mayExportHere, openMessageCount } from '@openartifactsai/editor-kit';
+import { agentChrome, chromeReporter, mayExportHere, openMessageCount } from '@openhandoff/editor-kit';
 import { create } from 'zustand';
 import { useFeedback } from './save-feedback.ts';
 import { hasUnsavedWork, isDirty, useDeck } from '../state/deck.ts';
@@ -22,8 +22,8 @@ import { keepUndelivered, withheldNotice } from './export/delivery.ts';
 import { notesSummary } from './export/notes.ts';
 import { ExportCancelled, exportBusy, runExport, type ExportReport, type ExportRequest, type ExportResult } from './exports.ts';
 import { printDeck, printRefusal } from './print.ts';
-import { announce } from '@openartifactsai/editor-kit';
-import { toast } from '@openartifactsai/ui';
+import { announce } from '@openhandoff/editor-kit';
+import { toast } from '@openhandoff/ui';
 
 export const EXPORTING = uiText('Exporting\u2026');
 export const CANCEL_EXPORT = uiText('Cancel export');

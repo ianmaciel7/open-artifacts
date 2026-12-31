@@ -1,9 +1,9 @@
 /** Recording with the same speech source as the original uploads. */
 import { create } from 'zustand';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { announce } from '@openartifactsai/editor-kit';
-import { sameFilmView, type Film, type FilmView } from '@openartifactsai/motion-core';
-import { toast } from '@openartifactsai/ui';
+import { announce } from '@openhandoff/editor-kit';
+import { sameFilmView, type Film, type FilmView } from '@openhandoff/motion-core';
+import { toast } from '@openhandoff/ui';
 import { holdEdit } from '../engine/field-edits.ts';
 import { pushUndo, type UndoDeclined } from '../engine/undo.ts';
 import { filmSource, storedFilmDocuments, writeFilmDocuments, type FilmDocuments } from '../host/live-film.ts';

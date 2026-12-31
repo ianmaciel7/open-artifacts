@@ -17,9 +17,9 @@ import {
   MessageSquarePlus,
   SlidersHorizontal,
 } from 'lucide-react';
-import { ALIGN_ACTIONS, alignShortcut, type AlignAction } from '@openartifactsai/editor-kit';
-import { ChromeButton, ChromeMenu, ChromeMenuItem, FoldDivider, FoldGroup, FoldToolbar, TipButton, TipGroup } from '@openartifactsai/editor-kit/react';
-import { Menu, MenuItem, MenuSeparator } from '@openartifactsai/ui';
+import { ALIGN_ACTIONS, alignShortcut, type AlignAction } from '@openhandoff/editor-kit';
+import { ChromeButton, ChromeMenu, ChromeMenuItem, FoldDivider, FoldGroup, FoldToolbar, TipButton, TipGroup } from '@openhandoff/editor-kit/react';
+import { Menu, MenuItem, MenuSeparator } from '@openhandoff/ui';
 import { boxAnchorAt, filmMomentOf } from '../comments/anchor-place.ts';
 import { draftComment, useComments } from '../comments/comments.ts';
 import { PROPERTIES } from '../objects/words.ts';

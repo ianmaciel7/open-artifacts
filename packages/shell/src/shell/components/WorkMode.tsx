@@ -7,7 +7,7 @@
  */
 
 import { ExternalLink, Laptop, LoaderCircle, Radio } from 'lucide-react';
-import { MenuItem, MenuLinkItem, cn } from '@openartifactsai/ui';
+import { MenuItem, MenuLinkItem, cn } from '@openhandoff/ui';
 import type { ReactNode } from 'react';
 import { ownsOnSite, syncsLater } from '../../lib/cloud.ts';
 import { ago } from '../../lib/format.ts';

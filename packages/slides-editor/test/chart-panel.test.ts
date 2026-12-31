@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { CHART_TEXT_SIZE_RANGE, chartLook, compileSlide, normalizeChartSpec, type ChartSpec } from '@openartifactsai/slides-core';
-import { settleTypedText } from '@openartifactsai/ui/number-entry';
+import { CHART_TEXT_SIZE_RANGE, chartLook, compileSlide, normalizeChartSpec, type ChartSpec } from '@openhandoff/slides-core';
+import { settleTypedText } from '@openhandoff/ui/number-entry';
 import { chartPaints, coloringSample, withColoring } from '../src/lib/chart-colors.ts';
 import {
   axisFactor,

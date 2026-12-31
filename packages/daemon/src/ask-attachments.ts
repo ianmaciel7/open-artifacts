@@ -14,7 +14,7 @@ import { join, sep } from 'node:path';
 import {
   ASK_ATTACHMENT_BYTES,
   ASK_ATTACHMENT_DIR,
-  OpenArtifactsError,
+  OpenHandoffError,
   askAttachmentIds,
   askAttachmentName,
   askAttachmentType,
@@ -23,7 +23,7 @@ import {
   type AskAttachmentResult,
   type WakeAttachment,
   type WakeRequestItem,
-} from '@openartifactsai/protocol';
+} from '@openhandoff/protocol';
 
 /** The file that marks an image as sent with a message. */
 const SENT = '.sent';
@@ -46,8 +46,8 @@ function within(root: string, path: string): boolean {
  */
 export function saveAskAttachment(root: string, name: unknown, bytes: Uint8Array, now = Date.now()): AskAttachmentResult {
   const type = askAttachmentType(bytes);
-  if (!type) throw new OpenArtifactsError('invalid_argument', 'Only PNG, JPEG, GIF, and WebP images can be added.', { status: 415 });
-  if (bytes.byteLength > ASK_ATTACHMENT_BYTES) throw new OpenArtifactsError('too_large', `An image is at most ${ASK_ATTACHMENT_BYTES / 1_000_000} MB.`, { status: 413 });
+  if (!type) throw new OpenHandoffError('invalid_argument', 'Only PNG, JPEG, GIF, and WebP images can be added.', { status: 415 });
+  if (bytes.byteLength > ASK_ATTACHMENT_BYTES) throw new OpenHandoffError('too_large', `An image is at most ${ASK_ATTACHMENT_BYTES / 1_000_000} MB.`, { status: 413 });
   sweepAskAttachments(root, now);
   const id = `att_${randomBytes(8).toString('hex')}`;
   const folder = folderOf(root, id);
@@ -55,7 +55,7 @@ export function saveAskAttachment(root: string, name: unknown, bytes: Uint8Array
   // A link in the way (`_agent` pointing elsewhere) is not followed out of the artifact folder.
   if (!within(root, folder)) {
     rmSync(folder, { recursive: true, force: true });
-    throw new OpenArtifactsError('bad_path', `${ASK_ATTACHMENT_DIR} leaves the artifact folder.`);
+    throw new OpenHandoffError('bad_path', `${ASK_ATTACHMENT_DIR} leaves the artifact folder.`);
   }
   const kept = askAttachmentName(name, type);
   writeFileSync(join(folder, kept), bytes, { flag: 'wx' });
@@ -96,7 +96,7 @@ function attachmentOf(root: string, id: string): WakeAttachment | null {
 export function askAttachments(root: string, ids: unknown): WakeAttachment[] {
   return askAttachmentIds(ids).map((id) => {
     const found = attachmentOf(root, id);
-    if (!found) throw new OpenArtifactsError('not_found', `No image ${id} is kept for this artifact.`, { fix: 'Add the image again, then send.' });
+    if (!found) throw new OpenHandoffError('not_found', `No image ${id} is kept for this artifact.`, { fix: 'Add the image again, then send.' });
     return found;
   });
 }

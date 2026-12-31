@@ -1,7 +1,7 @@
 // The Shell's word on an owner session that its app's hooks alone tell the daemon of (no adapter, no nudge): a real
-// daemon (`open-artifacts daemon run`, from source, a temporary OPEN_ARTIFACTS_HOME on a free port) with the built Page
+// daemon (`open-handoff daemon run`, from source, a temporary OPEN_HANDOFF_HOME on a free port) with the built Page
 // type, in the Shell, in Chrome. The session is WorkBuddy's; its hooks run through the command line
-// (`open-artifacts hook --harness workbuddy`), as WorkBuddy runs them.
+// (`open-handoff hook --harness workbuddy`), as WorkBuddy runs them.
 //
 // Issue #144: with WorkBuddy, the artifact's page said "Offline" (the Ask pane: "The session is offline") all along,
 // while the task worked and the comments it was sent reached it. Only an adapter's connection counted as online, and
@@ -10,7 +10,7 @@
 //  (a) The session made the artifact, but no hook of it ran yet: Offline.
 //  (b) Its `SessionStart` hook runs: Idle, "WorkBuddy is idle", with no reload.
 //  (c) A turn starts (`UserPromptSubmit`) and works on the artifact: Working. It ends (`Stop`): Idle.
-//  (d) Nothing is heard of it for the time a session counts as gone (`OPEN_ARTIFACTS_OWNER_GONE_MS`): Offline again,
+//  (d) Nothing is heard of it for the time a session counts as gone (`OPEN_HANDOFF_OWNER_GONE_MS`): Offline again,
 //      with no reload.
 //
 import assert from 'node:assert/strict';
@@ -23,7 +23,7 @@ import { findChrome, launch } from './lib/browser.mjs';
 import { until } from './lib/http.mjs';
 import { browserOff, removeTmp, repoRoot, tmpDir, typePath } from './lib/target.mjs';
 
-const CLI = path.join(repoRoot, 'packages', 'daemon', 'src', 'bin', 'open-artifacts.ts');
+const CLI = path.join(repoRoot, 'packages', 'daemon', 'src', 'bin', 'open-handoff.ts');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const HARNESS = 'workbuddy';
 const SESSION = 'wb-presence-1';
@@ -85,7 +85,7 @@ async function click(page, element, what) {
 describe("the Shell's word on a session that runs on hooks", { skip: skip() }, () => {
   const ctx = {};
 
-  /** Runs `open-artifacts hook <event> --harness workbuddy` as WorkBuddy does: its input on stdin, its variables set. */
+  /** Runs `open-handoff hook <event> --harness workbuddy` as WorkBuddy does: its input on stdin, its variables set. */
   const hook = (event, input = {}) => {
     const run = spawnSync(process.execPath, [CLI, 'hook', event, '--harness', HARNESS], {
       env: { ...ctx.env, CODEBUDDY_SESSION_ID: SESSION, CODEBUDDY_PROJECT_DIR: ctx.workspace },
@@ -100,7 +100,7 @@ describe("the Shell's word on a session that runs on hooks", { skip: skip() }, (
   /** An Artifact tool call as the session (`tools.call`, as the command line makes it). */
   const call = async args => {
     const daemon = JSON.parse(fs.readFileSync(path.join(ctx.home, 'daemon.json'), 'utf8'));
-    const res = await fetch(`${daemon.url}/api/open-artifacts.tools.call`, {
+    const res = await fetch(`${daemon.url}/api/open-handoff.tools.call`, {
       method: 'POST',
       headers: { authorization: `Bearer ${daemon.token}`, 'content-type': 'application/json' },
       body: JSON.stringify({ name: 'Artifact', arguments: args, caller: { harness: HARNESS, session: SESSION, workspace: ctx.workspace } }),
@@ -131,14 +131,14 @@ describe("the Shell's word on a session that runs on hooks", { skip: skip() }, (
     fs.cpSync(typePath('page'), path.join(builtin, 'page'), { recursive: true });
     ctx.env = {
       ...process.env,
-      OPEN_ARTIFACTS_HOME: ctx.home,
-      OPEN_ARTIFACTS_USER_TYPES: user,
-      OPEN_ARTIFACTS_BUILTIN_TYPES: builtin,
-      OPEN_ARTIFACTS_BROWSER: 'none',
-      OPEN_ARTIFACTS_IDLE_MS: '0',
-      OPEN_ARTIFACTS_OWNER_GONE_MS: String(GONE_MS),
+      OPEN_HANDOFF_HOME: ctx.home,
+      OPEN_HANDOFF_USER_TYPES: user,
+      OPEN_HANDOFF_BUILTIN_TYPES: builtin,
+      OPEN_HANDOFF_BROWSER: 'none',
+      OPEN_HANDOFF_IDLE_MS: '0',
+      OPEN_HANDOFF_OWNER_GONE_MS: String(GONE_MS),
     };
-    for (const name of ['OPEN_ARTIFACTS_EXTRA_TYPES', 'OPEN_ARTIFACTS_SHELL_DIR', 'OPEN_ARTIFACTS_HOME_DIR', 'OPEN_ARTIFACTS_REMOTE', 'OPEN_ARTIFACTS_REMOTE_TOKEN', 'OPEN_ARTIFACTS_HARNESS', 'OPEN_ARTIFACTS_SESSION', 'OPEN_ARTIFACTS_DAEMON_BIN', 'CODEBUDDY_SESSION_ID', 'CODEBUDDY_PROJECT_DIR', 'CODEBUDDY_PLUGIN_ROOT']) delete ctx.env[name];
+    for (const name of ['OPEN_HANDOFF_EXTRA_TYPES', 'OPEN_HANDOFF_SHELL_DIR', 'OPEN_HANDOFF_HOME_DIR', 'OPEN_HANDOFF_REMOTE', 'OPEN_HANDOFF_REMOTE_TOKEN', 'OPEN_HANDOFF_HARNESS', 'OPEN_HANDOFF_SESSION', 'OPEN_HANDOFF_DAEMON_BIN', 'CODEBUDDY_SESSION_ID', 'CODEBUDDY_PROJECT_DIR', 'CODEBUDDY_PLUGIN_ROOT']) delete ctx.env[name];
     const port = await freePort();
     assert.notEqual(port, 4800);
     ctx.daemonOut = '';
@@ -164,7 +164,7 @@ describe("the Shell's word on a session that runs on hooks", { skip: skip() }, (
   });
 
   it('(a) Offline before any hook, (b) Idle once a hook saw it, (c) Working in a turn on it, then Idle, (d) Offline when not heard of', { timeout: 120000 }, async () => {
-    const made = await call({ action: 'publish', type_url: 'open-artifacts://type/page', title: 'Task page', open: 'never' });
+    const made = await call({ action: 'publish', type_url: 'open-handoff://type/page', title: 'Task page', open: 'never' });
     const page = await ctx.browser.load(made.view_url, { ready: `Boolean(${ASK_BUTTON})` });
     try {
       await click(page, ASK_BUTTON, 'the Ask button');

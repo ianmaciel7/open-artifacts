@@ -4,7 +4,7 @@
  * up again (each pen's color and size live in the browser, `pen-prefs.ts`).
  */
 
-import { ARROW_ROUTES, type ArrowRoute } from '@openartifactsai/whiteboard-core';
+import { ARROW_ROUTES, type ArrowRoute } from '@openhandoff/whiteboard-core';
 import { readSlot, type PenSlot } from '../lib/pen-kit.ts';
 import { useTool } from '../state/tool.ts';
 

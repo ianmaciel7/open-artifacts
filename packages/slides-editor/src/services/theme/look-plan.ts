@@ -4,7 +4,7 @@
  * them, and one slide as it would be, for a preview. Pure: no store, no DOM.
  */
 
-import { familyList, formatFamilies, LIMITS, type DeckFace, type Slide } from '@openartifactsai/slides-core';
+import { familyList, formatFamilies, LIMITS, type DeckFace, type Slide } from '@openhandoff/slides-core';
 import { carryFaces, faceNamed, googleFace, googleFont, webSafeFont, type Generic } from '../../lib/fonts.ts';
 import { usedFamilies } from '../../lib/font-use.ts';
 import { deckOrder } from '../../state/deck.ts';

@@ -1,4 +1,4 @@
-import type { EditOfAnother, SheetId, TableOfASheet, XlsxFileAnswer } from '@openartifactsai/sheets-core';
+import type { EditOfAnother, SheetId, TableOfASheet, XlsxFileAnswer } from '@openhandoff/sheets-core';
 import {
   openSyncedWorkbook,
   type EditOutcome,
@@ -15,7 +15,7 @@ import type { SheetsUtilities, WorkbookCore } from './wasm-bindings.ts';
 import type { CoreRead } from './core-reads.ts';
 import type { CopyWritten, WriteCopy } from './written-copy.ts';
 import type { ClipboardContent } from '../state/controller.ts';
-import type { CopiedValues } from '@openartifactsai/sheets-core';
+import type { CopiedValues } from '@openhandoff/sheets-core';
 import type { ErrorKind } from '../model/refusals.ts';
 import { ENGINE_QUESTION_ANSWERS, answerUnlessRefused, type WorkbookReads } from '../model/workbook.ts';
 import type { ClockReading } from '../store/frames.ts';

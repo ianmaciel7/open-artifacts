@@ -1,5 +1,5 @@
 /**
- * Drawing on the film in comment mode: the Motion surface of the shared annotation tools (`@openartifactsai/editor-kit`,
+ * Drawing on the film in comment mode: the Motion surface of the shared annotation tools (`@openhandoff/editor-kit`,
  * annotate/surface.ts), the place every Motion comment records for the agent, and the hold on the playhead while marks
  * wait to be posted.
  *
@@ -16,11 +16,11 @@
  * puts the tool down and a move lands on the start of a frame.
  */
 
-import { toast } from '@openartifactsai/ui';
-import type { AnnotateSurface, AnnotationBox, AnnotationSpace, CommentPlace } from '@openartifactsai/editor-kit';
-import { flattenLayers, isLayerOnAt } from '@openartifactsai/motion-stage/layers';
-import type { LayerRow, LayersReport } from '@openartifactsai/motion-stage/protocol';
-import { filmSeconds, floorToFrame, frameTimecode, makePointCommentAnchor, playSeconds, ratioShape, readRatioName, toFilmAnchorTime, toPlaybackAnchorTime, trackName, type CommentAnchor } from '@openartifactsai/motion-core';
+import { toast } from '@openhandoff/ui';
+import type { AnnotateSurface, AnnotationBox, AnnotationSpace, CommentPlace } from '@openhandoff/editor-kit';
+import { flattenLayers, isLayerOnAt } from '@openhandoff/motion-stage/layers';
+import type { LayerRow, LayersReport } from '@openhandoff/motion-stage/protocol';
+import { filmSeconds, floorToFrame, frameTimecode, makePointCommentAnchor, playSeconds, ratioShape, readRatioName, toFilmAnchorTime, toPlaybackAnchorTime, trackName, type CommentAnchor } from '@openhandoff/motion-core';
 import { useCaptionBox } from '../captions/CaptionOnPicture.tsx';
 import { filmEngine } from '../engine/engine-context.ts';
 import { holdPlayback, pause, seekTo } from '../engine/actions.ts';

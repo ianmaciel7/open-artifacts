@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { type DocState, parseMarkdown } from '@openartifactsai/docs-core';
+import { type DocState, parseMarkdown } from '@openhandoff/docs-core';
 import { type QuotedWords, aboutFound, foundAgain, quotedWords } from '../src/comments/earlier-version.ts';
 
 const docOf = (markdown: string): DocState => {

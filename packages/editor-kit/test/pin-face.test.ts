@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { CommentThread } from '@openartifactsai/runtime';
+import type { CommentThread } from '@openhandoff/runtime';
 import { authorColors, commentActivity, commentSummary, pinLayout, pinBadgeColors, PIN_BADGE_INK, PIN_BADGE_RESOLVED, AGENT_PIN_COLOR, AGENT_PIN_INK, pinBadgeText, pinBadgeWidth, pinBox, pinColors, pinTooltip, pinWidth, PIN_BADGE_HEIGHT, PIN_BADGE_LEFT, PIN_SIZE, PIN_STACK_GAP, threadNumber } from '../src/collab/pin-face.ts';
 import { inkOnPeerColor, PEER_COLOR_PALETTE, peerColorFromId } from '../src/collab/peer-colors.ts';
 import { stackPins } from '../src/collab/pin-stack.ts';

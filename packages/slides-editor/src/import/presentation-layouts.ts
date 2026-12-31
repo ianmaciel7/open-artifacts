@@ -1,5 +1,5 @@
 import type { ReportLoss } from './import-messages.ts';
-import { LIMITS } from '@openartifactsai/slides-core';
+import { LIMITS } from '@openhandoff/slides-core';
 import { firstByLocal, localChildren, parseXml, readRels, type RelEntry } from './presentation-xml.ts';
 import type { ZipArchive } from './zip-read.ts';
 

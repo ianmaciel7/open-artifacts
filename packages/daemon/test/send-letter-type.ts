@@ -18,7 +18,7 @@ export async function startLetterType(exported: Record<string, unknown>[] = []):
     req.on('data', (chunk) => (raw += chunk));
     req.on('end', () => {
       const answer = (status: number, body: unknown): void => void res.writeHead(status, { 'Content-Type': 'application/json' }).end(JSON.stringify(body));
-      if (req.method === 'GET' && req.url === '/__open-artifacts/actions') {
+      if (req.method === 'GET' && req.url === '/__open-handoff/actions') {
         return answer(200, {
           actions: [
             { name: 'export', title: 'Export', effect: 'read', schema: { type: 'object', properties: { format: { type: 'string', enum: ['article', 'docx', 'markdown', 'png'] }, facts: { type: 'boolean' }, tab: { type: 'string' }, out: { type: 'string' }, article: { type: 'object' } } } },
@@ -27,7 +27,7 @@ export async function startLetterType(exported: Record<string, unknown>[] = []):
           ],
         });
       }
-      if (req.url !== '/__open-artifacts/actions/export') return answer(404, { code: 'unknown_action', message: 'No such action.' });
+      if (req.url !== '/__open-handoff/actions/export') return answer(404, { code: 'unknown_action', message: 'No such action.' });
       const { args } = JSON.parse(raw) as { args: Record<string, unknown> };
       exported.push(args);
       if (args.facts) return answer(200, { ok: true, facts: { title: 'A letter', digest: 'Dear all.', tabs: [], pictures: [] } });
@@ -46,7 +46,7 @@ export async function startLetterType(exported: Record<string, unknown>[] = []):
   await new Promise<void>((done) => typeServer.listen(0, '127.0.0.1', done));
   const { port } = typeServer.address() as { port: number };
   for (const [id, actions] of [['letter', true], ['mute', false]] as const) {
-    const dir = join(process.env.OPEN_ARTIFACTS_USER_TYPES!, id);
+    const dir = join(process.env.OPEN_HANDOFF_USER_TYPES!, id);
     mkdirSync(dir, { recursive: true });
     writeFileSync(join(dir, 'artifact-type.json'), JSON.stringify({ name: id, description: 'Letters.', when: 'A letter.', entry: { url: `http://127.0.0.1:${port}/{id}`, ...(actions ? { actions } : {}) } }));
   }

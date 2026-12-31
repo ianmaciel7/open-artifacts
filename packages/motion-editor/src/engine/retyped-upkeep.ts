@@ -13,7 +13,7 @@ import {
   pruneRetypedLines,
   serializeRetypedRecord,
   type EndedRetypedLine,
-} from '@openartifactsai/motion-core';
+} from '@openhandoff/motion-core';
 import { sendAgentRequest } from '../agent/send.ts';
 import { filmPending, writeFilmDocument } from '../host/live-film.ts';
 import { maybeSession } from '../host/session.ts';

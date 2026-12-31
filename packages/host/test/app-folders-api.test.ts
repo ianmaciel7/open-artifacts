@@ -7,14 +7,14 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { FOLDER_LIMITS, type ArtifactView, type FolderMovePreview, type FolderView, type FoldersResponse } from '@openartifactsai/protocol';
+import { FOLDER_LIMITS, type ArtifactView, type FolderMovePreview, type FolderView, type FoldersResponse } from '@openhandoff/protocol';
 import { makeApp, type TestApp } from './app-fixture.ts';
 
 type Answer = { status: number; body: Record<string, unknown> };
 
 /** Calls a Library route (`GET` without a body) and reads its JSON. */
 async function call(app: TestApp, route: string, cookie: string | undefined, body?: unknown): Promise<Answer> {
-  const response = await app.fetch(`/api/open-artifacts.${route}`, { ...(cookie ? { cookie } : {}), ...(body === undefined ? {} : { body }) });
+  const response = await app.fetch(`/api/open-handoff.${route}`, { ...(cookie ? { cookie } : {}), ...(body === undefined ? {} : { body }) });
   return { status: response.status, body: (await response.json()) as Record<string, unknown> };
 }
 
@@ -39,7 +39,7 @@ async function list(app: TestApp, cookie: string): Promise<ArtifactView[]> {
 
 /** Whether a person opens an artifact through the artifact routes (the detail, and the Shell's page). */
 async function opens(app: TestApp, cookie: string, id: string): Promise<boolean> {
-  const detail = (await app.fetch(`/api/open-artifacts.artifact?id=${id}`, { cookie })).status;
+  const detail = (await app.fetch(`/api/open-handoff.artifact?id=${id}`, { cookie })).status;
   const page = (await app.fetch(`/a/${id}`, { cookie })).status;
   assert.equal(detail === 200, page === 200, `the detail (${detail}) and the page (${page}) agree`);
   return detail === 200;
@@ -176,7 +176,7 @@ test('the refusals: signed out, no role, an editor doing the owner\'s part, some
     expect(await call(app, 'folders.update', undefined, { id: team.id, name: 'X' }), 401, 'unauthorized');
     expect(await call(app, 'folders.move', undefined, { kind: 'folder', id: team.id, to: null }), 401, 'unauthorized');
     // A write from another origin, as every write.
-    assert.equal((await app.fetch('/api/open-artifacts.folders.create', { cookie: ada.cookie, body: { name: 'X' }, origin: 'https://evil.example' })).status, 403);
+    assert.equal((await app.fetch('/api/open-handoff.folders.create', { cookie: ada.cookie, body: { name: 'X' }, origin: 'https://evil.example' })).status, 403);
 
     // No role: the folder is not there for Bob (404), whatever he asks.
     assert.deepEqual(await folders(app, bob.cookie), []);
@@ -335,7 +335,7 @@ test('events: folders-changed for every folder write, access-changed and a refre
 
     // The Library's event stream of a signed-in person says folders/changed.
     const abort = new AbortController();
-    const stream = await app.fetch('/api/open-artifacts.events', { cookie: bob.cookie, signal: abort.signal });
+    const stream = await app.fetch('/api/open-handoff.events', { cookie: bob.cookie, signal: abort.signal });
     assert.equal(stream.status, 200);
     const reader = stream.body!.getReader();
     const decoder = new TextDecoder();

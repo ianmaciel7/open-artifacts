@@ -14,7 +14,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { deflateSync } from 'node:zlib';
 import { after, before, describe, it } from 'node:test';
-import type { DaemonState, ToolCallResult } from '@openartifactsai/protocol';
+import type { DaemonState, ToolCallResult } from '@openhandoff/protocol';
 import { api, readDaemon } from '../src/client.ts';
 import { startDaemon, type Daemon } from '../src/daemon.ts';
 
@@ -63,18 +63,18 @@ describe('an agent uploads a picture to a whiteboard through the daemon', { skip
     api<ToolCallResult & Record<string, any>>(state, 'tools.call', { name, arguments: args, caller });
 
   before(async () => {
-    process.env.OPEN_ARTIFACTS_BUILTIN_TYPES = BUILTIN_TYPES;
-    process.env.OPEN_ARTIFACTS_TYPE_SERVER_HOME = tempDir('open-artifacts-upload-servers-');
-    workspace = tempDir('open-artifacts-upload-ws-');
+    process.env.OPEN_HANDOFF_BUILTIN_TYPES = BUILTIN_TYPES;
+    process.env.OPEN_HANDOFF_TYPE_SERVER_HOME = tempDir('open-handoff-upload-servers-');
+    workspace = tempDir('open-handoff-upload-ws-');
     picture = path.join(workspace, 'hero.png');
     fs.writeFileSync(picture, png(4, 3, [230, 90, 40]));
 
-    const shellDir = tempDir('open-artifacts-shell-');
+    const shellDir = tempDir('open-handoff-shell-');
     daemon = await startDaemon({ port: 0, quiet: true, shellDir, homeDir: path.join(shellDir, 'no-home') });
     state = (await readDaemon())!;
     caller = { harness: 'e2e', session: 'upload-1', workspace };
 
-    board = await tool('Artifact', { action: 'publish', type_url: 'open-artifacts://type/whiteboard', title: 'Picture board', folder: 'board', open: 'never' });
+    board = await tool('Artifact', { action: 'publish', type_url: 'open-handoff://type/whiteboard', title: 'Picture board', folder: 'board', open: 'never' });
     assert.equal(board.error, undefined, JSON.stringify(board.error));
     const meta = await tool('ArtifactData', { action: 'update', url: board.url, path: 'board/meta', data: { title: 'Picture board' } });
     assert.equal(meta.error, undefined, JSON.stringify(meta.error));

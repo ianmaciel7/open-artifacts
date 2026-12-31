@@ -31,11 +31,11 @@ the checkout's version, and runtime downloads are disabled for this run.
 - The default persistent profile is `<repo>/.desktop-dev/` (gitignored), with daemon port 4890. Use
   `npm run desktop -- --home /tmp/oa-desktop --port 4891` to choose another. The default home and port 4800 are refused.
   One launcher may own a profile at a time. Other Electron app options, such as `--open <id>`, are forwarded.
-  New artifacts go into the profile's own Open Artifacts folder, `<profile>-workspace/artifacts/`, never your
-  `~/OpenArtifacts`. Your agents use another daemon (the default home's), so a take-over prompt copied from this run
+  New artifacts go into the profile's own Open Handoff folder, `<profile>-workspace/artifacts/`, never your
+  `~/OpenHandoff`. Your agents use another daemon (the default home's), so a take-over prompt copied from this run
   does not reach them: the agent says it cannot find the artifact. To build an artifact with an agent, use
   `--shared-home`.
-- `npm run desktop -- --shared-home` runs on your own library instead: the default home `~/.agents/open-artifacts` and
+- `npm run desktop -- --shared-home` runs on your own library instead: the default home `~/.agents/open-handoff` and
   the daemon your agents' apps use (port 4800 by default), so the home page lists every artifact they made. The app
   uses that daemon as it runs (it never replaces it with this checkout's runtime, never stops it, and never writes
   `runtime.pin`); when none runs, it starts one the way your agents' apps would, from the runtimes they registered.
@@ -43,7 +43,7 @@ the checkout's version, and runtime downloads are disabled for this run.
   nothing, since they would not reach the shared daemon: try them without `--shared-home`. A change under
   `packages/daemon/` still rebuilds that runtime and copies it in (the shared daemon is left alone), because Desktop
   runs its command line itself (Agent plugins, the runtime's status). Electron's folders go to
-  `~/.agents/open-artifacts/desktop/`. `--home` (other than the default home) and test mode are refused with it.
+  `~/.agents/open-handoff/desktop/`. `--home` (other than the default home) and test mode are refused with it.
 - Build failures leave the running app available and retry on the next save. Restarts use the normal unsaved-work
   quit guard; cancelling keeps the app running. Save and type `r` again to retry. Closing Desktop or pressing Ctrl+C
   stops the watcher, Vite and the development daemon (a shared home's daemon keeps running). The profile and artifacts
@@ -103,7 +103,7 @@ restarted after `r` cannot listen on the same `--devtools-port`. Packaging
 installing an artifact as an app are left out there. Node.js older than 22.18 cannot run the `.ts` scripts. A daemon that runs from
 `apps/desktop/resources/runtime` keeps its files open, and Windows does not delete a folder with open files: started by
 an `electron .` run of your own (it outlives the app), it makes `npm run build` and `npm test` fail with `EPERM` after
-they removed part of that folder. Stop it first with `open-artifacts daemon stop` (`OPEN_ARTIFACTS_HOME` set to its
+they removed part of that folder. Stop it first with `open-handoff daemon stop` (`OPEN_HANDOFF_HOME` set to its
 home). `npm run desktop` stops its own development daemon before it copies a rebuilt runtime in.
 
 `tsconfig.json` includes `vite.config.ts`, inherits strict workspace settings and enables `erasableSyntaxOnly`. Node runs `.ts` scripts and tests

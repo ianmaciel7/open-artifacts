@@ -4,8 +4,8 @@
  * readers reads it, and Save text writes it out. Pure.
  */
 
-import { isMediaSceneId, partSceneId, retypedSince, sceneKeyOrIndex, wordsAsRetyped, type ClockPart, type HandTitle, type RetypedLine, type SceneEntry } from '@openartifactsai/motion-core';
-import type { LayerRow, SceneReport } from '@openartifactsai/motion-stage/protocol';
+import { isMediaSceneId, partSceneId, retypedSince, sceneKeyOrIndex, wordsAsRetyped, type ClockPart, type HandTitle, type RetypedLine, type SceneEntry } from '@openhandoff/motion-core';
+import type { LayerRow, SceneReport } from '@openhandoff/motion-stage/protocol';
 
 /** One scene (or chapter, or the whole film) as text. */
 export interface SceneText {

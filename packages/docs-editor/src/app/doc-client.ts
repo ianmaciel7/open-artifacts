@@ -2,10 +2,10 @@
  * The page's side of the doc: its writing session, one sync per open tab, and the doc's name, tabs and dropdown lists
  * as the server announces them.
  */
-import type { DocState, Session as WriteSession } from '@openartifactsai/docs-core';
-import { type DocCapability, isArtifactError } from '@openartifactsai/runtime';
-import type { DocCallAnswer, DocEnum, DocFile, DocFrame, DocMember, DocProject, DocSessionResponse } from '@openartifactsai/runtime/doc-api';
-import { announce } from '@openartifactsai/editor-kit';
+import type { DocState, Session as WriteSession } from '@openhandoff/docs-core';
+import { type DocCapability, isArtifactError } from '@openhandoff/runtime';
+import type { DocCallAnswer, DocEnum, DocFile, DocFrame, DocMember, DocProject, DocSessionResponse } from '@openhandoff/runtime/doc-api';
+import { announce } from '@openhandoff/editor-kit';
 import { newSuggestionId } from '../suggest/mode.ts';
 import { showNotice } from '../suggest/store.ts';
 import { TabBinding } from '../editor/binding.ts';
@@ -17,7 +17,7 @@ import { learnNames } from './people.ts';
 import { surface } from './embedded.ts';
 import { getDocs, orderedTabs, setDocs, useDocs } from './store.ts';
 import { markTabChanged } from '../tabs/changed.ts';
-import { uiText } from '@openartifactsai/ui/language';
+import { uiText } from '@openhandoff/ui/language';
 import { isNetworkError } from '../comments/outbox.ts';
 import { NEEDS_CONNECTION } from '../offline/words.ts';
 

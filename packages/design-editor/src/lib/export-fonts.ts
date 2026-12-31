@@ -1,5 +1,5 @@
-import { decodeEntities } from '@openartifactsai/dc';
-import { blockUnicodeRange, cssUrls, fontFaceBlocks, parseUnicodeRange, rangeCovers } from '@openartifactsai/export-kit';
+import { decodeEntities } from '@openhandoff/dc';
+import { blockUnicodeRange, cssUrls, fontFaceBlocks, parseUnicodeRange, rangeCovers } from '@openhandoff/export-kit';
 import { dataUrl } from './export-html.ts';
 
 interface Notices { texts: [string, string][]; families: Record<string, [number, string]> }

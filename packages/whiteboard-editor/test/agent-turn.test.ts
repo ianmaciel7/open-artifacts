@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { BoardElement, NoteElement } from '@openartifactsai/whiteboard-core';
+import type { BoardElement, NoteElement } from '@openhandoff/whiteboard-core';
 import { cursorSize, turnCursorSpot, type CursorView } from '../src/lib/turn-cursor.ts';
 import { createTurn, TURN_FADE_MS, TURN_JUST_ENDED_MS, TURN_MARKS_MAX, TURN_QUIET_MS, turnDoneLine, type TurnResult } from '../src/lib/agent-turn.ts';
 

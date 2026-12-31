@@ -1,9 +1,9 @@
 /** A thread's card: the words it is on, its messages, the agent's progress and the reply box; a reaction shows as a chip. */
-import type { CommentThread } from '@openartifactsai/runtime';
-import { agentSessionLine, draftedText, queuedNote } from '@openartifactsai/editor-kit';
-import { Tip, useAgentTarget } from '@openartifactsai/editor-kit/react';
-import { ConfirmDialog, cn } from '@openartifactsai/ui';
-import { uiFormat, uiText } from '@openartifactsai/ui/language';
+import type { CommentThread } from '@openhandoff/runtime';
+import { agentSessionLine, draftedText, queuedNote } from '@openhandoff/editor-kit';
+import { Tip, useAgentTarget } from '@openhandoff/editor-kit/react';
+import { ConfirmDialog, cn } from '@openhandoff/ui';
+import { uiFormat, uiText } from '@openhandoff/ui/language';
 import { CircleCheck, CircleDashed, UserRound } from 'lucide-react';
 import { Fragment, type ReactNode, type Ref, type RefCallback, useCallback, useEffect, useState } from 'react';
 import { assignableIn, mentionsAgent, pressReactionThread, reply, replyGoesToAgent } from './actions.ts';

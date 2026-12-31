@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { resolveObjectURL } from 'node:buffer';
 import { describe, it, type TestContext } from 'node:test';
-import type { BoardElement, DrawingStroke } from '@openartifactsai/whiteboard-core';
+import type { BoardElement, DrawingStroke } from '@openhandoff/whiteboard-core';
 import { wetStrokeKey } from '../src/lib/wet-strokes.ts';
 import { requestWetStroke, retainWetStroke, startWetStrokes, type WetRequest } from '../src/services/wet-strokes.ts';
 import type { WetJob } from '../src/services/wet-stroke-paint.ts';

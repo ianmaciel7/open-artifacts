@@ -6,7 +6,6 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { UPDATE_FEED, UPDATE_REPOSITORY, updateFeed, validateFeed } from '../src/app-update-feed.ts';
-import { LEGACY_UPDATE_BRIDGE, LEGACY_UPDATE_FEED, legacyUpdateFeed, legacyUpdateZipOf } from '../src/legacy.ts';
 
 const appRoot = resolve(import.meta.dirname, '..');
 const root = resolve(appRoot, '../..');
@@ -16,8 +15,8 @@ const ensure: (value: unknown, message: string) => asserts value = (value, messa
 
 /** The Windows ZIP and installer of `version`, as the release names them (`scripts/windows-distribution.ts`). */
 export const windowsAssets = (version: string) => ({
-  zip: `Open-Artifacts-${version}-win32-x64.zip`,
-  setup: `Open-Artifacts-${version}-win32-x64-setup.exe`,
+  zip: `Open-Handoff-${version}-win32-x64.zip`,
+  setup: `Open-Handoff-${version}-win32-x64-setup.exe`,
 });
 /** The Windows candidate's record, beside the macOS one's `release.json` in the same release. */
 export const WINDOWS_REPORT = 'release-win32-x64.json';
@@ -33,16 +32,12 @@ export async function sha256(file: string) {
  * `LEGACY_UPDATE_BRIDGE` (`legacy.ts`), also the update of the apps of before the rename (0.19.x): the same ZIP under
  * their name, and their feed, which names it in their repository (GitHub sends that on to this one).
  */
-export async function writeUpdateFeed(directory: string, version: string, repository = UPDATE_REPOSITORY, bridge = LEGACY_UPDATE_BRIDGE) {
-  const zip = join(directory, `Open-Artifacts-${version}-darwin-arm64.zip`);
+export async function writeUpdateFeed(directory: string, version: string, repository = UPDATE_REPOSITORY) {
+  const zip = join(directory, `Open-Handoff-${version}-darwin-arm64.zip`);
   const size = statSync(zip).size;
   const digest = await sha256(zip);
   const feed = updateFeed(version, size, digest, repository);
   writeFileSync(join(directory, UPDATE_FEED), `${JSON.stringify(feed, null, 2)}\n`);
-  if (!bridge) return;
-  // A clone where the file system can (APFS), else a copy: byte for byte the same ZIP.
-  copyFileSync(zip, join(directory, legacyUpdateZipOf(version)), constants.COPYFILE_FICLONE);
-  writeFileSync(join(directory, LEGACY_UPDATE_FEED), `${JSON.stringify(legacyUpdateFeed(version, size, digest), null, 2)}\n`);
 }
 
 export function validateVersion(tag: string, versions: string[]) {
@@ -84,11 +79,11 @@ export async function validateCandidate(
 ) {
   const report = json<Report>(join(directory, 'release.json'));
   const version = validateVersion(expected.tag, [report.version]);
-  ensure(report.schema === 1 && report.arch === 'arm64' && report.appId === 'dev.openartifact.desktop', 'Unexpected desktop release identity');
+  ensure(report.schema === 1 && report.arch === 'arm64' && report.appId === 'dev.openhandoff.desktop', 'Unexpected desktop release identity');
   ensure(/^[a-f0-9]{40}$/.test(expected.source) && report.sourceCommit === expected.source, 'Candidate source differs');
   ensure(/^[A-F0-9]{40}$/.test(expected.identity) && report.signingSha1 === expected.identity && report.teamId === expected.team, 'Candidate signer differs');
   ensure(report.notarized === true && /^[a-f\d-]{36}$/i.test(report.appSubmission) && /^[a-f\d-]{36}$/i.test(report.dmgSubmission), 'Candidate is not notarized');
-  const names = ['zip', 'dmg'].map(ext => `Open-Artifacts-${version}-darwin-arm64.${ext}`);
+  const names = ['zip', 'dmg'].map(ext => `Open-Handoff-${version}-darwin-arm64.${ext}`);
   ensure(Array.isArray(report.files) && report.files.length === names.length, 'Candidate must contain ZIP and DMG');
   for (const name of names) {
     const entry = report.files.find(file => file.name === name);
@@ -103,14 +98,7 @@ export async function validateCandidate(
   const generated = updateFeed(version, statSync(zip).size, zipSha256, expected.repository);
   ensure(JSON.stringify(feed) === JSON.stringify(generated), 'Update feed differs from the signed ZIP');
   const assets = [...names, ...names.map(name => `${name}.sha256`), 'release.json', UPDATE_FEED];
-  if (!(expected.bridge ?? LEGACY_UPDATE_BRIDGE)) return { report, names: assets };
-  // The update of the apps of before the rename: the signed ZIP itself under their name, and their feed naming it.
-  const legacyZip = legacyUpdateZipOf(version);
-  ensure(await sha256(join(directory, legacyZip)).catch(() => '') === zipSha256, `${legacyZip} differs from the signed ZIP`);
-  const legacyFeed = json<unknown>(join(directory, LEGACY_UPDATE_FEED));
-  ensure(JSON.stringify(legacyFeed) === JSON.stringify(legacyUpdateFeed(version, statSync(zip).size, zipSha256)),
-    `${LEGACY_UPDATE_FEED} differs from the signed ZIP`);
-  return { report, names: [...assets, legacyZip, LEGACY_UPDATE_FEED] };
+  return { report, names: assets };
 }
 
 interface WindowsReport {
@@ -197,7 +185,7 @@ async function publish(directory: string, windowsDirectory?: string) {
       assets.push({ name, path: join(windowsDirectory, name) });
     }
   }
-  const work = mkdtempSync(join(tmpdir(), 'open-artifacts-publish-'));
+  const work = mkdtempSync(join(tmpdir(), 'open-handoff-publish-'));
   const gh = (...args: string[]) => command('gh', [...args, '--repo', repo]);
   const view = () => JSON.parse(gh('release', 'view', tag, '--json', 'isDraft,targetCommitish,assets')) as Release;
   try {
@@ -212,7 +200,7 @@ async function publish(directory: string, windowsDirectory?: string) {
         ] : []),
       ];
       writeFileSync(notesFile, `${notes}\n\n${platforms.join('\n\n')}\n`);
-      gh('release', 'create', tag, '--verify-tag', '--target', source, '--title', `Open Artifacts Desktop ${report.version}`,
+      gh('release', 'create', tag, '--verify-tag', '--target', source, '--title', `Open Handoff Desktop ${report.version}`,
         '--notes-file', notesFile, '--draft', '--latest=false');
       release = view();
     }

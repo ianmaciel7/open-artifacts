@@ -1,4 +1,4 @@
-import type { DaemonState } from '@openartifactsai/protocol';
+import type { DaemonState } from '@openhandoff/protocol';
 import { errorInfo } from '../../src/errors.ts';
 import type { MaybePromise } from '../../src/types.ts';
 export type TestProfile = ReturnType<typeof makeProfile>;
@@ -14,12 +14,12 @@ export interface ProcessInfo {
   started?: number;
 }
 /**
- * What every desktop test shares: a throwaway profile (its own HOME and Open Artifacts home), a clean environment with
+ * What every desktop test shares: a throwaway profile (its own HOME and Open Handoff home), a clean environment with
  * no `node` on PATH, a free port that is not 4800, and stopping a daemon only by the pid its own `daemon.json` names.
  *
- * Nothing here reads or touches the person's own Open Artifacts home or port: the environment of every process a test
+ * Nothing here reads or touches the person's own Open Handoff home or port: the environment of every process a test
  * starts is built from a short allowlist, never from `process.env`, so variables of the shell the tests run in
- * (`OPEN_ARTIFACTS_*`, an agent's session markers) never reach the daemon.
+ * (`OPEN_HANDOFF_*`, an agent's session markers) never reach the daemon.
  */
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
@@ -32,7 +32,7 @@ import { fileURLToPath } from 'node:url';
 export const APP = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const RUNTIME = join(APP, 'resources', 'runtime');
 /** The person's own home; a test refuses to run against it. */
-export const DEFAULT_HOME = join(homedir(), '.agents', 'open-artifacts');
+export const DEFAULT_HOME = join(homedir(), '.agents', 'open-handoff');
 /** The port the person's own daemon uses by default. */
 export const DEFAULT_PORT = 4800;
 const WINDOWS = process.platform === 'win32';
@@ -124,23 +124,23 @@ export function cleanEnv(profile: TestProfile, port: number, extra: NodeJS.Proce
     TMPDIR: profile.tmp,
     // Windows reads the home and the temp folder from these, and a child given none gets this process's own.
     ...(WINDOWS ? { USERPROFILE: profile.home, TEMP: profile.tmp, TMP: profile.tmp } : {}),
-    OPEN_ARTIFACTS_HOME: profile.oaHome,
-    OPEN_ARTIFACTS_PORT: String(port),
+    OPEN_HANDOFF_HOME: profile.oaHome,
+    OPEN_HANDOFF_PORT: String(port),
     // No update checks against the registry from a test.
-    OPEN_ARTIFACTS_RUNTIME_UPDATE: 'off',
+    OPEN_HANDOFF_RUNTIME_UPDATE: 'off',
     // Never the real registry: a test that checks passes its own fake registry; anything else reaches nothing.
-    OPEN_ARTIFACTS_REGISTRY: 'http://127.0.0.1:9',
+    OPEN_HANDOFF_REGISTRY: 'http://127.0.0.1:9',
     // Never the web for the library page's release notes: the copy the app carries only.
-    OPEN_ARTIFACTS_RELEASE_NOTES: 'off',
+    OPEN_HANDOFF_RELEASE_NOTES: 'off',
     // Never the anonymous statistics: nothing is counted, sent or asked for, and no page shows their notice.
-    OPEN_ARTIFACTS_STATISTICS: 'off',
+    OPEN_HANDOFF_STATISTICS: 'off',
     // Never the computer's policy file.
-    OPEN_ARTIFACTS_MACHINE_POLICY: join(profile.tmp, 'no-machine-policy.json'),
-    // Never this computer's browser, and never Open Artifacts Desktop started by its link, from a test's daemon.
-    OPEN_ARTIFACTS_BROWSER: 'none',
-    OPEN_ARTIFACTS_DESKTOP_LAUNCH: 'off',
+    OPEN_HANDOFF_MACHINE_POLICY: join(profile.tmp, 'no-machine-policy.json'),
+    // Never this computer's browser, and never Open Handoff Desktop started by its link, from a test's daemon.
+    OPEN_HANDOFF_BROWSER: 'none',
+    OPEN_HANDOFF_DESKTOP_LAUNCH: 'off',
     // Nor an agent app installed here, by its link.
-    OPEN_ARTIFACTS_APP_LINKS: 'off',
+    OPEN_HANDOFF_APP_LINKS: 'off',
     ...extra,
   };
 }
@@ -251,7 +251,7 @@ function daemonTree(profile: TestProfile, all: ProcessInfo[]) {
 
 /**
  * Processes whose command line or environment names the profile (what a test left running: a daemon names it only in
- * its environment, `HOME` and `OPEN_ARTIFACTS_HOME`; `ps -E` shows the environment of this user's processes).
+ * its environment, `HOME` and `OPEN_HANDOFF_HOME`; `ps -E` shows the environment of this user's processes).
  *
  * Windows shows no other process's environment: there, the processes whose command line names the profile (the app
  * and its helpers), the daemon its `daemon.json` names with every process under it, and what `stopDaemon` saw under a

@@ -45,10 +45,10 @@ test('app requests wait for few D1 round trips: one to know who asks, then what 
 
     const at = {
       home: await roundTrips(app, '/', ada),
-      artifacts: await roundTrips(app, '/api/open-artifacts.artifacts', ada),
-      folders: await roundTrips(app, '/api/open-artifacts.folders', ada),
+      artifacts: await roundTrips(app, '/api/open-handoff.artifacts', ada),
+      folders: await roundTrips(app, '/api/open-handoff.folders', ada),
       open: await roundTrips(app, `/a/${boards[0]!.id}`, ada),
-      detail: await roundTrips(app, `/api/open-artifacts.artifact?id=${boards[0]!.id}`, ada),
+      detail: await roundTrips(app, `/api/open-handoff.artifact?id=${boards[0]!.id}`, ada),
       openCold: await roundTrips(app, `/a/${boards[0]!.id}`, ada, true),
       openShared: await roundTrips(app, `/a/${boards[1]!.id}`, bob, true),
       // One more: the link's record is read once the person's opened links are known to include it.
@@ -87,7 +87,7 @@ test('a Bearer request knows who asks in one D1 round trip, and a revoked or exp
     };
     const ask = (mcp: boolean, accessToken: string): [string, { headers: Record<string, string>; body?: unknown }] => {
       const headers = { authorization: `Bearer ${accessToken}`, accept: 'application/json, text/event-stream' };
-      return mcp ? ['/mcp', { headers, body: { jsonrpc: '2.0', id: 1, method: 'ping' } }] : ['/api/open-artifacts.link.hello', { headers }];
+      return mcp ? ['/mcp', { headers, body: { jsonrpc: '2.0', id: 1, method: 'ping' } }] : ['/api/open-handoff.link.hello', { headers }];
     };
     const status = async (mcp: boolean, accessToken: string): Promise<number> => {
       const response = await app.fetch(...ask(mcp, accessToken));
@@ -131,7 +131,7 @@ test('the manifest of an artifact somebody else shares, unchanged, wakes no obje
       objects.get = (id) => (woken.push(String(id)), get(id));
     }
     const { change } = (await app.catalog.getArtifact(board.id))!;
-    const manifest = `/api/open-artifacts.link.manifest?id=${board.id}`;
+    const manifest = `/api/open-handoff.link.manifest?id=${board.id}`;
     const answer = await app.fetch(`${manifest}&change=${change}`, { headers });
     assert.deepEqual([answer.status, await answer.json()], [200, { id: board.id, title: 'Board', same: true, change, role: 'editor', owner: { name: 'Ada' } }]);
     // Who asks; the artifact; its row and the site's epoch again for the role; the owner's name. And cold, what the role is made of.

@@ -25,7 +25,7 @@ import {
   MEDIA_MAX_RUNNING,
   MEDIA_MAX_WAITING,
   MEDIA_SOURCE_NAME,
-  OpenArtifactsError,
+  OpenHandoffError,
   SITE_MEDIA_EDITORS_ONLY,
   SITE_MEDIA_ROUTE,
   SITE_MEDIA_SETUP,
@@ -87,8 +87,8 @@ import {
   isMediaErrorCode,
   siteMediaBase64,
   siteMediaBytes,
-} from '@openartifactsai/protocol';
-import { KEY_REFERENCE_MESSAGE, SampleLimiter, UsageBook } from '@openartifactsai/model-gateway';
+} from '@openhandoff/protocol';
+import { KEY_REFERENCE_MESSAGE, SampleLimiter, UsageBook } from '@openhandoff/model-gateway';
 import { BrowserMediaConsent, MediaConsentFailure } from './browser-media-consent.ts';
 import { JsonStore, mergeUsage, type StorageEvents } from './browser-storage.ts';
 import { SITE_MEDIA_KEY } from './site-media.ts';
@@ -435,25 +435,25 @@ export class BrowserMedia {
   }
 
   #mustViewerKey(): void {
-    if (!this.config.viewerKey) throw new OpenArtifactsError('unsupported', 'This site does not let viewers make media with their own keys.');
+    if (!this.config.viewerKey) throw new OpenHandoffError('unsupported', 'This site does not let viewers make media with their own keys.');
   }
 
   /** `media.set`: a source added or changed (in this tab only, `tabOnly`), a kind's source, the limits. */
   async mediaSet(request: BrowserMediaSetRequest): Promise<MediaListResponse> {
     this.#mustViewerKey();
-    if (request.prefer !== undefined) throw new OpenArtifactsError('invalid_argument', 'prefer: no agent app makes media on a site.');
+    if (request.prefer !== undefined) throw new OpenHandoffError('invalid_argument', 'prefer: no agent app makes media on a site.');
     const providers = (await this.#providersModule()).providerCatalog();
     if (request.source !== undefined) {
       const name = typeof request.name === 'string' && MEDIA_SOURCE_NAME.test(request.name) && request.name !== SITE_MEDIA_SOURCE_NAME ? request.name : '';
-      if (!name) throw new OpenArtifactsError('invalid_argument', `name: letters, digits, dot, dash or underscore (up to 64), not "${SITE_MEDIA_SOURCE_NAME}".`);
+      if (!name) throw new OpenHandoffError('invalid_argument', `name: letters, digits, dot, dash or underscore (up to 64), not "${SITE_MEDIA_SOURCE_NAME}".`);
       const problem = mediaSourceProblem(request.source);
-      if (problem) throw new OpenArtifactsError('invalid_argument', `source.${problem}`);
+      if (problem) throw new OpenHandoffError('invalid_argument', `source.${problem}`);
       const source = cleanMediaSource(request.source as unknown as Record<string, unknown>);
       const before = this.#source(name);
       // A form that leaves the key empty keeps the key, unless the key would now go somewhere else.
       if (!('apiKey' in request.source) && before?.apiKey && before.provider === source.provider && before.baseUrl === source.baseUrl) source.apiKey = before.apiKey;
       const refused = this.#sourceProblem(source, providers);
-      if (refused) throw new OpenArtifactsError('invalid_argument', refused);
+      if (refused) throw new OpenHandoffError('invalid_argument', refused);
       if (request.tabOnly) {
         this.#tabOnly[name] = source;
         this.#write((c) => {
@@ -475,8 +475,8 @@ export class BrowserMedia {
     if (request.makeDefault !== undefined) {
       const name = String(request.name ?? '');
       const source = this.#source(name);
-      if (!source) throw new OpenArtifactsError('not_found', `No media source ${name}.`);
-      for (const kind of request.makeDefault) if (!source.kinds.includes(kind)) throw new OpenArtifactsError('invalid_argument', `${name} does not answer ${kind}.`);
+      if (!source) throw new OpenHandoffError('not_found', `No media source ${name}.`);
+      for (const kind of request.makeDefault) if (!source.kinds.includes(kind)) throw new OpenHandoffError('invalid_argument', `${name} does not answer ${kind}.`);
       this.#write((c) => ({ ...c, default: { ...c.default, ...Object.fromEntries(request.makeDefault!.map((kind) => [kind, name])) } }));
     }
     if (request.unsetDefault !== undefined) {
@@ -490,8 +490,8 @@ export class BrowserMedia {
       if (request[field] === undefined) continue;
       const set: Partial<Record<MediaKind, number>> = {};
       for (const [kind, n] of Object.entries(request[field] ?? {})) {
-        if (!MEDIA_KINDS.includes(kind as MediaKind)) throw new OpenArtifactsError('invalid_argument', `${field}.${kind}: not a media kind.`);
-        if (typeof n !== 'number' || !Number.isInteger(n) || n < 0) throw new OpenArtifactsError('invalid_argument', `${field}.${kind}: a whole number, 0 for no ${field === 'limits' ? 'hourly' : 'daily'} cap.`);
+        if (!MEDIA_KINDS.includes(kind as MediaKind)) throw new OpenHandoffError('invalid_argument', `${field}.${kind}: not a media kind.`);
+        if (typeof n !== 'number' || !Number.isInteger(n) || n < 0) throw new OpenHandoffError('invalid_argument', `${field}.${kind}: a whole number, 0 for no ${field === 'limits' ? 'hourly' : 'daily'} cap.`);
         set[kind as MediaKind] = n;
       }
       this.#write((c) => ({ ...c, [field]: { ...c[field], ...set } }));
@@ -502,7 +502,7 @@ export class BrowserMedia {
   /** `media.remove`: forgets a source (saved or this tab's). */
   async mediaRemove(name: string): Promise<MediaListResponse> {
     this.#mustViewerKey();
-    if (!this.#source(name)) throw new OpenArtifactsError('not_found', `No media source ${name}.`);
+    if (!this.#source(name)) throw new OpenHandoffError('not_found', `No media source ${name}.`);
     delete this.#tabOnly[name];
     this.#write((c) => {
       delete c.sources[name];
@@ -526,16 +526,16 @@ export class BrowserMedia {
     const name = typeof request.name === 'string' ? request.name : '';
     if (request.source !== undefined) {
       const problem = mediaSourceProblem(request.source);
-      if (problem) throw new OpenArtifactsError('invalid_argument', `source.${problem}`);
+      if (problem) throw new OpenHandoffError('invalid_argument', `source.${problem}`);
       const source = cleanMediaSource(request.source as Record<string, unknown>);
       const saved = name ? this.#source(name) : undefined;
       if (!('apiKey' in (request.source as object)) && saved?.apiKey && saved.provider === source.provider && saved.baseUrl === source.baseUrl) source.apiKey = saved.apiKey;
       const refused = this.#sourceProblem(source, providers);
-      if (refused) throw new OpenArtifactsError('invalid_argument', refused);
+      if (refused) throw new OpenHandoffError('invalid_argument', refused);
       return { name: name || source.provider || 'source', source };
     }
     const source = this.#source(name);
-    if (!source) throw new OpenArtifactsError('not_found', `No media source ${name || '(no name)'}.`);
+    if (!source) throw new OpenHandoffError('not_found', `No media source ${name || '(no name)'}.`);
     return { name, source };
   }
 
@@ -555,7 +555,7 @@ export class BrowserMedia {
   async mediaTest(request: MediaTestRequest): Promise<MediaTestResult> {
     this.#mustViewerKey();
     const kind = request.kind;
-    if (!MEDIA_KINDS.includes(kind)) throw new OpenArtifactsError('invalid_argument', `kind: one of ${MEDIA_KINDS.join(', ')}.`);
+    if (!MEDIA_KINDS.includes(kind)) throw new OpenHandoffError('invalid_argument', `kind: one of ${MEDIA_KINDS.join(', ')}.`);
     const providers = await this.#providersModule();
     const { name, source } = this.#asked(request, providers.providerCatalog());
     if (!source.kinds.includes(kind)) return { ok: false, message: `${name} is not set to answer ${kind}.` };
@@ -611,13 +611,13 @@ export class BrowserMedia {
   /** `media.artifact`: the artifact's own source of a kind, or forgetting what it was allowed. */
   mediaArtifact(request: MediaArtifactRequest): { ok: true; media: MediaArtifactGrants } {
     const id = typeof request.artifactId === 'string' ? request.artifactId : '';
-    if (!id) throw new OpenArtifactsError('invalid_argument', 'artifactId: the artifact.');
-    if (request.kind !== undefined && !MEDIA_KINDS.includes(request.kind)) throw new OpenArtifactsError('invalid_argument', `kind: one of ${MEDIA_KINDS.join(', ')}.`);
+    if (!id) throw new OpenHandoffError('invalid_argument', 'artifactId: the artifact.');
+    if (request.kind !== undefined && !MEDIA_KINDS.includes(request.kind)) throw new OpenHandoffError('invalid_argument', `kind: one of ${MEDIA_KINDS.join(', ')}.`);
     if (request.forget) this.consent.forget(id, request.kind);
     else {
-      if (!request.kind) throw new OpenArtifactsError('invalid_argument', 'kind: the kind whose source changes.');
+      if (!request.kind) throw new OpenHandoffError('invalid_argument', 'kind: the kind whose source changes.');
       const source = request.source ?? null;
-      if (source !== null && !this.#source(source)?.kinds.includes(request.kind)) throw new OpenArtifactsError('not_found', `No media source ${source} makes ${request.kind}.`);
+      if (source !== null && !this.#source(source)?.kinds.includes(request.kind)) throw new OpenHandoffError('not_found', `No media source ${source} makes ${request.kind}.`);
       this.consent.setSource(id, request.kind, source);
     }
     return { ok: true, media: this.consent.entry(id) };

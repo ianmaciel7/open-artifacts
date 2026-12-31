@@ -5,7 +5,7 @@
  */
 
 import { create } from 'zustand';
-import { isTextual, nodeAt, nodeText, pathKey, type NodePath, type Slide, type SlideNode } from '@openartifactsai/slides-core';
+import { isTextual, nodeAt, nodeText, pathKey, type NodePath, type Slide, type SlideNode } from '@openhandoff/slides-core';
 import { stackAbove } from '../lib/font-use.ts';
 import { missingAt, slideWithoutMissing, withoutMissing, type MissingFont } from '../lib/missing-fonts.ts';
 import { isPhoneSized } from '../lib/present-start.ts';

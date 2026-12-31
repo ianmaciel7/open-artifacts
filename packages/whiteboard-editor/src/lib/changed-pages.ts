@@ -9,7 +9,7 @@
  */
 
 import { uiFormat } from '../i18n/locale.ts';
-import type { PageId } from '@openartifactsai/whiteboard-core';
+import type { PageId } from '@openhandoff/whiteboard-core';
 
 /** A first fill counts as one for as long as the agent keeps working if it started within this long, ms. */
 export const FIRST_FILL_WORKING_MS = 10_000;

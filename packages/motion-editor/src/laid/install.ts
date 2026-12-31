@@ -9,7 +9,7 @@ import { hasSoundRows, soundOnTimeline } from './scene-sound.ts';
 import { SceneAudioMenu } from './SceneAudioMenu.tsx';
 import { videoFlags } from '../host/flags.ts';
 import { createElement } from 'react';
-import { laidItemsOffTimeline, laidSpan, type LaidItem, type LaidShape } from '@openartifactsai/motion-core';
+import { laidItemsOffTimeline, laidSpan, type LaidItem, type LaidShape } from '@openhandoff/motion-core';
 import { EDIT_TOOL_ORDER, registerEditTool } from '../edit-tools/slots.ts';
 import { registerStageOverlay } from '../player/overlays.ts';
 import { useFilm } from '../stores/film.ts';

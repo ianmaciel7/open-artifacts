@@ -1,4 +1,4 @@
-import type { Color, DropdownContents, DropdownOption } from '@openartifactsai/sheets-core';
+import type { Color, DropdownContents, DropdownOption } from '@openhandoff/sheets-core';
 import { stripTextPrefixQuote } from '../model/cell-text.ts';
 import { isFormulaCell } from '../model/workbook.ts';
 import type { CellId, WorkbookReads } from '../model/workbook.ts';

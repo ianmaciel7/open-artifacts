@@ -1,6 +1,6 @@
 /**
  * The settings view and what a host builds its own sections with. The view's logic without React is
- * `@openartifactsai/library-page/settings` (logic/index.ts); its words are in `@openartifactsai/library-page/words`.
+ * `@openhandoff/library-page/settings` (logic/index.ts); its words are in `@openhandoff/library-page/words`.
  */
 export {
   DEFAULT_SETTINGS_SECTIONS,

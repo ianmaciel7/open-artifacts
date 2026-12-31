@@ -3,7 +3,7 @@
  * asked, and what Enter takes. The view is `ArtifactPicker`; the editor says where the answers come from.
  */
 
-import { ARTIFACT_SEARCH_MAX_QUERY, titleHasWords, type ArtifactMatches } from '@openartifactsai/runtime';
+import { ARTIFACT_SEARCH_MAX_QUERY, titleHasWords, type ArtifactMatches } from '@openhandoff/runtime';
 
 /** The most artifacts listed. */
 export const ARTIFACT_PICKER_ROWS = 8;

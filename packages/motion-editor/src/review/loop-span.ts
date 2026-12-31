@@ -5,8 +5,8 @@
  */
 
 import { create } from 'zustand';
-import { announce } from '@openartifactsai/editor-kit';
-import { leftLoopSpan, type LoopSpan } from '@openartifactsai/motion-core';
+import { announce } from '@openhandoff/editor-kit';
+import { leftLoopSpan, type LoopSpan } from '@openhandoff/motion-core';
 import { filmComments, useComments, useRangeMark } from '../comments/comments.ts';
 import { play, seekTo, setLoop, setLoopSpan } from '../engine/actions.ts';
 import { selectDuration, selectParts, useFilm, type FilmState } from '../stores/film.ts';

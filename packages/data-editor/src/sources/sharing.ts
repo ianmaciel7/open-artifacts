@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
-import type { ConnectorShareMark, Dataset, GetRun } from '@openartifactsai/data-core';
-import type { ChromeReport } from '@openartifactsai/runtime';
+import type { ConnectorShareMark, Dataset, GetRun } from '@openhandoff/data-core';
+import type { ChromeReport } from '@openhandoff/runtime';
 import { maybeDataEngine } from '../data/engine.ts';
 import { getSharedSourceCall, loadServerShares, useSharedAccess, type ServerShare } from '../data/shared-access.ts';
 import { formatConjunctionList } from '../data/util.ts';

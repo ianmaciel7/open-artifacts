@@ -10,8 +10,8 @@
  *
  * It reads every folder there, dot folders too (it skips only links), and loads only one plugin of a name: two folders
  * whose manifests give the same name are a conflict, and the first by path wins. So the folders an install builds and
- * sets aside (`.open-artifacts.next-…`, `.open-artifacts.old-…`) go in the data folder, beside `plugins/`, on the same
- * file system (`aside`); another folder there that holds Open Artifacts (a copy by hand under another name: the build's
+ * sets aside (`.open-handoff.next-…`, `.open-handoff.old-…`) go in the data folder, beside `plugins/`, on the same
+ * file system (`aside`); another folder there that holds Open Handoff (a copy by hand under another name: the build's
  * `minimax/`, or Claude Code's plugin, whose manifest MiniMax Code reads too) is a note (`minimax-name-taken`), and so is
  * a link in our folder's place, which it never loads (`minimax-link-skipped`).
  *
@@ -23,7 +23,7 @@ import { readdirSync, type Dirent } from 'node:fs';
 import { isAbsolute, join } from 'node:path';
 import type { AgentsContext } from '../context.ts';
 import type { AgentDriver, Detection } from '../driver.ts';
-import { LEGACY_NAME, PLUGIN_NAME, present, readJsonFile, record, text } from '../files.ts';
+import { PLUGIN_NAME, present, readJsonFile, record, text } from '../files.ts';
 import { copyDriver } from './copy.ts';
 
 /** Its data folder's name, in the home folder (or in the folder its settings moved it to). */
@@ -75,7 +75,7 @@ function nameIn(dir: string): string | null {
   return manifest ? text(record(readJsonFile(join(dir, manifest)))?.name) : null;
 }
 
-/** The other folders of its plugin folder that it would load as Open Artifacts (a link is skipped, as it does). */
+/** The other folders of its plugin folder that it would load as Open Handoff (a link is skipped, as it does). */
 function namesakes(plugins: string): string[] {
   let entries: Dirent[];
   try {
@@ -84,7 +84,7 @@ function namesakes(plugins: string): string[] {
     return [];
   }
   return entries
-    .filter((entry) => entry.isDirectory() && entry.name !== PLUGIN_NAME && entry.name !== LEGACY_NAME)
+    .filter((entry) => entry.isDirectory() && entry.name !== PLUGIN_NAME)
     .map((entry) => join(plugins, entry.name))
     .filter((dir) => nameIn(dir) === PLUGIN_NAME)
     .sort();

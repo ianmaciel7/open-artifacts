@@ -24,7 +24,7 @@
 
 import { readdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
-import { ARTIFACT_ID, OpenArtifactsError, askWordsOf, isRequestSettled, wakeItemsOf, type ArtifactRequest, type LinkRequestState, type RequestState, type WakeItemIds } from '@openartifactsai/protocol';
+import { ARTIFACT_ID, OpenHandoffError, askWordsOf, isRequestSettled, wakeItemsOf, type ArtifactRequest, type LinkRequestState, type RequestState, type WakeItemIds } from '@openhandoff/protocol';
 import { cleanReplyText, HOOK_REPLY_MAX_BYTES } from './hook-reply.ts';
 import { ensureDir, files, readJson, writeJson } from './paths.ts';
 
@@ -183,19 +183,19 @@ export class RequestLedger {
     if (!match && target.length >= 3) {
       const matches = requests.filter((entry) => entry.id.startsWith(target));
       if (matches.length > 1) {
-        throw new OpenArtifactsError('invalid_argument', `"${target}" matches ${matches.length} requests (${matches.map((m) => m.id).join(', ')}): pass a longer prefix or the full request ID.`);
+        throw new OpenHandoffError('invalid_argument', `"${target}" matches ${matches.length} requests (${matches.map((m) => m.id).join(', ')}): pass a longer prefix or the full request ID.`);
       }
       match = matches[0];
     }
     if (!match) return null;
     const bytes = Buffer.byteLength(rawText, 'utf8');
     if (bytes > HOOK_REPLY_MAX_BYTES) {
-      throw new OpenArtifactsError('invalid_argument', `A reply is at most ${HOOK_REPLY_MAX_BYTES} bytes; this one is ${bytes}.`);
+      throw new OpenHandoffError('invalid_argument', `A reply is at most ${HOOK_REPLY_MAX_BYTES} bytes; this one is ${bytes}.`);
     }
     const text = cleanReplyText(rawText);
-    if (!text) throw new OpenArtifactsError('invalid_argument', 'reply needs non-empty text.');
+    if (!text) throw new OpenHandoffError('invalid_argument', 'reply needs non-empty text.');
     if (!options.acknowledgeDuplicate && typeof match.reply === 'string' && match.reply.trim() === text.trim()) {
-      throw new OpenArtifactsError('duplicate', 'This is the same as your last reply to this request: nothing was sent.');
+      throw new OpenHandoffError('duplicate', 'This is the same as your last reply to this request: nothing was sent.');
     }
     match.reply = text;
     match.repliedAt = new Date(this.now).toISOString();

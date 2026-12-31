@@ -12,12 +12,12 @@ export interface FakeShareOptions {
   autoApprove?: boolean;
   /** Seconds between polls the device start asks for (default 0.05). */
   interval?: number;
-  /** Serve this as `/.well-known/open-artifacts` (a function is given the server's origin); none by default. */
+  /** Serve this as `/.well-known/open-handoff` (a function is given the server's origin); none by default. */
   discovery?: unknown | ((origin: string) => unknown);
   /** Send this as `capabilities` in `GET /api/v1/me`; none by default (`setCapabilities` changes it). */
   capabilities?: unknown;
   /**
-   * Send `live` in those capabilities only to a request whose `X-Open-Artifacts-Features` names `account-live`; to one
+   * Send `live` in those capabilities only to a request whose `X-Open-Handoff-Features` names `account-live`; to one
    * without it, the rest of them (an account without live artifacts). Off by default: every request gets them all.
    */
   accountLiveFeature?: boolean;
@@ -53,7 +53,7 @@ export interface FakeShareRequest {
   path: string;
   /** It carried a bearer token. */
   auth: boolean;
-  /** Its `X-Open-Artifacts-Features` header, or null. */
+  /** Its `X-Open-Handoff-Features` header, or null. */
   features: string | null;
 }
 

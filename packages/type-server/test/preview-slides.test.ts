@@ -7,7 +7,7 @@ import { deckSlide, previewSlide } from '../src/preview-slides.ts';
 import { ArtifactStore } from '../src/store.ts';
 
 async function deck(t: TestContext, slides: Record<string, string>, order?: string[]): Promise<ArtifactStore> {
-  const root = await mkdtemp(join(tmpdir(), 'open-artifacts-preview-slides-'));
+  const root = await mkdtemp(join(tmpdir(), 'open-handoff-preview-slides-'));
   t.after(() => rm(root, { recursive: true, force: true }));
   const store = new ArtifactStore(root);
   await store.publish({

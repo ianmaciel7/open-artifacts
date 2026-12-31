@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
-import type { DocHistoryResponse } from '@openartifactsai/runtime/doc-api';
+import type { DocHistoryResponse } from '@openhandoff/runtime/doc-api';
 import { type PageNode, docToPage } from '../src/sync/page.ts';
 import { Backoff, backoffDelay } from '../src/sync/backoff.ts';
 import { type SyncStatus, textOfOps, wordsOfOps } from '../src/sync/tab-sync.ts';

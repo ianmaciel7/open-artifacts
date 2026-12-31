@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { emptyCanvas, type Canvas } from '@openartifactsai/design-core';
+import { emptyCanvas, type Canvas } from '@openhandoff/design-core';
 import { BLANK_TAIL_NOTICE, blankTail, blankTailNotice, clippedNote, coveringCount, coveringNote, exportBlocker, exportNotesTitle, fontsLeftOutNote, fontSubstitutionNote, missingBoardsNote, overflowsFrame, unsavedAnswer } from '../src/lib/export-notices.ts';
 
 describe('blank space below an artboard’s content', () => {

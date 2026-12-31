@@ -14,7 +14,7 @@ import {
   type Rect,
   type Slide,
   type SlideNode,
-} from '@openartifactsai/slides-core';
+} from '@openhandoff/slides-core';
 import { isCodeFrame } from './frame-picture.ts';
 import type { Size } from './free-spot.ts';
 

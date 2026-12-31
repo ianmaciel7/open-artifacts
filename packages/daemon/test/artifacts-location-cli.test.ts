@@ -1,22 +1,22 @@
 /**
  * Where a session's new artifacts go, from the command line: an in-process daemon with a temporary HOME and no
- * settings, real Git checkouts (`git init`, `git worktree add`), and the `open-artifacts` command line (in-process) run
+ * settings, real Git checkouts (`git init`, `git worktree add`), and the `open-handoff` command line (in-process) run
  * in them as an agent's session would (`artifact '{…}'`) and as the person would (`config set`). `note` is a static user
  * type, so nothing has to be built.
  *
  *  (a) With nothing set, a session of an app without a profile (the command line itself): the artifact goes under the
- *      person's Open Artifacts folder, `~/OpenArtifacts/<project>/<slug>`, and the checkout stays clean.
+ *      person's Open Handoff folder, `~/OpenHandoff/<project>/<slug>`, and the checkout stays clean.
  *  (b) A session of an app whose profile keeps artifacts in the workspace (`--harness claude-code`): the checkout's
  *      `artifacts/<slug>`, with a `.gitignore` the daemon wrote, so the checkout stays clean there too.
  *  (c) `location`, for one artifact, either way; a `folder` still wins.
- *  (d) `open-artifacts config set artifactsLocation home`: the person's own choice comes before the app's default, and
+ *  (d) `open-handoff config set artifactsLocation home`: the person's own choice comes before the app's default, and
  *      `config unset` gives the default back. An agent's session may not change it.
- *  (e) The project's settings file (`.agents/open-artifacts/settings.json`): its folder for everyone, from a folder
+ *  (e) The project's settings file (`.agents/open-handoff/settings.json`): its folder for everyone, from a folder
  *      deep in the checkout; keys that are not a project's are ignored; the person's `--local` entry comes before it.
- *  (f) A linked worktree is the same project: the same folder under the Open Artifacts folder, and its sessions list
+ *  (f) A linked worktree is the same project: the same folder under the Open Handoff folder, and its sessions list
  *      the project's artifacts; a session in another checkout does not.
- *  (g) Two projects with the same folder name get two folders under the Open Artifacts folder.
- *  (h) `open-artifacts doctor` says where an app's sessions keep new artifacts in a checkout and who chose it, warns
+ *  (g) Two projects with the same folder name get two folders under the Open Handoff folder.
+ *  (h) `open-handoff doctor` says where an app's sessions keep new artifacts in a checkout and who chose it, warns
  *      when home was chosen for an app that keeps its agent to the working folder, and names a project file's unused keys.
  *
  * The library page's part (a card names its project, and the list narrows to one) is `e2e/artifacts-location.test.mjs`.
@@ -43,10 +43,10 @@ interface Who {
 const gitDir = (prefix: string): string => fs.realpathSync.native(tempDir(prefix));
 const readJson = (file: string): unknown => JSON.parse(fs.readFileSync(file, 'utf8'));
 
-describe('where new artifacts go: the Open Artifacts folder, the workspace, and the settings that choose', { skip }, () => {
+describe('where new artifacts go: the Open Handoff folder, the workspace, and the settings that choose', { skip }, () => {
   let daemon: Daemon;
   let userHome: string;
-  let openArtifacts: string;
+  let openHandoff: string;
   const settings = path.join(TEST_HOME, 'settings.json');
 
   const git = (cwd: string, ...args: string[]): string => {
@@ -56,7 +56,7 @@ describe('where new artifacts go: the Open Artifacts folder, the workspace, and 
   };
   /** A checkout with one commit, in a folder called `name`. */
   const checkout = (name: string): string => {
-    const dir = path.join(gitDir('open-artifacts-location-'), name);
+    const dir = path.join(gitDir('open-handoff-location-'), name);
     fs.mkdirSync(dir);
     git(dir, 'init', '-q');
     fs.writeFileSync(path.join(dir, 'README.md'), `# ${name}\n`);
@@ -79,7 +79,7 @@ describe('where new artifacts go: the Open Artifacts folder, the workspace, and 
     }
   };
   const make = async (cwd: string, title: string, who: Who = {}, extra: Record<string, unknown> = {}): Promise<Record<string, any>> => {
-    const made = await artifact(cwd, { action: 'publish', type_url: 'open-artifacts://type/note', title, open: 'never', ...extra }, who);
+    const made = await artifact(cwd, { action: 'publish', type_url: 'open-handoff://type/note', title, open: 'never', ...extra }, who);
     assert.equal(made.error, undefined, JSON.stringify(made.error));
     return made;
   };
@@ -92,23 +92,23 @@ describe('where new artifacts go: the Open Artifacts folder, the workspace, and 
   };
 
   before(async () => {
-    userHome = gitDir('open-artifacts-location-user-');
-    openArtifacts = path.join(userHome, 'OpenArtifacts');
-    // The defaults are what is tested: `~` is a folder of the test, and nothing names the Open Artifacts folder, the app
+    userHome = gitDir('open-handoff-location-user-');
+    openHandoff = path.join(userHome, 'OpenHandoff');
+    // The defaults are what is tested: `~` is a folder of the test, and nothing names the Open Handoff folder, the app
     // or the session.
     process.env.HOME = userHome;
     process.env.USERPROFILE = userHome;
-    for (const name of ['OPEN_ARTIFACTS_HOME_WORKSPACE', 'OPEN_ARTIFACTS_WORKSPACE_FOLDERS_ONLY', 'OPEN_ARTIFACTS_REMOTE', 'OPEN_ARTIFACTS_REMOTE_TOKEN', 'OPEN_ARTIFACTS_HARNESS', 'OPEN_ARTIFACTS_SESSION', 'OPEN_ARTIFACTS_PORT']) {
+    for (const name of ['OPEN_HANDOFF_HOME_WORKSPACE', 'OPEN_HANDOFF_WORKSPACE_FOLDERS_ONLY', 'OPEN_HANDOFF_REMOTE', 'OPEN_HANDOFF_REMOTE_TOKEN', 'OPEN_HANDOFF_HARNESS', 'OPEN_HANDOFF_SESSION', 'OPEN_HANDOFF_PORT']) {
       delete process.env[name];
     }
     // The apps' own settings are looked for under that `~` too.
     for (const name of ['CLAUDE_CONFIG_DIR', 'CODEX_HOME']) delete process.env[name];
-    const note = path.join(process.env.OPEN_ARTIFACTS_USER_TYPES!, 'note');
+    const note = path.join(process.env.OPEN_HANDOFF_USER_TYPES!, 'note');
     fs.mkdirSync(note, { recursive: true });
     fs.writeFileSync(path.join(note, 'artifact-type.json'), JSON.stringify({ name: 'Note', description: 'A one-page note as a local HTML file.', when: 'The person wants a short note.' }));
     fs.writeFileSync(path.join(note, 'index.html'), '<!doctype html><title>Note</title><h1>Weekend in the hills</h1>\n');
 
-    const shellDir = path.join(tempDir('open-artifacts-location-shell-'), 'shell');
+    const shellDir = path.join(tempDir('open-handoff-location-shell-'), 'shell');
     fs.mkdirSync(shellDir);
     daemon = await startDaemon({ port: 0, quiet: true, shellDir, homeDir: path.join(shellDir, 'no-home') });
   });
@@ -118,15 +118,15 @@ describe('where new artifacts go: the Open Artifacts folder, the workspace, and 
     await daemon?.drained();
   });
 
-  it("(a) nothing set, an app without a profile: under the person's Open Artifacts folder, and the checkout stays clean", async () => {
+  it("(a) nothing set, an app without a profile: under the person's Open Handoff folder, and the checkout stays clean", async () => {
     const repo = checkout('shop');
     const inner = path.join(repo, 'packages', 'app');
     fs.mkdirSync(inner, { recursive: true });
     const made = await make(inner, 'Launch plan');
-    assert.equal(made.root, path.join(openArtifacts, 'shop', 'launch-plan'));
+    assert.equal(made.root, path.join(openHandoff, 'shop', 'launch-plan'));
     assert.ok(fs.existsSync(path.join(made.root, '.artifact.json')));
     assert.match((made.notes ?? []).join('\n'), /outside your working folder/);
-    assert.deepEqual(readJson(path.join(openArtifacts, 'shop', '.open-artifacts-project.json')), { project: repo });
+    assert.deepEqual(readJson(path.join(openHandoff, 'shop', '.open-handoff-project.json')), { project: repo });
     assert.equal(dirty(repo), '');
     assert.equal(fs.existsSync(path.join(repo, 'artifacts')), false);
     assert.equal(await config(inner, 'get', 'artifactsLocation'), 'home');
@@ -142,7 +142,7 @@ describe('where new artifacts go: the Open Artifacts folder, the workspace, and 
     assert.doesNotMatch((made.notes ?? []).join('\n'), /outside your working folder/);
     assert.match(fs.readFileSync(path.join(repo, 'artifacts', '.gitignore'), 'utf8'), /^\*$/m);
     assert.equal(dirty(repo), '', 'the artifacts folder ignores itself');
-    assert.equal(fs.existsSync(path.join(openArtifacts, 'site')), false);
+    assert.equal(fs.existsSync(path.join(openHandoff, 'site')), false);
     assert.equal(await config(repo, 'get', 'artifactsLocation', '--harness', 'claude-code'), 'workspace');
     // A folder the person already keeps (and tracks) is theirs: nothing is added to it.
     const kept = checkout('kept');
@@ -158,10 +158,10 @@ describe('where new artifacts go: the Open Artifacts folder, the workspace, and 
     assert.equal(inRepo.root, path.join(repo, 'artifacts', 'deck'));
     assert.equal(fs.existsSync(path.join(repo, 'artifacts', '.gitignore')), false, 'asked for: not hidden from git');
     const atHome = await make(repo, 'Deck', { harness: 'claude-code' }, { location: 'home' });
-    assert.equal(atHome.root, path.join(openArtifacts, 'docs-site', 'deck'));
+    assert.equal(atHome.root, path.join(openHandoff, 'docs-site', 'deck'));
     const exact = await make(repo, 'Deck', { harness: 'claude-code' }, { location: 'home', folder: 'design/deck' });
     assert.equal(exact.root, path.join(repo, 'design', 'deck'));
-    const wrong = await artifact(repo, { action: 'publish', type_url: 'open-artifacts://type/note', title: 'x', location: 'desktop' });
+    const wrong = await artifact(repo, { action: 'publish', type_url: 'open-handoff://type/note', title: 'x', location: 'desktop' });
     assert.equal(wrong.error?.code, 'invalid_argument');
   });
 
@@ -174,7 +174,7 @@ describe('where new artifacts go: the Open Artifacts folder, the workspace, and 
 
     assert.match(await config(repo, 'set', 'artifactsLocation', 'home'), /artifactsLocation = home in your settings/);
     assert.deepEqual(JSON.parse(await config(repo, 'list', '--harness', 'claude-code')).values.artifactsLocation, { value: 'home', source: 'user' });
-    assert.equal((await make(repo, 'Spec', who)).root, path.join(openArtifacts, 'api', 'spec'));
+    assert.equal((await make(repo, 'Spec', who)).root, path.join(openHandoff, 'api', 'spec'));
     assert.equal(dirty(repo), '');
 
     await config(repo, 'set', 'artifactsLocation', 'workspace');
@@ -183,7 +183,7 @@ describe('where new artifacts go: the Open Artifacts folder, the workspace, and 
 
     await config(repo, 'unset', 'artifactsLocation');
     assert.deepEqual(readJson(settings), {});
-    assert.equal((await make(repo, 'Spec two', {})).root, path.join(openArtifacts, 'api', 'spec-two'));
+    assert.equal((await make(repo, 'Spec two', {})).root, path.join(openHandoff, 'api', 'spec-two'));
   });
 
   it("(e) the project's settings file: its folder for everyone; other keys are ignored; the person's --local entry comes first", async () => {
@@ -192,9 +192,9 @@ describe('where new artifacts go: the Open Artifacts folder, the workspace, and 
     fs.mkdirSync(inner, { recursive: true });
     assert.match(await config(inner, 'set', 'artifactsLocation', 'workspace', '--project'), /this project's settings/);
     await config(inner, 'set', 'artifactsDir', 'docs/artifacts', '--project');
-    const file = path.join(repo, '.agents', 'open-artifacts', 'settings.json');
+    const file = path.join(repo, '.agents', 'open-handoff', 'settings.json');
     assert.deepEqual(readJson(file), { artifactsLocation: 'workspace', artifactsDir: 'docs/artifacts' });
-    // What a repository may not decide for the person: trust, the Open Artifacts folder, publishing.
+    // What a repository may not decide for the person: trust, the Open Handoff folder, publishing.
     fs.writeFileSync(file, JSON.stringify({ artifactsLocation: 'workspace', artifactsDir: 'docs/artifacts', trustedProjects: [repo], homeWorkspace: path.join(repo, 'elsewhere'), cloud: { publish: 'auto' } }));
 
     const made = await make(inner, 'Chapter map');
@@ -211,7 +211,7 @@ describe('where new artifacts go: the Open Artifacts folder, the workspace, and 
     const before = fs.readFileSync(file, 'utf8');
     assert.match(await config(inner, 'set', 'artifactsLocation', 'home', '--local'), /your settings for the project/);
     assert.equal(fs.readFileSync(file, 'utf8'), before);
-    assert.equal((await make(inner, 'Chapter two')).root, path.join(openArtifacts, 'handbook', 'chapter-two'));
+    assert.equal((await make(inner, 'Chapter two')).root, path.join(openHandoff, 'handbook', 'chapter-two'));
     assert.equal(JSON.parse(await config(inner, 'list')).values.artifactsLocation.source, 'local');
     await config(inner, 'unset', 'artifactsLocation', '--local');
     assert.deepEqual(readJson(settings), {});
@@ -220,12 +220,12 @@ describe('where new artifacts go: the Open Artifacts folder, the workspace, and 
 
   it("(f) a linked worktree is the same project: the same folder, and its sessions list the project's artifacts", async () => {
     const repo = checkout('engine');
-    const tree = path.join(gitDir('open-artifacts-location-worktree-'), 'engine-fix');
+    const tree = path.join(gitDir('open-handoff-location-worktree-'), 'engine-fix');
     git(repo, 'worktree', 'add', '-q', '-b', 'fix', tree);
     const fromMain = await make(repo, 'Design notes', { session: 'main-1' });
     const fromTree = await make(tree, 'Fix plan', { session: 'tree-1' });
-    assert.equal(fromMain.root, path.join(openArtifacts, 'engine', 'design-notes'));
-    assert.equal(fromTree.root, path.join(openArtifacts, 'engine', 'fix-plan'));
+    assert.equal(fromMain.root, path.join(openHandoff, 'engine', 'design-notes'));
+    assert.equal(fromTree.root, path.join(openHandoff, 'engine', 'fix-plan'));
     assert.equal(dirty(repo), '');
     assert.equal(dirty(tree), '');
     // Each session sees both; a third one in the worktree, which made neither, does too.
@@ -241,7 +241,7 @@ describe('where new artifacts go: the Open Artifacts folder, the workspace, and 
     const second = checkout('app');
     const one = await make(first, 'Notes', { session: 'app-1' });
     const two = await make(second, 'Notes', { session: 'app-2' });
-    assert.equal(one.root, path.join(openArtifacts, 'app', 'notes'));
+    assert.equal(one.root, path.join(openHandoff, 'app', 'notes'));
     assert.match(path.basename(path.dirname(two.root)), /^app-[0-9a-f]{4}$/);
     assert.equal(path.basename(two.root), 'notes');
     // The same project again goes to the same folder.
@@ -261,7 +261,7 @@ describe('where new artifacts go: the Open Artifacts folder, the workspace, and 
     let d = await doctor('--harness', 'claude-code');
     assert.equal(d.find('artifacts-location').status, 'ok');
     assert.ok(d.find('artifacts-location').message.includes(`${path.join(repo, 'artifacts')}/<slug> (artifactsLocation workspace: the default of claude-code)`));
-    assert.match(d.find('home-workspace').message, /not made yet|Open Artifacts folder/);
+    assert.match(d.find('home-workspace').message, /not made yet|Open Handoff folder/);
     assert.equal(d.find('project-settings').message, `Project ${repo}: no settings file of its own`);
 
     await config(repo, 'set', 'artifactsLocation', 'home', '--local');
@@ -269,18 +269,18 @@ describe('where new artifacts go: the Open Artifacts folder, the workspace, and 
     const warned = d.find('artifacts-location');
     assert.equal(warned.status, 'warn');
     assert.match(warned.message, /artifactsLocation home: your setting for this project/);
-    assert.ok(warned.fix!.includes(`claude --add-dir ${openArtifacts}`), warned.fix);
+    assert.ok(warned.fix!.includes(`claude --add-dir ${openHandoff}`), warned.fix);
     // Claude Code's own settings allow the folder: no warning.
     fs.mkdirSync(path.join(userHome, '.claude'), { recursive: true });
-    fs.writeFileSync(path.join(userHome, '.claude', 'settings.json'), JSON.stringify({ permissions: { additionalDirectories: ['~/OpenArtifacts'] } }));
+    fs.writeFileSync(path.join(userHome, '.claude', 'settings.json'), JSON.stringify({ permissions: { additionalDirectories: ['~/OpenHandoff'] } }));
     assert.equal((await doctor('--harness', 'claude-code')).find('artifacts-location').status, 'ok');
     fs.rmSync(path.join(userHome, '.claude'), { recursive: true });
     // An app nothing stops needs nothing.
     assert.equal((await doctor('--harness', 'pi')).find('artifacts-location').status, 'ok');
     await config(repo, 'unset', 'artifactsLocation', '--local');
 
-    fs.mkdirSync(path.join(repo, '.agents', 'open-artifacts'), { recursive: true });
-    fs.writeFileSync(path.join(repo, '.agents', 'open-artifacts', 'settings.json'), JSON.stringify({ artifactsLocation: 'workspace', trustedProjects: [repo] }));
+    fs.mkdirSync(path.join(repo, '.agents', 'open-handoff'), { recursive: true });
+    fs.writeFileSync(path.join(repo, '.agents', 'open-handoff', 'settings.json'), JSON.stringify({ artifactsLocation: 'workspace', trustedProjects: [repo] }));
     d = await doctor('--workspace', repo);
     assert.equal(d.find('project-settings').status, 'warn');
     assert.match(d.find('project-settings').message, /artifactsLocation workspace; not used: trustedProjects/);

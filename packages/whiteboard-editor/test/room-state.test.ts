@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
-import type { AgentStatus } from '@openartifactsai/runtime';
+import type { AgentStatus } from '@openhandoff/runtime';
 import { meetingEvents, meetingNotices } from '../src/lib/meeting-events.ts';
 import { roomOffer } from '../src/lib/room-offer.ts';
 

@@ -1,5 +1,5 @@
 /** What the tab list is doing: which tab is being renamed or deleted, what is folded, and a write in flight. */
-import type { DocFile } from '@openartifactsai/runtime/doc-api';
+import type { DocFile } from '@openhandoff/runtime/doc-api';
 import { useMemo } from 'react';
 import { create } from 'zustand';
 import { useDocs } from '../app/store.ts';

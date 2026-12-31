@@ -1,4 +1,4 @@
-import { FIND_HIGHLIGHT, FIND_HIGHLIGHT_CURRENT } from '@openartifactsai/editor-kit';
+import { FIND_HIGHLIGHT, FIND_HIGHLIGHT_CURRENT } from '@openhandoff/editor-kit';
 import { matcher } from './matches.ts';
 
 export const MAX_RESULTS = 1000;

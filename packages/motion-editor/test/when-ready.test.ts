@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { afterEach, describe, it, mock } from 'node:test';
-import { buildClock, filmSeconds } from '@openartifactsai/motion-core';
+import { buildClock, filmSeconds } from '@openhandoff/motion-core';
 import { partsBehind, READY_POLL_MS, whenReady } from '../src/edit-tools/when-ready.ts';
 
 const listed = (ids: string[]): unknown => ({ v: 1, stage: 'rough', scenes: ids.map((id) => ({ id, name: id, dur: 2 })) });

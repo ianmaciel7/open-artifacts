@@ -8,8 +8,8 @@
 
 import type { ReactNode } from 'react';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, X } from 'lucide-react';
-import type { Heading } from '@openartifactsai/editor-kit';
-import { cn } from '@openartifactsai/ui';
+import type { Heading } from '@openhandoff/editor-kit';
+import { cn } from '@openhandoff/ui';
 import { FOLLOW_AGENT_CHANGED_LABELS as CHANGED, FOLLOW_AGENT_LABELS as WORDS } from '../lib/follow-agent.ts';
 import { useTurn } from '../services/agent-turn.ts';
 import { dismissAgentWork, FOLLOW_AGENT_ATTRIBUTE, showAgentWork, stopFollowingAgent, useFollowAgent } from '../services/follow-agent.ts';

@@ -3,8 +3,8 @@
  * ems, and which weight Bold turns a line to. Pure.
  */
 
-import { TEXT_STYLE_BOUNDS, TEXT_STYLE_UI_BOUNDS } from '@openartifactsai/motion-core';
-import type { OwnTextStyle } from '@openartifactsai/motion-stage/protocol';
+import { TEXT_STYLE_BOUNDS, TEXT_STYLE_UI_BOUNDS } from '@openhandoff/motion-core';
+import type { OwnTextStyle } from '@openhandoff/motion-stage/protocol';
 
 export type TypeNumber = 'px' | 'leading' | 'tracking';
 

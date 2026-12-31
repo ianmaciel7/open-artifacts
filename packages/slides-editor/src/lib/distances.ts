@@ -9,7 +9,7 @@
  * box's edge counts as overlapping it.
  */
 
-import { samePath, type NodePath, type Rect } from '@openartifactsai/slides-core';
+import { samePath, type NodePath, type Rect } from '@openhandoff/slides-core';
 
 /** The axis a gap runs along. */
 export type Axis = 'x' | 'y';

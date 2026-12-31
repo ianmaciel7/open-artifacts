@@ -3,7 +3,7 @@
  * read with care, how often a template was installed in words, and when an install says that it is counted. No DOM, no
  * React.
  */
-import { STATISTICS_LOG_MAX, type SentStatistic, type StatisticsReason, type StatisticsView } from '@openartifactsai/protocol';
+import { STATISTICS_LOG_MAX, type SentStatistic, type StatisticsReason, type StatisticsView } from '@openhandoff/protocol';
 import type { Translate } from './i18n.ts';
 import { compactNumber, exactNumber } from './settings/logic/usage.ts';
 
@@ -14,7 +14,7 @@ const COMPACT_FROM = 10_000;
 
 /** What `docs/statistics.md` says, on the web, in the page's language. */
 export const statisticsDocs = (lang: string): string =>
-  `https://github.com/openartifactsai/open-artifacts/blob/main/docs/statistics${lang.toLowerCase().startsWith('zh') ? '.zh-CN' : ''}.md`;
+  `https://github.com/ianmaciel7/open-handoff/blob/main/docs/statistics${lang.toLowerCase().startsWith('zh') ? '.zh-CN' : ''}.md`;
 
 const record = (value: unknown): Record<string, unknown> | null => (value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : null);
 

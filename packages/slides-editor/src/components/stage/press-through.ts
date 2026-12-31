@@ -48,15 +48,15 @@ interface PressPoint extends PressScene {
 }
 
 const ASIDE = 'data-press-aside';
-const WORDS = '[data-open-artifacts-kind="text"], [data-open-artifacts-kind="list"], [data-open-artifacts-kind="textbox"]';
-const TEXT_BLOCK = `${WORDS}, [data-open-artifacts-cell], [data-shape-label]`;
-const LINE = '[data-open-artifacts-kind="connector"], svg[data-open-artifacts-kind="shape"]:has(> line)';
+const WORDS = '[data-open-handoff-kind="text"], [data-open-handoff-kind="list"], [data-open-handoff-kind="textbox"]';
+const TEXT_BLOCK = `${WORDS}, [data-open-handoff-cell], [data-shape-label]`;
+const LINE = '[data-open-handoff-kind="connector"], svg[data-open-handoff-kind="shape"]:has(> line)';
 /** Drawings and icons are inline SVG: what they leave empty is seen through, as in a picture. */
-const DRAWING = 'svg[data-open-artifacts-kind="svg"], [data-open-artifacts-kind="icon"] > svg';
+const DRAWING = 'svg[data-open-handoff-kind="svg"], [data-open-handoff-kind="icon"] > svg';
 /** Takes a press over words wherever it is hit. */
-const SOLID = `video, canvas, iframe, button, svg *, [data-open-artifacts-cell], ${LINE}, [data-empty-hint]:not([data-hovered-empty-hint], [data-hovered-empty-hint] *)`;
+const SOLID = `video, canvas, iframe, button, svg *, [data-open-handoff-cell], ${LINE}, [data-empty-hint]:not([data-hovered-empty-hint], [data-hovered-empty-hint] *)`;
 /** Drawn, but not found under the pointer: what plays or is embedded. */
-const SHOWN_ONLY = 'iframe, video, canvas, .open-artifacts-clip-play';
+const SHOWN_ONLY = 'iframe, video, canvas, .open-handoff-clip-play';
 /** Drawn as something, even without a box of its own. */
 const MEDIA = 'svg, svg *, img, video, canvas, iframe, input, textarea, select, button';
 /** The largest side an image is drawn at to look at its pixels. */
@@ -247,7 +247,7 @@ function missesStroke(at: PressPoint, line: Element, stack: readonly Element[]):
   const bounds = line.getBoundingClientRect();
   if (at.held(line) || !boundsInTheWay({ w: bounds.width, h: bounds.height }, reach)) return false;
   if (stack.some((el) => el !== line && line.contains(el))) return false;
-  if (line.matches('[data-open-artifacts-kind="connector"]')) return !strokeNear(at, line, reach, 16);
+  if (line.matches('[data-open-handoff-kind="connector"]')) return !strokeNear(at, line, reach, 16);
   // A plain line is thinner than the rings are fine: it runs along the middle of its box.
   const axes = screenAxes(line);
   return Math.abs(spotIn(axes, bounds, at.x, at.y).y) * zoomOf(axes) > reach;

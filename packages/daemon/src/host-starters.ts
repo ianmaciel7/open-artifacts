@@ -17,8 +17,8 @@
  * that could read as an option is refused. What a host lists is kept {@link HOST_STARTERS_TTL_MS}, while its command
  * line is the same one.
  *
- * Where the command line is: `OPEN_ARTIFACTS_PASEO` / `OPEN_ARTIFACTS_ORCA` (a path, or `off` to not use the host),
- * else `PATH`, else where the app installs it (`~/` is `OPEN_ARTIFACTS_APP_HOME` when that is set, as for a profile's
+ * Where the command line is: `OPEN_HANDOFF_PASEO` / `OPEN_HANDOFF_ORCA` (a path, or `off` to not use the host),
+ * else `PATH`, else where the app installs it (`~/` is `OPEN_HANDOFF_APP_HOME` when that is set, as for a profile's
  * `start`). On Linux, Orca's is `orca-ide` first, and never `/usr/bin/orca` (GNOME's screen reader there).
  */
 
@@ -34,7 +34,7 @@ import {
   type SessionModelChoice,
   type SessionModelsResult,
   type SessionStarterInfo,
-} from '@openartifactsai/protocol';
+} from '@openhandoff/protocol';
 import { appHome } from './nudge.ts';
 
 /** What a run printed, or that it did not run or failed (with what it printed then). */
@@ -88,7 +88,7 @@ export function hostStarterOf(id: string): { host: SessionHost; agent: string } 
 }
 
 /** The env variable that says where a host's command line is, or `off`. */
-const HOST_ENV: Record<SessionHost, string> = { paseo: 'OPEN_ARTIFACTS_PASEO', orca: 'OPEN_ARTIFACTS_ORCA' };
+const HOST_ENV: Record<SessionHost, string> = { paseo: 'OPEN_HANDOFF_PASEO', orca: 'OPEN_HANDOFF_ORCA' };
 
 /** GNOME's screen reader, which Linux desktops install as `orca`: never Orca's command line. */
 const SCREEN_READER = ['/usr/bin/orca', '/bin/orca'];

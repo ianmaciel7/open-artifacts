@@ -3,8 +3,8 @@
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { Plus } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { addEntry, freeTokenName, storedTokenList, type RawEntry } from '@openartifactsai/design-system-core';
-import { Button, Menu, blurredWithWindow, cn, isComposingKey, shortcutLetter } from '@openartifactsai/ui';
+import { addEntry, freeTokenName, storedTokenList, type RawEntry } from '@openhandoff/design-system-core';
+import { Button, Menu, blurredWithWindow, cn, isComposingKey, shortcutLetter } from '@openhandoff/ui';
 import { useFiles } from '../sync/files.ts';
 import { useModel } from '../model/model.ts';
 import { anchorId, useView, type Focus } from '../app/view.ts';

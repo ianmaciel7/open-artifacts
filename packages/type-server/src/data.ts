@@ -1,6 +1,6 @@
 /**
  * The Data type as the server sees it: a db-backed type whose content is the
- * documents under `db/` (see `@openartifactsai/data-core`).
+ * documents under `db/` (see `@openhandoff/data-core`).
  *
  * ```
  * db/dash/meta.json          {title, lang}                 the marker
@@ -38,9 +38,9 @@ import {
   type LiveSnapshotStatus,
   type McpToolResult,
   type UnknownRecord,
-} from '@openartifactsai/data-core';
-import type { DataRefreshResult } from '@openartifactsai/protocol';
-import { DOC_MAX_BYTES, mergePatch, splitPath } from '@openartifactsai/server-sdk/db';
+} from '@openhandoff/data-core';
+import type { DataRefreshResult } from '@openhandoff/protocol';
+import { DOC_MAX_BYTES, mergePatch, splitPath } from '@openhandoff/server-sdk/db';
 import type { CheckFinding, WriteRefusal } from './types.ts';
 
 /** Only the agent reads the selection and filter context. Peers get a position and the session's viewer id. */
@@ -152,7 +152,7 @@ const toolErrorText = (result: McpToolResult): string => {
 };
 
 /**
- * Takes the dashboard's live-data snapshot on this computer (the daemon's `open-artifacts.data.refresh`): runs each
+ * Takes the dashboard's live-data snapshot on this computer (the daemon's `open-handoff.data.refresh`): runs each
  * live query not kept local (`"snapshot": false`) at the stored filters through the owner's connectors, and keeps each
  * answer as its own document under `data/live/answers/` (see data-core's `live-snapshot.ts`). Each query is written
  * on its own, so one that fails, or whose answer is over the document limit, fails by name and keeps its last

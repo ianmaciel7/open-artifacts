@@ -16,7 +16,7 @@ import { headingRowCountByFreeze, sortHoldsOfColumn } from './sort.ts';
 import { withNoEffects, sortColumnOfMenu } from '../state/transitions.ts';
 import { openSortPane, sortTableWithKeys } from './sort-pane.ts';
 import { tableReadAtCell } from './filtered-rows.ts';
-import type { SheetId } from '@openartifactsai/sheets-core';
+import type { SheetId } from '@openhandoff/sheets-core';
 import type { PageState, SortHoldsOfColumn, TableToSort, TableUnderLetters } from '../state/initial-state.ts';
 import type { CellId, SheetSummary, WorkbookReads } from '../model/workbook.ts';
 import type { ReadsWithTextMeasurer } from '../state/controller.ts';

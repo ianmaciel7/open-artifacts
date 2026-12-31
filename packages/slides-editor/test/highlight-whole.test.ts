@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { allRuns, compileSlide, toRgba, type SlideNode } from '@openartifactsai/slides-core';
+import { allRuns, compileSlide, toRgba, type SlideNode } from '@openhandoff/slides-core';
 import { highlightWhole, isHighlightedAll, type TextPlace } from '../src/lib/highlight-whole.ts';
 
 const first = (html: string): SlideNode => compileSlide(`<section id="a">${html}</section>`, { id: 'a' }).slide.children[0]!;

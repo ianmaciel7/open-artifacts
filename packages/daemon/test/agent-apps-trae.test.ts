@@ -1,6 +1,6 @@
 /**
  * Trae: where it is (its `.app`, else its data folder `~/.trae`), what the engine finds in its plugins
- * (`~/.trae/plugins/local/open-artifacts/current`: installed here, copied by hand, outdated, another version beside it,
+ * (`~/.trae/plugins/local/open-handoff/current`: installed here, copied by hand, outdated, another version beside it,
  * another marketplace's copy, a plugin of another name), and what an action does: the whole plugin put in `current/`,
  * built and set aside in the data folder, and its three hooks written into `~/.trae/hooks.json` beside the person's own
  * and taken out again, put back with the folder when the action does not work; a hooks file Trae cannot read stops the
@@ -26,7 +26,7 @@ const codes = (status: AgentAppStatus): string[] => status.notes.map((note) => n
 const statusOf = async (ctx: AgentsContext): Promise<AgentAppStatus> => (await inspect(ctx, driverOf('trae')!)).status;
 const dataOf = (w: World): string => join(w.userHome, '.trae');
 const localOf = (w: World): string => join(dataOf(w), 'plugins', 'local');
-const targetOf = (w: World): string => join(localOf(w), 'open-artifacts', 'current');
+const targetOf = (w: World): string => join(localOf(w), 'open-handoff', 'current');
 const hooksOf = (w: World): string => join(dataOf(w), 'hooks.json');
 const entries = (dir: string): string[] => (existsSync(dir) ? readdirSync(dir).sort() : []);
 /** The folders an install builds and sets aside: `.current.next-…`, `.current.old-…`. */
@@ -35,7 +35,7 @@ const readHooks = (w: World): Record<string, any> => JSON.parse(readFileSync(hoo
 
 /** The entry of `event` an install writes, for the plugin in this world. */
 function entry(w: World, event: string, platform: NodeJS.Platform = process.platform): Record<string, unknown> {
-  const script = join(targetOf(w), 'skills', 'open-artifacts', 'scripts', 'open-artifacts.mjs');
+  const script = join(targetOf(w), 'skills', 'open-handoff', 'scripts', 'open-handoff.mjs');
   const quoted = platform === 'win32' ? script : script.replace(/(["$`\\])/g, '\\$1');
   return { ...(event === 'Stop' ? { loop_limit: 10 } : {}), hooks: [{ type: 'command', command: `node "${quoted}" hook ${event} --harness trae`, timeout: 30 }] };
 }
@@ -76,7 +76,7 @@ test('trae: found by its .app (macOS) or by its data folder; the list makes noth
 
 test('trae: a copy by hand without the hooks, another version beside it, another marketplace’s copy, another plugin', async () => {
   const w = withTrae();
-  manifestAt(targetOf(w), MANIFEST, 'open-artifacts', '0.24.0');
+  manifestAt(targetOf(w), MANIFEST, 'open-handoff', '0.24.0');
   const copied = await statusOf(w.ctx);
   assert.deepEqual([copied.plugin.state, copied.plugin.source, copied.plugin.path], ['outdated', 'copy', targetOf(w)]);
   assert.deepEqual(codes(copied), ['replaces-other-source', 'trae-hooks-missing']);
@@ -84,14 +84,14 @@ test('trae: a copy by hand without the hooks, another version beside it, another
   assert.equal((await runAgentAction(w.ctx, 'trae', 'update')).error?.code, 'needs_replace');
 
   // Trae loads the newest version of a plugin, and a plugin of every marketplace.
-  const older = join(localOf(w), 'open-artifacts', '0.23.0');
-  const market = join(dataOf(w), 'plugins', 'team', 'open-artifacts', '0.25.0');
-  manifestAt(older, MANIFEST, 'open-artifacts', '0.23.0');
-  manifestAt(market, MANIFEST, 'open-artifacts', '0.25.0');
+  const older = join(localOf(w), 'open-handoff', '0.23.0');
+  const market = join(dataOf(w), 'plugins', 'team', 'open-handoff', '0.25.0');
+  manifestAt(older, MANIFEST, 'open-handoff', '0.23.0');
+  manifestAt(market, MANIFEST, 'open-handoff', '0.25.0');
   manifestAt(join(dataOf(w), 'plugins', 'team', 'lark', '1.0.5'), MANIFEST, 'lark', '1.0.5');
   const notes = (await statusOf(w.ctx)).notes.filter((note) => note.code === 'trae-other-copy');
   assert.deepEqual(notes.map((note) => note.args?.path), [older, market]);
-  assert.equal(agentText(notes[0]!), `Trae also has Open Artifacts in ${older}: remove that folder, so that Trae runs the copy installed here.`);
+  assert.equal(agentText(notes[0]!), `Trae also has Open Handoff in ${older}: remove that folder, so that Trae runs the copy installed here.`);
 
   const other = withTrae();
   manifestAt(targetOf(other), MANIFEST, 'someone-else', '1.0.0');
@@ -104,8 +104,8 @@ test('trae: a copy by hand without the hooks, another version beside it, another
 test('trae: a link in the plugin’s place is a development copy: never changed, nor the hooks', { skip: !canSymlink && 'symbolic links need privileges here' }, async () => {
   const w = withTrae();
   const checkout = join(w.other, 'trae');
-  manifestAt(checkout, MANIFEST, 'open-artifacts', '0.26.0');
-  mkdirSync(join(localOf(w), 'open-artifacts'), { recursive: true });
+  manifestAt(checkout, MANIFEST, 'open-handoff', '0.26.0');
+  mkdirSync(join(localOf(w), 'open-handoff'), { recursive: true });
   symlinkSync(checkout, targetOf(w), 'dir');
   assert.equal((await statusOf(w.ctx)).plugin.state, 'dev');
   assert.equal((await runAgentAction(w.ctx, 'trae', 'update')).error?.code, 'dev_install');
@@ -121,20 +121,20 @@ test('trae install, update, uninstall: the whole plugin in current/ and the thre
     ...ctx,
     copyTree: async (from, to) => {
       await cp(from, to, { recursive: true, verbatimSymlinks: true, errorOnExist: true, force: false });
-      seen.push({ local: entries(join(localOf(w), 'open-artifacts')), data: staged(dataOf(w)) });
+      seen.push({ local: entries(join(localOf(w), 'open-handoff')), data: staged(dataOf(w)) });
     },
   });
   const installed = await runAgentAction(watched(w.withVersion('0.24.0')), 'trae', 'install');
   assert.equal(installed.ok, true, JSON.stringify(installed.error));
   assert.deepEqual(installed.steps.map((step) => step.label), ['step-swap', 'step-trae-hooks']);
   assert.deepEqual(installed.next, [{ code: 'trae-new-window' }]);
-  assert.deepEqual(installed.app?.plugin, { state: 'current', version: '0.24.0', path: targetOf(w), source: 'managed', legacy: null });
+  assert.deepEqual(installed.app?.plugin, { state: 'current', version: '0.24.0', path: targetOf(w), source: 'managed' });
   assert.deepEqual(installed.app?.notes, []);
   assert.ok(seen.length > 0);
   assert.ok(seen.every((at) => at.local.length === 0 && at.data.length === 1), JSON.stringify(seen));
-  // The wrapper, the skill in skills/open-artifacts/ and the mark.
+  // The wrapper, the skill in skills/open-handoff/ and the mark.
   const files = filesUnder(targetOf(w));
-  for (const file of ['.trae-plugin/plugin.json', 'skills/open-artifacts/SKILL.md', 'skills/open-artifacts/scripts/open-artifacts.mjs', '.open-artifacts-install.json']) assert.ok(files.includes(file), file);
+  for (const file of ['.trae-plugin/plugin.json', 'skills/open-handoff/SKILL.md', 'skills/open-handoff/scripts/open-handoff.mjs', '.open-handoff-install.json']) assert.ok(files.includes(file), file);
   assert.deepEqual(readHooks(w), { version: 1, hooks: ours(w) });
   assert.equal(readLedger(w.ctx).apps.trae?.method, 'copy');
 
@@ -145,7 +145,7 @@ test('trae install, update, uninstall: the whole plugin in current/ and the thre
   assert.equal(updated.ok, true, JSON.stringify(updated.error));
   assert.deepEqual([updated.app?.plugin.state, updated.app?.plugin.version], ['current', '0.25.0']);
   assert.equal(readFileSync(hooksOf(w), 'utf8'), text);
-  assert.deepEqual(entries(join(localOf(w), 'open-artifacts')), ['current']);
+  assert.deepEqual(entries(join(localOf(w), 'open-handoff')), ['current']);
 
   const removed = await runAgentAction(w.ctx, 'trae', 'uninstall');
   assert.equal(removed.ok, true, JSON.stringify(removed.error));
@@ -176,9 +176,9 @@ test('trae: the person’s own hooks stay, through install, repair and uninstall
   assert.deepEqual(readHooks(w).hooks, { ...mine.hooks, ...ours(w), Stop: [...mine.hooks.Stop, entry(w, 'Stop')] });
 
   // One of ours moved into a group of the person's, one gone, one naming an old path: repair leaves one of each.
-  both.hooks.PreToolUse[0].hooks.push({ type: 'command', command: 'node "/old/open-artifacts.mjs" hook PreToolUse --harness trae' });
+  both.hooks.PreToolUse[0].hooks.push({ type: 'command', command: 'node "/old/open-handoff.mjs" hook PreToolUse --harness trae' });
   delete both.hooks.SessionStart;
-  both.hooks.UserPromptSubmit[0].hooks[0].command = 'node "/old/open-artifacts.mjs" hook UserPromptSubmit --harness trae';
+  both.hooks.UserPromptSubmit[0].hooks[0].command = 'node "/old/open-handoff.mjs" hook UserPromptSubmit --harness trae';
   writeJsonAt(hooksOf(w), both);
   assert.deepEqual(codes(await statusOf(w.ctx)), ['trae-hooks-missing']);
   const repaired = await runAgentAction(w.ctx, 'trae', 'repair');
@@ -237,11 +237,11 @@ test('trae: a hooks file that is a link is written where it points, and the link
 
 // ---- by hand
 
-test('trae guide: let Open Artifacts do it, or copy the folder, add the hooks and open a window', async () => {
+test('trae guide: let Open Handoff do it, or copy the folder, add the hooks and open a window', async () => {
   const w = withTrae();
   const guide = await guideFor(w.ctx, 'trae');
   assert.deepEqual(guide.steps.map((step) => step.code), ['guide-use-install', 'guide-copy-folder', 'guide-trae-hooks', 'trae-new-window']);
-  assert.equal(guide.steps[0]!.command, 'open-artifacts agents install trae');
+  assert.equal(guide.steps[0]!.command, 'open-handoff agents install trae');
   assert.deepEqual(guide.steps[1]!.args, { from: join(w.market, 'trae'), to: targetOf(w) });
   assert.equal(guide.steps[2]!.path, hooksOf(w));
 });

@@ -4,19 +4,19 @@ import { cameraMoved, embedSurface } from '../src/lib/embed-surface.ts';
 
 test('a canvas on its own page, or framed by a host, is the whole editor', () => {
   assert.equal(embedSurface(false, '', true), 'full');
-  assert.equal(embedSurface(false, '?open_artifacts_card=read', true), 'full');
+  assert.equal(embedSurface(false, '?open_handoff_card=read', true), 'full');
   assert.equal(embedSurface(true, '', true), 'full');
-  assert.equal(embedSurface(true, '?open_artifacts_shell=http://127.0.0.1&open_artifacts_id=a', false), 'full');
-  assert.equal(embedSurface(true, '?open_artifacts_embed=0', true), 'full');
+  assert.equal(embedSurface(true, '?open_handoff_shell=http://127.0.0.1&open_handoff_id=a', false), 'full');
+  assert.equal(embedSurface(true, '?open_handoff_embed=0', true), 'full');
 });
 
 test('in a card or a page artifact it is for reading unless it may be edited', () => {
-  assert.equal(embedSurface(true, '?open_artifacts_card=read', true), 'view');
-  assert.equal(embedSurface(true, '?open_artifacts_embed=1&open_artifacts_card=read', true), 'view');
-  assert.equal(embedSurface(true, '?open_artifacts_card=edit', true), 'edit');
-  assert.equal(embedSurface(true, '?open_artifacts_card=edit', false), 'view');
-  assert.equal(embedSurface(true, '?open_artifacts_embed=1', true), 'edit');
-  assert.equal(embedSurface(true, '?open_artifacts_embed=1', false), 'view');
+  assert.equal(embedSurface(true, '?open_handoff_card=read', true), 'view');
+  assert.equal(embedSurface(true, '?open_handoff_embed=1&open_handoff_card=read', true), 'view');
+  assert.equal(embedSurface(true, '?open_handoff_card=edit', true), 'edit');
+  assert.equal(embedSurface(true, '?open_handoff_card=edit', false), 'view');
+  assert.equal(embedSurface(true, '?open_handoff_embed=1', true), 'edit');
+  assert.equal(embedSurface(true, '?open_handoff_embed=1', false), 'view');
 });
 
 test('rounding does not count as moving the camera', () => {

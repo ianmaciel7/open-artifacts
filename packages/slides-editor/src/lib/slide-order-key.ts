@@ -1,6 +1,6 @@
 /** The keys that move slides in the deck's order from their thumbnails. */
 
-import type { KeyChord } from '@openartifactsai/ui/key-chord';
+import type { KeyChord } from '@openhandoff/ui/key-chord';
 import type { ModifiedKey } from './shortcut-keys.ts';
 
 export type SlideMove = 'earlier' | 'later' | 'start' | 'end';

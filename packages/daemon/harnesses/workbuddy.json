@@ -4,11 +4,11 @@
   "agentName": "WorkBuddy",
   "level": "L2",
   "entry": "mcp",
-  "plugin": "open-artifacts",
+  "plugin": "open-handoff",
   "mcp": {
     "command": "node",
     "args": [
-      "${CODEBUDDY_PLUGIN_ROOT}/scripts/open-artifacts.mjs",
+      "${CODEBUDDY_PLUGIN_ROOT}/scripts/open-handoff.mjs",
       "mcp",
       "--harness",
       "workbuddy"
@@ -24,7 +24,7 @@
     "tools": "mcp",
     "commands": {
       "names": [
-        "open-artifacts"
+        "open-handoff"
       ]
     }
   },

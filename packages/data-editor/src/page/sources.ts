@@ -1,4 +1,4 @@
-import type { CalculationReport, SourceAddress, SourceResolution, Table } from '@openartifactsai/data-core';
+import type { CalculationReport, SourceAddress, SourceResolution, Table } from '@openhandoff/data-core';
 import {
   NO_MATCHING_ROW_MESSAGE,
   SOURCE_ATTRIBUTE,
@@ -8,7 +8,7 @@ import {
   isValidDatasetId,
   resolveTableAddress,
   unresolvedSourceResolution,
-} from '@openartifactsai/data-core';
+} from '@openhandoff/data-core';
 import { getCalculationTable } from '../data/calculations.ts';
 import {
   EMPTY_VALUE_PATTERN,

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactElement } from 'react';
-import { cn, Menu, MenuItem, MenuLabel, MenuRadioGroup, MenuRadioItem, MenuSeparator } from '@openartifactsai/ui';
-import { FACE_SHAPES, type FaceShape } from '@openartifactsai/motion-core';
-import { cornerFacePlace, defaultFacePlace, filmFrame, fitFacePlace, moduleDocumentPath, isModuleDocument, SCENES_MODULE, type FaceCorner, type FacePlace, type FrameSize } from '@openartifactsai/motion-core';
+import { cn, Menu, MenuItem, MenuLabel, MenuRadioGroup, MenuRadioItem, MenuSeparator } from '@openhandoff/ui';
+import { FACE_SHAPES, type FaceShape } from '@openhandoff/motion-core';
+import { cornerFacePlace, defaultFacePlace, filmFrame, fitFacePlace, moduleDocumentPath, isModuleDocument, SCENES_MODULE, type FaceCorner, type FacePlace, type FrameSize } from '@openhandoff/motion-core';
 import type { StageOverlayContext } from '../player/overlays.ts';
 import { usePlayback } from '../stores/playback.ts';
 import { useFilm } from '../stores/film.ts';

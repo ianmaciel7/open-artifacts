@@ -7,7 +7,7 @@
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import {
   buildTableSpanGrid, gatherMoves, reorderTableLines, tableLineCount, takeTableLines, visualBoxOfCell, type TableMove, type TableNode,
-} from '@openartifactsai/slides-core';
+} from '@openhandoff/slides-core';
 import { cellAfterChange, type TableChange } from './cell-reentry.ts';
 import { copyText, tableMarkup } from './table-paste.ts';
 

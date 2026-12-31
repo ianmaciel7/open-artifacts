@@ -7,7 +7,7 @@ import { base64urlEncode } from '../src/core/crypto.ts';
 import { makeHost, onWorkers, setCookies, type TestHost } from './auth-fixture.ts';
 
 const TEAM = 'https://acme.cloudflareaccess.com';
-const AUD = 'aud-of-the-open-artifacts-app';
+const AUD = 'aud-of-the-open-handoff-app';
 const CERTS = `${TEAM}/cdn-cgi/access/certs`;
 
 type Alg = 'RS256' | 'ES256';
@@ -61,7 +61,7 @@ function claims(over: Record<string, unknown> = {}): Record<string, unknown> {
 }
 
 async function me(headers: Record<string, string> = {}, cookies?: Record<string, string>): Promise<{ response: Response; body: { principal: { kind: string; id?: string; email?: string } } }> {
-  const response = await host.fetch('/api/open-artifacts.auth.me', { headers, ...(cookies ? { cookies } : {}) });
+  const response = await host.fetch('/api/open-handoff.auth.me', { headers, ...(cookies ? { cookies } : {}) });
   return { response, body: (await response.json()) as { principal: { kind: string; id?: string; email?: string } } };
 }
 
@@ -183,7 +183,7 @@ test('keys are cached, and an unknown kid refetches them once (rotation)', async
 });
 
 test("auth.me names Access's logout address, so a page can offer it before signing out", async () => {
-  const anon = (await (await host.fetch('/api/open-artifacts.auth.me')).json()) as { accessLogoutUrl?: string };
+  const anon = (await (await host.fetch('/api/open-handoff.auth.me')).json()) as { accessLogoutUrl?: string };
   assert.equal(anon.accessLogoutUrl, `${TEAM}/cdn-cgi/access/logout`);
 });
 
@@ -239,7 +239,7 @@ test('a refused assertion is in the host log, one line per kind of refusal every
   const broken = await makeHost({ OA_AUTH: JSON.stringify([{ kind: 'cloudflare-access', teamDomain: 'broken.cloudflareaccess.com', aud: AUD }]), OA_SIGNUP: 'open' });
   try {
     const ask = async (token: string): Promise<string> => {
-      const response = await broken.fetch('/api/open-artifacts.auth.me', { headers: { [ACCESS_JWT_HEADER]: token } });
+      const response = await broken.fetch('/api/open-handoff.auth.me', { headers: { [ACCESS_JWT_HEADER]: token } });
       return ((await response.json()) as { principal: { kind: string } }).principal.kind;
     };
     const lines = (): string[] => broken.logs.filter((line) => line.startsWith('cloudflare access:'));

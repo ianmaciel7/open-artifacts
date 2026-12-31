@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { lineMarkers, lineSpaceAbove, markerText } from '@openartifactsai/slides-core';
+import { lineMarkers, lineSpaceAbove, markerText } from '@openhandoff/slides-core';
 import { drawnLines, inlineMarkerStyle, listItemStyle, paragraphLineStyle } from '../src/lib/text-lines.ts';
 import { lineOrigins } from '../src/lib/carry-lines.ts';
 import { carryMarks, lineMarks, type LineMark } from '../src/lib/typed-lines.ts';
@@ -14,9 +14,9 @@ describe('lines with a look of their own', () => {
     assert.equal(style.minWidth, '1.5em');
     assert.equal(style.fontFamily, '"Inter", sans-serif');
     const item = new Map<string, unknown>(Object.entries(listItemStyle({ font: { size: 0.5, gap: 0 } }, undefined)));
-    assert.equal(item.get('--open-artifacts-marker-size'), '0.5em');
-    assert.equal(item.get('--open-artifacts-marker-gap'), '0em');
-    assert.equal(item.get('--open-artifacts-marker-face'), 'initial');
+    assert.equal(item.get('--open-handoff-marker-size'), '0.5em');
+    assert.equal(item.get('--open-handoff-marker-gap'), '0em');
+    assert.equal(item.get('--open-handoff-marker-face'), 'initial');
   });
 
   it('gives the first line no room above, and the lines past the last number that one', () => {

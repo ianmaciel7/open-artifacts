@@ -1,5 +1,5 @@
 /**
- * A command that runs for as long as the one that started it (`open-artifacts watch`, a harness's background monitor)
+ * A command that runs for as long as the one that started it (`open-handoff watch`, a harness's background monitor)
  * ends by itself once that one is gone. An agent app runs its monitor through a shell (Claude Code: `zsh -c` /
  * `bash -c`, then `node … watch`), and when the app quits, it does not always take the monitor down with it: on Windows a
  * child outlives its parent, and a shell that was killed outright leaves its child running anywhere. Nothing reads such
@@ -9,7 +9,7 @@
  */
 
 import { execFileSync } from 'node:child_process';
-import { processAlive as alive } from '@openartifactsai/server-sdk/child';
+import { processAlive as alive } from '@openhandoff/server-sdk/child';
 
 export { alive };
 

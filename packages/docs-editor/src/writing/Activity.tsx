@@ -1,6 +1,6 @@
-import { committed } from '@openartifactsai/docs-core';
-import type { CommentThread } from '@openartifactsai/runtime';
-import { uiText } from '@openartifactsai/ui/language';
+import { committed } from '@openhandoff/docs-core';
+import type { CommentThread } from '@openhandoff/runtime';
+import { uiText } from '@openhandoff/ui/language';
 import { type ReactNode, useEffect, useState } from 'react';
 import { docClient } from '../app/doc-client.ts';
 import { maybeSession } from '../app/session.ts';

@@ -18,7 +18,7 @@
  * pointer (`services/sticker-gaze.ts`).
  */
 
-import { readPathRuns, pixelGridSide, PIXEL_TINT_ORDER, type StickerDrawing, type StickerHue } from '@openartifactsai/whiteboard-core';
+import { readPathRuns, pixelGridSide, PIXEL_TINT_ORDER, type StickerDrawing, type StickerHue } from '@openhandoff/whiteboard-core';
 import type { Eye, StickerEyes } from './sticker-eyes.ts';
 
 /** A stroked polyline, `[x0, y0, x1, y1, …]`. */

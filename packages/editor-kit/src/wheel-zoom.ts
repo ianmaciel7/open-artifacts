@@ -9,7 +9,7 @@
 
 import { COMMENTS_HOST, COMMENTS_PINCH, listenForPinch, type Pinch, type SafariGesture } from './collab/pinch.ts';
 
-const KEY = 'open-artifacts-canvas-wheel-zoom';
+const KEY = 'open-handoff-canvas-wheel-zoom';
 
 const listeners = new Set<() => void>();
 

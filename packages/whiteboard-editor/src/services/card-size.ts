@@ -1,4 +1,4 @@
-import { artifactAddressParts, cardSizeSignal, elementBounds, panCameraToReveal, type CardMeasurement, type LinkElement } from '@openartifactsai/whiteboard-core';
+import { artifactAddressParts, cardSizeSignal, elementBounds, panCameraToReveal, type CardMeasurement, type LinkElement } from '@openhandoff/whiteboard-core';
 import { uiText } from '../i18n/locale.ts';
 import { fitCard, freshSize, localCardHost, sizeForCard, FIT_SAMPLE_MS, FIT_WINDOW_MS, waitForCardSize } from '../lib/card-size.ts';
 import { useBoard } from '../state/board.ts';

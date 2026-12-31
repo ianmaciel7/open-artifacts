@@ -1,9 +1,9 @@
-import { Button, Dialog } from '@openartifactsai/ui';
+import { Button, Dialog } from '@openhandoff/ui';
 import { type ReactNode, useEffect } from 'react';
 import { cardsOf } from '../suggest/model.ts';
 import { closeRescue, restoreFromPage, useRescue } from './rescue.ts';
 import { SAVE_DOCUMENT, rescueWords } from './words.ts';
-import { uiText } from '@openartifactsai/ui/language';
+import { uiText } from '@openhandoff/ui/language';
 
 export function RescueDialog(): ReactNode {
   const sync = useRescue(store => store.sync);

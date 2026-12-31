@@ -37,7 +37,7 @@ function standalone(svg: SVGSVGElement, width: number, height: number, fontCss: 
 
 /** A drawn diagram at its full size, `scale` pixels for each of its own (2 when left out), on `background`. */
 export async function diagramPng(svg: SVGSVGElement, background: string, scale?: (width: number, height: number) => number): Promise<Blob> {
-  const { embeddedFontCss, rasterize } = await import('@openartifactsai/export-kit');
+  const { embeddedFontCss, rasterize } = await import('@openhandoff/export-kit');
   const { css } = await embeddedFontCss(document).catch(() => ({ css: '' }));
   // A wide diagram shows smaller where the page has no room for it; its picture doesn't.
   const size = diagramSize(svg);

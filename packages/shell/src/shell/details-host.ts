@@ -6,7 +6,7 @@
  * could send. Pure apart from its small store, so it runs under `node --test`.
  */
 
-import type { ThumbnailViewRequest } from '@openartifactsai/protocol';
+import type { ThumbnailViewRequest } from '@openhandoff/protocol';
 import { create } from 'zustand';
 
 /** The thumbnail the page shows now. */

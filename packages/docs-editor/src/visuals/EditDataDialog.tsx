@@ -1,7 +1,7 @@
 /** Inline spreadsheet-style editor for a chart's embedded data sources. */
-import { announce } from '@openartifactsai/editor-kit';
-import { Button, Dialog, isComposingKey } from '@openartifactsai/ui';
-import { uiFormat, uiText } from '@openartifactsai/ui/language';
+import { announce } from '@openhandoff/editor-kit';
+import { Button, Dialog, isComposingKey } from '@openhandoff/ui';
+import { uiFormat, uiText } from '@openhandoff/ui/language';
 import { Plus, Trash2 } from 'lucide-react';
 import { type ReactNode, useMemo, useState } from 'react';
 import { CallDenied, docClient } from '../app/doc-client.ts';

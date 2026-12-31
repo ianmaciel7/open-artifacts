@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { compileSlide, type Slide } from '@openartifactsai/slides-core';
+import { compileSlide, type Slide } from '@openhandoff/slides-core';
 import { nextLayout } from '../src/lib/next-layout.ts';
 
 const drawn = (background: string, more = ''): Slide =>

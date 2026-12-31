@@ -10,7 +10,7 @@
  *   as it is typed (the daemon refuses a taken one anyway), with a free one to suggest.
  * - The marketplace as read, in a few lines ({@link previewView}): everything its publisher wrote stays text, cut.
  */
-import { freeMarketplaceName, MARKETPLACE_NAME, marketplaceSourceText, OFFICIAL_MARKETPLACE, parseMarketplaceSource, type MarketplaceSource, type MarketplaceView } from '@openartifactsai/protocol';
+import { freeMarketplaceName, MARKETPLACE_NAME, marketplaceSourceText, OFFICIAL_MARKETPLACE, parseMarketplaceSource, type MarketplaceSource, type MarketplaceView } from '@openhandoff/protocol';
 import { entryCard, GALLERY_TEXT_LIMITS, plainText, shortAt, type addPreviewOf, type MarketplaceAddFailure } from './logic.ts';
 
 /** A preview of an add as the page reads it (`addPreviewOf`). */

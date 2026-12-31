@@ -3,9 +3,9 @@
  * Places are character ids (the block, and the character right before the caret), so they still point at the same
  * spot after anyone's concurrent edits.
  */
-import type { Block, DocState } from '@openartifactsai/docs-core';
-import type { AgentStatus, CommentThread } from '@openartifactsai/runtime';
-import { normalizePeerColor, peerValue, type PublishedPeerColor } from '@openartifactsai/editor-kit';
+import type { Block, DocState } from '@openhandoff/docs-core';
+import type { AgentStatus, CommentThread } from '@openhandoff/runtime';
+import { normalizePeerColor, peerValue, type PublishedPeerColor } from '@openhandoff/editor-kit';
 import type { Node as PMNode } from 'prosemirror-model';
 import { NodeSelection, type Selection } from 'prosemirror-state';
 import { idPlaceOf, posOfIdPlace } from '../editor/binding.ts';

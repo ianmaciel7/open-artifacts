@@ -1,6 +1,6 @@
 # Notes for coding agents
 
-Open Artifacts is an open, local-first platform that lets any coding agent produce live, editable, commentable artifacts
+Open Handoff is an open, local-first platform that lets any coding agent produce live, editable, commentable artifacts
 (slides, UI designs, design systems, whiteboards, spreadsheets, data dashboards, docs, and animated films) stored as
 plain folders on disk.
 
@@ -11,12 +11,12 @@ plain folders on disk.
 | Path | Role |
 | --- | --- |
 | `artifact-types/<type>/` | Self-contained type skills (`SKILL.md`, `reference/`, `artifact-type.json`, built `scripts/`). |
-| `skills/open-artifacts/` | Unified `/open-artifacts <type or template>` skill + vendored daemon. |
+| `skills/open-handoff/` | Unified `/open-handoff <type or template>` skill + vendored daemon. |
 | `packages/` | Core platform (`daemon`, `shell`, `protocol`, `runtime`, `type-server`, `server-sdk`, `live-store`, `host*`, `harness-kit`, `library-page`, `model-gateway`, `media-providers`: the only place vendor media calls live: speech, transcripts, pictures, music, sound effects, video), 8 type pairs (`<type>-core` + `<type>-editor`), shared UI/canvas/export kits, and `wasm-*` bindings. |
 | `crates/` | Rust crates compiled to WebAssembly (`packages/wasm-*/generated/` is committed). |
 | `plugins/` | Per-app agent plugins (`claude-code`, `codex`, `cursor`, `copilot`, `antigravity`, `grok`, `zcode`, `devin`, `workbuddy`, `kimi`, `dsh`, `pi`, `omp`, `opencode`, `hermes`, `chatgpt`, `trae`, `minimax`, a light plugin whose launcher runs the computer's runtime, `doubao`, a light skill uploaded as a ZIP, and `grok-bot`, a skill given to a Bot as a ZIP) and the Orca app plugin (`orca`). |
 | `examples/` | Runnable agent-app integrations (`harness-node`, `harness-electron`, `harness-stdio`, `host-app`), host plugins, and `blog-endpoint`, a blog that docs can be sent to. |
-| `apps/desktop/` | Open Artifacts Desktop (Electron, strict TypeScript): sidebar, tabs of artifacts, the library page as home, bundled runtime, no agent. Own `package.json`; not a workspace, not in `npm test`. |
+| `apps/desktop/` | Open Handoff Desktop (Electron, strict TypeScript): sidebar, tabs of artifacts, the library page as home, bundled runtime, no agent. Own `package.json`; not a workspace, not in `npm test`. |
 | `docs/` | Bilingual user & agent guides (`*.md` and `*.zh-CN.md`), `docs/types/`, the integrator guide (`docs/integrating*`, `docs/spec/`), and contributor `docs/references/`. |
 | `scripts/` | Build, plugin packaging, WASM, npm staging/publishing, and changelog scripts. |
 | `deploy/docker/stage.sh` | Files the host image needs, including type references. Check with `packages/host/test/docker-stage.test.ts` after building. |
@@ -41,7 +41,7 @@ npm run check                  # typecheck + unit/integration tests
 npm run e2e                    # Full E2E suite (supports: --only <suite>, --no-browser, --concurrency <n>)
 node scripts/token-budget.mjs  # Size of every text an agent gets, beside its limit (run after changing one)
 npm run test:sea               # Build and test the single executable (official Node 25.5+; not in npm test)
-open-artifacts doctor --harness <name> [--session <id>]   # Check a setup; with --session, an app's conformance run
+open-handoff doctor --harness <name> [--session <id>]   # Check a setup; with --session, an app's conformance run
 node scripts/build-wasm.mjs    # Only needed when modifying Rust crates in crates/
 cd deploy/cloudflare && npm ci && npm run build # Cloudflare Workers, after the root build (OA_WORKER_ENTRY=<file> replaces the site Worker's entry: deploy/cloudflare/README.md)
 cd apps/desktop && npm run setup && npm run check   # Desktop app: needs npm run build && node scripts/build-skill.mjs first
@@ -53,9 +53,10 @@ Node.js **22.18+** is required.
 
 Use major version tags for GitHub Actions across CI and release workflows.
 
-Render Doubao Work's packaged skill with temporary OS and Open Artifacts home directories so its catalog lists only built-in types.
+Render Doubao Work's packaged skill with temporary OS and Open Handoff home directories so its catalog lists only built-in types.
 
-Check and Check (Windows) run all of `npm run check` on Node 24 for every pull request and push to `main`.
+Check and Check (Windows) run all of `npm run check` on Node 24. Check runs for every pull request and push to `main`;
+Check (Windows) skips draft pull requests, so mark one ready and wait for it before merging.
 Typechecking, the unit pool and three isolated shards run in parallel. Each test runner builds its own checkout.
 Reproduce a shard with `npm run test:integration -- --shard 1/3` after building. The Ubuntu unit runner stages
 the skill and npm packages and runs `test:packaging`. Windows reuses its unit build for Desktop regressions.
@@ -109,19 +110,19 @@ documentation in the same change—both English (`*.md`) and Simplified Chinese 
 
 | If you change… | Update these docs |
 | --- | --- |
-| How templates are made, shared or installed (`/open-artifacts new-template`, Make a template, Export, `types pack`, `types install` sources) | `skills/open-artifacts/reference/new-template.md`, `docs/templates.md` & `.zh-CN.md`, `docs/custom-types.md` & `.zh-CN.md`, the skill's text in `packages/protocol/src/skill.ts` (then `node scripts/build-skill.mjs`), and `plugins/README.md`. |
+| How templates are made, shared or installed (`/open-handoff new-template`, Make a template, Export, `types pack`, `types install` sources) | `skills/open-handoff/reference/new-template.md`, `docs/templates.md` & `.zh-CN.md`, `docs/custom-types.md` & `.zh-CN.md`, the skill's text in `packages/protocol/src/skill.ts` (then `node scripts/build-skill.mjs`), and `plugins/README.md`. |
 | How the official list is signed, checked or withdrawn, or what holds an update back (`marketplace-signature.ts`, `official-list.ts`, `withdrawn-templates.ts`, `instruction-steps.ts`, `scripts/sign-templates.mjs`) | `docs/references/official-templates.md`, `docs/templates.md`, `docs/custom-types.md` (Marketplaces, Updates), `docs/agent-guide.md` & their `.zh-CN.md`, `docs/references/architecture.md`. |
 | Where a person's keys are kept (`keyStorage`, `key-keeper.ts`, `secret-store.ts`), the hourly and daily limits, or `doctor`'s `keys` check | `docs/settings.md`, `docs/send.md`, `docs/hosting.md`, `docs/integrating/security.md` & their `.zh-CN.md`, `docs/references/architecture.md`. |
 | An artifact type's features, commands, format, imports, or exports | `artifact-types/<type>/SKILL.md` (+ `reference/`), `artifact-types/<type>/artifact-type.json`, `docs/types/<type>.md` & `.zh-CN.md`, and `docs/artifact-types.md` & `.zh-CN.md` (plus `README.md` & `README.zh-CN.md` if summary/exports change). |
-| Add or remove an artifact type | All of the above, plus `skills/open-artifacts/SKILL.md`, `docs/README.md` & `.zh-CN.md`, `README.md` & `README.zh-CN.md`, `plugins/README.md`, `docs/references/artifact-types.md`, and the type lists in `.github/ISSUE_TEMPLATE/bug.yml` & `feature.yml`. |
-| MCP tools, CLI commands, hooks, or comment/wake behavior | `skills/open-artifacts/SKILL.md`, `docs/agent-guide.md` & `.zh-CN.md`, `plugins/README.md`, and `docs/references/architecture.md`. |
+| Add or remove an artifact type | All of the above, plus `skills/open-handoff/SKILL.md`, `docs/README.md` & `.zh-CN.md`, `README.md` & `README.zh-CN.md`, `plugins/README.md`, `docs/references/artifact-types.md`, and the type lists in `.github/ISSUE_TEMPLATE/bug.yml` & `feature.yml`. |
+| MCP tools, CLI commands, hooks, or comment/wake behavior | `skills/open-handoff/SKILL.md`, `docs/agent-guide.md` & `.zh-CN.md`, `plugins/README.md`, and `docs/references/architecture.md`. |
 | The Harness API, `harness-kit`, the Shell embed protocol, harness profiles, or `examples/harness-*` | `docs/integrating*.md` and `docs/integrating/` (EN & zh-CN), `docs/spec/` (EN & zh-CN), `packages/harness-kit/README.md`, the example's README. |
-| What an app that carries Open Artifacts can say (`host.json`), `oa.templates`, `embedLibrary`'s options, or a sentence that sends the person somewhere (`person-step.ts`) | `docs/integrating/host-app.md` & `.zh-CN.md`, `docs/spec/harness-api.md` and `embed.md` (EN & zh-CN), `packages/harness-kit/README.md`, `examples/host-app`. |
-| What a packaged runtime folder holds, or the `open-artifacts runtime` commands (`runtime pack`) | `docs/integrating/runtime.md` & `.zh-CN.md`, `packages/harness-kit/README.md`, `docs/references/build-test-release.md` (Shared page files), `docs/references/architecture.md`. |
+| What an app that carries Open Handoff can say (`host.json`), `oa.templates`, `embedLibrary`'s options, or a sentence that sends the person somewhere (`person-step.ts`) | `docs/integrating/host-app.md` & `.zh-CN.md`, `docs/spec/harness-api.md` and `embed.md` (EN & zh-CN), `packages/harness-kit/README.md`, `examples/host-app`. |
+| What a packaged runtime folder holds, or the `open-handoff runtime` commands (`runtime pack`) | `docs/integrating/runtime.md` & `.zh-CN.md`, `packages/harness-kit/README.md`, `docs/references/build-test-release.md` (Shared page files), `docs/references/architecture.md`. |
 | Agent app plugins or install steps | `plugins/<app>/README.md`, `plugins/README.md`, `README.md` & `README.zh-CN.md`. |
-| The `open-artifacts agents` command (its subcommands, states, drivers, messages, variables) or Desktop's Agent plugins page | `plugins/README.md` (Install and upgrade), the app's `plugins/<app>/README.md`, `docs/agent-guide.md` & `.zh-CN.md`, `docs/settings.md` & `.zh-CN.md`, `README.md` & `README.zh-CN.md`, `docs/references/architecture.md`, `docs/references/build-test-release.md`, `e2e/README.md`. |
-| Where a doc can be sent (a service, its settings, fields or limits, the Send targets section, Send to on the Export page, `open-artifacts send`, Artifact call `send`, the program protocol) | `docs/send.md` & `.zh-CN.md`, `docs/integrating/send-program.md` & `.zh-CN.md`, `docs/integrating/blog-endpoint.md` & `.zh-CN.md` with `examples/blog-endpoint`, `docs/settings.md` & `.zh-CN.md`, `docs/agent-guide.md` & `.zh-CN.md`, `plugins/README.md`, `docs/references/architecture.md`, and `e2e/README.md`. |
-| Where new artifacts go, a settings key, `open-artifacts config`, or a shipped profile's `policy.artifacts` | `docs/settings.md` & `.zh-CN.md`, `plugins/README.md` and the app's `plugins/<app>/README.md`, `docs/spec/profile.md` & `.zh-CN.md`, `docs/references/architecture.md`. |
+| The `open-handoff agents` command (its subcommands, states, drivers, messages, variables) or Desktop's Agent plugins page | `plugins/README.md` (Install and upgrade), the app's `plugins/<app>/README.md`, `docs/agent-guide.md` & `.zh-CN.md`, `docs/settings.md` & `.zh-CN.md`, `README.md` & `README.zh-CN.md`, `docs/references/architecture.md`, `docs/references/build-test-release.md`, `e2e/README.md`. |
+| Where a doc can be sent (a service, its settings, fields or limits, the Send targets section, Send to on the Export page, `open-handoff send`, Artifact call `send`, the program protocol) | `docs/send.md` & `.zh-CN.md`, `docs/integrating/send-program.md` & `.zh-CN.md`, `docs/integrating/blog-endpoint.md` & `.zh-CN.md` with `examples/blog-endpoint`, `docs/settings.md` & `.zh-CN.md`, `docs/agent-guide.md` & `.zh-CN.md`, `plugins/README.md`, `docs/references/architecture.md`, and `e2e/README.md`. |
+| Where new artifacts go, a settings key, `open-handoff config`, or a shipped profile's `policy.artifacts` | `docs/settings.md` & `.zh-CN.md`, `plugins/README.md` and the app's `plugins/<app>/README.md`, `docs/spec/profile.md` & `.zh-CN.md`, `docs/references/architecture.md`. |
 | Anything counted, sent or shown by the anonymous statistics (fields, names, when, the switch, the notice) | `docs/statistics.md` & `.zh-CN.md` first (it promises exactly what is sent), then `docs/settings.md`, `docs/templates.md`, `docs/agent-guide.md`, `docs/integrating/runtime.md` & their `.zh-CN.md`, `docs/references/architecture.md`. |
 | Self-hosting, remotes, or host plugins | `docs/hosting*.md`, `docs/connecting-agents*.md`, `docs/plugins*.md` (both EN & zh-CN), `packages/host/README.md`. |
 | Build scripts, workspace packages, or release workflow | `AGENTS.md`, `docs/references/build-test-release.md`, `docs/references/architecture.md` (and `CONTRIBUTING.md` when local setup or issue guidelines change). |
@@ -132,13 +133,13 @@ See [docs/references/docs-maintenance.md](docs/references/docs-maintenance.md) f
 
 Every release gets a `CHANGELOG.md` entry written from commit history; the Publish to npm workflow refuses a tag
 without one and uses the entry as the GitHub release notes. The same run commits each agent plugin's build to the
-repository its app installs it from (`scripts/publish-plugin-repo.mjs --all`: `open-artifacts-claude-code`, `-codex`,
-`-copilot`, `-cursor`, `-devin`, `-zcode`, `-hermes`, `-agy`, `-grok`, `-workbuddy`), the Orca plugin to `open-artifacts-orca` and the
-skill to `open-artifacts-skills`, and attaches one `open-artifacts-<app>.zip` per plugin to the GitHub release
-(`bash scripts/package-plugins.sh` preserves the ready-made Doubao Work and Grok Bot ZIPs). Every release also ships Open Artifacts Desktop at the same version, under its own
+repository its app installs it from (`scripts/publish-plugin-repo.mjs --all`: `open-handoff-claude-code`, `-codex`,
+`-copilot`, `-cursor`, `-devin`, `-zcode`, `-hermes`, `-agy`, `-grok`, `-workbuddy`), the Orca plugin to `open-handoff-orca` and the
+skill to `open-handoff-skills`, and attaches one `open-handoff-<app>.zip` per plugin to the GitHub release
+(`bash scripts/package-plugins.sh` preserves the ready-made Doubao Work and Grok Bot ZIPs). Every release also ships Open Handoff Desktop at the same version, under its own
 `desktop-vx.y.z` tag (step 5): nothing tags it for you, and a release without it leaves the app's updater and the
 website's download on the previous Desktop. A release is done when both the Publish to npm and the Desktop release
-workflows have passed for `x.y.z`. The website (open-artifacts.ai) is maintained outside this repository and is deployed
+workflows have passed for `x.y.z`. The website (artifacts.example.com) is maintained outside this repository and is deployed
 separately after a release.
 
 The npm workflow builds in a job without any right to publish, and publishes in one that installs no dependency. Keep it
@@ -150,7 +151,7 @@ run in separate checkouts in parallel. Publication requires all of them. Retry f
 verified candidates, especially if the publisher has already uploaded assets.
 
 On a provisioned release Mac, after pushing the commit to main, start
-`caffeinate -i node "$HOME/.open-artifacts-release/runner/arm.mjs" "$(git rev-parse HEAD)"` in a separate terminal.
+`caffeinate -i node "$HOME/.open-handoff-release/runner/arm.mjs" "$(git rev-parse HEAD)"` in a separate terminal.
 Push both tags when it prints `READY`. If the launcher is missing or the VM cannot start, proceed with the same
 tag push on GitHub. Only Desktop's signing job can use the disposable Mac. Never install an Actions listener on
 the host or put a runner administration token in CI. See `apps/desktop/RELEASING.md` for rehearsal and fallback.
@@ -159,10 +160,10 @@ Keep Copilot's Agent Plugins 1.0.0 paths in sync with `scripts/publish-plugin-re
 [package layout](plugins/copilot/README.md#what-it-adds).
 
 The first release with the anonymous statistics (`docs/statistics.md`) needs the service first: do not tag it before
-<https://open-artifacts.ai/api/v1/stats/templates> answers 200 and <https://open-artifacts.ai/plugins/privacy/> says what
+<https://artifacts.example.com/api/v1/stats/templates> answers 200 and <https://artifacts.example.com/plugins/privacy/> says what
 is sent. Until then the published policy says that nothing is.
 
-1. Raise the version everywhere it is kept (`@openartifactsai/*` packages, `plugins/dsh`, `plugins/pi`, `plugins/omp`, `plugins/opencode`, `plugins/hermes`, every plugin
+1. Raise the version everywhere it is kept (`@openhandoff/*` packages, `plugins/dsh`, `plugins/pi`, `plugins/omp`, `plugins/opencode`, `plugins/hermes`, every plugin
    manifest including `plugins/orca/orca-plugin.json`, `plugins/doubao/plugin.json`, `plugins/grok-bot/plugin.json`, `plugins/kimi/kimi.plugin.json`, `plugins/minimax/.minimax-plugin/plugin.json`, `plugins/trae/.trae-plugin/plugin.json` and `plugins/gemini/plugin.json`, the marketplaces, and `apps/desktop/package.json` with
    `apps/desktop/package-lock.json` share one version).
 2. Run `node scripts/changelog.mjs` to list commits since the last `v*` tag (`node scripts/changelog.mjs <from> <to>`
@@ -186,17 +187,12 @@ is sent. Until then the published policy says that nothing is.
    documented in apps/desktop/RELEASING.md; for 0.28.0 only, dispatch from main for the macOS test timeout fix.
    For 0.31.1, dispatch from main so both platforms use the missing library response declaration for typechecking.
    Each retry packages the original tag.
-6. 0.23.0 only (the rename): new npm names are claimed first with `node scripts/publish-npm.mjs --claim`. Once the
-   workflow has passed, from a computer signed in to npm: `node scripts/build-npm.mjs --legacy`,
-   `node scripts/publish-npm.mjs --legacy` (the bridge packages under the old names), then
-   `node scripts/publish-npm.mjs --deprecate-legacy`; `--dry-run` first for each. See
-   `docs/references/build-test-release.md` (Releasing, step 8).
 
 Desktop's package and lockfile share the runtime version. Its `desktop-vx.y.z` tag (step 5) triggers
 `.github/workflows/desktop-release.yml`: the macOS build (Developer ID signing, notarization, native checks) and the
 Windows x64 build (Squirrel installer and portable ZIP, unsigned, native checks), published together as immutable
-GitHub assets. Release packaging also generates `open-artifacts-updates-darwin-arm64.json` from the signed ZIP for the
-desktop updater, plus the files Open Artifact 0.19.x apps update from (`desktop-updates-darwin-arm64.json`, the ZIP
+GitHub assets. Release packaging also generates `open-handoff-updates-darwin-arm64.json` from the signed ZIP for the
+desktop updater, plus the files Open Handoff 0.19.x apps update from (`desktop-updates-darwin-arm64.json`, the ZIP
 under its old name). Use `mode=validate` before the first release; secrets live in `macos-release`. See
 `apps/desktop/RELEASING.md` (EN / zh-CN).
 

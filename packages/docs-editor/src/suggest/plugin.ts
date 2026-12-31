@@ -3,8 +3,8 @@
  * block given a sign. It also
  * follows the caret and the pointer into suggestions, and lets the undo keys take back a decision made right before.
  */
-import { uiText } from '@openartifactsai/ui/language';
-import { type Block, findBlock } from '@openartifactsai/docs-core';
+import { uiText } from '@openhandoff/ui/language';
+import { type Block, findBlock } from '@openhandoff/docs-core';
 import { keymap } from 'prosemirror-keymap';
 import type { Node as PMNode } from 'prosemirror-model';
 import { type EditorState, Plugin, PluginKey, type Transaction } from 'prosemirror-state';
@@ -21,7 +21,7 @@ import { refreshOpenSuggestions } from './model.ts';
 import { rangesOf, suggestionAt } from './positions.ts';
 import { getSuggest, setSuggest, showNotice } from './store.ts';
 import { suggestingNow } from './mode.ts';
-import { announce } from '@openartifactsai/editor-kit';
+import { announce } from '@openhandoff/editor-kit';
 
 /** What the page tells the plugin to draw. */
 export interface SuggestUi {

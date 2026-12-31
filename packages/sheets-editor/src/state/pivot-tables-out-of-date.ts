@@ -3,7 +3,7 @@ import { isSameCell } from '../selection/model.ts';
 import { withNoEffects } from './transitions.ts';
 import { queueEdit, IF_QUEUED_DEFAULTS } from '../model/edit-effects.ts';
 import { cellRefOf, cellPlaceOf } from '../model/workbook.ts';
-import type { PivotTable, PivotTableAtAnswer, Refused, SheetId, TableOfASheet } from '@openartifactsai/sheets-core';
+import type { PivotTable, PivotTableAtAnswer, Refused, SheetId, TableOfASheet } from '@openhandoff/sheets-core';
 import type { PageState } from './initial-state.ts';
 import type { CellId, WorkbookReads } from '../model/workbook.ts';
 import type { PageTransition } from './transitions.ts';

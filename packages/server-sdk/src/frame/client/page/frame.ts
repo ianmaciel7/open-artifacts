@@ -5,7 +5,7 @@
 
 import type { FrameBoot } from '../../wire.ts';
 
-export const boot: Partial<FrameBoot> = (window as Window & { __OPEN_ARTIFACTS_FRAME?: FrameBoot }).__OPEN_ARTIFACTS_FRAME || {};
+export const boot: Partial<FrameBoot> = (window as Window & { __OPEN_HANDOFF_FRAME?: FrameBoot }).__OPEN_HANDOFF_FRAME || {};
 export const SHELL = boot.shellOrigin || '';
 export const parentWin = window.parent;
 export const framed = !!SHELL && !!parentWin && parentWin !== window;
@@ -113,7 +113,7 @@ export const openedPath = typeof named.path === 'string' ? withoutIndex(named.pa
 export const tab = typeof named.tab === 'string' && /^[0-9a-z]{1,32}$/.test(named.tab) ? named.tab : null;
 
 /**
- * The address has a fragment that says where to be. A page with `<meta name="open-artifacts:fragment" content="no-jump">`
+ * The address has a fragment that says where to be. A page with `<meta name="open-handoff:fragment" content="no-jump">`
  * keeps its own state there: a fragment that names nothing on it is no place to go (a comment's still is).
  */
 export const hasFragment = (): boolean => {
@@ -126,7 +126,7 @@ export const hasFragment = (): boolean => {
 };
 /** The fragment is what the page keeps there for itself: it says so, and names nothing on the page. */
 export function fragmentIsState(fragment: string): boolean {
-  const metas = document.querySelectorAll('meta[name="open-artifacts:fragment" i]');
+  const metas = document.querySelectorAll('meta[name="open-handoff:fragment" i]');
   if (metas[metas.length - 1]?.getAttribute('content')?.trim().toLowerCase() !== 'no-jump') return false;
   return fragmentIds(fragment).every((id) => document.getElementById(id) === null && document.getElementsByName(id).length === 0);
 }

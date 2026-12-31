@@ -1,9 +1,9 @@
 // Pi: the real `pi` command (on PATH) loading the extension in plugins/pi (`pi -e plugins/pi`), against a real daemon
-// (`open-artifacts daemon run`, from source) in a temporary OPEN_ARTIFACTS_HOME. The model is a scripted local endpoint
+// (`open-handoff daemon run`, from source) in a temporary OPEN_HANDOFF_HOME. The model is a scripted local endpoint
 // (OpenAI chat completions, streamed) named in a models.json of a temporary Pi agent folder (PI_CODING_AGENT_DIR), so
 // nothing reaches the network, and the person's own Pi settings, sessions and sign-ins are not read.
 //
-//  (a) Print mode (`pi -p`): the model starts with the small tool `open_artifacts` and a short text; it calls it, and in
+//  (a) Print mode (`pi -p`): the model starts with the small tool `open_handoff` and a short text; it calls it, and in
 //      the same turn is offered Artifact, ArtifactData and ArtifactComments with the daemon's own schemas, and has read
 //      their instructions in the call's answer; it calls Artifact {action: "list"}, the
 //      call reaches the daemon as the Pi session (the daemon lists harness `pi` with that session attached while the
@@ -11,14 +11,14 @@
 //  (b) A daemon error: Artifact {action: "read"} of an artifact that does not exist comes back to the model as a
 //      failed tool result with the daemon's code. (Arguments the schema refuses never reach the daemon: Pi checks
 //      them against the daemon's schemas first.)
-//  (c) RPC mode (`pi --mode rpc`, kept running): `open-artifacts doctor --harness pi --session <id> --json`, the
+//  (c) RPC mode (`pi --mode rpc`, kept running): `open-handoff doctor --harness pi --session <id> --json`, the
 //      conformance script, passes every step; its wake (a request from the page, the owner's words) starts a Pi turn
 //      whose last message is a user message with the doctor's text, and whose request has the three tools.
-//  (d) With the artifact tools left out of the run (`--exclude-tools`), the prompt has no Open Artifacts section; with
+//  (d) With the artifact tools left out of the run (`--exclude-tools`), the prompt has no Open Handoff section; with
 //      only some of them left out, the section names no tool the model does not have.
 //  (e) An ordinary turn has the small tool and the short text alone, also when its session goes on in another process;
-//      `/open-artifacts` brings the three tools and the whole text in that request, and the session keeps them. With
-//      OPEN_ARTIFACTS_LOADING=always an ordinary turn has them from the start.
+//      `/open-handoff` brings the three tools and the whole text in that request, and the session keeps them. With
+//      OPEN_HANDOFF_LOADING=always an ordinary turn has them from the start.
 //
 // Skipped, saying why, when `pi` is not on PATH or Node.js is older than Pi needs (22.19).
 //
@@ -29,17 +29,17 @@ import { createServer } from 'node:http';
 import { createServer as createNetServer } from 'node:net';
 import path from 'node:path';
 import { after, before, describe, it } from 'node:test';
-import { api, readDaemon } from '@openartifactsai/harness-kit';
-import { ENTRY_TOOL, TOOL_DEFINITIONS } from '@openartifactsai/protocol';
+import { api, readDaemon } from '@openhandoff/harness-kit';
+import { ENTRY_TOOL, TOOL_DEFINITIONS } from '@openhandoff/protocol';
 import { until } from './lib/http.mjs';
 import { writeNoteType } from './lib/sample-pages.mjs';
 import { removeTmp, repoRoot, tmpDir } from './lib/target.mjs';
 
 const T = { timeout: 180000 };
-const CLI = path.join(repoRoot, 'packages', 'daemon', 'src', 'bin', 'open-artifacts.ts');
+const CLI = path.join(repoRoot, 'packages', 'daemon', 'src', 'bin', 'open-handoff.ts');
 // OA_E2E_PI_EXTENSION points the suite at another copy, such as the staged npm package installed in a folder.
 const EXTENSION = process.env.OA_E2E_PI_EXTENSION ? path.resolve(process.env.OA_E2E_PI_EXTENSION) : path.join(repoRoot, 'plugins', 'pi');
-const WAKE_TEXT = 'open-artifacts doctor is checking';
+const WAKE_TEXT = 'open-handoff doctor is checking';
 
 /** Why this suite cannot run here, or false. */
 function skipReason() {
@@ -134,14 +134,14 @@ async function scriptedModel(reply) {
 const lastOf = body => body.messages.at(-1);
 const toolResults = body => body.messages.filter(m => m.role === 'tool');
 const systemOf = body => body.messages.filter(m => m.role === 'system' || m.role === 'developer').map(m => textOf(m.content)).join('\n');
-/** What a request has of Open Artifacts: its tools, by name, and the section of the system prompt. */
+/** What a request has of Open Handoff: its tools, by name, and the section of the system prompt. */
 const OURS = [...TOOL_DEFINITIONS.map(d => d.name), ENTRY_TOOL];
 const toolOf = (body, name) => (body.tools ?? []).find(t => t.function?.name === name);
 const offered = body => OURS.filter(name => toolOf(body, name));
-const sectionOf = body => /<open_artifacts>[\s\S]*<\/open_artifacts>/.exec(systemOf(body))?.[0] ?? '';
+const sectionOf = body => /<open_handoff>[\s\S]*<\/open_handoff>/.exec(systemOf(body))?.[0] ?? '';
 const sizeOf = body => sectionOf(body).length + JSON.stringify(offered(body).map(name => toolOf(body, name))).length;
-/** The start of `open_artifacts`'s answer. */
-const ENTERED = /^This session has the Open Artifacts tools now/;
+/** The start of `open_handoff`'s answer. */
+const ENTERED = /^This session has the Open Handoff tools now/;
 const THREE = TOOL_DEFINITIONS.map(d => d.name);
 
 describe('pi: the extension in the real pi against a real daemon', { skip }, () => {
@@ -170,7 +170,7 @@ describe('pi: the extension in the real pi against a real daemon', { skip }, () 
         return { text: `tool said: ${textOf(last.content).slice(0, 2000)}` };
       }
       const asked = textOf(body.messages.findLast(m => m.role === 'user')?.content);
-      const args = asked.includes('LIST') ? { action: 'list' } : asked.includes('BAD') ? { action: 'read', url: 'open-artifacts://artifact/no-such-artifact' } : null;
+      const args = asked.includes('LIST') ? { action: 'list' } : asked.includes('BAD') ? { action: 'read', url: 'open-handoff://artifact/no-such-artifact' } : null;
       if (!args) return { text: 'Got it.' };
       // As a model would: with only the small tool, that one first.
       return offered(body).includes('Artifact') ? { tool: 'Artifact', args } : { tool: ENTRY_TOOL };
@@ -191,19 +191,19 @@ describe('pi: the extension in the real pi against a real daemon', { skip }, () 
 
     ctx.env = {
       ...process.env,
-      OPEN_ARTIFACTS_HOME: ctx.home,
-      OPEN_ARTIFACTS_USER_TYPES: types,
-      OPEN_ARTIFACTS_BUILTIN_TYPES: builtin,
-      OPEN_ARTIFACTS_BROWSER: 'none',
-      OPEN_ARTIFACTS_IDLE_MS: '0',
-      OPEN_ARTIFACTS_WAKE_MERGE_MS: '20',
+      OPEN_HANDOFF_HOME: ctx.home,
+      OPEN_HANDOFF_USER_TYPES: types,
+      OPEN_HANDOFF_BUILTIN_TYPES: builtin,
+      OPEN_HANDOFF_BROWSER: 'none',
+      OPEN_HANDOFF_IDLE_MS: '0',
+      OPEN_HANDOFF_WAKE_MERGE_MS: '20',
       PI_CODING_AGENT_DIR: ctx.agentDir,
       PI_OFFLINE: '1',
       PI_SKIP_VERSION_CHECK: '1',
     };
-    for (const name of ['OPEN_ARTIFACTS_EXTRA_TYPES', 'OPEN_ARTIFACTS_SHELL_DIR', 'OPEN_ARTIFACTS_HOME_DIR', 'OPEN_ARTIFACTS_REMOTE', 'OPEN_ARTIFACTS_REMOTE_TOKEN', 'OPEN_ARTIFACTS_HARNESS', 'OPEN_ARTIFACTS_SESSION', 'OPEN_ARTIFACTS_LOADING']) delete ctx.env[name];
+    for (const name of ['OPEN_HANDOFF_EXTRA_TYPES', 'OPEN_HANDOFF_SHELL_DIR', 'OPEN_HANDOFF_HOME_DIR', 'OPEN_HANDOFF_REMOTE', 'OPEN_HANDOFF_REMOTE_TOKEN', 'OPEN_HANDOFF_HARNESS', 'OPEN_HANDOFF_SESSION', 'OPEN_HANDOFF_LOADING']) delete ctx.env[name];
     // The extension connects to this daemon; with none running a tool call would start this one too.
-    ctx.env.OPEN_ARTIFACTS_DAEMON_BIN = CLI;
+    ctx.env.OPEN_HANDOFF_DAEMON_BIN = CLI;
     ctx.daemonLog = '';
     ctx.daemon = spawn(process.execPath, [CLI, 'daemon', 'run', '--port', String(await freePort())], { env: ctx.env, cwd: ctx.workspace, stdio: ['ignore', 'pipe', 'pipe'] });
     ctx.daemon.stdout.on('data', chunk => (ctx.daemonLog += chunk));
@@ -242,7 +242,7 @@ describe('pi: the extension in the real pi against a real daemon', { skip }, () 
     }
     const results = toolResults(requests.at(-1));
     assert.equal(results.length, 2);
-    assert.match(textOf(results[0].content), /<open_artifacts>[\s\S]*Artifact \{action: "quickstart"\}[\s\S]*<\/open_artifacts>$/);
+    assert.match(textOf(results[0].content), /<open_handoff>[\s\S]*Artifact \{action: "quickstart"\}[\s\S]*<\/open_handoff>$/);
     assert.match(textOf(results[1].content), /"artifacts"|"items"|\[/);
     assert.match(result.stdout, /tool said:/);
 
@@ -253,9 +253,9 @@ describe('pi: the extension in the real pi against a real daemon', { skip }, () 
     assert.ok(session, `no pi session for ${ctx.workspace}: ${JSON.stringify(listing.sessions)}`);
     assert.equal(session.status === 'running' || session.status === 'idle', true);
 
-    const skill = path.join(ctx.home, 'skills', 'pi', 'open-artifacts', 'SKILL.md');
+    const skill = path.join(ctx.home, 'skills', 'pi', 'open-handoff', 'SKILL.md');
     assert.ok(fs.existsSync(skill), 'the skill was not written for Pi');
-    assert.match(fs.readFileSync(skill, 'utf8'), /^name: open-artifacts$/m);
+    assert.match(fs.readFileSync(skill, 'utf8'), /^name: open-handoff$/m);
   });
 
   it('(b) a daemon error comes back to the model as a failed call', T, async () => {
@@ -308,11 +308,11 @@ describe('pi: the extension in the real pi against a real daemon', { skip }, () 
     const from = ctx.model.requests.length;
     const none = await pi(['--exclude-tools', 'Artifact,ArtifactData,ArtifactComments', '-p', 'Say hello']);
     assert.equal(none.code, 0, `pi failed:\n${none.stdout}\n${none.stderr}`);
-    const some = await pi(['--exclude-tools', 'ArtifactData,ArtifactComments', '-p', '/skill:open-artifacts a deck']);
+    const some = await pi(['--exclude-tools', 'ArtifactData,ArtifactComments', '-p', '/skill:open-handoff a deck']);
     assert.equal(some.code, 0, `pi failed:\n${some.stdout}\n${some.stderr}`);
     const [without, partly] = ctx.model.requests.slice(from);
     assert.deepEqual(offered(without), []);
-    assert.doesNotMatch(systemOf(without), /open_artifacts/);
+    assert.doesNotMatch(systemOf(without), /open_handoff/);
     assert.deepEqual(offered(partly), ['Artifact']);
     assert.match(sectionOf(partly), /Artifact \{action: "quickstart"\}/);
     assert.doesNotMatch(sectionOf(partly), /ArtifactData|ArtifactComments/);
@@ -333,19 +333,19 @@ describe('pi: the extension in the real pi against a real daemon', { skip }, () 
     const [later] = await ask([...session, '--continue', '-p', 'And 3 + 3?']);
     assert.ok(later.messages.length > ordinary.messages.length, 'the session did not go on');
     assert.deepEqual([offered(later), sectionOf(later)], [[ENTRY_TOOL], sectionOf(ordinary)]);
-    const [asked] = await ask([...session, '--continue', '-p', '/skill:open-artifacts a deck']);
+    const [asked] = await ask([...session, '--continue', '-p', '/skill:open-handoff a deck']);
     assert.deepEqual(offered(asked), OURS);
     assert.match(sectionOf(asked), /Artifact \{action: "quickstart"\}/);
     const [kept] = await ask([...session, '--continue', '-p', 'Thanks']);
     assert.deepEqual([offered(kept), sectionOf(kept)], [OURS, sectionOf(asked)]);
 
-    const [always] = await ask(['--no-session', '-p', 'What is 2 + 2?'], { OPEN_ARTIFACTS_LOADING: 'always' });
+    const [always] = await ask(['--no-session', '-p', 'What is 2 + 2?'], { OPEN_HANDOFF_LOADING: 'always' });
     assert.deepEqual([offered(always), sectionOf(always)], [THREE, sectionOf(asked)]);
-    console.log(`# pi: Open Artifacts in an ordinary request: ${sizeOf(ordinary)} characters, ${sizeOf(always)} with OPEN_ARTIFACTS_LOADING=always`);
+    console.log(`# pi: Open Handoff in an ordinary request: ${sizeOf(ordinary)} characters, ${sizeOf(always)} with OPEN_HANDOFF_LOADING=always`);
     assert.ok(sizeOf(ordinary) * 5 < sizeOf(always), `${sizeOf(ordinary)} of ${sizeOf(always)} characters`);
   });
 
-  it('(f) /open-artifacts in Pi\'s own input brings the tools in that request', T, async () => {
+  it('(f) /open-handoff in Pi\'s own input brings the tools in that request', T, async () => {
     const from = ctx.model.requests.length;
     const rpc = spawn('pi', ['--offline', '--provider', 'scripted', '--model', 'scripted-model', '-e', EXTENSION, '--no-session', '--mode', 'rpc'], { env: ctx.env, cwd: ctx.workspace, stdio: ['pipe', 'pipe', 'pipe'] });
     let log = '';
@@ -361,7 +361,7 @@ describe('pi: the extension in the real pi against a real daemon', { skip }, () 
       };
       assert.deepEqual(offered(await said('Hello there')), [ENTRY_TOOL]);
       await sleep(300);
-      const asked = await said('/open-artifacts a deck about owls', 'a deck about owls');
+      const asked = await said('/open-handoff a deck about owls', 'a deck about owls');
       assert.deepEqual(offered(asked), OURS);
       assert.match(sectionOf(asked), /Artifact \{action: "quickstart"\}/);
     } finally {

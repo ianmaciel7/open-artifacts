@@ -3,7 +3,7 @@ import { history, isHistoryTransaction, redo as redoStep, undo as undoStep } fro
 import type { Fragment, Node } from 'prosemirror-model';
 import { type Command, type EditorState, Plugin, PluginKey, type Transaction } from 'prosemirror-state';
 import { ReplaceStep, type Step, type StepMap } from 'prosemirror-transform';
-import { uiText } from '@openartifactsai/ui/language';
+import { uiText } from '@openhandoff/ui/language';
 
 export const HISTORY_WORDS = {
   rewritten: uiText('Nothing more to undo here because the text changed after you edited it.'),

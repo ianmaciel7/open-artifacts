@@ -1,4 +1,4 @@
-import { holdPull } from '@openartifactsai/ui/pull-refresh';
+import { holdPull } from '@openhandoff/ui/pull-refresh';
 import * as React from 'react';
 
 export const COARSE_OR_HOVERLESS_MEDIA_QUERY = '(pointer: coarse), (hover: none)';

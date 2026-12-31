@@ -2,7 +2,7 @@
 
 [English](embed.md)
 
-本页列出作品的 Shell（或首页）与显示它的应用之间的消息，以及 `@openartifactsai/harness-kit/embed` 的 API。类型在 `packages/protocol/src/shell.ts`（`HostToShell`、`ShellToHost`、`HomeToHost`）。要知道怎么用它们，读[在你的界面里显示页面](../integrating/embedding.zh-CN.md)。
+本页列出作品的 Shell（或首页）与显示它的应用之间的消息，以及 `@openhandoff/harness-kit/embed` 的 API。类型在 `packages/protocol/src/shell.ts`（`HostToShell`、`ShellToHost`、`HomeToHost`）。要知道怎么用它们，读[在你的界面里显示页面](../integrating/embedding.zh-CN.md)。
 
 ## 通道
 
@@ -14,9 +14,9 @@
 | 框架 | 在你的页面和 Shell 的 iframe 之间用 `window.postMessage`。Shell 把 `shell_hello` 发给 `*`；之后的每条消息都只发给宿主的源。 |
 | 顶层视图 | 经由 daemon。以 `?oa_view=<ticket>` 加载的 Shell 认领票据；它说的话以 `shell.event` 到达你的适配器；你用 `shell.command` 回答。源无法声明的宿主（`file://` 页面）可以在自己的 iframe 里加载带票据的地址：这个 Shell 同样经由 daemon 通信，不向父框架打招呼，也不听父框架的消息。 |
 
-每条消息都是一个对象，用键 `openArtifacts` 给出它的名字。宿主协议版本：`1`（`HOST_PROTOCOL`）。文本字段截断到 8000 个字符（`MAX_HOST_TEXT`）。
+每条消息都是一个对象，用键 `openHandoff` 给出它的名字。宿主协议版本：`1`（`HOST_PROTOCOL`）。文本字段截断到 8000 个字符（`MAX_HOST_TEXT`）。
 
-改名前（0.22 及以前）这个键是 `openArtifact`。Shell、首页和 kit 发消息时两个键都带，收到只有 `openArtifact` 的消息也当作有 `openArtifacts` 来读，所以用旧版 kit 的宿主和新版 Shell（或反过来）仍能互相听懂。请写 `openArtifacts`；改名前的 Shell 也可能把作品写成 `open-artifact://artifact/<id>`。
+改名前（0.22 及以前）这个键是 `openHandoff`。Shell、首页和 kit 发消息时两个键都带，收到只有 `openHandoff` 的消息也当作有 `openHandoff` 来读，所以用旧版 kit 的宿主和新版 Shell（或反过来）仍能互相听懂。请写 `openHandoff`；改名前的 Shell 也可能把作品写成 `open-handoff://artifact/<id>`。
 
 ## 宿主 → Shell
 
@@ -25,7 +25,7 @@
 | `host_hello` | `caps`（`sessions?`、`toolbar?`、`artifacts?`、`message?`、`switcher?`、`home?`、`browser?`）、`agentName?`、`harness?`、`protocol?`、`theme?`（`scheme`、`accent?`）、`destinations?`（`id`、`label`；最多 8 个）、`library?`（`harness?`、`workspace?`）、`sidebar?`（`true` 显示，`false` 收起）、`shown?`（你把视图收起来但仍让它保持加载时为 `false`）、`language?`（BCP 47 语言标签；不是语言标签的会被去掉） | 对 `shell_hello` 或 `home_hello` 的回答；主题变化（不带 `accent` 的主题会收回之前主题设的 accent）、你的侧栏打开或收起、你把视图收起来或重新显示、用户切换应用语言时再发一次 |
 | `goto` | `hash` | 显示这个位置；Shell 用 `place` 回答。作品还在加载时发的会先存着，能跳过去时再执行（以最后一个为准；0.40.3 及更早的 Shell 会丢掉） |
 
-`caps.sessions`：你能新建和打开会话。`caps.toolbar`：你画自己的工具栏，所以 Shell 隐藏它的关闭按钮。`caps.message`（只对首页，和 `artifacts` 一起用）：页面开在一个对话旁边，你会把消息放进这个对话；这时开始表单只提供**在这个对话里开始**，不列别的 agent。`caps.switcher`：你的应用自己列出和切换作品，所以 Shell 的标题菜单里没有“Switch artifact”（连同“All artifacts”）。`caps.home`：你的应用有可以回去的首页（它的作品库），所以 Shell 顶栏的标题左边多一个首页按钮，右边不再有关闭按钮；首页按钮发送 `close`，和关闭按钮一样（离开会丢失工作时先问人）。有 `caps.toolbar` 时它被忽略。`caps.browser`：你在电脑的浏览器里打开页面，你的视图自己不开标签页，所以标题菜单用“在浏览器中打开”（Open in browser）代替“在新标签页打开”（Open in new tab），选它发送 `open_browser`。`caps.artifacts`（仅首页）：点击作品发送 `open_artifact`，而不是跳转。`library`（仅首页）：只列出该 harness 的作品（按所属会话的 harness），或该目录的作品：所属会话在这个目录里工作，作品的文件夹在它之下，或者作品是为包含这个目录、或位于这个目录之内的项目创建的（所以放在用户 Open Artifacts 文件夹里的作品，仍然列在它的项目下）。
+`caps.sessions`：你能新建和打开会话。`caps.toolbar`：你画自己的工具栏，所以 Shell 隐藏它的关闭按钮。`caps.message`（只对首页，和 `artifacts` 一起用）：页面开在一个对话旁边，你会把消息放进这个对话；这时开始表单只提供**在这个对话里开始**，不列别的 agent。`caps.switcher`：你的应用自己列出和切换作品，所以 Shell 的标题菜单里没有“Switch artifact”（连同“All artifacts”）。`caps.home`：你的应用有可以回去的首页（它的作品库），所以 Shell 顶栏的标题左边多一个首页按钮，右边不再有关闭按钮；首页按钮发送 `close`，和关闭按钮一样（离开会丢失工作时先问人）。有 `caps.toolbar` 时它被忽略。`caps.browser`：你在电脑的浏览器里打开页面，你的视图自己不开标签页，所以标题菜单用“在浏览器中打开”（Open in browser）代替“在新标签页打开”（Open in new tab），选它发送 `open_browser`。`caps.artifacts`（仅首页）：点击作品发送 `open_handoff`，而不是跳转。`library`（仅首页）：只列出该 harness 的作品（按所属会话的 harness），或该目录的作品：所属会话在这个目录里工作，作品的文件夹在它之下，或者作品是为包含这个目录、或位于这个目录之内的项目创建的（所以放在用户 Open Handoff 文件夹里的作品，仍然列在它的项目下）。
 
 ## Shell → 宿主
 
@@ -75,16 +75,16 @@ Motion 可接收 `#page-<id>`、`#version-<id>`、`#watch` 和 `#t2.5` 这样的
 | --- | --- |
 | `home_hello` | —（加载时发给 `*`） |
 | `home_ready` | — |
-| `open_artifact` | `url`、`id`、`title`、`type`、`message?`（只在有 `caps.message` 时，最多 8,000 个字符，`MAX_HOST_TEXT`：用户点了**在这个对话里开始**；显示作品，并以用户的名义把这段话放进对话） |
+| `open_handoff` | `url`、`id`、`title`、`type`、`message?`（只在有 `caps.message` 时，最多 8,000 个字符，`MAX_HOST_TEXT`：用户点了**在这个对话里开始**；显示作品，并以用户的名义把这段话放进对话） |
 | `open_session`、`new_session` | 与 Shell 发的相同 |
 
 ## 作品页面 → Shell：初始视图与保存
 
-使用 `@openartifactsai/runtime` 的编辑器可以同时申请多项能力。1.5 秒内一项答复都没收到时，编辑器会回退到本地提供方。页面线程上的长任务（同站点的 Shell 与页面共用这个线程）在这段等待里最多算 0.3 秒。
+使用 `@openhandoff/runtime` 的编辑器可以同时申请多项能力。1.5 秒内一项答复都没收到时，编辑器会回退到本地提供方。页面线程上的长任务（同站点的 Shell 与页面共用这个线程）在这段等待里最多算 0.3 秒。
 只要收到一条 `cap_grant`（包括拒绝），就能确认 Shell 在处理申请。每项 `use()` 从调用时起默认最多等 10 秒，等各自的答复。
 某项被拒绝或超时后，本次页面加载期间再次申请该项仍会得到 `null`。
 
-页面通过 `@openartifactsai/runtime` 的 `connectShell()` 连接调用 `report(...)`，发送 `ChromeReport`（chrome 协议 1）。这些报告在作品页面与 Shell 之间传递，与上面的宿主消息分开。
+页面通过 `@openhandoff/runtime` 的 `connectShell()` 连接调用 `report(...)`，发送 `ChromeReport`（chrome 协议 1）。这些报告在作品页面与 Shell 之间传递，与上面的宿主消息分开。
 
 - `peers` 和 `following` 说明在场的人及当前跟随对象。`leading` 存在时，成员菜单可发送 `{cmd: "lead", on: true}` 邀请大家跟随，`false` 取消邀请。`{cmd: "follow", key}` 用成员键选择对象，用 `null` 停止。
 - `shareNotice` 带有 `tone: "warning"`、`text` 和可选的 `action: {id, label}`。点击操作后，Shell 关闭分享面板并发送 `{cmd: "share_notice", action: id}`。只接受 `publish` 和 `sources`。页面重新检查权限和当前状态。
@@ -92,11 +92,11 @@ Motion 可接收 `#page-<id>`、`#version-<id>`、`#watch` 和 `#t2.5` 这样的
 
 - `ready: false` 让 Shell 在初始视图上保留加载遮罩。在框架加载前发送，视图恢复后再发送 `ready: true`。省略 `ready` 也会显示页面。文档一旦显示，后续的 `false` 报告不能再次遮住它；即使页面始终没有就绪，Shell 也会在 `CHROME_READY_TIMEOUT_MS`（10 秒）后移除遮罩。
 - `saved: 'saving'` 包括仍在等待防抖写入的编辑。Shell 只在持续 500 毫秒后显示“Saving…”。保存失败才使用 `saved: 'unsaved'`；没有保存状态可报告时省略 `saved`。
-- `shellArtifactId()` 和 `ShellConnection.artifactId` 读取框架页面 URL 中稳定的 `open_artifacts_id`；不在 Shell 内或没有 id 时返回 `null`。用它作为页面记忆状态的键，避免使用每次刷新都会更换令牌的云端页面路径；它不是授权凭据。
+- `shellArtifactId()` 和 `ShellConnection.artifactId` 读取框架页面 URL 中稳定的 `open_handoff_id`；不在 Shell 内或没有 id 时返回 `null`。用它作为页面记忆状态的键，避免使用每次刷新都会更换令牌的云端页面路径；它不是授权凭据。
 
-## 页面里嵌入的作品（`open_artifacts_embed=1`）
+## 页面里嵌入的作品（`open_handoff_embed=1`）
 
-在本机上，页面作品可以在自己的某个元素里显示另一件作品（`use('embed')`，见页面类型的 `capabilities.md`）。页面的运行时在元素的封闭 shadow root 里框住那件作品的 Shell：`/a/<id>?toolbar=0&ask=0&open_artifacts_embed=1`（页面要求只读时加 `open_artifacts_card=read`，打开首页以外的页面时加 `path`，`open_artifacts_host=<id>` 是嵌入它的作品的 id，页面用 `embed.host()` 读到，最后带上那部分的片段或路由）。这个 Shell 和框住它的页面之间有四条自己的消息：
+在本机上，页面作品可以在自己的某个元素里显示另一件作品（`use('embed')`，见页面类型的 `capabilities.md`）。页面的运行时在元素的封闭 shadow root 里框住那件作品的 Shell：`/a/<id>?toolbar=0&ask=0&open_handoff_embed=1`（页面要求只读时加 `open_handoff_card=read`，打开首页以外的页面时加 `path`，`open_handoff_host=<id>` 是嵌入它的作品的 id，页面用 `embed.host()` 读到，最后带上那部分的片段或路由）。这个 Shell 和框住它的页面之间有四条自己的消息：
 
 | 消息 | 方向 | 字段 | |
 | --- | --- | --- | --- |
@@ -105,18 +105,18 @@ Motion 可接收 `#page-<id>`、`#version-<id>`、`#watch` 和 `#t2.5` 这样的
 | `embed_emit` | Shell → 页面 | `data`（不超过 64 KB 的 JSON，`MAX_EMBED_EMIT_BYTES`） | 被嵌页面发出时 |
 | `embed_part` | Shell → 页面 | `found`（布尔） | 地址指的那部分不在时发 `false`，回来时发 `true` |
 
-- 只有地址带 `open_artifacts_embed=1`、没有视图票据的 Shell 才收 `embed_input`，而且只收父窗口发来的。这条消息的源就是 `embed_size` 和 `embed_emit` 发往的源。收到 `embed_input` 之前，Shell 保留最近的高度和最先的 32 条消息。
+- 只有地址带 `open_handoff_embed=1`、没有视图票据的 Shell 才收 `embed_input`，而且只收父窗口发来的。这条消息的源就是 `embed_size` 和 `embed_emit` 发往的源。收到 `embed_input` 之前，Shell 保留最近的高度和最先的 32 条消息。
 - Shell 把 `embed_input` 转给自己的页面框（页面框每次载入后再发一次），并把页面的 `embed_size` 和 `embed_emit` 往上转。只有页面作品的内层 Shell 读 `embed_input`，并以 `embed.input()` 交给页面。
 - 嵌入它的页面是未声明宿主：它用只带 `theme` 的 `host_hello` 回答 `shell_hello`，由类型做成的作品因此跟随页面的明暗（页面作品保持自己的配色）。适配器声明了源时，它会被拒绝，嵌入保持访问者的明暗。
 - 嵌入中的 Shell 不给页面白板端口，它的页面也不能再嵌入（`nested`）。
-- `embed_part` 由地址里带了某一部分（`#artboard-…`、`#play-…`、`#page-…`、`#slide-…`）的编辑器发出：设计、白板、动画和幻灯片；显示在嵌入或卡片里的页面也会发，说的是它的 `#name`。编辑器在内容载入后才判断；那部分连续缺了一秒、且没有人正在里面打字或拖动时才报缺失，一回来就发 `found: true`。页面框载入新文档视为已找到。嵌入它的页面保留框架但不显示，改为一行说明和 Open。本机画布上的实时卡片（`open_artifacts_card=read` 或 `edit`）从它框住的 Shell 收到同一条消息。
+- `embed_part` 由地址里带了某一部分（`#artboard-…`、`#play-…`、`#page-…`、`#slide-…`）的编辑器发出：设计、白板、动画和幻灯片；显示在嵌入或卡片里的页面也会发，说的是它的 `#name`。编辑器在内容载入后才判断；那部分连续缺了一秒、且没有人正在里面打字或拖动时才报缺失，一回来就发 `found: true`。页面框载入新文档视为已找到。嵌入它的页面保留框架但不显示，改为一行说明和 Open。本机画布上的实时卡片（`open_handoff_card=read` 或 `edit`）从它框住的 Shell 收到同一条消息。
 - 实时卡片的 Shell 还会向父窗口发 `embed_escape`（没有字段）：在页面里按了 Escape，而页面没有用它（不是在输入框里按的，没有被阻止，也没有关掉或改变任何东西）。白板收到后把键盘拿回到卡片上。嵌在页面里的页面，它的 Shell 不发这条。
 - 实时卡片里的页面用不上的其他输入，白板也可以接过去，见[下文](#白板上的实时卡片)。
-- 有 `open_artifacts_card=read` 时，页面作品的内层 Shell 给自己的请求加上 `card=read`：服务端把它当作只能查看的访问者，保存、数据写入和评论都会被拒绝。
+- 有 `open_handoff_card=read` 时，页面作品的内层 Shell 给自己的请求加上 `card=read`：服务端把它当作只能查看的访问者，保存、数据写入和评论都会被拒绝。
 
 ### 白板上的实时卡片
 
-白板、设计画布或幻灯片把作品显示成实时卡片（`open_artifacts_card`）时，会说明自己接收哪些输入；页面用不上的这类输入，由卡片的 Shell 交上去。校验函数：`cardTakesOf`、`cardKeyOf`、`cardGestureOf`。
+白板、设计画布或幻灯片把作品显示成实时卡片（`open_handoff_card`）时，会说明自己接收哪些输入；页面用不上的这类输入，由卡片的 Shell 交上去。校验函数：`cardTakesOf`、`cardKeyOf`、`cardGestureOf`。
 
 | 消息 | 方向 | 字段 | |
 | --- | --- | --- | --- |
@@ -131,7 +131,7 @@ Motion 可接收 `#page-<id>`、`#version-<id>`、`#watch` 和 `#t2.5` 这样的
 
 ### 在站点上
 
-在 Open Artifacts 站点上，页面框不住另一件作品的 Shell：页面的框架在内容域名上，而应用的 `/a/<id>` 只允许应用自己框住。所以由页面自己的 Shell 把被嵌的 Shell 画在页面上方、元素所在的位置，页面的内层 Shell 告诉它画在哪里。页面只拿到一个键（`{overlay: key}`），拿不到另一件作品的 id、标题或地址。校验函数：`embedOverlayOf`、`embedEventOf`、`embedRectOf`。
+在 Open Handoff 站点上，页面框不住另一件作品的 Shell：页面的框架在内容域名上，而应用的 `/a/<id>` 只允许应用自己框住。所以由页面自己的 Shell 把被嵌的 Shell 画在页面上方、元素所在的位置，页面的内层 Shell 告诉它画在哪里。页面只拿到一个键（`{overlay: key}`），拿不到另一件作品的 id、标题或地址。校验函数：`embedOverlayOf`、`embedEventOf`、`embedRectOf`。
 
 | 消息 | 方向 | 字段 | |
 | --- | --- | --- | --- |
@@ -141,7 +141,7 @@ Motion 可接收 `#page-<id>`、`#version-<id>`、`#watch` 和 `#t2.5` 这样的
 | `embed_event` | Shell → 内层 Shell | `key`、`event`：`hello`、`size`（`height`、`fills`）、`emit`（`data`）、`part`（`found`）、`refused`（`reason`）、`scroll`（`dx`、`dy`） | 键是页面持有的，就转给页面 |
 
 - 只有站点的 Shell 画叠加框，而且只听自己内容框发来的消息。最多 `MAX_EMBEDS`（12）个，再多的拒绝（`too_many`；页面的运行时会让一个不在视口里的给它让位），嵌入自己所在的作品拒绝（`self`），自己就是嵌入时一概拒绝（`nested`），收不下的 `embed_frame` 也拒绝（`bad_call`）。
-- 叠加框的地址由 Shell 自己拼：自己源上的 `/a/<id>?toolbar=0&ask=0&open_artifacts_embed=1`，`editable` 为 false 时加 `open_artifacts_card=read`，再加 `path` 和写明嵌入方作品的 `open_artifacts_host`，`part` 作为片段。站点对这个请求回 `frame-ancestors 'self'`（以及门户），并像任何 `/a/<id>` 一样检查访问者的权限。
+- 叠加框的地址由 Shell 自己拼：自己源上的 `/a/<id>?toolbar=0&ask=0&open_handoff_embed=1`，`editable` 为 false 时加 `open_handoff_card=read`，再加 `path` 和写明嵌入方作品的 `open_handoff_host`，`part` 作为片段。站点对这个请求回 `frame-ancestors 'self'`（以及门户），并像任何 `/a/<id>` 一样检查访问者的权限。
 - 两个 Shell 同源，它们之间走本机那套消息：`shell_hello`、`embed_size`、`embed_emit`、`embed_part` 向上，`host_hello`（只带主题）和 `embed_input` 向下。被嵌的 Shell 只在父窗口与自己同源时打开这条通道，并发往 `location.origin`。外层 Shell 只收那个叠加框的窗口和源发来的消息。
 - 叠加框有自己的页脚（类型、标题、Open）。只有露出的部分至少 160 × 120 像素、且 500 毫秒内没有移动时，它才接收指针；在此之前，上面有一层挡板吞掉点击。评论模式（`inert`）下，所有按压都穿过它落到页面上。内层 Shell 自己的界面盖在页面上时（评论模式、评论列表、卡片或输入框、问题卡片），它把每个位置都以 `clip: null` 发出，叠加框就不会挡住这些界面。
 - 在叠加框上滚动滚轮或触摸滚动，会以 `scroll`（`dx`、`dy`）回到页面，页面的运行时把元素最近的可滚动祖先（或整个文档）滚动同样的距离。
@@ -150,7 +150,7 @@ Motion 可接收 `#page-<id>`、`#version-<id>`、`#watch` 和 `#t2.5` 这样的
 
 ## 谁是已声明宿主
 
-Shell 读取 `GET /api/open-artifacts.embed`（`hosts`：已连接适配器在 `caps.open.origins` 里声明的源），并判断发送 `host_hello` 的源：
+Shell 读取 `GET /api/open-handoff.embed`（`hosts`：已连接适配器在 `caps.open.origins` 里声明的源），并判断发送 `host_hello` 的源：
 
 | 判定 | 条件 | 效果 |
 | --- | --- | --- |
@@ -219,7 +219,7 @@ daemon 换了端口时，框架里的旧 Shell 没法自己恢复：`on('state')
 
 ## `embedLibrary(iframe, options)`
 
-选项：`url`、`view`（`templates`：只显示“模板”，地址是 `?view=templates#templates`）、`template`（配合它：直接打开 `<slug>@<marketplace>`）、`harness`、`workspace`、`agentName`、`theme`、`language`、`onOpenArtifact(artifact)`（设置 `caps.artifacts`）、`onOpenSession({ session, harness })`、`onNewSession({ prompt, artifact })`、`onReady()`、`onError`、`window`。返回 `{ setTheme(theme), setLanguage(language), destroy() }`。
+选项：`url`、`view`（`templates`：只显示“模板”，地址是 `?view=templates#templates`）、`template`（配合它：直接打开 `<slug>@<marketplace>`）、`harness`、`workspace`、`agentName`、`theme`、`language`、`onOpenHandoff(artifact)`（设置 `caps.artifacts`）、`onOpenSession({ session, harness })`、`onNewSession({ prompt, artifact })`、`onReady()`、`onError`、`window`。返回 `{ setTheme(theme), setLanguage(language), destroy() }`。
 
 ## `withLanguage(url, language)`
 

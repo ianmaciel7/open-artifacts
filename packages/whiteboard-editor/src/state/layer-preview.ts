@@ -4,7 +4,7 @@
  */
 
 import { create } from 'zustand';
-import type { ElementId, HeldLayer, LayerRef, SvgMatrix } from '@openartifactsai/whiteboard-core';
+import type { ElementId, HeldLayer, LayerRef, SvgMatrix } from '@openhandoff/whiteboard-core';
 
 export interface LayerPreview {
   id: ElementId;

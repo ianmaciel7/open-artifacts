@@ -1,12 +1,12 @@
 /**
  * Which artifact a link written on another artifact names, for link cards that show the title and type of what they
  * open, and for a page's `embed`, which shows it by its id. A link names an artifact by any address an agent or a
- * person is given for it: its `open-artifacts://artifact/` address, its page on this computer
+ * person is given for it: its `open-handoff://artifact/` address, its page on this computer
  * (`http://localhost:<port>/a/<id>`, whatever the port is now), its address on a remote host, or its folder.
  */
 
 import { isAbsolute, resolve } from 'node:path';
-import { ARTIFACT_ID, artifactIdOf, isLoopbackHost, type ArtifactRecord, type LinkedArtifactInfo } from '@openartifactsai/protocol';
+import { ARTIFACT_ID, artifactIdOf, isLoopbackHost, type ArtifactRecord, type LinkedArtifactInfo } from '@openhandoff/protocol';
 
 /** The parts of a record a link is matched against. */
 export type LinkableRecord = Pick<ArtifactRecord, 'id' | 'root' | 'title' | 'type'> & { remote?: { url: string } | null };
@@ -40,7 +40,7 @@ export function linkedRecord<R extends LinkableRecord>(link: string, records: re
   const text = link.trim();
   if (!text) return null;
   const byId = (id: string | null): R | null => (id ? (records.find((record) => record.id === id) ?? null) : null);
-  if (/^open-artifacts?:\/\//.test(text)) return byId(artifactIdOf(text));
+  if (/^open-handoff:\/\//.test(text)) return byId(artifactIdOf(text));
   const local = localPageId(text);
   if (local) return byId(local);
   if (/^https?:\/\//i.test(text)) {

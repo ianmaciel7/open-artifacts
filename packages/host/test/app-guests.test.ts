@@ -11,7 +11,7 @@
 
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it, test } from 'node:test';
-import type { ShareView } from '@openartifactsai/protocol';
+import type { ShareView } from '@openhandoff/protocol';
 import { appRouter, siteTypeRoutes } from '../src/core/app/index.ts';
 import { currentRole } from '../src/core/authz/access.ts';
 import { sharedRole } from '../src/core/authz/roles.ts';
@@ -21,7 +21,7 @@ import { cookiesSet, makeApp, type FakeOptions, type TestApp } from './app-fixtu
 
 type Person = { user: UserRecord; cookie: string };
 
-const api = (name: string): string => `/api/open-artifacts.${name}`;
+const api = (name: string): string => `/api/open-handoff.${name}`;
 const FORM = { 'content-type': 'application/x-www-form-urlencoded' };
 
 /** The link tokens of an artifact, from its owner's Share view, after setting its access. */

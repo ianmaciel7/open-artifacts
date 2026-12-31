@@ -8,7 +8,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test, type TestContext } from 'node:test';
-import { isAtom } from '@openartifactsai/docs-core';
+import { isAtom } from '@openhandoff/docs-core';
 import { putDocBlob } from '../src/docs/blobs.ts';
 import { birth, type DocPerson } from '../src/docs/calls.ts';
 import { findChrome } from '../src/docs/chrome.ts';
@@ -28,7 +28,7 @@ const picturePath = (bytes: Uint8Array, extension: string) => `images/image-${cr
 
 /** A doc of `write`'s markdown, whose pictures are stored first: `write` gets each one's `blob/<id>`. */
 function made(t: TestContext, write: (stored: (bytes: Uint8Array) => string) => string, name = 'Field notes'): DocStore {
-  const root = mkdtempSync(join(tmpdir(), 'open-artifacts-docs-pictures-'));
+  const root = mkdtempSync(join(tmpdir(), 'open-handoff-docs-pictures-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const answer = birth(docDirOf(root), { name, doc: { markdown: write(bytes => putDocBlob(root, bytes)) } }, person);
   assert.equal(answer.status, 200, JSON.stringify(answer.body));
@@ -124,7 +124,7 @@ const chart = 'a25700b1-c49a-451a-a37a-62f9fd2f351a';
 const drawn = { svg: '<svg viewBox="0 0 400 100" aria-label="North &amp; South"><text x="10" y="50" data-text-id="a">South</text></svg>' };
 
 function charted(t: TestContext): DocStore {
-  const root = mkdtempSync(join(tmpdir(), 'open-artifacts-docs-pictures-'));
+  const root = mkdtempSync(join(tmpdir(), 'open-handoff-docs-pictures-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   DocStore.create(docDirOf(root), 'Map', store => {
     store.manifest.visuals = { [chart]: { id: chart, tab, pub: 1, code: JSON.stringify(drawn), visual: drawn } };

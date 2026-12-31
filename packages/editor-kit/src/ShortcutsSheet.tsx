@@ -3,7 +3,7 @@
  * writes the key labels (its own chord format) and may add a footer, such as a switch for single-key shortcuts.
  */
 
-import { Dialog, hasMarkKey, onApplePlatform, shortcutAloud, useControlLabels, type DialogProps } from '@openartifactsai/ui';
+import { Dialog, hasMarkKey, onApplePlatform, shortcutAloud, useControlLabels, type DialogProps } from '@openhandoff/ui';
 import { Fragment, type ReactNode } from 'react';
 
 /** One row of the sheet. */

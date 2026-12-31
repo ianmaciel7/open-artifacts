@@ -9,7 +9,7 @@ Standalone, a new doc is a folder `designs/<slug>/` in the working directory unl
 (`<slug>`: the title in lowercase words joined by `-`; a title not in Latin letters takes a short English
 rendering of it: `designs/hiring-plan-2027/`).
 
-`open-artifacts` below stands for `node <this skill's folder>/scripts/cli.mjs` (Node 22 or later).
+`open-handoff` below stands for `node <this skill's folder>/scripts/cli.mjs` (Node 22 or later).
 
 ## The commands
 
@@ -18,28 +18,28 @@ calls; the other reads and `delete` in `revising.md`. The rest:
 
 | Command | Does |
 |---|---|
-| `open-artifacts create <root> --markdown <file> [--name n]` | Makes it from a markdown file (`-`: stdin); the name defaults to its first `# ` line. |
-| `open-artifacts import <root> <file> [--name n]` | A Markdown, text, Word (.docx) or PDF file as a new tab of the doc in the folder, or as a new doc when the folder holds none: `{ok, format, tabs, bytes, images, notes, created?}`. See `files.md`. |
-| `open-artifacts read-captions <file> --out <text file> [--meta <file>]` / `--meta <file>` | A caption file or a transcript with times as clean text / the one caption track of a video to download. See `files.md`, Writing from a recording. |
-| `open-artifacts coverage <root> <tab> <source> [--skip 31:58-34:30,…] [--floor n]` | How much of a recording an edited transcript in the tab kept, per chapter. See `files.md`. |
-| `open-artifacts read <root> <tab> --suggestions [--at <rev>]` | The open suggestions in the tab (`suggestions.md`); with `--at`, the ones the newest kept version at or before that rev held. The answer names the rev it read. |
-| `open-artifacts read <root> <tab> --history` / `--at <rev>` | The tab's versions / the tab as a version left it (`versions.md`). |
-| `open-artifacts export <root> [--tab t] [--out f.md]` | The doc as markdown (on stdout without `--out`), each tab under a `<!-- tab: name -->` line when there are several. |
-| `open-artifacts export <root> --format docx\|pdf\|html [--tab t] [--paper a4\|letter] [--out file]` | The doc as a Word file, a PDF or a page to print: `{ok, out, format, bytes, pages?, notes?}`. See `files.md`. |
-| `open-artifacts archive <root> [--out file.zip\|dir]` | The whole folder, history and comments too, as one zip beside it (`--out`: another file or folder), to back it up, move it to another computer or send it to someone; prints the zip's path. Unzipped anywhere, `open` carries on. `_agent/`, the share links and this machine's files stay out. |
-| `open-artifacts open <root> --type docs [--title T] [--lan] --json` | Starts the page in the background and prints `{"url": …}`. All the artifacts open on this computer share one server; run again, it reuses the one running. An empty folder gets a blank doc named `T` (then `create` fills it). `--lan` also shares it (Sharing). |
-| `open-artifacts share <root>` / `--off` | Shares the doc on the local network (starting the server if needed) and prints a link per role / stops sharing it there. See Sharing. |
-| `open-artifacts comments <root> [--all] [--json]` / `wait <root>` | The comments people left in the page / waits for one they send you. See `comments.md`. |
-| `open-artifacts comment-reply <root> <thread> <text\|->` / `comment-resolve <root> <thread>` | Answers one (`--resolve` closes it too) / closes one (`--reopen`). |
-| `open-artifacts comment-add <root> <text\|-> [--tab t] --on "<words>"` | Starts a thread of your own on those words (`--suggestion <id>`: on a suggestion; neither: a note on the tab as a whole). See `comments.md`. |
-| `open-artifacts status` / `open-artifacts stop` | Shows or stops the local server (every artifact on it); `serve` runs it in the foreground instead. |
+| `open-handoff create <root> --markdown <file> [--name n]` | Makes it from a markdown file (`-`: stdin); the name defaults to its first `# ` line. |
+| `open-handoff import <root> <file> [--name n]` | A Markdown, text, Word (.docx) or PDF file as a new tab of the doc in the folder, or as a new doc when the folder holds none: `{ok, format, tabs, bytes, images, notes, created?}`. See `files.md`. |
+| `open-handoff read-captions <file> --out <text file> [--meta <file>]` / `--meta <file>` | A caption file or a transcript with times as clean text / the one caption track of a video to download. See `files.md`, Writing from a recording. |
+| `open-handoff coverage <root> <tab> <source> [--skip 31:58-34:30,…] [--floor n]` | How much of a recording an edited transcript in the tab kept, per chapter. See `files.md`. |
+| `open-handoff read <root> <tab> --suggestions [--at <rev>]` | The open suggestions in the tab (`suggestions.md`); with `--at`, the ones the newest kept version at or before that rev held. The answer names the rev it read. |
+| `open-handoff read <root> <tab> --history` / `--at <rev>` | The tab's versions / the tab as a version left it (`versions.md`). |
+| `open-handoff export <root> [--tab t] [--out f.md]` | The doc as markdown (on stdout without `--out`), each tab under a `<!-- tab: name -->` line when there are several. |
+| `open-handoff export <root> --format docx\|pdf\|html [--tab t] [--paper a4\|letter] [--out file]` | The doc as a Word file, a PDF or a page to print: `{ok, out, format, bytes, pages?, notes?}`. See `files.md`. |
+| `open-handoff archive <root> [--out file.zip\|dir]` | The whole folder, history and comments too, as one zip beside it (`--out`: another file or folder), to back it up, move it to another computer or send it to someone; prints the zip's path. Unzipped anywhere, `open` carries on. `_agent/`, the share links and this machine's files stay out. |
+| `open-handoff open <root> --type docs [--title T] [--lan] --json` | Starts the page in the background and prints `{"url": …}`. All the artifacts open on this computer share one server; run again, it reuses the one running. An empty folder gets a blank doc named `T` (then `create` fills it). `--lan` also shares it (Sharing). |
+| `open-handoff share <root>` / `--off` | Shares the doc on the local network (starting the server if needed) and prints a link per role / stops sharing it there. See Sharing. |
+| `open-handoff comments <root> [--all] [--json]` / `wait <root>` | The comments people left in the page / waits for one they send you. See `comments.md`. |
+| `open-handoff comment-reply <root> <thread> <text\|->` / `comment-resolve <root> <thread>` | Answers one (`--resolve` closes it too) / closes one (`--reopen`). |
+| `open-handoff comment-add <root> <text\|-> [--tab t] --on "<words>"` | Starts a thread of your own on those words (`--suggestion <id>`: on a suggestion; neither: a note on the tab as a whole). See `comments.md`. |
+| `open-handoff status` / `open-handoff stop` | Shows or stops the local server (every artifact on it); `serve` runs it in the foreground instead. |
 
 - A usage error prints `{"error", "message"}` on
   stderr and exits 2.
 - `<call>` and `<birth>` are a JSON file, `-` for stdin, or the JSON itself. From a shell heredoc, quote its word
   (`<<'EOF'`), so the shell leaves `$` and backticks alone. `--compact` prints a write's answer on one line.
 - **While the page's server has the doc open**, send your calls through it: the open pages show a write at once.
-  The commands here find a server `open` started and go through it; under Open Artifacts, run them with its
+  The commands here find a server `open` started and go through it; under Open Handoff, run them with its
   `Artifact call` tool. A command that cannot reach the server (a sandbox without local network) writes the folder
   itself: it waits for a write in progress, and the open pages show it a moment later. Never edit the JSON files by
   hand. A server started before the skill was updated keeps the old code: `stop`, then `open`.
@@ -54,7 +54,7 @@ Answering comments, commenting on the doc yourself and the requests a page sends
 before you act on one. One part of it matters as soon as the page is open:
 
 - **Live, while the page is open**: a comment or reply that names `@agent` is addressed to you and marks the thread
-  sent. Run `open-artifacts wait <root>` (`comments <root> --wait` is the same) as a background command that tells
+  sent. Run `open-handoff wait <root>` (`comments <root> --wait` is the same) as a background command that tells
   you when it exits: it prints the sent thread, as `[Artifact edit request sent to agent] Comment: <words>` with its
   context (the thread's `id`, `where`, `location` and `messages`, as data), and exits. Handle it, reply in the
   thread, then start the wait again. One sent while nothing waits comes back from the next wait at once; with no
@@ -64,8 +64,8 @@ before you act on one. One part of it matters as soon as the page is open:
 
 ## Sharing
 
-`open-artifacts share <root>` opens the doc to the local network (the same Wi-Fi or LAN) and prints a link for each
-role (the other artifacts on the same server stay closed to the network); `open-artifacts open <root> --lan` shares
+`open-handoff share <root>` opens the doc to the local network (the same Wi-Fi or LAN) and prints a link for each
+role (the other artifacts on the same server stay closed to the network); `open-handoff open <root> --lan` shares
 as it opens.
 
 - `editor`: edits the doc and comments. `commenter`: comments and reacts with emoji, no edits. `viewer`: reads

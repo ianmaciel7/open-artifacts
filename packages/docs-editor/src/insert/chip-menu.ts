@@ -2,8 +2,8 @@
  * A right-click on a chip (a date, a person, a dropdown) in editable text opens its own menu: Copy, Duplicate and
  * Delete chip. Each item finds the chip again when it runs, so one removed while the menu was open is not acted on.
  */
-import { announce } from '@openartifactsai/editor-kit';
-import { uiText } from '@openartifactsai/ui/language';
+import { announce } from '@openhandoff/editor-kit';
+import { uiText } from '@openhandoff/ui/language';
 import type { Mark, Node as PMNode } from 'prosemirror-model';
 import { type EditorState, NodeSelection, Plugin, Selection, type Transaction } from 'prosemirror-state';
 import type { EditorView } from 'prosemirror-view';

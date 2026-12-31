@@ -9,7 +9,7 @@
 
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
-import { FEEDBACK_EVENT, MCP_EVENTS_EXTENSION, MCP_META, modernRequestHeaders, type McpMessage } from '@openartifactsai/protocol';
+import { FEEDBACK_EVENT, MCP_EVENTS_EXTENSION, MCP_META, modernRequestHeaders, type McpMessage } from '@openhandoff/protocol';
 import { parseMcpConfig } from '../src/core/mcp/config.ts';
 import { HOST_EVENT_NEXT_POLL_MS, parseEventCursor } from '../src/core/mcp/events.ts';
 import { isEventStreamRequest } from '../src/core/mcp/routes.ts';
@@ -164,7 +164,7 @@ describe('MCP events on the host: on', () => {
     tokenB = (await host.connect(person.cookie)).access_token;
     readOnly = (await host.connect(person.cookie, { scope: 'artifacts.read' })).access_token;
     row = await host.artifact(ada, { 'project/board.json': '{"title":"Deck"}' }, { title: 'Deck' });
-    url = `open-artifacts://artifact/${row.id}`;
+    url = `open-handoff://artifact/${row.id}`;
     // A reads the artifact; B never touches it.
     const read = await tool(host, tokenA, 'Artifact', { action: 'read', url });
     assert.equal(read.url, url);
@@ -349,7 +349,7 @@ describe('MCP events on the host: on', () => {
       first.body.result.events.map((e: { eventId: string }) => e.eventId),
       [`fb_${mine.id}`],
     );
-    await tool(host, tokenA, 'Artifact', { action: 'read', url: `open-artifacts://artifact/${other.id}` });
+    await tool(host, tokenA, 'Artifact', { action: 'read', url: `open-handoff://artifact/${other.id}` });
     const second = await poll(host, tokenA, first.body.result.cursor);
     assert.deepEqual(
       second.body.result.events.map((e: { eventId: string }) => e.eventId),
@@ -381,8 +381,8 @@ describe('MCP events on the host: on', () => {
 
   it('a creation is a touch: feedback on an artifact A made reaches A', async () => {
     const cursor = await drain(tokenA);
-    const created = await tool(host, tokenA, 'Artifact', { action: 'publish', type_url: 'open-artifacts://type/whiteboard', title: 'Made' });
-    const id = String(created.url).replace('open-artifacts://artifact/', '');
+    const created = await tool(host, tokenA, 'Artifact', { action: 'publish', type_url: 'open-handoff://type/whiteboard', title: 'Made' });
+    const id = String(created.url).replace('open-handoff://artifact/', '');
     const sent = await wake({ requests: [{ id: 'r_made', text: 'On the new one' }] }, id);
     assert.deepEqual(
       (await poll(host, tokenA, cursor)).body.result.events.map((e: { eventId: string }) => e.eventId),

@@ -34,7 +34,7 @@ describe('sheets commands', () => {
   };
 
   before(async () => {
-    dir = await mkdtemp(join(tmpdir(), 'open-artifacts-sheets-cli-'));
+    dir = await mkdtemp(join(tmpdir(), 'open-handoff-sheets-cli-'));
     useOwnState(dir);
   });
   after(() => rm(dir, { recursive: true, force: true }));
@@ -62,7 +62,7 @@ describe('sheets commands', () => {
     assert.equal((await cliJson('info', root, '--json')).revision, 2);
   });
 
-  // openartifactsai/open-artifacts#17: the page shows a formula with many words of its own to the person before pasting
+  // ianmaciel7/open-handoff#17: the page shows a formula with many words of its own to the person before pasting
   // it (toBeShownFirst, and more than 50 such texts refuse); an agent's writeCells shows nothing first.
   it('takes formulas with many words of their own, in any script, and more than 50 of them at once', async () => {
     const root = await folder('orders');

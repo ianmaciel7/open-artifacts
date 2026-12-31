@@ -11,7 +11,7 @@
 
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { HomeBoot, ShellBoot } from '@openartifactsai/protocol';
+import type { HomeBoot, ShellBoot } from '@openhandoff/protocol';
 import { siteTypeRoutes, appRouter } from '../src/core/app/index.ts';
 import { inlineScripts } from '../src/core/app/security.ts';
 import { scriptHash } from '../src/core/auth/pages.ts';
@@ -57,7 +57,7 @@ describe('the pieces', () => {
   });
 
   it('withTitle: the first <title>, as text', () => {
-    assert.equal(withTitle('<head><title>Open Artifacts</title></head>', 'A <b> & "c"'), '<head><title>A &lt;b&gt; &amp; &quot;c&quot;</title></head>');
+    assert.equal(withTitle('<head><title>Open Handoff</title></head>', 'A <b> & "c"'), '<head><title>A &lt;b&gt; &amp; &quot;c&quot;</title></head>');
   });
 
   it('answerFavicon: GET and HEAD of /favicon.ico only; to the icon, else a 404, either kept a few minutes', () => {
@@ -82,9 +82,9 @@ describe('a site without a name or an icon', () => {
     try {
       const ada = await app.person('Ada');
       const home = await (await app.fetch('/', { cookie: ada.cookie })).text();
-      assert.equal(titleOf(home), 'Open Artifacts');
+      assert.equal(titleOf(home), 'Open Handoff');
       assert.deepEqual(iconsOf(home), []);
-      assert.equal((bootOf(home, '__OPEN_ARTIFACTS_HOME__') as HomeBoot).cloud?.siteName, undefined);
+      assert.equal((bootOf(home, '__OPEN_HANDOFF_HOME__') as HomeBoot).cloud?.siteName, undefined);
       const board = await app.artifact(ada.user);
       const shell = await (await app.fetch(`/a/${board.id}`, { cookie: ada.cookie })).text();
       assert.deepEqual(iconsOf(shell), ['data:,']);
@@ -112,7 +112,7 @@ describe('a site with OA_SITE_NAME and OA_SITE_ICON', () => {
       const home = await (await app.fetch('/', { cookie: ada.cookie })).text();
       assert.equal(titleOf(home), 'Acme Artifacts');
       assert.deepEqual(iconsOf(home), [ICON]);
-      const boot = bootOf(home, '__OPEN_ARTIFACTS_HOME__') as HomeBoot;
+      const boot = bootOf(home, '__OPEN_HANDOFF_HOME__') as HomeBoot;
       assert.equal(boot.cloud?.siteName, 'Acme Artifacts');
       assert.equal(boot.cloud?.site, undefined, 'no brand: the Shell shows no site mark in its top bar');
     } finally {
@@ -184,7 +184,7 @@ describe('a site with OA_SITE_NAME and OA_SITE_ICON', () => {
     try {
       const ada = await plain.person('Ada');
       await publishType(plain, { id: ada.user.id, siteRole: 'member' });
-      assert.equal(titleOf(await (await plain.fetch('/t/poll-kit', { cookie: ada.cookie, headers: NAV })).text()), 'Open Artifacts', 'its script titles it');
+      assert.equal(titleOf(await (await plain.fetch('/t/poll-kit', { cookie: ada.cookie, headers: NAV })).text()), 'Open Handoff', 'its script titles it');
     } finally {
       await plain.close();
     }
@@ -228,7 +228,7 @@ describe('a plugin brand and OA_SITE_NAME', () => {
       const ada = await app.person('Ada');
       const home = await (await app.fetch('/', { cookie: ada.cookie })).text();
       assert.equal(titleOf(home), 'Acme Brand');
-      const boot = bootOf(home, '__OPEN_ARTIFACTS_HOME__') as HomeBoot;
+      const boot = bootOf(home, '__OPEN_HANDOFF_HOME__') as HomeBoot;
       assert.equal(boot.cloud?.siteName, 'Acme Brand');
       assert.deepEqual(boot.cloud?.site, { brand: { name: 'Acme Brand' } });
       assert.equal(titleOf(await (await app.fetch('/auth/sign-in')).text()), 'Sign in · Acme Brand');

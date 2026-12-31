@@ -55,8 +55,8 @@ import {
   type SlideNode,
   type TableNode,
   type VideoSpec,
-} from '@openartifactsai/slides-core';
-import { cn } from '@openartifactsai/ui';
+} from '@openhandoff/slides-core';
+import { cn } from '@openhandoff/ui';
 import { ColorRow, useColorGroups } from './ColorField.tsx';
 import { StrokeDashedIcon, StrokeDottedIcon, StrokeSolidIcon } from './icons.tsx';
 import { setCurve } from '../stage/links.ts';
@@ -70,7 +70,7 @@ import { sharedLineStyle, withLineStyle, type LineStyle } from '../../lib/line-s
 import { downloadWords, mediaDownload } from '../../lib/media-download.ts';
 import { isVideoMedia, replaceMediaWords } from '../../lib/media-words.ts';
 import { svgPicture } from '../../lib/svg-files.ts';
-import { useExportAllowed } from '@openartifactsai/editor-kit/react';
+import { useExportAllowed } from '@openhandoff/editor-kit/react';
 import { maybeSession, resolveSrc } from '../../services/session.ts';
 import { useShownPicture } from '../../render/still-pictures.ts';
 import { colorsAt, commitCss, inkAt, sharedStyle, targetLocked, useContrast, type Target } from './shared.tsx';

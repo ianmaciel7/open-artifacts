@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { compileSlide, createSourceDeck, readSourceSlide, type Slide } from '@openartifactsai/slides-core';
+import { compileSlide, createSourceDeck, readSourceSlide, type Slide } from '@openhandoff/slides-core';
 import { isSourceSlide, loopsForever, pictureObjects, pictureParts, svgCandidates, svgInPlace } from '../src/lib/slide-pictures.ts';
 
 const AT = 'position:absolute;left:0;top:0;width:300px;height:60px';

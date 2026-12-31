@@ -151,7 +151,7 @@ export function showPart(fragment: string, restyle: (shown: boolean) => void): (
   let waiting: ReturnType<typeof setTimeout> | null = null;
 
   /** The runtime measures the page again. */
-  const measure = (): void => void document.dispatchEvent(new Event('open-artifacts:part'));
+  const measure = (): void => void document.dispatchEvent(new Event('open-handoff:part'));
   const sizes = new ResizeObserver(measure);
   const say = (found: boolean): void => {
     if (found === said) return;

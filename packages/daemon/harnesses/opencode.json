@@ -4,7 +4,7 @@
   "agentName": "OpenCode",
   "level": "L3",
   "entry": "harness-api",
-  "plugin": "opencode-open-artifacts",
+  "plugin": "opencode-open-handoff",
   "sessionEnv": "OPENCODE_SESSION_ID",
   "markers": [
     "OPENCODE_SESSION_ID"
@@ -19,7 +19,7 @@
     "open": true,
     "commands": {
       "names": [
-        "open-artifacts"
+        "open-handoff"
       ]
     },
     "wake": {

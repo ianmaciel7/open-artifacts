@@ -9,15 +9,14 @@ import { basename, dirname, join } from 'node:path';
 import { sha256, WINDOWS_REPORT, windowsAssets } from './release.ts';
 
 /** Squirrel's package id: the folder under %LOCALAPPDATA% the app installs to, and its entry in Installed apps. */
-export const SQUIRREL_NAME = 'OpenArtifacts';
+export const SQUIRREL_NAME = 'OpenHandoff';
 /** The icon Installed apps shows for it: Squirrel downloads it at install time (a package names its icon by URL). */
-const ICON_URL = 'https://open-artifacts.ai/favicon.ico';
 
 /** Windows' own tar (bsdtar), which writes ZIP files; Git's tar, which may come first on the PATH, does not. */
 const windowsTar = () => join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'tar.exe');
 
 /**
- * Makes the release files from the packaged app folder `appDir` (`dist/Open Artifacts-win32-x64`): the ZIP first, so it
+ * Makes the release files from the packaged app folder `appDir` (`dist/Open Handoff-win32-x64`): the ZIP first, so it
  * holds the app as packaged (Squirrel then adds its own `Squirrel.exe` to the folder), then the installer.
  */
 export async function distributeWindows(appDir: string, version: string, icon: string, dist: string, source: string) {
@@ -26,10 +25,10 @@ export async function distributeWindows(appDir: string, version: string, icon: s
   mkdirSync(out, { recursive: true });
   const names = windowsAssets(version);
 
-  // The ZIP's one top folder is "Open Artifacts", not the packager's "Open Artifacts-win32-x64": Windows' tar cannot
+  // The ZIP's one top folder is "Open Handoff", not the packager's "Open Handoff-win32-x64": Windows' tar cannot
   // rename on the way in (no -s), so the folder is moved under that name while it is archived, and back.
   const zipRoot = join(dirname(appDir), 'zip-root');
-  const named = join(zipRoot, 'Open Artifacts');
+  const named = join(zipRoot, 'Open Handoff');
   rmSync(zipRoot, { recursive: true, force: true });
   mkdirSync(zipRoot);
   renameSync(appDir, named);
@@ -45,14 +44,13 @@ export async function distributeWindows(appDir: string, version: string, icon: s
     await createWindowsInstaller({
       appDirectory: appDir,
       outputDirectory: work,
-      exe: 'Open Artifacts.exe',
+      exe: 'Open Handoff.exe',
       name: SQUIRREL_NAME,
-      title: 'Open Artifacts',
-      description: 'Open Artifacts Desktop',
-      authors: 'Open Artifacts',
+      title: 'Open Handoff',
+      description: 'Open Handoff Desktop',
+      authors: 'Open Handoff',
       version,
       setupIcon: icon,
-      iconUrl: ICON_URL,
       setupExe: names.setup,
       noMsi: true,
       noDelta: true,

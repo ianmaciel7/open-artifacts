@@ -4,8 +4,8 @@
  * colour or column width. They go up as a setting
  * suggestion on the block (`set` with `suggest`); the block keeps its own look until the suggestion is accepted.
  */
-import { uiText } from '@openartifactsai/ui/language';
-import { type Block, findBlock, walk } from '@openartifactsai/docs-core';
+import { uiText } from '@openhandoff/ui/language';
+import { type Block, findBlock, walk } from '@openhandoff/docs-core';
 import type { Node as PMNode } from 'prosemirror-model';
 import type { Transaction } from 'prosemirror-state';
 import { Transform } from 'prosemirror-transform';

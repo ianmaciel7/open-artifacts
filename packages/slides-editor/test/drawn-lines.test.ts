@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { compileSlide, type LineLook, type Slide } from '@openartifactsai/slides-core';
+import { compileSlide, type LineLook, type Slide } from '@openhandoff/slides-core';
 import { transformSync } from 'esbuild';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -27,7 +27,7 @@ const read = (body: string): Slide => compileSlide(`<section id="s">${body}</sec
 const draw = (slide: Slide, builds?: BuildPhases): string => renderToStaticMarkup(createElement(SlideView, { slide, options: { mode: 'present', resolveSrc: (src) => src, builds } }));
 /** The opening tags that hold a part of an object, by the number of the part. */
 const pieces = (html: string): Array<[string, number, string | undefined]> =>
-  [...html.matchAll(/<(\w+)((?: [\w-]+="[^"]*")*) ?data-open-artifacts-piece="(\d+)"([^>]*)>/g)]
+  [...html.matchAll(/<(\w+)((?: [\w-]+="[^"]*")*) ?data-open-handoff-piece="(\d+)"([^>]*)>/g)]
     .map(([, tag, before, piece, after]) => [tag!, Number(piece), /class="([^"]*)"/.exec(`${before}${after}`)?.[1]]);
 
 describe('an object that comes in part by part', () => {
@@ -40,7 +40,7 @@ describe('an object that comes in part by part', () => {
   const [shown, entering, before] = pieces(draw(slideOf(`<p style="${AT}">a<br>b<br>c</p>`), second)).map(([, , name]) => name);
 
   it('marks every line of a paragraph, also one with looks of its own', () => {
-    assert.match(entering!, /open-artifacts-build-in open-artifacts-fx-fade/);
+    assert.match(entering!, /open-handoff-build-in open-handoff-fx-fade/);
     assert.notEqual(before, shown);
     const html = draw(slideOf(`<p style="${AT}">a<br><br>c</p>`, [{ type: 'decimal' }, null, { type: 'decimal' }]), second);
     assert.deepEqual(pieces(html), [['span', 0, shown], ['span', 1, entering], ['span', 2, before]]);
@@ -73,7 +73,7 @@ describe('words in columns', () => {
 describe('the marker of a line', () => {
   it('is the first thing in the line, out of the reading order', () => {
     const slide = read(`<p style="${AT}" data-lines="type:decimal | type:decimal; start:7">a<br>b</p>`);
-    const lines = [...draw(slide).matchAll(/data-open-artifacts-line="\d"[^>]*><span aria-hidden="true"[^>]*>([^<]*)<\/span>(\w)/g)].map((match) => [match[1]!.trim(), match[2]]);
+    const lines = [...draw(slide).matchAll(/data-open-handoff-line="\d"[^>]*><span aria-hidden="true"[^>]*>([^<]*)<\/span>(\w)/g)].map((match) => [match[1]!.trim(), match[2]]);
     assert.deepEqual(lines, [['1.', 'a'], ['7.', 'b']]);
   });
 

@@ -5,7 +5,7 @@
 Please do **not** open a public issue, pull request or discussion for a security problem.
 
 Report it privately through GitHub:
-[Report a vulnerability](https://github.com/ianmaciel7/open-artifacts/security/advisories/new).
+[Report a vulnerability](https://github.com/ianmaciel7/open-handoff/security/advisories/new).
 
 Include what is affected (file, command or package), the steps to reproduce it, and the impact you expect. Do not
 include real keys, tokens or other people's data.

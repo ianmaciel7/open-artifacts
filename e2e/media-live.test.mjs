@@ -29,14 +29,14 @@ import fs from 'node:fs';
 import { createServer as createNetServer } from 'node:net';
 import path from 'node:path';
 import { after, before, describe, it } from 'node:test';
-import { api, readDaemon } from '@openartifactsai/harness-kit';
+import { api, readDaemon } from '@openhandoff/harness-kit';
 import { until } from './lib/http.mjs';
 import { repoRoot, target, tmpDir } from './lib/target.mjs';
 
 const T = { timeout: 300000 };
-const CLI = path.join(repoRoot, 'packages', 'daemon', 'src', 'bin', 'open-artifacts.ts');
+const CLI = path.join(repoRoot, 'packages', 'daemon', 'src', 'bin', 'open-handoff.ts');
 const PROVIDERS = path.join(repoRoot, 'dist', 'media-providers');
-const SENTENCE = 'Open Artifacts made this short line.';
+const SENTENCE = 'Open Handoff made this short line.';
 const PROMPT = 'A small red paper boat on calm blue water, flat illustration';
 const ARK_BASE = 'https://ark.cn-beijing.volces.com/api/v3';
 
@@ -207,16 +207,16 @@ describe('media with real vendors (E2E_MEDIA_LIVE=1)', { skip }, () => {
       ...process.env,
       HOME: path.join(root, 'user-home'),
       XDG_CACHE_HOME: path.join(root, 'cache'),
-      OPEN_ARTIFACTS_HOME: ctx.home,
-      OPEN_ARTIFACTS_BUILTIN_TYPES: target,
-      OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(root, 'type-servers'),
-      OPEN_ARTIFACTS_BROWSER: 'none',
-      OPEN_ARTIFACTS_IDLE_MS: '0',
-      OPEN_ARTIFACTS_MEDIA_PROVIDERS: PROVIDERS,
-      OPEN_ARTIFACTS_REGISTRY: 'http://127.0.0.1:9/',
+      OPEN_HANDOFF_HOME: ctx.home,
+      OPEN_HANDOFF_BUILTIN_TYPES: target,
+      OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(root, 'type-servers'),
+      OPEN_HANDOFF_BROWSER: 'none',
+      OPEN_HANDOFF_IDLE_MS: '0',
+      OPEN_HANDOFF_MEDIA_PROVIDERS: PROVIDERS,
+      OPEN_HANDOFF_REGISTRY: 'http://127.0.0.1:9/',
       npm_config_registry: 'http://127.0.0.1:9/',
     };
-    for (const name of ['OPEN_ARTIFACTS_USER_TYPES', 'OPEN_ARTIFACTS_EXTRA_TYPES', 'OPEN_ARTIFACTS_SHELL_DIR', 'OPEN_ARTIFACTS_HOME_DIR', 'OPEN_ARTIFACTS_REMOTE', 'OPEN_ARTIFACTS_REMOTE_TOKEN', 'OPEN_ARTIFACTS_HARNESS', 'OPEN_ARTIFACTS_SESSION', 'OPEN_ARTIFACTS_WORKSPACE_FOLDERS_ONLY', 'OPEN_ARTIFACTS_MODELS']) delete ctx.env[name];
+    for (const name of ['OPEN_HANDOFF_USER_TYPES', 'OPEN_HANDOFF_EXTRA_TYPES', 'OPEN_HANDOFF_SHELL_DIR', 'OPEN_HANDOFF_HOME_DIR', 'OPEN_HANDOFF_REMOTE', 'OPEN_HANDOFF_REMOTE_TOKEN', 'OPEN_HANDOFF_HARNESS', 'OPEN_HANDOFF_SESSION', 'OPEN_HANDOFF_WORKSPACE_FOLDERS_ONLY', 'OPEN_HANDOFF_MODELS']) delete ctx.env[name];
     // Only the variables named for this run hold keys the daemon sees.
     const named = new Set(Object.values(KEYS));
     for (const name of Object.keys(ctx.env)) if (!named.has(name) && /_API_KEY$|^OPENAI_|^ELEVENLABS_|^GEMINI_|^GOOGLE_|^ARK_/.test(name)) delete ctx.env[name];
@@ -234,8 +234,8 @@ describe('media with real vendors (E2E_MEDIA_LIVE=1)', { skip }, () => {
       const set = await api(ctx.state, 'media.set', { name, source });
       assert.equal(set.error, undefined, JSON.stringify(set.error));
     }
-    ctx.film = await tool('Artifact', { action: 'publish', type_url: 'open-artifacts://type/motion', title: 'Live voice', folder: 'live-voice', open: 'never' });
-    ctx.board = await tool('Artifact', { action: 'publish', type_url: 'open-artifacts://type/whiteboard', title: 'Live picture', folder: 'live-picture', open: 'never' });
+    ctx.film = await tool('Artifact', { action: 'publish', type_url: 'open-handoff://type/motion', title: 'Live voice', folder: 'live-voice', open: 'never' });
+    ctx.board = await tool('Artifact', { action: 'publish', type_url: 'open-handoff://type/whiteboard', title: 'Live picture', folder: 'live-picture', open: 'never' });
     assert.equal(ctx.film.error ?? ctx.board.error, undefined);
   });
 

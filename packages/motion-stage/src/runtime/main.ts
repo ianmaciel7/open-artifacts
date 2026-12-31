@@ -1,4 +1,4 @@
-import { respectMotion } from '@openartifactsai/ui/svg-motion';
+import { respectMotion } from '@openhandoff/ui/svg-motion';
 import type { HostToStage } from '../protocol.ts';
 import { captureConsole, catchErrors } from './console.ts';
 import { installFilmClock, realNow } from './determinism.ts';

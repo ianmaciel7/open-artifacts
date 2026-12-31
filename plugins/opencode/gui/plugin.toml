@@ -1,5 +1,5 @@
-id = "open-artifacts"
-name = "Open Artifacts"
+id = "open-handoff"
+name = "Open Handoff"
 version = "1.0.0"
 contract = "1.22"
 description = "Open local artifacts and the library in the session browser."

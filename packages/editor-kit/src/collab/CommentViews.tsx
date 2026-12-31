@@ -15,8 +15,8 @@
 import { uiFormat, uiText } from './language.ts';
 import { uiLocale } from '../language.ts';
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject, type UIEvent, type WheelEvent } from 'react';
-import { CARET_REACH, isComposingKey, useControlLabels } from '@openartifactsai/ui';
-import type { AgentSessionInfo, CommentMessage, CommentThread } from '@openartifactsai/runtime';
+import { CARET_REACH, isComposingKey, useControlLabels } from '@openhandoff/ui';
+import type { AgentSessionInfo, CommentMessage, CommentThread } from '@openhandoff/runtime';
 import { type AuthorColor, useAuthorColor } from './author-colors.tsx';
 import { Avatar, Button, cn, Icon, initials, Menu, MenuItems, MenuPopup, RobotGlyph, Tooltip, type MenuItemSpec } from './cds/cds.tsx';
 import { Actions, Comment, CommentCard, DeleteConfirm, EditField, MoreMenu, Replies, ReplyField, ResolveAction, useLayerMenu, type WorkingState } from './cds/comment-card.tsx';

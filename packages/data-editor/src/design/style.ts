@@ -6,9 +6,9 @@
 
 import { uiText } from '../i18n/locale.ts';
 import { create } from 'zustand';
-import { DASH_LOOK_PATH } from '@openartifactsai/data-core';
-import { announce } from '@openartifactsai/editor-kit';
-import { toast } from '@openartifactsai/ui';
+import { DASH_LOOK_PATH } from '@openhandoff/data-core';
+import { announce } from '@openhandoff/editor-kit';
+import { toast } from '@openhandoff/ui';
 import { SAVED_LABEL } from '../drafts/words.ts';
 import {
   STYLE_TWEAK_KEYS,

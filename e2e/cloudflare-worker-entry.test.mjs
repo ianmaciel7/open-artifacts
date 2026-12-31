@@ -23,7 +23,7 @@ describe('cloudflare: a site Worker built from another entry, under wrangler dev
   let server;
 
   before(async () => {
-    const { config } = buildSeparateWorkers({ dist: DIST, name: 'open-artifacts-e2e-worker-entry', env: { OA_WORKER_ENTRY: ENTRY } });
+    const { config } = buildSeparateWorkers({ dist: DIST, name: 'open-handoff-e2e-worker-entry', env: { OA_WORKER_ENTRY: ENTRY } });
     const port = await freePort();
     app = `http://localhost:${port}`;
     server = await startWrangler({
@@ -47,7 +47,7 @@ describe('cloudflare: a site Worker built from another entry, under wrangler dev
     removeTmp();
   });
 
-  it("the entry's own route answers, with the version from open-artifacts:build", T, async () => {
+  it("the entry's own route answers, with the version from open-handoff:build", T, async () => {
     const answer = await fetch(`${app}${ROUTE}`);
     assert.equal(answer.status, 200, await answer.clone().text());
     const { version } = JSON.parse(fs.readFileSync(path.join(repoRoot, 'packages', 'host-cloudflare', 'package.json'), 'utf8'));
@@ -55,7 +55,7 @@ describe('cloudflare: a site Worker built from another entry, under wrangler dev
   });
 
   it('every other request reaches the product Worker', T, async () => {
-    const health = await fetch(`${app}/__open-artifacts/health`);
+    const health = await fetch(`${app}/__open-handoff/health`);
     assert.equal(health.status, 200, await health.clone().text());
   });
 

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { ArtifactError } from '@openartifactsai/runtime';
+import { ArtifactError } from '@openhandoff/runtime';
 import { DeckImportError } from '../src/import/import-model.ts';
 import type { ImportSummaryNote } from '../src/import/import-model.ts';
 import { importSummary } from '../src/import/import-summary.ts';

@@ -6,7 +6,7 @@
  * Pure: no DOM; what is kept goes through the storage it is given. What is read back may be anything, and what the
  * type no longer offers falls away ({@link lastStartForm}).
  */
-import { isAutoOption, isAutoPrompt } from '@openartifactsai/protocol';
+import { isAutoOption, isAutoPrompt } from '@openhandoff/protocol';
 import type { Translate } from './i18n.ts';
 import { isAutoLanguage, PROMPT_LANGUAGES, type PromptLanguage } from './languages.ts';
 import { initialStartForm, languageFieldOf, selectStartPrompt, type StartFormState, type StartFormView } from './start-form.ts';
@@ -24,7 +24,7 @@ export interface LastStart {
   values: Record<string, string | boolean>;
 }
 
-const KEY = 'open-artifacts.last-start';
+const KEY = 'open-handoff.last-start';
 /** How many templates are remembered: the ones started last. */
 export const LAST_STARTS = 40;
 /** The most of any one text kept or read back. */

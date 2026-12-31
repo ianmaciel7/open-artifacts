@@ -1,4 +1,4 @@
-import type { NarrationLine, PlaySeconds } from '@openartifactsai/motion-core';
+import type { NarrationLine, PlaySeconds } from '@openhandoff/motion-core';
 import type { FilmTimeline } from '../timeline.ts';
 import { duckEnvelope } from './duck.ts';
 import type { DuckPoint } from './duck.ts';

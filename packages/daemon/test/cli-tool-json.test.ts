@@ -1,5 +1,5 @@
 /**
- * `open-artifacts artifact | data | comments` take their JSON as one argument, or, where the shell drops the double
+ * `open-handoff artifact | data | comments` take their JSON as one argument, or, where the shell drops the double
  * quotes inside an argument (Windows PowerShell 5.1 and cmd pass `'{"a":"b"}'` on as `{a:b}`), from a file
  * (`--file <path>`, a UTF-8 byte order mark left out) or from stdin (`-`). JSON whose quotes were dropped is said to be
  * so, before any daemon starts.
@@ -13,13 +13,13 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 
-const BIN = fileURLToPath(new URL('../src/bin/open-artifacts.ts', import.meta.url));
+const BIN = fileURLToPath(new URL('../src/bin/open-handoff.ts', import.meta.url));
 const LIST = '{"action":"list","scope":"types","note":"我的 \\"文档\\""}';
 
 /** Runs the command line in a home of its own (and a HOME of its own), `input` on its stdin. */
 function run(args: string[], home: string, input?: string): Promise<{ code: number | null; out: string; err: string }> {
   return new Promise((done) => {
-    const child = spawn(process.execPath, [BIN, ...args], { env: { ...process.env, HOME: join(home, 'user'), USERPROFILE: join(home, 'user'), OPEN_ARTIFACTS_HOME: home, OPEN_ARTIFACTS_PORT: '0' } });
+    const child = spawn(process.execPath, [BIN, ...args], { env: { ...process.env, HOME: join(home, 'user'), USERPROFILE: join(home, 'user'), OPEN_HANDOFF_HOME: home, OPEN_HANDOFF_PORT: '0' } });
     let out = '';
     let err = '';
     child.stdout.on('data', (chunk) => (out += chunk));
@@ -39,7 +39,7 @@ function stopDaemonOf(home: string): void {
 }
 
 test('JSON whose quotes the shell dropped, a file not there, --file with no path: said, and no daemon starts', async () => {
-  const home = tempDir('open-artifacts-tool-json-');
+  const home = tempDir('open-handoff-tool-json-');
   const dropped = await run(['artifact', '{action:list,scope:types}'], home);
   assert.equal(dropped.code, 1);
   assert.match(dropped.err, /the shell dropped the double quotes of the JSON .*--file <path>/);
@@ -56,7 +56,7 @@ test('JSON whose quotes the shell dropped, a file not there, --file with no path
 });
 
 test('the JSON from a file (UTF-8 with a byte order mark, as Windows PowerShell writes it) and from stdin', { timeout: 60_000 }, async () => {
-  const home = tempDir('open-artifacts-tool-json-');
+  const home = tempDir('open-handoff-tool-json-');
   try {
     const file = join(home, 'request.json');
     writeFileSync(file, `${String.fromCharCode(0xfeff)}${LIST}\r\n`, 'utf8');

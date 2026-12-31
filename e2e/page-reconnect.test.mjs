@@ -1,5 +1,5 @@
-// Pages left open in the Shell while the daemon restarts, on a real daemon (`open-artifacts daemon run`, from source, a
-// temporary OPEN_ARTIFACTS_HOME on a free port) with the built types, in Chrome.
+// Pages left open in the Shell while the daemon restarts, on a real daemon (`open-handoff daemon run`, from source, a
+// temporary OPEN_HANDOFF_HOME on a free port) with the built types, in Chrome.
 //
 // Each page is served at an address with a name of its own. The same release of the daemon gives the same name again, so
 // a page left open goes on where it was: what was changed while the daemon was down is saved once it is back, and an app
@@ -13,14 +13,14 @@ import fs from 'node:fs';
 import { createServer } from 'node:net';
 import path from 'node:path';
 import { after, before, describe, it } from 'node:test';
-import { createHarness, readDaemon } from '@openartifactsai/harness-kit';
-import { embedArtifact } from '@openartifactsai/harness-kit/embed';
+import { createHarness, readDaemon } from '@openhandoff/harness-kit';
+import { embedArtifact } from '@openhandoff/harness-kit/embed';
 import { findChrome, launch } from './lib/browser.mjs';
 import { until } from './lib/http.mjs';
 import { browserOff, copyFixture, removeTmp, repoRoot, skipFor, tmpDir, typePath } from './lib/target.mjs';
 
 const T = { timeout: 120000 };
-const CLI = path.join(repoRoot, 'packages', 'daemon', 'src', 'bin', 'open-artifacts.ts');
+const CLI = path.join(repoRoot, 'packages', 'daemon', 'src', 'bin', 'open-handoff.ts');
 /** Types with a store of their own each, and `page`, which the daemon serves itself. */
 const TYPES = ['docs', 'sheets', 'whiteboard', 'slides', 'design-system', 'page'];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -53,7 +53,7 @@ describe('pages open in the Shell while the daemon restarts', { skip: skip() }, 
   const ctx = {};
   const api = async (route, body) => {
     const { url, token } = await readDaemon(ctx.home);
-    const res = await fetch(`${url}/api/open-artifacts.${route}`, {
+    const res = await fetch(`${url}/api/open-handoff.${route}`, {
       method: body ? 'POST' : 'GET',
       headers: { authorization: `Bearer ${token}`, ...(body ? { 'content-type': 'application/json' } : {}) },
       ...(body ? { body: JSON.stringify(body) } : {}),
@@ -95,7 +95,7 @@ describe('pages open in the Shell while the daemon restarts', { skip: skip() }, 
   }
   /** An app's top-level view of an artifact, on a page of its own. */
   async function openView(id) {
-    const opened = await ctx.host.view(`open-artifacts://artifact/${id}`);
+    const opened = await ctx.host.view(`open-handoff://artifact/${id}`);
     const view = { opened, ended: [], ready: 0, saved: [] };
     view.embedded = embedArtifact(
       { send: command => ctx.host.shellCommand(opened.view, command), onEvent: listener => ctx.host.on('shell', e => e.view === opened.view && listener(e.event)) },
@@ -136,13 +136,13 @@ describe('pages open in the Shell while the daemon restarts', { skip: skip() }, 
     for (const type of TYPES) fs.cpSync(typePath(type), path.join(builtin, type), { recursive: true });
     ctx.env = {
       ...process.env,
-      OPEN_ARTIFACTS_HOME: ctx.home,
-      OPEN_ARTIFACTS_USER_TYPES: user,
-      OPEN_ARTIFACTS_BUILTIN_TYPES: builtin,
-      OPEN_ARTIFACTS_BROWSER: 'none',
-      OPEN_ARTIFACTS_IDLE_MS: '0',
+      OPEN_HANDOFF_HOME: ctx.home,
+      OPEN_HANDOFF_USER_TYPES: user,
+      OPEN_HANDOFF_BUILTIN_TYPES: builtin,
+      OPEN_HANDOFF_BROWSER: 'none',
+      OPEN_HANDOFF_IDLE_MS: '0',
     };
-    for (const name of ['OPEN_ARTIFACTS_EXTRA_TYPES', 'OPEN_ARTIFACTS_SHELL_DIR', 'OPEN_ARTIFACTS_HOME_DIR', 'OPEN_ARTIFACTS_REMOTE', 'OPEN_ARTIFACTS_REMOTE_TOKEN', 'OPEN_ARTIFACTS_HARNESS', 'OPEN_ARTIFACTS_SESSION', 'OPEN_ARTIFACTS_DAEMON_BIN']) delete ctx.env[name];
+    for (const name of ['OPEN_HANDOFF_EXTRA_TYPES', 'OPEN_HANDOFF_SHELL_DIR', 'OPEN_HANDOFF_HOME_DIR', 'OPEN_HANDOFF_REMOTE', 'OPEN_HANDOFF_REMOTE_TOKEN', 'OPEN_HANDOFF_HARNESS', 'OPEN_HANDOFF_SESSION', 'OPEN_HANDOFF_DAEMON_BIN']) delete ctx.env[name];
     ctx.port = await freePort();
     ctx.kill = () => ctx.daemon?.exitCode === null && ctx.daemon.kill('SIGKILL');
     process.on('exit', ctx.kill);
@@ -278,8 +278,8 @@ describe('pages open in the Shell while the daemon restarts', { skip: skip() }, 
       assert.equal(await page.evaluate('window.__same === true'), true, `${type}: the Shell was loaded again, not only its page`);
     }));
     assert.ok(await until(() => view.ended.length, 10000), 'the app was not told that its view ended');
-    assert.deepEqual(view.ended, [{ artifact: `open-artifacts://artifact/${shown.id}`, place: view.embedded.place, unsaved: false }]);
-    const again = await ctx.host.view(`open-artifacts://artifact/${shown.id}`);
+    assert.deepEqual(view.ended, [{ artifact: `open-handoff://artifact/${shown.id}`, place: view.embedded.place, unsaved: false }]);
+    const again = await ctx.host.view(`open-handoff://artifact/${shown.id}`);
     assert.notEqual(again.view, view.opened.view);
     await Promise.all(tabs.map(({ page }) => page.close()));
   });

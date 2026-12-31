@@ -1,7 +1,7 @@
 /** "Add spaces around Latin text" under More: one press spaces the open tab, and Undo takes it back whole. */
-import { ChromeMenuItem } from '@openartifactsai/editor-kit/react';
-import { toast } from '@openartifactsai/ui';
-import { uiFormat, uiText } from '@openartifactsai/ui/language';
+import { ChromeMenuItem } from '@openhandoff/editor-kit/react';
+import { toast } from '@openhandoff/ui';
+import { uiFormat, uiText } from '@openhandoff/ui/language';
 import { UnfoldHorizontal } from 'lucide-react';
 import { closeHistory } from 'prosemirror-history';
 import type { EditorView } from 'prosemirror-view';

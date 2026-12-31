@@ -7,7 +7,7 @@
  * - `url` (`codex://threads/${session}`): opened when this computer has a handler for its scheme (`mode: 'session'`).
  * - `app.darwinBundleId` (`com.google.antigravity` on macOS): activates the app when it is installed (`mode: 'app'`).
  *
- * Respects `$OPEN_ARTIFACTS_APP_LINKS` (`off` disables opening external apps; a program path runs that program in
+ * Respects `$OPEN_HANDOFF_APP_LINKS` (`off` disables opening external apps; a program path runs that program in
  * tests instead of the system opener, receiving the URL or `bundle:<bundleId>`).
  */
 
@@ -18,7 +18,7 @@ import {
   hasScreen,
   type HarnessOpenSession,
   type SessionRef,
-} from '@openartifactsai/protocol';
+} from '@openhandoff/protocol';
 import { appLinksSetting, systemHandled, systemOpenLink, type LinkOpener, type SchemeCheck } from './app-links.ts';
 import { openSessionOf, openSessionScheme } from './harness-profiles.ts';
 import { nudgeableSession } from './nudge.ts';

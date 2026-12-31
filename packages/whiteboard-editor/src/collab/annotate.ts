@@ -1,6 +1,6 @@
 /**
  * Drawing on the board in comment mode: the board's surface of the shared annotation tools
- * (`@openartifactsai/editor-kit`, annotate/surface.ts), and the place every board comment records for the agent.
+ * (`@openhandoff/editor-kit`, annotate/surface.ts), and the place every board comment records for the agent.
  *
  * Marks are kept in board units, the units of the board's files, on the page open here: the space is
  * `{kind: 'board', unit: 'units', at: {page: <id>}}`, with no size (the board has no edges). The layer the marks are
@@ -8,8 +8,8 @@
  * never written into the board's documents and never drawn in its exports, only in the comment's own picture.
  */
 
-import { arrowBoundsBox, commentAnchorOnPage, createAnchorIdLookup, decodeCommentAnchor, elementBounds, elementPlainText, normalizeCommentLabelText, type BoardElement, type Box, type ElementMeasures } from '@openartifactsai/whiteboard-core';
-import type { AnnotateSurface, AnnotationBox, AnnotationTarget, CommentPlace } from '@openartifactsai/editor-kit';
+import { arrowBoundsBox, commentAnchorOnPage, createAnchorIdLookup, decodeCommentAnchor, elementBounds, elementPlainText, normalizeCommentLabelText, type BoardElement, type Box, type ElementMeasures } from '@openhandoff/whiteboard-core';
+import type { AnnotateSurface, AnnotationBox, AnnotationTarget, CommentPlace } from '@openhandoff/editor-kit';
 import { surfaceRef } from '../canvas/surface.ts';
 import { drawBoardArea } from '../export/area-picture.ts';
 import { faceNameResolver, pageCardResolver } from '../services/export.ts';

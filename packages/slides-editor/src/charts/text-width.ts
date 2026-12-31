@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { CHART_FONT, estimateTextWidth, type TextWidth } from '@openartifactsai/slides-core';
+import { CHART_FONT, estimateTextWidth, type TextWidth } from '@openhandoff/slides-core';
 
 let brush: CanvasRenderingContext2D | null | undefined;
 

@@ -58,7 +58,7 @@ A new request replaces an old one. Do not keep polling a closed page.
 
 ## How to draw stills
 
-- **`open-artifacts stills <root> --at <t1,t2,…>`**, standalone, and under a host too when you have a shell and this
+- **`open-handoff stills <root> --at <t1,t2,…>`**, standalone, and under a host too when you have a shell and this
   type's `scripts/cli.mjs` (the film's folder is the `root` its create gave). The times are played seconds of the whole
   film, comma-separated (`--at 0,1.2,4.5,9.8`). `--scale 0.5` draws at half size and `--scale 2` at double (up to 4),
   `--rough` draws rough scenes as their sketches, `--version <id>` draws another version (versions.md) and `--ratio

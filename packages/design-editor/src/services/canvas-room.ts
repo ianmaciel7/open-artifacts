@@ -1,5 +1,5 @@
-import { toast } from '@openartifactsai/ui';
-import type { Canvas } from '@openartifactsai/design-core';
+import { toast } from '@openhandoff/ui';
+import type { Canvas } from '@openhandoff/design-core';
 import { roomRefusal, type Adding } from '../lib/canvas-room.ts';
 import { announce } from './announce.ts';
 

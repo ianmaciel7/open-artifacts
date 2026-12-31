@@ -18,7 +18,7 @@ import {
   FOLDER_ERRORS,
   FOLDER_LIMITS,
   MOVE_REFUSAL_ERRORS,
-  OpenArtifactsError,
+  OpenHandoffError,
   folderLevel,
   folderName,
   askWordsOf,
@@ -29,7 +29,7 @@ import {
   type FolderLimits,
   type RequestState,
   type WakeItemIds,
-} from '@openartifactsai/protocol';
+} from '@openhandoff/protocol';
 import { decryptString, encryptString, hmacSign, randomBytes, randomId, randomToken, sha256Hex } from '../crypto.ts';
 import { httpError } from '../http.ts';
 import type {
@@ -1317,7 +1317,7 @@ export class Catalog {
       saved = await save();
     } catch (error) {
       await this.driver.run('UPDATE artifacts SET title_pending = NULL, title_until = NULL WHERE id = ? AND title_version = ?', [artifact.id, version + 1]);
-      if (read && error instanceof OpenArtifactsError && error.code === 'conflict') {
+      if (read && error instanceof OpenHandoffError && error.code === 'conflict') {
         // The edit that prevented the rename may have notified us while the name was reserved.
         const current = await this.getArtifact(artifact.id);
         if (current) await this.touchContent(current, read);

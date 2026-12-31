@@ -1,6 +1,6 @@
 /** Copies of code frames: the picture a frame showed, stored as a file of this deck, takes the place of its code. */
 
-import { nodeAt, updateNodeAt, type NodePath, type Slide, type SlideNode } from '@openartifactsai/slides-core';
+import { nodeAt, updateNodeAt, type NodePath, type Slide, type SlideNode } from '@openhandoff/slides-core';
 import { stillOf } from '../code-frames/stills.ts';
 import { copiedNode, isCodeFrame } from '../lib/frame-picture.ts';
 import { dataUrlBlob } from '../lib/media-download.ts';

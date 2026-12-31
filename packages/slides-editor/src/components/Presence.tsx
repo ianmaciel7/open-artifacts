@@ -6,7 +6,7 @@
 
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { useMemo, useState, type ReactNode } from 'react';
-import { MenuCheckboxItem, MenuSeparator } from '@openartifactsai/ui';
+import { MenuCheckboxItem, MenuSeparator } from '@openhandoff/ui';
 import { useShallow } from 'zustand/react/shallow';
 import { followAgent, followedName, FOLLOW_AGENT, useAgent, usePresence, type PeerView } from '../services/agent.ts';
 import { offersCursorsRow, toggleOthersCursors, useCursors, useCursorsShown, type CursorView } from '../services/cursors.ts';

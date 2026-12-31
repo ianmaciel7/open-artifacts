@@ -81,7 +81,7 @@ through hidden tabs, loaders and calculations yourself.
 1. Take its id out of the page's files.
 2. Delete its document.
 3. If it had a file, search the other datasets and the page's files for it. When nothing names it, remove it with
-   `open-artifacts delete-asset <root> <url>`. There is no way to get it back.
+   `open-handoff delete-asset <root> <url>`. There is no way to get it back.
 
 Tell the person what is left behind: Version history still shows the query, or the address of the file, to everyone who
 can open the dashboard. It never holds a query's rows.

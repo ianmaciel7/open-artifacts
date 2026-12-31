@@ -48,7 +48,7 @@ import {
   type ChartCameOut,
   type ChartChange,
 } from './ask-to-change-chart.ts';
-import { askTooLong } from '@openartifactsai/editor-kit';
+import { askTooLong } from '@openhandoff/editor-kit';
 import { cleanAskWords } from '../agent/chat-with-agent.ts';
 import { cycleTabFocusForward } from '../ui/dom-events.ts';
 import { ChartAskMenu } from './chart-ask-menu.tsx';
@@ -57,7 +57,7 @@ import { ChartBeingMade } from './chart-being-made.tsx';
 import { useIsTrueForVisibleMs } from '../ui/save-status.tsx';
 import { askWordsOfKind, mostAskedUnitsWithKind, type ChartKindOrAny } from './chart-words.ts';
 import { canSwapChartKind } from './chart-kind-fit.ts';
-import type { SheetId } from '@openartifactsai/sheets-core';
+import type { SheetId } from '@openhandoff/sheets-core';
 import type { ChartInputs, PointAt } from '../chart-frame/messages.ts';
 import type { PaneRect } from '../grid/geometry.ts';
 import type { PlacedViewAct } from '../state/event-reducer.ts';

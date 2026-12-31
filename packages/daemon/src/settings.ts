@@ -10,6 +10,7 @@ import {
   ARTIFACTS_LOCATIONS,
   uiLanguageOf,
   DEFAULT_SETTINGS,
+  OFFICIAL_MARKETPLACE, OFFICIAL_SITE_URL, siteOrigin,
   KEY_STORAGES,
   ORCA_WAKE_MODES,
   PROJECT_SETTINGS_FILE,
@@ -17,14 +18,14 @@ import {
   type ArtifactsLocation,
   type CloudSettings,
   type KeyStorage,
-  type OpenArtifactsSettings,
+  type OpenHandoffSettings,
   type OrcaSettings,
   type OrcaWakeMode,
   type ProjectSettings,
   type ShareSettings,
   type SiteSettings,
-} from '@openartifactsai/protocol';
-import { defaultHomeWorkspace } from '@openartifactsai/harness-kit/legacy';
+} from '@openhandoff/protocol';
+import { defaultHomeWorkspace } from '@openhandoff/harness-kit/legacy';
 import { withHost } from './embedding-host.ts';
 import { expandHome, files, readJson, writeJson } from './paths.ts';
 import type { CloudPreset } from './preset.ts';
@@ -32,18 +33,21 @@ import { projectMatcher, projectOf, projectPath, type ProjectInfo } from './proj
 
 /**
  * The settings in effect: the saved file over {@link DEFAULT_SETTINGS}, with
- * `~` expanded. `$OPEN_ARTIFACTS_USER_TYPES`, `$OPEN_ARTIFACTS_EXTRA_TYPES` (colon separated) and
- * `$OPEN_ARTIFACTS_PORT` move the type roots and the port without touching the file
- * (tests, dev checkouts). `$OPEN_ARTIFACTS_HOME_WORKSPACE` is the person's Open Artifacts folder (`homeWorkspace`) while
- * the file does not set it, so a test never writes into the real one; without either, `~/OpenArtifacts` (or the old
- * `~/OpenArtifact` when only that one exists). `preset` (the environment's and `preset.json`'s cloud presets, `preset.ts`) fills
+ * `~` expanded. `$OPEN_HANDOFF_USER_TYPES`, `$OPEN_HANDOFF_EXTRA_TYPES` (colon separated) and
+ * `$OPEN_HANDOFF_PORT` move the type roots and the port without touching the file
+ * (tests, dev checkouts). `$OPEN_HANDOFF_HOME_WORKSPACE` is the person's Open Handoff folder (`homeWorkspace`) while
+ * the file does not set it, so a test never writes into the real one; without either, `~/OpenHandoff` (or the old
+ * `~/OpenHandoff` when only that one exists). `preset` (the environment's and `preset.json`'s cloud presets, `preset.ts`) fills
  * `cloud.publish` when the file does not set it: what the person saved wins (`sharing.autoShare` over both, `sharingOf`).
- * In the home of an app that carries Open Artifacts, what that app offers is applied last (`embedding-host.ts`).
+ * In the home of an app that carries Open Handoff, what that app offers is applied last (`embedding-host.ts`).
  */
-export function loadSettings(preset: Pick<CloudPreset, 'publish'> = {}): OpenArtifactsSettings {
-  const saved = readJson<Partial<OpenArtifactsSettings> | null>(files.settings(), {}) ?? {};
-  const merged: OpenArtifactsSettings = {
+export function loadSettings(preset: Pick<CloudPreset, 'publish'> = {}): OpenHandoffSettings {
+  const saved = readJson<Partial<OpenHandoffSettings> | null>(files.settings(), {}) ?? {};
+  const merged: OpenHandoffSettings = {
     ...DEFAULT_SETTINGS,
+    ...(siteOrigin(process.env.OPEN_HANDOFF_OFFICIAL_SITE_URL) || OFFICIAL_SITE_URL
+      ? { marketplaces: { [OFFICIAL_MARKETPLACE.name]: { source: OFFICIAL_MARKETPLACE.source } } }
+      : {}),
     ...saved,
     agentAccess: agentAccessOf(saved.agentAccess),
     // Written on the pages the daemon serves: a value nothing knows is as if unset.
@@ -55,19 +59,19 @@ export function loadSettings(preset: Pick<CloudPreset, 'publish'> = {}): OpenArt
     typeRoots: { ...DEFAULT_SETTINGS.typeRoots, ...(saved.typeRoots ?? {}) },
     wake: { ...DEFAULT_SETTINGS.wake, ...(saved.wake ?? {}) },
   };
-  if (process.env.OPEN_ARTIFACTS_USER_TYPES) merged.typeRoots.user = process.env.OPEN_ARTIFACTS_USER_TYPES;
-  if (process.env.OPEN_ARTIFACTS_EXTRA_TYPES) {
-    merged.typeRoots.extra = [...merged.typeRoots.extra, ...process.env.OPEN_ARTIFACTS_EXTRA_TYPES.split(':').filter(Boolean)];
+  if (process.env.OPEN_HANDOFF_USER_TYPES) merged.typeRoots.user = process.env.OPEN_HANDOFF_USER_TYPES;
+  if (process.env.OPEN_HANDOFF_EXTRA_TYPES) {
+    merged.typeRoots.extra = [...merged.typeRoots.extra, ...process.env.OPEN_HANDOFF_EXTRA_TYPES.split(':').filter(Boolean)];
   }
   merged.typeRoots.user = expandHome(merged.typeRoots.user);
   merged.typeRoots.extra = merged.typeRoots.extra.map(expandHome);
   if (typeof saved.homeWorkspace !== 'string') {
-    // Not saved: `~/OpenArtifacts`, or `~/OpenArtifact` for a person who has only that one (from before 0.23).
-    merged.homeWorkspace = process.env.OPEN_ARTIFACTS_HOME_WORKSPACE || defaultHomeWorkspace();
+    // Not saved: `~/OpenHandoff`, or `~/OpenHandoff` for a person who has only that one (from before 0.23).
+    merged.homeWorkspace = process.env.OPEN_HANDOFF_HOME_WORKSPACE || defaultHomeWorkspace();
   }
   merged.homeWorkspace = expandHome(merged.homeWorkspace);
   merged.trustedProjects = (merged.trustedProjects ?? []).map(expandHome);
-  if (process.env.OPEN_ARTIFACTS_PORT) merged.serverPort = Number(process.env.OPEN_ARTIFACTS_PORT);
+  if (process.env.OPEN_HANDOFF_PORT) merged.serverPort = Number(process.env.OPEN_HANDOFF_PORT);
   const cloud: CloudSettings = {};
   const savedCloud = saved.cloud && typeof saved.cloud === 'object' ? saved.cloud : {};
   if (typeof savedCloud.default === 'string' && savedCloud.default) cloud.default = savedCloud.default;
@@ -114,13 +118,13 @@ function templateAttributionOf(value: unknown): boolean | undefined {
 
 /** Changes `cloud` in the saved file: a value sets its key, `null` removes it (the default or the preset applies again). */
 export function saveCloudSettings(patch: { [K in keyof CloudSettings]?: CloudSettings[K] | null }): void {
-  const saved = readJson<Partial<OpenArtifactsSettings> | null>(files.settings(), {}) ?? {};
+  const saved = readJson<Partial<OpenHandoffSettings> | null>(files.settings(), {}) ?? {};
   const cloud: Record<string, unknown> = { ...(saved.cloud ?? {}) };
   for (const [key, value] of Object.entries(patch)) {
     if (value === null) delete cloud[key];
     else if (value !== undefined) cloud[key] = value;
   }
-  const next: Partial<OpenArtifactsSettings> = { ...saved, cloud: cloud as CloudSettings };
+  const next: Partial<OpenHandoffSettings> = { ...saved, cloud: cloud as CloudSettings };
   if (!Object.keys(cloud).length) delete next.cloud;
   writeJson(files.settings(), next);
 }
@@ -149,7 +153,7 @@ export interface SharingPatch {
  * only read (`sharingOf`), and the new keys win over them.
  */
 export function saveSharingSettings(patch: SharingPatch): void {
-  const saved = readJson<Partial<OpenArtifactsSettings> | null>(files.settings(), {}) ?? {};
+  const saved = readJson<Partial<OpenHandoffSettings> | null>(files.settings(), {}) ?? {};
   const sharing: Record<string, unknown> = isObject(saved.sharing) ? { ...saved.sharing } : {};
   for (const key of ['enabled', 'defaultSite', 'autoShare', 'sync', 'syncEvery'] as const) {
     const value = patch[key];
@@ -186,8 +190,8 @@ export function saveSharingSettings(patch: SharingPatch): void {
 }
 
 /** Merges `patch` into the saved file (only what the person set is kept there). */
-export function saveSettings(patch: Partial<OpenArtifactsSettings>): void {
-  const saved = readJson<Partial<OpenArtifactsSettings> | null>(files.settings(), {}) ?? {};
+export function saveSettings(patch: Partial<OpenHandoffSettings>): void {
+  const saved = readJson<Partial<OpenHandoffSettings> | null>(files.settings(), {}) ?? {};
   writeJson(files.settings(), { ...saved, ...patch });
 }
 

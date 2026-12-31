@@ -17,7 +17,7 @@ import {
   mediaProvenanceOf,
   type MediaProvenance,
   type MediaProvenanceFile,
-} from '@openartifactsai/protocol';
+} from '@openhandoff/protocol';
 import { readJson, writeJson } from '../paths.ts';
 
 const isRecord = (value: unknown): value is Record<string, unknown> => !!value && typeof value === 'object' && !Array.isArray(value);

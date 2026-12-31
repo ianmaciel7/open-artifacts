@@ -3,11 +3,11 @@
  *
  * - links (cards, linked pictures, links in text) hold `#element=<id>` (an
  *   element of this board, which the board goes to), an artifact address
- *   `open-artifacts://artifact/<id>[#place]` or an `http(s)` URL; artifact
- *   addresses open the artifact in the Open Artifacts Shell
+ *   `open-handoff://artifact/<id>[#place]` or an `http(s)` URL; artifact
+ *   addresses open the artifact in the Open Handoff Shell
  *   (`<shell>/a/<id>[#place]`);
  * - uploaded pictures and videos are stored as `/_blob/<id>`, which every
- *   Open Artifacts host serves from its root (the runtime's asset
+ *   Open Handoff host serves from its root (the runtime's asset
  *   contract), so they load as stored;
  * - inline images (`data:`) pass through unchanged.
  */
@@ -27,7 +27,7 @@ import {
   normalizeLinkHref,
   type ElementId,
   type PageId,
-} from '@openartifactsai/whiteboard-core';
+} from '@openhandoff/whiteboard-core';
 
 export { ARTIFACT_ADDRESS_PREFIX };
 

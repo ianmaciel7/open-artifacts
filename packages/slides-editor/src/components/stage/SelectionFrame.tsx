@@ -1,8 +1,8 @@
 /** The box around several picked elements, with the handles that resize or scale them together. */
 
 import { useRef, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
-import { nodeAt, pathKey, samePath, type Slide } from '@openartifactsai/slides-core';
-import { cn, Tooltip } from '@openartifactsai/ui';
+import { nodeAt, pathKey, samePath, type Slide } from '@openhandoff/slides-core';
+import { cn, Tooltip } from '@openhandoff/ui';
 import { checkMultiResize, memberBounds, memberSpan, selectionKeepsRatio, type ResizeMember } from '../../lib/multi-resize.ts';
 import { grabEdges, handlesFor, isSmall, STRIP, type Edge } from '../../lib/selection-frame.ts';
 import { SCALE_GRIP_ATTRIBUTE, startScaleGrip } from '../../services/scale.ts';

@@ -4,7 +4,7 @@
  * pixels as PNG on an offscreen canvas.
  */
 
-import { paintDrawingLook, type ColorScheme } from '@openartifactsai/whiteboard-core';
+import { paintDrawingLook, type ColorScheme } from '@openhandoff/whiteboard-core';
 import { parseRestylableDrawnSvg } from '../export/drawn-svg.ts';
 import { canvasReadsBackFaithfully } from '../lib/canvas-probe.ts';
 import type { RasterLook } from '../lib/drawing-looks.ts';

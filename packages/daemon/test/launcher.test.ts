@@ -1,5 +1,5 @@
 /**
- * The skill's launcher (skills/open-artifacts/scripts/open-artifacts.mjs): who it says is calling. It runs here with a
+ * The skill's launcher (skills/open-handoff/scripts/open-handoff.mjs): who it says is calling. It runs here with a
  * stand-in vendored daemon that prints the variables the launcher hands it.
  */
 
@@ -10,52 +10,52 @@ import { tmpdir } from 'node:os';
 import { delimiter, join, resolve } from 'node:path';
 import { after, test } from 'node:test';
 
-const launcher = resolve(import.meta.dirname, '..', '..', '..', 'skills', 'open-artifacts', 'scripts', 'open-artifacts.mjs');
+const launcher = resolve(import.meta.dirname, '..', '..', '..', 'skills', 'open-handoff', 'scripts', 'open-handoff.mjs');
 /** A stand-in vendored daemon: prints what the launcher handed it. */
 const STUB =
-  'process.stdout.write(JSON.stringify({ harness: process.env.OPEN_ARTIFACTS_HARNESS ?? null, session: process.env.OPEN_ARTIFACTS_SESSION ?? null, plugin: process.env.OPEN_ARTIFACTS_PLUGIN_DIR ?? null }));\n';
+  'process.stdout.write(JSON.stringify({ harness: process.env.OPEN_HANDOFF_HARNESS ?? null, session: process.env.OPEN_HANDOFF_SESSION ?? null, plugin: process.env.OPEN_HANDOFF_PLUGIN_DIR ?? null }));\n';
 const skill = mkdtempSync(join(tmpdir(), 'oa-launcher-'));
 mkdirSync(join(skill, 'scripts'));
 mkdirSync(join(skill, 'vendor'));
-copyFileSync(launcher, join(skill, 'scripts', 'open-artifacts.mjs'));
+copyFileSync(launcher, join(skill, 'scripts', 'open-handoff.mjs'));
 writeFileSync(
-  join(skill, 'vendor', 'open-artifacts.mjs'),
+  join(skill, 'vendor', 'open-handoff.mjs'),
   STUB,
 );
-// The same launcher where a plugin carries it: `<plugin>/skills/open-artifacts`.
+// The same launcher where a plugin carries it: `<plugin>/skills/open-handoff`.
 const plugin = realpathSync(mkdtempSync(join(tmpdir(), 'oa-plugin-')));
-const pluginSkill = join(plugin, 'skills', 'open-artifacts');
+const pluginSkill = join(plugin, 'skills', 'open-handoff');
 mkdirSync(join(pluginSkill, 'scripts'), { recursive: true });
 mkdirSync(join(pluginSkill, 'vendor'));
-copyFileSync(launcher, join(pluginSkill, 'scripts', 'open-artifacts.mjs'));
-writeFileSync(join(pluginSkill, 'vendor', 'open-artifacts.mjs'), STUB);
+copyFileSync(launcher, join(pluginSkill, 'scripts', 'open-handoff.mjs'));
+writeFileSync(join(pluginSkill, 'vendor', 'open-handoff.mjs'), STUB);
 writeFileSync(join(plugin, 'plugin.json'), '{}');
 // And where WorkBuddy's plugin carries it: at the plugin's root, beside `.codebuddy-plugin/` and `.mcp.json`.
 const rootPlugin = realpathSync(mkdtempSync(join(tmpdir(), 'oa-root-plugin-')));
 mkdirSync(join(rootPlugin, 'scripts'));
 mkdirSync(join(rootPlugin, 'vendor'));
 mkdirSync(join(rootPlugin, '.codebuddy-plugin'));
-copyFileSync(launcher, join(rootPlugin, 'scripts', 'open-artifacts.mjs'));
-writeFileSync(join(rootPlugin, 'vendor', 'open-artifacts.mjs'), STUB);
+copyFileSync(launcher, join(rootPlugin, 'scripts', 'open-handoff.mjs'));
+writeFileSync(join(rootPlugin, 'vendor', 'open-handoff.mjs'), STUB);
 writeFileSync(join(rootPlugin, '.codebuddy-plugin', 'plugin.json'), '{}');
 // And where Kimi Work's carries it: at the plugin's root too, beside `kimi.plugin.json` (its only manifest).
 const kimiPlugin = realpathSync(mkdtempSync(join(tmpdir(), 'oa-kimi-plugin-')));
 mkdirSync(join(kimiPlugin, 'scripts'));
 mkdirSync(join(kimiPlugin, 'vendor'));
-copyFileSync(launcher, join(kimiPlugin, 'scripts', 'open-artifacts.mjs'));
-writeFileSync(join(kimiPlugin, 'vendor', 'open-artifacts.mjs'), STUB);
+copyFileSync(launcher, join(kimiPlugin, 'scripts', 'open-handoff.mjs'));
+writeFileSync(join(kimiPlugin, 'vendor', 'open-handoff.mjs'), STUB);
 writeFileSync(join(kimiPlugin, 'kimi.plugin.json'), '{}');
-// A whole skill copy in a skills folder (`~/.agents/skills/open-artifacts`), whose folders hold no plugin files.
+// A whole skill copy in a skills folder (`~/.agents/skills/open-handoff`), whose folders hold no plugin files.
 const agents = realpathSync(mkdtempSync(join(tmpdir(), 'oa-agents-')));
-const standalone = join(agents, 'skills', 'open-artifacts');
+const standalone = join(agents, 'skills', 'open-handoff');
 mkdirSync(join(standalone, 'scripts'), { recursive: true });
 mkdirSync(join(standalone, 'vendor'));
-copyFileSync(launcher, join(standalone, 'scripts', 'open-artifacts.mjs'));
-writeFileSync(join(standalone, 'vendor', 'open-artifacts.mjs'), STUB);
+copyFileSync(launcher, join(standalone, 'scripts', 'open-handoff.mjs'));
+writeFileSync(join(standalone, 'vendor', 'open-handoff.mjs'), STUB);
 // Each carries the shipped harness profiles, as a built skill does (vendor/harnesses).
 const shipped = resolve(import.meta.dirname, '..', 'harnesses');
 for (const dir of [skill, pluginSkill, rootPlugin, kimiPlugin, standalone]) cpSync(shipped, join(dir, 'vendor', 'harnesses'), { recursive: true });
-// The Open Artifacts home the launcher reads the person's profiles from: never the real one.
+// The Open Handoff home the launcher reads the person's profiles from: never the real one.
 const home = mkdtempSync(join(tmpdir(), 'oa-launcher-home-'));
 after(() => {
   rmSync(skill, { recursive: true, force: true });
@@ -74,8 +74,8 @@ function caller(args: string[], vars: Record<string, string>): { harness: string
 
 /** What the launcher in `dir` hands the daemon. */
 function run(dir: string, args: string[], vars: Record<string, string> = {}): { harness: string | null; session: string | null; plugin: string | null } {
-  const out = execFileSync(process.execPath, [join(dir, 'scripts', 'open-artifacts.mjs'), ...args], {
-    env: { PATH: process.env.PATH ?? '', OPEN_ARTIFACTS_HOME: home, ...vars },
+  const out = execFileSync(process.execPath, [join(dir, 'scripts', 'open-handoff.mjs'), ...args], {
+    env: { PATH: process.env.PATH ?? '', OPEN_HANDOFF_HOME: home, ...vars },
     encoding: 'utf8',
   });
   return JSON.parse(out) as { harness: string | null; session: string | null; plugin: string | null };
@@ -116,7 +116,7 @@ test('launcher: without --harness it goes by the variables', () => {
   assert.deepEqual(caller(['artifact', '{}'], { TRAE_CHAT_SESSION_ID: 'trae-chat', TRAE_PROJECT_ID: 'p-1' }), { harness: 'trae', session: 'trae-chat' });
   assert.deepEqual(caller(['artifact', '{}'], {}), { harness: null, session: null });
   // Variables the person set win over both.
-  assert.deepEqual(caller(['mcp', '--harness', 'cursor'], { ...claudeCode, ...antigravity, OPEN_ARTIFACTS_HARNESS: 'x', OPEN_ARTIFACTS_SESSION: 's' }), {
+  assert.deepEqual(caller(['mcp', '--harness', 'cursor'], { ...claudeCode, ...antigravity, OPEN_HANDOFF_HARNESS: 'x', OPEN_HANDOFF_SESSION: 's' }), {
     harness: 'x',
     session: 's',
   });
@@ -140,33 +140,33 @@ test('launcher: the app and its session variable before the command (Grok Bot’
 });
 
 test('launcher: `open` works after them too', () => {
-  const out = execFileSync(process.execPath, [join(skill, 'scripts', 'open-artifacts.mjs'), '--harness', 'grok-bot', '--session-env', 'CURSOR_CONVERSATION_ID', 'open', 'art_1'], {
-    env: { PATH: process.env.PATH ?? '', OPEN_ARTIFACTS_HOME: home, CURSOR_CONVERSATION_ID: 'chat-1' },
+  const out = execFileSync(process.execPath, [join(skill, 'scripts', 'open-handoff.mjs'), '--harness', 'grok-bot', '--session-env', 'CURSOR_CONVERSATION_ID', 'open', 'art_1'], {
+    env: { PATH: process.env.PATH ?? '', OPEN_HANDOFF_HOME: home, CURSOR_CONVERSATION_ID: 'chat-1' },
     encoding: 'utf8',
   });
   assert.deepEqual(JSON.parse(out), { harness: 'grok-bot', session: 'chat-1', plugin: null });
 });
 
-test('launcher: `open --browser` opens nothing where OPEN_ARTIFACTS_BROWSER turns opening off, and says so', async () => {
+test('launcher: `open --browser` opens nothing where OPEN_HANDOFF_BROWSER turns opening off, and says so', async () => {
   // A daemon that shows the page nowhere itself, and stand-ins for the system's opener that write down what they open.
   const dir = realpathSync(mkdtempSync(join(tmpdir(), 'oa-launcher-open-')));
   after(() => rmSync(dir, { recursive: true, force: true }));
   for (const name of ['scripts', 'vendor', 'bin']) mkdirSync(join(dir, name));
-  copyFileSync(launcher, join(dir, 'scripts', 'open-artifacts.mjs'));
+  copyFileSync(launcher, join(dir, 'scripts', 'open-handoff.mjs'));
   const view = 'http://127.0.0.1:4800/a/art_1';
   const next = 'Give the person this link to open it in a browser.';
-  writeFileSync(join(dir, 'vendor', 'open-artifacts.mjs'), `process.stdout.write(${JSON.stringify(JSON.stringify({ opened: false, view_url: view, next }))});\n`);
+  writeFileSync(join(dir, 'vendor', 'open-handoff.mjs'), `process.stdout.write(${JSON.stringify(JSON.stringify({ opened: false, view_url: view, next }))});\n`);
   const log = join(dir, 'opened.log');
   for (const name of ['open', 'xdg-open']) writeFileSync(join(dir, 'bin', name), `#!/bin/sh\nprintf '%s\\n' "$*" >> '${log}'\n`, { mode: 0o755 });
   const open = (vars: Record<string, string>, ...flags: string[]) =>
     JSON.parse(
-      execFileSync(process.execPath, [join(dir, 'scripts', 'open-artifacts.mjs'), 'open', 'art_1', ...flags], {
-        env: { PATH: [join(dir, 'bin'), process.env.PATH ?? ''].join(delimiter), OPEN_ARTIFACTS_HOME: home, DISPLAY: ':0', ...vars },
+      execFileSync(process.execPath, [join(dir, 'scripts', 'open-handoff.mjs'), 'open', 'art_1', ...flags], {
+        env: { PATH: [join(dir, 'bin'), process.env.PATH ?? ''].join(delimiter), OPEN_HANDOFF_HOME: home, DISPLAY: ':0', ...vars },
         encoding: 'utf8',
       }),
     );
   const shut = { opened: false, view_url: view, next };
-  for (const value of ['none', 'off', '0', 'False', ' none ']) assert.deepEqual(open({ OPEN_ARTIFACTS_BROWSER: value }, '--browser'), shut, value);
+  for (const value of ['none', 'off', '0', 'False', ' none ']) assert.deepEqual(open({ OPEN_HANDOFF_BROWSER: value }, '--browser'), shut, value);
   // Not on Windows from here: `start` is part of cmd, so nothing can stand in for it.
   if (process.platform === 'win32') return;
   if (process.platform !== 'darwin') assert.deepEqual(open({ DISPLAY: '' }, '--browser'), shut, 'no screen');

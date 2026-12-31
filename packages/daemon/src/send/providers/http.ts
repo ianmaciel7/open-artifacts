@@ -8,7 +8,7 @@
  */
 
 import { setTimeout as wait } from 'node:timers/promises';
-import { isLoopbackHostName } from '@openartifactsai/protocol';
+import { isLoopbackHostName } from '@openhandoff/protocol';
 import { SendFailure } from '../provider.ts';
 
 /** How long one request may take, ms; one that carries a file gets {@link UPLOAD_MS}. */

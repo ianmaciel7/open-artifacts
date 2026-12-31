@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { cn } from '@openartifactsai/ui';
+import { cn } from '@openhandoff/ui';
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { announce } from '../services/announce.ts';
 import { zoomTo } from '../services/viewport.ts';

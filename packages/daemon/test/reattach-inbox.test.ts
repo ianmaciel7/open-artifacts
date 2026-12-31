@@ -16,8 +16,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { after, before, describe, it } from 'node:test';
-import { createHarness, type Harness } from '@openartifactsai/harness-kit';
-import type { DaemonState } from '@openartifactsai/protocol';
+import { createHarness, type Harness } from '@openhandoff/harness-kit';
+import type { DaemonState } from '@openhandoff/protocol';
 import { api, readDaemon } from '../src/client.ts';
 import { startDaemon, type Daemon } from '../src/daemon.ts';
 
@@ -59,7 +59,7 @@ describe('a reconnect hands back what the host did not take', () => {
   const handedBack = (): number => kitLog.filter((line) => /were not taken; they wait in its inbox again/.test(line)).length;
 
   before(async () => {
-    const root = tempDir('open-artifacts-reattach-');
+    const root = tempDir('open-handoff-reattach-');
     workspace = path.join(root, 'work');
     const types = path.join(root, 'types');
     const noBuiltin = path.join(root, 'no-builtin');
@@ -70,9 +70,9 @@ describe('a reconnect hands back what the host did not take', () => {
     fs.writeFileSync(path.join(note, 'artifact-type.json'), JSON.stringify({ name: 'Note', description: 'A one-page note as a local HTML file.', when: 'The person wants a short note.' }));
     fs.writeFileSync(path.join(note, 'index.html'), '<!doctype html><meta charset="utf-8"><title>note</title><h1>A note</h1>\n');
 
-    process.env.OPEN_ARTIFACTS_USER_TYPES = types;
-    process.env.OPEN_ARTIFACTS_BUILTIN_TYPES = noBuiltin;
-    process.env.OPEN_ARTIFACTS_TYPE_SERVER_HOME = path.join(root, 'type-servers');
+    process.env.OPEN_HANDOFF_USER_TYPES = types;
+    process.env.OPEN_HANDOFF_BUILTIN_TYPES = noBuiltin;
+    process.env.OPEN_HANDOFF_TYPE_SERVER_HOME = path.join(root, 'type-servers');
     await start();
 
     host = await createHarness({
@@ -94,7 +94,7 @@ describe('a reconnect hands back what the host did not take', () => {
     });
     await host.ready();
     await host.attach({ ...caller(), title: 'Reattach chat', status: 'idle' });
-    const made = (await host.call('Artifact', { action: 'publish', type_url: 'open-artifacts://type/note', title: 'Note', folder: 'note', open: 'never' }, caller())) as Record<string, any>;
+    const made = (await host.call('Artifact', { action: 'publish', type_url: 'open-handoff://type/note', title: 'Note', folder: 'note', open: 'never' }, caller())) as Record<string, any>;
     assert.equal(made.error, undefined, JSON.stringify(made.error));
     id = String(made.url).split('/').at(-1)!;
   });

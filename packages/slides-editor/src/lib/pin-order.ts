@@ -4,7 +4,7 @@
  * their container had in the slide's stacking order.
  */
 
-import { nodeAt, type NodePath, type Slide } from '@openartifactsai/slides-core';
+import { nodeAt, type NodePath, type Slide } from '@openhandoff/slides-core';
 
 /**
  * The index among the slide's top-level children, once `paths` are taken out,

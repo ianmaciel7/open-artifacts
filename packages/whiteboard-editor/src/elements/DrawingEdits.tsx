@@ -26,7 +26,7 @@ import {
   type ImageElement,
   type SvgMatrix,
   type WetBrush,
-} from '@openartifactsai/whiteboard-core';
+} from '@openhandoff/whiteboard-core';
 import type { DrawnPen } from '../export/drawn-svg.ts';
 import {
   drawingLayerSeats,

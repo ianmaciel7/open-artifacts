@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { frameOf, frameTimecodeOf, keptFromTools, markedLabel, sameFrame, thingOf, upToMs, type Thing } from '../src/comments/marking.ts';
-import { frameTimecode } from '@openartifactsai/motion-core';
+import { frameTimecode } from '@openhandoff/motion-core';
 
 const frame = (at: Record<string, string | number>, size = { width: 1280, height: 720 }) => ({ kind: 'frame', unit: 'px', ...size, at });
 

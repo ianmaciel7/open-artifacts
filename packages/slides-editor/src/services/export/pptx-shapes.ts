@@ -4,7 +4,7 @@
  * room a shape drawn as a picture needs. Pure, over measured boxes and points.
  */
 
-import type { ConnectorHeadSize } from '@openartifactsai/slides-core';
+import type { ConnectorHeadSize } from '@openhandoff/slides-core';
 import type { ArrowHead, Point } from '../../render/geometry.ts';
 import type { ArrowSize, ConnectorElement, ConnectorEnd, Line, SlideElement } from './ooxml.ts';
 

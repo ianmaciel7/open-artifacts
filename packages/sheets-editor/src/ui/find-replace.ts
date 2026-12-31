@@ -1,4 +1,4 @@
-import type { DecimalSignName, Edit, EditOf, SheetId, TextPasted, TextThatNoCellShows } from '@openartifactsai/sheets-core';
+import type { DecimalSignName, Edit, EditOf, SheetId, TextPasted, TextThatNoCellShows } from '@openhandoff/sheets-core';
 import { textMatchesFind, MAX_FIND_SHOWN_CHARACTERS, isFindHit, numberTextMatchesFind, findQueryOf, isModalOpen, findHitsReadyToStep, indexOfActiveFindHit, stepFindHit, hasOnlyPlainQuotes } from './find.ts';
 import { formulaTextOf, cellInputText, cellValueOf } from '../model/cell-values.ts';
 import { stripTextPrefixQuote, textAsTypedInput, sanitizeCellText } from '../model/cell-text.ts';

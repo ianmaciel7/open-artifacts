@@ -5,7 +5,7 @@
   "level": "L3",
   "entry": "harness-api",
   "leanTools": true,
-  "plugin": "hermes-open-artifacts",
+  "plugin": "hermes-open-handoff",
   "sessionEnv": "HERMES_SESSION_KEY",
   "markers": [
     "HERMES_AGENT",
@@ -20,7 +20,7 @@
     "tools": "native",
     "commands": {
       "names": [
-        "open-artifacts"
+        "open-handoff"
       ]
     },
     "wake": {

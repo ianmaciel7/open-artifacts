@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { normalizeTokens } from '@openartifactsai/design-system-core';
-import { compileSlide, familyList, LIMITS, newDeckIndex, type DeckFace, type Slide } from '@openartifactsai/slides-core';
+import { normalizeTokens } from '@openhandoff/design-system-core';
+import { compileSlide, familyList, LIMITS, newDeckIndex, type DeckFace, type Slide } from '@openhandoff/slides-core';
 import type { InstalledSystem } from '../src/services/design-systems.ts';
 import { lookStack, planLook, readThemeState, restyleDeck, slideInLook, slideInLooks, type LookPlan, type RestyledDeck, type ThemeState } from '../src/services/theme/look-plan.ts';
 import { readThemeMemory, withThemeMemory } from '../src/services/theme/restyle.ts';

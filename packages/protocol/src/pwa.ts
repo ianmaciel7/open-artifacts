@@ -21,10 +21,10 @@ export const PWA_SW_PATH = '/sw.js';
 
 /** Built-in PNG icons emitted by the Shell build (`dist/daemon/shell/pwa/`). */
 export const PWA_ICON_PATHS = {
-  icon192: '/_open-artifacts/shell/pwa/icon-192.png',
-  icon512: '/_open-artifacts/shell/pwa/icon-512.png',
-  maskable512: '/_open-artifacts/shell/pwa/icon-maskable-512.png',
-  appleTouch: '/_open-artifacts/shell/pwa/apple-touch-icon.png',
+  icon192: '/_open-handoff/shell/pwa/icon-192.png',
+  icon512: '/_open-handoff/shell/pwa/icon-512.png',
+  maskable512: '/_open-handoff/shell/pwa/icon-maskable-512.png',
+  appleTouch: '/_open-handoff/shell/pwa/apple-touch-icon.png',
 } as const;
 
 /** Light and dark `<meta name="theme-color">` values matching the Shell pre-boot palette. */
@@ -37,7 +37,7 @@ export const PWA_THEME_COLORS = {
 export const PWA_SW_CSP = "default-src 'none'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'";
 
 /** Cache Storage name prefix managed by the Service Worker. */
-export const PWA_STATIC_CACHE_PREFIX = 'open-artifacts-static-';
+export const PWA_STATIC_CACHE_PREFIX = 'open-handoff-static-';
 
 export interface WebAppManifestIcon {
   src: string;
@@ -67,7 +67,7 @@ export function isSvgIconUrl(url: string): boolean {
 
 /** Builds the Web App Manifest for a site or the local Library/Shell. */
 export function webAppManifest(options: { name?: string; shortName?: string; siteIcon?: string } = {}): WebAppManifest {
-  const name = options.name?.trim() || 'Open Artifacts';
+  const name = options.name?.trim() || 'Open Handoff';
   const shortName = options.shortName?.trim() || (name.length > 30 ? `${name.slice(0, 29).trimEnd()}…` : name);
   const icons: WebAppManifestIcon[] = [];
   const siteIcon = options.siteIcon?.trim();
@@ -107,25 +107,25 @@ const OFFLINE_WORDS: Record<'en' | 'zh-CN' | 'pt-BR' | 'ko', OfflineWords> = {
   en: {
     offline: ['You’re offline', 'This page opens again by itself once you reconnect.'],
     site: ['Can’t reach this site', 'It isn’t answering right now. This page opens again by itself as soon as it does.'],
-    local: ['Open Artifacts isn’t running', 'Start the Open Artifacts app, or ask your agent to open an artifact. This page then opens again by itself.'],
+    local: ['Open Handoff isn’t running', 'Start the Open Handoff app, or ask your agent to open an artifact. This page then opens again by itself.'],
     retry: 'Try again',
   },
   'zh-CN': {
     offline: ['当前没有网络', '重新联网后，这个页面会自动打开。'],
     site: ['连不上这个站点', '它暂时没有响应。恢复后，这个页面会自动打开。'],
-    local: ['Open Artifacts 没有在运行', '启动 Open Artifacts 应用，或者让你的 Agent 打开一个作品，这个页面就会自动打开。'],
+    local: ['Open Handoff 没有在运行', '启动 Open Handoff 应用，或者让你的 Agent 打开一个作品，这个页面就会自动打开。'],
     retry: '重试',
   },
   'pt-BR': {
     offline: ['Você está offline', 'Esta página abre de novo sozinha quando você se reconectar.'],
     site: ['Não foi possível acessar este site', 'Ele não está respondendo agora. Esta página abre de novo sozinha assim que ele responder.'],
-    local: ['O Open Artifacts não está em execução', 'Abra o aplicativo Open Artifacts ou peça ao seu agente para abrir um artefato. Esta página então abre de novo sozinha.'],
+    local: ['O Open Handoff não está em execução', 'Abra o aplicativo Open Handoff ou peça ao seu agente para abrir um artefato. Esta página então abre de novo sozinha.'],
     retry: 'Tentar de novo',
   },
   ko: {
     offline: ['오프라인 상태입니다', '다시 연결되면 이 페이지가 자동으로 열립니다.'],
     site: ['사이트에 연결할 수 없습니다', '지금 응답하지 않습니다. 응답이 돌아오면 이 페이지가 자동으로 열립니다.'],
-    local: ['Open Artifacts가 실행 중이 아닙니다', 'Open Artifacts 앱을 실행하거나 에이전트에게 아티팩트를 열어 달라고 요청하세요. 그러면 이 페이지가 자동으로 열립니다.'],
+    local: ['Open Handoff가 실행 중이 아닙니다', 'Open Handoff 앱을 실행하거나 에이전트에게 아티팩트를 열어 달라고 요청하세요. 그러면 이 페이지가 자동으로 열립니다.'],
     retry: '다시 시도',
   },
 };
@@ -167,7 +167,7 @@ button{margin-top:4px;font:inherit;font-weight:500;padding:7px 16px;border:1px s
 (function(){
 var LOCAL=${local},SLOWEST=LOCAL?3000:30000,AGAIN='oa:offline-reload';
 var words=${JSON.stringify(OFFLINE_WORDS)};
-var chosen=null;try{chosen=localStorage.getItem('open-artifacts:language');}catch(e){}
+var chosen=null;try{chosen=localStorage.getItem('open-handoff:language');}catch(e){}
 var l=(words[chosen]?chosen:navigator.language||'en').toLowerCase();
 var lang=/^zh\\b/.test(l)?'zh-CN':/^pt\\b/.test(l)?'pt-BR':/^ko\\b/.test(l)?'ko':'en';
 var el=function(id){return document.getElementById(id);};
@@ -193,18 +193,18 @@ later();
 
 /**
  * Generates `/sw.js` stamped with `version`. Changing `version` updates the script bytes so browsers install the new
- * Service Worker and evict older `open-artifacts-static-*` caches on activation. `local`: the daemon's, on the person's
- * own computer, whose fallback page says that Open Artifacts is not running rather than that a site is away.
+ * Service Worker and evict older `open-handoff-static-*` caches on activation. `local`: the daemon's, on the person's
+ * own computer, whose fallback page says that Open Handoff is not running rather than that a site is away.
  */
 export function serviceWorkerScript(version: string, options: { local?: boolean } = {}): string {
   const safeVersion = (version || '0').replace(/[^A-Za-z0-9._+-]/g, '_');
-  return `// Open Artifacts Service Worker (${safeVersion})
+  return `// Open Handoff Service Worker (${safeVersion})
 'use strict';
 
 const CACHE_PREFIX = ${JSON.stringify(PWA_STATIC_CACHE_PREFIX)};
 const STATIC_CACHE = CACHE_PREFIX + ${JSON.stringify(safeVersion)};
-const STATIC_ASSET = /^\\/_open-artifacts\\/(?:shell|home)\\/(?:assets\\/.+|pwa\\/[^/]+\\.png)$/;
-const BYPASS_PREFIXES = ['/api/', '/auth/', '/s/', '/.well-known/', '/plugins/', '/__open-artifacts/'];
+const STATIC_ASSET = /^\\/_open-handoff\\/(?:shell|home)\\/(?:assets\\/.+|pwa\\/[^/]+\\.png)$/;
+const BYPASS_PREFIXES = ['/api/', '/auth/', '/s/', '/.well-known/', '/plugins/', '/__open-handoff/'];
 const OFFLINE_HTML = ${JSON.stringify(offlineHtml(options.local === true))};
 
 function isBypassed(pathname) {

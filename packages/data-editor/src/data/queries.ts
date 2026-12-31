@@ -60,7 +60,7 @@ import {
   type UnknownRecord,
   type UnwrappedLoaderOutput,
   type WordedMessage,
-} from '@openartifactsai/data-core';
+} from '@openhandoff/data-core';
 import type { McpToolClient } from './mcp.ts';
 import { getToolCacheGcTime } from './tool-cache.ts';
 import { cloneJsonData, errorToMessage, getErrorCode, isNonDataConnector, joinAlternatives, parseJsonOrText, stableStringify } from './util.ts';

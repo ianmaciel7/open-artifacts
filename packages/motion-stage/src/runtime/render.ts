@@ -1,9 +1,9 @@
-import type { PlaySeconds } from '@openartifactsai/motion-core';
+import type { PlaySeconds } from '@openhandoff/motion-core';
 import { RenderTurn } from './render-turn.ts';
 import { inWebKit } from './browser.ts';
 import { drawTitles } from './hand-titles/index.ts';
 import { forgetErrors, reportError } from './console.ts';
-import type { FilmSeconds } from '@openartifactsai/motion-core';
+import type { FilmSeconds } from '@openhandoff/motion-core';
 import { RealMessageChannel, filmTime, realNow, setFilmTime } from './determinism.ts';
 import { film, filmAt, isThenable, playedDuration } from './film.ts';
 import { fxFrameBegins, fxPaintLive } from './fx/index.ts';

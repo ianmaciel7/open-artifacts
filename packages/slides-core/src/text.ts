@@ -4,7 +4,7 @@
  * comparing two texts is comparing their runs.
  */
 
-import { decodeEntities, type HtmlText } from '@openartifactsai/dc/html';
+import { decodeEntities, type HtmlText } from '@openhandoff/dc/html';
 import { LIMITS } from './limits.ts';
 import { WORDS_LOOK_PROPERTIES, type Marks, type Run, type WordsLook } from './model.ts';
 import { isSlideHref } from './timing.ts';

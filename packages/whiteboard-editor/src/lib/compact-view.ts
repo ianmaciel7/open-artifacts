@@ -8,7 +8,7 @@
  * {@link CENTER_SPARE}) is centered top to bottom.
  */
 
-import { unionBounds, type Box, type Camera, type Point } from '@openartifactsai/whiteboard-core';
+import { unionBounds, type Box, type Camera, type Point } from '@openhandoff/whiteboard-core';
 
 /** The zoom a small screen opens at, at the least. */
 export const COMPACT_ZOOM = 0.6;

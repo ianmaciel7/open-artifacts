@@ -111,7 +111,7 @@ describe('hosted comment permissions', { skip: skip(), timeout: 600000 }, () => 
 
   const share = (type, enabled) => {
     const body = { id: ids[type], access: 'link', links: { editor: true, commenter: true }, settings: { editorsCanAskAgent: enabled } };
-    return home.evaluate(`fetch('/api/open-artifacts.artifact.share', {
+    return home.evaluate(`fetch('/api/open-handoff.artifact.share', {
       method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(${JSON.stringify(body)})
     }).then(r => r.json())`);
   };
@@ -213,7 +213,7 @@ describe('hosted comment permissions', { skip: skip(), timeout: 600000 }, () => 
     };
 
     // The viewer.
-    const shared = await home.evaluate(`fetch('/api/open-artifacts.artifact.share', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(${JSON.stringify({ id, access: 'link', links: { viewer: true } })}) }).then(r => r.json())`);
+    const shared = await home.evaluate(`fetch('/api/open-handoff.artifact.share', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(${JSON.stringify({ id, access: 'link', links: { viewer: true } })}) }).then(r => r.json())`);
     assert.ok(shared.links?.viewer?.url, JSON.stringify(shared));
     const viewerBrowser = await launch({ width: 1280, height: 860 });
     t.after(() => viewerBrowser.close());
@@ -228,7 +228,7 @@ describe('hosted comment permissions', { skip: skip(), timeout: 600000 }, () => 
     await check(viewer, 'viewer');
 
     // The signed-out visitor.
-    const made = await home.evaluate(`fetch('/api/open-artifacts.artifact.share', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(${JSON.stringify({ id, access: 'public' })}) }).then(r => r.status)`);
+    const made = await home.evaluate(`fetch('/api/open-handoff.artifact.share', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(${JSON.stringify({ id, access: 'public' })}) }).then(r => r.status)`);
     assert.equal(made, 200, 'made public');
     const visitorBrowser = await launch({ width: 1280, height: 860 });
     t.after(() => visitorBrowser.close());

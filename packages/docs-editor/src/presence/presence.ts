@@ -12,8 +12,8 @@ import {
   type PeerColorKeeper,
   type PeerView,
   type PublishedPeerColor,
-} from '@openartifactsai/editor-kit';
-import type { Peer } from '@openartifactsai/runtime';
+} from '@openhandoff/editor-kit';
+import type { Peer } from '@openhandoff/runtime';
 import { create } from 'zustand';
 import { docClient } from '../app/doc-client.ts';
 import { session } from '../app/session.ts';
@@ -22,12 +22,12 @@ import { useEditor } from '../editor/format.ts';
 import { publishViewContext } from './view-context.ts';
 import { startAgentPresence } from './agent-presence.ts';
 import { type DocsPresence, PRESENCE_KEY, type PeerSelection, parseDocsPresence, selectionPlaces } from './places.ts';
-import { uiText } from '@openartifactsai/ui/language';
+import { uiText } from '@openhandoff/ui/language';
 
 /** Least time between two sends of this page's place, ms. */
 const SEND_MS = 100;
 
-const COLOR_STORAGE_KEY = 'open-artifacts.docs.peer-color';
+const COLOR_STORAGE_KEY = 'open-handoff.docs.peer-color';
 
 export type DocsPeer = PeerView<DocsPresence>;
 

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { Dataset } from '@openartifactsai/data-core';
+import type { Dataset } from '@openhandoff/data-core';
 import { describeSheetCells, getSheetCard } from '../src/sources/sheet-card.ts';
 import { describeSavedWithShareNote } from '../src/sources/share-note.ts';
 
@@ -20,7 +20,7 @@ describe('the card of a source that reads a Sheet', () => {
   });
 
   it('falls back to the source\u2019s link for an address a browser can\u2019t open', () => {
-    for (const url of ['/shared/sheets/budget', 'open-artifacts://local/b7', 'file:///tmp/b7', 'javascript:alert(1)'])
+    for (const url of ['/shared/sheets/budget', 'open-handoff://local/b7', 'file:///tmp/b7', 'javascript:alert(1)'])
       assert.equal(getSheetCard(sheet(url, cells, 'https://example.org/x#gid=3'))?.href, 'https://example.org/x#gid=3');
   });
 

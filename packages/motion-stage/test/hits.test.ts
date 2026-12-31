@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { FilmSeconds, ScoreData, ScoreEvent } from '@openartifactsai/motion-core';
+import type { FilmSeconds, ScoreData, ScoreEvent } from '@openhandoff/motion-core';
 import { bounceAt, drumHits, hitName, hitsInStretch, landingAt, makeHitReader, stretchOf } from '../src/runtime/kit/hits.ts';
 
 const near = (a: number, b: number, within = 1e-9): void => assert.ok(Math.abs(a - b) <= within, `${a} is not ${b}`);

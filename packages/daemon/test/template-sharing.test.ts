@@ -9,8 +9,8 @@ import { dirname, join, relative, sep } from 'node:path';
 import { after, before, describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
-import { LIBRARY_ROUTES, githubTypeSourceText, githubTypeSourceUrl, parseGithubTypeSource, type DaemonState, type ToolCallResult } from '@openartifactsai/protocol';
-import { zipBytes, zipEntries } from '@openartifactsai/server-sdk/zip';
+import { LIBRARY_ROUTES, githubTypeSourceText, githubTypeSourceUrl, parseGithubTypeSource, type DaemonState, type ToolCallResult } from '@openhandoff/protocol';
+import { zipBytes, zipEntries } from '@openhandoff/server-sdk/zip';
 import { api, readDaemon } from '../src/client.ts';
 import { BOOT_PLACEHOLDER, startDaemon, type Daemon } from '../src/daemon.ts';
 import { files } from '../src/paths.ts';
@@ -28,10 +28,10 @@ import { loadTypePackage, readTypePackage } from '../src/type-packages.ts';
  */
 
 const R = LIBRARY_ROUTES;
-const BIN = fileURLToPath(new URL('../src/bin/open-artifacts.ts', import.meta.url));
-const userTypes = process.env.OPEN_ARTIFACTS_USER_TYPES!;
-const installedRoot = process.env.OPEN_ARTIFACTS_INSTALLED_TYPES!;
-const workspace = tempDir('open-artifacts-share-ws-');
+const BIN = fileURLToPath(new URL('../src/bin/open-handoff.ts', import.meta.url));
+const userTypes = process.env.OPEN_HANDOFF_USER_TYPES!;
+const installedRoot = process.env.OPEN_HANDOFF_INSTALLED_TYPES!;
+const workspace = tempDir('open-handoff-share-ws-');
 
 let daemon: Daemon;
 let state: DaemonState;
@@ -46,7 +46,7 @@ function writeTemplate(dir: string, id: string, extra: Record<string, string> = 
     mkdirSync(dirname(join(dir, path)), { recursive: true });
     writeFileSync(join(dir, path), text);
   };
-  write('artifact-type.json', `${JSON.stringify({ slug: id, uid, name: `Weekly ${id}`, title: `Weekly ${id}`, description: 'A weekly note.', version, skill: 'SKILL.md', base: 'docs', intents: ['weekly note'], when: 'The person asks for a weekly note.', engines: { openArtifacts: '>=1' }, license: 'MIT', author: { name: 'Test' } }, null, 2)}\n`);
+  write('artifact-type.json', `${JSON.stringify({ slug: id, uid, name: `Weekly ${id}`, title: `Weekly ${id}`, description: 'A weekly note.', version, skill: 'SKILL.md', base: 'docs', intents: ['weekly note'], when: 'The person asks for a weekly note.', engines: { openHandoff: '>=1' }, license: 'MIT', author: { name: 'Test' } }, null, 2)}\n`);
   write('SKILL.md', `---\nname: ${id}\ndescription: A weekly note.\n---\n\n# Weekly ${id}\n\n## Flow\n\n1. Ask for the week.\n`);
   write('starter/doc.md', '# This week\n\n- \n');
   for (const [path, text] of Object.entries(extra)) write(path, text);
@@ -57,7 +57,7 @@ function writeTemplate(dir: string, id: string, extra: Record<string, string> = 
 function postRaw(name: string, body: unknown, headers: Record<string, string> = {}): Promise<{ status: number; headers: Record<string, string | string[] | undefined>; body: Buffer }> {
   return new Promise((done, fail) => {
     const req = request(
-      { host: '127.0.0.1', port: daemon.port, path: `/api/open-artifacts.${name}`, method: 'POST', headers: { 'Content-Type': 'application/json', Host: `127.0.0.1:${daemon.port}`, ...token(), ...headers } },
+      { host: '127.0.0.1', port: daemon.port, path: `/api/open-handoff.${name}`, method: 'POST', headers: { 'Content-Type': 'application/json', Host: `127.0.0.1:${daemon.port}`, ...token(), ...headers } },
       (res) => {
         const chunks: Buffer[] = [];
         res.on('data', (c: Buffer) => chunks.push(c));
@@ -71,7 +71,7 @@ function postRaw(name: string, body: unknown, headers: Record<string, string> = 
 
 /** A POST answered with JSON. */
 async function post(name: string, body: unknown, o: { bytes?: Uint8Array; query?: string } = {}): Promise<{ status: number; body: Record<string, any> }> {
-  const res = await fetch(`http://127.0.0.1:${daemon.port}/api/open-artifacts.${name}${o.query ? `?${o.query}` : ''}`, {
+  const res = await fetch(`http://127.0.0.1:${daemon.port}/api/open-handoff.${name}${o.query ? `?${o.query}` : ''}`, {
     method: 'POST',
     headers: { 'Content-Type': o.bytes ? 'application/octet-stream' : 'application/json', ...token() },
     body: o.bytes ? Buffer.from(o.bytes) : JSON.stringify(body),
@@ -128,7 +128,7 @@ class FakeGitHub {
   /** A new commit of `repo` holding `folder`'s files, named by `ref` (and HEAD for main). */
   push(repo: string, ref: string, folder: string): string {
     const commit = createHash('sha1').update(`${repo}${ref}${++this.n}`).digest('hex');
-    const snap = tempDir('open-artifacts-fake-gh-');
+    const snap = tempDir('open-handoff-fake-gh-');
     cpSync(folder, snap, { recursive: true });
     this.snaps.set(`${repo}@${commit}`, snap);
     this.refs.set(`${repo}#${ref}`, commit);
@@ -162,10 +162,10 @@ const gh = new FakeGitHub();
 before(async () => {
   writeFileSync(files.settings(), JSON.stringify({ homeWorkspace: workspace }));
   await gh.start();
-  process.env.OPEN_ARTIFACTS_GITHUB_API = `http://127.0.0.1:${gh.port}/api`;
-  process.env.OPEN_ARTIFACTS_GITHUB_RAW = `http://127.0.0.1:${gh.port}/raw`;
-  const shellDir = tempDir('open-artifacts-shell-');
-  writeFileSync(join(shellDir, 'index.html'), `<!doctype html><title>shell</title><script>window.__OPEN_ARTIFACTS_BOOT__ = ${BOOT_PLACEHOLDER};</script>`);
+  process.env.OPEN_HANDOFF_GITHUB_API = `http://127.0.0.1:${gh.port}/api`;
+  process.env.OPEN_HANDOFF_GITHUB_RAW = `http://127.0.0.1:${gh.port}/raw`;
+  const shellDir = tempDir('open-handoff-shell-');
+  writeFileSync(join(shellDir, 'index.html'), `<!doctype html><title>shell</title><script>window.__OPEN_HANDOFF_BOOT__ = ${BOOT_PLACEHOLDER};</script>`);
   daemon = await startDaemon({ port: 0, quiet: true, shellDir, homeDir: join(shellDir, 'no-home') });
   state = (await readDaemon())!;
 });
@@ -182,7 +182,7 @@ describe('Export (types.pack)', () => {
     assert.equal(r.status, 200, r.body.toString('utf8'));
     assert.equal(r.headers['content-type'], 'application/zip');
     assert.equal(r.headers['content-disposition'], 'attachment; filename="weekly-note-0.1.0.zip"');
-    assert.equal(r.headers['x-open-artifacts-sha256'], sha(r.body));
+    assert.equal(r.headers['x-open-handoff-sha256'], sha(r.body));
     const names = zipEntries(r.body).entries.map((e) => e.name).sort();
     assert.deepEqual(names, ['weekly-note/SKILL.md', 'weekly-note/artifact-type.json', 'weekly-note/starter/doc.md']);
   });
@@ -196,7 +196,7 @@ describe('Export (types.pack)', () => {
     assert.equal(json.body.bytes, bytes.length);
     assert.ok(zipEntries(bytes).entries.some((e) => e.name === 'weekly-note/artifact-type.json'));
 
-    const project = tempDir('open-artifacts-share-project-');
+    const project = tempDir('open-handoff-share-project-');
     writeTemplate(join(project, '.agents', 'artifact-types', 'site-brief'), 'site-brief');
     const missing = await post(R.typesPack, { id: 'site-brief', as: 'json' });
     assert.equal(missing.body.code, 'not_found');
@@ -237,7 +237,7 @@ describe('zips made by hand, and folders', () => {
   test('a zip with its files at its top installs as the folder they make', async () => {
     const at = new Date();
     const entry = (name: string, text: string) => ({ name, file: '', data: Buffer.from(text), size: Buffer.byteLength(text), mode: 0o644, mtime: at });
-    const folder = tempDir('open-artifacts-flat-');
+    const folder = tempDir('open-handoff-flat-');
     writeTemplate(folder, 'flat-note');
     const names = ['artifact-type.json', 'SKILL.md', 'starter/doc.md'];
     const bytes = await zipBytes(names.map((n) => entry(n, readFileSync(join(folder, n), 'utf8'))));
@@ -252,7 +252,7 @@ describe('zips made by hand, and folders', () => {
   test("Finder's zip (one folder, __MACOSX/ and .DS_Store beside it) installs, and says what was left out", async () => {
     const at = new Date();
     const entry = (name: string, text: string) => ({ name, file: '', data: Buffer.from(text), size: Buffer.byteLength(text), mode: 0o644, mtime: at });
-    const folder = tempDir('open-artifacts-finder-');
+    const folder = tempDir('open-handoff-finder-');
     writeTemplate(folder, 'finder-note');
     const names = ['artifact-type.json', 'SKILL.md', 'starter/doc.md'];
     const bytes = await zipBytes([
@@ -268,7 +268,7 @@ describe('zips made by hand, and folders', () => {
   });
 
   test('a folder (a package someone unpacked) is read as the package it was, dotfiles left out', async () => {
-    const folder = join(tempDir('open-artifacts-unpacked-'), 'folder-note');
+    const folder = join(tempDir('open-handoff-unpacked-'), 'folder-note');
     writeTemplate(folder, 'folder-note', { '.DS_Store': 'junk', '.git/HEAD': 'ref: x\n' });
     const loaded = await loadTypePackage(folder);
     assert.equal(loaded.source, folder);
@@ -276,7 +276,7 @@ describe('zips made by hand, and folders', () => {
     assert.deepEqual(names, ['folder-note/SKILL.md', 'folder-note/artifact-type.json', 'folder-note/starter/doc.md']);
     const read = await readTypePackage(loaded.bytes, loaded.source);
     assert.equal(read.preview.id, 'folder-note');
-    await assert.rejects(loadTypePackage(tempDir('open-artifacts-empty-')), /no artifact-type\.json/);
+    await assert.rejects(loadTypePackage(tempDir('open-handoff-empty-')), /no artifact-type\.json/);
   });
 });
 
@@ -297,7 +297,7 @@ describe('a folder of a GitHub repository', () => {
   });
 
   test('installs at its newest commit (dotfiles left out), and update reads the newer one', async () => {
-    const repo = tempDir('open-artifacts-gh-weekly-');
+    const repo = tempDir('open-handoff-gh-weekly-');
     const uid = writeTemplate(repo, 'gh-weekly', { '.github/workflows/check.yml': 'on: push\n', 'README.md': '# Weekly\n' });
     const first = gh.push('jim/weekly', 'main', repo);
     const preview = await post(R.typesPreview, { url: 'https://github.com/jim/weekly' });
@@ -324,7 +324,7 @@ describe('a folder of a GitHub repository', () => {
   });
 
   test('a folder of a repository, by its page address', async () => {
-    const mono = tempDir('open-artifacts-gh-mono-');
+    const mono = tempDir('open-handoff-gh-mono-');
     writeTemplate(join(mono, 'types', 'mono-weekly'), 'mono-weekly');
     gh.push('jim/mono', 'v2', mono);
     const preview = await post(R.typesPreview, { url: 'https://github.com/jim/mono/tree/v2/types/mono-weekly' });
@@ -334,7 +334,7 @@ describe('a folder of a GitHub repository', () => {
   });
 
   test('a repository that is a marketplace is refused, with the source to add it by', async () => {
-    const market = tempDir('open-artifacts-gh-market-');
+    const market = tempDir('open-handoff-gh-market-');
     writeFileSync(join(market, 'marketplace.json'), JSON.stringify({ name: 'jims', entries: [] }));
     gh.push('jim/market', 'main', market);
     const r = await post(R.typesPreview, { url: 'jim/market' });
@@ -357,11 +357,11 @@ describe('from the command line', () => {
   let shared: string;
 
   before(() => {
-    cwd = tempDir('open-artifacts-share-cwd-');
-    shared = tempDir('open-artifacts-share-files-');
+    cwd = tempDir('open-handoff-share-cwd-');
+    shared = tempDir('open-handoff-share-files-');
   });
 
-  /** `open-artifacts …` in a folder of its own, and its output as JSON. */
+  /** `open-handoff …` in a folder of its own, and its output as JSON. */
   const cli = async (...args: string[]) => {
     const run = await runTestCli(args, { cwd });
     let json: any = null;
@@ -439,7 +439,7 @@ describe('from the command line', () => {
     const refused = await cli('types', 'install', 'jim/team-market', '--yes');
     assert.notEqual(refused.code, 0);
     assert.match(refused.stderr, /marketplace/);
-    assert.match(refused.stderr, /open-artifacts marketplace add/);
+    assert.match(refused.stderr, /open-handoff marketplace add/);
     assert.equal(existsSync(join(installedRoot, 'memo')), false);
 
     const missing = await cli('types', 'install', 'jim/no-such-repo', '--yes');
@@ -460,14 +460,14 @@ describe('the guide to making a template', () => {
     assert.equal(current?.guide, guide);
     assert.match(String(error?.fix), /new-template\.md/);
     assert.match(String(error?.fix), /types new <id> --base/);
-    assert.equal(current?.guide_url, 'https://open-artifacts.ai/llms/skills/open-artifacts/reference/new-template.md');
+    assert.equal(current?.guide_url, 'https://raw.githubusercontent.com/ianmaciel7/open-handoff/main/skills/open-handoff/reference/new-template.md');
   });
 
   test('a new template comes with a prompt that leaves nothing for the person to fill in', async () => {
     const made = await post(R.typesNew, { id: 'prompt-note', base: 'docs' });
     assert.equal(made.status, 200, JSON.stringify(made.body));
     assert.doesNotMatch(made.body.prompt, /<say/);
-    assert.match(made.body.prompt, /\/open-artifacts new-template/);
+    assert.match(made.body.prompt, /\/open-handoff new-template/);
     assert.match(made.body.prompt, /types check prompt-note --for-share/);
     assert.match(made.body.prompt, /example artifact/);
   });

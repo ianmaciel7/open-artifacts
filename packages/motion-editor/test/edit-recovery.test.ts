@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import type { DocumentValue, LiveChange, LiveSnapshot } from '@openartifactsai/live-store';
-import { FILM_VERSIONS_PATH, MAX_MODULES } from '@openartifactsai/motion-core';
+import type { DocumentValue, LiveChange, LiveSnapshot } from '@openhandoff/live-store';
+import { FILM_VERSIONS_PATH, MAX_MODULES } from '@openhandoff/motion-core';
 import type { FilmDocuments } from '../src/host/live-film.ts';
 import { followEditRecords, recoverRecords, trackRecords, type PendingRecord } from '../src/host/edit-recovery.ts';
 

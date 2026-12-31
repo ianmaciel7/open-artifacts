@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { FIRST_PAGE_ID, normalizeElement, type BoardElement } from '@openartifactsai/whiteboard-core';
+import { FIRST_PAGE_ID, normalizeElement, type BoardElement } from '@openhandoff/whiteboard-core';
 import { boardToScreen, type Camera, type Rect } from '../src/lib/camera.ts';
 import {
   dragPansBoard,

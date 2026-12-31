@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { playSeconds, roomyDevice } from '@openartifactsai/motion-core';
+import { playSeconds, roomyDevice } from '@openhandoff/motion-core';
 import { requestsInSequence } from '../src/read-ahead.ts';
 import { FrameRenderError } from '../src/errors.ts';
 import { FRAMES_AHEAD, PLAIN_FRAMES_AFTER_SLOW, SLOW_FRAME_MS, afterFrames, createHeadway, frameSizes, renderExportFrames } from '../src/frames.ts';

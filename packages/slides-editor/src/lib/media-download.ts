@@ -4,7 +4,7 @@
  */
 
 import { uiText } from '../i18n/locale.ts';
-import { altIsFileName, type ImageNode } from '@openartifactsai/slides-core';
+import { altIsFileName, type ImageNode } from '@openhandoff/slides-core';
 import { isVideoMedia } from './media-words.ts';
 
 /** A picture or clip that can be saved. */

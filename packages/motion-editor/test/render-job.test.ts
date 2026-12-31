@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { checkRead, requestedSpan, validRequest } from '../src/export/job.ts';
 import { sceneChoices } from '../src/export/selection.ts';
-import { filmSeconds, playSeconds } from '@openartifactsai/motion-core';
+import { filmSeconds, playSeconds } from '@openhandoff/motion-core';
 
 const small = { height: 144, fps: 1, maxBytes: 1 << 20 };
 test('only integer frame, length and size bounds can start a render', () => {

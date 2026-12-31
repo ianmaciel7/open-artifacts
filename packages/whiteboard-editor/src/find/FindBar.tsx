@@ -19,9 +19,9 @@
 import { uiText } from '../i18n/locale.ts';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent as ReactKeyboardEvent, type RefObject } from 'react';
 import { flushSync } from 'react-dom';
-import { isComposingKey } from '@openartifactsai/ui/keys';
+import { isComposingKey } from '@openhandoff/ui/keys';
 import { findKeyPending } from '../lib/composing-keys.ts';
-import { boardPages, isElementLocked } from '@openartifactsai/whiteboard-core';
+import { boardPages, isElementLocked } from '@openhandoff/whiteboard-core';
 import { ArrowDown, ArrowUp, ChevronRight, ChevronDown, CaseSensitive, X } from 'lucide-react';
 import { focusBoardHome } from '../elements/embed-control.ts';
 import { elementDomId } from '../elements/item.tsx';

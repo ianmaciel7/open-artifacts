@@ -4,8 +4,8 @@
  */
 
 import { uiFormat, uiText } from '../i18n/locale.ts';
-import { elementPath, resolveElement } from '@openartifactsai/dc';
-import { toast } from '@openartifactsai/ui';
+import { elementPath, resolveElement } from '@openhandoff/dc';
+import { toast } from '@openhandoff/ui';
 import { TABLE_SAYS, cellOf, editTable, hasHeaderRow, tableCommands, tableGrid, type TableCommand, type TableGrid } from '../lib/table-edit.ts';
 import { elementGroupsOf } from '../lib/selection.ts';
 import { useDocument } from '../state/document.ts';

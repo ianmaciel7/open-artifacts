@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { chmodSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import type { SendRecord, SendTargetConfig } from '@openartifactsai/protocol';
+import type { SendRecord, SendTargetConfig } from '@openhandoff/protocol';
 import { applySendSet, readSend, sendBindingOf, sendSecretsOf, sendSecretView, sendTargetView, writeSendTarget } from '../src/send/config.ts';
 import { programInfo } from '../src/send/command.ts';
 import { SendFailure, type SendTokens } from '../src/send/provider.ts';
@@ -17,7 +17,7 @@ import { SendRecords } from '../src/send/records.ts';
 import { SendTokenStore } from '../src/send/tokens.ts';
 
 const SECRET = 'app-secret-0123456789-TAIL';
-const dir = tempDir('open-artifacts-send-config-');
+const dir = tempDir('open-handoff-send-config-');
 let n = 0;
 const file = (): string => join(dir, `send-${++n}.json`);
 const code = (expected: string) => (error: unknown): boolean => (error as { code?: string }).code === expected;

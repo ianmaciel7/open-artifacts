@@ -6,7 +6,7 @@
  */
 
 import { uiText } from '../i18n/locale.ts';
-import { attributeValue, elementChildren, parseStyle, type HtmlElement } from '@openartifactsai/dc';
+import { attributeValue, elementChildren, parseStyle, type HtmlElement } from '@openhandoff/dc';
 
 const SHAPE_TAGS = new Set(['path', 'line', 'circle', 'rect', 'ellipse', 'polygon', 'polyline']);
 

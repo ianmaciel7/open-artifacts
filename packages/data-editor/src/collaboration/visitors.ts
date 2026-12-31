@@ -1,7 +1,7 @@
-import { readDashboardPosition, type DashboardPosition } from '@openartifactsai/data-core';
-import { allowAutoFollow, followsBack, peerViews } from '@openartifactsai/editor-kit';
-import { CHROME_PEER_KEY } from '@openartifactsai/protocol';
-import type { Peer } from '@openartifactsai/runtime';
+import { readDashboardPosition, type DashboardPosition } from '@openhandoff/data-core';
+import { allowAutoFollow, followsBack, peerViews } from '@openhandoff/editor-kit';
+import { CHROME_PEER_KEY } from '@openhandoff/protocol';
+import type { Peer } from '@openhandoff/runtime';
 
 export interface Visitor extends DashboardPosition {
   id: string;

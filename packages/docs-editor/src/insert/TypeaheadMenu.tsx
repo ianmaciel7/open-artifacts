@@ -1,6 +1,6 @@
 /** The menu under a `/`, `@` or `:` being typed: its rows follow the query, the keys stay in the text. */
-import { cn } from '@openartifactsai/ui';
-import { uiText } from '@openartifactsai/ui/language';
+import { cn } from '@openhandoff/ui';
+import { uiText } from '@openhandoff/ui/language';
 import type { EditorState } from 'prosemirror-state';
 import type { EditorView } from 'prosemirror-view';
 import { Fragment, type ReactNode, useEffect, useMemo, useRef } from 'react';

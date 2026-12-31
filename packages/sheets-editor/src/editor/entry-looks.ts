@@ -1,4 +1,4 @@
-import type { Entry, ListLine } from '@openartifactsai/sheets-core';
+import type { Entry, ListLine } from '@openhandoff/sheets-core';
 import { isOverByteLimit } from '../agent/prompt-text.ts';
 import { doLooksFitText, withMarkSet, plainLooks, hasLists, looksFromRichText, stepLooksHistory, pushLooksHistory, isWholeLookMarked, looksAfterTyping, FONT_MARKS, marksAtCaret as marksAtCaretImported, toggleMarkInLooks, marksAcross, withEntryText, diffTexts, NO_LIST, toggleListKind, listKindAcross, leadingWord, listOfStarter, lineRangeOf, listAtCaret, indentLists, clearListAt, setListAt, toggleCheckboxAt, withMarkSetEverywhere, fontMarkFormat, areSameLookLines, richTextFromLooks, fontMarksOfStyle, withLinkSet } from './text-looks.ts';
 import { MARK_SIGN_CHARS } from './entry-looks-values.ts';

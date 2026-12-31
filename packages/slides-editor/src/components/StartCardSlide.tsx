@@ -1,8 +1,8 @@
 /** The small slide on a start or "Change layout" card, as tall as a 16:9 one in a narrower deck. */
 
 import type { ReactNode } from 'react';
-import type { LayoutId } from '@openartifactsai/slides-core';
-import { cn } from '@openartifactsai/ui';
+import type { LayoutId } from '@openhandoff/slides-core';
+import { cn } from '@openhandoff/ui';
 import { cardSlideShare } from '../lib/start-layouts.ts';
 import { useDeck } from '../state/deck.ts';
 import { LayoutPreview } from './Dialogs.tsx';

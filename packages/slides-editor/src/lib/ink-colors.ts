@@ -3,7 +3,7 @@
 import {
   composite, contrastRatio, isPinned, matchTextStyle, parseBackground, pinnedRectOf, rgbaToHex, SLIDE_HEIGHT, SLIDE_WIDTH, toRgba, walkNodes,
   type NodePath, type Rect, type Rgba, type Slide, type SlideNode, type StyleMap, type TextStyleId,
-} from '@openartifactsai/slides-core';
+} from '@openhandoff/slides-core';
 import { intersects } from '../components/stage/geometry.ts';
 import { hexOf } from '../services/theme/color.ts';
 import { mapSlideColors } from '../services/theme/walk.ts';

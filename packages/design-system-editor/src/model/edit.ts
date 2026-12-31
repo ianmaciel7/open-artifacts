@@ -5,12 +5,12 @@
  */
 
 import { uiFormat, uiText } from '../i18n/locale.ts';
-import { assetGroupKey, assetGroupOf, assetKey, isAssetGroupName, pathProblem, serializeTokens, type AssetGroup, type AssetItem, type RawTokens } from '@openartifactsai/design-system-core';
-import { useCapability } from '@openartifactsai/runtime';
-import { announce } from '@openartifactsai/editor-kit';
+import { assetGroupKey, assetGroupOf, assetKey, isAssetGroupName, pathProblem, serializeTokens, type AssetGroup, type AssetItem, type RawTokens } from '@openhandoff/design-system-core';
+import { useCapability } from '@openhandoff/runtime';
+import { announce } from '@openhandoff/editor-kit';
 import { planSelectionMove } from '../assets/asset-move.ts';
 import { readableImage, storeAsset } from '../assets/asset-upload.ts';
-import { toast } from '@openartifactsai/ui';
+import { toast } from '@openhandoff/ui';
 import { isDirty, useFiles, type FilesState } from '../sync/files.ts';
 import { deriveModel } from './model.ts';
 import { useView, type SectionId } from '../app/view.ts';

@@ -1,6 +1,6 @@
 /** Upright text without a height of its own folds into another column before it leaves the slide. */
 
-import { SLIDE_HEIGHT, type StyleMap } from '@openartifactsai/slides-core';
+import { SLIDE_HEIGHT, type StyleMap } from '@openhandoff/slides-core';
 
 /** A `top` or `bottom` in slide px: a length, a share of the height, or a `calc()` adding the two up. */
 function offsetIn(value: string | undefined, whole: number): number | null {

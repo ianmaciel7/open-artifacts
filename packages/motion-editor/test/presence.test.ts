@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { DEFAULT_VIDEO_FLAGS, readVideoFlags } from '@openartifactsai/motion-core';
+import { DEFAULT_VIDEO_FLAGS, readVideoFlags } from '@openhandoff/motion-core';
 import { BAR_PX, BARS_IN_S, SWELL_S, barJitter, barsAt, swellAt } from '../src/presence/bars.ts';
 import { settleCompile, type CompileProbe } from '../src/presence/gpu.ts';
 import { parseColor } from '../src/presence/paint.ts';

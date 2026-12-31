@@ -19,7 +19,7 @@
  * here reads the database. No Node APIs.
  */
 
-import { FOLDER_ERRORS, type FolderCan, type FolderMovePreview, type FolderView } from '@openartifactsai/protocol';
+import { FOLDER_ERRORS, type FolderCan, type FolderMovePreview, type FolderView } from '@openhandoff/protocol';
 import type { FolderFacts, FolderGrantRecord, FolderGuestRecord, FolderRow, ListedFolder } from '../catalog/folders.ts';
 import { sha256Hex } from '../crypto.ts';
 import { httpError } from '../http.ts';

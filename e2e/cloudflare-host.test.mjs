@@ -36,7 +36,7 @@ const SAMPLE = path.join(repoRoot, 'test-artifacts', 'whiteboard', 'elements');
 const TITLE = 'Whiteboard element test';
 const OWNER_KEY = `owner-${randomBytes(12).toString('hex')}`;
 const SIGNING_KEY = randomBytes(32).toString('hex');
-const IMPORT = '/api/open-artifacts.artifacts.import';
+const IMPORT = '/api/open-handoff.artifacts.import';
 /** Problems every page here may have: no favicon on the host. */
 const IGNORE = [/favicon\.ico/];
 const DRAWN = "location.hostname.endsWith('.content.localhost') && document.getElementById('root')?.childElementCount > 0";
@@ -99,7 +99,7 @@ describe('cloudflare: the product Worker under wrangler dev, in Chrome', { skip:
         OA_OWNER_KEY: OWNER_KEY,
         OA_DEBUG_STATS: '1',
       },
-      ready: async origin => (await fetch(`${origin}/__open-artifacts/health`)).status === 200,
+      ready: async origin => (await fetch(`${origin}/__open-handoff/health`)).status === 200,
     });
   };
   /** A request from Node with the owner's session (its cost is read from the answer). */
@@ -132,7 +132,7 @@ describe('cloudflare: the product Worker under wrangler dev, in Chrome', { skip:
     const listener = `http://127.0.0.1:${port}`;
     assert.equal((await requestWithHost(`${listener}/auth/sign-in`, `localhost:${port}`)).status, 200, 'the app host');
     for (const host of [`login.content.localhost:${port}`, `content.localhost:${port}`, `127.0.0.1:${port}`]) {
-      for (const route of ['/', '/auth/sign-in', '/api/open-artifacts.auth.me', '/mcp']) {
+      for (const route of ['/', '/auth/sign-in', '/api/open-handoff.auth.me', '/mcp']) {
         const answer = await requestWithHost(`${listener}${route}`, host);
         assert.equal(answer.status, 421, `${host}${route}: ${answer.body.slice(0, 200)}`);
         assert.equal(answer.headers['set-cookie'], undefined, `${host}${route}`);
@@ -142,7 +142,7 @@ describe('cloudflare: the product Worker under wrangler dev, in Chrome', { skip:
       assert.equal(signIn.status, 421, `${host}: the owner-key POST`);
       assert.equal(signIn.headers['set-cookie'], undefined);
     }
-    assert.equal((await requestWithHost(`${listener}/__open-artifacts/health`, `login.content.localhost:${port}`)).status, 200);
+    assert.equal((await requestWithHost(`${listener}/__open-handoff/health`, `login.content.localhost:${port}`)).status, 200);
     assert.equal((await requestWithHost(`${listener}/`, `art-0000000000000000.content.localhost:${port}`)).status, 404);
   });
 
@@ -274,9 +274,9 @@ describe('cloudflare: the product Worker under wrangler dev, in Chrome', { skip:
     const shellLoad = await asOwner(`/a/${id}`);
     note('GET /a/<id> (Shell page)', d1Cost(shellLoad));
     note('GET / (home)', d1Cost(await asOwner('/')));
-    note('GET /api/open-artifacts.artifacts (list)', d1Cost(await asOwner('/api/open-artifacts.artifacts')));
-    note('GET /api/open-artifacts.artifact?id=', d1Cost(await asOwner(`/api/open-artifacts.artifact?id=${id}`)));
-    const room = await (await asOwner(`/__open-artifacts/stats?id=${id}`)).json();
+    note('GET /api/open-handoff.artifacts (list)', d1Cost(await asOwner('/api/open-handoff.artifacts')));
+    note('GET /api/open-handoff.artifact?id=', d1Cost(await asOwner(`/api/open-handoff.artifact?id=${id}`)));
+    const room = await (await asOwner(`/__open-handoff/stats?id=${id}`)).json();
     note('room storage and D1 (since the object started)', { storage: room.room?.storage, usage: room.room?.usage, d1: room.room?.d1, connections: room.room?.connections });
     note('hub', room.hub);
 
@@ -295,12 +295,12 @@ describe('cloudflare: the product Worker under wrangler dev, in Chrome', { skip:
     if (guestBack) assert.notEqual(guestBack.role, 'commenter', 'the removed guest is back after the restart');
 
     // How the cost of the home page and the list grows with the number of artifacts.
-    const before = { home: d1Cost(await asOwner('/')), list: d1Cost(await asOwner('/api/open-artifacts.artifacts')) };
+    const before = { home: d1Cost(await asOwner('/')), list: d1Cost(await asOwner('/api/open-handoff.artifacts')) };
     for (let n = 0; n < 10; n++) {
       const res = await asOwner(IMPORT, { method: 'POST', headers: { 'content-type': 'application/zip', origin: app }, body: ctx.zip });
       assert.equal(res.status, 201, await res.text());
     }
-    const afterTen = { home: d1Cost(await asOwner('/')), list: d1Cost(await asOwner('/api/open-artifacts.artifacts')) };
+    const afterTen = { home: d1Cost(await asOwner('/')), list: d1Cost(await asOwner('/api/open-handoff.artifacts')) };
     note('home and list with 1 artifact', before);
     note('home and list with 11 artifacts', afterTen);
 

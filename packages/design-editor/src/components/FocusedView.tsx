@@ -13,8 +13,8 @@
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { ChevronDown, ChevronLeft, Download } from 'lucide-react';
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { boardsOnPage, pageOf, boardRadiusCss } from '@openartifactsai/design-core';
-import { cn, toast } from '@openartifactsai/ui';
+import { boardsOnPage, pageOf, boardRadiusCss } from '@openhandoff/design-core';
+import { cn, toast } from '@openhandoff/ui';
 import { useDocument } from '../state/document.ts';
 import { MAX_ZOOM, MIN_ZOOM, useView, type Camera } from '../state/view.ts';
 import { SCREEN_WIDTHS, exportFormats, exportJob } from '../lib/export-formats.ts';
@@ -29,8 +29,8 @@ import { viewportInput } from '../services/viewport-input.ts';
 import { stepZoom, zoomAt, ZOOM_PRESETS } from '../services/viewport.ts';
 import { ErrorNotice, useBoardProblems, useCanAskAgent } from './BoardErrors.tsx';
 import { noticeClosed } from '../lib/board-errors.ts';
-import { useExportAllowed, ChromeButton, ChromeMenu, ChromeMenuItem, ChromeMenuLabel, ChromeMenuSeparator, MOD, Tip, TipGroup, useShellDraw, useWheelZooms } from '@openartifactsai/editor-kit/react';
-import { isTextField, overComments, setWheelZooms, watchCanvasPinches } from '@openartifactsai/editor-kit';
+import { useExportAllowed, ChromeButton, ChromeMenu, ChromeMenuItem, ChromeMenuLabel, ChromeMenuSeparator, MOD, Tip, TipGroup, useShellDraw, useWheelZooms } from '@openhandoff/editor-kit/react';
+import { isTextField, overComments, setWheelZooms, watchCanvasPinches } from '@openhandoff/editor-kit';
 import { watchSwipes } from '../services/swipe.ts';
 import { useComments } from '../services/comments.ts';
 

@@ -3,7 +3,7 @@
  * the page around it can take the steps too (editor-kit `show-steps`).
  */
 
-import { rangeAnswer, showTurnsOf } from '@openartifactsai/editor-kit/show-steps';
+import { rangeAnswer, showTurnsOf } from '@openhandoff/editor-kit/show-steps';
 
 /** A slide of the deck, and how many steps its builds take. */
 export interface SteppedSlide {

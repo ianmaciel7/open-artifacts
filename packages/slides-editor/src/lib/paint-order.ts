@@ -5,7 +5,7 @@
  * the container's own background.
  */
 
-import { pathKey, type NodePath } from '@openartifactsai/slides-core';
+import { pathKey, type NodePath } from '@openhandoff/slides-core';
 
 export interface DrawnObject {
   path: NodePath;

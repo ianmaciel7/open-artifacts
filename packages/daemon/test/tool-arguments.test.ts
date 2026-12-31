@@ -5,13 +5,13 @@
 import { tempDir } from './helpers.ts';
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
-import type { DaemonState, ToolCallResult } from '@openartifactsai/protocol';
+import type { DaemonState, ToolCallResult } from '@openhandoff/protocol';
 import { api, readDaemon } from '../src/client.ts';
 import { startDaemon, type Daemon } from '../src/daemon.ts';
 
 let daemon: Daemon;
 let state: DaemonState;
-const workspace = tempDir('open-artifacts-arguments-');
+const workspace = tempDir('open-handoff-arguments-');
 
 before(async () => {
   daemon = await startDaemon({ port: 0, quiet: true });

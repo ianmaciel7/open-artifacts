@@ -56,7 +56,7 @@ import type { ChartsRunOn } from '../charts/placed-views-layer.tsx';
 import type { PersonInputWatch } from './input-watch.ts';
 import type { SheetsPageProps, SheetsPageShell } from './sheet-page.tsx';
 import type { ConnectionPage } from '../store/sheet-connection.ts';
-import type { SheetId } from '@openartifactsai/sheets-core';
+import type { SheetId } from '@openhandoff/sheets-core';
 import type { awaitBoxThenKeys } from './keys-off-cells.ts';
 import type { makeRefreshesHeard } from '../ui/cell-menu/handyman.tsx';
 import type { watchPlaceholderCellPresses } from '../charts/chart-words.ts';

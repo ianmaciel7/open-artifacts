@@ -3,9 +3,9 @@
  * the zoom). On a phone the mode sits at the foot of the page instead, and the tabs are in PageBar.tsx. Inside another
  * artifact the cards show only while the keyboard is on them.
  */
-import { Card, ChromeDivider } from '@openartifactsai/editor-kit/react';
-import { cn } from '@openartifactsai/ui';
-import { uiText } from '@openartifactsai/ui/language';
+import { Card, ChromeDivider } from '@openhandoff/editor-kit/react';
+import { cn } from '@openhandoff/ui';
+import { uiText } from '@openhandoff/ui/language';
 import { type ReactNode } from 'react';
 import { inCard } from '../app/embedded.ts';
 import { PHONE_QUERY, useMedia } from '../app/media.ts';

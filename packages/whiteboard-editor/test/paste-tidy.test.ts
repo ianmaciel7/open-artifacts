@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { ARTIFACT_CLIPBOARD_ATTRIBUTE } from '@openartifactsai/whiteboard-core';
+import { ARTIFACT_CLIPBOARD_ATTRIBUTE } from '@openhandoff/whiteboard-core';
 import { pastedPictureAlt, tidyPaste, type PastedFlavors } from '../src/lib/paste-tidy.ts';
 import { isPasteKey, isPlatformPasteKey, notePasteKey, pastingPlainText } from '../src/lib/plain-paste.ts';
 
@@ -130,7 +130,7 @@ describe('the description attached to a single pasted picture', () => {
   it('prefers words from the other artifact and drops capture names', () => {
     const read = (label: string, text = '') => {
       const file = png(900);
-      const html = `<img data-open-artifacts-picture="1" alt="${label}">`;
+      const html = `<img data-open-handoff-picture="1" alt="${label}">`;
       tidyPaste(paste({ html, text, files: [file] }), false);
       return pastedPictureAlt(file);
     };

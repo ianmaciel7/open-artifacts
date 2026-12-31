@@ -1,10 +1,10 @@
-# 把 Open Artifacts 接入 Agent 产品
+# 把 Open Handoff 接入 Agent 产品
 
 [English](integrating.md)
 
 这份指南写给发布 Agent 产品的工程师：桌面应用（Electron、Tauri）、IDE 扩展、命令行 Agent，或者带本地助手的网页应用，用不用 JavaScript 都行。读完后你能让三件事跑起来：
 
-1. 你的 Agent 用 Open Artifacts 的工具做作品（幻灯片、设计、文档、表格、看板、白板、短片）；
+1. 你的 Agent 用 Open Handoff 的工具做作品（幻灯片、设计、文档、表格、看板、白板、短片）；
 2. 作品的页面显示在你的界面里；
 3. 人在这些页面上写的东西（评论、**Ask**、页面请求）回到正确的 Agent 会话。
 
@@ -17,7 +17,7 @@
 
 ```text
  your app ─────────── your adapter ──────── harness kit ─── WebSocket /__harness ───▶ daemon (one per computer)
- (chat, sessions,     (the code you write:   (@openartifactsai/       JSON-RPC 2.0          │  tools, library, wake,
+ (chat, sessions,     (the code you write:   (@openhandoff/       JSON-RPC 2.0          │  tools, library, wake,
   tool registry, UI)   sessions, tools,       harness-kit, or the                        │  type servers
                        wakes, pages)          stdio bridge)                              ▼
                                                                                Shell page  /a/<id>
@@ -25,56 +25,56 @@
                                                                                 export, "Ask") around the page
 ```
 
-- **daemon**（`open-artifacts daemon`）每台电脑、每个 Open Artifacts 主目录（`~/.agents/open-artifacts`，或 `$OPEN_ARTIFACTS_HOME`）只跑一个。作品库、三个 Agent 工具、类型服务器、给各个 Agent 会话的收件箱都归它管。电脑上所有 Agent 应用共用它。
+- **daemon**（`open-handoff daemon`）每台电脑、每个 Open Handoff 主目录（`~/.agents/open-handoff`，或 `$OPEN_HANDOFF_HOME`）只跑一个。作品库、三个 Agent 工具、类型服务器、给各个 Agent 会话的收件箱都归它管。电脑上所有 Agent 应用共用它。
 - **Shell** 是 daemon 的页面，地址是 `http://127.0.0.1:<port>/a/<id>`。它把作品的编辑器放进框架，画出标题栏、评论、分享和导出，并和嵌入它的一方通信。标题出现时，编辑器可能还在[等待能力授权](spec/embed.zh-CN.md#作品页面--shell初始视图与保存)。
 - **你的适配器**（adapter）是你写的代码。它以你的 harness 身份（一个名字，比如 `my-agent`）连到 daemon，告诉 daemon 有哪些会话，把工具交给你的 Agent，接收唤醒，显示页面。
-- **kit**（`@openartifactsai/harness-kit`，Node 22.18+ 或 Electron 自带的 Node）替 JavaScript 适配器处理连接：找到或启动 daemon、断线重连（用户在你的应用里停掉 daemon 之后不重连：[重启和停止](integrating/runtime.zh-CN.md#命令)）、重新挂上会话，并封装每个调用。用其他语言写的程序改为运行 `open-artifacts harness --stdio`（[非 JavaScript 应用](integrating/non-node.zh-CN.md)）。
+- **kit**（`@openhandoff/harness-kit`，Node 22.18+ 或 Electron 自带的 Node）替 JavaScript 适配器处理连接：找到或启动 daemon、断线重连（用户在你的应用里停掉 daemon 之后不重连：[重启和停止](integrating/runtime.zh-CN.md#命令)）、重新挂上会话，并封装每个调用。用其他语言写的程序改为运行 `open-handoff harness --stdio`（[非 JavaScript 应用](integrating/non-node.zh-CN.md)）。
 
 ## 选一个层级
 
 | 层级 | 你要写什么 | 人看到什么 | 评论怎么回来 |
 | --- | --- | --- | --- |
-| 0. Skill + 命令行 | 复制 skill；Agent 在 shell 里运行 `open-artifacts …` | 聊天里的一个页面链接 | 在 Agent 下一次调用的结果里，或者它运行 `open-artifacts wait` 时 |
+| 0. Skill + 命令行 | 复制 skill；Agent 在 shell 里运行 `open-handoff …` | 聊天里的一个页面链接 | 在 Agent 下一次调用的结果里，或者它运行 `open-handoff wait` 时 |
 | 1. MCP | 一条 MCP 服务器配置（应用有 hooks 的话再加 hooks） | 一个链接，或你应用里的浏览器 | 在下一次工具结果里；有 hooks 时在会话开始、下一条消息、回合结束时；用 MCP 事件（Beta）时一发出就到 |
 | 2. kit | 一个适配器：会话、原生工具、`wake` 回调 | 一个链接 | 立刻送到拥有该作品的会话 |
 | 3. 页面放进你的界面 | `open` 回调和嵌入方式 | 聊天旁边的页面 | 同上，另外 **Ask** 会新建或打开你的会话 |
 | 4. 作品库 | 根据作品事件生成卡片或列表 | 消息下面的卡片，或你自己的作品列表 | 同上 |
 
-已有的集成分布在这些层级：Claude Code、Codex、Cursor、Copilot、Antigravity、Grok Build、ZCode、Devin、WorkBuddy、Kimi Work、MiniMax Code 和 Trae 是带 hooks 的第 1 层；DeepSeek Harness（`plugins/dsh`）、Pi（`plugins/pi`）、OMP（`plugins/omp`）和 OpenCode（`plugins/opencode`）是基于 kit 的完整适配器；Hermes Agent（`plugins/hermes`）是通过 `open-artifacts harness --stdio` 接入的 Python 完整适配器；豆包工作（`plugins/doubao`）是第 0 层，一个靠启动器运行命令行的 skill；Grok Bot（`plugins/grok-bot`）也是第 0 层，它的 Agent 在另一台电脑上工作，用 npx 在人的电脑上运行命令行。[`plugins/README.md`](../plugins/README.md) 列出了它们。
+已有的集成分布在这些层级：Claude Code、Codex、Cursor、Copilot、Antigravity、Grok Build、ZCode、Devin、WorkBuddy、Kimi Work、MiniMax Code 和 Trae 是带 hooks 的第 1 层；DeepSeek Harness（`plugins/dsh`）、Pi（`plugins/pi`）、OMP（`plugins/omp`）和 OpenCode（`plugins/opencode`）是基于 kit 的完整适配器；Hermes Agent（`plugins/hermes`）是通过 `open-handoff harness --stdio` 接入的 Python 完整适配器；豆包工作（`plugins/doubao`）是第 0 层，一个靠启动器运行命令行的 skill；Grok Bot（`plugins/grok-bot`）也是第 0 层，它的 Agent 在另一台电脑上工作，用 npx 在人的电脑上运行命令行。[`plugins/README.md`](../plugins/README.md) 列出了它们。
 
 ## 第 0 层：skill 和命令行
 
-只要 Agent 能读 skill 文件、能运行命令，就能用 Open Artifacts。把 skill 写进应用的 skill 目录，放在你希望人输入的命令名下：
+只要 Agent 能读 skill 文件、能运行命令，就能用 Open Handoff。把 skill 写进应用的 skill 目录，放在你希望人输入的命令名下：
 
 ```bash
-open-artifacts skill install --command open-artifacts --dir ~/.my-agent/skills
+open-handoff skill install --command open-handoff --dir ~/.my-agent/skills
 ```
 
-这会写出 `~/.my-agent/skills/open-artifacts/SKILL.md`；加上 `--harness my-agent` 时按你的 harness 渲染（它的 Agent 名字、命令、规则）。只有内容变了才会重写（文件里有一个 `etag`）；那里已有一个不是 Open Artifacts 写的 `SKILL.md` 时不会动它，除非加 `--force`。`open-artifacts skill render` 打印同样的内容但不写文件。
+这会写出 `~/.my-agent/skills/open-handoff/SKILL.md`；加上 `--harness my-agent` 时按你的 harness 渲染（它的 Agent 名字、命令、规则）。只有内容变了才会重写（文件里有一个 `etag`）；那里已有一个不是 Open Handoff 写的 `SKILL.md` 时不会动它，除非加 `--force`。`open-handoff skill render` 打印同样的内容但不写文件。
 
 然后 Agent 从命令行调用工具，每次一个 JSON 参数：
 
 ```bash
-open-artifacts artifact '{"action":"quickstart"}'
-open-artifacts comments '{"action":"wait"}'
+open-handoff artifact '{"action":"quickstart"}'
+open-handoff comments '{"action":"wait"}'
 ```
 
-`open-artifacts` 是 `@openartifactsai/cli` 包；在插件里是 `node <plugin>/skills/open-artifacts/scripts/open-artifacts.mjs`。没有 daemon 在跑时它会启动一个。
+`open-handoff` 是 `@openhandoff/cli` 包；在插件里是 `node <plugin>/skills/open-handoff/scripts/open-handoff.mjs`。没有 daemon 在跑时它会启动一个。
 
-如果你的应用的插件只能带 skill，大小限制又放不下运行时，可以像豆包工作的插件（`plugins/doubao`）那样带一个轻量 skill：按你的 harness 渲染的 SKILL.md，加上 `scripts/open-artifacts.mjs`，一个约 90 KB 的启动器。它运行电脑上不低于 skill 版本的最新运行时，第一次没有时下载正好这个版本的 `@openartifactsai/cli`（[运行时与更新](integrating/runtime.zh-CN.md#会下载运行时的启动器)），再带着 `OPEN_ARTIFACTS_HARNESS=<你的 harness>` 和 `OPEN_ARTIFACTS_PLUGIN_DIR=<skill 文件夹>` 运行它。它的 profile 写 `entry: "cli"`（[profile 参考](spec/profile.zh-CN.md)）。命令行永远不把插件或 skill 自己的文件夹当工作区：从那里运行时，做出来的作品放进用户的 Open Artifacts 文件夹。
+如果你的应用的插件只能带 skill，大小限制又放不下运行时，可以像豆包工作的插件（`plugins/doubao`）那样带一个轻量 skill：按你的 harness 渲染的 SKILL.md，加上 `scripts/open-handoff.mjs`，一个约 90 KB 的启动器。它运行电脑上不低于 skill 版本的最新运行时，第一次没有时下载正好这个版本的 `@openhandoff/cli`（[运行时与更新](integrating/runtime.zh-CN.md#会下载运行时的启动器)），再带着 `OPEN_HANDOFF_HARNESS=<你的 harness>` 和 `OPEN_HANDOFF_PLUGIN_DIR=<skill 文件夹>` 运行它。它的 profile 写 `entry: "cli"`（[profile 参考](spec/profile.zh-CN.md)）。命令行永远不把插件或 skill 自己的文件夹当工作区：从那里运行时，做出来的作品放进用户的 Open Handoff 文件夹。
 
 Agent 不在人的电脑上运行的应用，那里没有启动器可写。给它的 profile 设 [`cli`](spec/profile.zh-CN.md#cli)，渲染出的 skill 和 `quickstart` 就给出这条命令行，Grok Bot 就是这样做的。命令前面的 `--harness <name>` 和 `--session-env <VAR>` 说明是哪个应用、哪个会话。
 
 - **人看到什么：** Agent 回复作品的 `view_url`，人在浏览器里打开。
-- **评论怎么回来：** 在 Agent 下一次工具结果的 `messages` 里，或者它运行 `open-artifacts wait` 时。
-- **检查：** `open-artifacts doctor` 报告主目录、daemon、运行时和已安装的类型都正常。
+- **评论怎么回来：** 在 Agent 下一次工具结果的 `messages` 里，或者它运行 `open-handoff wait` 时。
+- **检查：** `open-handoff doctor` 报告主目录、daemon、运行时和已安装的类型都正常。
 
 ## 第 1 层：MCP
 
 如果你的 Agent 支持 MCP 服务器，加一个通过 stdio 运行桥接的服务器：
 
 ```bash
-node <plugin>/skills/open-artifacts/scripts/open-artifacts.mjs mcp --harness my-agent
+node <plugin>/skills/open-handoff/scripts/open-handoff.mjs mcp --harness my-agent
 ```
 
 `--harness` 指明你的 harness，这样它发出的调用会对应到你的 profile（Agent 名字、会话）。Agent 会拿到 `Artifact`、`ArtifactData` 和 `ArtifactComments`；客户端能显示 MCP Apps 时还有 `ShowArtifact`。
@@ -82,15 +82,15 @@ node <plugin>/skills/open-artifacts/scripts/open-artifacts.mjs mcp --harness my-
 
 会话 id 来自 profile 的 `sessionEnv`。如果你的应用在它打开的每个终端里都设置这个变量，连人自己运行的命令也有（比如 Orca 的 `ORCA_PANE_KEY`），它就不能当 `sessionEnv`，因为 `sessionEnv` 会把命令标记为 agent 的；改在命令行上指明：`mcp --harness my-agent --session-env MY_PANE_ID`。
 
-多个会话共用一个 MCP 服务器时，在每次调用的 `params._meta` 里用 `sessionId`、`threadId`、`conversationId` 或 `chatSessionId` 传会话 ID，和 hook 登记的 ID 保持一致。知道工作区的绝对路径时，一并传入 `workspace`。如果进程在会话的工作目录之外启动，用 `--no-workspace` 或 `OPEN_ARTIFACTS_NO_WORKSPACE=1` 让桥省略进程自己的目录。
+多个会话共用一个 MCP 服务器时，在每次调用的 `params._meta` 里用 `sessionId`、`threadId`、`conversationId` 或 `chatSessionId` 传会话 ID，和 hook 登记的 ID 保持一致。知道工作区的绝对路径时，一并传入 `workspace`。如果进程在会话的工作目录之外启动，用 `--no-workspace` 或 `OPEN_HANDOFF_NO_WORKSPACE=1` 让桥省略进程自己的目录。
 
 进程在没人在里面干活的文件夹里启动时，这两样都不用：桥从不把磁盘根目录、临时文件夹或 Windows 自己的文件夹当工作区（放在这些文件夹里面的项目照样算）。桌面聊天应用就在这些地方启动 MCP 服务器，比如 Gemini 应用在 `/private/tmp`。这样的桥如果也报不出会话 ID，而你的 profile 是 `L1`、没有 `sessionEnv` 也没有 `hookDialect`，它就报会话 `app`。于是这个应用的所有对话是同一个会话：一个对话做的作品在下一个对话里也算 `mine`，评论等着这个会话。`gemini` profile 就是这样。
 
-没有 ID 时，daemon 先找只属于一个会话的进程，再找这个应用近期唯一匹配的会话。给了工作区就只在其中查找。共用的父进程和 hook 的先后顺序都不能区分会话。若仍有多个候选，新作品暂时没有归属，评论等会话接手后再送达。有工作区时照常按工作区选目录，没有时默认放在用户的 Open Artifacts 文件夹。受限的 daemon 要求提供工作区。如果请求与桥指定的工作区冲突，就会拒绝创建作品。
+没有 ID 时，daemon 先找只属于一个会话的进程，再找这个应用近期唯一匹配的会话。给了工作区就只在其中查找。共用的父进程和 hook 的先后顺序都不能区分会话。若仍有多个候选，新作品暂时没有归属，评论等会话接手后再送达。有工作区时照常按工作区选目录，没有时默认放在用户的 Open Handoff 文件夹。受限的 daemon 要求提供工作区。如果请求与桥指定的工作区冲突，就会拒绝创建作品。
 
-带不了运行时、但能带 MCP 服务器和 hook 的插件，可以让两者都经过第 0 层的轻量启动器运行，MiniMax Code 的插件就是这样（`plugins/minimax`：skill 原样不动，`scripts/open-artifacts.mjs` 由 `packages/daemon/src/light-launcher.ts` 打包而成）。启动器遇到 `hook` 从不下载，因为应用只给 hook 几秒钟：电脑上没有运行时时，hook 什么也不做，由 MCP 服务器第一次启动时下载。
+带不了运行时、但能带 MCP 服务器和 hook 的插件，可以让两者都经过第 0 层的轻量启动器运行，MiniMax Code 的插件就是这样（`plugins/minimax`：skill 原样不动，`scripts/open-handoff.mjs` 由 `packages/daemon/src/light-launcher.ts` 打包而成）。启动器遇到 `hook` 从不下载，因为应用只给 hook 几秒钟：电脑上没有运行时时，hook 什么也不做，由 MCP 服务器第一次启动时下载。
 
-只用 MCP 的 Agent 在下一次工具结果的 `messages` 里收到评论。如果应用有 hooks，在 hooks 里运行 `open-artifacts hook <event> --harness my-agent`，评论就会在会话开始、人发下一条消息、回合结束时送到。hook 从 stdin 读你应用的 hook 输入，并按你应用的格式回答；用哪种格式由 profile 的 `hookDialect` 决定（`claude-code`、`cursor`、`copilot`、`antigravity`、`grok`、`kimi`，或你自己的映射，见 [Profile 参考](spec/profile.zh-CN.md)）。
+只用 MCP 的 Agent 在下一次工具结果的 `messages` 里收到评论。如果应用有 hooks，在 hooks 里运行 `open-handoff hook <event> --harness my-agent`，评论就会在会话开始、人发下一条消息、回合结束时送到。hook 从 stdin 读你应用的 hook 输入，并按你应用的格式回答；用哪种格式由 profile 的 `hookDialect` 决定（`claude-code`、`cursor`、`copilot`、`antigravity`、`grok`、`kimi`，或你自己的映射，见 [Profile 参考](spec/profile.zh-CN.md)）。
 
 如果你应用的 MCP 客户端接收 Claude Code 的 channel 通知（`notifications/claude/channel`），并在收到时开始一轮，就给桥加上 `--channel`：有评论在等这个会话时，它发一条一行的通知，只说是哪件作品（从不带评论内容），agent 再用 `ArtifactComments` 读取。这样不用 `nudge` 也能唤醒空闲的会话。
 
@@ -100,12 +100,12 @@ node <plugin>/skills/open-artifacts/scripts/open-artifacts.mjs mcp --harness my-
 用一个 profile 告诉 daemon 你的 harness 是什么。把它放在插件里，由人（或在人自己的终端里运行的安装程序）添加：
 
 ```bash
-open-artifacts harness add my-agent.json
-open-artifacts harness list
+open-handoff harness add my-agent.json
+open-handoff harness list
 ```
 
-- **人看到什么：** 一个链接；如果 Agent 在应用内置浏览器里打开 `view_url`，就是那个浏览器。profile 里写了 `"open": "browser"` 时，Agent 要显示页面，daemon 会打开电脑的浏览器（人打开了“agent 做的作品在这个 App 里打开”时，则交给 Open Artifacts Desktop：`opened_in: "desktop"`）。浏览器打不开（没有屏幕，比如在服务器上，或者设了 `OPEN_ARTIFACTS_BROWSER=orca`）而这里有 Orca 的命令行时，页面会成为包含会话文件夹的 Orca 工作区里的一个标签页：`opened_in: "orca"`。
-- **检查：** `open-artifacts doctor --harness my-agent` 报告 profile；应用运行起来后，也会报告它的连接。
+- **人看到什么：** 一个链接；如果 Agent 在应用内置浏览器里打开 `view_url`，就是那个浏览器。profile 里写了 `"open": "browser"` 时，Agent 要显示页面，daemon 会打开电脑的浏览器（人打开了“agent 做的作品在这个 App 里打开”时，则交给 Open Handoff Desktop：`opened_in: "desktop"`）。浏览器打不开（没有屏幕，比如在服务器上，或者设了 `OPEN_HANDOFF_BROWSER=orca`）而这里有 Orca 的命令行时，页面会成为包含会话文件夹的 Orca 工作区里的一个标签页：`opened_in: "orca"`。
+- **检查：** `open-handoff doctor --harness my-agent` 报告 profile；应用运行起来后，也会报告它的连接。
 
 ## 第 2 层：kit —— 原生工具、会话、唤醒
 
@@ -121,7 +121,7 @@ export function connectHarness({ name = 'example-node', agentName = 'Example', w
     harness: name,
     agentName,
     ...(runtime ? { runtime } : {}),
-    commands: ['open-artifacts'],
+    commands: ['open-handoff'],
     caps: { wake: { resume: true }, tools: 'native', library: 'own' },
     wake,
     ...options,
@@ -132,7 +132,7 @@ export function callerOf(session) {
 }
 ```
 
-`createHarness` 通过 Open Artifacts 主目录里的 `daemon.json` 找到正在运行的 daemon，或者启动一个。启动需要运行时：传入 `runtime: { dir, version }`（你的应用附带的 `@openartifactsai/cli` 目录），或设置 `OPEN_ARTIFACTS_DAEMON_BIN`。两者都没有、电脑上也没有登记过的运行时，它会报 `no_daemon`（[运行时](integrating/runtime.zh-CN.md)）。
+`createHarness` 通过 Open Handoff 主目录里的 `daemon.json` 找到正在运行的 daemon，或者启动一个。启动需要运行时：传入 `runtime: { dir, version }`（你的应用附带的 `@openhandoff/cli` 目录），或设置 `OPEN_HANDOFF_DAEMON_BIN`。两者都没有、电脑上也没有登记过的运行时，它会报 `no_daemon`（[运行时](integrating/runtime.zh-CN.md)）。
 
 示例用同一个文件里的 `hostRuntime()` 告诉 kit 它附带的是哪个运行时：
 
@@ -142,12 +142,12 @@ export function hostRuntime(folders = runtimeFolders()) {
     const version = runtimeInfo(dir)?.version;
     if (version) return { dir, version };
   }
-  if (process.env.OPEN_ARTIFACTS_DAEMON_BIN) return undefined;
-  throw new Error('No Open Artifacts runtime: install @openartifactsai/cli (npm install @openartifactsai/cli), or in this repository build it (npm run build, then node scripts/build-plugins.mjs).');
+  if (process.env.OPEN_HANDOFF_DAEMON_BIN) return undefined;
+  throw new Error('No Open Handoff runtime: install @openhandoff/cli (npm install @openhandoff/cli), or in this repository build it (npm run build, then node scripts/build-plugins.mjs).');
 }
 ```
 
-`runtimeFolders()` 列出已安装的 `@openartifactsai/cli` 包，在本仓库里还有构建好的 `skills/open-artifacts`；`runtimeInfo`（来自 kit）读出一个目录的版本。你的应用返回它自己包里的那个目录。
+`runtimeFolders()` 列出已安装的 `@openhandoff/cli` 包，在本仓库里还有构建好的 `skills/open-handoff`；`runtimeInfo`（来自 kit）读出一个目录的版本。你的应用返回它自己包里的那个目录。
 
 `caps` 告诉 daemon 你的适配器能做什么。只有传了 `wake` 回调，kit 才会声明 `wake`；只有传了 `open` 回调，才会声明 `open`。所以你没法声明自己处理不了的能力。
 
@@ -225,7 +225,7 @@ startSession: async ({ text, artifact }) => {
 node examples/harness-node/main.mjs --workspace /tmp/demo --once
 ```
 
-它会打印 `connected`、`tools`、`skill`、`published`、`opened` 和 `ready <url>`。打开页面（`open-artifacts open <url>` 会打印地址），写一条评论并点 **Send to agent**：会出现 `wake turn comment from owner on "…"` 这一行。在第二个终端里，`open-artifacts doctor --harness example-node` 会显示适配器已连接（在 `main.mjs` 不带 `--once` 运行时执行）。
+它会打印 `connected`、`tools`、`skill`、`published`、`opened` 和 `ready <url>`。打开页面（`open-handoff open <url>` 会打印地址），写一条评论并点 **Send to agent**：会出现 `wake turn comment from owner on "…"` 这一行。在第二个终端里，`open-handoff doctor --harness example-node` 会显示适配器已连接（在 `main.mjs` 不带 `--once` 运行时执行）。
 
 ## 第 3 层：把页面放进你的界面
 
@@ -277,9 +277,9 @@ const embed = embedArtifact(this.transport(request.view), {
 - `cards`：在创建或修改了作品的那条消息下面放一张卡片。
 - `own`：你自己的列表，根据作品事件维护。
 
-`cards` 还会改变 Agent 得到的说明：它只说作品的标题，不给页面地址（那是这台电脑上的地址，而且会变），因为点卡片就能打开。没有窗口能显示页面时，`Artifact open` 回答作品已经做好、从卡片打开。除此之外，这个值只是声明：daemon 记下它并显示出来（日志、`GET /api/open-artifacts.harnesses`、`doctor --session`）。你的应用没有列出作品的地方时就不写 `library`；没有表示这种情况的值，写不写作品事件和首页都一样工作。
+`cards` 还会改变 Agent 得到的说明：它只说作品的标题，不给页面地址（那是这台电脑上的地址，而且会变），因为点卡片就能打开。没有窗口能显示页面时，`Artifact open` 回答作品已经做好、从卡片打开。除此之外，这个值只是声明：daemon 记下它并显示出来（日志、`GET /api/open-handoff.harnesses`、`doctor --session`）。你的应用没有列出作品的地方时就不写 `library`；没有表示这种情况的值，写不写作品事件和首页都一样工作。
 
-来自 [`examples/harness-node/artifacts.mjs`](../examples/harness-node/artifacts.mjs)，每个作品和会话一张卡片，以 `open-artifacts://` 链接为键：
+来自 [`examples/harness-node/artifacts.mjs`](../examples/harness-node/artifacts.mjs)，每个作品和会话一张卡片，以 `open-handoff://` 链接为键：
 
 ```js
 export function cardOf(report, language = 'en') {
@@ -292,11 +292,11 @@ export function cardOf(report, language = 'en') {
 
 `artifact.typeTitle` 是类型的英文名；`artifact.template` 是制作时用的模板，没有就是 `null`。套件里的 `templateNameIn(template, language)` 按你的应用正在用的语言给出模板名（模板提供了这种语言时），卡片就能写「播客精华」而不是「Doc」。旧版 daemon 不发其他语言的名字，这时得到的是模板自己的名字。
 
-`on('artifact')` 报告作品库里每个 `created`、`updated` 或 `removed` 的作品，以及谁改的、改了哪些文件。只有当你的 harness 的某个会话拥有它时，`session` 和 `workspace` 才有值；`removed` 报告不带会话，所以要按链接找卡片：同一个文件里的 `followArtifacts` 会把它从每个会话里删掉。用 `open-artifacts://artifact/<id>` 链接作键：daemon 换端口重启后页面地址会变，`viewUrl(url)` 给出当前地址。一直开着的页面在重启后会自己恢复，顶层视图由 kit 认领回来；认领不回来的才需要一张新票据（`onViewEnded`，见[在你的界面里显示页面](integrating/embedding.zh-CN.md#顶层视图)）。
+`on('artifact')` 报告作品库里每个 `created`、`updated` 或 `removed` 的作品，以及谁改的、改了哪些文件。只有当你的 harness 的某个会话拥有它时，`session` 和 `workspace` 才有值；`removed` 报告不带会话，所以要按链接找卡片：同一个文件里的 `followArtifacts` 会把它从每个会话里删掉。用 `open-handoff://artifact/<id>` 链接作键：daemon 换端口重启后页面地址会变，`viewUrl(url)` 给出当前地址。一直开着的页面在重启后会自己恢复，顶层视图由 kit 认领回来；认领不回来的才需要一张新票据（`onViewEnded`，见[在你的界面里显示页面](integrating/embedding.zh-CN.md#顶层视图)）。
 
 ## 可选：作为你产品的一部分来提供
 
-有自己的 Open Artifacts 主目录的应用，可以用 `createHarness` 的 `host` 一次说清产品提供什么：哪些类型、谁做的模板、自己的市场、一开始就装好什么，以及用户在应用的哪里做各种事。之后用 `oa.templates` 在自己的页面里列出、安装模板并开始制作；Agent 需要模板时，由 `host.onInstallRequest` 来问用户。见[把 Open Artifacts 做进你的产品](integrating/host-app.zh-CN.md)和 [`examples/host-app`](../examples/host-app/README.md)。
+有自己的 Open Handoff 主目录的应用，可以用 `createHarness` 的 `host` 一次说清产品提供什么：哪些类型、谁做的模板、自己的市场、一开始就装好什么，以及用户在应用的哪里做各种事。之后用 `oa.templates` 在自己的页面里列出、安装模板并开始制作；Agent 需要模板时，由 `host.onInstallRequest` 来问用户。见[把 Open Handoff 做进你的产品](integrating/host-app.zh-CN.md)和 [`examples/host-app`](../examples/host-app/README.md)。
 
 ## 可选：替页面调用模型
 
@@ -352,10 +352,10 @@ const oa = await createHarness({
 
 ## 命令与 skill
 
-人通过输入命令来要一个作品。默认是 `/open-artifacts <类型或模板> <要做什么>`；你的应用可以用自己的命令名，写在 `commands`（`createHarness({ commands: ['artifact'] })`）或 profile 里。
+人通过输入命令来要一个作品。默认是 `/open-handoff <类型或模板> <要做什么>`；你的应用可以用自己的命令名，写在 `commands`（`createHarness({ commands: ['artifact'] })`）或 profile 里。
 
 - `installSkill({ dir, agentName, tools, opens })` 写出按你的 harness 渲染的 skill，和 `skill install` 一样，并在运行时更新改变它之后重写。见 [`examples/harness-node/skill.mjs`](../examples/harness-node/skill.mjs)。
-- `form` 决定 Agent 动手前要读多少。`full`（默认）是整份 skill，约 26,000 个字符。`entry` 不超过 4,000 个字符：只讲你的 Agent 怎样调用工具，并让它去调用 `quickstart`；步骤由 `quickstart` 的结果带来，之后只会读到它要做的那一种类型的说明。**你的 Agent 有工具时**（`tools: "mcp"` 或 `"native"`），用 `form: "entry"`，并把 `skill.prompt` 放进它的系统提示词：这段短文字讲什么时候该做作品、产出放在哪里、怎样处理评论。你有些会话的工具更少时（机器人、限制了工具的子 Agent），先用 `@openartifactsai/protocol` 的 `sessionPrompt(skill.prompt, (name) => <这个会话有没有这个工具>)` 过一遍：三个工具都没有的会话得到空文本，其余的不会提到会话没有的工具。你的应用能给运行中的会话加工具时，会话开始可以不带它们：先给 `onDemandPrompt(skill.prompt, "<你的一个小工具>")` 和这个小工具，等它被调用，或者来了一条需要作品工具的消息（`needsArtifactTools(text)`），再加上三个工具和 `skill.prompt`。`ENTRY_TOOL_DEFINITION` 和 `entryToolAnswer` 就是[我们自己的插件](../plugins/README.md#when-a-session-gets-the-tools)用的那个小工具。Agent 只有命令行时仍用 `full`。`form` 可以传给 `renderSkill`、`installSkill`、`localSkill`、`keepSkillInstalled` 或 `skill.get`；命令行上是 `skill render --form entry`。
+- `form` 决定 Agent 动手前要读多少。`full`（默认）是整份 skill，约 26,000 个字符。`entry` 不超过 4,000 个字符：只讲你的 Agent 怎样调用工具，并让它去调用 `quickstart`；步骤由 `quickstart` 的结果带来，之后只会读到它要做的那一种类型的说明。**你的 Agent 有工具时**（`tools: "mcp"` 或 `"native"`），用 `form: "entry"`，并把 `skill.prompt` 放进它的系统提示词：这段短文字讲什么时候该做作品、产出放在哪里、怎样处理评论。你有些会话的工具更少时（机器人、限制了工具的子 Agent），先用 `@openhandoff/protocol` 的 `sessionPrompt(skill.prompt, (name) => <这个会话有没有这个工具>)` 过一遍：三个工具都没有的会话得到空文本，其余的不会提到会话没有的工具。你的应用能给运行中的会话加工具时，会话开始可以不带它们：先给 `onDemandPrompt(skill.prompt, "<你的一个小工具>")` 和这个小工具，等它被调用，或者来了一条需要作品工具的消息（`needsArtifactTools(text)`），再加上三个工具和 `skill.prompt`。`ENTRY_TOOL_DEFINITION` 和 `entryToolAnswer` 就是[我们自己的插件](../plugins/README.md#when-a-session-gets-the-tools)用的那个小工具。Agent 只有命令行时仍用 `full`。`form` 可以传给 `renderSkill`、`installSkill`、`localSkill`、`keepSkillInstalled` 或 `skill.get`；命令行上是 `skill render --form entry`。
 - `opens` 说明页面怎样到达人面前，因此决定 skill 里“展示给人”那一步怎么写。`installSkill`、`renderSkill`、`localSkill` 和 `keepSkillInstalled` 都接受它：
 
   | `opens` | skill 告诉 Agent | 适用于 |
@@ -366,10 +366,10 @@ const oa = await createHarness({
   | `link` | 什么都不会自己打开；把 `view_url` 作为链接给人 | 以上都不是 |
 
   不传时，daemon 的渲染（`skill.get`）在你的 caps 有 `open`（来自 `hello` 或 profile）时用 `host`，否则用一段通用说明：Agent 有内置浏览器就用它，否则用 `Artifact open` 在电脑的浏览器里打开。`Harness.installSkill` 对 kit 自己的渲染（daemon 没连上或没有 `skill.get` 时使用）也这样做：你给 `createHarness` 传了 `open` 回调时，它传 `opens: 'host'`。你自己传的 `opens` 总是优先。独立的辅助函数（`installSkill(client, …)`、`renderSkill`、`localSkill`）不知道你的回调，要自己传 `opens`。
-- `commands()`（`commands.list`）为命令菜单给出每个已安装类型或模板的一项：要插入的文本、标题、说明和起始提示。请按给出的顺序显示：先是内置类型，然后是其他类型，最后是模板。模板带 `base`，即它做的是哪些内置类型（`["slides"]`）：在标题旁边注明，免得被当成那个类型。`text` 要原样插入：来自市场的模板在里面用条目名（`/artifact translate@open-artifacts `），`type` 则是它在这台电脑上的 id。
+- `commands()`（`commands.list`）为命令菜单给出每个已安装类型或模板的一项：要插入的文本、标题、说明和起始提示。请按给出的顺序显示：先是内置类型，然后是其他类型，最后是模板。模板带 `base`，即它做的是哪些内置类型（`["slides"]`）：在标题旁边注明，免得被当成那个类型。`text` 要原样插入：来自市场的模板在里面用条目名（`/artifact translate@open-handoff `），`type` 则是它在这台电脑上的 id。
 - skill 和 `quickstart` 读同一组选项：你的命令、Agent 名字、Agent 怎么调用工具、页面怎么打开、你的规则、要人确认的操作类别。
 
-harness 的规则分两种。`rules` 是文本（最多 4000 个字符），daemon 把它放在 skill 最前面，并说明它优先于后面的说明；它不改变任何权限。`policy` 是 daemon 会照着执行的数据：`offer`（只在被要求时做作品，还是主动提议）、`reuse`（`quickstart` 去哪里找可复用的作品）、`artifacts`（新作品默认放哪：`home` 是人的 Open Artifacts 文件夹，`workspace` 是工作区；你的应用不让 Agent 往工作文件夹之外写时写 `workspace`，见[设置](settings.zh-CN.md)）、`roles`（每种会话能做什么）和 `confirm`（每次都要人批准的操作类别）。单个会话的权限写在 `attach({ may, role })` 里，daemon 列出 `session.may` 时会强制执行（[Agent 工具](integrating/tools.zh-CN.md)）。
+harness 的规则分两种。`rules` 是文本（最多 4000 个字符），daemon 把它放在 skill 最前面，并说明它优先于后面的说明；它不改变任何权限。`policy` 是 daemon 会照着执行的数据：`offer`（只在被要求时做作品，还是主动提议）、`reuse`（`quickstart` 去哪里找可复用的作品）、`artifacts`（新作品默认放哪：`home` 是人的 Open Handoff 文件夹，`workspace` 是工作区；你的应用不让 Agent 往工作文件夹之外写时写 `workspace`，见[设置](settings.zh-CN.md)）、`roles`（每种会话能做什么）和 `confirm`（每次都要人批准的操作类别）。单个会话的权限写在 `attach({ may, role })` 里，daemon 列出 `session.may` 时会强制执行（[Agent 工具](integrating/tools.zh-CN.md)）。
 
 ## Profile
 
@@ -377,11 +377,11 @@ daemon 通过 profile 认识每个 harness：标题、Agent 名字、层级、�
 
 | 来源 | 位置 | 谁写 | 优先于 |
 | --- | --- | --- | --- |
-| `user` | `<home>/harnesses/<name>.json` | 人，用 `open-artifacts harness add` | 所有其他来源 |
+| `user` | `<home>/harnesses/<name>.json` | 人，用 `open-handoff harness add` | 所有其他来源 |
 | `adapter` | 同一个文件，`"source": "adapter"` | 你的适配器，在 `hello` 里（`profile`） | 随附的 profile，逐字段覆盖 |
-| `shipped` | 运行时里的 `packages/daemon/harnesses/<name>.json` | Open Artifacts 的发布版本 | 默认值 |
+| `shipped` | 运行时里的 `packages/daemon/harnesses/<name>.json` | Open Handoff 的发布版本 | 默认值 |
 
-适配器几乎可以报告关于自己的一切，但永远不能设置 `nudge`、`start`、`mcp`、`skillsDir`、`sessionWorkspace`、`sessionInfo`、`source` 或 `name`：`nudge`、`start`、`sessionWorkspace` 和 `sessionInfo` 会让 daemon 运行程序或读取文件，所以只有随 Open Artifacts 发布的文件或人自己添加的文件才能写它们。报告的 profile 永远不会覆盖人自己的文件。[Profile 参考](spec/profile.zh-CN.md) 列出每个字段。
+适配器几乎可以报告关于自己的一切，但永远不能设置 `nudge`、`start`、`mcp`、`skillsDir`、`sessionWorkspace`、`sessionInfo`、`source` 或 `name`：`nudge`、`start`、`sessionWorkspace` 和 `sessionInfo` 会让 daemon 运行程序或读取文件，所以只有随 Open Handoff 发布的文件或人自己添加的文件才能写它们。报告的 profile 永远不会覆盖人自己的文件。[Profile 参考](spec/profile.zh-CN.md) 列出每个字段。
 
 没有适配器的应用，也能作为“新会话”提供给没有会话拥有的作品：它 profile 里的 `start` 写明 daemon 用哪条命令行去新开会话（[Profile 参考](spec/profile.zh-CN.md#start)）。
 
@@ -389,7 +389,7 @@ daemon 通过 profile 认识每个 harness：标题、Agent 名字、层级、�
 
 ## 改名前的名字
 
-0.22 及以前产品叫 Open Artifact：`@open-artifact/harness-kit`、子协议 `open-artifact-harness`、`/api/open-artifact.*` 路由、`X-Open-Artifact-*` 请求头、`open-artifact://` 链接，以及键为 `openArtifact` 的消息。请写新名字。基于 0.22 写的适配器、宿主页面或类型服务，接新版 daemon 照样能用：daemon 和 Shell 仍然认旧名字，对只讲旧名字的一方也用旧名字发。各方保留了什么，见[改名前的名字](spec/harness-api.zh-CN.md#改名前的名字)和 [Embed 参考](spec/embed.zh-CN.md#通道)。
+0.22 及以前产品叫 Open Handoff：`@open-handoff/harness-kit`、子协议 `open-handoff-harness`、`/api/open-handoff.*` 路由、`X-Open-Handoff-*` 请求头、`open-handoff://` 链接，以及键为 `openHandoff` 的消息。请写新名字。基于 0.22 写的适配器、宿主页面或类型服务，接新版 daemon 照样能用：daemon 和 Shell 仍然认旧名字，对只讲旧名字的一方也用旧名字发。各方保留了什么，见[改名前的名字](spec/harness-api.zh-CN.md#改名前的名字)和 [Embed 参考](spec/embed.zh-CN.md#通道)。
 
 ## 上线前检查
 
@@ -403,7 +403,7 @@ daemon 通过 profile 认识每个 harness：标题、Agent 名字、层级、�
 - [ ] 远程类型的页面经过 `allowRemote`，或者 `embed.remote` 是 `deny`。
 - [ ] 按名字检查功能（`harness.features.includes('view.context')`），不按版本号。
 - [ ] 发布到站点、修改远程站点、添加 profile、更新运行时，都留给人来做。
-- [ ] 测试里让适配器连假 daemon 跑，并且对着运行中的应用，`open-artifacts doctor --harness <name> --session <id>` 通过（[测试](integrating/testing.zh-CN.md#一致性检查)）。
+- [ ] 测试里让适配器连假 daemon 跑，并且对着运行中的应用，`open-handoff doctor --harness <name> --session <id>` 通过（[测试](integrating/testing.zh-CN.md#一致性检查)）。
 - [ ] 读过[安全](integrating/security.zh-CN.md)和[已知限制](integrating/limits.zh-CN.md)。
 
 ## 延伸阅读

@@ -1,6 +1,6 @@
 /** What goes into the speaker notes from a paste or a drop: emphasis and lists stay, and a link leaves its address. */
 
-import { insertNoteRows, noteEdges, noteLineText, noteRowAt, parseNoteLines, plainNoteRows, type NoteRow, type NotesState } from '@openartifactsai/slides-core';
+import { insertNoteRows, noteEdges, noteLineText, noteRowAt, parseNoteLines, plainNoteRows, type NoteRow, type NotesState } from '@openhandoff/slides-core';
 import { normalizeLinkAddress } from './link-address.ts';
 import { noteTokens, type ItemMark, type NoteLook, type NoteNode } from './notes-dom.ts';
 

@@ -4,7 +4,7 @@
  * styles read into a type ladder.
  */
 
-import { DS_FOLDER_PATTERN } from '@openartifactsai/design-core';
+import { DS_FOLDER_PATTERN } from '@openhandoff/design-core';
 import { tokenColor } from './css-color.ts';
 import { ORIGINAL_LOOK, type Look, type LookStyle, type LookTheme } from './look.ts';
 import type { SystemVar } from './system-vars.ts';

@@ -3,9 +3,9 @@
  * the tab and the heading. Readers see it too; it is not printed, and touch screens, which have no pointer to hover
  * with, go without it.
  */
-import { Tip } from '@openartifactsai/editor-kit/react';
+import { Tip } from '@openhandoff/editor-kit/react';
 import { Link } from 'lucide-react';
-import { uiFormat, uiText } from '@openartifactsai/ui/language';
+import { uiFormat, uiText } from '@openhandoff/ui/language';
 import type { Node as PMNode } from 'prosemirror-model';
 import type { EditorView } from 'prosemirror-view';
 import { type ReactNode, useEffect, useRef, useState } from 'react';

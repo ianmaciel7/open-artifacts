@@ -5,9 +5,9 @@
 
 import { Check, LoaderCircle, Redo2, Undo2, X } from 'lucide-react';
 import type { MouseEvent, ReactNode } from 'react';
-import { Card, ChromeDivider, Tip, TipButton, type ChromeSide } from '@openartifactsai/editor-kit/react';
-import { MOD, SHIFT } from '@openartifactsai/editor-kit';
-import { Button, cn } from '@openartifactsai/ui';
+import { Card, ChromeDivider, Tip, TipButton, type ChromeSide } from '@openhandoff/editor-kit/react';
+import { MOD, SHIFT } from '@openhandoff/editor-kit';
+import { Button, cn } from '@openhandoff/ui';
 import { focusSourcesButton, useFocusHandoff } from '../sources/focus.ts';
 import { useShown, areDraftsFree } from '../state/shown.ts';
 import { isDraftBarShown, isDraftWorkingShown } from './draft-state.ts';

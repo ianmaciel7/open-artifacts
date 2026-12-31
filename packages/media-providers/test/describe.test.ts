@@ -1,7 +1,7 @@
 /** `describe` and `providers`: what a source can do, whether it stays on this computer, and the catalog. */
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
-import type { MediaProviderInfo, MediaSourceDescription } from '@openartifactsai/protocol';
+import type { MediaProviderInfo, MediaSourceDescription } from '@openhandoff/protocol';
 import { PROVIDERS, providerCatalog } from '../src/index.ts';
 import { holdsKey, KEY, runBin, startVendor, type FakeVendor } from './helpers.ts';
 
@@ -78,7 +78,7 @@ test('describe: the music lengths follow the chosen Lyria model; no request is m
 
 test('describe: ElevenLabs makes music and sound effects; Ark makes video, its ranges by model', async () => {
   vendor.answer(() => ({ body: { voices: [] } }));
-  const eleven = (await describe({ provider: 'elevenlabs', baseUrl: vendor.url }, { OPEN_ARTIFACTS_MEDIA_KEY: undefined })).description;
+  const eleven = (await describe({ provider: 'elevenlabs', baseUrl: vendor.url }, { OPEN_HANDOFF_MEDIA_KEY: undefined })).description;
   assert.deepEqual(eleven.kinds, ['speech', 'transcript', 'music', 'sfx']);
   assert.deepEqual(eleven.music, { instrumental: true, seconds: { min: 3, max: 600 }, maxCount: 4, models: ['music_v2_5', 'music_v2'] });
   assert.deepEqual(eleven.sfx, { loop: true, seconds: { min: 0.5, max: 30 }, maxCount: 4, models: ['eleven_text_to_sound_v3'] });
@@ -135,7 +135,7 @@ test('describe: ElevenLabs lists the account\'s voices with the key; without the
   assert.ok(!holdsKey(failed.ran.stdout + failed.ran.stderr));
 
   vendor.answer(() => ({ body: { voices: [] } }));
-  const keyless = await describe({ provider: 'elevenlabs', baseUrl: vendor.url }, { OPEN_ARTIFACTS_MEDIA_KEY: undefined });
+  const keyless = await describe({ provider: 'elevenlabs', baseUrl: vendor.url }, { OPEN_HANDOFF_MEDIA_KEY: undefined });
   assert.equal(keyless.ran.code, 0);
   assert.equal(vendor.seen.length, 0, 'no key: the voices are not asked for');
 });

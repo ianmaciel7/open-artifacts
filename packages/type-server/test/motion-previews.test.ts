@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { mkdtemp, writeFile, mkdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { tagPreview } from '@openartifactsai/motion-core';
+import { tagPreview } from '@openhandoff/motion-core';
 import { ArtifactStore } from '../src/store.ts';
 import { removePreview } from '../src/motion-previews.ts';
 

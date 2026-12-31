@@ -8,7 +8,7 @@
  * sheets are kept the same way.
  */
 
-import { VOID_ELEMENTS, buildStartTag, escapeAttribute, type HtmlElement, type HtmlNode } from '@openartifactsai/dc/html';
+import { VOID_ELEMENTS, buildStartTag, escapeAttribute, type HtmlElement, type HtmlNode } from '@openhandoff/dc/html';
 import { splitDeclarations } from './css/properties.ts';
 import { SOURCE_MARK } from './limits.ts';
 import { boxPaints, type Slide, type SlideNode } from './model.ts';

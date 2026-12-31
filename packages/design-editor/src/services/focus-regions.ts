@@ -7,7 +7,7 @@
 import { useView } from '../state/view.ts';
 import { announce, describeSelection } from './announce.ts';
 import { keyboardNode, selectionBoard, titleOf } from './canvas-focus.ts';
-import { focusAnnotateToolbar } from '@openartifactsai/editor-kit';
+import { focusAnnotateToolbar } from '@openhandoff/editor-kit';
 import { HOME_REGION, REGION_ATTRIBUTE, REGION_ORDER, nextRegion, type RegionId } from '../lib/focus-regions.ts';
 
 const FOCUSABLE = 'button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"]), [contenteditable="true"]';

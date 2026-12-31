@@ -1,5 +1,5 @@
 /** A CSS file can reserve --text-* names for sizes rather than font shorthands. */
-import { cssIdent, type NormalizedTokens } from '@openartifactsai/design-system-core';
+import { cssIdent, type NormalizedTokens } from '@openhandoff/design-system-core';
 import { scanCss } from './css-scan.ts';
 
 interface Rule {

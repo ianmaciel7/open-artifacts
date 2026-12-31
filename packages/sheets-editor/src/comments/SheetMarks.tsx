@@ -8,10 +8,10 @@
  * comment being written, which it then selects. The wheel still scrolls the cells under it.
  */
 
-import { annotateWord, drawMarks, isApplePlatform, isTextField, type AnnotatePress } from '@openartifactsai/editor-kit';
-import { AnnotateLayer, AnnotateToolbar, MarksCanvas } from '@openartifactsai/editor-kit/react';
-import type { CommentThread } from '@openartifactsai/runtime';
-import { isComposingKey } from '@openartifactsai/ui';
+import { annotateWord, drawMarks, isApplePlatform, isTextField, type AnnotatePress } from '@openhandoff/editor-kit';
+import { AnnotateLayer, AnnotateToolbar, MarksCanvas } from '@openhandoff/editor-kit/react';
+import type { CommentThread } from '@openhandoff/runtime';
+import { isComposingKey } from '@openhandoff/ui';
 import { useEffect, useReducer, useRef, useSyncExternalStore, type ReactNode } from 'react';
 import { isTypingInCells, markingView, watchMarkingGrid } from './annotate.ts';
 import { pageComments, useComments } from './page-comments.ts';

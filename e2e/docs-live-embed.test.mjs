@@ -1,4 +1,4 @@
-// Artifacts shown in a doc, in the Open Artifacts Shell with the real keyboard and mouse: a paragraph with one link whose
+// Artifacts shown in a doc, in the Open Handoff Shell with the real keyboard and mouse: a paragraph with one link whose
 // address says `live` shows the artifact under the link; the button beside the link switches it; its edges size it; the
 // text around it is edited and read as before; what leaves the doc has the link only.
 import assert from 'node:assert/strict';
@@ -21,10 +21,10 @@ describe('docs in Chrome: artifacts shown in the page', { skip: chromeSkip() || 
 
   before(async () => {
     const overrides = {
-      OPEN_ARTIFACTS_HOME: tmpDir('docs-live-daemon'),
-      OPEN_ARTIFACTS_TYPE_SERVER_HOME: tmpDir('docs-live-state'),
-      OPEN_ARTIFACTS_USER_TYPES: tmpDir('docs-live-types'),
-      OPEN_ARTIFACTS_BROWSER: 'none',
+      OPEN_HANDOFF_HOME: tmpDir('docs-live-daemon'),
+      OPEN_HANDOFF_TYPE_SERVER_HOME: tmpDir('docs-live-state'),
+      OPEN_HANDOFF_USER_TYPES: tmpDir('docs-live-types'),
+      OPEN_HANDOFF_BROWSER: 'none',
       HOME: tmpDir('docs-live-home'),
     };
     previous = Object.fromEntries(Object.keys(overrides).map(key => [key, process.env[key]]));
@@ -44,7 +44,7 @@ describe('docs in Chrome: artifacts shown in the page', { skip: chromeSkip() || 
       return made;
     };
     publish = async (type, title, files, capabilities) => {
-      const { url } = await call({ type_url: `open-artifacts://type/${type}`, title, ...(capabilities && { capabilities }) });
+      const { url } = await call({ type_url: `open-handoff://type/${type}`, title, ...(capabilities && { capabilities }) });
       if (files) await call({ url, files });
       const id = url.split('/').at(-1);
       return { id, url, root: daemon.store.require(id).root };
@@ -99,7 +99,7 @@ ${focuses ? "const take = () => document.getElementById('name').focus(); take();
 <script>const say = (id, words) => { document.getElementById(id).textContent = words; };
 let n = 0; document.getElementById('more').onclick = () => say('more', 'Pressed ' + (n += 1));
 (async () => {
-  const [db, user] = await Promise.all([openArtifacts.use('db'), openArtifacts.use('user')]);
+  const [db, user] = await Promise.all([openHandoff.use('db'), openHandoff.use('user')]);
   say('may', String((await user.me()).canEdit));
   const votes = db.collection('votes');
   votes.onSnapshot(snap => say('votes', 'Votes ' + snap.docs.length));
@@ -184,7 +184,7 @@ let n = 0; document.getElementById('more').onclick = () => say('more', 'Pressed 
       'After',
     ].join('\n\n'));
     await doc.holds(`${boxes}.length === 3`, 'the three artifacts do not show');
-    await doc.holds(`${box(0)}.querySelector('iframe')?.dataset.openArtifactsCard === 'edit'`, 'the deck cannot be edited in its box');
+    await doc.holds(`${box(0)}.querySelector('iframe')?.dataset.openHandoffCard === 'edit'`, 'the deck cannot be edited in its box');
     const textWidth = await doc.inDoc(`Math.round(${lineOf('Before')}.getBoundingClientRect().width)`);
     assert.match(await doc.inDoc(sizeOf(0)), new RegExp(`^${textWidth}x`), 'an artifact with no size is not as wide as the text');
     assert.equal(await doc.inDoc(sizeOf(1)), '420x300');
@@ -323,7 +323,7 @@ let n = 0; document.getElementById('more').onclick = () => say('more', 'Pressed 
   it('a deck is edited in its box, which changes the deck and nothing in the doc; in Viewing it is only read there', T, async () => {
     const plan = await writeDeck('Plan', ['one', 'two']);
     const doc = await open('Worked in', `Before\n\n[Plan](${plan.url}?live=1)\n\nAfter`);
-    const inBox = card => `document.querySelector('.live-embed iframe[data-open-artifacts-card="${card}"]')`;
+    const inBox = card => `document.querySelector('.live-embed iframe[data-open-handoff-card="${card}"]')`;
     const slide = () => fs.readFileSync(path.join(plan.root, 'project/slides/one.html'), 'utf8');
     /** Presses the word on the slide in the box: once, then twice more. */
     const wordIn = async card => {
@@ -347,7 +347,7 @@ let n = 0; document.getElementById('more').onclick = () => say('more', 'Pressed 
     await doc.page.evaluate(`(() => {
       const said = (window.savingSaid = new Set());
       addEventListener('message', ({ source, data }) => {
-        if (data?.openArtifacts === 'chrome_report' && source === document.querySelector('iframe').contentWindow) said.add(data.report.saved + (data.report.leaveLosesWork ? ', not to be left' : ''));
+        if (data?.openHandoff === 'chrome_report' && source === document.querySelector('iframe').contentWindow) said.add(data.report.saved + (data.report.leaveLosesWork ? ', not to be left' : ''));
       });
     })()`);
     const savingSaid = () => doc.page.evaluate('[...window.savingSaid]');
@@ -419,7 +419,7 @@ let n = 0; document.getElementById('more').onclick = () => say('more', 'Pressed 
     const inPoll = async expression => (await doc.page.evaluateAll(`(document.getElementById('vote') ? [(${expression})] : null)`)).find(Boolean)?.[0];
     const reads = async (id, words, message) => assert.ok(await until(async () => await inPoll(`document.getElementById('${id}').textContent`) === words, 15000), `${message}: ${await inPoll('document.body.innerText')}`);
     const shown = async card => {
-      const frame = `document.querySelector('${card === 'read' ? '[data-testid="viewing-pane"] ' : ''}.live-embed iframe[data-open-artifacts-card="${card}"]:not([data-starting])')`;
+      const frame = `document.querySelector('${card === 'read' ? '[data-testid="viewing-pane"] ' : ''}.live-embed iframe[data-open-handoff-card="${card}"]:not([data-starting])')`;
       await doc.holds(`${frame}?.clientHeight === 300`, `the page is not shown to ${card}`);
       return async id => {
         const [x, y] = await doc.placeOf(frame);
@@ -521,7 +521,7 @@ let n = 0; document.getElementById('more').onclick = () => say('more', 'Pressed 
     const doc = await open('Modes', `Before\n\n[Meeting notes](${notes.url}?live=400x240)\n\nAfter`);
     await doc.holds(`!!${handle(0, 'both')}`, 'no edges in Editing');
     await doc.mode('Editing', 'Viewing');
-    await doc.holds(`!!document.querySelector('[data-testid="viewing-pane"] .live-embed iframe[data-open-artifacts-card="read"]')`, 'Viewing does not show the notes');
+    await doc.holds(`!!document.querySelector('[data-testid="viewing-pane"] .live-embed iframe[data-open-handoff-card="read"]')`, 'Viewing does not show the notes');
     assert.equal(await doc.inDoc(`document.querySelectorAll('[data-testid="viewing-pane"] [data-live-handle], [data-testid="viewing-pane"] .live-embed-offer').length`), 0);
     await doc.mode('Viewing', 'Suggesting');
     await doc.holds(`!!${handle(0, 'height')}`, 'no edges in Suggesting');

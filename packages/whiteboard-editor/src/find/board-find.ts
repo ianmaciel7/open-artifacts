@@ -24,7 +24,7 @@
  */
 
 import { uiText } from '../i18n/locale.ts';
-import { boardFitsStorage, boardPages, type BoardElement, orderElementsForReading, pageElements, type ElementId } from '@openartifactsai/whiteboard-core';
+import { boardFitsStorage, boardPages, type BoardElement, orderElementsForReading, pageElements, type ElementId } from '@openhandoff/whiteboard-core';
 import { screenToBoard } from '../lib/camera.ts';
 import { elementDomId } from '../elements/item.tsx';
 import { centreElementsIfHidden, revealBox } from '../services/navigation.ts';

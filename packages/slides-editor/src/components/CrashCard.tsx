@@ -1,7 +1,7 @@
 import { uiText } from '../i18n/locale.ts';
 import type { ReactNode } from 'react';
 import { RotateCw, TriangleAlert } from 'lucide-react';
-import { Button, EmptyState } from '@openartifactsai/ui';
+import { Button, EmptyState } from '@openhandoff/ui';
 
 /**
  * Shown when the editor failed to draw: changes are saved as they are made,

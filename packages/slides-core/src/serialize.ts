@@ -9,7 +9,7 @@
  * check verifies as "round-trip stability".
  */
 
-import { escapeAttribute } from '@openartifactsai/dc/html';
+import { escapeAttribute } from '@openhandoff/dc/html';
 import { writeChartAttrs, writeChartTable } from './charts/markup.ts';
 import { targetValue } from './connectors.ts';
 import { formatItemMargin, formatStyle } from './css/properties.ts';
@@ -175,7 +175,7 @@ function isGradientText(style: StyleMap): boolean {
 /** Options of {@link serializeSlide}. */
 export interface SerializeOptions {
   /**
-   * Write each node's source place (`NodeBase.origin`) as `data-open-artifacts-src`: the
+   * Write each node's source place (`NodeBase.origin`) as `data-open-handoff-src`: the
    * form `patchSourceSlide` compares, never a file's.
    */
   marks?: boolean;

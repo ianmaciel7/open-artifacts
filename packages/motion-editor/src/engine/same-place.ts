@@ -1,6 +1,6 @@
 /** Where a moment of the film on show is once the film has changed: the same second of the same scene. */
 
-import { partSceneId, type ClockPart } from '@openartifactsai/motion-core';
+import { partSceneId, type ClockPart } from '@openhandoff/motion-core';
 
 /** A moment past what is left of its scene goes this near the scene's end (seconds). */
 const LAST_S = 0.001;

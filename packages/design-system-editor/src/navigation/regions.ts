@@ -1,7 +1,7 @@
 /** Keyboard navigation between the visible parts of the design system. */
-import { focusAnnotateToolbar } from '@openartifactsai/editor-kit';
+import { focusAnnotateToolbar } from '@openhandoff/editor-kit';
 import { flushSync } from 'react-dom';
-import { isComposingKey, isTabbable, tabbableElements } from '@openartifactsai/ui';
+import { isComposingKey, isTabbable, tabbableElements } from '@openhandoff/ui';
 import { useView } from '../app/view.ts';
 
 const panel = '[role="menu"], [role="listbox"], [role="dialog"]:not([data-link-card])';

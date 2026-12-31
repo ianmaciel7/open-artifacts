@@ -4,8 +4,8 @@
  */
 
 import type { LocalPart } from '../footage/prepare.ts';
-import { announce } from '@openartifactsai/editor-kit';
-import { toast } from '@openartifactsai/ui';
+import { announce } from '@openhandoff/editor-kit';
+import { toast } from '@openhandoff/ui';
 import {
   ASSET_MIMES,
   MAX_LAID_ITEMS,
@@ -22,7 +22,7 @@ import {
   type LaidItem,
   type LaidRecord,
   type LaidShape,
-} from '@openartifactsai/motion-core';
+} from '@openhandoff/motion-core';
 import { filmSource, writeFilmDocument } from '../host/live-film.ts';
 import { maybeSession } from '../host/session.ts';
 import { useFilm } from '../stores/film.ts';

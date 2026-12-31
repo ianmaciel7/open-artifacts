@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { compileSlide } from '@openartifactsai/slides-core';
+import { compileSlide } from '@openhandoff/slides-core';
 import { jumpName, jumpTarget, objectLinkAt } from '../src/lib/slide-jump.ts';
 
 const slideOf = (html: string) => compileSlide(html, { id: 'a', lints: false }).slide;

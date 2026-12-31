@@ -5,7 +5,7 @@
  */
 
 import { create } from 'zustand';
-import { hitSlop, type BoardElement, type ElementId } from '@openartifactsai/whiteboard-core';
+import { hitSlop, type BoardElement, type ElementId } from '@openhandoff/whiteboard-core';
 import { elementDomId } from '../elements/item.tsx';
 import { boardLinkElement, boardLinkPage, boardPageUrl, elementPageUrl, openBoardLink } from '../elements/links.ts';
 import { runVideoPress, useVideoPlayback } from '../elements/video-playback.ts';

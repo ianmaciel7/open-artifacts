@@ -1,4 +1,4 @@
-import type { Canvas, CanvasNote } from '@openartifactsai/design-core';
+import type { Canvas, CanvasNote } from '@openhandoff/design-core';
 import { noteRect } from '../lib/scene.ts';
 import { withContents as sectionMembers } from '../lib/sections.ts';
 

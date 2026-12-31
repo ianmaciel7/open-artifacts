@@ -1,4 +1,4 @@
-import { isComposingKey } from '@openartifactsai/ui/keys';
+import { isComposingKey } from '@openhandoff/ui/keys';
 import { GRID_FULL_HIGH, GRID_MIN_ZOOM, clampZoom } from './grid.ts';
 
 export const SCALES = [25, 50, 75, 100, 150, 200];

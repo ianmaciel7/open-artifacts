@@ -2,12 +2,12 @@
  * How the page shows the doc (fonts, page width, where the tabs go), kept in the doc's display record. A choice shows
  * at once; when the server refuses it the page goes back to what the doc holds and says so.
  */
-import { toast } from '@openartifactsai/ui';
+import { toast } from '@openhandoff/ui';
 import { docClient } from '../app/doc-client.ts';
 import { type DocDisplay, displayOf, getDocs, setDocs } from '../app/store.ts';
 import { heldOffline } from '../offline/held.ts';
 import { displayJson, displayMember } from './display-member.ts';
-import { uiText } from '@openartifactsai/ui/language';
+import { uiText } from '@openhandoff/ui/language';
 
 /** What a failed write of each key says. */
 const FAILED: Record<keyof DocDisplay, string> = {

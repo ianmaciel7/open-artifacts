@@ -7,7 +7,7 @@
 import {
   nodeText, patchStyle, updateNodeAt, walkNodes,
   type ImageNode, type NodePath, type Slide, type SlideNode, type TextNode,
-} from '@openartifactsai/slides-core';
+} from '@openhandoff/slides-core';
 import { faceWords, namedFace } from './card-face.ts';
 import { cardAt, cardRect, coversSlide, isCard, previewAllowed, type CardNode } from './cards.ts';
 

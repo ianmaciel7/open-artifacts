@@ -14,7 +14,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
   isKeyReference,
-  OpenArtifactsError,
+  OpenHandoffError,
   SEND_ERROR_CODES,
   SEND_LIBRARY_ROUTES,
   SEND_PROVIDERS,
@@ -50,7 +50,7 @@ import {
   type SendTestRequest,
   type SendTestResult,
   type TypeApiTask,
-} from '@openartifactsai/protocol';
+} from '@openhandoff/protocol';
 import { applySendSet, readSend, sendBindingOf, sendPlaceOf, sendSecretsOf, sendSettingsOf, sendTargetFrom, sendTargetName, sendTargetOf, sendTargetView, withKeptSecrets, withSendTarget } from './config.ts';
 import { KeyKeeper, type KeyFile } from '../key-keeper.ts';
 import { files } from '../paths.ts';
@@ -353,7 +353,7 @@ export class SendService {
         return { ok: true, description };
       }
       const provider = this.#provider(name, target, null);
-      if (!provider) throw new SendFailure('unsupported', `This Open Artifacts cannot send to ${target.provider}.`);
+      if (!provider) throw new SendFailure('unsupported', `This Open Handoff cannot send to ${target.provider}.`);
       provider.checkSettings?.(settings);
       const label = provider.info.label;
       const ctx = this.#context(name, target, provider, { settings, secrets, signal, label });
@@ -403,7 +403,7 @@ export class SendService {
     if (request.publish !== undefined && typeof request.publish !== 'boolean') throw invalid('publish: true or false.', 'publish');
     await this.#load(target);
     const { provider, view, secrets } = this.#look(name, target);
-    if (!provider?.examine) throw new SendFailure('unsupported', `Only a blog or website can be checked; ${view.label} is none.`, { fix: `Test it instead${oursOnly(`: open-artifacts send targets test ${name}`) ?? ''}.` });
+    if (!provider?.examine) throw new SendFailure('unsupported', `Only a blog or website can be checked; ${view.label} is none.`, { fix: `Test it instead${oursOnly(`: open-handoff send targets test ${name}`) ?? ''}.` });
     if (!view.ready) throw notReady(name, view);
     const signal = AbortSignal.timeout(this.#limits.checkMs);
     const steps: SendCheckResult['steps'] = [];
@@ -660,7 +660,7 @@ export class SendService {
 
   #live(id: unknown): Live {
     const live = typeof id === 'string' ? this.#runs.get(id) : undefined;
-    if (!live) throw new SendFailure('not_found', 'There is no such send. Those from before Open Artifacts started again are not kept.');
+    if (!live) throw new SendFailure('not_found', 'There is no such send. Those from before Open Handoff started again are not kept.');
     return live;
   }
 
@@ -674,7 +674,7 @@ export class SendService {
     if (running?.run.state === 'running') {
       throw new SendFailure('busy', `It is being sent to ${running.run.label} now.`, { fix: 'Wait for that send to end, or cancel it.' });
     }
-    if (this.#closed) throw new SendFailure('cancelled', 'Open Artifacts is closing.');
+    if (this.#closed) throw new SendFailure('cancelled', 'Open Handoff is closing.');
     const controller = new AbortController();
     const live: Live = {
       run: { id: `snd_${randomBytes(9).toString('hex')}`, artifact: request.artifact, to: name, label: this.#look(name, target).view.label, state: 'running', step: 'convert', startedAt: new Date().toISOString() },
@@ -870,7 +870,7 @@ export class SendService {
     const target = sendTargetOf(targets, name);
     if (target) return { name, target };
     const names = Object.keys(targets.targets);
-    throw new SendFailure('not_found', `There is no send target ${name}.`, { fix: names.length ? `The targets here: ${names.slice(0, 30).join(', ')}.` : `The person adds one in ${sendSettings()}${oursOnly(', or with open-artifacts send targets add') ?? ''}.` });
+    throw new SendFailure('not_found', `There is no send target ${name}.`, { fix: names.length ? `The targets here: ${names.slice(0, 30).join(', ')}.` : `The person adds one in ${sendSettings()}${oursOnly(', or with open-handoff send targets add') ?? ''}.` });
   }
 
   #provider(name: string, target: SendTargetConfig, description: SendDescription | null): SendProvider | null {
@@ -888,7 +888,7 @@ export class SendService {
   }
 
   #callback(provider: SendProvider): string {
-    return `http://${provider.signIn!.callbackHost}:${this.#o.port()}/api/open-artifacts.${SEND_LIBRARY_ROUTES.sendCallback}`;
+    return `http://${provider.signIn!.callbackHost}:${this.#o.port()}/api/open-handoff.${SEND_LIBRARY_ROUTES.sendCallback}`;
   }
 
   #secretsOf(target: SendTargetConfig): ReturnType<typeof sendSecretsOf> {
@@ -909,7 +909,7 @@ export class SendService {
     // A secret the key store was not asked for yet is not missing.
     const unread = Object.values(config.secrets ?? {}).some((kept) => isKeyReference(this.#keys.reveal(kept)) && !this.#keys.failed(kept));
     let problem = unread ? undefined : missing;
-    if (!provider) problem ??= `This Open Artifacts cannot send to ${info.label}.`;
+    if (!provider) problem ??= `This Open Handoff cannot send to ${info.label}.`;
     try {
       provider?.checkSettings?.(sendSettingsOf(config));
     } catch (error) {
@@ -1044,7 +1044,7 @@ export class SendService {
   /** A new temporary folder for a send, removed once nothing writes to it any more. */
   #folder(live: Live, within: string | undefined): string {
     if (within && mkdirSync(within, { recursive: true })) live.around = within;
-    live.dir = realpathSync(mkdtempSync(join(within ?? this.#o.tmpRoot ?? tmpdir(), within ? '.send-' : 'open-artifacts-send-')));
+    live.dir = realpathSync(mkdtempSync(join(within ?? this.#o.tmpRoot ?? tmpdir(), within ? '.send-' : 'open-handoff-send-')));
     return live.dir;
   }
 
@@ -1154,11 +1154,11 @@ export class SendService {
   #failure(error: unknown): SendFailure {
     if (error instanceof SendFailure) return error;
     const message = error instanceof Error ? error.message : String(error);
-    if (error instanceof OpenArtifactsError) {
+    if (error instanceof OpenHandoffError) {
       const code = (SEND_ERROR_CODES as readonly string[]).includes(error.code) ? (error.code as SendErrorCode) : error.code === 'invalid_argument' ? 'invalid_request' : 'upstream_error';
       return new SendFailure(code, message, error.fix ? { fix: error.fix } : {});
     }
-    return new SendFailure('upstream_error', 'It could not be sent.', { fix: 'logs/daemon.log in the Open Artifacts home folder says more.', log: message });
+    return new SendFailure('upstream_error', 'It could not be sent.', { fix: 'logs/daemon.log in the Open Handoff home folder says more.', log: message });
   }
 
   #logFailure(what: string, failure: SendFailure): void {

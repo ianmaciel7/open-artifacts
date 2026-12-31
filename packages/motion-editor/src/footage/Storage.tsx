@@ -1,8 +1,8 @@
 import { uiText } from '../i18n/labels.ts';
 import { useRef, useState, type ReactElement } from 'react';
-import { Button } from '@openartifactsai/ui';
+import { Button } from '@openhandoff/ui';
 import { HardDrive } from 'lucide-react';
-import { type VideoFileFacts } from '@openartifactsai/motion-export';
+import { type VideoFileFacts } from '@openhandoff/motion-export';
 import { pickFiles } from '../clips/add-media.ts';
 import { useAddVideo, VIDEO_FILE_ACCEPT } from '../clips/add-video.ts';
 import { canPickLocal, pickLocalVideos, hasHandle } from './files.ts';

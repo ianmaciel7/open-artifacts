@@ -12,7 +12,7 @@
 ## 声明
 
 ```js
-import { createHarness } from '@openartifactsai/harness-kit';
+import { createHarness } from '@openhandoff/harness-kit';
 
 const oa = await createHarness({
   harness: 'my-agent',
@@ -49,7 +49,7 @@ const oa = await createHarness({
 
 1. 用户给这个作品选的来源（作品页面的 AI 模型面板）；
 2. 作品由你的会话创建、且你能做这一类时，由你的应用回答：用你自己的模型和额度，不另外花用户的钱；
-3. 用户给这一类选的来源（设置 → 模型，或 `open-artifacts media use <kind> harness:<app>`）；
+3. 用户给这一类选的来源（设置 → 模型，或 `open-handoff media use <kind> harness:<app>`）；
 4. 都没有：调用返回 `no_source`。
 
 用户让某一类总是用自己的来源时（设置 → 模型里的**优先用**，`models.json` 的 `media.prefer.<kind>: "source"`），3 排在 2 前面。
@@ -59,11 +59,11 @@ const oa = await createHarness({
 失败并说明原因，不会换别的来源顶替。
 
 设置 → 模型会把你的应用列为你能做的那几类的来源（`harness:<name>`）。应用没连上时它仍在列表里，显示为灰色，并写明原因。
-`open-artifacts media list` 也这样列出；`open-artifacts doctor --harness <name>` 会说明你回答哪几类。
+`open-handoff media list` 也这样列出；`open-handoff doctor --harness <name>` 会说明你回答哪几类。
 
 ## 一次调用
 
-`run(request, context)` 拿到的请求就是作品发出的请求（`@openartifactsai/protocol` 里的 `SpeechRequest`、`TranscriptRequest`、
+`run(request, context)` 拿到的请求就是作品发出的请求（`@openhandoff/protocol` 里的 `SpeechRequest`、`TranscriptRequest`、
 `ImageRequest`、`MusicRequest`、`SfxRequest`、`VideoRequest`），只是文件换成了名字：文字稿的 `audio` 是 `"audio"`，图片或视频的
 `references` 是 `"reference-1"`……，视频的 `firstFrame` 是 `"first-frame"`。`context` 包括：
 
@@ -107,13 +107,13 @@ const oa = await createHarness({
 
 ## 经由 stdio
 
-`open-artifacts harness --stdio` 桥只在 `hello` 的 caps 声明了至少一类 `media` 时，才转发 `media.create` 和通知 `media.cancel`，
+`open-handoff harness --stdio` 桥只在 `hello` 的 caps 声明了至少一类 `media` 时，才转发 `media.create` 和通知 `media.cancel`，
 并把你的 `media.progress` 通知传给守护进程。不用工具包时，线上格式见 [Harness API](../spec/harness-api.zh-CN.md#mediacreate)。
 
 ## 测试
 
 ```js
-import { startFakeDaemon } from '@openartifactsai/harness-kit/testing';
+import { startFakeDaemon } from '@openhandoff/harness-kit/testing';
 
 const fake = await startFakeDaemon();
 // … createHarness({ home: fake.home, autoStart: false, media })

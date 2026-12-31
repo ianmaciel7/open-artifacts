@@ -4,7 +4,7 @@
  * size in range that starts with it.
  */
 import { uiFormat } from '../i18n/locale.ts';
-import { plainDigits } from '@openartifactsai/ui/number-entry';
+import { plainDigits } from '@openhandoff/ui/number-entry';
 
 /** Sizes offered before anything is typed, pixels: every even size up to 20, then ever wider steps up to 200. */
 export const COMMON_TEXT_SIZES: readonly number[] = [...[10, 12, 14, 16, 18, 20], ...[24, 28, 32], ...[40, 48], ...[64, 72, 96], ...[120, 160, 200]];

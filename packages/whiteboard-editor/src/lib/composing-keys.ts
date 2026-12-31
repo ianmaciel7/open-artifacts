@@ -10,7 +10,7 @@
  * Pure DOM: unit-tested with plain event targets.
  */
 
-import { isComposingKey, type ComposingLike } from '@openartifactsai/ui/keys';
+import { isComposingKey, type ComposingLike } from '@openhandoff/ui/keys';
 import { FIND_BAR_ATTR } from '../find/find-dom.ts';
 
 /** The keys an input method may be using. */

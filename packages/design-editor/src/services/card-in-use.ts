@@ -1,7 +1,7 @@
-/** The live link card the person is working in (`@openartifactsai/editor-kit/card-in-use` has the rules). */
+/** The live link card the person is working in (`@openhandoff/editor-kit/card-in-use` has the rules). */
 
 import { create } from 'zustand';
-import { watchCardInUse } from '@openartifactsai/editor-kit/card-in-use';
+import { watchCardInUse } from '@openhandoff/editor-kit/card-in-use';
 import { useDocument } from '../state/document.ts';
 import { useView } from '../state/view.ts';
 

@@ -1,5 +1,5 @@
 import { uiFormat, uiText } from '../i18n/locale.ts';
-import type { Canvas } from '@openartifactsai/design-core';
+import type { Canvas } from '@openhandoff/design-core';
 
 /** Applies to new objects across all pages. Existing larger documents can still open, move and delete objects. */
 export const CANVAS_NOTE_LIMIT = 200;

@@ -80,7 +80,7 @@ test('OA_AUTH=[] with a plugin sign-in: only its button, no owner-key route, and
     assert.equal(ownerKey.status, 404);
     assert.equal(((await ownerKey.json()) as { code: string }).code, 'not_found');
 
-    const me = (await (await app.fetch('/api/open-artifacts.auth.me')).json()) as { providers: Array<{ id: string }> };
+    const me = (await (await app.fetch('/api/open-handoff.auth.me')).json()) as { providers: Array<{ id: string }> };
     assert.deepEqual(me.providers.map((p) => p.id), ['plugin:acme']);
 
     // Someone signed in sees the page (they are not sent away again).
@@ -97,17 +97,17 @@ test('OA_AUTH=[] with a plugin that only authenticates is a working site too; wi
   const guardOnly = { id: 'guard-only', apiVersion: 1, guard: () => undefined };
   for (const plugins of [[], [{ plugin: guardOnly }]]) {
     await withApp({ OA_AUTH: '[]' }, plugins, async (app) => {
-      for (const path of ['/', '/auth/sign-in', '/api/open-artifacts.auth.me', '/.well-known/open-artifacts']) {
+      for (const path of ['/', '/auth/sign-in', '/api/open-handoff.auth.me', '/.well-known/open-handoff']) {
         const response = await app.fetch(path);
         assert.equal(response.status, 500, path);
-        assert.match(await response.text(), /^Open Artifacts is not configured: OA_AUTH: is \[\] \(no built-in sign-in\), but no plugin that runs offers auth\.signIn or auth\.authenticate/);
+        assert.match(await response.text(), /^Open Handoff is not configured: OA_AUTH: is \[\] \(no built-in sign-in\), but no plugin that runs offers auth\.signIn or auth\.authenticate/);
       }
     });
   }
 });
 
 test('the Node host refuses to start with OA_AUTH=[] and no plugin that signs anyone in', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'open-artifacts-host-plugin-only-'));
+  const dir = await mkdtemp(join(tmpdir(), 'open-handoff-host-plugin-only-'));
   try {
     await mkdir(join(dir, 'assets', 'editors'), { recursive: true });
     const config = parseConfig({ OA_SIGNING_KEYS: 's'.repeat(40), OA_AUTH: '[]' });

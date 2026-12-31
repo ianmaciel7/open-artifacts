@@ -2,8 +2,8 @@
  * Table edits that work on the table node itself: header rows and columns, moving a row or column, sorting by a
  * column, column widths and cell colours. Rows and cells are moved as the nodes they are, so their ids go with them.
  */
-import { CELL_FILLS } from '@openartifactsai/docs-core';
-import { uiFormat, uiText } from '@openartifactsai/ui/language';
+import { CELL_FILLS } from '@openhandoff/docs-core';
+import { uiFormat, uiText } from '@openhandoff/ui/language';
 import { Fragment, type Node as PMNode } from 'prosemirror-model';
 import type { Transaction } from 'prosemirror-state';
 import { TableMap } from 'prosemirror-tables';

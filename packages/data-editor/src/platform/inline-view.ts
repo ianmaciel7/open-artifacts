@@ -6,9 +6,9 @@
 
 import { frameMode } from './frame.ts';
 import { uiText } from '../i18n/locale.ts';
-import { DASHBOARD_PIECES, INLINE_VIEW_FRAGMENT, SHELL_PARAMS, isDashboardAnchor } from '@openartifactsai/protocol';
-import { ArtifactError, type DbCapability } from '@openartifactsai/runtime';
-import type { RoleAbilities } from '@openartifactsai/editor-kit';
+import { DASHBOARD_PIECES, INLINE_VIEW_FRAGMENT, SHELL_PARAMS, isDashboardAnchor } from '@openhandoff/protocol';
+import { ArtifactError, type DbCapability } from '@openhandoff/runtime';
+import type { RoleAbilities } from '@openhandoff/editor-kit';
 
 export const INLINE_READ_ONLY_MESSAGE = uiText('This embedded dashboard is view-only.');
 

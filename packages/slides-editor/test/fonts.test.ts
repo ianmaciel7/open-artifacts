@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { DeckFace } from '@openartifactsai/slides-core';
+import type { DeckFace } from '@openhandoff/slides-core';
 import { carryFaces, familyVariants, variantChoices, variantKey, withSecondFont } from '../src/lib/fonts.ts';
 import { linkedCuts, singleFamilyLink } from '../src/lib/google-links.ts';
 import { fontFaceRule, syncDeckFonts, travellingFaceRule } from '../src/render/fonts.ts';

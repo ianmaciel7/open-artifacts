@@ -30,7 +30,7 @@ async function shellWith(next: () => Response) {
     for (const run of due.splice(0)) run();
     await turns();
   };
-  return { shell, first, cut, session, said: () => shell.toOuter.filter((m) => m.openArtifacts === 'page_ended').length };
+  return { shell, first, cut, session, said: () => shell.toOuter.filter((m) => m.openHandoff === 'page_ended').length };
 }
 
 it('stops when the session says that the address ended, and tells the outer Shell once', async () => {

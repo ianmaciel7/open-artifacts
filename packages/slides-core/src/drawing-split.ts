@@ -8,7 +8,7 @@
  * then every element in it in document order, animation elements left out.
  */
 
-import { attributeValue, elementChildren, parseHtml, walkElements, type HtmlElement } from '@openartifactsai/dc/html';
+import { attributeValue, elementChildren, parseHtml, walkElements, type HtmlElement } from '@openhandoff/dc/html';
 import { formatNumber, formatRgba, toRgba } from './css/color.ts';
 import { familyList, formatTransform, parseFontFamily, parseTransform } from './css/values.ts';
 import type { CssProperty } from './css/properties.ts';

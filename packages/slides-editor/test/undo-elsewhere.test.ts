@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'node:test';
-import { compileSlide, parseDeckIndex, type Slide } from '@openartifactsai/slides-core';
+import { compileSlide, parseDeckIndex, type Slide } from '@openhandoff/slides-core';
 import { configureDeck, useDeck } from '../src/state/deck.ts';
 
 /* Undo and redo leave alone the slides someone else edited since the step. */

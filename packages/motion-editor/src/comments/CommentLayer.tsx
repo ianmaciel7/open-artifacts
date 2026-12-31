@@ -1,4 +1,4 @@
-import { isComposingKey } from '@openartifactsai/ui';
+import { isComposingKey } from '@openhandoff/ui';
 import { useCallback, useState, useEffect, useId, useMemo, useRef, type KeyboardEvent, type ReactElement } from 'react';
 import {
   AnnotateToolbar,
@@ -8,9 +8,9 @@ import {
   CommentsLayer,
   ThreadCard,
   type AgentBadge,
-} from '@openartifactsai/editor-kit/react';
-import { announce, toWorldPoint, type Box, type PinPlace, type Point } from '@openartifactsai/editor-kit';
-import type { CommentThread } from '@openartifactsai/runtime';
+} from '@openhandoff/editor-kit/react';
+import { announce, toWorldPoint, type Box, type PinPlace, type Point } from '@openhandoff/editor-kit';
+import type { CommentThread } from '@openhandoff/runtime';
 import { useFilmSize } from '../player/StageView.tsx';
 import { useFilm } from '../stores/film.ts';
 import { usePlayback } from '../stores/playback.ts';

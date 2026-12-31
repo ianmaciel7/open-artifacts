@@ -7,7 +7,7 @@
  * before an event came is older than it and is dropped ({@link withRead}, {@link withAnswer}).
  */
 
-import type { ConflictAnswer, ConflictChoice, ReplicaConflict, ReplicaMode, ReplicaState, ReplicaStatus } from '@openartifactsai/protocol';
+import type { ConflictAnswer, ConflictChoice, ReplicaConflict, ReplicaMode, ReplicaState, ReplicaStatus } from '@openhandoff/protocol';
 import type { MessageKey } from './i18n.ts';
 
 /** A message key and what fills it. */

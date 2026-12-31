@@ -32,8 +32,8 @@
  *   `fetch`, without a lookup, for the same reason.
  */
 
-import { LINK_API_PREFIX, LINK_FOLDER_ROUTES, LINK_ROUTES, STORE_MEMORY_BYTES, type LinkHello } from '@openartifactsai/protocol';
-import { actionsOfType, isTypeName, TITLE_FROM, TYPES } from '@openartifactsai/type-server';
+import { LINK_API_PREFIX, LINK_FOLDER_ROUTES, LINK_ROUTES, STORE_MEMORY_BYTES, type LinkHello } from '@openhandoff/protocol';
+import { actionsOfType, isTypeName, TITLE_FROM, TYPES } from '@openhandoff/type-server';
 import {
   httpError,
   isEventStreamRequest,
@@ -55,7 +55,7 @@ import {
   type McpTypeService,
   type PageServices,
   type SiteTypeServices,
-} from '@openartifactsai/host';
+} from '@openhandoff/host';
 import { CLOUDFLARE_TYPE_MAX_BYTES, tooLargePackage } from './site-types.ts';
 import { PAGE_TITLE, PAGE_TYPE, type FrameBuild } from './frames.ts';
 import { LINK_EVENTS_PATH } from './hub.ts';
@@ -276,7 +276,7 @@ export function mcpTypesOf(entries: readonly TypeEntry[], frames?: FrameBuild | 
     const id = entry.id;
     if (!isTypeName(id)) continue;
     const manifest = isRecord(entry.manifest) ? entry.manifest : {};
-    const oa = isRecord(manifest.openArtifacts) ? manifest.openArtifacts : {};
+    const oa = isRecord(manifest.openHandoff) ? manifest.openHandoff : {};
     references.set(id, entry.references ?? {});
     types.set(id, {
       skill: entry.skill ?? null,

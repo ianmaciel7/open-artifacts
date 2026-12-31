@@ -1,4 +1,4 @@
-import type { ArtifactView } from '@openartifactsai/protocol';
+import type { ArtifactView } from '@openhandoff/protocol';
 import type { RuntimeView } from '../src/runtime.ts';
 import type { TestApp } from './lib/app.ts';
 import type { TestProfile } from './lib/env.ts';
@@ -45,7 +45,7 @@ describe('one update for the app and the runtime', () => {
     registry = await startRegistry([{ version: NEWER, tarball: runtimeTarballOf(NEWER, profile.tmp) }]);
     app = await launchApp(profile, await freePort(), {
       args: ['--app-update', `${NEWER},${LATER}`],
-      env: { OPEN_ARTIFACTS_RUNTIME_UPDATE: undefined, OPEN_ARTIFACTS_REGISTRY: registry.url },
+      env: { OPEN_HANDOFF_RUNTIME_UPDATE: undefined, OPEN_HANDOFF_REGISTRY: registry.url },
     });
     await app.line(/\[desktop\] ready /);
     await app.connect();
@@ -65,15 +65,15 @@ describe('one update for the app and the runtime', () => {
   });
 
   it('the notes of the version installed are a dot on it, gone once the changelog was opened', T, async () => {
-    assert.ok(await waitFor(`${at('open-artifacts-version')}?.dataset.news === 'true'`), await run<string>('document.body.innerText'));
-    assert.equal(await text('open-artifacts-version'), `v${CARRIED}`);
-    assert.equal(await exists('open-artifacts-whats-new'), false);
+    assert.ok(await waitFor(`${at('open-handoff-version')}?.dataset.news === 'true'`), await run<string>('document.body.innerText'));
+    assert.equal(await text('open-handoff-version'), `v${CARRIED}`);
+    assert.equal(await exists('open-handoff-whats-new'), false);
     assert.equal(await run<number>(`document.querySelectorAll('.oa-page .oau-panel').length`), 0);
-    assert.equal(await click('open-artifacts-version'), true);
+    assert.equal(await click('open-handoff-version'), true);
     assert.ok(await waitFor(`!!document.querySelector('.oa-changelog .oa-release')`));
-    assert.equal(await exists('open-artifacts-changelog-update'), false);
+    assert.equal(await exists('open-handoff-changelog-update'), false);
     await run(`document.querySelector('.oa-dialog-actions button').click()`);
-    assert.ok(await waitFor(`!document.querySelector('.oa-changelog') && ${at('open-artifacts-version')}.dataset.news === 'false'`));
+    assert.ok(await waitFor(`!document.querySelector('.oa-changelog') && ${at('open-handoff-version')}.dataset.news === 'false'`));
     assert.equal(await run<boolean>(`!!document.querySelector('.oa-version-dot')`), false);
   });
 
@@ -81,8 +81,8 @@ describe('one update for the app and the runtime', () => {
     // As the daemon's own background check, or another app, would find it.
     await library(daemonState(profile), 'runtime.check', {});
     assert.ok(await until(async () => (await run<RuntimeView>('desktop.runtime.get(true)')).available === NEWER, 60_000));
-    assert.equal(await exists('open-artifacts-update'), false);
-    assert.equal(await exists('open-artifacts-update-line'), false);
+    assert.equal(await exists('open-handoff-update'), false);
+    assert.equal(await exists('open-handoff-update-line'), false);
     assert.equal(await click('service-status'), true);
     assert.ok(await waitFor(`!!${at('runtime-line')}`));
     assert.match(await text('runtime-line'), /together with the app|随 App/);
@@ -101,10 +101,10 @@ describe('one update for the app and the runtime', () => {
     // A check may run by itself first: either way the release is found, and nothing is downloaded unasked.
     await run(`desktop.updates.do('check')`);
     assert.ok(await until(async () => (await updates()).phase === 'available'), js(await updates()));
-    assert.ok(await waitFor(`!!${at('app-update-button')} && ${at('open-artifacts-version')}?.dataset.update === 'true'`));
-    assert.equal(await exists('open-artifacts-update'), false);
-    await click('open-artifacts-version');
-    assert.ok(await waitFor(`!!${at('open-artifacts-changelog-update')}`));
+    assert.ok(await waitFor(`!!${at('app-update-button')} && ${at('open-handoff-version')}?.dataset.update === 'true'`));
+    assert.equal(await exists('open-handoff-update'), false);
+    await click('open-handoff-version');
+    assert.ok(await waitFor(`!!${at('open-handoff-changelog-update')}`));
     await run(`document.querySelector('.oa-dialog-actions button').click()`);
     assert.ok(await waitFor(`!document.querySelector('.oa-changelog')`));
   });
@@ -116,7 +116,7 @@ describe('one update for the app and the runtime', () => {
     assert.equal(rt.pending, NEWER, js(rt));
     assert.ok(await until(async () => (await updates()).phase === 'ready', 30_000), js(await updates()));
     assert.match(await text('app-update-button'), /Restart|重启更新/);
-    assert.equal(await exists('open-artifacts-update'), false, 'no "restart the service" panel');
+    assert.equal(await exists('open-handoff-update'), false, 'no "restart the service" panel');
     // The button opens the window with Restart and Update.
     assert.equal(await click('app-update-button'), true);
     assert.ok(await waitFor(`!!${at('app-update-dialog-install')}`));

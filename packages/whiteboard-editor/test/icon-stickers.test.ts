@@ -1,11 +1,11 @@
 /**
  * Tests of the icon stickers: their components and the pictures made of them. (What each role is offered and the
- * version-history wiring: `@openartifactsai/editor-kit`.)
+ * version-history wiring: `@openhandoff/editor-kit`.)
  */
 
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { ICON_STICKERS } from '@openartifactsai/whiteboard-core';
+import { ICON_STICKERS } from '@openhandoff/whiteboard-core';
 import { iconShapePath, iconShapes, iconStickerColor, iconStickerPicture, spacedPath } from '../src/lib/sticker-icon-picture.ts';
 import { stickerIconComponent } from '../src/lib/sticker-icons.ts';
 import { PAPER_DEPTH, PICTURE_BOX, STICKER_HUE_SHADES, STICKER_INK } from '../src/lib/sticker-picture.ts';
@@ -103,7 +103,7 @@ describe('icon stickers', () => {
 describe('icon sticker moves', () => {
   it('gives every listed icon one move the stickers know', async () => {
     const { ICON_STICKER_MOVES, iconStickerMove } = await import('../src/lib/sticker-icon-moves.ts');
-    const { ICON_STICKERS, LINE_STICKER_MOVES } = await import('@openartifactsai/whiteboard-core');
+    const { ICON_STICKERS, LINE_STICKER_MOVES } = await import('@openhandoff/whiteboard-core');
     const icons = new Set(ICON_STICKERS.map((sticker) => sticker.icon));
     const seen = new Set<string>();
     for (const [move, names] of Object.entries(ICON_STICKER_MOVES)) {

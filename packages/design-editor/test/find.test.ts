@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { parseTemplate, type TemplateModel } from '@openartifactsai/dc';
-import { emptyCanvas, type Canvas } from '@openartifactsai/design-core';
+import { parseTemplate, type TemplateModel } from '@openhandoff/dc';
+import { emptyCanvas, type Canvas } from '@openhandoff/design-core';
 import { applyOp } from '../src/lib/ops.ts';
 import { changeLabels, changeWords, findMatches, firstMatchFrom } from '../src/lib/find.ts';
 

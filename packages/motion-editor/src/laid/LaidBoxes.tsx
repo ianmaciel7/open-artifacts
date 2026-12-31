@@ -7,7 +7,7 @@ import { captureDrag } from '../objects/press.ts';
 import { uiText } from '../i18n/labels.ts';
 import { useRef } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent, ReactElement } from 'react';
-import { cn } from '@openartifactsai/ui';
+import { cn } from '@openhandoff/ui';
 import {
   isStrokeShape,
   bendAt,
@@ -27,7 +27,7 @@ import {
   type LaidItem,
   type LaidPart,
   type LaidXY,
-} from '@openartifactsai/motion-core';
+} from '@openhandoff/motion-core';
 import type { StageOverlayContext } from '../player/overlays.ts';
 import { usePlayback } from '../stores/playback.ts';
 import { editingShown, useWorking } from '../stores/working.ts';

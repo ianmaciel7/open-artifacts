@@ -34,7 +34,7 @@
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { AlignCenterHorizontal, AlignCenterVertical, AlignEndHorizontal, AlignEndVertical, AlignHorizontalSpaceBetween, AlignStartHorizontal, AlignStartVertical, AlignVerticalSpaceBetween, Accessibility, ArrowUpRight, Check, CircleDot, Crop, Ellipsis, LocateFixed, Minus, MoveLeft, MoveRight, Shapes, Trash2, Type, Unlink } from 'lucide-react';
 import { forwardRef, isValidElement, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
-import { FoldDivider, FoldGroup, FoldToolbar } from '@openartifactsai/editor-kit/react';
+import { FoldDivider, FoldGroup, FoldToolbar } from '@openhandoff/editor-kit/react';
 import {
   ARROW_STROKE,
   FILL_TONE_STORED,
@@ -98,9 +98,9 @@ import {
   type TextAlign,
   tableCellTextAlign,
   tableColumnIds,
-} from '@openartifactsai/whiteboard-core';
-import { ScrubNumberField } from '@openartifactsai/ui';
-import { isComposingKey } from '@openartifactsai/ui/keys';
+} from '@openhandoff/whiteboard-core';
+import { ScrubNumberField } from '@openhandoff/ui';
+import { isComposingKey } from '@openhandoff/ui/keys';
 import { surfaceRef } from '../canvas/BoardSurface.tsx';
 import { linkDisplayUrl } from '../elements/links.ts';
 import { copyElementLink, openLink } from '../services/link-card.ts';

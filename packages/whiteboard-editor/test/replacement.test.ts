@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { MAX_TEXT_CHARS } from '@openartifactsai/whiteboard-core';
+import { MAX_TEXT_CHARS } from '@openhandoff/whiteboard-core';
 import { canReplaceContent, inheritTextStyle } from '../src/elements/replacement.ts';
 
 describe('pasting new content in an existing item', () => {

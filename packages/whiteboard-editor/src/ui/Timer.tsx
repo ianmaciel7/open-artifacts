@@ -17,7 +17,7 @@
 
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { Minus, Play, Plus, RotateCcw, Timer as TimerIcon } from 'lucide-react';
-import { isComposingKey } from '@openartifactsai/ui/keys';
+import { isComposingKey } from '@openhandoff/ui/keys';
 import { useEffect, useId, useReducer, useRef, useState, type ChangeEvent, type CSSProperties, type KeyboardEvent } from 'react';
 import {
   DEFAULT_TIMER,
@@ -38,7 +38,7 @@ import {
   withTimerContent,
   type TimerAction,
   type TimerFields,
-} from '@openartifactsai/whiteboard-core';
+} from '@openhandoff/whiteboard-core';
 import { startStickerParty, warmStickerParty } from '../lib/sticker-party.ts';
 import { timerActionWords, timerLeftWords, timerName, timerSetWords } from '../lib/timer-words.ts';
 import { useAlone } from '../state/alone.ts';

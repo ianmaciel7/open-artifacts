@@ -1,7 +1,7 @@
 /**
  * How an agent comes to a template it was not told about by name.
  *
- * Two places: the always-on prompt (MCP instructions, `/api/open-artifacts.tools`), which lists the installed templates
+ * Two places: the always-on prompt (MCP instructions, `/api/open-handoff.tools`), which lists the installed templates
  * apart from the types, the ones used last with their full line ({@link promptTypes}); and quickstart, which picks a
  * type only when the intent names it exactly and otherwise answers the catalog, one line per template and type, for
  * the agent to choose from (`quickstart.ts` in the protocol; {@link quickstartCandidates} is what it reads of the
@@ -11,7 +11,7 @@
  * will carry ({@link previewPromptLine}).
  */
 
-import { entryKey, templateBases, templateLine, type ArtifactRecord, type ArtifactTypeManifest, type QuickstartCandidate, type TypeSummary } from '@openartifactsai/protocol';
+import { entryKey, templateBases, templateLine, type ArtifactRecord, type ArtifactTypeManifest, type QuickstartCandidate, type TypeSummary } from '@openhandoff/protocol';
 import { installedEntry, installedLookup, typeSourceKind } from './type-packages.ts';
 import { readFrontmatter, type TypeInfo } from './types.ts';
 
@@ -32,7 +32,7 @@ export function lastUsedByType(records: ReadonlyArray<Pick<ArtifactRecord, 'type
   return out;
 }
 
-/** A type installed from a marketplace: its entry as the person sees it (`translate@baoyu`); else null. */
+/** A type installed from a marketplace: its entry as the person sees it (`translate@sample`); else null. */
 export function marketplaceEntryOf(t: Pick<TypeInfo, 'id' | 'scope'>, lookup = installedEntry): string | null {
   if (t.scope !== 'installed') return null;
   const m = lookup(t.id)?.marketplace;

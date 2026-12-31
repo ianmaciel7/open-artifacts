@@ -14,8 +14,8 @@ import type { ArtifactTypeManifest, ManifestGallery, ManifestI18n, ManifestInput
 import type { TypeCheckProblem } from './type-authoring.ts';
 import { BUILTIN_TYPE_IDS } from './type-authoring.ts';
 
-/** The Open Artifacts open-source repository, linked in template metadata attribution. */
-export const OPEN_ARTIFACTS_REPO_URL = 'https://github.com/openartifactsai/open-artifacts';
+/** The Open Handoff open-source repository, linked in template metadata attribution. */
+export const OPEN_HANDOFF_REPO_URL = 'https://github.com/ianmaciel7/open-handoff';
 
 /** The kinds an input may be ({@link ManifestInputType}). */
 export const TEMPLATE_INPUT_TYPES: readonly ManifestInputType[] = Object.freeze(['text', 'longtext', 'select', 'boolean', 'files', 'url', 'source']);

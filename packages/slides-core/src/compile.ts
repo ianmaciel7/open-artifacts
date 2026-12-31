@@ -18,7 +18,7 @@
 import { readCard } from './cards.ts';
 import { cellContent, cellPictureStyle, cellStandIn } from './cell-pictures.ts';
 import { CHART_ATTRIBUTES, readChartElement } from './charts/markup.ts';
-import { attributeValue, parseHtml, VOID_ELEMENTS, type HtmlElement, type HtmlNode } from '@openartifactsai/dc/html';
+import { attributeValue, parseHtml, VOID_ELEMENTS, type HtmlElement, type HtmlNode } from '@openhandoff/dc/html';
 import {
   inheritsFace,
   isCssProperty,
@@ -136,11 +136,11 @@ export interface CompileOptions {
   lints?: boolean;
   /**
    * The file is a source slide as `readSourceSlide` worked it out: keep each
-   * element's `data-open-artifacts-src` place on its node (`NodeBase.origin`), keep
+   * element's `data-open-handoff-src` place on its node (`NodeBase.origin`), keep
    * `margin` on pinned elements, and say nothing of the attributes the reader leaves behind.
    */
   source?: boolean;
-  /** The source slide's own markup and its element at a `data-open-artifacts-src` place, for what is kept of it. */
+  /** The source slide's own markup and its element at a `data-open-handoff-src` place, for what is kept of it. */
   written?: { html: string; at: (place: number) => HtmlElement | undefined };
   /** Expand merged cells from another application's clipboard into separate grid positions. */
   clipboardTable?: boolean;

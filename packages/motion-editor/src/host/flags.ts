@@ -1,7 +1,7 @@
-import { readVideoFlags, type VideoFlags } from '@openartifactsai/motion-core';
+import { readVideoFlags, type VideoFlags } from '@openhandoff/motion-core';
 
 /** Where a developer enables optional tools in this browser, e.g. `{"movExport": true}`. */
-export const VIDEO_FLAGS_STORAGE_KEY = 'open-artifacts.video.flags';
+export const VIDEO_FLAGS_STORAGE_KEY = 'open-handoff.video.flags';
 
 export function storedFlags(): string | null {
   try {

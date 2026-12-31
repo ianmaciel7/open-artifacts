@@ -12,7 +12,7 @@ import { CommentStore } from '../src/frame/comments.ts';
 
 const dirs: string[] = [];
 const freshDir = (): string => {
-  const dir = mkdtempSync(join(tmpdir(), 'open-artifacts-comments-lock-'));
+  const dir = mkdtempSync(join(tmpdir(), 'open-handoff-comments-lock-'));
   dirs.push(dir);
   return dir;
 };

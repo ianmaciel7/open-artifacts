@@ -4,7 +4,7 @@
  * anything else in it stays a picture.
  */
 
-import { CMD_C, CMD_L, CMD_M, CMD_Q, CMD_Z, parseSvgPath } from '@openartifactsai/canvas-engine/protocol';
+import { CMD_C, CMD_L, CMD_M, CMD_Q, CMD_Z, parseSvgPath } from '@openhandoff/canvas-engine/protocol';
 import { polygonOutline, withOpacity, type CssColor, type Rect } from './css.ts';
 import type { OutlineStep } from './drawing-xml.ts';
 import type { Line } from './ooxml.ts';

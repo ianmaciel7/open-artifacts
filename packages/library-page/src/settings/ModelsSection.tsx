@@ -3,7 +3,7 @@
  * apps that answer too (the model and effort of their command line), and under them who makes sound, pictures and
  * video (MediaSources.tsx; on a site's page only where its pages make media). A source's key is never shown: its last four characters at most.
  */
-import type { HarnessSourceView, ModelProviderView, ModelsListResponse, ModelsTestResult } from '@openartifactsai/protocol';
+import type { HarnessSourceView, ModelProviderView, ModelsListResponse, ModelsTestResult } from '@openhandoff/protocol';
 import { useState } from 'react';
 import { Dialog } from '../components/Dialog.tsx';
 import { Icon, ICON } from '../look.tsx';

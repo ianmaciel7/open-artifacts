@@ -5,7 +5,7 @@
  */
 
 import { create } from 'zustand';
-import type { DrawingStyle, ElementId } from '@openartifactsai/whiteboard-core';
+import type { DrawingStyle, ElementId } from '@openhandoff/whiteboard-core';
 
 /** The style preview's state. */
 export interface StylePreviewState {

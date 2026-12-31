@@ -1,5 +1,5 @@
 /**
- * `open-artifacts send …` as its own process (`bin/open-artifacts.ts`) against this process's daemon: targets added,
+ * `open-handoff send …` as its own process (`bin/open-handoff.ts`) against this process's daemon: targets added,
  * changed, listed, tested and removed; an artifact sent, with what each place asks for, its progress and what comes
  * back; exit code 1 when it fails; a secret taken from a variable or standard input and never as an argument; and the
  * person's part refused inside an agent's session. The place is a program (`fixtures/send-program.mjs`) or a fake site on
@@ -14,7 +14,7 @@ import type { Server } from 'node:http';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { TOOL_SCHEMAS, type SendListResponse, type SendRun } from '@openartifactsai/protocol';
+import { TOOL_SCHEMAS, type SendListResponse, type SendRun } from '@openhandoff/protocol';
 import { sendCommand, sendTargetsText, type SendCommandIo } from '../src/cli-send.ts';
 import { startDaemon, type Daemon } from '../src/daemon.ts';
 import { files } from '../src/paths.ts';
@@ -28,7 +28,7 @@ let daemon: Daemon;
 let types: Server;
 let site: FakeMicropub;
 let letter = '';
-const folder = tempDir('open-artifacts-send-cli-out-');
+const folder = tempDir('open-handoff-send-cli-out-');
 const dump = join(folder, 'given.json');
 /** Every output of every command, to look for the key in. */
 const outputs: string[] = [];
@@ -54,8 +54,8 @@ const kept = (): Record<string, any> => JSON.parse(readFileSync(files.send(), 'u
 before(async () => {
   types = await startLetterType();
   site = await startFakeMicropub();
-  daemon = await startDaemon({ port: 0, quiet: true, shellDir: tempDir('open-artifacts-shell-'), homeDir: tempDir('open-artifacts-no-home-') });
-  const root = join(tempDir('open-artifacts-send-cli-'), 'letter');
+  daemon = await startDaemon({ port: 0, quiet: true, shellDir: tempDir('open-handoff-shell-'), homeDir: tempDir('open-handoff-no-home-') });
+  const root = join(tempDir('open-handoff-send-cli-'), 'letter');
   mkdirSync(root);
   letter = daemon.store.create({ root, type: 'letter', title: 'A letter' }).id;
 });
@@ -110,7 +110,7 @@ test('send: what the place asks for, then the letter with a title and fields, it
   const facts = await good(['send', letter]);
   assert.match(facts.stdout, /^A letter$/m);
   assert.match(facts.stdout, /--field section=…  Section \(text, up to 40 characters\)/);
-  const cwd = tempDir('open-artifacts-send-cwd-');
+  const cwd = tempDir('open-handoff-send-cwd-');
   writeFileSync(join(cwd, 'cover.png'), PNG);
   const sent = await good(['send', letter, '--to', 'blog', '--title', 'Hello', '--field', 'section=News = good', '--field', 'draft=true', '--field', 'cover=cover.png'], { cwd });
   assert.match(sent.stdout, /^Made a new one at My blog\./);
@@ -177,7 +177,7 @@ test('a blog or website: added by its address and token, tested, sent to, and ch
   const added = await good(['send', 'targets', 'add', 'site', '--provider', 'micropub', '--set', `endpoint=${site.endpoint}`, '--secret-stdin'], { stdin: site.token });
   assert.match(added.stdout, /^site: My blog, Blog or website, endpoint http:.*\/micropub, key …\S{4}$/m);
   assert.match(added.stdout, /^  It keeps drafts\.$/m);
-  assert.match(added.stderr, /^Next: open-artifacts send targets test site$/m);
+  assert.match(added.stderr, /^Next: open-handoff send targets test site$/m);
   assert.deepEqual([kept().site.secrets, 'label' in kept().site], [{ token: site.token }, false]);
   assert.equal((await good(['send', 'targets', 'test', 'site'])).stdout, `site can be reached, and calls itself My blog. Whether the token may post shows when you send something.\n  Pictures and files go to ${host}, and the token with them.\n  It keeps drafts.\n`);
 
@@ -190,7 +190,7 @@ test('a blog or website: added by its address and token, tested, sent to, and ch
   const posts = site.posts.size;
   const alone = await cli(['send', 'targets', 'check', 'site']);
   assert.equal(alone.code, 1);
-  assert.match(alone.stderr, /Nothing was checked: there is no terminal to ask at\.[^]*The post is a draft\. It stays there until you delete it\.[^]*open-artifacts send targets check site --yes/);
+  assert.match(alone.stderr, /Nothing was checked: there is no terminal to ask at\.[^]*The post is a draft\. It stays there until you delete it\.[^]*open-handoff send targets check site --yes/);
   const questions: string[] = [];
   const answering = (answer: string): Parameters<typeof cli>[1] => ({ interactive: true, ask: async (question) => (questions.push(question), answer) });
   assert.match((await good(['send', 'targets', 'check', 'site'], answering(''))).stdout, /^Nothing was checked\.$/m);
@@ -210,7 +210,7 @@ test('a blog or website: added by its address and token, tested, sent to, and ch
   Object.assign(site.state, { videos: true, location: true });
 
   // Without a word of drafts the post may be public, which takes a word more.
-  site.state.config = { 'open-artifacts': undefined };
+  site.state.config = { 'open-handoff': undefined };
   const silent = await cli(['send', 'targets', 'check', 'site', '--yes']);
   assert.equal(silent.code, 1);
   assert.match(silent.stderr, /Nothing was checked\. It does not say whether it keeps drafts: a post may be public at once\.[^]*check site --publish/);

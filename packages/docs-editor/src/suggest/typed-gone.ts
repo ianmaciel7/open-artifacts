@@ -1,5 +1,5 @@
 /** Says when a decision made elsewhere took away words the person typed near someone else's suggestion. */
-import { announce } from '@openartifactsai/editor-kit';
+import { announce } from '@openhandoff/editor-kit';
 import { Plugin, PluginKey } from 'prosemirror-state';
 import { maybeDocClient } from '../app/doc-client.ts';
 import { getDocs } from '../app/store.ts';

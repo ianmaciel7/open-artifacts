@@ -1,6 +1,6 @@
-# Open Artifacts host on Azure Container Apps
+# Open Handoff host on Azure Container Apps
 
-`open-artifacts-host.bicep` sets up an Open Artifacts site with no disk to look after: the host in one container, its
+`open-handoff-host.bicep` sets up an Open Handoff site with no disk to look after: the host in one container, its
 catalog in Azure Database for PostgreSQL, its artifacts in Azure Blob Storage. The steps, from the image to the first
 sign-in, backups and upgrades, are in [docs/hosting-azure.md](../../docs/hosting-azure.md). For the host itself and its
 settings, see [packages/host/README.md](../../packages/host/README.md).
@@ -13,7 +13,7 @@ settings, see [packages/host/README.md](../../packages/host/README.md).
 | --- | --- |
 | Managed identity | What the host signs in with, to the registry (AcrPull), the container below (Storage Blob Data Contributor) and the database. There are no passwords or keys. |
 | Storage account | One private container, `artifacts`. Shared keys and public access are off. Versioning, the change feed, soft delete and point-in-time restore are on; old versions are cleaned up. Locally redundant by default (`storageSku`). |
-| PostgreSQL flexible server | `Standard_B1ms`, 32 GB, version 17, with the database `open_artifacts`. Only Microsoft Entra sign-in; the identity is its one administrator. |
+| PostgreSQL flexible server | `Standard_B1ms`, 32 GB, version 17, with the database `open_handoff`. Only Microsoft Entra sign-in; the identity is its one administrator. |
 | Firewall rule on it | Lets in every address inside Azure, other customers' too. What keeps them out is the sign-in. For a private network, use a virtual network instead: the template does not. |
 | Log Analytics workspace | The host's log, kept for 30 days. |
 | Container Apps environment and app | One replica with 1 vCPU and 2 GiB. `/data` is an `EmptyDir`: copies of the artifacts in use. |
@@ -25,7 +25,7 @@ The registry with the image is yours, in the same resource group. The template o
 Repository Permissions** ignores that role: create it with `--role-assignment-mode rbac`, or give the identity Container
 Registry Repository Reader yourself.
 
-The template is two files, `open-artifacts-host.bicep` and `catalog-user.bicep`, which it uses. Keep them together.
+The template is two files, `open-handoff-host.bicep` and `catalog-user.bicep`, which it uses. Keep them together.
 
 ## Parameters
 
@@ -45,7 +45,7 @@ The template is two files, `open-artifacts-host.bicep` and `catalog-user.bicep`,
 | `postgresVersion`, `postgresSku`, `storageSku` | `17`, `Standard_B1ms`, `Standard_LRS` | The sizes of the database and the storage. |
 | `databaseHost` | the server it creates | Another server to use, such as a restored one. |
 | `backupDays` | `14` | How far back the database and the artifacts can be restored, 7 to 35 days. |
-| `name`, `location` | `open-artifacts`, the group's | What the resources are called (4 to 24 lower-case letters, digits and dashes, from a letter to a letter or digit), and where they are. |
+| `name`, `location` | `open-handoff`, the group's | What the resources are called (4 to 24 lower-case letters, digits and dashes, from a letter to a letter or digit), and where they are. |
 
 ## Choices worth knowing
 
@@ -83,4 +83,4 @@ The template is two files, `open-artifacts-host.bicep` and `catalog-user.bicep`,
   for amd64; the managed identity's tokens from Azure itself; turning on versioning and point-in-time restore in one
   step; Cloudflare Tunnel and Application Gateway in front; signing in with Microsoft Entra ID; a restore.
 
-If you run it, please say how it went in [issue 214](https://github.com/openartifactsai/open-artifacts/issues/214).
+If you run it, please say how it went in [issue 214](https://github.com/ianmaciel7/open-handoff/issues/214).

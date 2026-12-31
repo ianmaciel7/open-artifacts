@@ -1,5 +1,5 @@
 /**
- * Media an artifact needs and Open Artifacts does not make itself: speech from text (`speech`), text from a recording
+ * Media an artifact needs and Open Handoff does not make itself: speech from text (`speech`), text from a recording
  * (`transcript`) and pictures from a prompt (`image`). A type asks for one in these vendor-neutral terms; the person
  * chooses who answers (a *source*); the daemon's media gateway picks the source, keeps the limits, stores what comes
  * back as uploads of the artifact (`/_blob/<id>`) and records the use.
@@ -14,7 +14,7 @@
  *
  * A source is a *command* ({@link MEDIA_COMMAND}): a program the daemon starts, one request at a time, given the
  * request on standard input and answering lines of JSON on standard output. The provider package
- * (`@openartifactsai/media-providers`) is one, for the vendors it knows (a source with `provider`); a person's own
+ * (`@openhandoff/media-providers`) is one, for the vendors it knows (a source with `provider`); a person's own
  * program, a local model's wrapper or a company's service is another (a source with `command`).
  *
  * Adding a kind adds a request and a result here; the rest is shared. Music, sound effects and video clips were added
@@ -265,7 +265,7 @@ export const isMediaErrorCode = (value: unknown): value is MediaErrorCode => typ
 
 /** Where the person sets up a source, as an answer tells the agent. */
 export const MEDIA_SETUP =
-  'The person sets up speech, transcription, image, music, sound-effect and video sources on the Open Artifacts home page (Settings → Models), or with `open-artifacts media add`.';
+  'The person sets up speech, transcription, image, music, sound-effect and video sources on the Open Handoff home page (Settings → Models), or with `open-handoff media add`.';
 
 // ---- what a source can do -------------------------------------------------------------------------------------------
 
@@ -361,7 +361,7 @@ export interface MediaSourceDescription {
 export const MEDIA_COMMAND = Object.freeze({ describe: 'describe', run: 'run', version: 1 } as const);
 
 /** The environment variable a command source finds its key in. */
-export const MEDIA_KEY_ENV = 'OPEN_ARTIFACTS_MEDIA_KEY';
+export const MEDIA_KEY_ENV = 'OPEN_HANDOFF_MEDIA_KEY';
 
 /** A file handed to a command: the recording to transcribe (`audio`), a reference picture (`reference-1`, …). */
 export interface MediaCommandInput {
@@ -618,7 +618,7 @@ export const MEDIA_PROVENANCE_FILE = '_blobs/media-provenance.json';
  * The hidden action of a type frame-host serves (a page) that keeps a file the daemon made as one of the page's own
  * uploads (`{file, type}` → `{upload: {url}}`): a page type has no `upload` action of its own.
  */
-export const FRAME_MEDIA_STORE_ACTION = 'open-artifacts.media.store';
+export const FRAME_MEDIA_STORE_ACTION = 'open-handoff.media.store';
 
 /** {@link MEDIA_PROVENANCE_FILE}: the records by the stored file's reference (`/_blob/<id>`, or `media/<name>`). */
 export interface MediaProvenanceFile {
@@ -738,7 +738,7 @@ export function mediaProvenanceFor(
 }
 
 /**
- * `POST /api/open-artifacts.type.media` ({@link TYPE_API_ROUTES}`.media`): a page's or an editor's media call, answered
+ * `POST /api/open-handoff.type.media` ({@link TYPE_API_ROUTES}`.media`): a page's or an editor's media call, answered
  * as NDJSON {@link MediaStreamEvent}s until `done` or `error` (a refusal is one `error` line). It never answers
  * `{task, pending}`: the call streams its progress until it ends (at most {@link MEDIA_RUN_TIMEOUT_MS} after it
  * starts; a video's `MEDIA_VIDEO_RUN_TIMEOUT_MS`). Its first call of a kind on an artifact asks the person (`grant/ask` with `cap: 'media'`); aborting the
@@ -804,7 +804,7 @@ export function pageMediaRequestProblem(value: unknown): string | null {
 }
 
 /**
- * `POST /api/open-artifacts.media.artifact`: the AI models panel changes one artifact's media for one kind: the source
+ * `POST /api/open-handoff.media.artifact`: the AI models panel changes one artifact's media for one kind: the source
  * it uses (`source`: a `models.json` name or `harness:<app>`; `null` goes back to the default), or forgets the page's
  * permission for the kind (`forget: true`; with no `kind`, every kind and a "not this page" refusal).
  */
@@ -973,7 +973,7 @@ export interface MediaSuggestion {
 export interface MediaPackageState {
   available: boolean;
   version?: string;
-  /** `bundled` (with the app), `development` (this checkout), `cache` (downloaded), `env` (`OPEN_ARTIFACTS_MEDIA_PROVIDERS`). */
+  /** `bundled` (with the app), `development` (this checkout), `cache` (downloaded), `env` (`OPEN_HANDOFF_MEDIA_PROVIDERS`). */
   from?: 'bundled' | 'development' | 'cache' | 'env';
   /** Why it is not there, and what happens about it. */
   reason?: string;
@@ -993,7 +993,7 @@ export interface MediaKindState {
   types?: Array<{ id: string; name: string }>;
 }
 
-/** `GET /api/open-artifacts.media.list`. */
+/** `GET /api/open-handoff.media.list`. */
 export interface MediaListResponse {
   sources: MediaSourceView[];
   default: Partial<Record<MediaKind, string>>;
@@ -1011,7 +1011,7 @@ export interface MediaListResponse {
 }
 
 /**
- * `POST /api/open-artifacts.media.set`: add or change a source (`name` and `source`; a source without `apiKey` keeps the
+ * `POST /api/open-handoff.media.set`: add or change a source (`name` and `source`; a source without `apiKey` keeps the
  * key it had while its provider and address stay), make it the default of some kinds (`makeDefault`), forget a kind's
  * default (`unsetDefault`), change the hourly limits (`limits`) or the daily ones (`dailyLimits`), or who makes a kind first (`prefer`).
  */
@@ -1025,13 +1025,13 @@ export interface MediaSetRequest {
   prefer?: Partial<Record<MediaKind, MediaPrefer>>;
 }
 
-/** `POST /api/open-artifacts.media.remove`: forget a source (and stop it being a default). */
+/** `POST /api/open-handoff.media.remove`: forget a source (and stop it being a default). */
 export interface MediaRemoveRequest {
   name: string;
 }
 
 /**
- * `POST /api/open-artifacts.media.test`: one short real call to a saved source (`name`) or an unsaved one (`source`;
+ * `POST /api/open-handoff.media.test`: one short real call to a saved source (`name`) or an unsaved one (`source`;
  * without `apiKey` it uses the saved key of `name`), for one kind: speech says a sentence (its clip comes back to play),
  * an image source makes one draft picture, a transcript source transcribes a second of silence; music and sound make a
  * few seconds, and a video source is only described (a clip takes minutes and money).
@@ -1061,7 +1061,7 @@ export interface MediaTestResult {
 }
 
 /**
- * `POST /api/open-artifacts.media.describe`: what a saved source (`name`) or an unsaved one (`source`) says it can do,
+ * `POST /api/open-handoff.media.describe`: what a saved source (`name`) or an unsaved one (`source`) says it can do,
  * its voices and models: the add-a-source steps' list of voices (it runs the source, with its key).
  */
 export interface MediaDescribeRequest {
@@ -1076,15 +1076,15 @@ export interface MediaDescribeResult {
   message?: string;
 }
 
-/** `POST /api/open-artifacts.media.install`: download the provider package now (it is otherwise downloaded on first use). */
+/** `POST /api/open-handoff.media.install`: download the provider package now (it is otherwise downloaded on first use). */
 export interface MediaInstallResult {
   package: MediaPackageState;
 }
 
 /**
- * The person's routes for media sources (after `/api/open-artifacts.`), also in `LIBRARY_ROUTES`. Each write, the test
+ * The person's routes for media sources (after `/api/open-handoff.`), also in `LIBRARY_ROUTES`. Each write, the test
  * and the description (they run a source with its key) are refused from another origin and from inside an agent's
- * session (`X-Open-Artifacts-Agent`), and write an `audit:` line; no answer carries a key.
+ * session (`X-Open-Handoff-Agent`), and write an `audit:` line; no answer carries a key.
  */
 export const MEDIA_LIBRARY_ROUTES = Object.freeze({
   /** `GET` → {@link MediaListResponse}. */

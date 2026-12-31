@@ -19,10 +19,10 @@ import {
   withAutoLabels,
   type ChartCell,
   type ChartSpec,
-} from '@openartifactsai/slides-core';
-import { announce } from '@openartifactsai/editor-kit';
-import { Button, cn, isComposingKey } from '@openartifactsai/ui';
-import { notANumberMessage } from '@openartifactsai/ui/number-entry';
+} from '@openhandoff/slides-core';
+import { announce } from '@openhandoff/editor-kit';
+import { Button, cn, isComposingKey } from '@openhandoff/ui';
+import { notANumberMessage } from '@openhandoff/ui/number-entry';
 import { IconButton } from '../components/properties/kit.tsx';
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { cellKey, drawnRows, drawsPartly, type CellKey } from '../lib/chart-grid.ts';

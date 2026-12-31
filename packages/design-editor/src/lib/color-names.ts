@@ -7,7 +7,7 @@
  */
 
 import { uiFormat, uiText } from '../i18n/locale.ts';
-import { colorLook, toRgba, formatHex, type ColorLook, type GrayLook } from '@openartifactsai/ui/color';
+import { colorLook, toRgba, formatHex, type ColorLook, type GrayLook } from '@openhandoff/ui/color';
 
 /** Grays and warm looks in this editor's words. */
 const PLAIN: Readonly<Record<GrayLook | 'Brown' | 'Beige', string>> = {

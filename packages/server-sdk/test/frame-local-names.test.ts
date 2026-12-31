@@ -3,7 +3,7 @@
  * `<label>.type.localhost:<port>` (the inner shell) and `<id>.frame.localhost:<port>` (the page), Host as the browser
  * sent it. A request by name is answered with that pair of origins alone: the inner shell trusts only its own origin
  * on that port, the page is told that shell, and the CSP names them. The server's own addresses keep the fixed pair,
- * and `/__open-artifacts/*` is never answered by name.
+ * and `/__open-handoff/*` is never answered by name.
  */
 import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
@@ -98,7 +98,7 @@ describe('frame-host by name', () => {
   const pageName = `${ID}.frame.localhost:${AWAY}`;
 
   before(async () => {
-    tmp = mkdtempSync(join(tmpdir(), 'open-artifacts-frame-names-'));
+    tmp = mkdtempSync(join(tmpdir(), 'open-handoff-frame-names-'));
     typeDir = join(tmp, 'type');
     writeFixtureType(typeDir);
     root = join(tmp, 'artifact');
@@ -106,7 +106,7 @@ describe('frame-host by name', () => {
     server = await started(true, typeDir);
     plain = await started(false, typeDir);
     port = server.port;
-    const opened = await http(port, { method: 'POST', path: '/__open-artifacts/open', host: `127.0.0.1:${port}`, headers: { Authorization: `Bearer ${SECRET}` }, body: { id: ID, root, title: 'Named' } });
+    const opened = await http(port, { method: 'POST', path: '/__open-handoff/open', host: `127.0.0.1:${port}`, headers: { Authorization: `Bearer ${SECRET}` }, body: { id: ID, root, title: 'Named' } });
     assert.equal(opened.status, 200, opened.text);
     page = new URL(opened.json.url).pathname;
   });
@@ -122,7 +122,7 @@ describe('frame-host by name', () => {
     const folder = join(tmp, 'lasting');
     mkdirSync(folder, { recursive: true });
     const ask = async (on: TypeServer, path: string, body: Record<string, unknown>) =>
-      http(on.port, { method: 'POST', path: `/__open-artifacts/${path}`, host: `127.0.0.1:${on.port}`, headers: { Authorization: `Bearer ${SECRET}` }, body });
+      http(on.port, { method: 'POST', path: `/__open-handoff/${path}`, host: `127.0.0.1:${on.port}`, headers: { Authorization: `Bearer ${SECRET}` }, body });
     const open = async (on: TypeServer, page: unknown = name): Promise<string> => new URL((await ask(on, 'open', { id: 'art_lasting0001', root: folder, title: 'Lasting', page })).json.url).pathname;
     const first = await started(false, typeDir);
     try {
@@ -181,14 +181,14 @@ describe('frame-host by name', () => {
 
   it('never its own routes by name, and not another type’s name', async () => {
     const auth = { Authorization: `Bearer ${SECRET}` };
-    assert.equal((await http(port, { path: '/__open-artifacts/health', host: shellName, headers: auth })).status, 401);
-    assert.equal((await http(port, { path: '/__open-artifacts/health', host: `localhost:${port}`, headers: auth })).status, 200);
+    assert.equal((await http(port, { path: '/__open-handoff/health', host: shellName, headers: auth })).status, 401);
+    assert.equal((await http(port, { path: '/__open-handoff/health', host: `localhost:${port}`, headers: auth })).status, 200);
     assert.equal((await http(port, { path: page, host: `other.type.localhost:${AWAY}` })).status, 421);
   });
 
   it('a server without localNames answers no name', async () => {
     assert.equal((await http(plain.port, { path: '/', host: shellName })).status, 421);
     assert.equal((await http(plain.port, { path: '/', host: pageName })).status, 421);
-    assert.equal((await http(plain.port, { path: '/__open-artifacts/health', host: `127.0.0.1:${plain.port}`, headers: { Authorization: `Bearer ${SECRET}` } })).status, 200);
+    assert.equal((await http(plain.port, { path: '/__open-handoff/health', host: `127.0.0.1:${plain.port}`, headers: { Authorization: `Bearer ${SECRET}` } })).status, 200);
   });
 });

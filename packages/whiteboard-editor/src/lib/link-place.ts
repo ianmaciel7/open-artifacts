@@ -4,7 +4,7 @@
  */
 
 import { uiText } from '../i18n/locale.ts';
-import { selectionGroupCells, type BoardElement, type ElementId } from '@openartifactsai/whiteboard-core';
+import { selectionGroupCells, type BoardElement, type ElementId } from '@openhandoff/whiteboard-core';
 
 /** The place a selection's link opens. */
 export type LinkPlace = { kind: 'section' | 'item'; id: ElementId } | { kind: 'group'; group: string };

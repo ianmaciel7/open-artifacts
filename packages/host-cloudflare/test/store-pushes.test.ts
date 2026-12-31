@@ -10,7 +10,7 @@ import { registerHooks } from 'node:module';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { LINK_API_PREFIX, STORE_ACTIONS } from '@openartifactsai/protocol';
+import { LINK_API_PREFIX, STORE_ACTIONS } from '@openhandoff/protocol';
 import { EDITOR_PUSHES } from '../../host/test/editor-pushes.ts';
 import { b64, DOC, pair, push, STORE_PUSHES, textOf, untouched, WORKBOOK, writesFrom, type PushHost, type PushSite } from '../../host/test/store-pushes.ts';
 import { fakeD1 } from './d1-fake.ts';
@@ -39,7 +39,7 @@ const KEYS = ['p'.repeat(40)];
 
 const assets = {
   async fetch(request: Request): Promise<Response> {
-    const file = join(editors, decodeURIComponent(new URL(request.url).pathname).replace(/^\/_open-artifacts\//, ''));
+    const file = join(editors, decodeURIComponent(new URL(request.url).pathname).replace(/^\/_open-handoff\//, ''));
     if (!file.startsWith(editors) || !existsSync(file) || statSync(file).isDirectory()) return new Response(null, { status: 404 });
     return new Response(readFileSync(file));
   },
@@ -51,14 +51,14 @@ describe('a joined store pushed to a Cloudflare site', { skip: POSIX_ROOM }, () 
   const live = new Map<string, Room>();
 
   before(async () => {
-    const core = await import('@openartifactsai/host');
+    const core = await import('@openhandoff/host');
     const rooms = await import('../src/room.ts');
     const roomHosts = await import('../src/room-host.ts');
     const calls = await import('../src/room-calls.ts');
     const agents = await import('../src/agents.ts');
     const d1 = await import('../src/d1.ts');
     const { runStoreAction } = await import('../../type-server/src/store-sync.ts');
-    const config: import('@openartifactsai/host').HostConfig = {
+    const config: import('@openhandoff/host').HostConfig = {
       appOrigin: 'http://localhost:8787',
       contentOrigin: 'http://{id}.content.localhost:8787',
       signingKeys: KEYS,
@@ -90,7 +90,7 @@ describe('a joined store pushed to a Cloudflare site', { skip: POSIX_ROOM }, () 
       hub: { stream: async () => new Response(null, { status: 404 }) },
     };
     const dispatch = agents.linkDispatch(site);
-    const ctx = { config, catalog, now: () => new Date(), log: () => undefined, events, access: new core.AccessCache(catalog, config, { maxAgeMs: 2000 }) } as unknown as import('@openartifactsai/host').AppCtx;
+    const ctx = { config, catalog, now: () => new Date(), log: () => undefined, events, access: new core.AccessCache(catalog, config, { maxAgeMs: 2000 }) } as unknown as import('@openhandoff/host').AppCtx;
 
     const make = async (type: string, files: Record<string, string>): Promise<PushSite> => {
       const row = await catalog.createArtifact({ type, title: 'Plan', ownerUser: ada.id });

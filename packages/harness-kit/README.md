@@ -1,22 +1,22 @@
-# @openartifactsai/harness-kit
+# @openhandoff/harness-kit
 
-The SDK an agent app uses to integrate [Open Artifacts](https://github.com/openartifactsai/open-artifacts). It finds or starts the
+The SDK an agent app uses to integrate [Open Handoff](https://github.com/ianmaciel7/open-handoff). It finds or starts the
 local daemon, holds a Harness API connection that reconnects by itself, gives the app's agent the tools, hands comment
 wakes to the app's sessions and page opens to its UI, and reports the artifacts its sessions make.
 
-It depends only on `@openartifactsai/protocol` and Node built-ins (Node 22.18+, or Electron's Node), and bundles into a
+It depends only on `@openhandoff/protocol` and Node built-ins (Node 22.18+, or Electron's Node), and bundles into a
 single file. The guide is [docs/integrating.md](../../docs/integrating.md); this page is the summary of the package.
 
 ## Use
 
 ```ts
-import { createHarness } from '@openartifactsai/harness-kit';
+import { createHarness } from '@openhandoff/harness-kit';
 
 const harness = await createHarness({
   harness: 'my-app',                  // ^[a-z0-9][a-z0-9._-]{0,40}$
   agentName: 'Assistant',
   commands: ['artifact'],
-  runtime: { dir: '/path/to/@openartifactsai/cli', version: '0.16.1' }, // starts the daemon when none runs
+  runtime: { dir: '/path/to/@openhandoff/cli', version: '0.16.1' }, // starts the daemon when none runs
   // (update: 'bundled' when your package manager replaces that folder: the daemon then runs from a copy of it)
   // Give a message to a session: 'delivered' | 'resumed' | 'drafted' | 'queued' | 'held' (the daemon keeps it, you start
   // the turn) | 'failed' (the daemon keeps it),
@@ -54,9 +54,9 @@ harness.on('artifact', ({ session, artifact, change }) => myApp.card(session, ar
   `wake.mode`.
 - Under `embed.remote: 'ask'` (the default) a remote type's page reaches `open` only after `allowRemote` said yes.
 - Check `harness.features` by name before using anything newer than the base protocol.
-- Names from before the rename still work: the kit asks for the `open-artifacts-harness` subprotocol and then the older
-  `open-artifact-harness`, takes `open-artifact://` links as its own, and `./embed` sends and reads both envelope keys,
-  `openArtifacts` and `openArtifact`, so a Shell of that time works too. A 0.22 daemon still running is found
+- Names from before the rename still work: the kit asks for the `open-handoff-harness` subprotocol and then the older
+  `open-handoff-harness`, takes `open-handoff://` links as its own, and `./embed` sends and reads both envelope keys,
+  `openHandoff` and `openHandoff`, so a Shell of that time works too. A 0.22 daemon still running is found
   (`readDaemon`, `daemonHealth`) and called (`api`) at its older paths, and `ensureDaemon` replaces it with a newer
   runtime ([harness API](../../docs/spec/harness-api.md#names-from-before-the-rename)).
 - `daemon: { endWithApp: true }` ties a daemon the kit starts to your process: once it is gone, the daemon stops its type
@@ -71,7 +71,7 @@ harness.on('artifact', ({ session, artifact, change }) => myApp.card(session, ar
   `exit`) before it quits, so `daemon.json` and the lock do not stay behind
   ([runtime guide](../../docs/integrating/runtime.md#electron-apps-with-the-runasnode-fuse-off)).
 
-- `host` says what your product offers when it carries Open Artifacts as its own: `types`, `marketplaces`, `preinstall`,
+- `host` says what your product offers when it carries Open Handoff as its own: `types`, `marketplaces`, `preinstall`,
   `places` and `onInstallRequest`, with a `home` of the app's own. The kit writes it to `<home>/host.json`, replaces a
   daemon that started with an earlier one, and throws `invalid_host` for a field that does not read, the shared home or
   another app's ([guide](../../docs/integrating/host-app.md)).
@@ -92,7 +92,7 @@ is for the owner's browser. The kit keeps its local connection.
 | `wrote(paths, caller)` | files the agent wrote with its own tools |
 | `open(url, caller)` | shows an artifact (through your `open` when you show pages) |
 | `view(url)` | the addresses to show one of this daemon's artifacts that the person opened in your app, with no session; shows nothing by itself (feature `view.open`; a remote page goes through `allowRemote`, `not_granted` when refused) |
-| `owns(args)` | whether a tool call is about an `open-artifacts://` link |
+| `owns(args)` | whether a tool call is about an `open-handoff://` link |
 | `viewUrl(url)`, `publicUrl(url)` | the local Shell page, and the site address when published |
 | `embedOrigins()` | the origins a view may load (feature `embed.origins`) |
 | `shellCommand(view, command)` | a host message to a top-level view's Shell (feature `shell.command`) |
@@ -106,13 +106,13 @@ is for the owner's browser. The kit keeps its local connection.
 | `on('artifact' \| 'shell' \| 'event' \| 'state', listener)` | artifact reports (title, type and its name, the template it was made with: `templateNameIn(template, language)` names it in your app's language, thumbnail), Shell messages (and `view_ended`, once connected again, for each view that could not be taken back: feature `view.resume`), every daemon event, the connection state (`connected`, `disconnected`: dropped, it reconnects; `stopped`: `daemon.stop()`) |
 | `close()` | closes the connection for good |
 
-`PLUGIN_SWITCH` (`OPEN_ARTIFACTS_PLUGIN`), set to `off` in the environment of an agent app you start, keeps that app's own
-Open Artifacts plugin out of the session ([guide](../../docs/integrating/host-app.md#when-you-run-another-agent-app));
+`PLUGIN_SWITCH` (`OPEN_HANDOFF_PLUGIN`), set to `off` in the environment of an agent app you start, keeps that app's own
+Open Handoff plugin out of the session ([guide](../../docs/integrating/host-app.md#when-you-run-another-agent-app));
 `pluginOff(env)` reads it.
 
 `toolLoading(setting)` says when a plugin that gives the model the tools itself does so: `on-demand`, when a session first
 needs them, or `always`, from its start. It takes the plugin's own setting, then `LOADING_VARIABLE`
-(`OPEN_ARTIFACTS_LOADING`), then `DEFAULT_LOADING` (`on-demand`)
+(`OPEN_HANDOFF_LOADING`), then `DEFAULT_LOADING` (`on-demand`)
 ([the plugins that use it](../../plugins/README.md#when-a-session-gets-the-tools)).
 
 ### Answering pages' model calls
@@ -201,21 +201,21 @@ default. Without `startSession`, `sessionModels` is ignored. Walk-through:
 [docs/integrating/wake.md](../../docs/integrating/wake.md#letting-the-person-pick-the-model).
 
 On the raw `HarnessClient`, `handlers` answer the daemon's calls (`wake.deliver`, `host.open`, `shell.event`,
-`sample.create`, `mcp.listTools`, `mcp.callTool`, `session.start`, `session.models`): a handler that throws an `OpenArtifactsError` answers a JSON-RPC error carrying its body (`code`,
+`sample.create`, `mcp.listTools`, `mcp.callTool`, `session.start`, `session.models`): a handler that throws an `OpenHandoffError` answers a JSON-RPC error carrying its body (`code`,
 `message`, `fix`, …) in `error.data`, any other throw a bare server error, and a handler that returns `NO_REPLY` sends
 no answer at all (a round the daemon cancelled). `onNotification` takes the daemon's other notifications
 (`sample.cancel`, `mcp.cancel`).
 
-A call that needs a feature the daemon does not list throws `unsupported`, fix line `Update the Open Artifacts runtime
+A call that needs a feature the daemon does not list throws `unsupported`, fix line `Update the Open Handoff runtime
 this computer runs.`
 
 ## Testing an adapter
 
-`@openartifactsai/harness-kit/testing` runs a fake daemon in the test process: the Harness API over a real WebSocket on
+`@openhandoff/harness-kit/testing` runs a fake daemon in the test process: the Harness API over a real WebSocket on
 an ephemeral port, and `daemon.json` in a temporary home.
 
 ```ts
-import { startFakeDaemon } from '@openartifactsai/harness-kit/testing';
+import { startFakeDaemon } from '@openhandoff/harness-kit/testing';
 
 const fake = await startFakeDaemon();                         // the real daemon's features; [] plays an older one
 const harness = await createHarness({ harness: 'my-app', home: fake.home, autoStart: false, wake });
@@ -242,7 +242,7 @@ It answers `skill.get` (the protocol's template for your caps) and `commands.lis
 
 ## Entry points
 
-- `.`: `createHarness`, `HarnessClient`, `NO_REPLY`, `SAMPLE_REFUSAL_CODES`, `MCP_REFUSAL_CODES`, `MEDIA_REFUSAL_CODES`, `mediaCapsOf`, `ensureDaemon`, `readDaemon`, `findDaemon` (also tells a daemon that runs without answering from none), `daemonHealth`, `restartDaemon`, `stopDaemon`, `api`, `declareHost`, `hostDigest`, `isOlderVersion`, `openArtifactsHome`,
+- `.`: `createHarness`, `HarnessClient`, `NO_REPLY`, `SAMPLE_REFUSAL_CODES`, `MCP_REFUSAL_CODES`, `MEDIA_REFUSAL_CODES`, `mediaCapsOf`, `ensureDaemon`, `readDaemon`, `findDaemon` (also tells a daemon that runs without answering from none), `daemonHealth`, `restartDaemon`, `stopDaemon`, `api`, `declareHost`, `hostDigest`, `isOlderVersion`, `openHandoffHome`,
   the runtime choice (`selectRuntime`, `rankRuntimes`, `runtimeCandidates`, …) and copies (`keepRuntimeCopy`), `packRuntime` (a runtime folder with only the built-in types you name, for your app's
   package: [runtime guide](../../docs/integrating/runtime.md#only-the-types-you-offer)), `remoteGate`, `contextBlock`,
   `installSkill`, `renderSkill`, `commands`.
@@ -255,7 +255,7 @@ It answers `skill.get` (the protocol's template for your caps) and `commands.lis
   mark and notice would show, `sidebar`, `setSidebar` and `onSidebar` let a page hide and show the app's sidebar with
   its own side panel, `shown` and `setShown` pause what a page plays while the app has its panel closed, `language` and
   `setLanguage` show the page in the app's language) and
-  `embedLibrary` (the home page, or with `view: 'templates'` its Templates view alone; with `onOpenArtifact` and
+  `embedLibrary` (the home page, or with `view: 'templates'` its Templates view alone; with `onOpenHandoff` and
   `onMessage`, a template starts in the conversation beside it; `language` as above). `withLanguage(url, language)` puts the language on
   the address of a view that loads by itself. Store each artifact's `onPlace` hash intact and replay it with `goto(hash)`.
   This preserves a Motion version and watch mode or a dashboard card. To edit a dashboard at a card, load the
@@ -267,13 +267,13 @@ It answers `skill.get` (the protocol's template for your caps) and `commands.lis
   The Shell may send its title while the editor still [waits for capabilities](../../docs/spec/embed.md#artifact-page--shell-initial-view-and-saving).
   A [trusted portal](../../docs/hosting.md#embedding-an-artifact-in-a-portal) can use a site's `/a/<id>` in a plain
   iframe. It hears which artifact is shown and cannot answer. See [docs/spec/embed.md](../../docs/spec/embed.md).
-- `./legacy` (also exported from `.`): the names from before 0.23, when Open Artifacts was "Open Artifact", that
-  installs still use. `adoptLegacyEnv(env)` copies each `OPEN_ARTIFACT_*` variable to its `OPEN_ARTIFACTS_*` name when
+- `./legacy` (also exported from `.`): the names from before 0.23, when Open Handoff was "Open Handoff", that
+  installs still use. `adoptLegacyEnv(env)` copies each `OPEN_HANDOFF_*` variable to its `OPEN_HANDOFF_*` name when
   that one is unset (call it first thing in a process's entry; `ensureDaemon` and `createHarness` also read both).
-  `resolveHome()` finds the home: a named home as is; else `~/.agents/open-artifacts`, after renaming
-  `~/.agents/open-artifact` to it and leaving a link at the old path when only the old one exists; the old one when
-  both are folders (nothing is moved, and `open-artifacts doctor` says so). A POSIX symlink at the old path is copied
+  `resolveHome()` finds the home: a named home as is; else `~/.agents/open-handoff`, after renaming
+  `~/.agents/open-handoff` to it and leaving a link at the old path when only the old one exists; the old one when
+  both are folders (nothing is moved, and `open-handoff doctor` says so). A POSIX symlink at the old path is copied
   to the new path. Concurrent starts briefly retry on filesystem contention to find the moved home.
   `resolveHomeDetail()` also says which case it was. `withLegacyEnv(env)` gives a
   child process both spellings, and `defaultHomeWorkspace()` is
-  `~/OpenArtifacts`, or `~/OpenArtifact` when only that one exists.
+  `~/OpenHandoff`, or `~/OpenHandoff` when only that one exists.

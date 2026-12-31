@@ -3,8 +3,8 @@
  *
  * | Route | |
  * |---|---|
- * | `POST /api/open-artifacts.link.device` | `{client}` → a device code, a user code and the approval page (rate-limited) |
- * | `POST /api/open-artifacts.link.token` | `device_code` and `refresh_token` grants → {@link LinkToken}, or 400 {@link LinkTokenError} |
+ * | `POST /api/open-handoff.link.device` | `{client}` → a device code, a user code and the approval page (rate-limited) |
+ * | `POST /api/open-handoff.link.token` | `device_code` and `refresh_token` grants → {@link LinkToken}, or 400 {@link LinkTokenError} |
  * | `GET /link/device?user_code=` | the approval page for a signed-in person: type the code, or confirm the one filled in |
  * | `POST /link/device` | `user_code` + `decision=approve\|deny` (same origin only) |
  *
@@ -19,7 +19,7 @@
  * practice asks. Approvals, denials, issued, refreshed and revoked tokens go to the audit log.
  */
 
-import { LINK_API_PREFIX, LINK_ROUTES, type LinkDeviceStart, type LinkToken, type LinkTokenError, type LinkUser } from '@openartifactsai/protocol';
+import { LINK_API_PREFIX, LINK_ROUTES, type LinkDeviceStart, type LinkToken, type LinkTokenError, type LinkUser } from '@openhandoff/protocol';
 import { redirect } from '../auth/flow.ts';
 import { escapeHtml, htmlPage, pageLanguage, type PageLanguage, type PageSite } from '../auth/pages.ts';
 import { pageSite } from '../site-identity.ts';
@@ -117,7 +117,7 @@ const describe = (client: DeviceClient): string => [client.harness, client.versi
 
 const EN: Words = {
   title: 'Link a computer',
-  enterLead: 'Enter the code your computer shows to link its Open Artifacts to your account.',
+  enterLead: 'Enter the code your computer shows to link its Open Handoff to your account.',
   code: 'Code',
   next: 'Continue',
   confirmLead: (client) => `${client} asks to be linked to your account.`,
@@ -136,7 +136,7 @@ const EN: Words = {
 
 const ZH: Words = {
   title: '关联电脑',
-  enterLead: '输入你电脑上显示的代码，把那台电脑上的 Open Artifacts 关联到你的账号。',
+  enterLead: '输入你电脑上显示的代码，把那台电脑上的 Open Handoff 关联到你的账号。',
   code: '代码',
   next: '继续',
   confirmLead: (client) => `${client} 请求关联到你的账号。`,

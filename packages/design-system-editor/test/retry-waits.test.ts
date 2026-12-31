@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { ArtifactError } from '@openartifactsai/runtime';
+import { ArtifactError } from '@openhandoff/runtime';
 import { mayPassLater, retryWait } from '../src/sync/retry-waits.ts';
 
 describe('trying again after a failure', () => {

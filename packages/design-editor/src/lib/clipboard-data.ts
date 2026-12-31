@@ -4,10 +4,10 @@
  * the elements' own source so other apps get usable HTML.
  */
 
-import { applySplices, escapeAttribute, getAttribute, parseDcDocument, parseTemplate, type Splice } from '@openartifactsai/dc';
+import { applySplices, escapeAttribute, getAttribute, parseDcDocument, parseTemplate, type Splice } from '@openhandoff/dc';
 import type { LayerFields } from './layer-fields.ts';
 import { fileRedirector, type GrowthLimit } from './project-references.ts';
-import type { BoardEntry, CanvasNote } from '@openartifactsai/design-core';
+import type { BoardEntry, CanvasNote } from '@openhandoff/design-core';
 
 /** Copied elements of one artboard. */
 export interface ElementsPayload {
@@ -86,9 +86,9 @@ export interface CopiedBox {
   computed: Record<string, string>;
 }
 
-export const MARKER = 'data-open-artifacts-design';
+export const MARKER = 'data-open-handoff-design';
 /** {@link MARKER} before the rename: a copy made in an editor from then (a tab left open across the update) still pastes. */
-const LEGACY_MARKER = 'data-open-artifact-design';
+const LEGACY_MARKER = 'data-open-handoff-design';
 
 
 /* -------------------------------- encoding ------------------------------- */

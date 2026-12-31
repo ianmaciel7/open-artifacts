@@ -7,7 +7,7 @@
 
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { SLIDE_WIDTH, type Slide } from '@openartifactsai/slides-core';
+import { SLIDE_WIDTH, type Slide } from '@openhandoff/slides-core';
 import { SlideView, type RenderOptions } from '../render/SlideView.tsx';
 import { pictureParts } from '../lib/slide-pictures.ts';
 import { resolveSrc } from '../services/session.ts';
@@ -37,12 +37,12 @@ export function PicturesAhead({ slide, scale, page = document }: PicturesAheadPr
   // Almost clear rather than hidden: a browser decodes only what it paints.
   return createPortal(
     <div
-      data-open-artifacts-pictures-ahead=""
+      data-open-handoff-pictures-ahead=""
       aria-hidden
       inert
       style={{ position: 'absolute', inset: 0, overflow: 'hidden', opacity: 0.01, zIndex: -1, pointerEvents: 'none' }}
     >
-      <style>{'[data-open-artifacts-pictures-ahead] *{visibility:hidden}[data-open-artifacts-pictures-ahead] img{visibility:visible}'}</style>
+      <style>{'[data-open-handoff-pictures-ahead] *{visibility:hidden}[data-open-handoff-pictures-ahead] img{visibility:visible}'}</style>
       <div style={{ width: SLIDE_WIDTH, transform: `scale(${scale})`, transformOrigin: '0 0' }}>
         <SlideView slide={parts} options={OPTIONS} />
       </div>

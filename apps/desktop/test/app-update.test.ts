@@ -8,7 +8,7 @@ const size = 12345;
 const candidate = (version = '0.17.0') => ({
   tag_name: `desktop-v${version}`, draft: false, prerelease: false, body: 'A new desktop release',
   assets: [{ name: UPDATE_FEED, state: 'uploaded', size: 500 },
-    { name: `Open-Artifacts-${version}-darwin-arm64.zip`, state: 'uploaded', size }],
+    { name: `Open-Handoff-${version}-darwin-arm64.zip`, state: 'uploaded', size }],
 });
 
 test('only newer stable desktop releases with a complete arm64 updater can be selected', () => {
@@ -434,7 +434,7 @@ test('where the app updates itself, the page has that one offer and draws no pan
     assert.equal(page.quiet, true);
     assert.deepEqual(page.getSnapshot().updates, []);
     await f.updates.check();
-    assert.deepEqual(page.getSnapshot().updates, [{ name: 'Open Artifacts', version: '0.16.1', latest: '0.17.0' }]);
+    assert.deepEqual(page.getSnapshot().updates, [{ name: 'Open Handoff', version: '0.16.1', latest: '0.17.0' }]);
     assert.equal(page.getSnapshot(), page.getSnapshot(), 'the same snapshot while nothing changed');
     assert.equal(page.t('available', { version: '0.17.0' }), 'appUpdate.notice.available 0.17.0');
     page.start();

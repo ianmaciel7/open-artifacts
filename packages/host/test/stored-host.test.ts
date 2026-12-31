@@ -14,8 +14,8 @@ import { join } from 'node:path';
 import { after, afterEach, before, describe, it } from 'node:test';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
-import { LINK_API_PREFIX, type LinkFilesResult, type LinkManifest } from '@openartifactsai/protocol';
-import { archiveEntries, writeZip } from '@openartifactsai/type-server';
+import { LINK_API_PREFIX, type LinkFilesResult, type LinkManifest } from '@openhandoff/protocol';
+import { archiveEntries, writeZip } from '@openhandoff/type-server';
 import { ConfigError, parseConfig } from '../src/core/config.ts';
 import type { UserRecord } from '../src/core/types.ts';
 import { parseNodeEnv } from '../src/node/env.ts';
@@ -95,14 +95,14 @@ describe('a host whose artifacts are in an object store', () => {
   const kept = (id = ID): Record<string, { sha256: string }> => (JSON.parse(blobs.text(`artifacts/${id}/index.json`) ?? '{"files":{}}') as { files: Record<string, { sha256: string }> }).files;
 
   before(async () => {
-    dir = await mkdtemp(join(tmpdir(), 'open-artifacts-stored-host-'));
+    dir = await mkdtemp(join(tmpdir(), 'open-handoff-stored-host-'));
     data = join(dir, 'data');
     const assets = join(dir, 'assets');
     await mkdir(join(assets, 'editors', 'whiteboard', 'assets'), { recursive: true });
     await writeFile(join(assets, 'editors', 'whiteboard', 'index.html'), '<!doctype html><html><head><script src="./assets/index-Ab12Cd34.js"></script></head><body></body></html>');
     await writeFile(join(assets, 'editors', 'whiteboard', 'assets', 'index-Ab12Cd34.js'), '/* editor */');
     await mkdir(join(assets, 'shell'), { recursive: true });
-    await writeFile(join(assets, 'shell', 'index.html'), '<!doctype html><script>window.boot=/*__OPEN_ARTIFACTS_BOOT__*/null;</script>');
+    await writeFile(join(assets, 'shell', 'index.html'), '<!doctype html><script>window.boot=/*__OPEN_HANDOFF_BOOT__*/null;</script>');
     await writeFile(join(assets, 'support.js'), '/* runtime */');
     for (const name of ['shell', 'home']) await mkdir(join(dir, 'ui', name), { recursive: true });
     await mkdir(join(dir, 'client'), { recursive: true });
@@ -172,7 +172,7 @@ describe('a host whose artifacts are in an object store', () => {
 
   it('what an agent does is in the store before it is told so; while the store refuses, it is done and kept later', async () => {
     const act = (path: string): Promise<Response> =>
-      link('call', '', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: ID, action: 'open-artifacts.db.write', args: { writes: [{ op: 'set', path: `elements/${path}`, data: { type: 'note', x: 0, y: 0, text: 'From the agent', color: 'blue' } }] } }) });
+      link('call', '', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: ID, action: 'open-handoff.db.write', args: { writes: [{ op: 'set', path: `elements/${path}`, data: { type: 'note', x: 0, y: 0, text: 'From the agent', color: 'blue' } }] } }) });
     const done = await act('byagent');
     assert.equal(done.status, 200, await done.clone().text());
     assert.ok('db/elements/byagent.json' in kept());

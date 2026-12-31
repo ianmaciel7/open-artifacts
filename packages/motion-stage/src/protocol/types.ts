@@ -1,4 +1,4 @@
-import type { ClipSoundUse, FilmSeconds, LaidRecord, PlaySeconds, RetouchedRecord, SceneFault, ScoreData, ScoreEvent, SharedFault } from '@openartifactsai/motion-core';
+import type { ClipSoundUse, FilmSeconds, LaidRecord, PlaySeconds, RetouchedRecord, SceneFault, ScoreData, ScoreEvent, SharedFault } from '@openhandoff/motion-core';
 import type { AskedLook, LayersReport } from './layers.ts';
 
 /** A layer by its place on the stage: the numbers and tag of its id. */
@@ -154,7 +154,7 @@ export interface PictureCaption {
 }
 
 export interface StageMeta {
-  narrators?: import('@openartifactsai/motion-core').Narrators;
+  narrators?: import('@openhandoff/motion-core').Narrators;
   /** Timed words in drawing order. Kept even when their display is turned off. */
   captionCues?: PictureCaption[];
   captionsOff?: boolean;

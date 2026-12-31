@@ -1,7 +1,7 @@
 /**
  * Pure-Node generator for the built-in PWA PNG icons (`dist/daemon/shell/pwa/*.png`).
  *
- * Draws the Open Artifacts mark (two tilted rounded sheets in brand blue with an amber dot, matching
+ * Draws the Open Handoff mark (two tilted rounded sheets in brand blue with an amber dot, matching
  * `plugins/codex/assets/icon.svg` and `apps/desktop/scripts/placeholder-icon.ts`) into PNG buffers using only
  * `node:zlib` so no binary icon files are committed to the repository.
  */
@@ -90,7 +90,7 @@ function markColor(u: number, v: number): [number, number, number] {
 }
 
 /**
- * Draws the Open Artifacts icon as a square PNG.
+ * Draws the Open Handoff icon as a square PNG.
  *
  * - `mode: 'any'`: rounded white square with a faint border on a transparent canvas;
  * - `mode: 'maskable'`: full-bleed white square with the mark sized inside the W3C 80% safe zone;

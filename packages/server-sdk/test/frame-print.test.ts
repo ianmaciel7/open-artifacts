@@ -218,7 +218,7 @@ describe('a print of the frame', () => {
 });
 
 describe('the print shortcut in the frame\'s shell', () => {
-  const report = (shell: Shell): { prints?: boolean } => shell.toOuter.findLast((m) => m.openArtifacts === 'chrome_report')?.report ?? {};
+  const report = (shell: Shell): { prints?: boolean } => shell.toOuter.findLast((m) => m.openHandoff === 'chrome_report')?.report ?? {};
   /** Whether the page hands the key over, by what it was told last. */
   const wants = (shell: Shell): boolean => {
     const said = shell.toPage.findLast((m) => m.__frame_init || m.__frame_host_keys);
@@ -248,16 +248,16 @@ describe('the print shortcut in the frame\'s shell', () => {
 
   it('prints the page, pressed in the outer Shell', async () => {
     const shell = await connected({}, { outer: true, session: { canExport: true } });
-    shell.outer({ openArtifacts: 'chrome_cmd', cmd: 'print' });
+    shell.outer({ openHandoff: 'chrome_cmd', cmd: 'print' });
     assert.deepEqual(commands(shell), [true]);
   });
 
   it('is the browser\'s where the person may not export, and in an embed', async () => {
     const viewer = await connected({}, { outer: true, session: { canExport: false } });
     assert.deepEqual([wants(viewer), report(viewer).prints], [false, false]);
-    viewer.outer({ openArtifacts: 'chrome_cmd', cmd: 'print' });
+    viewer.outer({ openHandoff: 'chrome_cmd', cmd: 'print' });
     assert.deepEqual(commands(viewer), []);
-    const card = await connected({}, { outer: true, query: { open_artifacts_embed: '1' }, session: { canExport: true } });
+    const card = await connected({}, { outer: true, query: { open_handoff_embed: '1' }, session: { canExport: true } });
     assert.equal(wants(card), false);
   });
 
@@ -268,7 +268,7 @@ describe('the print shortcut in the frame\'s shell', () => {
     assert.equal(wants(shell), true);
     canExport = false;
     // The Share panel's export asks for the permission again.
-    shell.outer({ openArtifacts: 'chrome_cmd', cmd: 'export_format', request: 'abcdefghijklmnop1', format: 'print' });
+    shell.outer({ openHandoff: 'chrome_cmd', cmd: 'export_format', request: 'abcdefghijklmnop1', format: 'print' });
     await turns();
     assert.deepEqual([wants(shell), report(shell).prints], [false, false]);
   });
@@ -278,6 +278,6 @@ describe('the print shortcut in the frame\'s shell', () => {
     shell.frames()[0].clientHeight = 700;
     shell.page({ __frame_page_height: 4800.2 });
     shell.page({ __frame_page_height: 'tall' });
-    assert.deepEqual(shell.toOuter.filter((m) => m.openArtifacts === 'page_height').map((m) => m.height), [4800]);
+    assert.deepEqual(shell.toOuter.filter((m) => m.openHandoff === 'page_height').map((m) => m.height), [4800]);
   });
 });

@@ -2,7 +2,7 @@
  * A template's start form, the logic apart from its dialog (`components/StartDialog.tsx`): the shared one
  * (`start-form.ts` of the protocol) over a browser's files.
  */
-import { initialStartForm as initial, startFormFiles, TEMPLATE_LIMITS, type StartFormState as SharedState, type StartFormView } from '@openartifactsai/protocol';
+import { initialStartForm as initial, startFormFiles, TEMPLATE_LIMITS, type StartFormState as SharedState, type StartFormView } from '@openhandoff/protocol';
 
 export {
   baseLeftToAgent,
@@ -22,7 +22,7 @@ export {
   type StartFormLayout,
   type StartFormView,
   type StartProblem,
-} from '@openartifactsai/protocol';
+} from '@openhandoff/protocol';
 
 /** What the person has filled in so far. */
 export type StartFormState = SharedState<File>;

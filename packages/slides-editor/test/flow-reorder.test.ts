@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { compileSlide, createSourceDeck, patchSourceSlide, readSourceSlide, type BoxNode, type Rect, type Slide, type SlideNode } from '@openartifactsai/slides-core';
+import { compileSlide, createSourceDeck, patchSourceSlide, readSourceSlide, type BoxNode, type Rect, type Slide, type SlideNode } from '@openhandoff/slides-core';
 import { isSeparator, reorderedBy, separatorsAlternate, withFlowOrder, type FlowDrag, type FlowKind } from '../src/lib/flow-reorder.ts';
 
 const box = (style: string, inner: string): BoxNode => {

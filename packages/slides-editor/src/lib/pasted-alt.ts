@@ -1,6 +1,6 @@
 /** The words for a picture pasted as a file, read from what was copied along with it. */
 
-import { altIsFileName } from '@openartifactsai/slides-core';
+import { altIsFileName } from '@openhandoff/slides-core';
 
 const LONGEST = 250;
 /** What browsers and apps wrap a copied picture in. */
@@ -83,7 +83,7 @@ export function statedAlt(alt: string | undefined): string {
 export function pastedFileAlt(html: string, text: string): string {
   const picture = lonePicture(html);
   if (!picture) return '';
-  const ours = html.includes('data-open-artifacts-');
+  const ours = html.includes('data-open-handoff-');
   const alt = ours && text.trim() !== '' ? '' : statedAlt(picture.get('alt'));
   if (alt !== '' && !(ours && altIsFileName(alt.slice(GIVEN.find((start) => alt.startsWith(start))?.length ?? 0)))) return alt;
   const words = text.trim();

@@ -1,7 +1,7 @@
 import { uiText } from '../i18n/locale.ts';
 import { Fragment, type ReactElement } from 'react';
 import { ChevronDown, Table } from 'lucide-react';
-import { ChromeButton, ChromeMenu, ChromeMenuItem, ChromeMenuSeparator, ChromeSubmenu } from '@openartifactsai/editor-kit/react';
+import { ChromeButton, ChromeMenu, ChromeMenuItem, ChromeMenuSeparator, ChromeSubmenu } from '@openhandoff/editor-kit/react';
 import { TABLE_COMMANDS, type TableCommand } from '../lib/table-edit.ts';
 import { runTableCommand } from '../services/table.ts';
 

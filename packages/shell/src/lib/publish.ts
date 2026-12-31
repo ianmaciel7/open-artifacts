@@ -7,7 +7,7 @@
  * linking one is "connecting", and sending the artifact there is "publishing".
  */
 
-import { httpAllowance, type RemoteErrorCode } from '@openartifactsai/protocol';
+import { httpAllowance, type RemoteErrorCode } from '@openhandoff/protocol';
 import type { MessageKey } from './i18n.ts';
 
 /** Who a remote is signed in as (`LinkUser`). */
@@ -36,7 +36,7 @@ export interface RemoteArtifact {
   code: RemoteErrorCode | null;
 }
 
-/** One remote as `GET remotes` answers it (the daemon's `RemoteStatus`). Not in `@openartifactsai/protocol` yet. */
+/** One remote as `GET remotes` answers it (the daemon's `RemoteStatus`). Not in `@openhandoff/protocol` yet. */
 export interface RemoteInfo {
   name: string;
   host: string;
@@ -328,7 +328,7 @@ export function connectFailure(error: Failure, host: string): Said {
       if (/remote name/i.test(error.message)) return { key: 'pubNameInvalid' };
       return { key: 'pubHostInvalid' };
     case 'server_failed':
-      return /without a code|is it an Open Artifacts host/i.test(error.message) ? { key: 'pubConnectNotHost', vars: at } : { key: 'pubConnectFailed', vars: { error: error.message } };
+      return /without a code|is it an Open Handoff host/i.test(error.message) ? { key: 'pubConnectNotHost', vars: at } : { key: 'pubConnectFailed', vars: { error: error.message } };
     default:
       return { key: 'pubConnectFailed', vars: { error: error.message } };
   }

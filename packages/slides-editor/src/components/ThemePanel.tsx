@@ -22,7 +22,7 @@
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { useDeferredValue, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { Bot, Paintbrush } from 'lucide-react';
-import { cn } from '@openartifactsai/ui';
+import { cn } from '@openhandoff/ui';
 import { useDeck } from '../state/deck.ts';
 import { useView } from '../state/view.ts';
 import { sendToAgent, useAgent } from '../services/agent.ts';
@@ -39,8 +39,8 @@ import { PaletteRows } from './PaletteRows.tsx';
 import { endLookPreview } from './stage/look-preview.ts';
 import { Button, Note, Row, Section, SwitchInput } from './properties/kit.tsx';
 import { TextStyles } from './TextStyles.tsx';
-import type { SystemCopyStatus } from '@openartifactsai/runtime';
-import { useSystemCopy } from '@openartifactsai/editor-kit/react';
+import type { SystemCopyStatus } from '@openhandoff/runtime';
+import { useSystemCopy } from '@openhandoff/editor-kit/react';
 import { resolveSrc, session } from '../services/session.ts';
 import { flush } from '../services/sync.ts';
 

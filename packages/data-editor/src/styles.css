@@ -1,5 +1,5 @@
-@import "@openartifactsai/ui/styles.css";
-@import "@openartifactsai/editor-kit/styles.css";
+@import "@openhandoff/ui/styles.css";
+@import "@openhandoff/editor-kit/styles.css";
 @import "./edit/edit.css";
 @source "./";
 
@@ -18,7 +18,7 @@
   --color-chrome-field: var(--dec-field);
   --color-chrome-ring: var(--dec-field-ring);
   --color-chrome-accent: #257de0;
-  /* Focus ring of the shared chrome controls (`@openartifactsai/editor-kit`). */
+  /* Focus ring of the shared chrome controls (`@openhandoff/editor-kit`). */
   --color-chrome-focus: var(--color-chrome-accent);
   --color-tip: var(--dec-tip);
   --color-tip-fg: var(--dec-tip-fg);
@@ -588,9 +588,9 @@ html:is([data-dash-comment-layer], [data-dash-comment-alt]) #dash-root * {
   color: var(--dec-pressed-fg);
   background-color: var(--dec-pressed);
 }
-::highlight(open-artifacts-find) { background-color: rgb(255 213 0); color: #000; -webkit-text-fill-color: currentcolor; }
-::highlight(open-artifacts-find-current) { background-color: rgb(196 86 0); color: #000; -webkit-text-fill-color: currentcolor; text-decoration: underline; text-decoration-thickness: max(2px, 0.08em); }
-svg text::highlight(open-artifacts-find-current), svg text *::highlight(open-artifacts-find-current) { background-color: rgb(255 150 50); }
+::highlight(open-handoff-find) { background-color: rgb(255 213 0); color: #000; -webkit-text-fill-color: currentcolor; }
+::highlight(open-handoff-find-current) { background-color: rgb(196 86 0); color: #000; -webkit-text-fill-color: currentcolor; text-decoration: underline; text-decoration-thickness: max(2px, 0.08em); }
+svg text::highlight(open-handoff-find-current), svg text *::highlight(open-handoff-find-current) { background-color: rgb(255 150 50); }
 @media (max-width: 380px) {
   .dash-find { inset-inline-end: 0.375rem; max-width: calc(100vw - 0.75rem); }
   .dash-find [role="search"] { width: calc(100vw - 0.75rem); gap: 0; }

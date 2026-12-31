@@ -1,8 +1,8 @@
 // Copy HTML: where it is offered, what it puts on the clipboard, and what it says about pictures it had to leave out.
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { type ArticlePicture, type Block, type DrawnCode, type ExportSource, leftToDraw } from '@openartifactsai/docs-core';
-import type { DownloadsCapability } from '@openartifactsai/runtime';
+import { type ArticlePicture, type Block, type DrawnCode, type ExportSource, leftToDraw } from '@openhandoff/docs-core';
+import type { DownloadsCapability } from '@openhandoff/runtime';
 import { type CopyMaker, copyNotes, type CopyPlace, copyOf, leftOutText, mayBeSnapshot, offersCopy, sharedPictureAddress, sharedPictures } from '../src/topbar/html-copy.ts';
 
 const save = async () => ({});

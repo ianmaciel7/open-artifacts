@@ -4,7 +4,7 @@
  * The part outside the suggestion is replaced instead; failing that the letter goes in at the edge of the selection
  * outside it; failing that nothing changes. The last two are said.
  */
-import { uiText } from '@openartifactsai/ui/language';
+import { uiText } from '@openhandoff/ui/language';
 import type { Node as PMNode, ResolvedPos } from 'prosemirror-model';
 import { type EditorState, TextSelection } from 'prosemirror-state';
 

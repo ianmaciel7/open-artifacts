@@ -6,7 +6,7 @@
  * what the menu showed.
  */
 
-import { nodeAt, tableColumns, type NodePath, type Slide, type TableNode } from '@openartifactsai/slides-core';
+import { nodeAt, tableColumns, type NodePath, type Slide, type TableNode } from '@openhandoff/slides-core';
 
 export interface TableTarget {
   slide: string;

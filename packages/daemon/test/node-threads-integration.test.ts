@@ -1,10 +1,10 @@
 /**
- * Type servers in worker threads (`OPEN_ARTIFACTS_NODE_CHILDREN=threads`, packages/daemon/src/node-children.ts): what an
- * Electron host whose RunAsNode fuse is off gets, run here under plain Node. A real daemon (`open-artifacts daemon run`,
- * from source) in a temporary OPEN_ARTIFACTS_HOME on a free port, with copies of the built Slides and Docs types as its
- * built-in types, and a host connected through @openartifactsai/harness-kit.
+ * Type servers in worker threads (`OPEN_HANDOFF_NODE_CHILDREN=threads`, packages/daemon/src/node-children.ts): what an
+ * Electron host whose RunAsNode fuse is off gets, run here under plain Node. A real daemon (`open-handoff daemon run`,
+ * from source) in a temporary OPEN_HANDOFF_HOME on a free port, with copies of the built Slides and Docs types as its
+ * built-in types, and a host connected through @openhandoff/harness-kit.
  *
- *  (a) The daemon says threads in its health answer, `open-artifacts doctor` reports it with why, and the daemon log
+ *  (a) The daemon says threads in its health answer, `open-handoff doctor` reports it with why, and the daemon log
  *      says it once.
  *  (b) Slides: create a deck, write a slide (publish), open it: its server comes up in a thread of the daemon (no
  *      process of its own), serves the page, and its `check` action runs there.
@@ -24,12 +24,12 @@ import os from 'node:os';
 import path from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { createHarness, readDaemon, type Harness } from '@openartifactsai/harness-kit';
+import { createHarness, readDaemon, type Harness } from '@openhandoff/harness-kit';
 import { runCli } from '../src/bin/cli-main.ts';
 
 const T = { timeout: 120_000 };
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
-const CLI = path.join(REPO, 'packages', 'daemon', 'src', 'bin', 'open-artifacts.ts');
+const CLI = path.join(REPO, 'packages', 'daemon', 'src', 'bin', 'open-handoff.ts');
 const typePath = (type: string) => path.join(REPO, 'artifact-types', type);
 const missingBuiltType = ['slides', 'docs'].find(
   (type) => !fs.existsSync(path.join(typePath(type), 'scripts', 'cli.mjs')) || !fs.existsSync(path.join(typePath(type), 'scripts', 'support.js')),
@@ -100,7 +100,7 @@ describe('type servers in worker threads of a real daemon', { skip }, () => {
   const status = async (type: string) => {
     const state = (await readDaemon(ctx.home!))!;
     const listed = (await (
-      await fetch(`${state.url}/api/open-artifacts.types`, { headers: { authorization: `Bearer ${state.token}` } })
+      await fetch(`${state.url}/api/open-handoff.types`, { headers: { authorization: `Bearer ${state.token}` } })
     ).json()) as { types: Array<{ id: string; server?: { state: string; pid?: number; url?: string } }> };
     return listed.types.find((t) => t.id === type)?.server ?? null;
   };
@@ -116,29 +116,28 @@ describe('type servers in worker threads of a real daemon', { skip }, () => {
     for (const type of ['slides', 'docs']) fs.cpSync(typePath(type), path.join(ctx.builtin, type), { recursive: true });
     ctx.env = {
       ...process.env,
-      OPEN_ARTIFACTS_HOME: ctx.home,
-      OPEN_ARTIFACTS_USER_TYPES: user,
-      OPEN_ARTIFACTS_BUILTIN_TYPES: ctx.builtin,
-      OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(root, 'type-servers'),
-      OPEN_ARTIFACTS_BROWSER: 'none',
-      OPEN_ARTIFACTS_IDLE_MS: '0',
-      OPEN_ARTIFACTS_NODE_CHILDREN: 'threads',
-      OPEN_ARTIFACTS_OFFICIAL_SITE_URL: 'http://127.0.0.1:9',
-      OPEN_ARTIFACTS_REGISTRY: 'http://127.0.0.1:9/',
-      OPEN_ARTIFACTS_GITHUB_API: 'http://127.0.0.1:9',
-      OPEN_ARTIFACTS_GITHUB_RAW: 'http://127.0.0.1:9',
-      OPEN_ARTIFACTS_STATISTICS: 'off',
+      OPEN_HANDOFF_HOME: ctx.home,
+      OPEN_HANDOFF_USER_TYPES: user,
+      OPEN_HANDOFF_BUILTIN_TYPES: ctx.builtin,
+      OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(root, 'type-servers'),
+      OPEN_HANDOFF_BROWSER: 'none',
+      OPEN_HANDOFF_IDLE_MS: '0',
+      OPEN_HANDOFF_NODE_CHILDREN: 'threads',
+      OPEN_HANDOFF_OFFICIAL_SITE_URL: 'http://127.0.0.1:9',
+      OPEN_HANDOFF_REGISTRY: 'http://127.0.0.1:9/',
+      OPEN_HANDOFF_GITHUB_API: 'http://127.0.0.1:9',
+      OPEN_HANDOFF_GITHUB_RAW: 'http://127.0.0.1:9',
+      OPEN_HANDOFF_STATISTICS: 'off',
     };
     for (const name of [
-      'OPEN_ARTIFACTS_EXTRA_TYPES',
-      'OPEN_ARTIFACTS_SHELL_DIR',
-      'OPEN_ARTIFACTS_HOME_DIR',
-      'OPEN_ARTIFACTS_REMOTE',
-      'OPEN_ARTIFACTS_REMOTE_TOKEN',
-      'OPEN_ARTIFACTS_HARNESS',
-      'OPEN_ARTIFACTS_SESSION',
-      'OPEN_ARTIFACTS_DAEMON_BIN',
-      'OPEN_ARTIFACT_HOME',
+      'OPEN_HANDOFF_EXTRA_TYPES',
+      'OPEN_HANDOFF_SHELL_DIR',
+      'OPEN_HANDOFF_HOME_DIR',
+      'OPEN_HANDOFF_REMOTE',
+      'OPEN_HANDOFF_REMOTE_TOKEN',
+      'OPEN_HANDOFF_HARNESS',
+      'OPEN_HANDOFF_SESSION',
+      'OPEN_HANDOFF_DAEMON_BIN',
     ]) {
       delete ctx.env[name];
     }
@@ -185,8 +184,8 @@ describe('type servers in worker threads of a real daemon', { skip }, () => {
 
   it('(a) the daemon says threads: its health, doctor, and its log once', T, async () => {
     const state = (await readDaemon(ctx.home!))!;
-    const health = (await (await fetch(`${state.url}/__open-artifacts/health`)).json()) as { nodeChildren: unknown };
-    assert.deepEqual(health.nodeChildren, { mode: 'threads', reason: 'env', detail: 'OPEN_ARTIFACTS_NODE_CHILDREN=threads' });
+    const health = (await (await fetch(`${state.url}/__open-handoff/health`)).json()) as { nodeChildren: unknown };
+    assert.deepEqual(health.nodeChildren, { mode: 'threads', reason: 'env', detail: 'OPEN_HANDOFF_NODE_CHILDREN=threads' });
     const envOverlay: Record<string, string | undefined> = {};
     for (const key of Object.keys(process.env)) {
       if (!(key in ctx.env!)) envOverlay[key] = undefined;
@@ -196,11 +195,11 @@ describe('type servers in worker threads of a real daemon', { skip }, () => {
     const report = JSON.parse(run.stdout) as { findings: Array<{ id: string; status: string; message: string }> };
     const finding = report.findings.find((f) => f.id === 'node-children');
     assert.equal(finding?.status, 'ok', run.stdout);
-    assert.match(finding!.message, /worker threads of the daemon \(set by OPEN_ARTIFACTS_NODE_CHILDREN/);
+    assert.match(finding!.message, /worker threads of the daemon \(set by OPEN_HANDOFF_NODE_CHILDREN/);
   });
 
   it('(b) Slides: the server runs in a thread, serves the page, and runs check', T, async () => {
-    const made = (await call({ action: 'publish', type_url: 'open-artifacts://type/slides', title: 'Threaded deck', open: 'never' })) as {
+    const made = (await call({ action: 'publish', type_url: 'open-handoff://type/slides', title: 'Threaded deck', open: 'never' })) as {
       url: string;
       root: string;
     };
@@ -231,7 +230,7 @@ describe('type servers in worker threads of a real daemon', { skip }, () => {
   });
 
   it('(c) Docs: a write through its server lands, and reads back', T, async () => {
-    const made = (await call({ action: 'publish', type_url: 'open-artifacts://type/docs', title: 'Threaded notes', open: 'never' })) as {
+    const made = (await call({ action: 'publish', type_url: 'open-handoff://type/docs', title: 'Threaded notes', open: 'never' })) as {
       url: string;
       root: string;
     };

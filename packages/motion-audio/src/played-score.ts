@@ -1,5 +1,5 @@
-import { BAND_TRACKS, bandMove, filmSeconds, isBandTrack, playSeconds, soundCueId } from '@openartifactsai/motion-core';
-import type { BandTrack, PlaySeconds, ScoreData, ScoreEvent, ScoreMaster, ScoreMix } from '@openartifactsai/motion-core';
+import { BAND_TRACKS, bandMove, filmSeconds, isBandTrack, playSeconds, soundCueId } from '@openhandoff/motion-core';
+import type { BandTrack, PlaySeconds, ScoreData, ScoreEvent, ScoreMaster, ScoreMix } from '@openhandoff/motion-core';
 import { PUMP_DEPTH, applyStops, planSweeps, pumpHits } from './band-plan.ts';
 import type { BandMoveAt, BandPlan } from './band-plan.ts';
 import { AIR_PIECE_SECONDS } from './synth/band-air.ts';

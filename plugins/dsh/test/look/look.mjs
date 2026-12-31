@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * How the plugin's Open Artifacts page looks, recorded so that a change meant to leave it as it is can be checked to:
+ * How the plugin's Open Handoff page looks, recorded so that a change meant to leave it as it is can be checked to:
  * the DOM, the computed styles of every element and a screenshot, in a set of cases (a library of every type, pinned
  * and shared ones, missing thumbnails, an empty library, an update on offer, the menus and dialogs), each in four
  * looks (light and dark, with every optional DSH token given or none of them, on macOS or not).
@@ -37,7 +37,7 @@ const DAY = 24 * HOUR;
 
 const artifact = (id, type, title, over = {}) => ({
   id,
-  root: `/Users/look/OpenArtifacts/artifacts/${title}`,
+  root: `/Users/look/OpenHandoff/artifacts/${title}`,
   type,
   typeTitle: type.replace(/(^|-)(\w)/g, (_, dash, c) => `${dash ? ' ' : ''}${c.toUpperCase()}`),
   sessionId: '',
@@ -79,7 +79,7 @@ const TYPES = [
   ['sheets', 'Sheets', 'Spreadsheets'],
 ].map(([id, title, description]) => ({ id, title, description }));
 
-const OFFER = { name: 'dsh-open-artifacts', version: '0.14.6', latest: '0.15.0', spec: 'https://registry.example/dsh-open-artifacts-0.15.0.tgz', registry: 'https://registry.example/', enabled: true, native: false };
+const OFFER = { name: 'dsh-open-handoff', version: '0.14.6', latest: '0.15.0', spec: 'https://registry.example/dsh-open-handoff-0.15.0.tgz', registry: 'https://registry.example/', enabled: true, native: false };
 
 const release = (version, date, summary, sections) => ({ version, date, summary, sections });
 const RELEASES = [
@@ -97,14 +97,14 @@ const UPCOMING = [release('0.15.0', '2026-11-24', ['Desktop app groundwork.'], [
  * Each case: what the routes answer (`list`: 'ok', 'hang' or 'error'; `artifacts`; `offer`), what is in localStorage
  * before the page starts, what has to be on the page before anything is done (`ready`), and what is then done.
  */
-const base = { list: 'ok', artifacts: ARTIFACTS, offer: true, canCreate: true, storage: { 'open-artifacts.changelog.seen': '0.14.6' } };
-const updated = '[data-testid=open-artifacts-update] .oa-news-upcoming';
+const base = { list: 'ok', artifacts: ARTIFACTS, offer: true, canCreate: true, storage: { 'open-handoff.changelog.seen': '0.14.6' } };
+const updated = '[data-testid=open-handoff-update] .oa-news-upcoming';
 const CASES = {
   grid: { ...base, ready: `${updated} && .oa-foot && .oa-grid` },
-  list: { ...base, storage: { ...base.storage, 'open-artifacts.view': 'list' }, ready: `${updated} && .oa-list` },
-  narrow: { ...base, width: 520, storage: { ...base.storage, 'open-artifacts.view': 'list' }, ready: `${updated} && .oa-list` },
-  empty: { ...base, artifacts: [], offer: false, storage: {}, ready: '[data-testid=open-artifacts-version][data-news=true] && .oa-empty && .oa-foot' },
-  dismissed: { ...base, storage: { ...base.storage, 'open-artifacts.update.dismissed': '0.15.0' }, ready: '[data-testid=open-artifacts-update-line] && .oa-grid' },
+  list: { ...base, storage: { ...base.storage, 'open-handoff.view': 'list' }, ready: `${updated} && .oa-list` },
+  narrow: { ...base, width: 520, storage: { ...base.storage, 'open-handoff.view': 'list' }, ready: `${updated} && .oa-list` },
+  empty: { ...base, artifacts: [], offer: false, storage: {}, ready: '[data-testid=open-handoff-version][data-news=true] && .oa-empty && .oa-foot' },
+  dismissed: { ...base, storage: { ...base.storage, 'open-handoff.update.dismissed': '0.15.0' }, ready: '[data-testid=open-handoff-update-line] && .oa-grid' },
   loading: { ...base, list: 'hang', offer: false, ready: '.oa-skeleton && .oa-foot' },
   error: { ...base, list: 'error', offer: false, ready: '.oa-empty[role=alert] && .oa-foot' },
   nocreate: { ...base, offer: false, canCreate: false, ready: '.oa-grid && .oa-foot' },
@@ -123,8 +123,8 @@ const CASES = {
     act: [{ click: '.oa-item .oa-act[aria-haspopup=menu]' }, { wait: '.oa-menu' }, { clickText: ['.oa-menu-item', 'Delete'] }, { wait: '.oa-dialog' }, { click: '.oa-dialog .oa-btn[data-danger=true]' }],
     then: '.oa-toast .oa-toast-undo',
   },
-  changelog: { ...base, ready: `${updated} && .oa-foot`, act: [{ click: '[data-testid=open-artifacts-changelog]' }], then: '.oa-changelog .oa-release' },
-  version: { ...base, ready: `${updated} && [data-testid=open-artifacts-version]`, act: [{ click: '[data-testid=open-artifacts-version]' }], then: '.oa-changelog .oa-release' },
+  changelog: { ...base, ready: `${updated} && .oa-foot`, act: [{ click: '[data-testid=open-handoff-changelog]' }], then: '.oa-changelog .oa-release' },
+  version: { ...base, ready: `${updated} && [data-testid=open-handoff-version]`, act: [{ click: '[data-testid=open-handoff-version]' }], then: '.oa-changelog .oa-release' },
 };
 
 /** The four looks: the theme, every optional token given or none, macOS or not. */
@@ -240,12 +240,12 @@ function serve(bundle) {
     };
     const json = (body, status = 200) => send(status, 'application/json', JSON.stringify(body));
     if (url.pathname === '/bundle.js') return send(200, 'text/javascript', bundle);
-    // /p/<case>/<look>/ and its routes: /p/<case>/<look>/api/open-artifacts.artifacts…
+    // /p/<case>/<look>/ and its routes: /p/<case>/<look>/api/open-handoff.artifacts…
     if (parts[0] !== 'p' || !CASES[parts[1]] || !LOOKS[parts[2]]) return send(404, 'text/plain', 'not here');
     const c = CASES[parts[1]];
     if (parts.length === 3) return send(200, 'text/html', pageHtml(parts[1], parts[2]));
     const route = parts.slice(3).join('/');
-    const base = 'api/open-artifacts.artifacts';
+    const base = 'api/open-handoff.artifacts';
     if (route === base) {
       if (c.list === 'hang') return void held.add(response);
       if (c.list === 'error') return json({ error: 'the daemon is not answering' }, 502);

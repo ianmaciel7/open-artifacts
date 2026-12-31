@@ -14,7 +14,7 @@
  * show the SVG preview or the last painting.
  */
 
-import { decodeSvgDataUrl, imageDrawingLook, unknownSvgParts, type BoardElement, type ColorScheme, type ElementId } from '@openartifactsai/whiteboard-core';
+import { decodeSvgDataUrl, imageDrawingLook, unknownSvgParts, type BoardElement, type ColorScheme, type ElementId } from '@openhandoff/whiteboard-core';
 import { drawnImagePenFor, drawnPenScheme } from '../export/drawn-svg.ts';
 import { paintsDrawingEdits } from '../export/drawing-edits.ts';
 import { exportQuota } from '../lib/eraser-cuts.ts';

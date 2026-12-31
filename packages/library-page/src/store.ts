@@ -24,7 +24,7 @@ import {
   type SessionModelsResult,
   type StartValues,
   type StatisticsView,
-} from '@openartifactsai/protocol';
+} from '@openhandoff/protocol';
 import type { HandOverChoices } from './hand-over.ts';
 import { lastStartForm, readLastStarts, saveLastStart, type LastStart } from './last-start.ts';
 import type { StartChoice, StartTo } from './start-target.ts';
@@ -554,8 +554,8 @@ export interface PageStoreOptions {
  */
 const COVER_QUIET_MS = 60_000;
 
-const LAYOUT_KEY = 'open-artifacts.view';
-const EXPANDED_KEY = 'open-artifacts.folders.open';
+const LAYOUT_KEY = 'open-handoff.view';
+const EXPANDED_KEY = 'open-handoff.folders.open';
 
 /** A URL with one search parameter set; the URL as it is when it does not parse. */
 function withParam(url: string, name: string, value: string): string {
@@ -856,7 +856,7 @@ export function createPageStore({ api, host, t, eventDelayMs = 300, coverQuietMs
               const saved = await api.saveThumbnail(next.id, next.updatedAt, jpeg);
               if (saved !== null) patch(next.id, { thumbnail: saved, wanted: false });
             } catch (error) {
-              if (!signal.aborted) console.warn(`Open Artifacts page: no thumbnail for ${next.root}:`, error);
+              if (!signal.aborted) console.warn(`Open Handoff page: no thumbnail for ${next.root}:`, error);
             }
           }
         } finally {

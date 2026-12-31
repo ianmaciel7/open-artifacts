@@ -1,12 +1,12 @@
 /**
- * The page's connection to its host: installs `window.openartifacts` (unless
+ * The page's connection to its host: installs `window.openhandoff` (unless
  * a host already did) and resolves the capabilities the editor uses.
  */
 
-import type { AgentCapability, ArtifactCapability, AssetsCapability, CommentsCapability, DownloadsCapability, MediaCapability, RoomCapability, ShellConnection, Viewer } from '@openartifactsai/runtime';
-import { connectHost, sessionSlot } from '@openartifactsai/editor-kit';
+import type { AgentCapability, ArtifactCapability, AssetsCapability, CommentsCapability, DownloadsCapability, MediaCapability, RoomCapability, ShellConnection, Viewer } from '@openhandoff/runtime';
+import { connectHost, sessionSlot } from '@openhandoff/editor-kit';
 
-export { artifactPath, projectPath } from '@openartifactsai/editor-kit';
+export { artifactPath, projectPath } from '@openhandoff/editor-kit';
 
 /** Everything the editor talks to. Missing capabilities are `null`. */
 export interface Session {
@@ -21,7 +21,7 @@ export interface Session {
   viewer: Viewer;
   canEdit: boolean;
   canRemoveComments: boolean;
-  /** The Open Artifacts Shell framing this page, if any. */
+  /** The Open Handoff Shell framing this page, if any. */
   shell: ShellConnection | null;
 }
 

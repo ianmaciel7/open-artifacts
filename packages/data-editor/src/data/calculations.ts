@@ -13,7 +13,7 @@ import {
   type LoadWording,
   type OkRun,
   type Table,
-} from '@openartifactsai/data-core';
+} from '@openhandoff/data-core';
 import { collectDependencies } from './calc-engine.ts';
 import { getLastSuccessfulRun, isDatasetStale, isFailedDatasetRun, isRetryableDatasetFailure } from './query-store.ts';
 import { joinAlternatives } from './util.ts';

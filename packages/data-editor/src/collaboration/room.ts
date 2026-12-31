@@ -1,7 +1,7 @@
 import { create } from 'zustand';
-import { isComposingKey } from '@openartifactsai/ui/keys';
-import { announce, followerCount, FOLLOW_LOOP_GRACE_MS } from '@openartifactsai/editor-kit';
-import type { ChromeReport } from '@openartifactsai/runtime';
+import { isComposingKey } from '@openhandoff/ui/keys';
+import { announce, followerCount, FOLLOW_LOOP_GRACE_MS } from '@openhandoff/editor-kit';
+import type { ChromeReport } from '@openhandoff/runtime';
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { inField } from '../app/comment-targets.ts';
 import { usePeople, followPeople } from '../drafts/people.ts';

@@ -27,7 +27,7 @@ Main owns state and imports each screen's file. Keep that screen's UI there. Nev
 7. In `canvas.json`, set `is_interactive: true` only on Main unless a screen also works on its own. Place
    screens beside Main on the same canvas page and shared parts on a Components page. List every file.
 8. Write Main first, then each screen, then shared parts, one file at a time in `order`. Expect a `hint-size` placeholder while a child is
-   missing. After the last file run `open-artifacts check <root>`, preview each board and try the flow from Main.
+   missing. After the last file run `open-handoff check <root>`, preview each board and try the flow from Main.
 
 Already have one large Main? Follow [Split an existing Main](revising.md#split-an-existing-main).
 

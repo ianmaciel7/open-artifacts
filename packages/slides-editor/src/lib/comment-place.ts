@@ -6,7 +6,7 @@
  * All values are slide pixels.
  */
 
-import type { Rect } from '@openartifactsai/slides-core';
+import type { Rect } from '@openhandoff/slides-core';
 
 export interface Spot {
   x: number;

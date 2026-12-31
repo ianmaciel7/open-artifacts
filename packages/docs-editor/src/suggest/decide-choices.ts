@@ -2,7 +2,7 @@
  * What "Accept all" and "Reject all" offer: one row for every open suggestion, or, when they aren't all of one kind, a
  * submenu that picks whose: the ones in the selection, the person's agent's, the person's own, or everyone's.
  */
-import { uiFormat, uiText } from '@openartifactsai/ui/language';
+import { uiFormat, uiText } from '@openhandoff/ui/language';
 import type { Verdict } from './store.ts';
 
 export type Whose = 'selection' | 'agent' | 'mine' | 'everyone';

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { setTimeout as wait } from 'node:timers/promises';
-import { decodeSvgDataUrl, svgToBase64DataUrl, type ImageElement } from '@openartifactsai/whiteboard-core';
+import { decodeSvgDataUrl, svgToBase64DataUrl, type ImageElement } from '@openhandoff/whiteboard-core';
 import { applyLookToDrawnSvg } from '../src/export/drawn-svg.ts';
 import { startPeople } from '../src/services/drawing-people.ts';
 import { setBoardSnapshot, useBoard } from '../src/state/board.ts';

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { history, undo } from 'prosemirror-history';
 import { EditorState, TextSelection } from 'prosemirror-state';
-import type { CommentThread } from '@openartifactsai/runtime';
+import type { CommentThread } from '@openhandoff/runtime';
 import { schema } from '../src/editor/schema.ts';
 import { applyWording, passageOf, uniqueQuote } from '../src/writing/passage.ts';
 import { previousVisit, turnOf } from '../src/writing/activity.ts';

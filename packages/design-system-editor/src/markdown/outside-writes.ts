@@ -4,7 +4,7 @@
  * the text it replaced and merged, line by line, into every later save.
  */
 
-import { mergeLines } from '@openartifactsai/editor-kit';
+import { mergeLines } from '@openhandoff/editor-kit';
 import { parseMarkdown } from './markdown.ts';
 
 /** A file's text cut where its top-level blocks start; `leading` is what comes before the first. */

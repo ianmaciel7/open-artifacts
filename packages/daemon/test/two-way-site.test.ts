@@ -35,7 +35,7 @@ import {
   type SiteSignInResult,
   type SiteSignInStart,
   type SitesView,
-} from '@openartifactsai/protocol';
+} from '@openhandoff/protocol';
 import { api, readDaemon } from '../src/client.ts';
 import { startDaemon, type Daemon } from '../src/daemon.ts';
 import { files } from '../src/paths.ts';
@@ -55,11 +55,11 @@ type Answer<T> = T & { code?: string; message?: string; fix?: string; current?: 
 const call = <T>(name: string, body?: unknown, query?: Record<string, string>, headers?: Record<string, string>): Promise<Answer<T>> =>
   api<Answer<T>>(state, name, body, { ...(query ? { query } : {}), ...(headers ? { headers } : {}) });
 
-const AGENT = { 'X-Open-Artifacts-Agent': 'claude-code%20session%20s1' };
+const AGENT = { 'X-Open-Handoff-Agent': 'claude-code%20session%20s1' };
 const saved = (): Record<string, any> => (existsSync(files.settings()) ? JSON.parse(readFileSync(files.settings(), 'utf8')) : {});
 
 function artifact(title: string): string {
-  const root = tempDir('open-artifacts-two-way-');
+  const root = tempDir('open-handoff-two-way-');
   writeFileSync(join(root, 'index.json'), JSON.stringify({ title }));
   return daemon.store.create({ root, type: 'slides', title }).id;
 }
@@ -98,18 +98,18 @@ before(async () => {
   host.folders = true;
   service = await startFakeShareServer({
     discovery: (origin: string) => ({
-      open_artifacts: 1,
+      open_handoff: 1,
       site: { name: 'Official', account_url: `${origin}/account` },
       snapshot: { protocol: 1, api: `${origin}/api/v1`, access: ['link'], roles: ['viewer'], copy: true, folders: true },
       // The live artifacts are on another origin: the Link endpoint.
-      live: { protocol: 1, api: `${host.url}/api/open-artifacts.link.`, ...LIVE_CAPS },
+      live: { protocol: 1, api: `${host.url}/api/open-handoff.link.`, ...LIVE_CAPS },
     }),
   });
   old = await startFakeShareServer({ liveUrl: false });
   named = await new FakeHost().start();
   named.siteName = 'Kim’s Lab';
-  process.env.OPEN_ARTIFACTS_OFFICIAL_SITE_URL = service.origin;
-  const shellDir = tempDir('open-artifacts-shell-');
+  process.env.OPEN_HANDOFF_OFFICIAL_SITE_URL = service.origin;
+  const shellDir = tempDir('open-handoff-shell-');
   daemon = await startDaemon({ port: 0, quiet: true, shellDir, homeDir: `${shellDir}/no-home`, browse: () => true });
   state = (await readDaemon())!;
 });
@@ -446,7 +446,7 @@ test('a library folder shared to the live site: its artifacts published first, t
   for (const key of host.scopes.keys()) host.scopes.set(key, ['link']);
   const refused = await call(R.foldersShareSettings, { id: top.id, site: 'official', sharing: { access: 'link' } });
   assert.equal(refused.code, 'scope_missing', JSON.stringify(refused));
-  assert.match(refused.fix ?? '', /open-artifacts site login official/);
+  assert.match(refused.fix ?? '', /open-handoff site login official/);
   for (const [key, value] of scopes) host.scopes.set(key, value);
   // Stopping: no longer the computer's folder there; its artifacts stay live.
   view = await call<FolderShareStatus>(R.foldersShareStop, { id: top.id, site: 'official' });

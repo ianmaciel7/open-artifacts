@@ -3,7 +3,7 @@
  * `export` both end up here.
  */
 import path from 'node:path';
-import { committed, type DocFont, type ExportNote, ExportNotes, ExportRefusal, type ExportSource, footnotesForPrint, isDocFont, languageOf, linkAnchors, noteLeft, openingHeading, type Paper, plainTextFile, sanitizeDocTheme } from '@openartifactsai/docs-core';
+import { committed, type DocFont, type ExportNote, ExportNotes, ExportRefusal, type ExportSource, footnotesForPrint, isDocFont, languageOf, linkAnchors, noteLeft, openingHeading, type Paper, plainTextFile, sanitizeDocTheme } from '@openhandoff/docs-core';
 import { readDocBlob } from './blobs.ts';
 import { publishedVisuals } from './export-visuals.ts';
 import { type DocPerson, exportMarkdown } from './calls.ts';
@@ -14,8 +14,8 @@ import { printHtml, renderPdf } from './print.ts';
 import { stillsOf } from './stills.ts';
 import { type DocStore, StoreError } from './store.ts';
 
-export { ExportRefusal } from '@openartifactsai/docs-core';
-export type { ExportNote, Paper } from '@openartifactsai/docs-core';
+export { ExportRefusal } from '@openhandoff/docs-core';
+export type { ExportNote, Paper } from '@openhandoff/docs-core';
 
 export const EXPORT_FORMATS = ['markdown', 'docx', 'pdf', 'html', 'text'] as const;
 export type ExportFormat = (typeof EXPORT_FORMATS)[number];

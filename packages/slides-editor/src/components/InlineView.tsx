@@ -13,9 +13,9 @@ import { uiText } from '../i18n/locale.ts';
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { ChevronLeft, ChevronRight, Play, Presentation, TriangleAlert } from 'lucide-react';
-import { SLIDE_HEIGHT, SLIDE_WIDTH, type Slide } from '@openartifactsai/slides-core';
-import { Announcer } from '@openartifactsai/editor-kit/react';
-import { CrashBoundary, EmptyState, IconButton, cn } from '@openartifactsai/ui';
+import { SLIDE_HEIGHT, SLIDE_WIDTH, type Slide } from '@openhandoff/slides-core';
+import { Announcer } from '@openhandoff/editor-kit/react';
+import { CrashBoundary, EmptyState, IconButton, cn } from '@openhandoff/ui';
 import { useDeck } from '../state/deck.ts';
 import { useInlineView } from '../state/inline.ts';
 import { useView } from '../state/view.ts';
@@ -194,8 +194,8 @@ export function InlineView(): ReactNode {
   const scale = size ? Math.min(size.w / SLIDE_WIDTH, size.h / SLIDE_HEIGHT) : 0;
   return (
     <CrashBoundary fallback={<CrashCard viewing />}>
-      <div data-open-artifacts-inline-view="" className="relative flex h-full flex-col bg-stage">
-        <div ref={box} tabIndex={-1} className="relative min-h-0 flex-1 overflow-hidden outline-none" data-open-artifacts-slide={current ?? undefined}>
+      <div data-open-handoff-inline-view="" className="relative flex h-full flex-col bg-stage">
+        <div ref={box} tabIndex={-1} className="relative min-h-0 flex-1 overflow-hidden outline-none" data-open-handoff-slide={current ?? undefined}>
           {!slide || scale === 0 ? null : done === null ? <ViewedSlide key={slide.id} slide={slide} scale={scale} /> : <SteppedSlide key={slide.id} slide={slide} scale={scale} done={done} />}
         </div>
         {held ? (

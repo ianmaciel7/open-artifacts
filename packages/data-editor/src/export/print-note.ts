@@ -4,7 +4,7 @@
  */
 
 import { uiFormat, uiLocale, uiText } from '../i18n/locale.ts';
-import type { Dataset, DatasetRun } from '@openartifactsai/data-core';
+import type { Dataset, DatasetRun } from '@openhandoff/data-core';
 import { getDatasetUpdatedAt } from '../data/status.ts';
 import { getLastSuccessfulRun, getRunTable } from '../data/query-store.ts';
 

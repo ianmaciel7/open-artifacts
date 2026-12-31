@@ -6,8 +6,8 @@
  */
 
 import { useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type Ref, type RefObject } from 'react';
-import { SLIDE_HEIGHT, SLIDE_WIDTH, type Slide } from '@openartifactsai/slides-core';
-import { cn } from '@openartifactsai/ui';
+import { SLIDE_HEIGHT, SLIDE_WIDTH, type Slide } from '@openhandoff/slides-core';
+import { cn } from '@openhandoff/ui';
 import { uiText } from '../../i18n/locale.ts';
 import { gridKey, slideOnScreen, tileText } from '../../lib/show-grid.ts';
 import { useElementSize } from '../../render/SlideView.tsx';
@@ -75,7 +75,7 @@ function SlideAtStep({ slide, done, firings, steps }: GridStep & { slide: Slide;
   const box = useRef<HTMLDivElement>(null);
   const size = useElementSize(box);
   return (
-    <div ref={box} className={cn('pointer-events-none absolute inset-0', done < steps && '[&_[data-open-artifacts-kind=embed]:not(.open-artifacts-embed-still)]:invisible')}>
+    <div ref={box} className={cn('pointer-events-none absolute inset-0', done < steps && '[&_[data-open-handoff-kind=embed]:not(.open-handoff-embed-still)]:invisible')}>
       {size?.w ? <ShowSlide slide={slide} done={done} firings={firings} animate={false} scale={size.w / SLIDE_WIDTH} preview /> : null}
     </div>
   );

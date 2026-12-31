@@ -1,4 +1,4 @@
-import { controlBoard, playControls, SCENES_MODULE, TUNED_MODULE, type ControlPlayer, type ControlValue } from '@openartifactsai/motion-core';
+import { controlBoard, playControls, SCENES_MODULE, TUNED_MODULE, type ControlPlayer, type ControlValue } from '@openhandoff/motion-core';
 import { usesTime } from '../frame-dependency.ts';
 import type { Kit } from './index.ts';
 import { clamp01 } from './math.ts';

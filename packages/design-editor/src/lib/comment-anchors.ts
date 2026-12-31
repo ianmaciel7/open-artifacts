@@ -4,7 +4,7 @@
  * A thread's `anchor` (a JSON string the host stores as is) names one of:
  *
  * - `element`: an element of an artboard, by its template address (`tid` +
- *   child-index `path`, see `@openartifactsai/dc`), with its tag and label as
+ *   child-index `path`, see `@openhandoff/dc`), with its tag and label as
  *   a fingerprint so it is found again after edits move it. `fx`/`fy` place
  *   the pin as a fraction of the element's box (default: its top-right
  *   corner); `rect` is the box when the comment was made, used while the
@@ -21,14 +21,14 @@
  */
 
 import { uiFormat, uiText } from '../i18n/locale.ts';
-import { attributeValue, elementAtPath, elementLabel, elementPath, resolveElement, type TemplateModel } from '@openartifactsai/dc';
-import { unionRect, type BoardEntry, type Canvas, type CanvasNote, type Rect } from '@openartifactsai/design-core';
+import { attributeValue, elementAtPath, elementLabel, elementPath, resolveElement, type TemplateModel } from '@openhandoff/dc';
+import { unionRect, type BoardEntry, type Canvas, type CanvasNote, type Rect } from '@openhandoff/design-core';
 import { pageReference, type Position } from './comment-view.ts';
 import { cornerOf, expand, intersection, noteAreaPlace, type AreaAnchor, type AreaFrame } from './comment-area.ts';
-import type { AnchorState } from '@openartifactsai/editor-kit';
+import type { AnchorState } from '@openhandoff/editor-kit';
 
-// The shared pin geometry (`@openartifactsai/editor-kit`, pins.ts), re-exported for the design's callers.
-export { spreadPins, toScreenPoint, type AnchorState } from '@openartifactsai/editor-kit';
+// The shared pin geometry (`@openhandoff/editor-kit`, pins.ts), re-exported for the design's callers.
+export { spreadPins, toScreenPoint, type AnchorState } from '@openhandoff/editor-kit';
 
 /** An element's fingerprint: what it was when the comment was made. */
 export interface ElementPrint {

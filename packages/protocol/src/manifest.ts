@@ -103,7 +103,7 @@ export interface ManifestAuthor {
 
 /**
  * How the daemon starts a local type server: `command` with `args`, run in
- * the type folder, with `env` added to the `OPEN_ARTIFACTS_*` variables.
+ * the type folder, with `env` added to the `OPEN_HANDOFF_*` variables.
  */
 export interface EntryStart {
   command: string;
@@ -112,15 +112,15 @@ export interface EntryStart {
 }
 
 /**
- * Which `/__open-artifacts/*` routes a type server implements. Routes not declared are
+ * Which `/__open-handoff/*` routes a type server implements. Routes not declared are
  * never called.
  */
 export interface EntryFlags {
-  /** `POST /__open-artifacts/open` and `/__open-artifacts/close`: the server opens one page per artifact. */
+  /** `POST /__open-handoff/open` and `/__open-handoff/close`: the server opens one page per artifact. */
   open?: boolean;
-  /** `POST /__open-artifacts/share`: the server shares artifacts on the LAN. */
+  /** `POST /__open-handoff/share`: the server shares artifacts on the LAN. */
   share?: boolean;
-  /** `POST /__open-artifacts/actions/<name>`: the server answers the agent's `call` actions. */
+  /** `POST /__open-handoff/actions/<name>`: the server answers the agent's `call` actions. */
   actions?: boolean;
 }
 
@@ -148,7 +148,7 @@ export interface ServerEntry extends EntryFlags {
  */
 export type ManifestEntry = string | UrlEntry | ServerEntry;
 
-/** Host-specific hints a type may add under `open-artifacts`. Unknown keys are kept. */
+/** Host-specific hints a type may add under `open-handoff`. Unknown keys are kept. */
 export interface ManifestHostHints {
   /** `project`: the artifact's content lives under {@link projectDir}. */
   style?: 'project' | (string & {});
@@ -192,7 +192,7 @@ export interface ArtifactTypeManifest {
   /** Stable id; defaults to the folder name. */
   slug?: string;
   /**
-   * A random id (a UUID) written once when the type is made (`open-artifacts types new`): it tells two types of the
+   * A random id (a UUID) written once when the type is made (`open-handoff types new`): it tells two types of the
    * same slug apart. An artifact records the uid of the type it was made with (`typeUid`), and is opened and written
    * only by a type of that uid.
    */
@@ -235,9 +235,9 @@ export interface ArtifactTypeManifest {
    */
   media?: MediaKind[];
   entry?: ManifestEntry;
-  /** Required protocol version, e.g. `{ "openArtifacts": ">=1" }`. */
-  engines?: { openArtifacts?: string };
-  openArtifacts?: ManifestHostHints;
+  /** Required protocol version, e.g. `{ "openHandoff": ">=1" }`. */
+  engines?: { openHandoff?: string };
+  openHandoff?: ManifestHostHints;
   /**
    * A template: the built-in type(s) its artifacts are (`"slides"`, or `["docs", "page"]`, the first the default). A
    * type with `base` has no page of its own: an artifact made with it is an artifact of the base type, opened by that
@@ -276,8 +276,8 @@ export type ResolvedEntry =
 export type TypeRuntime = 'static' | 'url' | 'server' | 'frame' | 'template';
 
 /**
- * Where a type was found. `installed`: a type package the person installed (`open-artifacts types install`), kept in
- * `<OPEN_ARTIFACTS_HOME>/types/`: never trusted to run its own server.
+ * Where a type was found. `installed`: a type package the person installed (`open-handoff types install`), kept in
+ * `<OPEN_HANDOFF_HOME>/types/`: never trusted to run its own server.
  */
 export type TypeScope = 'project' | 'user' | 'extra' | 'installed' | 'builtin';
 
@@ -310,7 +310,7 @@ export function isLoopbackHost(hostname: string): boolean {
 
 /** Where a type's page lives, as types are described to agents, adapters and pages. */
 export interface TypeLocation {
-  /** The type's page and its `/__open-artifacts/*` routes are on another computer (a URL entry that is not loopback). */
+  /** The type's page and its `/__open-handoff/*` routes are on another computer (a URL entry that is not loopback). */
   remote: boolean;
   /** With `remote`: the origin they are on (`https://slides.example.com`). */
   origin?: string;

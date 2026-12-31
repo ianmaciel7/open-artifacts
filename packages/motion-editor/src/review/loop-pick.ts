@@ -1,6 +1,6 @@
 /** The stretch the Loop button would loop now. Pure. */
 
-import { longEnoughToLoop, makeRangeCommentAnchor, playSeconds, type AnchorClock, type LoopSpan } from '@openartifactsai/motion-core';
+import { longEnoughToLoop, makeRangeCommentAnchor, playSeconds, type AnchorClock, type LoopSpan } from '@openhandoff/motion-core';
 import { anchorSpan, type VideoAnchor } from '../comments/anchor-place.ts';
 
 export interface LoopSources {

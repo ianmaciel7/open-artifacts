@@ -10,7 +10,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test, type TestContext } from 'node:test';
 import { deflateSync } from 'node:zlib';
-import { ANNOTATION_LIMITS } from '@openartifactsai/protocol';
+import { ANNOTATION_LIMITS } from '@openhandoff/protocol';
 import { CommentStore, agentView } from '../src/frame/comments.ts';
 import { FrameError } from '../src/frame/files.ts';
 
@@ -55,7 +55,7 @@ const annotation = (picture = true) => ({
 });
 
 function folder(t: TestContext): string {
-  const dir = mkdtempSync(join(tmpdir(), 'open-artifacts-annotate-'));
+  const dir = mkdtempSync(join(tmpdir(), 'open-handoff-annotate-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   return dir;
 }

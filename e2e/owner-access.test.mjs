@@ -43,7 +43,7 @@ describe('HTTPS owner library', { skip }, () => {
     return result;
   };
   const cli = async (...args) => {
-    const result = await run(path.join(repoRoot, 'packages/daemon/src/bin/open-artifacts.ts'), ['access', ...args, '--json'], { env: cliEnv });
+    const result = await run(path.join(repoRoot, 'packages/daemon/src/bin/open-handoff.ts'), ['access', ...args, '--json'], { env: cliEnv });
     assert.equal(result.code, 0, result.stderr);
     return result.json;
   };
@@ -67,9 +67,9 @@ describe('HTTPS owner library', { skip }, () => {
     fs.writeFileSync(key, pem.key);
     ca = pem.cert;
     Object.assign(process.env, {
-      OPEN_ARTIFACTS_HOME: path.join(tmp, 'home'), OPEN_ARTIFACTS_USER_TYPES: path.join(tmp, 'types'),
-      OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmp, 'servers'), OPEN_ARTIFACTS_HOME_WORKSPACE: path.join(tmp, 'library'),
-      OPEN_ARTIFACTS_BROWSER: 'none',
+      OPEN_HANDOFF_HOME: path.join(tmp, 'home'), OPEN_HANDOFF_USER_TYPES: path.join(tmp, 'types'),
+      OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmp, 'servers'), OPEN_HANDOFF_HOME_WORKSPACE: path.join(tmp, 'library'),
+      OPEN_HANDOFF_BROWSER: 'none',
     });
     const { agentVariables } = await import('../packages/daemon/src/agent-session.ts');
     cliEnv = { ...process.env };
@@ -113,24 +113,24 @@ describe('HTTPS owner library', { skip }, () => {
       assert.ok(await home.waitFor("!!document.querySelector('#oa-agent-detail ~ [role=status]') && document.querySelector('#oa-agent-access').value === 'sharing'", 6000), await report(home));
       assert.equal(daemon.settings.agentAccess, 'sharing');
       assert.deepEqual(home.problems, []);
-      assert.ok(await home.waitFor(`!!document.querySelector('[data-testid=remote-access][data-state=signed-in] form[action="/_open-artifacts/sign-out"] button')`, 5000));
+      assert.ok(await home.waitFor(`!!document.querySelector('[data-testid=remote-access][data-state=signed-in] form[action="/_open-handoff/sign-out"] button')`, 5000));
 
-      const deck = await tool({ action: 'publish', type_url: 'open-artifacts://type/slides', title: 'Remote deck', open: 'never' });
+      const deck = await tool({ action: 'publish', type_url: 'open-handoff://type/slides', title: 'Remote deck', open: 'never' });
       await tool({ action: 'publish', url: deck.url, files: {
         'project/deck.json': JSON.stringify({ v: 5, lists: 'css', size: '16:9', title: 'Remote deck', order: ['cover'], cover: 'cover', format: { v: 1, shared: [] }, sections: {}, faces: {}, designSystems: [] }),
         'project/slides/cover.html': '<section id="cover"><h1>Remote deck</h1></section>',
       } });
-      const page = await tool({ action: 'publish', type_url: 'open-artifacts://type/page', title: 'Remote page', open: 'never' });
+      const page = await tool({ action: 'publish', type_url: 'open-handoff://type/page', title: 'Remote page', open: 'never' });
       const update = word => tool({ action: 'publish', url: page.url, files: { 'index.html': `<!doctype html><title>Remote</title><h1 id="word">${word}</h1>` } });
       await update('first');
-      const open = artifact => chrome.load(origin + '/a/' + daemon.store.require(artifact.url).id, { ignore: [/favicon\.ico/, /open-artifacts\.artifact\.share/] });
+      const open = artifact => chrome.load(origin + '/a/' + daemon.store.require(artifact.url).id, { ignore: [/favicon\.ico/, /open-handoff\.artifact\.share/] });
       const slides = await open(deck);
-      assert.ok(await slides.waitFor("!!document.querySelector('[data-open-artifacts-thumbs] [data-slide-index]')", 15000), await report(slides));
+      assert.ok(await slides.waitFor("!!document.querySelector('[data-open-handoff-thumbs] [data-slide-index]')", 15000), await report(slides));
       // The editor asks the Shell for both capabilities. Each request crosses from the library to the editor's port.
       const [limits] = (await slides.evaluateAll(`(async () => {
-        if (!document.querySelector('[data-open-artifacts-thumbs] [data-slide-index]')) return null;
+        if (!document.querySelector('[data-open-handoff-thumbs] [data-slide-index]')) return null;
         const read = async name => {
-          try { return await (await window.openartifacts.use(name)).limits(); }
+          try { return await (await window.openhandoff.use(name)).limits(); }
           catch (e) { return { code: e.code, message: e.message }; }
         };
         return { media: await read('media'), sample: await read('sample') };
@@ -139,7 +139,7 @@ describe('HTTPS owner library', { skip }, () => {
       assert.ok(limits.sample.maxPromptBytes > 0, JSON.stringify(limits));
       // Exercise the Shell broker's cross-port JSON write (including a real credential-free CORS preflight).
       const edit = await slides.evaluate(`(async () => {
-        const editor = document.querySelector('iframe[name="open-artifacts-shell"]').src;
+        const editor = document.querySelector('iframe[name="open-handoff-shell"]').src;
         const response = await fetch(new URL('_api/publish', editor), {
           method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ client: 'owner-browser', files: {
@@ -165,7 +165,7 @@ describe('HTTPS owner library', { skip }, () => {
       assert.ok(await tab.waitFor("document.getElementById('word')?.textContent === 'second'", 15000), await report(tab));
       assert.deepEqual(tab.problems, []);
       await tab.close();
-      await home.evaluate(`document.querySelector('form[action="/_open-artifacts/sign-out"] button').click()`);
+      await home.evaluate(`document.querySelector('form[action="/_open-handoff/sign-out"] button').click()`);
       assert.ok(await home.waitFor('!!document.querySelector("input[name=code]")', 10000), await report(home));
       await home.close();
     } finally {
@@ -182,7 +182,7 @@ describe('HTTPS owner library', { skip }, () => {
   const expected = { ignore: [/Failed to fetch|net::ERR_|status of 40[134]|EventSource|favicon\.ico/] };
   /** A doc with a line to type after, and what of it is on disk. */
   const newDoc = async (title) => {
-    const made = await tool({ action: 'publish', type_url: 'open-artifacts://type/docs', title, open: 'never' });
+    const made = await tool({ action: 'publish', type_url: 'open-handoff://type/docs', title, open: 'never' });
     const call = (name, args) => tool({ action: 'call', url: made.url, name, args: { call: args } });
     await call('create', { name: title, doc: { markdown: `# ${title}\n\nWritten before the restart.` } });
     const saved = async () => {
@@ -263,7 +263,7 @@ describe('HTTPS owner library', { skip }, () => {
       const row = '[data-testid=remote-devices] [data-remote-device]';
       const computer = await chrome.load(daemon.origin + '/#settings/access', { ready: `!!document.querySelector('${row}')`, ...expected });
       assert.match(await computer.evaluate(`document.querySelector('${row}').innerText`), /Chrome on Android\n.*Stays signed in/);
-      assert.equal(await home.evaluate("fetch('/api/open-artifacts.access.status').then(r => r.json()).then(s => 'devices' in s.remote)"), false, 'the device itself does not see the list');
+      assert.equal(await home.evaluate("fetch('/api/open-handoff.access.status').then(r => r.json()).then(s => 'devices' in s.remote)"), false, 'the device itself does not see the list');
       await computer.evaluate(`document.querySelector('${row} button').click()`);
       assert.ok(await computer.waitFor(`!!document.querySelector('[data-testid=remote-devices]') && !document.querySelector('${row}')`, 10000), await report(computer));
       assert.ok(await doc.waitFor(signedOut, 20000), await report(doc));

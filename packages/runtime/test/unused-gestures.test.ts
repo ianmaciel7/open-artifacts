@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it } from 'node:test';
-import type { CardGesture, CardTakes } from '@openartifactsai/protocol';
+import type { CardGesture, CardTakes } from '@openhandoff/protocol';
 import { scrollRoom } from '../src/scroll-room.ts';
 import { unusedGestures, type UnusedGestures } from '../src/unused-gestures.ts';
 import { Box, FakePage } from './fake-page.ts';

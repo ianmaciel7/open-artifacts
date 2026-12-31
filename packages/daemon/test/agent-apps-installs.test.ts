@@ -33,34 +33,34 @@ const failing = (ctx: AgentsContext, when: (args: readonly string[]) => boolean,
 // ---- Hermes
 
 const hermesHome = (w: World): string => join(w.userHome, '.hermes');
-const hermesLink = (w: World, name = 'open-artifacts'): string => join(hermesHome(w), 'plugins', name);
-const hermesSkill = (w: World, name = 'open-artifacts'): string => join(hermesHome(w), 'skills', name, 'SKILL.md');
+const hermesLink = (w: World, name = 'open-handoff'): string => join(hermesHome(w), 'plugins', name);
+const hermesSkill = (w: World, name = 'open-handoff'): string => join(hermesHome(w), 'skills', name, 'SKILL.md');
 
 test('hermes install: links the managed folder, renders the skill, turns the plugin on; uninstall takes all of it back', async () => {
   const w = world({ programs: ['hermes', 'node'] });
   const result = await runAgentAction(w.ctx, 'hermes', 'install');
   assert.equal(result.ok, true, JSON.stringify(result.error));
   assert.deepEqual(labels(result), ['step-assemble', 'step-link-plugin', 'step-write-skill', 'step-plugin-enable', 'step-plugin-config']);
-  const launcher = join(hermesLink(w), 'skills', 'open-artifacts', 'scripts', 'open-artifacts.mjs');
+  const launcher = join(hermesLink(w), 'skills', 'open-handoff', 'scripts', 'open-handoff.mjs');
   assert.deepEqual(argv(w.calls), [
-    `node ${launcher} skill install --command open-artifacts --dir ${join(hermesHome(w), 'skills')} --harness hermes --form entry`,
-    'hermes plugins enable open-artifacts',
-    'hermes config set plugins.entries.open-artifacts.allow_gateway_injection true',
+    `node ${launcher} skill install --command open-handoff --dir ${join(hermesHome(w), 'skills')} --harness hermes --form entry`,
+    'hermes plugins enable open-handoff',
+    'hermes config set plugins.entries.open-handoff.allow_gateway_injection true',
   ]);
   assert.ok(lstatSync(hermesLink(w)).isSymbolicLink(), 'a link (a junction on Windows), not a copy');
-  assert.match(readFileSync(hermesSkill(w), 'utf8'), /^generated-by: open-artifacts 0\.25\.0$/m, 'rendered by the runtime the plugin carries');
-  assert.match(readFileSync(join(hermesHome(w), 'config.yaml'), 'utf8'), /enabled:\n {4}- open-artifacts/);
-  assert.deepEqual(result.app?.plugin, { state: 'current', version: '0.25.0', path: join(w.market, 'hermes'), source: 'managed', legacy: null });
+  assert.match(readFileSync(hermesSkill(w), 'utf8'), /^generated-by: open-handoff 0\.25\.0$/m, 'rendered by the runtime the plugin carries');
+  assert.match(readFileSync(join(hermesHome(w), 'config.yaml'), 'utf8'), /enabled:\n {4}- open-handoff/);
+  assert.deepEqual(result.app?.plugin, { state: 'current', version: '0.25.0', path: join(w.market, 'hermes'), source: 'managed' });
   assert.deepEqual(result.app?.actions, ['uninstall', 'repair', 'guide']);
   assert.deepEqual(result.next, [{ code: 'hermes-restart' }, { code: 'hermes-grant-model' }]);
-  assert.equal(agentText(result.next[1]!), 'To let pages ask for a model by name, run hermes plugins enable open-artifacts in a terminal and grant llm.model_override.');
+  assert.equal(agentText(result.next[1]!), 'To let pages ask for a model by name, run hermes plugins enable open-handoff in a terminal and grant llm.model_override.');
   assert.equal(readLedger(w.ctx).apps.hermes?.method, 'cli');
 
   w.calls.length = 0;
   const removed = await runAgentAction(w.ctx, 'hermes', 'uninstall');
   assert.equal(removed.ok, true, JSON.stringify(removed.error));
   assert.deepEqual(labels(removed), ['step-plugin-disable', 'step-unlink-plugin', 'step-remove-skill']);
-  assert.deepEqual(argv(w.calls), ['hermes plugins disable open-artifacts']);
+  assert.deepEqual(argv(w.calls), ['hermes plugins disable open-handoff']);
   assert.equal(existsSync(hermesLink(w)), false);
   assert.equal(existsSync(dirname(hermesSkill(w))), false);
   assert.equal(existsSync(join(w.market, 'hermes')), false, 'the managed folder goes with it');
@@ -91,7 +91,7 @@ test('hermes install: a step that fails puts back the link, the skill and the fo
 test('hermes: a folder copied there by hand needs --replace; the old name goes on a migration (turned off, link and skill)', async () => {
   const w = world({ programs: ['hermes', 'node'] });
   mkdirSync(hermesLink(w), { recursive: true });
-  writeFileSync(join(hermesLink(w), 'plugin.yaml'), 'name: open-artifacts\nversion: 0.24.0\n');
+  writeFileSync(join(hermesLink(w), 'plugin.yaml'), 'name: open-handoff\nversion: 0.24.0\n');
   const refused = await runAgentAction(w.ctx, 'hermes', 'update');
   assert.equal(refused.error?.code, 'needs_replace');
   assert.deepEqual(w.calls, []);
@@ -101,30 +101,13 @@ test('hermes: a folder copied there by hand needs --replace; the old name goes o
   assert.equal(replaced.app?.plugin.source, 'managed');
   assert.ok(lstatSync(hermesLink(w)).isSymbolicLink());
 
-  const old = world({ programs: ['hermes', 'node'] });
-  mkdirSync(hermesLink(old, 'open-artifact'), { recursive: true });
-  writeFileSync(join(hermesLink(old, 'open-artifact'), 'plugin.yaml'), 'name: open-artifact\nversion: 0.21.0\n');
-  mkdirSync(dirname(hermesSkill(old, 'open-artifact')), { recursive: true });
-  writeFileSync(hermesSkill(old, 'open-artifact'), '---\nname: open-artifact\ngenerated-by: open-artifacts 0.21.0\n---\n');
-  const mine = join(hermesHome(old), 'skills', 'mine', 'SKILL.md');
-  mkdirSync(dirname(mine), { recursive: true });
-  writeFileSync(mine, '---\nname: mine\n---\n');
-  const migrated = await runAgentAction(old.ctx, 'hermes', 'migrate');
-  assert.equal(migrated.ok, true, JSON.stringify(migrated.error));
-  assert.deepEqual(labels(migrated).slice(-3), ['step-legacy-disable', 'step-remove-legacy-folder', 'step-remove-legacy-skill']);
-  assert.ok(argv(old.calls).includes('hermes plugins disable open-artifact'));
-  assert.equal(existsSync(hermesLink(old, 'open-artifact')), false);
-  assert.equal(existsSync(dirname(hermesSkill(old, 'open-artifact'))), false);
-  assert.ok(existsSync(mine), 'a skill Open Artifacts did not render stays');
-  assert.equal(migrated.app?.plugin.state, 'current');
-  assert.equal(migrated.app?.plugin.legacy, null);
 });
 
 test('hermes: a link to a checkout is dev: nothing runs and the link stays', { skip: !canSymlink && 'symbolic links need privileges here' }, async () => {
   const w = world({ programs: ['hermes', 'node'] });
   const checkout = join(w.other, 'hermes');
   mkdirSync(checkout, { recursive: true });
-  writeFileSync(join(checkout, 'plugin.yaml'), 'name: open-artifacts\nversion: 0.24.0\n');
+  writeFileSync(join(checkout, 'plugin.yaml'), 'name: open-handoff\nversion: 0.24.0\n');
   mkdirSync(dirname(hermesLink(w)), { recursive: true });
   symlinkSync(checkout, hermesLink(w), 'dir');
   for (const action of ['install', 'update', 'uninstall'] as const) {
@@ -159,9 +142,9 @@ test('devin: signed out, the install stops with sign_in_first and leaves nothing
   assert.equal(done.ok, true, JSON.stringify(done.error));
   assert.deepEqual(labels(done), ['step-assemble', 'step-plugin-install']);
   assert.deepEqual(argv(w.calls), [`devin plugins install --local -y ${join(w.market, 'devin')}`]);
-  assert.deepEqual(done.app?.plugin, { state: 'current', version: '0.25.0', path: join(w.market, 'devin'), source: 'managed', legacy: null });
+  assert.deepEqual(done.app?.plugin, { state: 'current', version: '0.25.0', path: join(w.market, 'devin'), source: 'managed' });
   assert.ok(done.app?.notes.some((note) => note.code === 'detection-recorded'));
-  assert.equal(agentText(done.app!.notes.find((note) => note.code === 'detection-recorded')!), 'Shown as Open Artifacts installed it: whether Devin still has the plugin cannot be read from its files.');
+  assert.equal(agentText(done.app!.notes.find((note) => note.code === 'detection-recorded')!), 'Shown as Open Handoff installed it: whether Devin still has the plugin cannot be read from its files.');
   assert.deepEqual(done.next, [{ code: 'devin-new-session' }]);
   assert.equal(readLedger(w.ctx).apps.devin?.method, 'cli');
   assert.deepEqual(done.app?.actions, ['uninstall', 'repair', 'guide'], 'no folder is prepared beside an install');
@@ -179,7 +162,7 @@ test('devin: signed out, the install stops with sign_in_first and leaves nothing
 
   const removed = await runAgentAction(later, 'devin', 'uninstall');
   assert.equal(removed.ok, true, JSON.stringify(removed.error));
-  assert.deepEqual(argv(w.calls), ['devin plugins remove open-artifacts --local -y']);
+  assert.deepEqual(argv(w.calls), ['devin plugins remove open-handoff --local -y']);
   assert.equal(removed.app?.plugin.state, 'absent');
   assert.equal(existsSync(join(w.market, 'devin')), false);
   assert.equal(readLedger(w.ctx).apps.devin, undefined);
@@ -196,7 +179,7 @@ test('devin: installed again and removed when Devin no longer has it are fine; a
   const again = world({ programs: ['devin'] });
   signIn(again);
   assert.equal((await runAgentAction(again.ctx, 'devin', 'install')).ok, true);
-  const said = failing(again.ctx, (args) => args[1] === 'install', { code: 1, stdout: '', stderr: 'Plugin open-artifacts is already installed' });
+  const said = failing(again.ctx, (args) => args[1] === 'install', { code: 1, stdout: '', stderr: 'Plugin open-handoff is already installed' });
   const repaired = await runAgentAction(said, 'devin', 'repair');
   assert.equal(repaired.ok, true, JSON.stringify(repaired.error));
   const odd = failing(again.ctx, (args) => args[1] === 'install', { code: 1, stdout: '', stderr: 'disk full' });
@@ -215,44 +198,30 @@ test('pi: install, update and uninstall run Pi pinned to this version; the old n
   const w = world({ programs: ['pi'] });
   const result = await runAgentAction(w.ctx, 'pi', 'install');
   assert.equal(result.ok, true, JSON.stringify(result.error));
-  assert.deepEqual(argv(w.calls), ['pi install npm:pi-open-artifacts@0.25.0']);
+  assert.deepEqual(argv(w.calls), ['pi install npm:pi-open-handoff@0.25.0']);
   assert.deepEqual(labels(result), ['step-plugin-install'], 'nothing is assembled: Pi fetches it from npm');
   assert.equal(existsSync(join(w.market, 'pi')), false);
-  assert.deepEqual(result.app?.plugin, { state: 'current', version: '0.25.0', path: join(w.userHome, '.pi', 'agent', 'npm', 'node_modules', 'pi-open-artifacts'), source: 'npm', legacy: null });
+  assert.deepEqual(result.app?.plugin, { state: 'current', version: '0.25.0', path: join(w.userHome, '.pi', 'agent', 'npm', 'node_modules', 'pi-open-handoff'), source: 'npm' });
   assert.deepEqual(result.next, [{ code: 'pi-reload' }]);
 
   w.calls.length = 0;
   const updated = await runAgentAction(w.withVersion('0.25.1'), 'pi', 'update');
   assert.equal(updated.ok, true, JSON.stringify(updated.error));
-  assert.deepEqual(argv(w.calls), ['pi install npm:pi-open-artifacts@0.25.1']);
+  assert.deepEqual(argv(w.calls), ['pi install npm:pi-open-handoff@0.25.1']);
   assert.equal(updated.app?.plugin.version, '0.25.1');
 
   w.calls.length = 0;
   const removed = await runAgentAction(w.ctx, 'pi', 'uninstall');
   assert.equal(removed.ok, true, JSON.stringify(removed.error));
-  assert.deepEqual(argv(w.calls), ['pi remove npm:pi-open-artifacts']);
+  assert.deepEqual(argv(w.calls), ['pi remove npm:pi-open-handoff']);
   assert.equal(removed.app?.plugin.state, 'absent');
 
-  const legacy = world({ programs: ['pi'] });
-  legacy.plant('pi/legacy');
-  const migrated = await runAgentAction(legacy.ctx, 'pi', 'migrate');
-  assert.equal(migrated.ok, true, JSON.stringify(migrated.error));
-  assert.deepEqual(argv(legacy.calls), ['pi install npm:pi-open-artifacts@0.25.0', 'pi remove npm:pi-open-artifact']);
-  assert.equal(migrated.app?.plugin.state, 'current');
-  assert.deepEqual(JSON.parse(readFileSync(join(legacy.userHome, '.pi', 'agent', 'settings.json'), 'utf8')).packages, ['npm:another-package', 'npm:pi-open-artifacts@0.25.0']);
-
-  // A failed install keeps the old name.
-  const kept = world({ programs: ['pi'] });
-  kept.plant('pi/legacy');
-  const offline = failing(kept.ctx, (args) => args[0] === 'install', { code: 1, stdout: '', stderr: 'npm error network' });
-  assert.equal((await runAgentAction(offline, 'pi', 'migrate')).error?.code, 'step_failed');
-  assert.equal((await statusOf(kept.ctx, 'pi')).plugin.state, 'legacy');
 });
 
 test('pi: a local path is dev and never changed', async () => {
   const w = world({ programs: ['pi'] });
   const checkout = join(w.other, 'pi');
-  writeJsonAt(join(checkout, 'package.json'), { name: 'pi-open-artifacts', version: '0.24.0' });
+  writeJsonAt(join(checkout, 'package.json'), { name: 'pi-open-handoff', version: '0.24.0' });
   writeJsonAt(join(w.userHome, '.pi', 'agent', 'settings.json'), { packages: [checkout] });
   assert.deepEqual((await statusOf(w.ctx, 'pi')).actions, ['guide']);
   assert.equal((await runAgentAction(w.ctx, 'pi', 'update')).error?.code, 'dev_install');
@@ -267,34 +236,33 @@ test('opencode: install adds the package pinned to this version; an update takes
   const w = world({ programs: ['opencode'] });
   const result = await runAgentAction(w.ctx, 'opencode', 'install');
   assert.equal(result.ok, true, JSON.stringify(result.error));
-  assert.deepEqual(opencodeArgv(w.calls), ['opencode plugin add opencode-open-artifacts@0.25.0']);
+  assert.deepEqual(opencodeArgv(w.calls), ['opencode plugin add opencode-open-handoff@0.25.0']);
   assert.deepEqual(labels(result), ['step-plugin-install'], 'nothing is assembled: OpenCode fetches it from npm');
   assert.equal(existsSync(join(w.market, 'opencode')), false);
-  assert.deepEqual(opencodeConfig(w).plugins, ['opencode-open-artifacts@0.25.0']);
+  assert.deepEqual(opencodeConfig(w).plugins, ['opencode-open-handoff@0.25.0']);
   assert.deepEqual(result.app?.plugin, {
     state: 'current',
     version: '0.25.0',
-    path: join(w.userHome, '.cache', 'opencode', 'npm', 'opencode-open-artifacts@0.25.0', (await readdirOf(join(w.userHome, '.cache', 'opencode', 'npm', 'opencode-open-artifacts@0.25.0')))[0]!, 'node_modules', 'opencode-open-artifacts'),
+    path: join(w.userHome, '.cache', 'opencode', 'npm', 'opencode-open-handoff@0.25.0', (await readdirOf(join(w.userHome, '.cache', 'opencode', 'npm', 'opencode-open-handoff@0.25.0')))[0]!, 'node_modules', 'opencode-open-handoff'),
     source: 'npm',
-    legacy: null,
   });
   assert.deepEqual(result.next, [{ code: 'opencode-reload' }]);
   assert.equal(agentText(result.next[0]!), 'OpenCode picks up the change to its configuration by itself within a moment: start a new session, or run opencode reload if it does not.');
   assert.equal(readLedger(w.ctx).apps.opencode?.method, 'cli');
 
   // Another version is a second entry for OpenCode's `plugin add`: the old one goes first, whatever else the config holds.
-  writeFileSync(join(w.userHome, '.config', 'opencode', 'opencode.json'), JSON.stringify({ plugins: ['./mine.ts', 'opencode-open-artifacts@0.25.0', { package: 'other@1.0.0' }] }));
+  writeFileSync(join(w.userHome, '.config', 'opencode', 'opencode.json'), JSON.stringify({ plugins: ['./mine.ts', 'opencode-open-handoff@0.25.0', { package: 'other@1.0.0' }] }));
   w.calls.length = 0;
   const updated = await runAgentAction(w.withVersion('0.25.1'), 'opencode', 'update');
   assert.equal(updated.ok, true, JSON.stringify(updated.error));
-  assert.deepEqual(opencodeArgv(w.calls), ['opencode plugin remove opencode-open-artifacts@0.25.0', 'opencode plugin add opencode-open-artifacts@0.25.1']);
-  assert.deepEqual(opencodeConfig(w).plugins, ['./mine.ts', { package: 'other@1.0.0' }, 'opencode-open-artifacts@0.25.1']);
+  assert.deepEqual(opencodeArgv(w.calls), ['opencode plugin remove opencode-open-handoff@0.25.0', 'opencode plugin add opencode-open-handoff@0.25.1']);
+  assert.deepEqual(opencodeConfig(w).plugins, ['./mine.ts', { package: 'other@1.0.0' }, 'opencode-open-handoff@0.25.1']);
   assert.equal(updated.app?.plugin.version, '0.25.1');
 
   w.calls.length = 0;
   const removed = await runAgentAction(w.withVersion('0.25.1'), 'opencode', 'uninstall');
   assert.equal(removed.ok, true, JSON.stringify(removed.error));
-  assert.deepEqual(opencodeArgv(w.calls), ['opencode plugin remove opencode-open-artifacts@0.25.1']);
+  assert.deepEqual(opencodeArgv(w.calls), ['opencode plugin remove opencode-open-handoff@0.25.1']);
   assert.deepEqual(opencodeConfig(w).plugins, ['./mine.ts', { package: 'other@1.0.0' }]);
   assert.equal(removed.app?.plugin.state, 'absent');
   assert.deepEqual(removed.next, [{ code: 'opencode-reload' }]);
@@ -304,18 +272,18 @@ test('opencode: install adds the package pinned to this version; an update takes
 test('opencode: a repair takes the entries out and adds the package again; two entries of it are both removed; a failed add is step_failed', async () => {
   const w = world({ programs: ['opencode'] });
   w.plant('opencode/installed');
-  writeJsonAt(join(w.userHome, '.config', 'opencode', 'opencode.json'), { plugins: ['opencode-open-artifacts'] });
+  writeJsonAt(join(w.userHome, '.config', 'opencode', 'opencode.json'), { plugins: ['opencode-open-handoff'] });
   assert.equal((await statusOf(w.ctx, 'opencode')).plugin.state, 'broken');
   const repaired = await runAgentAction(w.ctx, 'opencode', 'repair');
   assert.equal(repaired.ok, true, JSON.stringify(repaired.error));
-  assert.deepEqual(opencodeArgv(w.calls), ['opencode plugin remove opencode-open-artifacts', 'opencode plugin add opencode-open-artifacts@0.25.0']);
+  assert.deepEqual(opencodeArgv(w.calls), ['opencode plugin remove opencode-open-handoff', 'opencode plugin add opencode-open-handoff@0.25.0']);
   assert.equal(repaired.app?.plugin.state, 'current');
 
   const twice = world({ programs: ['opencode'] });
-  writeJsonAt(join(twice.userHome, '.config', 'opencode', 'opencode.json'), { plugins: ['opencode-open-artifacts@0.24.0', 'opencode-open-artifacts@0.25.0'] });
+  writeJsonAt(join(twice.userHome, '.config', 'opencode', 'opencode.json'), { plugins: ['opencode-open-handoff@0.24.0', 'opencode-open-handoff@0.25.0'] });
   const gone = await runAgentAction(twice.ctx, 'opencode', 'uninstall');
   assert.equal(gone.ok, true, JSON.stringify(gone.error));
-  assert.deepEqual(opencodeArgv(twice.calls), ['opencode plugin remove opencode-open-artifacts@0.24.0', 'opencode plugin remove opencode-open-artifacts@0.25.0']);
+  assert.deepEqual(opencodeArgv(twice.calls), ['opencode plugin remove opencode-open-handoff@0.24.0', 'opencode plugin remove opencode-open-handoff@0.25.0']);
   assert.equal(gone.app?.plugin.state, 'absent');
 
   const offline = world({ programs: ['opencode'] });
@@ -345,11 +313,11 @@ test('opencode: a development build of OpenCode 2 is installed to and updated as
   assert.deepEqual([installed.app?.plugin.state, installed.app?.notes], ['current', []]);
   const updated = await runAgentAction(dev(w.withVersion('0.25.1')), 'opencode', 'update');
   assert.equal(updated.ok, true, JSON.stringify(updated.error));
-  assert.deepEqual(opencodeArgv(w.calls), ['opencode plugin add opencode-open-artifacts@0.25.0', 'opencode plugin remove opencode-open-artifacts@0.25.0', 'opencode plugin add opencode-open-artifacts@0.25.1']);
+  assert.deepEqual(opencodeArgv(w.calls), ['opencode plugin add opencode-open-handoff@0.25.0', 'opencode plugin remove opencode-open-handoff@0.25.0', 'opencode plugin add opencode-open-handoff@0.25.1']);
   assert.equal(updated.app?.plugin.version, '0.25.1');
 });
 
-test('opencode: on macOS the newest OpenCode Desktop command line is the one, before one on PATH; OPEN_ARTIFACTS_OPENCODE_BIN names one', async () => {
+test('opencode: on macOS the newest OpenCode Desktop command line is the one, before one on PATH; OPEN_HANDOFF_OPENCODE_BIN names one', async () => {
   const w = world();
   const desktop = (version: string): string => {
     const file = join(w.userHome, 'Library', 'Application Support', 'ai.opencode.desktop', 'cli', `${version}-${process.arch === 'arm64' ? 'arm64' : 'x64'}`, 'opencode-cli');
@@ -372,34 +340,26 @@ test('opencode: on macOS the newest OpenCode Desktop command line is the one, be
   writeFileSync(named, '');
   // Named, it comes first: before Desktop's on macOS, before PATH on Windows (a Windows path is not absolute to macOS).
   const own = w.ctx.platform === 'win32' ? other : mac;
-  assert.equal((await inspect({ ...own, env: { ...own.env, OPEN_ARTIFACTS_OPENCODE_BIN: named } }, driverOf('opencode')!)).cli, named);
+  assert.equal((await inspect({ ...own, env: { ...own.env, OPEN_HANDOFF_OPENCODE_BIN: named } }, driverOf('opencode')!)).cli, named);
 });
 
 test('omp: install and update pinned, uninstall, the old name after the new one; a file: link is dev', async () => {
   const w = world({ programs: ['omp'] });
   const result = await runAgentAction(w.ctx, 'omp', 'install');
   assert.equal(result.ok, true, JSON.stringify(result.error));
-  assert.deepEqual(argv(w.calls), ['omp plugin install omp-open-artifacts@0.25.0']);
+  assert.deepEqual(argv(w.calls), ['omp plugin install omp-open-handoff@0.25.0']);
   assert.equal(result.app?.plugin.source, 'npm');
   assert.deepEqual(result.next, [{ code: 'omp-new-session' }]);
   w.calls.length = 0;
   assert.equal((await runAgentAction(w.withVersion('0.25.1'), 'omp', 'update')).app?.plugin.version, '0.25.1');
-  assert.deepEqual(argv(w.calls), ['omp plugin install omp-open-artifacts@0.25.1']);
+  assert.deepEqual(argv(w.calls), ['omp plugin install omp-open-handoff@0.25.1']);
   w.calls.length = 0;
   assert.equal((await runAgentAction(w.ctx, 'omp', 'uninstall')).app?.plugin.state, 'absent');
-  assert.deepEqual(argv(w.calls), ['omp plugin uninstall omp-open-artifacts']);
-
-  const old = world({ programs: ['omp'] });
-  writeJsonAt(join(old.userHome, '.omp', 'plugins', 'package.json'), { dependencies: { 'omp-open-artifact': '^0.21.0' } });
-  writeJsonAt(join(old.userHome, '.omp', 'plugins', 'node_modules', 'omp-open-artifact', 'package.json'), { name: 'omp-open-artifact', version: '0.21.0' });
-  const migrated = await runAgentAction(old.ctx, 'omp', 'migrate');
-  assert.equal(migrated.ok, true, JSON.stringify(migrated.error));
-  assert.deepEqual(argv(old.calls), ['omp plugin install omp-open-artifacts@0.25.0', 'omp plugin uninstall omp-open-artifact']);
-  assert.equal(migrated.app?.plugin.legacy, null);
+  assert.deepEqual(argv(w.calls), ['omp plugin uninstall omp-open-handoff']);
 
   const linked = world({ programs: ['omp'] });
-  writeJsonAt(join(linked.other, 'omp', 'package.json'), { name: 'omp-open-artifacts', version: '0.24.0' });
-  writeJsonAt(join(linked.userHome, '.omp', 'plugins', 'package.json'), { dependencies: { 'omp-open-artifacts': `file:${join(linked.other, 'omp')}` } });
+  writeJsonAt(join(linked.other, 'omp', 'package.json'), { name: 'omp-open-handoff', version: '0.24.0' });
+  writeJsonAt(join(linked.userHome, '.omp', 'plugins', 'package.json'), { dependencies: { 'omp-open-handoff': `file:${join(linked.other, 'omp')}` } });
   assert.equal((await runAgentAction(linked.ctx, 'omp', 'update')).error?.code, 'dev_install');
   assert.deepEqual(linked.calls, []);
 });
@@ -432,37 +392,26 @@ test('dsh: the app’s own command line adds and removes the package in the desk
   writeFileSync(join(w.userHome, '.fake-ps'), `${bundle}/Contents/MacOS/DeepSeek Harness\n`);
   const result = await runAgentAction(ctx, 'dsh', 'install');
   assert.equal(result.ok, true, JSON.stringify(result.error));
-  assert.deepEqual(argv(w.calls), ['dsh plugin --profile desktop add dsh-open-artifacts@0.25.0'], 'no process list is read');
-  assert.deepEqual(result.app?.plugin, { state: 'current', version: '0.25.0', path: join(dshProfile(w), 'node_modules', 'dsh-open-artifacts'), source: 'npm', legacy: null });
+  assert.deepEqual(argv(w.calls), ['dsh plugin --profile desktop add dsh-open-handoff@0.25.0'], 'no process list is read');
+  assert.deepEqual(result.app?.plugin, { state: 'current', version: '0.25.0', path: join(dshProfile(w), 'node_modules', 'dsh-open-handoff'), source: 'npm' });
   assert.deepEqual(result.next, [{ code: 'dsh-restart' }]);
 
   w.calls.length = 0;
   const later = onMac(w, 'DeepSeek Harness.app', DSH_CLI, w.withVersion('0.25.1'));
   assert.equal((await runAgentAction(later, 'dsh', 'update')).app?.plugin.version, '0.25.1');
-  assert.deepEqual(argv(w.calls), ['dsh plugin --profile desktop add dsh-open-artifacts@0.25.1']);
+  assert.deepEqual(argv(w.calls), ['dsh plugin --profile desktop add dsh-open-handoff@0.25.1']);
 
   w.calls.length = 0;
   const removed = await runAgentAction(ctx, 'dsh', 'uninstall');
   assert.equal(removed.ok, true, JSON.stringify(removed.error));
-  assert.deepEqual(argv(w.calls), ['dsh plugin --profile desktop remove dsh-open-artifacts']);
+  assert.deepEqual(argv(w.calls), ['dsh plugin --profile desktop remove dsh-open-handoff']);
   assert.equal(removed.app?.plugin.state, 'absent');
 });
 
 test('dsh: the old name goes after the new one, in its own profile; a link: dependency is never changed; no dsh on PATH', async () => {
-  const w = world();
-  writeJsonAt(join(dshProfile(w), 'package.json'), { name: 'dsh-profile-desktop', private: true });
-  const work = join(w.userHome, '.dsh', 'profiles', 'work');
-  writeJsonAt(join(work, 'package.json'), { dependencies: { 'dsh-open-artifact': '^0.21.0' } });
-  writeJsonAt(join(work, 'node_modules', 'dsh-open-artifact', 'package.json'), { name: 'dsh-open-artifact', version: '0.21.0' });
-  const ctx = onMac(w, 'DeepSeek Harness.app', DSH_CLI);
-  const migrated = await runAgentAction(ctx, 'dsh', 'migrate');
-  assert.equal(migrated.ok, true, JSON.stringify(migrated.error));
-  assert.deepEqual(argv(w.calls), ['dsh plugin --profile desktop add dsh-open-artifacts@0.25.0', 'dsh plugin --profile work remove dsh-open-artifact']);
-  assert.equal(migrated.app?.plugin.legacy, null);
-
   const dev = world();
   dev.plant('dsh/link');
-  writeJsonAt(join(dev.other, 'dsh', 'package.json'), { name: 'dsh-open-artifacts', version: '0.24.0' });
+  writeJsonAt(join(dev.other, 'dsh', 'package.json'), { name: 'dsh-open-handoff', version: '0.24.0' });
   const devCtx = onMac(dev, 'DeepSeek Harness.app', DSH_CLI);
   assert.deepEqual((await statusOf(devCtx, 'dsh')).actions, ['guide']);
   assert.equal((await runAgentAction(devCtx, 'dsh', 'update')).error?.code, 'dev_install');
@@ -491,22 +440,22 @@ test('dsh: npm’s dsh on PATH adds to the web profile (made on its first add), 
   w.calls.length = 0;
   const installed = await runAgentAction(w.ctx, 'dsh', 'install');
   assert.equal(installed.ok, true, JSON.stringify(installed.error));
-  assert.deepEqual(argv(w.calls), ['dsh-cli plugin --profile web add dsh-open-artifacts@0.25.0']);
-  assert.deepEqual(installed.app?.plugin, { state: 'current', version: '0.25.0', path: join(webProfile(w), 'node_modules', 'dsh-open-artifacts'), source: 'npm', legacy: null });
+  assert.deepEqual(argv(w.calls), ['dsh-cli plugin --profile web add dsh-open-handoff@0.25.0']);
+  assert.deepEqual(installed.app?.plugin, { state: 'current', version: '0.25.0', path: join(webProfile(w), 'node_modules', 'dsh-open-handoff'), source: 'npm' });
   assert.deepEqual(installed.next, [{ code: 'dsh-profile-restart', args: { profile: 'web' } }]);
   assert.equal(agentText(installed.next[0]!), 'If dsh web is running, stop it and start it again.');
 
   w.calls.length = 0;
   assert.equal((await runAgentAction(w.withVersion('0.25.1'), 'dsh', 'update')).app?.plugin.version, '0.25.1');
-  assert.deepEqual(argv(w.calls), ['dsh-cli plugin --profile web add dsh-open-artifacts@0.25.1']);
+  assert.deepEqual(argv(w.calls), ['dsh-cli plugin --profile web add dsh-open-handoff@0.25.1']);
   w.calls.length = 0;
   assert.equal((await runAgentAction(w.ctx, 'dsh', 'uninstall')).app?.plugin.state, 'absent');
-  assert.deepEqual(argv(w.calls), ['dsh-cli plugin --profile web remove dsh-open-artifacts']);
+  assert.deepEqual(argv(w.calls), ['dsh-cli plugin --profile web remove dsh-open-handoff']);
 
   // The package in the desktop profile: only the app's own command line changes it, and it is not here.
   const desktop = world({ programs: ['dsh', 'pnpm'] });
-  writeJsonAt(join(dshProfile(desktop), 'package.json'), { dependencies: { 'dsh-open-artifacts': '^0.24.0' } });
-  writeJsonAt(join(dshProfile(desktop), 'node_modules', 'dsh-open-artifacts', 'package.json'), { name: 'dsh-open-artifacts', version: '0.24.0' });
+  writeJsonAt(join(dshProfile(desktop), 'package.json'), { dependencies: { 'dsh-open-handoff': '^0.24.0' } });
+  writeJsonAt(join(dshProfile(desktop), 'node_modules', 'dsh-open-handoff', 'package.json'), { name: 'dsh-open-handoff', version: '0.24.0' });
   const refused = await runAgentAction(desktop.ctx, 'dsh', 'update');
   assert.equal(refused.error?.code, 'dsh_desktop_profile');
   assert.equal(refused.error?.message, 'Only DeepSeek Harness’s own command line changes its desktop profile, and it was not found.');
@@ -524,7 +473,7 @@ test('dsh: a dsh on PATH that links to the app’s own (as /usr/local/bin/dsh do
   symlinkSync(own, onPath);
   const result = await runAgentAction(w.ctx, 'dsh', 'install');
   assert.equal(result.ok, true, JSON.stringify(result.error));
-  assert.deepEqual(argv(w.calls), ['dsh plugin --profile desktop add dsh-open-artifacts@0.25.0']);
+  assert.deepEqual(argv(w.calls), ['dsh plugin --profile desktop add dsh-open-handoff@0.25.0']);
   assert.deepEqual(result.next, [{ code: 'dsh-restart' }]);
 });
 
@@ -542,7 +491,7 @@ test('orca: not running, it is opened in the background first; the first install
   assert.ok(fingerprint, asked.error!.message);
   assert.equal(asked.error?.message, `Orca asks you to approve what the plugin may do (trusted-worker: agent:read, workspace:read): run again with --approve ${fingerprint}.`);
   // Asking whether Orca runs is not a step; opening it is.
-  assert.deepEqual(argv(w.calls), ['orca status --json', 'orca open --json', 'orca plugin install openartifactsai/open-artifacts-orca@v0.25.0 --json']);
+  assert.deepEqual(argv(w.calls), ['orca status --json', 'orca open --json', 'orca plugin install ianmaciel7/open-handoff@v0.25.0 --json']);
   assert.deepEqual(labels(asked), ['step-app-open', 'step-plugin-install']);
   assert.deepEqual(asked.steps.map((step) => step.code), [0, 3]);
   assert.equal(asked.app?.plugin.state, 'absent');
@@ -551,7 +500,7 @@ test('orca: not running, it is opened in the background first; the first install
   w.calls.length = 0;
   const approved = await runAgentAction(ctx, 'orca', 'install', { approve: fingerprint });
   assert.equal(approved.ok, true, JSON.stringify(approved.error));
-  assert.deepEqual(argv(w.calls), ['orca status --json', `orca plugin install openartifactsai/open-artifacts-orca@v0.25.0 --json --approve ${fingerprint}`]);
+  assert.deepEqual(argv(w.calls), ['orca status --json', `orca plugin install ianmaciel7/open-handoff@v0.25.0 --json --approve ${fingerprint}`]);
   assert.deepEqual(labels(approved), ['step-plugin-install']);
   assert.equal(approved.app?.plugin.state, 'current');
   assert.equal(approved.app?.plugin.source, 'git');
@@ -561,7 +510,7 @@ test('orca: not running, it is opened in the background first; the first install
   const later = onMac(w, 'Orca.app', ORCA_CLI, w.withVersion('0.26.0'));
   const updated = await runAgentAction(later, 'orca', 'update');
   assert.equal(updated.ok, true, JSON.stringify(updated.error));
-  assert.deepEqual(argv(w.calls), ['orca status --json', 'orca plugin install openartifactsai/open-artifacts-orca@v0.26.0 --json']);
+  assert.deepEqual(argv(w.calls), ['orca status --json', 'orca plugin install ianmaciel7/open-handoff@v0.26.0 --json']);
   assert.equal(updated.app?.plugin.version, '0.26.0');
 
   // Closed again: an update opens it too, and so does an uninstall.
@@ -569,14 +518,14 @@ test('orca: not running, it is opened in the background first; the first install
   w.calls.length = 0;
   const reopened = await runAgentAction(onMac(w, 'Orca.app', ORCA_CLI, w.withVersion('0.27.0')), 'orca', 'update');
   assert.equal(reopened.ok, true, JSON.stringify(reopened.error));
-  assert.deepEqual(argv(w.calls), ['orca status --json', 'orca open --json', 'orca plugin install openartifactsai/open-artifacts-orca@v0.27.0 --json']);
+  assert.deepEqual(argv(w.calls), ['orca status --json', 'orca open --json', 'orca plugin install ianmaciel7/open-handoff@v0.27.0 --json']);
   assert.deepEqual(labels(reopened), ['step-app-open', 'step-plugin-update']);
 
   rmSync(join(orcaDir(w), 'orca-runtime.json'));
   w.calls.length = 0;
   const removed = await runAgentAction(later, 'orca', 'uninstall');
   assert.equal(removed.ok, true, JSON.stringify(removed.error));
-  assert.deepEqual(argv(w.calls), ['orca status --json', 'orca open --json', 'orca plugin uninstall openartifactsai.open-artifacts --json']);
+  assert.deepEqual(argv(w.calls), ['orca status --json', 'orca open --json', 'orca plugin uninstall ianmaciel7.open-handoff --json']);
   assert.equal(removed.app?.plugin.state, 'absent');
 });
 
@@ -589,7 +538,7 @@ test('orca: when it cannot be opened, or its status cannot be read, the install 
   assert.equal(closed.ok, false);
   assert.equal(closed.error?.code, 'app_not_running');
   assert.equal(closed.error?.message, 'Orca is not running: open it, then run again.');
-  assert.deepEqual(argv(w.calls), ['orca status --json', 'orca open --json', 'orca plugin install openartifactsai/open-artifacts-orca@v0.25.0 --json']);
+  assert.deepEqual(argv(w.calls), ['orca status --json', 'orca open --json', 'orca plugin install ianmaciel7/open-handoff@v0.25.0 --json']);
   // The step that failed first, which the page shows, is the open.
   assert.deepEqual(labels(closed), ['step-app-open', 'step-plugin-install']);
   assert.deepEqual(closed.steps.map((step) => step.code), [1, 1]);
@@ -621,7 +570,7 @@ test('orca: another repository’s plugin needs --replace and goes only once our
   const w = world();
   writeJsonAt(join(orcaDir(w), 'plugins', 'plugins.lock.json'), {
     version: 1,
-    plugins: { 'fork.open-artifacts': { pluginKey: 'fork.open-artifacts', version: '0.24.0', source: { kind: 'git', url: 'https://github.com/fork/open-artifacts-orca' } } },
+    plugins: { 'fork.open-handoff': { pluginKey: 'fork.open-handoff', version: '0.24.0', source: { kind: 'git', url: 'https://github.com/fork/open-handoff-orca' } } },
   });
   orcaRunning(w);
   const ctx = onMac(w, 'Orca.app', ORCA_CLI);
@@ -633,27 +582,13 @@ test('orca: another repository’s plugin needs --replace and goes only once our
   // Approval still to give: the fork stays.
   const asked = await runAgentAction(ctx, 'orca', 'repair', { replace: true });
   assert.equal(asked.error?.code, 'needs_approval');
-  assert.deepEqual(argv(w.calls), ['orca status --json', 'orca plugin install openartifactsai/open-artifacts-orca@v0.25.0 --json']);
+  assert.deepEqual(argv(w.calls), ['orca status --json', 'orca plugin install ianmaciel7/open-handoff@v0.25.0 --json']);
   const fingerprint = /--approve (\S+?)\.$/.exec(asked.error!.message)![1]!;
   w.calls.length = 0;
   const replaced = await runAgentAction(ctx, 'orca', 'repair', { replace: true, approve: fingerprint });
   assert.equal(replaced.ok, true, JSON.stringify(replaced.error));
-  assert.deepEqual(argv(w.calls), ['orca status --json', `orca plugin install openartifactsai/open-artifacts-orca@v0.25.0 --json --approve ${fingerprint}`, 'orca plugin uninstall fork.open-artifacts --json']);
+  assert.deepEqual(argv(w.calls), ['orca status --json', `orca plugin install ianmaciel7/open-handoff@v0.25.0 --json --approve ${fingerprint}`, 'orca plugin uninstall fork.open-handoff --json']);
 
-  const legacy = world();
-  legacy.plant('orca/legacy');
-  orcaRunning(legacy);
-  const old = onMac(legacy, 'Orca.app', ORCA_CLI);
-  const first = await runAgentAction(old, 'orca', 'migrate');
-  assert.equal(first.error?.code, 'needs_approval');
-  assert.equal((await statusOf(old, 'orca')).plugin.state, 'legacy', 'the old one stays until the new one is in');
-  const print = /--approve (\S+?)\.$/.exec(first.error!.message)![1]!;
-  legacy.calls.length = 0;
-  const migrated = await runAgentAction(old, 'orca', 'migrate', { approve: print });
-  assert.equal(migrated.ok, true, JSON.stringify(migrated.error));
-  // Asked once for the whole migration.
-  assert.deepEqual(argv(legacy.calls), ['orca status --json', `orca plugin install openartifactsai/open-artifacts-orca@v0.25.0 --json --approve ${print}`, 'orca plugin uninstall someone.open-artifact --json']);
-  assert.equal(migrated.app?.plugin.legacy, null);
 });
 
 // ---- the command line and update --all
@@ -674,7 +609,7 @@ test('--approve is the person’s: it is in the command an agent session is refu
     }),
     /refused/,
   );
-  assert.deepEqual(asked, ['open-artifacts agents install orca --approve ap1-123']);
+  assert.deepEqual(asked, ['open-handoff agents install orca --approve ap1-123']);
   await assert.rejects(agentsCommand('install', { args: ['orca', '--approve'], out: () => undefined, personOnly: () => undefined, context: () => ctx }), /--approve needs a value/);
 
   const all = world({ programs: ['pi', 'omp', 'opencode'] });
@@ -689,9 +624,9 @@ test('--approve is the person’s: it is in the command an agent session is refu
     ['opencode', true],
   ]);
   assert.deepEqual(argv(all.calls).filter((line) => !line.endsWith(' --version')), [
-    'pi install npm:pi-open-artifacts@0.25.1',
-    'omp plugin install omp-open-artifacts@0.25.1',
-    'opencode plugin remove opencode-open-artifacts@0.25.0',
-    'opencode plugin add opencode-open-artifacts@0.25.1',
+    'pi install npm:pi-open-handoff@0.25.1',
+    'omp plugin install omp-open-handoff@0.25.1',
+    'opencode plugin remove opencode-open-handoff@0.25.0',
+    'opencode plugin add opencode-open-handoff@0.25.1',
   ]);
 });

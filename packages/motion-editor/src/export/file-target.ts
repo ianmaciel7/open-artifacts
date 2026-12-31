@@ -1,5 +1,5 @@
 import { uiText } from '../i18n/labels.ts';
-import type { MovieDestination } from '@openartifactsai/motion-export';
+import type { MovieDestination } from '@openhandoff/motion-export';
 import { maybeSession } from '../host/session.ts';
 
 type SavePicker = (options: {

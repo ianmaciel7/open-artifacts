@@ -688,7 +688,7 @@ export interface LinkElement extends ElementBase {
   type: 'link';
   x: number;
   y: number;
-  /** `#element=<id>`, `#page-<id>`, `open-artifacts://artifact/<id>` (optionally `#<place>`) or an `http(s)` URL. */
+  /** `#element=<id>`, `#page-<id>`, `open-handoff://artifact/<id>` (optionally `#<place>`) or an `http(s)` URL. */
   href: string;
   title?: string;
   kind?: LinkKind;

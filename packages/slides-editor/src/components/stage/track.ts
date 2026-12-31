@@ -4,7 +4,7 @@
  * under it, and Escape.
  */
 
-import { dragCover, type DragCoverCursor } from '@openartifactsai/ui/drag-cover';
+import { dragCover, type DragCoverCursor } from '@openhandoff/ui/drag-cover';
 import { edgePan, type ScreenArea } from './edge-pan.ts';
 
 /** Where the pointer is, with the keys held. */

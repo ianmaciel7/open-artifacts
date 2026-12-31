@@ -24,7 +24,7 @@
  * - Moving something out of a shared folder (the person's, confirmed) takes it off the site at once; an artifact in the
  *   trash leaves every shared copy at once and comes back when it is restored.
  *
- * Inside an agent's session (the caller's word, `X-Open-Artifacts-Agent`) sharing, `follow: 'auto'` and a share's
+ * Inside an agent's session (the caller's word, `X-Open-Handoff-Agent`) sharing, `follow: 'auto'` and a share's
  * `auto` are refused: they are the person's. Each send's progress goes to the daemon's pages as `folders/progress`; a
  * change of a folder comes as `folders/changed` from the folder store.
  */
@@ -33,7 +33,7 @@ import { createHash } from 'node:crypto';
 import { isAbsolute, relative, resolve } from 'node:path';
 import {
   FOLDER_ERRORS,
-  OpenArtifactsError,
+  OpenHandoffError,
   WEB_FOLDER_LIMITS,
   WEB_SHARE_DISABLED,
   artifactIdOf,
@@ -75,7 +75,7 @@ import {
   type WebFolder,
   type WebFolderCreate,
   type WebShareErrorDetail,
-} from '@openartifactsai/protocol';
+} from '@openhandoff/protocol';
 import type { FolderStore } from './folders.ts';
 import type { LinkHub } from './link.ts';
 import { personDecides, personStep } from './person-step.ts';
@@ -168,12 +168,12 @@ const ROLES: readonly ShareRole[] = ['viewer', 'commenter', 'editor'];
 const message = (error: unknown): string => (error as Error)?.message ?? String(error);
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
 const now = (): string => new Date().toISOString();
-const asError = (error: unknown): OpenArtifactsError => (error instanceof OpenArtifactsError ? error : new OpenArtifactsError((error as OpenArtifactsError)?.code ?? 'error', message(error)));
+const asError = (error: unknown): OpenHandoffError => (error instanceof OpenHandoffError ? error : new OpenHandoffError((error as OpenHandoffError)?.code ?? 'error', message(error)));
 
-const notGranted = (what: string): OpenArtifactsError =>
-  new OpenArtifactsError('not_granted', personDecides(`${what} is`, 'sharing', 'run open-artifacts folder in their own terminal, or use the Library'), { status: 403 });
+const notGranted = (what: string): OpenHandoffError =>
+  new OpenHandoffError('not_granted', personDecides(`${what} is`, 'sharing', 'run open-handoff folder in their own terminal, or use the Library'), { status: 403 });
 
-const notFolder = (id: unknown): OpenArtifactsError => new OpenArtifactsError(FOLDER_ERRORS.notFound, `No folder ${JSON.stringify(id)}.`, { status: 404, fix: 'open-artifacts folder list shows the folders.' });
+const notFolder = (id: unknown): OpenHandoffError => new OpenHandoffError(FOLDER_ERRORS.notFound, `No folder ${JSON.stringify(id)}.`, { status: 404, fix: 'open-handoff folder list shows the folders.' });
 
 /** Whether an artifact belongs to a source: a project's (made for it, or kept inside its folder) or one session's. */
 export function sourceMatcher(source: FolderSource): (record: ArtifactRecord) => boolean {
@@ -192,10 +192,10 @@ export function sourceMatcher(source: FolderSource): (record: ArtifactRecord) =>
 /** A source a request names, checked: a project's folder is absolute. */
 export function checkedSource(raw: unknown): FolderSource | undefined {
   if (raw === undefined || raw === null) return undefined;
-  const bad = (): OpenArtifactsError => new OpenArtifactsError('invalid_argument', 'source: { kind: "project", project } or { kind: "session", harness, session }.');
+  const bad = (): OpenHandoffError => new OpenHandoffError('invalid_argument', 'source: { kind: "project", project } or { kind: "session", harness, session }.');
   if (!isRecord(raw)) throw bad();
   if (raw.kind === 'project' && typeof raw.project === 'string' && raw.project.trim()) {
-    if (!isAbsolute(raw.project)) throw new OpenArtifactsError('invalid_argument', 'source.project: an absolute folder.');
+    if (!isAbsolute(raw.project)) throw new OpenHandoffError('invalid_argument', 'source.project: an absolute folder.');
     return { kind: 'project', project: resolve(raw.project) };
   }
   if (raw.kind === 'session' && typeof raw.harness === 'string' && raw.harness && typeof raw.session === 'string' && raw.session) {
@@ -344,7 +344,7 @@ export class FolderShares {
   /** `POST folders.suggestions.dismiss`: these are not suggested again. */
   dismiss(body: Record<string, unknown>): { id: string; suggestions: FolderSuggestion[] } {
     const record = this.require(body.id);
-    if (!Array.isArray(body.artifacts)) throw new OpenArtifactsError('invalid_argument', 'artifacts: a list of artifact ids.');
+    if (!Array.isArray(body.artifacts)) throw new OpenHandoffError('invalid_argument', 'artifacts: a list of artifact ids.');
     const ids = body.artifacts.map((one) => artifactIdOf(one) ?? String(one));
     this.o.folders.patch(record.id, (r) => {
       const dismissed = r.dismissed ?? [];
@@ -381,7 +381,7 @@ export class FolderShares {
         .filter((a) => !(a.folderId && ids.has(a.folderId)))
         .map((a) => a.id);
     }
-    if (!Array.isArray(raw)) throw new OpenArtifactsError('invalid_argument', 'artifacts: a list of artifact ids.');
+    if (!Array.isArray(raw)) throw new OpenHandoffError('invalid_argument', 'artifacts: a list of artifact ids.');
     const out: string[] = [];
     for (const one of raw) {
       const id = this.o.store.require(one).id;
@@ -565,10 +565,10 @@ export class FolderShares {
    * must take folders that way (read again once when it seems not to), and a live site needs this computer signed in.
    */
   private async target(raw: unknown, rawSync: unknown, check = true, kept?: FolderShare): Promise<Target> {
-    if (rawSync !== undefined && rawSync !== null && rawSync !== '' && rawSync !== 'snapshot' && rawSync !== 'live') throw new OpenArtifactsError('invalid_argument', 'sync: snapshot or live.');
+    if (rawSync !== undefined && rawSync !== null && rawSync !== '' && rawSync !== 'snapshot' && rawSync !== 'live') throw new OpenHandoffError('invalid_argument', 'sync: snapshot or live.');
     const asked = rawSync === 'snapshot' || rawSync === 'live' ? rawSync : null;
     const id = raw === undefined || raw === null || raw === '' ? this.o.sites.defaultId() : raw;
-    if (!id) throw new OpenArtifactsError('invalid_argument', 'No site to share to: name one.', { fix: 'open-artifacts site list shows the sites; pass --site <name>.' });
+    if (!id) throw new OpenHandoffError('invalid_argument', 'No site to share to: name one.', { fix: 'open-handoff site list shows the sites; pass --site <name>.' });
     const entry = this.o.sites.require(id);
     const known = kept?.sync ?? (kept ? 'snapshot' : null);
     if (!check) return { entry, sync: asked ?? known ?? 'snapshot' };
@@ -590,39 +590,39 @@ export class FolderShares {
       sync = pick();
     }
     if (!sync) {
-      throw new OpenArtifactsError(FOLDER_ERRORS.unsupported, `${entry.id} does not take shared folders${asked ? ` as ${asked === 'live' ? 'live artifacts' : 'snapshots'}` : ''}.`, {
+      throw new OpenHandoffError(FOLDER_ERRORS.unsupported, `${entry.id} does not take shared folders${asked ? ` as ${asked === 'live' ? 'live artifacts' : 'snapshots'}` : ''}.`, {
         status: 400,
         fix: 'Share its artifacts one by one, or choose a site that takes folders.',
       });
     }
     if (sync === 'live' && (!entry.remote || !this.o.link?.remotes.get(entry.remote)?.refreshToken)) {
-      throw new OpenArtifactsError('unauthorized', `This computer is not signed in to ${entry.id} for live artifacts.`, { status: 401, fix: `open-artifacts site login ${entry.id}` });
+      throw new OpenHandoffError('unauthorized', `This computer is not signed in to ${entry.id} for live artifacts.`, { status: 401, fix: `open-handoff site login ${entry.id}` });
     }
     return { entry, sync };
   }
 
   /** The Link client of a live site. */
   private liveClient(entry: SiteEntry): ReturnType<NonNullable<FolderSharesOptions['link']>['foldersClient']> {
-    if (!this.o.link || !entry.remote) throw new OpenArtifactsError('unauthorized', `This computer is not signed in to ${entry.id} for live artifacts.`, { status: 401, fix: `open-artifacts site login ${entry.id}` });
+    if (!this.o.link || !entry.remote) throw new OpenHandoffError('unauthorized', `This computer is not signed in to ${entry.id} for live artifacts.`, { status: 401, fix: `open-handoff site login ${entry.id}` });
     return this.o.link.foldersClient(entry.remote);
   }
 
   /** A live site's refusal, with what to do when this computer's connection lacks the `share` scope. */
-  private liveRefusal(entry: SiteEntry, error: unknown): OpenArtifactsError {
+  private liveRefusal(entry: SiteEntry, error: unknown): OpenHandoffError {
     const e = asError(error);
     if (e.code !== 'scope_missing') return e;
     if (entry.remote) this.o.link?.forgetHello(entry.remote);
-    return new OpenArtifactsError('scope_missing', `This computer was connected to ${entry.id} before it could share folders there: connect it again to allow that.`, {
+    return new OpenHandoffError('scope_missing', `This computer was connected to ${entry.id} before it could share folders there: connect it again to allow that.`, {
       status: 403,
-      fix: `open-artifacts site login ${entry.id} (the person approves again).`,
+      fix: `open-handoff site login ${entry.id} (the person approves again).`,
     });
   }
 
   private requireEnabled(entry: SiteEntry): void {
     if (!this.o.sites.sharing().enabled) {
-      throw new OpenArtifactsError(WEB_SHARE_DISABLED, 'Sharing to the web is turned off on this computer (sharing.enabled is false).', {
+      throw new OpenHandoffError(WEB_SHARE_DISABLED, 'Sharing to the web is turned off on this computer (sharing.enabled is false).', {
         status: 403,
-        fix: personStep('settings', 'turn it on', 'The person turns it on in the settings (Sharing), or runs open-artifacts config set sharing.enabled true.'),
+        fix: personStep('settings', 'turn it on', 'The person turns it on in the settings (Sharing), or runs open-handoff config set sharing.enabled true.'),
       });
     }
     const off = this.o.sites.disabled(entry);
@@ -681,13 +681,13 @@ export class FolderShares {
   }
 
   /** A refusal for what the service would refuse whole: too many artifacts or subfolders, or levels. */
-  private tooLarge(content: FolderShareContent, sync: SyncMode): OpenArtifactsError | null {
+  private tooLarge(content: FolderShareContent, sync: SyncMode): OpenHandoffError | null {
     if (sync !== 'snapshot') return null;
     if (content.artifacts.length > WEB_FOLDER_LIMITS.items) {
-      return new OpenArtifactsError('too_large', `A shared folder holds at most ${WEB_FOLDER_LIMITS.items} artifacts; this one has ${content.artifacts.length}.`, { status: 413, current: { limit: 'folder_items', value: content.artifacts.length } });
+      return new OpenHandoffError('too_large', `A shared folder holds at most ${WEB_FOLDER_LIMITS.items} artifacts; this one has ${content.artifacts.length}.`, { status: 413, current: { limit: 'folder_items', value: content.artifacts.length } });
     }
     if (content.folders.length > WEB_FOLDER_LIMITS.subfolders) {
-      return new OpenArtifactsError('too_large', `A shared folder holds at most ${WEB_FOLDER_LIMITS.subfolders} subfolders; this one has ${content.folders.length}.`, { status: 413, current: { limit: 'folder_folders', value: content.folders.length } });
+      return new OpenHandoffError('too_large', `A shared folder holds at most ${WEB_FOLDER_LIMITS.subfolders} subfolders; this one has ${content.folders.length}.`, { status: 413, current: { limit: 'folder_folders', value: content.folders.length } });
     }
     return null;
   }
@@ -697,7 +697,7 @@ export class FolderShares {
     const record = this.require(rawId);
     const entry = (await this.target(rawSite, undefined, false)).entry;
     const kept = record.shares?.[entry.id];
-    let refusal: OpenArtifactsError | null = null;
+    let refusal: OpenHandoffError | null = null;
     let sync: SyncMode = rawSync === 'live' ? 'live' : 'snapshot';
     try {
       sync = (await this.target(entry.id, rawSync, true, kept)).sync;
@@ -736,7 +736,7 @@ export class FolderShares {
           if (facts.can_share) uploads.push({ artifact: artifact.id, files: facts.files, bytes: facts.bytes });
           else skipped.push({ item: artifact.id, kind: 'artifact', code: (facts.refusal?.code ?? 'error') as FolderLeftOutCode, message: facts.refusal?.message ?? 'It cannot be shared.' });
         } catch (error) {
-          skipped.push({ item: artifact.id, kind: 'artifact', code: ((error as OpenArtifactsError).code ?? 'error') as FolderLeftOutCode, message: message(error) });
+          skipped.push({ item: artifact.id, kind: 'artifact', code: ((error as OpenHandoffError).code ?? 'error') as FolderLeftOutCode, message: message(error) });
         }
       }
       if (!terms.terms_url) {
@@ -746,13 +746,13 @@ export class FolderShares {
     }
     const left = signedIn && !refusal ? await this.left(endpoint, 'shares') : null;
     if (!refusal && left !== null && uploads.length > left) {
-      refusal = new OpenArtifactsError('quota_exceeded', `Sharing it would upload ${uploads.length} artifact(s); the account has room for ${left} more share(s).`, {
+      refusal = new OpenHandoffError('quota_exceeded', `Sharing it would upload ${uploads.length} artifact(s); the account has room for ${left} more share(s).`, {
         status: 403,
         current: { limit: 'shares', value: uploads.length },
       });
     }
     if (!refusal && signedIn && !kept && (await this.left(endpoint, 'folders')) === 0) {
-      refusal = new OpenArtifactsError('quota_exceeded', 'The account has as many shared folders as it may: stop sharing one first.', { status: 403, current: { limit: 'folders', value: 1 } });
+      refusal = new OpenHandoffError('quota_exceeded', 'The account has as many shared folders as it may: stop sharing one first.', { status: 403, current: { limit: 'folders', value: 1 } });
     }
     return {
       ...base,
@@ -777,7 +777,7 @@ export class FolderShares {
   }
 
   /** One artifact that did not go, as the progress lists it. */
-  private failureOf(artifact: string, error: OpenArtifactsError): FolderShareFailure {
+  private failureOf(artifact: string, error: OpenHandoffError): FolderShareFailure {
     const title = this.o.store.get(artifact)?.title;
     return { artifact, ...(title ? { title } : {}), code: error.code as FolderLeftOutCode, message: error.message };
   }
@@ -822,7 +822,7 @@ export class FolderShares {
         const reading = Promise.resolve()
           .then(() => link.foldersClient(remote).folderShareView(share.id, { timeoutMs: 10_000 }))
           .catch((error) => {
-            if ((error as OpenArtifactsError).code === 'scope_missing') link.forgetHello(remote);
+            if ((error as OpenHandoffError).code === 'scope_missing') link.forgetHello(remote);
             this.o.log(`folders: could not read the sharing of ${id} on ${site}: ${message(error)}`);
             return undefined;
           });
@@ -843,10 +843,10 @@ export class FolderShares {
           const entry = this.o.sites.get(site);
           if (entry?.enabled === false) continue;
           try {
-            if (!entry) throw new OpenArtifactsError('not_found', `${site} is not on the list.`);
+            if (!entry) throw new OpenHandoffError('not_found', `${site} is not on the list.`);
             await this.liveClient(entry).folderShareView(share.id, { timeoutMs: 10_000 });
           } catch (error) {
-            if ((error as OpenArtifactsError).code === 'not_found' && entry) this.ended(record.id, site, share, 'gone');
+            if ((error as OpenHandoffError).code === 'not_found' && entry) this.ended(record.id, site, share, 'gone');
             else this.o.log(`folders: could not read ${record.id} on ${site}: ${message(error)}`);
           }
           continue;
@@ -855,7 +855,7 @@ export class FolderShares {
         try {
           remote = (await this.o.webShare.folderClient(share.endpoint).getFolder(share.id)).folder;
         } catch (error) {
-          if ((error as OpenArtifactsError).code !== 'not_found') {
+          if ((error as OpenHandoffError).code !== 'not_found') {
             this.o.log(`folders: could not read ${record.id} on ${site}: ${message(error)}`);
             continue;
           }
@@ -944,15 +944,15 @@ export class FolderShares {
     const kept = typeof siteId === 'string' ? record.shares?.[this.o.sites.get(siteId)?.id ?? siteId] : undefined;
     const { entry, sync } = await this.target(body.site, body.sync, true, kept);
     if (kept && (kept.sync ?? 'snapshot') !== sync) {
-      throw new OpenArtifactsError('conflict', `The folder ${record.id} is shared on ${entry.id} as ${kept.sync === 'live' ? 'live artifacts' : 'snapshots'} already.`, {
+      throw new OpenHandoffError('conflict', `The folder ${record.id} is shared on ${entry.id} as ${kept.sync === 'live' ? 'live artifacts' : 'snapshots'} already.`, {
         status: 409,
-        fix: `Stop it there first (open-artifacts folder share ${record.id} --stop --site ${entry.id}).`,
+        fix: `Stop it there first (open-handoff folder share ${record.id} --stop --site ${entry.id}).`,
       });
     }
     this.requireEnabled(entry);
     const bool = (value: unknown, field: string): boolean | undefined => {
       if (value === undefined || value === null) return undefined;
-      if (typeof value !== 'boolean') throw new OpenArtifactsError('invalid_argument', `${field}: true or false.`);
+      if (typeof value !== 'boolean') throw new OpenHandoffError('invalid_argument', `${field}: true or false.`);
       return value;
     };
     const options: SendOptions = {
@@ -972,7 +972,7 @@ export class FolderShares {
     const key = `${record.id} ${entry.id}`;
     const previous = this.running.get(key);
     if (previous) {
-      if (!options.extra) throw new OpenArtifactsError('conflict', `The folder ${record.id} is being sent to ${entry.id} already.`, { status: 409 });
+      if (!options.extra) throw new OpenHandoffError('conflict', `The folder ${record.id} is being sent to ${entry.id} already.`, { status: 409 });
       await previous.catch(() => undefined);
       if (this.closed) return this.liveView(record.id);
       // An artifact can move, go to the trash, or come back while the site is receiving the previous tree.
@@ -995,10 +995,10 @@ export class FolderShares {
     if (options.extra) plan = { ...plan, sends: plan.sends.filter((a) => options.extra!.has(a.id)) };
     if (sync === 'live') {
       const access = body.access === undefined || body.access === null ? undefined : body.access;
-      if (access !== undefined && !ACCESS.includes(access as FolderGeneralAccess)) throw new OpenArtifactsError('invalid_argument', 'access: restricted or link.');
+      if (access !== undefined && !ACCESS.includes(access as FolderGeneralAccess)) throw new OpenHandoffError('invalid_argument', 'access: restricted or link.');
       const role = body.role === undefined || body.role === null ? undefined : body.role;
-      if (role !== undefined && !ROLES.includes(role as ShareRole)) throw new OpenArtifactsError('invalid_argument', 'role: viewer, commenter or editor.');
-      if (role !== undefined && access !== undefined && access !== 'link') throw new OpenArtifactsError('invalid_argument', 'role is the role a link gives: with access link.');
+      if (role !== undefined && !ROLES.includes(role as ShareRole)) throw new OpenHandoffError('invalid_argument', 'role: viewer, commenter or editor.');
+      if (role !== undefined && access !== undefined && access !== 'link') throw new OpenHandoffError('invalid_argument', 'role is the role a link gives: with access link.');
       if (access !== undefined) options.access = access as FolderGeneralAccess;
       if (role !== undefined) {
         options.access = 'link';
@@ -1006,19 +1006,19 @@ export class FolderShares {
       }
     } else {
       if (body.access !== undefined || body.role !== undefined) {
-        throw new OpenArtifactsError('invalid_argument', 'A folder of snapshots is shared by its link: access and role are for a live site.');
+        throw new OpenHandoffError('invalid_argument', 'A folder of snapshots is shared by its link: access and role are for a live site.');
       }
       if (plan.sends.length) {
         const left = await this.left(entry.url!, 'shares');
         if (left !== null && plan.sends.length > left) {
-          throw new OpenArtifactsError('quota_exceeded', `Sharing it would upload ${plan.sends.length} artifact(s); the account at ${entry.id} has room for ${left} more share(s).`, {
+          throw new OpenHandoffError('quota_exceeded', `Sharing it would upload ${plan.sends.length} artifact(s); the account at ${entry.id} has room for ${left} more share(s).`, {
             status: 403,
             current: { limit: 'shares', value: plan.sends.length },
           });
         }
       }
       if (!kept && (await this.left(entry.url!, 'folders')) === 0) {
-        throw new OpenArtifactsError('quota_exceeded', `The account at ${entry.id} has as many shared folders as it may: stop sharing one first.`, { status: 403, current: { limit: 'folders', value: 1 } });
+        throw new OpenHandoffError('quota_exceeded', `The account at ${entry.id} has as many shared folders as it may: stop sharing one first.`, { status: 403, current: { limit: 'folders', value: 1 } });
       }
     }
     if (sync === 'live') await this.sendLive(record.id, entry, plan, options);
@@ -1046,7 +1046,7 @@ export class FolderShares {
     const remote = entry.remote!;
     const progress: FolderShareProgress = { phase: 'uploading', artifacts_done: 0, artifacts_total: plan.sends.length, current: null, error: null, code: null, failures: [], at: now() };
     this.setProgress(id, entry.id, progress);
-    let failure: OpenArtifactsError | null = null;
+    let failure: OpenHandoffError | null = null;
     const touched = new Set<string>();
     for (const artifact of plan.sends) {
       progress.current = artifact.id;
@@ -1124,7 +1124,7 @@ export class FolderShares {
     const endpoint = entry.url!;
     const progress: FolderShareProgress = { phase: 'uploading', artifacts_done: 0, artifacts_total: plan.sends.length, current: null, error: null, code: null, failures: [], at: now() };
     this.setProgress(id, entry.id, progress);
-    let failure: OpenArtifactsError | null = null;
+    let failure: OpenHandoffError | null = null;
     const touched = new Set<string>();
     for (const artifact of plan.sends) {
       progress.current = artifact.id;
@@ -1193,7 +1193,7 @@ export class FolderShares {
           revoked = changed.revoked;
           remote = changed.folder;
         } catch (error) {
-          const code = (error as OpenArtifactsError).code;
+          const code = (error as OpenHandoffError).code;
           if (code !== 'not_found' && code !== 'conflict') throw error;
           // Gone at the site (stopped elsewhere, taken down): made anew.
           const old = await client.getFolder(kept.id).then((got) => got.folder, () => null);
@@ -1237,32 +1237,32 @@ export class FolderShares {
     const record = this.require(body.id);
     const entry = (await this.target(body.site, undefined, false)).entry;
     const share = record.shares?.[entry.id];
-    if (!share) throw new OpenArtifactsError('not_found', `The folder ${record.id} is not shared on ${entry.id}.`, { status: 404 });
+    if (!share) throw new OpenHandoffError('not_found', `The folder ${record.id} is not shared on ${entry.id}.`, { status: 404 });
     this.requireEnabled(entry);
     const bool = (value: unknown, field: string): boolean | undefined => {
       if (value === undefined || value === null) return undefined;
-      if (typeof value !== 'boolean') throw new OpenArtifactsError('invalid_argument', `${field}: true or false.`);
+      if (typeof value !== 'boolean') throw new OpenHandoffError('invalid_argument', `${field}: true or false.`);
       return value;
     };
     const auto = bool(body.auto, 'auto');
     const allowCopy = bool(body.allow_copy, 'allow_copy');
     const said: string[] = [];
     if (share.sync === 'live') {
-      if (allowCopy !== undefined) throw new OpenArtifactsError('unsupported', `A folder on ${entry.id} holds live artifacts: there is no copying to set.`, { status: 422 });
+      if (allowCopy !== undefined) throw new OpenHandoffError('unsupported', `A folder on ${entry.id} holds live artifacts: there is no copying to set.`, { status: 422 });
       if (body.sharing !== undefined) {
-        if (!isRecord(body.sharing)) throw new OpenArtifactsError('invalid_argument', 'sharing: the change of its sharing on the site (access, members, links, reset, guests).');
+        if (!isRecord(body.sharing)) throw new OpenHandoffError('invalid_argument', 'sharing: the change of its sharing on the site (access, members, links, reset, guests).');
         const { id: _id, ...change } = body.sharing as Record<string, unknown>;
         for (const field of Object.keys(change)) {
-          if (!['access', 'members', 'links', 'reset', 'guests'].includes(field)) throw new OpenArtifactsError('invalid_argument', `sharing.${field}: a folder's sharing has access, members, links, reset and guests (removal only).`);
+          if (!['access', 'members', 'links', 'reset', 'guests'].includes(field)) throw new OpenHandoffError('invalid_argument', `sharing.${field}: a folder's sharing has access, members, links, reset and guests (removal only).`);
         }
-        if (change.access !== undefined && !ACCESS.includes(change.access as FolderGeneralAccess)) throw new OpenArtifactsError('invalid_argument', 'sharing.access: restricted or link.');
-        if (!Object.keys(change).length) throw new OpenArtifactsError('invalid_argument', 'sharing: nothing to change.');
+        if (change.access !== undefined && !ACCESS.includes(change.access as FolderGeneralAccess)) throw new OpenHandoffError('invalid_argument', 'sharing.access: restricted or link.');
+        if (!Object.keys(change).length) throw new OpenHandoffError('invalid_argument', 'sharing: nothing to change.');
         const remote = entry.remote;
         const access = remote && this.o.link ? (await this.o.link.hello(remote, 60_000, 5_000).catch(() => null), this.o.link.folderAccess(remote)) : null;
         if (!access?.offered) {
-          throw new OpenArtifactsError('unsupported', `${entry.id} does not let this computer change who may open a folder: it is set on the site.`, { status: 422, fix: 'Open it on the site and change its sharing there.' });
+          throw new OpenHandoffError('unsupported', `${entry.id} does not let this computer change who may open a folder: it is set on the site.`, { status: 422, fix: 'Open it on the site and change its sharing there.' });
         }
-        if (!access.scoped || !this.o.link?.remotes.get(remote!)?.refreshToken) throw this.liveRefusal(entry, new OpenArtifactsError('scope_missing', 'scope missing'));
+        if (!access.scoped || !this.o.link?.remotes.get(remote!)?.refreshToken) throw this.liveRefusal(entry, new OpenHandoffError('scope_missing', 'scope missing'));
         try {
           await this.liveClient(entry).changeFolderShare({ ...(change as Omit<FolderShareRequest, 'id'>), id: share.id });
         } catch (error) {
@@ -1271,7 +1271,7 @@ export class FolderShares {
         said.push(`its sharing on ${entry.id}`);
       }
     } else {
-      if (body.sharing !== undefined) throw new OpenArtifactsError('unsupported', `A folder of snapshots on ${entry.id} is shared by its link: only automatic updates and copying change.`, { status: 422 });
+      if (body.sharing !== undefined) throw new OpenHandoffError('unsupported', `A folder of snapshots on ${entry.id} is shared by its link: only automatic updates and copying change.`, { status: 422 });
       const failed: string[] = [];
       if (auto !== undefined || allowCopy !== undefined) {
         for (const [artifact, shareId] of Object.entries(share.members)) {
@@ -1288,7 +1288,7 @@ export class FolderShares {
       if (failed.length) {
         this.saveSettings(record.id, entry.id, auto, allowCopy);
         this.o.changed(Object.keys(share.members));
-        throw new OpenArtifactsError('error', `The settings changed for every artifact but ${failed.join(', ')}; try again.`, { status: 502 });
+        throw new OpenHandoffError('error', `The settings changed for every artifact but ${failed.join(', ')}; try again.`, { status: 502 });
       }
     }
     this.saveSettings(record.id, entry.id, auto, allowCopy);
@@ -1323,7 +1323,7 @@ export class FolderShares {
     const sites = Object.keys(record.shares ?? {});
     const entry = (await this.target(body.site ?? (sites.length === 1 ? sites[0] : undefined), undefined, false)).entry;
     const share = record.shares?.[entry.id];
-    if (!share) throw new OpenArtifactsError('not_found', `The folder ${record.id} is not shared on ${entry.id}.`, { status: 404 });
+    if (!share) throw new OpenHandoffError('not_found', `The folder ${record.id} is not shared on ${entry.id}.`, { status: 404 });
     const key = `${record.id} ${entry.id}`;
     clearTimeout(this.timers.get(key)?.timer);
     this.timers.delete(key);
@@ -1332,13 +1332,13 @@ export class FolderShares {
       try {
         await this.liveClient(entry).stopFolder(record.id);
       } catch (error) {
-        if ((error as OpenArtifactsError).code !== 'not_found') throw this.liveRefusal(entry, error);
+        if ((error as OpenHandoffError).code !== 'not_found') throw this.liveRefusal(entry, error);
       }
     } else {
       try {
         revoked = (await this.o.webShare.folderClient(share.endpoint).deleteFolder(share.id)).revoked;
       } catch (error) {
-        if ((error as OpenArtifactsError).code !== 'not_found') throw error;
+        if ((error as OpenHandoffError).code !== 'not_found') throw error;
       }
     }
     this.o.folders.patch(record.id, (r) => {
@@ -1361,23 +1361,23 @@ export class FolderShares {
     const record = this.require(body.id);
     const entry = (await this.target(body.site, undefined, false)).entry;
     const share = record.shares?.[entry.id];
-    if (!share) throw new OpenArtifactsError('not_found', `The folder ${record.id} is not shared on ${entry.id}.`, { status: 404 });
+    if (!share) throw new OpenHandoffError('not_found', `The folder ${record.id} is not shared on ${entry.id}.`, { status: 404 });
     const list = (raw: unknown, field: string): string[] => {
       if (raw === undefined || raw === null) return [];
-      if (!Array.isArray(raw)) throw new OpenArtifactsError('invalid_argument', `${field}: a list of artifact or folder ids.`);
+      if (!Array.isArray(raw)) throw new OpenHandoffError('invalid_argument', `${field}: a list of artifact or folder ids.`);
       return raw.map((one) => (typeof one === 'string' && one.startsWith('fld_') ? one : (artifactIdOf(one) ?? String(one))));
     };
     const exclude = list(body.exclude, 'exclude');
     const include = list(body.include, 'include');
-    if (!exclude.length && !include.length) throw new OpenArtifactsError('invalid_argument', 'exclude or include: the artifacts or subfolders to leave out, or to take back in.');
+    if (!exclude.length && !include.length) throw new OpenHandoffError('invalid_argument', 'exclude or include: the artifacts or subfolders to leave out, or to take back in.');
     const all = this.o.folders.list();
     const artifacts = this.nodes();
     const had = share.excluded ?? [];
     for (const item of exclude) {
-      if (!folderSubtreeHas(all, artifacts, record.id, item)) throw new OpenArtifactsError('not_found', `${item} is not in the folder's tree.`, { status: 404 });
+      if (!folderSubtreeHas(all, artifacts, record.id, item)) throw new OpenHandoffError('not_found', `${item} is not in the folder's tree.`, { status: 404 });
     }
     for (const item of include) {
-      if (!had.includes(item) && !folderSubtreeHas(all, artifacts, record.id, item)) throw new OpenArtifactsError('not_found', `${item} is neither in the folder's tree nor left out of it.`, { status: 404 });
+      if (!had.includes(item) && !folderSubtreeHas(all, artifacts, record.id, item)) throw new OpenHandoffError('not_found', `${item} is neither in the folder's tree nor left out of it.`, { status: 404 });
     }
     this.o.folders.patch(record.id, (r) => {
       const kept = r.shares?.[entry.id];

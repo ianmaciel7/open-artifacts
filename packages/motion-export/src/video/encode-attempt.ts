@@ -12,7 +12,7 @@ import { BASELINE_ONLY_ATTEMPTS, FIRST_ATTEMPT, encoderAttemptOptions, isQuality
 import type { EncoderAttempt, EncoderMemory } from './attempts.ts';
 import { avcDecodesInOrder, repairAvcColorSpace } from './avc.ts';
 import { onPhone, onWebKitPhone, stopIfLost, watchCanvasLoss } from '../canvas-loss.ts';
-import { undoubleAvcHeaders } from '@openartifactsai/editor-kit/video-codecs';
+import { undoubleAvcHeaders } from '@openhandoff/editor-kit/video-codecs';
 import type { VideoPlan } from './format.ts';
 import { createMp4Output, fileOutput } from './output.ts';
 

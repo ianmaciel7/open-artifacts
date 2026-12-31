@@ -33,8 +33,8 @@ import {
   LINK_FOLDER_ROUTES,
   type LinkFolderPutResult,
   type ShareRole,
-} from '@openartifactsai/protocol';
-import type { ShareChanges } from '@openartifactsai/host-plugin';
+} from '@openhandoff/protocol';
+import type { ShareChanges } from '@openhandoff/host-plugin';
 import { movePreview } from '../authz/folders.ts';
 import type { FolderRow } from '../catalog/folders.ts';
 import { httpError, json, readJson, type BaseCtx, type Router } from '../http.ts';

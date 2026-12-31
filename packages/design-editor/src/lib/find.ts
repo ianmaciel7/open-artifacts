@@ -1,7 +1,7 @@
 /** Search the words of the design. A result addresses a visible occurrence, never a substring of the serialized HTML. */
-import type { TemplateModel } from '@openartifactsai/dc';
-import { boardsOnPage, intersects, isLockedObject, notesOnPage, type Rect, type BoardEntry, type Canvas, type CanvasNote } from '@openartifactsai/design-core';
-import { excerpt } from '@openartifactsai/editor-kit';
+import type { TemplateModel } from '@openhandoff/dc';
+import { boardsOnPage, intersects, isLockedObject, notesOnPage, type Rect, type BoardEntry, type Canvas, type CanvasNote } from '@openhandoff/design-core';
+import { excerpt } from '@openhandoff/editor-kit';
 import { boardLines, type BoardWords, type TextOrigin } from './find-source.ts';
 import { searchText, substitute, wordPositions, WordLine, type Substitution } from './find-text.ts';
 import { inlineRuns, markdownBlocks, noteBounds } from './notes.ts';

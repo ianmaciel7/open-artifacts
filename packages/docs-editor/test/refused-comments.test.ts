@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'node:test';
-import { ArtifactError } from '@openartifactsai/runtime';
+import { ArtifactError } from '@openhandoff/runtime';
 import { copyRefused, dismissRefused, refusalAdvice, refusalReason, showRefused, suggestionReplyAdvice, useRefused } from '../src/comments/refused.ts';
 import { TEXT_GONE, TargetGone } from '../src/comments/target.ts';
 import { keepReplyDraft, noteOutcome, outcomeOf, replyTooLate, replyTooLateSaid, takeReplyDraft } from '../src/suggest/reply.ts';

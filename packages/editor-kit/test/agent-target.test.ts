@@ -5,7 +5,7 @@
 
 import assert from 'node:assert/strict';
 import { beforeEach, describe, it, test } from 'node:test';
-import type { AgentTarget, AgentTargetOffer, AgentTargetResult, CommentsCapability, CommentThread, ShellAgentTarget } from '@openartifactsai/runtime';
+import type { AgentTarget, AgentTargetOffer, AgentTargetResult, CommentsCapability, CommentThread, ShellAgentTarget } from '@openhandoff/runtime';
 import { agentTargetOf, applyAgentTarget, chooseAgentTarget, createComments, dropAgentTarget, followAgentTarget, openAgentAgain, openFreshAgent, queuedNote, renameMention, sentNotice, useAgentTargets, type CommentsAdapter } from '../src/index.ts';
 
 const CODEX: AgentTarget = { pick: 'p1', kind: 'session', label: 'Fix the header', agentName: 'Codex', note: 'Codex takes the artifact.' } as AgentTarget;

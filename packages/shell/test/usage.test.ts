@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { ArtifactUsageSummary, ModelsListResponse, SampleUsageRecord, SampleUsageTotals, SampleUsedEvent, ShellBoot } from '@openartifactsai/protocol';
+import type { ArtifactUsageSummary, ModelsListResponse, SampleUsageRecord, SampleUsageTotals, SampleUsedEvent, ShellBoot } from '@openhandoff/protocol';
 import { translate, type MessageKey } from '../src/lib/i18n.ts';
 import {
   accuracyNotes,
@@ -29,7 +29,7 @@ import {
   usageRows,
   type UsageRow,
 } from '../src/lib/usage.ts';
-import { alwaysAllowOf, alwaysAllowRequest, alwaysSourceOf, limitsRequestOf, typeAllowancesOf } from '@openartifactsai/library-page/settings';
+import { alwaysAllowOf, alwaysAllowRequest, alwaysSourceOf, limitsRequestOf, typeAllowancesOf } from '@openhandoff/library-page/settings';
 import { settingsOfHash } from '../src/home/library/page.ts';
 import { siteSettingsHash } from '../src/home/site-library.ts';
 import { badgeOf, badgeText, hostTakesUsage, modelNoticeMessage, modelUseMessage, noticeAfter, noticeInPage, noticeOnEvent, type UsageNotice } from '../src/shell/usage.ts';
@@ -276,14 +276,14 @@ describe('a view without the bar: the host hears about model use', () => {
   const notice = (patch: Partial<UsageNotice> = {}): UsageNotice => ({ artifactId: 'art_1', source: 'Claude Code', scope: 'type', state: 'shown', ...patch });
 
   it('model_use: today’s calls and tokens, null when none were reported, approx when some were estimated', () => {
-    assert.deepEqual(modelUseMessage(used({ running: 1 })), { openArtifacts: 'model_use', artifact: '', source: 'Claude Code', running: 1, calls: 12, tokens: 34_000, approx: false });
+    assert.deepEqual(modelUseMessage(used({ running: 1 })), { openHandoff: 'model_use', artifact: '', source: 'Claude Code', running: 1, calls: 12, tokens: 34_000, approx: false });
     assert.equal(modelUseMessage(used({ today: totals({ calls: 3, unreported: 3 }) })).tokens, null);
     assert.equal(modelUseMessage(used({ today: totals({ calls: 3, input: 10, estimated: 1 }) })).approx, true);
     assert.equal(modelUseMessage(used({ today: totals({ calls: 3, input: 10, unreported: 1 }) })).approx, true, 'some calls count without tokens');
   });
 
   it('model_notice: when the notice opens for this artifact, once', () => {
-    assert.deepEqual(modelNoticeMessage(null, notice(), 'art_1'), { openArtifacts: 'model_notice', artifact: '', source: 'Claude Code', scope: 'type' });
+    assert.deepEqual(modelNoticeMessage(null, notice(), 'art_1'), { openHandoff: 'model_notice', artifact: '', source: 'Claude Code', scope: 'type' });
     assert.equal(modelNoticeMessage(notice(), notice({ state: 'busy' }), 'art_1'), null);
     assert.equal(modelNoticeMessage(notice(), notice(), 'art_1'), null, 'already said');
     assert.equal(modelNoticeMessage(null, notice({ artifactId: 'art_2' }), 'art_1'), null);
@@ -433,7 +433,7 @@ describe('the usage table', () => {
     assert.equal(parsed.exportedAt, '2026-11-28T12:00:00.000Z');
     assert.equal(parsed.artifacts.length, 3);
     assert.equal(parsed.artifacts[1]!.total.input, 5000);
-    assert.equal(usageFileName('csv', new Date(2026, 10, 8)), 'open-artifacts-usage-2026-11-08.csv');
+    assert.equal(usageFileName('csv', new Date(2026, 10, 8)), 'open-handoff-usage-2026-11-08.csv');
   });
 });
 

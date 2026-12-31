@@ -1,5 +1,5 @@
-import { filmSeconds, playSeconds } from '@openartifactsai/motion-core';
-import type { FilmSeconds, PlaySeconds } from '@openartifactsai/motion-core';
+import { filmSeconds, playSeconds } from '@openhandoff/motion-core';
+import type { FilmSeconds, PlaySeconds } from '@openhandoff/motion-core';
 
 /**
  * How the film's own time is played. Sound is recorded in film time and heard in play time.

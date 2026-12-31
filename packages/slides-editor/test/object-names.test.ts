@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { BoxNode, ChartSpec, ImageNode, SlideNode, TextNode } from '@openartifactsai/slides-core';
+import type { BoxNode, ChartSpec, ImageNode, SlideNode, TextNode } from '@openhandoff/slides-core';
 import { deletedObjectsWords, enterHint, objectKind, objectName, selectedObjectsWords } from '../src/lib/object-names.ts';
 
 const text = (tag: TextNode['tag'], words: string): TextNode => ({ kind: 'text', tag, runs: words ? [{ text: words }] : [], style: {} });
@@ -70,7 +70,7 @@ describe('object names', () => {
   });
 
   it('tells a live artifact from a link to one when it goes', () => {
-    const card = (live?: 'read'): BoxNode => ({ kind: 'box', group: true, style: {}, artifact: { href: 'open-artifacts://artifact/art_0123456789', ...(live ? { live } : {}) }, children: [text('p', 'Plan')] });
+    const card = (live?: 'read'): BoxNode => ({ kind: 'box', group: true, style: {}, artifact: { href: 'open-handoff://artifact/art_0123456789', ...(live ? { live } : {}) }, children: [text('p', 'Plan')] });
     assert.equal(deletedObjectsWords(1, card('read')), 'Live artifact removed');
     assert.equal(deletedObjectsWords(1, card()), 'Artifact link deleted');
     assert.equal(deletedObjectsWords(1, { kind: 'box', group: true, style: {}, children: [] }), 'Group deleted');

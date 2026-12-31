@@ -6,7 +6,7 @@
  * The Node host fills it with `nodeLinkServices` (`node/link.ts`); tests may pass fakes.
  */
 
-import type { LinkFile, LinkWrite, LinkWriteResult, StoreApplyRequest } from '@openartifactsai/protocol';
+import type { LinkFile, LinkWrite, LinkWriteResult, StoreApplyRequest } from '@openhandoff/protocol';
 import type { HostEvents } from '../events.ts';
 import type { SiteTypeCandidate, SiteTypeRow } from '../catalog/site-types.ts';
 import type { AccessCache, PrincipalRef } from '../authz/access.ts';
@@ -72,7 +72,7 @@ export interface LinkServices {
   titles?: import('../titles.ts').SiteTitles;
   files: ArtifactFiles;
   /**
-   * Unpacks an archive into the new artifact's folder; answers its type and a title. Refuses (an `OpenArtifactsError`)
+   * Unpacks an archive into the new artifact's folder; answers its type and a title. Refuses (an `OpenHandoffError`)
    * anything that is not an artifact archive; `exists` (409) when the folder is there already.
    */
   importArchive(artifactId: string, bytes: Uint8Array): Promise<{ type: string; title: string }>;
@@ -133,7 +133,7 @@ export interface LinkShareServices {
 export interface SiteTypeServices {
   /**
    * Reads and checks a package (what `types install` checks, and that it is a type a site runs: a page type, with
-   * an `index.html` declaration and no server of its own); nothing is kept. Refuses with an `OpenArtifactsError`.
+   * an `index.html` declaration and no server of its own); nothing is kept. Refuses with an `OpenHandoffError`.
    */
   read(bytes: Uint8Array): Promise<SiteTypeCandidate>;
   /** Keeps a checked package's bytes and unpacked files as `uid`'s `version` (replacing what that version had). */
@@ -182,7 +182,7 @@ export const LINK_SCOPE = 'link';
  * The scope that lets a Link token read and change the sharing of its person's own artifacts (`link.share`). A device
  * approval grants it beside {@link LINK_SCOPE}; tokens approved before, and preset tokens, do not have it.
  */
-export { LINK_SHARE_SCOPE } from '@openartifactsai/protocol';
+export { LINK_SHARE_SCOPE } from '@openhandoff/protocol';
 /** How long an access token lasts: 1 hour. */
 export const LINK_ACCESS_TTL_MS = 3600_000;
 /** How long a refresh token lasts from its last use: 90 days. */

@@ -1,4 +1,4 @@
-import type { DeckSize, Slide } from '@openartifactsai/slides-core';
+import type { DeckSize, Slide } from '@openhandoff/slides-core';
 import type { ImportMessage } from './import-messages.ts';
 
 /** Names a slide by its number in the file. */

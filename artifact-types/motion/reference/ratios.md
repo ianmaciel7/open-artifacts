@@ -42,7 +42,7 @@ The layout of every extra shape lives in `modules/shared-<n>-ratios.js` (`kind` 
 highest `shared-<n>-…` (or 1), and sent whole in one `set`. In it, `home` names the film's own shape (a shape the table lacks is
 written as its size, `'1920x822'`). The module sets `W.aspect` to the shape now playing. At `home` it stops there;
 at any other shape it adds that shape's CSS and puts its per-scene values into `W.plan`. A shape beyond the four needs
-its size in the module's `sizes` table (`'21:9': '1920x822'`; `open-artifacts stills --ratio 21:9 --json` reports the
+its size in the module's `sizes` table (`'21:9': '1920x822'`; `open-handoff stills --ratio 21:9 --json` reports the
 size it drew at), or it plays the own layout. Scenes ask `W.byRatio(value, {"9:16": …})` for a number: the entry for
 the shape being played if there is one, otherwise `value`.
 
@@ -167,7 +167,7 @@ TikTok: vertical). The first batch already lists the rest in `"ratios"`. Each sc
 time it is planned, the ratios module comes right after the kit as `shared-2-ratios.js` (number 1 stays the kit's), and
 scenes use `W.byRatio` for their pixel values. The own shape gets the look of look.md. Each other shape is then checked once, and again after a mend, over
 and above look.md's three looks: by `snapshot` while the page is showing that shape (the view context names the shape
-on show, as `"ratio": "9:16"`; none means the own shape), by `open-artifacts stills --ratio 9:16` (with `--version
+on show, as `"ratio": "9:16"`; none means the own shape), by `open-handoff stills --ratio 9:16` (with `--version
 <id>` for another version), or else scene by scene in thought against the numbers above.
 
 ## A shape added to a finished film

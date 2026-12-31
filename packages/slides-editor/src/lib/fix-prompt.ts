@@ -7,8 +7,8 @@
  * conversation.
  */
 
-import { buildFixRequest, truncate, type Diagnostic, type SlideDimensions } from '@openartifactsai/slides-core';
-import { fenceUntrusted } from '@openartifactsai/runtime';
+import { buildFixRequest, truncate, type Diagnostic, type SlideDimensions } from '@openhandoff/slides-core';
+import { fenceUntrusted } from '@openhandoff/runtime';
 
 /** What the request needs of a slide. */
 export interface FixableSlide {

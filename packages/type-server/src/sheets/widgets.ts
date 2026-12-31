@@ -14,8 +14,8 @@
 import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import type { WorkspaceDirectory } from '@openartifactsai/protocol/workspace-files';
-import { type ChartCodeError, chartCodeErrors, chartModule } from '@openartifactsai/sheets-core';
+import type { WorkspaceDirectory } from '@openhandoff/protocol/workspace-files';
+import { type ChartCodeError, chartCodeErrors, chartModule } from '@openhandoff/sheets-core';
 import { writeAtomic } from '../write-atomic.ts';
 
 export const WIDGETS_DIR = 'widgets';

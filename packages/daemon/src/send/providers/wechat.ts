@@ -12,7 +12,7 @@
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { isIP } from 'node:net';
-import { ARTICLE_PICTURE_SCHEME, isLoopbackHostName, sendLength, sendProviderOf, type SendErrorCode, type SendNote } from '@openartifactsai/protocol';
+import { ARTICLE_PICTURE_SCHEME, isLoopbackHostName, sendLength, sendProviderOf, type SendErrorCode, type SendNote } from '@openhandoff/protocol';
 import { SendFailure, type SendContext, type SendJob, type SendOutcome, type SendPictureFile, type SendProvider } from '../provider.ts';
 import { ask, isWebAddress, said, textOf, uncertain, upstream, UPLOAD_MS, type Ask } from './http.ts';
 

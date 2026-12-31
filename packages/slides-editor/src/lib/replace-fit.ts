@@ -22,7 +22,7 @@ import {
   type Slide,
   type SlideNode,
   type StandIn,
-} from '@openartifactsai/slides-core';
+} from '@openhandoff/slides-core';
 import { measuredKey, needsMeasure, scaleLimits, scaleNode, type Measured } from './scale.ts';
 
 /** The size an element had where it was copied, for what its style leaves to its content. */

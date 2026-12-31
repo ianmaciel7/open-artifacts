@@ -1,7 +1,7 @@
 import { createContext, useContext, useId, useMemo, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { SlidersHorizontal } from 'lucide-react';
-import { Tooltip, cn } from '@openartifactsai/ui';
-import type { Dataset, Parameters, QueryRule, QuerySource } from '@openartifactsai/data-core';
+import { Tooltip, cn } from '@openhandoff/ui';
+import type { Dataset, Parameters, QueryRule, QuerySource } from '@openhandoff/data-core';
 import { getSharedSourceCall, sharedCallKey, useSharedAccess } from '../data/shared-access.ts';
 import { uiText } from '../i18n/locale.ts';
 import { useDocument } from '../state/document.ts';

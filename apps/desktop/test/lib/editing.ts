@@ -115,9 +115,9 @@ export const TYPES: Record<'docs' | 'sheets' | 'slides' | 'whiteboard', EditingC
     export: { row: 'CSV', ext: '.csv', check: (bytes) => bytes.toString('utf8').includes(WORD) },
   },
   slides: {
-    drawn: `!!document.querySelector('[data-open-artifacts-empty-deck] button [data-start-name], [data-open-artifacts-mode="edit"][data-open-artifacts-slide]')`,
+    drawn: `!!document.querySelector('[data-open-handoff-empty-deck] button [data-start-name], [data-open-handoff-mode="edit"][data-open-handoff-slide]')`,
     async edit(view, frame) {
-      const blank = `[...document.querySelectorAll('[data-open-artifacts-empty-deck] button')].find((b) => b.querySelector('[data-start-name]')?.textContent.trim() === 'Blank')`;
+      const blank = `[...document.querySelectorAll('[data-open-handoff-empty-deck] button')].find((b) => b.querySelector('[data-start-name]')?.textContent.trim() === 'Blank')`;
       assert.equal(await view.waitInFrame(frame, `!!(${blank})`), true, 'The empty deck did not offer the Blank layout');
       await view.inFrame(frame, `${blank}.click(), true`);
     },
@@ -130,7 +130,7 @@ export const TYPES: Record<'docs' | 'sheets' | 'slides' | 'whiteboard', EditingC
         return false;
       }
     },
-    shown: `document.querySelectorAll('[data-open-artifacts-thumbs] [data-slide-index]').length === 1`,
+    shown: `document.querySelectorAll('[data-open-handoff-thumbs] [data-slide-index]').length === 1`,
     export: { row: 'PowerPoint · Basic fonts', ext: '.pptx', check: (bytes) => bytes.subarray(0, 2).toString() === 'PK' },
   },
   whiteboard: {

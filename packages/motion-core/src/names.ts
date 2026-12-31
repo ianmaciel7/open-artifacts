@@ -14,7 +14,7 @@ export const VERSION_COLLECTIONS: readonly string[] = [VERSIONS_COLLECTION, VERS
 export const PAGE_ONLY_COLLECTIONS: readonly string[] = [VERSION_EDITS_COLLECTION];
 /** Pieces a person kept from the film, and the page's own requests to look at a picture: not the film's, but the page's. */
 export const PIECES_COLLECTION = 'pieces';
-export const PICTURE_TAG = 'Open Artifacts motion sheet ';
+export const PICTURE_TAG = 'Open Handoff motion sheet ';
 export const LOOK_PATHS: readonly string[] = ['look/ask', 'look/seen'];
 
 export const FILM_META_PATH = 'film/meta';

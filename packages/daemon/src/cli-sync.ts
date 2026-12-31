@@ -1,5 +1,5 @@
 /**
- * `open-artifacts sync …` and `open-artifacts pull <link>`: the local copies of published artifacts from the command
+ * `open-handoff sync …` and `open-handoff pull <link>`: the local copies of published artifacts from the command
  * line.
  *
  *   sync [--json]                                        every local copy; a line for each that had something to do
@@ -13,7 +13,7 @@
  * the person's to edit now, or not shared with them any more, is said and is no failure.
  */
 
-import { OpenArtifactsError, REPLICA_ROUTES, type ArtifactView, type ConflictAnswer, type ConflictChoice, type ReplicaMode, type ReplicaPulled, type ReplicaSide, type ReplicaStatus, type ReplicaSyncResult, type ReplicaVersionText } from '@openartifactsai/protocol';
+import { OpenHandoffError, REPLICA_ROUTES, type ArtifactView, type ConflictAnswer, type ConflictChoice, type ReplicaMode, type ReplicaPulled, type ReplicaSide, type ReplicaStatus, type ReplicaSyncResult, type ReplicaVersionText } from '@openhandoff/protocol';
 import { count, type ShareCommandIo } from './cli-share.ts';
 import { conflictWords, modeText, shortened, syncText, syncUnsettled } from './replica-text.ts';
 import { partOf } from './replica/parts.ts';
@@ -21,14 +21,14 @@ import { partOf } from './replica/parts.ts';
 /** What the command line gives this module. */
 export type SyncCommandIo = Pick<ShareCommandIo, 'args' | 'out' | 'say' | 'call'>;
 
-export const SYNC_USAGE = `open-artifacts sync [<id|url>…] [--live | --local] [--json]   join this computer's copies of published artifacts with
+export const SYNC_USAGE = `open-handoff sync [<id|url>…] [--live | --local] [--json]   join this computer's copies of published artifacts with
                                                      their sites now (no id: every copy, a line for each that had
                                                      something to do); --live: edit it on its site from now on,
                                                      --local: on this computer; exits 1 when one waits or failed
-open-artifacts sync <id|url> [--mine <path>] [--site <path>] [--both <path>]   say which version a file that changed on
+open-handoff sync <id|url> [--mine <path>] [--site <path>] [--both <path>]   say which version a file that changed on
                                                      both sides takes: the one here, the site's, or both; the path
                                                      all answers every one that is left
-open-artifacts pull <link> [--json]                  a copy on this computer of an artifact on a site you are signed in
+open-handoff pull <link> [--json]                  a copy on this computer of an artifact on a site you are signed in
                                                      to, from its address there: one of yours (another computer's), or
                                                      one shared with you. It syncs when you may edit the artifact`;
 
@@ -37,7 +37,7 @@ const SHORT = 'sync [<artifact id|url>…] [--mine <path>] [--site <path>] [--bo
 /** How many artifacts sync at a time when all of them do. */
 const AT_ONCE = 3;
 
-const usage = (text: string): OpenArtifactsError => new OpenArtifactsError('invalid_argument', text);
+const usage = (text: string): OpenHandoffError => new OpenHandoffError('invalid_argument', text);
 
 /** `--help`: prints how both commands are written. */
 function asksHelp(io: SyncCommandIo): boolean {
@@ -111,7 +111,7 @@ export function conflictLines(id: string, root: string | null, status: ReplicaSt
   }
   if (conflicts.length > SHOWN) lines.push(`  and ${conflicts.length - SHOWN} more: --json lists all of them`);
   const all = conflicts.length > 1;
-  lines.push(`  Answer all of them: open-artifacts sync ${id} ${all ? '--mine <path> --site <path> …, or every one that is left at once: --mine all | --site all' : '--mine <path>'}${root ? `   (the files are in ${root})` : ''}`);
+  lines.push(`  Answer all of them: open-handoff sync ${id} ${all ? '--mine <path> --site <path> …, or every one that is left at once: --mine all | --site all' : '--mine <path>'}${root ? `   (the files are in ${root})` : ''}`);
   return lines;
 }
 
@@ -125,11 +125,11 @@ interface SyncDone {
 }
 
 const errorOf = (error: unknown): NonNullable<SyncDone['error']> => {
-  const e = error as OpenArtifactsError;
+  const e = error as OpenHandoffError;
   return { code: e?.code ?? 'error', message: e?.message ?? String(error), ...(e?.fix ? { fix: e.fix } : {}) };
 };
 
-/** `open-artifacts sync …`; the exit code. */
+/** `open-handoff sync …`; the exit code. */
 export async function syncCommand(io: SyncCommandIo): Promise<number> {
   if (asksHelp(io)) return 0;
   const { ids, answers, mode, json } = parse(io.args);
@@ -148,7 +148,7 @@ export async function syncCommand(io: SyncCommandIo): Promise<number> {
           done.result = { ...(done.result ?? { sent: [], received: [], merged: [], delivered: 0 }), status };
           done.turned = true;
         } catch (error) {
-          if ((error as OpenArtifactsError)?.code !== 'conflict') throw error;
+          if ((error as OpenHandoffError)?.code !== 'conflict') throw error;
           done.result = { status: await io.call<ReplicaStatus>(REPLICA_ROUTES.status, undefined, { id: view.id }), sent: [], received: [], merged: [], delivered: 0 };
         }
       }
@@ -186,7 +186,7 @@ export async function syncCommand(io: SyncCommandIo): Promise<number> {
     if (!ids.length && didNothing && !syncUnsettled(result.status) && !(result.status.state === 'read_only' && result.status.changes)) return void quiet++;
     const words = [...(done.turned && didNothing ? [] : [syncText(result)]), ...(done.turned ? [modeText(result.status, 'person')] : [])];
     io.out([`${name}: ${words.join(' ')}`, ...(result.status.state === 'conflict' ? conflictLines(done.id, views[at]!.root ?? null, result.status, waiting[at]) : [])].join('\n'));
-    if (result.status.state === 'signed_out') io.out(`  Sign in again: open-artifacts site login ${result.status.site}`);
+    if (result.status.state === 'signed_out') io.out(`  Sign in again: open-handoff site login ${result.status.site}`);
   });
   if (!ids.length && quiet) io.out(quiet === all.length ? `${quiet === 1 ? 'The local copy is' : `All ${quiet} local copies are`} up to date.` : `${count(quiet, 'other local copy is', 'other local copies are')} up to date.`);
   return unsettled ? 1 : 0;
@@ -198,7 +198,7 @@ function pulledLines({ owner, role, unlinked, notes = [] }: ReplicaPulled): stri
   return [...syncs, ...notes];
 }
 
-/** `open-artifacts pull <link>`. */
+/** `open-handoff pull <link>`. */
 export async function pullCommand(io: SyncCommandIo): Promise<number> {
   if (asksHelp(io)) return 0;
   const json = io.args.includes('--json');

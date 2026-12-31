@@ -29,7 +29,7 @@ describe('whiteboard handles: arrow grips, locked ratios and keys while resizing
 
   before(async () => {
     const { dir } = install(typePath('whiteboard'));
-    run = cli(dir, { HOME: tmpDir('wb-handles-home'), OPEN_ARTIFACTS_TYPE_SERVER_HOME: tmpDir('wb-handles-state') });
+    run = cli(dir, { HOME: tmpDir('wb-handles-home'), OPEN_HANDOFF_TYPE_SERVER_HOME: tmpDir('wb-handles-state') });
     board = tmpDir('wb-handles');
     const put = (key, value) => {
       const file = path.join(board, 'db', key + '.json');
@@ -44,7 +44,7 @@ describe('whiteboard handles: arrow grips, locked ratios and keys while resizing
     browser = await launch({ width: 1200, height: 800 });
     const { url } = await run.json(['open', board, '--type', 'whiteboard', '--json']);
     const entry = new URL(url);
-    entry.searchParams.set('open_artifacts_bench', '1');
+    entry.searchParams.set('open_handoff_bench', '1');
     page = await browser.load(entry.href, { ready: boardShown(query('#wb-plain')) });
   });
   after(async () => {
@@ -284,7 +284,7 @@ describe('whiteboard text: clearing formatting, the font size panel and numbered
 
   before(async () => {
     const { dir } = install(typePath('whiteboard'));
-    run = cli(dir, { HOME: tmpDir('wb-text-home'), OPEN_ARTIFACTS_TYPE_SERVER_HOME: tmpDir('wb-text-state') });
+    run = cli(dir, { HOME: tmpDir('wb-text-home'), OPEN_HANDOFF_TYPE_SERVER_HOME: tmpDir('wb-text-state') });
     board = tmpDir('wb-text');
     fs.mkdirSync(path.join(board, 'db/elements'), { recursive: true });
     fs.mkdirSync(path.join(board, 'db/board'), { recursive: true });
@@ -292,7 +292,7 @@ describe('whiteboard text: clearing formatting, the font size panel and numbered
     fs.writeFileSync(path.join(board, 'db/board/meta.json'), JSON.stringify({ v: 1, title: 'Text', order: Object.keys(items) }));
     const { url } = await run.json(['open', board, '--type', 'whiteboard', '--json']);
     const entry = new URL(url);
-    entry.searchParams.set('open_artifacts_bench', '1');
+    entry.searchParams.set('open_handoff_bench', '1');
     browser = await launch({ width: 1200, height: 800 });
     page = await browser.load(entry.href, { ready: boardShown(query('#wb-listed')) });
   });
@@ -403,8 +403,8 @@ describe('whiteboard text: clearing formatting, the font size panel and numbered
 
 describe('whiteboard cards that show a page', { skip: skipFor('whiteboard') || browserOff || !findChrome(), timeout: 180000 }, () => {
   const env = {
-    OPEN_ARTIFACTS_HOME: tmpDir('wb-cards-host'), OPEN_ARTIFACTS_USER_TYPES: tmpDir('wb-cards-types'),
-    OPEN_ARTIFACTS_TYPE_SERVER_HOME: tmpDir('wb-cards-servers'), OPEN_ARTIFACTS_BROWSER: 'none',
+    OPEN_HANDOFF_HOME: tmpDir('wb-cards-host'), OPEN_HANDOFF_USER_TYPES: tmpDir('wb-cards-types'),
+    OPEN_HANDOFF_TYPE_SERVER_HOME: tmpDir('wb-cards-servers'), OPEN_HANDOFF_BROWSER: 'none',
   };
   const held = Object.fromEntries(Object.keys(env).map(key => [key, process.env[key]]));
   const pageOf = body => `<!doctype html><html><head><meta charset="utf-8"></head><body style="margin:0">${body}</body></html>`;
@@ -434,7 +434,7 @@ parent.postMessage({ boardEmbed: 'port', want: true }, '*', [link.port2]);
 
   const caller = { harness: 'e2e', session: 'board-cards', workspace: tmpDir('wb-cards-client') };
   async function publish(type, title, more = {}) {
-    const made = await daemon.tools.call('Artifact', { action: 'publish', type_url: 'open-artifacts://type/' + type, title, open: 'never', ...more }, caller);
+    const made = await daemon.tools.call('Artifact', { action: 'publish', type_url: 'open-handoff://type/' + type, title, open: 'never', ...more }, caller);
     assert.equal(made.error, undefined, JSON.stringify(made.error));
     return daemon.store.require(made.url);
   }
@@ -450,7 +450,7 @@ parent.postMessage({ boardEmbed: 'port', want: true }, '*', [link.port2]);
       fs.writeFileSync(file, JSON.stringify(value));
     };
     write('board/meta', { v: 1, title: 'Plans', order: ['tally', 'idea'] });
-    write('elements/tally', { type: 'link', x: 0, y: 0, title: 'Tally', href: 'open-artifacts://artifact/' + shown.id, preview: { w: 560, h: 360, ...preview } });
+    write('elements/tally', { type: 'link', x: 0, y: 0, title: 'Tally', href: 'open-handoff://artifact/' + shown.id, preview: { w: 560, h: 360, ...preview } });
     write('elements/idea', { type: 'note', x: 900, y: 0, w: 160, h: 160, color: 'yellow', text: 'Idea' });
     if (sharing) fs.writeFileSync(path.join(board.root, '.sharing.json'), JSON.stringify(sharing), { mode: 0o600 });
     const p = await browser.load(`${daemon.origin}/a/${board.id}`, { ready: query('#wb-tally iframe'), settle: 300 });
@@ -471,7 +471,7 @@ parent.postMessage({ boardEmbed: 'port', want: true }, '*', [link.port2]);
 
   it('shows a page at its own size, and keeps what is pressed in it', async t => {
     const vote = `<button id="vote" type="button" style="position:absolute;left:0;top:0;width:100%;height:100%">Vote <span id="votes">?</span></button><script type="module">
-const db = await window.openArtifacts.use('db');
+const db = await window.openHandoff.use('db');
 const votes = db.collection('votes');
 votes.onSnapshot(({ docs }) => { document.getElementById('votes').textContent = String(docs.length); });
 document.getElementById('vote').onclick = () => votes.add({ at: 1 }).catch(error => { document.getElementById('votes').textContent = error.message; });
@@ -539,7 +539,7 @@ document.getElementById('vote').onclick = () => votes.add({ at: 1 }).catch(error
     const fill = (board, id, other, note) => {
       for (const [key, value] of Object.entries({
         'board/meta': { v: 1, title: board === plans ? 'Plans' : 'Week', order: [id, note] },
-        ['elements/' + id]: { type: 'link', x: 0, y: 0, title: 'The other', href: 'open-artifacts://artifact/' + other.id, preview: { w: 760, h: 520 } },
+        ['elements/' + id]: { type: 'link', x: 0, y: 0, title: 'The other', href: 'open-handoff://artifact/' + other.id, preview: { w: 760, h: 520 } },
         ['elements/' + note]: { type: 'note', x: 820, y: 0, w: 220, h: 160, color: 'yellow', text: note },
       })) {
         const file = path.join(board.root, 'db', key + '.json');
@@ -584,7 +584,7 @@ describe('whiteboard drawings: a new look over the old one, thumbnails and cropp
 
   before(async () => {
     const { dir } = install(typePath('whiteboard'));
-    run = cli(dir, { HOME: tmpDir('wb-drawings-home'), OPEN_ARTIFACTS_TYPE_SERVER_HOME: tmpDir('wb-drawings-state') });
+    run = cli(dir, { HOME: tmpDir('wb-drawings-home'), OPEN_HANDOFF_TYPE_SERVER_HOME: tmpDir('wb-drawings-state') });
     board = tmpDir('wb-drawings');
     const put = (key, value) => {
       const file = path.join(board, 'db', key + '.json');
@@ -597,7 +597,7 @@ describe('whiteboard drawings: a new look over the old one, thumbnails and cropp
     browser = await launch({ width: 1200, height: 800 });
     const { url } = await run.json(['open', board, '--type', 'whiteboard', '--json']);
     const entry = new URL(url);
-    entry.searchParams.set('open_artifacts_bench', '1');
+    entry.searchParams.set('open_handoff_bench', '1');
     page = await browser.load(entry.href, { ready: boardShown(query('#wb-painted')) });
   });
   after(async () => {
@@ -717,7 +717,7 @@ describe('whiteboard find bar over menus and dialogs, and the typing bar on Andr
 
   before(async () => {
     const { dir } = install(typePath('whiteboard'));
-    run = cli(dir, { HOME: tmpDir('wb-find-home'), OPEN_ARTIFACTS_TYPE_SERVER_HOME: tmpDir('wb-find-state') });
+    run = cli(dir, { HOME: tmpDir('wb-find-home'), OPEN_HANDOFF_TYPE_SERVER_HOME: tmpDir('wb-find-state') });
     board = tmpDir('wb-find');
     const put = (key, value) => {
       const file = path.join(board, 'db', key + '.json');
@@ -730,7 +730,7 @@ describe('whiteboard find bar over menus and dialogs, and the typing bar on Andr
     browser = await launch({ width: 1200, height: 800 });
     const { url } = await run.json(['open', board, '--type', 'whiteboard', '--json']);
     const entry = new URL(url);
-    entry.searchParams.set('open_artifacts_bench', '1');
+    entry.searchParams.set('open_handoff_bench', '1');
     href = entry.href;
   });
   after(async () => {
@@ -841,15 +841,15 @@ describe('whiteboard places brought into view: what the agent shows, and a comme
     later: { ...note, x: 0, y: 0, text: 'Print run', page: 'p2' },
   };
   const env = {
-    OPEN_ARTIFACTS_HOME: tmpDir('wb-places-host'), OPEN_ARTIFACTS_USER_TYPES: tmpDir('wb-places-types'),
-    OPEN_ARTIFACTS_TYPE_SERVER_HOME: tmpDir('wb-places-servers'), OPEN_ARTIFACTS_BROWSER: 'none',
+    OPEN_HANDOFF_HOME: tmpDir('wb-places-host'), OPEN_HANDOFF_USER_TYPES: tmpDir('wb-places-types'),
+    OPEN_HANDOFF_TYPE_SERVER_HOME: tmpDir('wb-places-servers'), OPEN_HANDOFF_BROWSER: 'none',
   };
   const held = Object.fromEntries(Object.keys(env).map(key => [key, process.env[key]]));
   let browser, daemon, run;
 
   before(async () => {
     const { dir } = install(typePath('whiteboard'));
-    run = cli(dir, { HOME: tmpDir('wb-places-home'), OPEN_ARTIFACTS_TYPE_SERVER_HOME: tmpDir('wb-places-state') });
+    run = cli(dir, { HOME: tmpDir('wb-places-home'), OPEN_HANDOFF_TYPE_SERVER_HOME: tmpDir('wb-places-state') });
     Object.assign(process.env, env);
     const { startDaemon } = await import('../packages/daemon/src/daemon.ts');
     daemon = await startDaemon({ port: 0, idleMs: 0, quiet: true, browse: null, builtinTypesDir: path.dirname(typePath('whiteboard')) });
@@ -1046,7 +1046,7 @@ describe('whiteboard resizing: beside a timer, and with a finger', { skip: skipF
 
   before(async () => {
     const { dir } = install(typePath('whiteboard'));
-    run = cli(dir, { HOME: tmpDir('wb-resize-home'), OPEN_ARTIFACTS_TYPE_SERVER_HOME: tmpDir('wb-resize-state') });
+    run = cli(dir, { HOME: tmpDir('wb-resize-home'), OPEN_HANDOFF_TYPE_SERVER_HOME: tmpDir('wb-resize-state') });
     board = tmpDir('wb-resize');
     const put = (key, value) => {
       const file = path.join(board, 'db', key + '.json');
@@ -1060,7 +1060,7 @@ describe('whiteboard resizing: beside a timer, and with a finger', { skip: skipF
     browser = await launch({ width: 1200, height: 800 });
     const { url } = await run.json(['open', board, '--type', 'whiteboard', '--json']);
     const entry = new URL(url);
-    entry.searchParams.set('open_artifacts_bench', '1');
+    entry.searchParams.set('open_handoff_bench', '1');
     page = await browser.load(entry.href, { ready: boardShown(query('#wb-clock')) });
   });
   after(async () => {

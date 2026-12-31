@@ -1,9 +1,9 @@
 {
-  "name": "@openartifactsai/wasm-data-rules",
+  "name": "@openhandoff/wasm-data-rules",
   "version": "0.43.2",
   "private": true,
   "type": "module",
-  "description": "Data rule patterns compiled from crates/open-artifacts-data-rules to WebAssembly (generated/, built by scripts/build-wasm.mjs), loaded synchronously.",
+  "description": "Data rule patterns compiled from crates/open-handoff-data-rules to WebAssembly (generated/, built by scripts/build-wasm.mjs), loaded synchronously.",
   "exports": {
     ".": "./src/index.ts"
   },

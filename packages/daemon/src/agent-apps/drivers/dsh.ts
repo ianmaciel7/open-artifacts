@@ -1,9 +1,9 @@
 /**
- * DeepSeek Harness: its plugin is the npm package `dsh-open-artifacts` (before 0.23, `dsh-open-artifact`) in a profile.
+ * DeepSeek Harness: its plugin is the npm package `dsh-open-handoff` (before 0.23, `dsh-open-handoff`) in a profile.
  * The app's Plugins → Add plugin and its command line, `dsh plugin --profile <profile> add|remove <package>`, do the
  * same: pnpm in the profile's folder, DSH's compatibility check, under the profile's lock (the app's Plugins page takes
- * it too), put back when it fails. An install or an update runs `add dsh-open-artifacts@<version carried here>`; an
- * uninstall `remove dsh-open-artifacts`; the old name `remove dsh-open-artifact`.
+ * it too), put back when it fails. An install or an update runs `add dsh-open-handoff@<version carried here>`; an
+ * uninstall `remove dsh-open-handoff`; the old name `remove dsh-open-handoff`.
  *
  * There are two command lines, and the app's own is looked at first (`programPlacesFirst`):
  *
@@ -37,8 +37,7 @@ import { dependencyAt, engineStep } from './shared.ts';
 
 const TITLE = 'DeepSeek Harness';
 const BUNDLE = 'DeepSeek Harness.app';
-const PACKAGE = 'dsh-open-artifacts';
-const LEGACY_PACKAGE = 'dsh-open-artifact';
+const PACKAGE = 'dsh-open-handoff';
 const DESKTOP = 'desktop';
 /** npm's command line's profile for the web UI, where it adds the package. */
 const WEB = 'web';
@@ -69,7 +68,6 @@ function found(ctx: AgentsContext, name: string): { plugin: FoundPlugin; profile
 function detect(ctx: AgentsContext): Detection {
   const detection = nothingFound();
   detection.current = found(ctx, PACKAGE)?.plugin ?? null;
-  detection.legacy = found(ctx, LEGACY_PACKAGE)?.plugin ?? null;
   return detection;
 }
 
@@ -112,7 +110,7 @@ async function remove(io: StepIo, name: string): Promise<void> {
   const where = found(io.ctx, name);
   if (!where) return;
   const profile = changeable(io, where.profile);
-  await io.run(name === PACKAGE ? 'step-plugin-uninstall' : 'step-legacy-uninstall', ['plugin', '--profile', profile, 'remove', name], { tolerate: true, check: pnpmMissing });
+  await io.run('step-plugin-uninstall', ['plugin', '--profile', profile, 'remove', name], { tolerate: true, check: pnpmMissing });
   io.next(restart(profile));
 }
 
@@ -132,12 +130,7 @@ export const dsh: AgentDriver = {
     install: (io) => add(io, 'step-plugin-install'),
     update: (io) => add(io, 'step-plugin-update'),
     uninstall: (io) => remove(io, PACKAGE),
-    removeLegacy: (io) => remove(io, LEGACY_PACKAGE),
     repair: (io) => add(io, 'step-plugin-install'),
-    async migrate(io) {
-      await add(io, 'step-plugin-install');
-      await remove(io, LEGACY_PACKAGE).catch(() => undefined);
-    },
   },
   guide: (_ctx, status) => {
     const { state, path } = status.plugin;
@@ -145,7 +138,6 @@ export const dsh: AgentDriver = {
     const steps: ReturnType<AgentDriver['guide']> = [...engineStep(dsh.id, status), { code: 'guide-dsh-open-plugins' }];
     if (state === 'outdated' || state === 'broken') steps.push({ code: 'guide-dsh-update-plugin', args: { package: PACKAGE } });
     else steps.push({ code: 'guide-dsh-add-plugin', args: { package: PACKAGE } });
-    if (status.plugin.legacy) steps.push({ code: 'guide-dsh-remove-legacy', args: { package: LEGACY_PACKAGE } });
     steps.push({ code: 'guide-restart-app', args: { title: status.title } });
     const cli = `dsh plugin --profile ${WEB} add ${PACKAGE}`;
     steps.push({ code: 'guide-dsh-cli', args: { command: cli }, command: cli });

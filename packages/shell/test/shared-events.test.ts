@@ -99,9 +99,9 @@ const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
 describe('createSharedStream', () => {
   it('opens one stream for all the pages and hands it on when its page stops', async () => {
     const browser = fakeBrowser();
-    const a = createSharedStream('/api/open-artifacts.events', browser.page());
-    const b = createSharedStream('/api/open-artifacts.events', browser.page());
-    const c = createSharedStream('/api/open-artifacts.events', browser.page());
+    const a = createSharedStream('/api/open-handoff.events', browser.page());
+    const b = createSharedStream('/api/open-handoff.events', browser.page());
+    const c = createSharedStream('/api/open-handoff.events', browser.page());
     const seen: Record<string, string[]> = { a: [], b: [], c: [] };
 
     const stopA = a.listen((data) => seen.a!.push(data));
@@ -226,7 +226,7 @@ describe("the daemon's home page", () => {
     assert.equal(typeof stopHome, 'function', 'the home page listens');
     assert.deepEqual(
       browser.sources.map((s) => s.url),
-      ['/api/open-artifacts.events'],
+      ['/api/open-handoff.events'],
       'one stream for the home page and the Shell',
     );
 
@@ -325,7 +325,7 @@ describe('createWorkerStream (no Web Locks)', () => {
     const browser = fakeWorkerBrowser();
     const pages = Array.from({ length: 7 }, () => browser.page());
     const seen = pages.map(() => [] as string[]);
-    const stops = pages.map((p, i) => createWorkerStream('/api/open-artifacts.events', p.env).listen((data) => seen[i]!.push(data)));
+    const stops = pages.map((p, i) => createWorkerStream('/api/open-handoff.events', p.env).listen((data) => seen[i]!.push(data)));
     assert.equal(browser.open().length, 1, 'seven pages, one stream');
 
     browser.open()[0]!.onopen?.();

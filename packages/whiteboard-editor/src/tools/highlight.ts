@@ -5,7 +5,7 @@
  * (`lib/highlight-snap.ts`).
  */
 
-import { elementTurn, topElementAt, type Box } from '@openartifactsai/whiteboard-core';
+import { elementTurn, topElementAt, type Box } from '@openhandoff/whiteboard-core';
 import { screenToBoard } from '../lib/camera.ts';
 import { MAX_HIGHLIGHT_LINE_TURN, layHighlightOnLine, type LaidHighlight } from '../lib/highlight-snap.ts';
 import { surfaceRef } from '../canvas/surface.ts';

@@ -14,8 +14,8 @@
  * doubles from 250 ms up to 30 s (backoff.ts), or at once when the connection comes back. The tab is read before
  * anything goes out then, and what waited is joined with what others wrote meanwhile (apart.ts).
  */
-import { type DocState, Refusal, type Session, applyOps, docFromDisk, docToDisk, type DiskDoc, proposalIds, splitId, subtreeIds, suggestionAsOf, walk } from '@openartifactsai/docs-core';
-import type { DocCallAnswer, DocMember, DocSuggestion, DocTabFrame, DocTabResponse } from '@openartifactsai/runtime/doc-api';
+import { type DocState, Refusal, type Session, applyOps, docFromDisk, docToDisk, type DiskDoc, proposalIds, splitId, subtreeIds, suggestionAsOf, walk } from '@openhandoff/docs-core';
+import type { DocCallAnswer, DocMember, DocSuggestion, DocTabFrame, DocTabResponse } from '@openhandoff/runtime/doc-api';
 import { type Clash, type KeptWords, type OwnParagraph, rejoin } from './apart.ts';
 import { Backoff, BACKOFF_BASE_MS } from './backoff.ts';
 import { type PageDiff, type TopWindow, diffPage, diffTop, withErased } from './diff.ts';

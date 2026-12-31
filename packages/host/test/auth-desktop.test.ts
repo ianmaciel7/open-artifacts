@@ -29,14 +29,14 @@ describe('Desktop sign-in handoff (/auth/desktop)', () => {
       'http://127.0.0.1:45678/callback?x=1',
       'http://127.0.0.1:45678/callback#x',
       'http://user@127.0.0.1:45678/callback',
-      'open-artifacts://callback',
+      'open-handoff://callback',
     ]) {
       assert.equal(desktopRedirectUri(bad), null, bad);
     }
   });
 
   it('auth.me advertises desktopSignInUrl', async () => {
-    const res = await app.fetch('/api/open-artifacts.auth.me');
+    const res = await app.fetch('/api/open-handoff.auth.me');
     assert.equal(res.status, 200);
     const body = (await res.json()) as { desktopSignInUrl?: string };
     assert.equal(body.desktopSignInUrl, `${app.config.appOrigin}${DESKTOP_SIGN_IN_PATH}`);
@@ -149,7 +149,7 @@ describe('Desktop sign-in handoff (/auth/desktop)', () => {
     const desktopCookie = setCookie.split(';')[0]!;
 
     // The redeemed session authenticates subsequent requests as Ada.
-    const me = (await (await app.fetch('/api/open-artifacts.auth.me', { cookie: desktopCookie })).json()) as {
+    const me = (await (await app.fetch('/api/open-handoff.auth.me', { cookie: desktopCookie })).json()) as {
       principal: { kind: string; id?: string; name?: string };
     };
     assert.equal(me.principal.kind, 'user');

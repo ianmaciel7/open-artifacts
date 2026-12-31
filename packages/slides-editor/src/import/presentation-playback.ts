@@ -2,7 +2,7 @@ import type { ReportLoss } from './import-messages.ts';
 import {
   LIMITS, normalizeNodeTiming, normalizeSlideAdvance, TIMING_BOUNDS,
   type NodeTiming, type Slide, type StyledTransition, type TimingEffect, type TransitionDetails, type TransitionSide,
-} from '@openartifactsai/slides-core';
+} from '@openhandoff/slides-core';
 import { allByLocal, firstByLocal, localChildren } from './presentation-xml.ts';
 
 const effects = new Map<string, StyledTransition>([

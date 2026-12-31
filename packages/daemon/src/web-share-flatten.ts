@@ -31,14 +31,14 @@ import {
   type ArtifactTemplateRef,
   type WebShareFlattened,
   type WebShareOrigin,
-} from '@openartifactsai/protocol';
+} from '@openhandoff/protocol';
 import { COPIED_PAGE_CAPABILITIES } from './restriction.ts';
 import { markerSourceOf, typeMismatch } from './type-packages.ts';
 import { hereFirst, isSiteKindType, type TypeInfo, type TypeRegistry } from './types.ts';
 import { isSharedPicture, listSharedFiles, type HashCache, type SharedFile, type SharedListing } from './web-share-files.ts';
 
 /** The type a flattened share's page is made from. */
-export type FlattenType = Pick<TypeInfo, 'id' | 'uid' | 'scope' | 'dir' | 'version' | 'network' | 'title' | 'runtime' | 'openArtifacts'>;
+export type FlattenType = Pick<TypeInfo, 'id' | 'uid' | 'scope' | 'dir' | 'version' | 'network' | 'title' | 'runtime' | 'openHandoff'>;
 
 /** How one revision goes up: the manifest's type and release, flattened from a type or not, and what it says of where it came from. */
 export interface SnapshotPlan {
@@ -286,8 +286,8 @@ const said = (text: unknown): string => String(text ?? '').replace(/[\u0000-\u00
 function installHint(from: ArtifactFlattenedFrom): string {
   const source = from.source && from.source !== 'local' && from.source !== 'builtin' ? said(from.source) : null;
   const back = `then import the link again to have it as a ${said(from.type)} artifact`;
-  if (source && /^https?:\/\//i.test(source)) return `Install that type (open-artifacts types install ${source}), ${back}.`;
-  if (source) return `Install that type's package (${source}) with open-artifacts types install, ${back}.`;
+  if (source && /^https?:\/\//i.test(source)) return `Install that type (open-handoff types install ${source}), ${back}.`;
+  if (source) return `Install that type's package (${source}) with open-handoff types install, ${back}.`;
   return `Get that type from whoever shared it (its .zip, or the GitHub repository it is in) and install it, ${back}.`;
 }
 
@@ -328,7 +328,7 @@ export function copyPlan(manifest: { type: string; type_release?: string | null 
   const which = `It was an artifact of the type ${said(from.type)}${from.uid ? ` (uid ${said(from.uid)})` : ''}`;
   const notes = [
     found
-      ? `${which}, which is turned off on this computer: the copy is a page, with that type's page as it was when it was shared. Turn the type on (open-artifacts types enable ${found.id}, or Settings → Types), then import the link again to have it as a ${said(from.type)} artifact.`
+      ? `${which}, which is turned off on this computer: the copy is a page, with that type's page as it was when it was shared. Turn the type on (open-handoff types enable ${found.id}, or Settings → Types), then import the link again to have it as a ${said(from.type)} artifact.`
       : `${which}, which this computer does not have: the copy is a page, with that type's page as it was when it was shared. ${installHint(from)}`,
     ...(dropped.length ? [`Its type's page asked for ${dropped.join(', ')}, which a copied page does not get.`] : []),
     ...(network.length ? [`Its type's page may reach ${network.join(', ')}; the copied page reaches none of them.`] : []),

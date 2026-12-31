@@ -2,8 +2,8 @@
 
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it } from 'node:test';
-import { CAP_PROTOCOL, type CapToPage } from '@openartifactsai/protocol';
-import { isArtifactError, type CapabilityProvider } from '@openartifactsai/runtime';
+import { CAP_PROTOCOL, type CapToPage } from '@openhandoff/protocol';
+import { isArtifactError, type CapabilityProvider } from '@openhandoff/runtime';
 import { call, resetBroker, setAwayDownloads, setCloudPolicy, want } from '../src/shell/broker.ts';
 import { EXPORT_REFUSED, REVOKE_AFTER_MS, awayProvider, cloudProvider, downloadName, saveInBrowser, type DownloadEnv } from '../src/shell/cloud-provider.ts';
 
@@ -143,13 +143,13 @@ describe('the broker in cloud mode', () => {
   it('does not grant mcp, and answers a refused download with not_writer', async () => {
     resetBroker(() => backend([]));
     setCloudPolicy({ mayExport: () => false, save: () => ({}) });
-    await want({ openArtifacts: 'cap_want', cap: 'mcp', protocol: CAP_PROTOCOL, base: BASE } as never, PAGE, post);
-    assert.deepEqual(posted.pop(), { openArtifacts: 'cap_grant', cap: 'mcp', ok: false, gen: 0 });
-    await want({ openArtifacts: 'cap_want', cap: 'downloads', protocol: CAP_PROTOCOL, base: BASE } as never, PAGE, post);
+    await want({ openHandoff: 'cap_want', cap: 'mcp', protocol: CAP_PROTOCOL, base: BASE } as never, PAGE, post);
+    assert.deepEqual(posted.pop(), { openHandoff: 'cap_grant', cap: 'mcp', ok: false, gen: 0 });
+    await want({ openHandoff: 'cap_want', cap: 'downloads', protocol: CAP_PROTOCOL, base: BASE } as never, PAGE, post);
     // The grant tells the page its files are saved in the browser, so every role sends them here.
-    assert.deepEqual(posted.pop(), { openArtifacts: 'cap_grant', cap: 'downloads', ok: true, gen: 0, config: { browser: true } });
-    await call({ openArtifacts: 'cap', id: 'c1', cap: 'downloads', method: 'save', args: [{ name: 'a.png', data: new Blob(['x']) }], gen: 0 } as never, null, post);
-    assert.deepEqual(posted.pop(), { openArtifacts: 'cap_r', id: 'c1', error: { code: 'not_writer', message: EXPORT_REFUSED } });
+    assert.deepEqual(posted.pop(), { openHandoff: 'cap_grant', cap: 'downloads', ok: true, gen: 0, config: { browser: true } });
+    await call({ openHandoff: 'cap', id: 'c1', cap: 'downloads', method: 'save', args: [{ name: 'a.png', data: new Blob(['x']) }], gen: 0 } as never, null, post);
+    assert.deepEqual(posted.pop(), { openHandoff: 'cap_r', id: 'c1', error: { code: 'not_writer', message: EXPORT_REFUSED } });
   });
 
   it('reports a change of export permission to an open editor, without granting access to sharing details', async () => {
@@ -163,39 +163,39 @@ describe('the broker in cloud mode', () => {
         return () => listeners.delete(listener);
       },
     });
-    await want({ openArtifacts: 'cap_want', cap: 'downloads', protocol: CAP_PROTOCOL, base: BASE } as never, PAGE, post);
-    assert.deepEqual(posted.pop(), { openArtifacts: 'cap_grant', cap: 'downloads', ok: true, gen: 0, config: { browser: true, allowed: false } });
+    await want({ openHandoff: 'cap_want', cap: 'downloads', protocol: CAP_PROTOCOL, base: BASE } as never, PAGE, post);
+    assert.deepEqual(posted.pop(), { openHandoff: 'cap_grant', cap: 'downloads', ok: true, gen: 0, config: { browser: true, allowed: false } });
     for (const listener of listeners) listener(true);
-    assert.deepEqual(posted.pop(), { openArtifacts: 'cap_ev', cap: 'downloads', event: 'permission', data: true });
+    assert.deepEqual(posted.pop(), { openHandoff: 'cap_ev', cap: 'downloads', event: 'permission', data: true });
     resetBroker();
     assert.equal(listeners.size, 0);
   });
 
   it('is off without a policy: the backend serves both', async () => {
     resetBroker(() => backend([]));
-    await want({ openArtifacts: 'cap_want', cap: 'mcp', protocol: CAP_PROTOCOL, base: BASE } as never, PAGE, post);
+    await want({ openHandoff: 'cap_want', cap: 'mcp', protocol: CAP_PROTOCOL, base: BASE } as never, PAGE, post);
     assert.equal((posted.pop() as { ok?: boolean }).ok, true);
-    await want({ openArtifacts: 'cap_want', cap: 'downloads', protocol: CAP_PROTOCOL, base: BASE } as never, PAGE, post);
-    assert.deepEqual(posted.pop(), { openArtifacts: 'cap_grant', cap: 'downloads', ok: true, gen: 0, config: {} });
-    await call({ openArtifacts: 'cap', id: 'c2', cap: 'downloads', method: 'save', args: [{ name: 'a.png', data: new Blob(['x']) }], gen: 0 } as never, null, post);
-    assert.deepEqual(posted.pop(), { openArtifacts: 'cap_r', id: 'c2', result: { savedTo: '/Users/x/Downloads/a.png' } });
+    await want({ openHandoff: 'cap_want', cap: 'downloads', protocol: CAP_PROTOCOL, base: BASE } as never, PAGE, post);
+    assert.deepEqual(posted.pop(), { openHandoff: 'cap_grant', cap: 'downloads', ok: true, gen: 0, config: {} });
+    await call({ openHandoff: 'cap', id: 'c2', cap: 'downloads', method: 'save', args: [{ name: 'a.png', data: new Blob(['x']) }], gen: 0 } as never, null, post);
+    assert.deepEqual(posted.pop(), { openHandoff: 'cap_r', id: 'c2', result: { savedTo: '/Users/x/Downloads/a.png' } });
   });
 
   // 2026-11-30 (#79): from a browser on another device the file went to the serving computer's Downloads folder.
   it('away from the computer: the grant says the files are saved in the browser, and mcp stays', async () => {
     resetBroker(() => backend([]));
     setAwayDownloads(true);
-    await want({ openArtifacts: 'cap_want', cap: 'mcp', protocol: CAP_PROTOCOL, base: BASE } as never, PAGE, post);
+    await want({ openHandoff: 'cap_want', cap: 'mcp', protocol: CAP_PROTOCOL, base: BASE } as never, PAGE, post);
     assert.equal((posted.pop() as { ok?: boolean }).ok, true);
-    await want({ openArtifacts: 'cap_want', cap: 'downloads', protocol: CAP_PROTOCOL, base: BASE } as never, PAGE, post);
-    assert.deepEqual(posted.pop(), { openArtifacts: 'cap_grant', cap: 'downloads', ok: true, gen: 0, config: { browser: true } });
+    await want({ openHandoff: 'cap_want', cap: 'downloads', protocol: CAP_PROTOCOL, base: BASE } as never, PAGE, post);
+    assert.deepEqual(posted.pop(), { openHandoff: 'cap_grant', cap: 'downloads', ok: true, gen: 0, config: { browser: true } });
   });
 
   it('a reset turns it off again', async () => {
     resetBroker(() => backend([]));
     setAwayDownloads(true);
     resetBroker(() => backend([]));
-    await want({ openArtifacts: 'cap_want', cap: 'downloads', protocol: CAP_PROTOCOL, base: BASE } as never, PAGE, post);
-    assert.deepEqual(posted.pop(), { openArtifacts: 'cap_grant', cap: 'downloads', ok: true, gen: 0, config: {} });
+    await want({ openHandoff: 'cap_want', cap: 'downloads', protocol: CAP_PROTOCOL, base: BASE } as never, PAGE, post);
+    assert.deepEqual(posted.pop(), { openHandoff: 'cap_grant', cap: 'downloads', ok: true, gen: 0, config: {} });
   });
 });

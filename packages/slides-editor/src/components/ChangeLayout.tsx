@@ -6,7 +6,7 @@
 
 import { uiText } from '../i18n/locale.ts';
 import type { ReactNode } from 'react';
-import { LAYOUT_NAMES, type LayoutId } from '@openartifactsai/slides-core';
+import { LAYOUT_NAMES, type LayoutId } from '@openhandoff/slides-core';
 import { useDeck } from '../state/deck.ts';
 import { useStarted } from '../state/started.ts';
 import { changeLayoutChoices, slideInLayout } from '../lib/start-layouts.ts';

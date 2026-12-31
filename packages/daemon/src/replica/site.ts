@@ -8,7 +8,7 @@
  * tells.
  */
 
-import type { ArtifactRecord, ArtifactRemote, LinkChange, LinkEvent, OpenArtifactsError } from '@openartifactsai/protocol';
+import type { ArtifactRecord, ArtifactRemote, LinkChange, LinkEvent, OpenHandoffError } from '@openhandoff/protocol';
 import type { LinkHub } from '../link.ts';
 import { parseLinkEvent, type SseMessage } from '../remote.ts';
 import type { ArtifactStore } from '../store.ts';
@@ -90,7 +90,7 @@ export class SiteWatch {
       return await this.readChanges(name);
     } catch (error) {
       // The route is gone: the site went back to an older version. What it offers is asked again.
-      if ((error as OpenArtifactsError).status !== 404) throw error;
+      if ((error as OpenHandoffError).status !== 404) throw error;
       hub.remotes.patch(name, { changesCursor: undefined });
       hub.forgetHello(name);
       if (await this.counts(name)) throw error;

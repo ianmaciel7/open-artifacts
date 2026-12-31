@@ -1,4 +1,4 @@
-import { hasNoVisibleContent, isSoundFile, type ImageNode } from '@openartifactsai/slides-core';
+import { hasNoVisibleContent, isSoundFile, type ImageNode } from '@openhandoff/slides-core';
 import { uiFormat, uiText } from '../i18n/locale.ts';
 
 /**

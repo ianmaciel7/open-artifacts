@@ -1,6 +1,6 @@
 /** How PowerPoint sets the words of a shape where neither the words nor their paragraph say. */
 
-import { collapseSides, px, type ShapeKind, type ShapeTextInset, type StyleMap } from '@openartifactsai/slides-core';
+import { collapseSides, px, type ShapeKind, type ShapeTextInset, type StyleMap } from '@openhandoff/slides-core';
 import { allByLocal, firstByLocal, localChildren } from './presentation-xml.ts';
 
 /** The room a list keeps for its markers, in em of its text. */

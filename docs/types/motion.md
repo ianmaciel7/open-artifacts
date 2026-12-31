@@ -12,7 +12,7 @@ On wide screens, playback sits above the picture and scene names appear below it
 
 This guide also covers optional tools. Pages, alternate cuts and ratios, layer editing, extra tracks, recording, storyboard view, sketched looks before a film and on-device music detection start off. Saved edits still play. The host’s version history works independently.
 
-To try optional tools, set the `open-artifacts.video.flags` entry in the browser’s local storage to a JSON object, then reload. For example, `{"versions":true,"pages":true}` enables alternate cuts and page management. Remove the entry to restore the defaults.
+To try optional tools, set the `open-handoff.video.flags` entry in the browser’s local storage to a JSON object, then reload. For example, `{"versions":true,"pages":true}` enables alternate cuts and page management. Remove the entry to restore the defaults.
 
 ## Key features
 
@@ -30,7 +30,7 @@ To try optional tools, set the `open-artifacts.video.flags` entry in the browser
 - **Painted sets and a plan you can edit**: Each scene paints its set in layers with one key light, depth and weather, and moves things by a shared plan (`W.plan`), so later changes to a camera move or a thing's timing are small data edits.
 - **Scene transitions**: Each scene can come on with a fade, push, wipe or iris (`"enter"` in `scenes.json`); change it on the page too.
 - **Sizzle reels and hype cards**: Ask for a sizzle reel and the agent cuts it as quick sections drawn with a shared kit (`kit.motifs`: sections, drawn marks, the joins between them, the logo); ask for a hype video and a card can be a printed poster (`FX.poster`) that the camera dives into. When the agent looks over a reel in stills, the look also reads how each moment uses the frame and warns of words that leave before they can be read, are covered or run off the frame, and of a product screen cut off at an edge.
-- **Rebuild a screen recording as layers**: Ask the agent to rebuild a screen recording and it measures the recording first (`open-artifacts measure`, with ffmpeg): the size to build at, the pointer's path, each change with its times, a scroll stitched into one tall picture, and each screen's boxes and lines of text with their sizes, weights and colors. The film it builds plays the recording's moves with every word editable, and `open-artifacts measure-compare` checks full-size stills of it against the recording, line by line and box by box.
+- **Rebuild a screen recording as layers**: Ask the agent to rebuild a screen recording and it measures the recording first (`open-handoff measure`, with ffmpeg): the size to build at, the pointer's path, each change with its times, a scroll stitched into one tall picture, and each screen's boxes and lines of text with their sizes, weights and colors. The film it builds plays the recording's moves with every word editable, and `open-handoff measure-compare` checks full-size stills of it against the recording, line by line and box by box.
 - **Procedural score & captioned voiceover**: Synthesize background music and sound effects in code (`modules/score.js`), attach recorded voiceover clips with synced captions (`modules/narration.js`), or play a video clip's own sound (an interview, a talk) sentence by sentence under captions, with no audio file cut by hand. A line of `modules/narration.js` with no `audio` shows as a caption with no voice: a film to read with the sound off, or one whose voice comes later.
 - **Voice-over and transcripts from your own sources**: the agent records narration with its app's own voice tool where the app has one built in, else with the speech source you set up (or always with your source, if you choose so), and transcribes a recording with your transcription source (**Settings → Models** on the home page, [Media](../settings.md#media-sound-pictures-and-video)). Each clip comes back measured and is kept with the film, with each word's times when the source gives them. A film's lines all come from one of them, never some from each. With no speech source and no voice tool of its own, the agent puts the words on screen instead, as titles or as captions with no voice.
 - **Music, sound effects and footage from your own sources**: with a music, sound-effect or video source set up in **Settings → Models**, the agent can give a film a recorded bed of music, a sound effect the generated score has no match for (rain, a crowd, a door), or a shot no scene can draw (a landscape, the weather). Music and effects become the film's sounds and play from the score, so they show on the effects row, where you can move them, turn them down or switch them off; a generated shot is a clip like your own footage. A video takes minutes and costs more than a picture, so the agent makes one only where the film needs it.
@@ -52,9 +52,9 @@ To try optional tools, set the `open-artifacts.video.flags` entry in the browser
 
 ### Create an animated film
 ```text
-/open-artifacts motion a 20-second launch animation for our open-source CLI tool
-/open-artifacts motion a 30-second animated explainer showing how DNS resolution works
-/open-artifacts motion a 10-second looping promo GIF using our Acme design system
+/open-handoff motion a 20-second launch animation for our open-source CLI tool
+/open-handoff motion a 30-second animated explainer showing how DNS resolution works
+/open-handoff motion a 10-second looping promo GIF using our Acme design system
 ```
 
 ### Play, tweak by hand & export
@@ -82,7 +82,7 @@ To try optional tools, set the `open-artifacts.video.flags` entry in the browser
 - **Keep video on the device.** Under **Add video**, choose **Keep on this computer**. Use **Local videos → Find files** to reconnect a moved or renamed original by its contents. Where the browser supports **Find folder**, the editor remembers up to three folders per film and searches up to three subfolders deep. For a missing original, it checks again after five seconds without asking for access. You can disconnect a file or grant access again. If the browser cannot remember access, choose the files again next time.
 - **Share only the footage you choose.** A private original stays on your computer. Allow smaller copies of the portions in use for others to play. Watch the progress and check what has been shared before sending a link. You can stop sharing these copies. A standalone page or source ZIP needs a shared copy of each local video. For a full-quality movie, connect the originals before exporting.
 - **Check the sources.** When Media shows **Context**, its entries explain which files, links, design systems or other work informed the film. Use the menu on an entry to ask the agent to use more of it or stop using it.
-- **Properties**: a scene's menu → **Properties** opens the panel on that scene with the focus in **Length**; the panel's sections fold, hidden scenes included. On a narrow window the panel comes up from the bottom as a sheet you resize by its handle, and it rides above a phone's on-screen keyboard. ⌘\ / Ctrl+\ hides the panel and opens it again; in an app with its own sidebar beside the film (Open Artifacts Desktop), the same press folds that sidebar too, and the next one brings back what it hid. If you open **Export** while **Properties** is loading, focus stays in the export dialog. Press Escape to close it.
+- **Properties**: a scene's menu → **Properties** opens the panel on that scene with the focus in **Length**; the panel's sections fold, hidden scenes included. On a narrow window the panel comes up from the bottom as a sheet you resize by its handle, and it rides above a phone's on-screen keyboard. ⌘\ / Ctrl+\ hides the panel and opens it again; in an app with its own sidebar beside the film (Open Handoff Desktop), the same press folds that sidebar too, and the next one brings back what it hid. If you open **Export** while **Properties** is loading, focus stays in the export dialog. Press Escape to close it.
 - **Changes that no longer show**: after the agent changes a scene, a note tells you when a color, size or other Appearance change you made by hand no longer lands on anything there, so you can make it again. Colors you set by hand follow the film's palette when you swap it.
 - **Recorded takes and other sound**: while a recorded take speaks, the sound of the videos laid around it dips under it; a take recorded later at the same moment wins, and takes that follow on in one recording play as one.
 - **Adding while the rows show**: while the timeline shows rows of laid things, a video or photo you add goes on a row of its own at the playhead, and several added at once go one after another from it (photos alone that would run past the end move earlier, so the last ends with the film). A recording made then is laid the same way, the screen on one row and your camera's circle on another; words you type for it are timed to the speech heard in it. On its row, a video that shows one flat colour is drawn as a plain outlined bar.
@@ -105,23 +105,23 @@ To try optional tools, set the `open-artifacts.video.flags` entry in the browser
 Choose **Code** in **Share → Export** to save the current cut as a source ZIP. Ask the agent to import the ZIP or run the following command.
 
 ```bash
-open-artifacts import ~/Downloads/launch.zip                     # into your Open Artifacts folder
-open-artifacts import ~/Downloads/launch.zip --folder ./launch   # into a folder of your choice
+open-handoff import ~/Downloads/launch.zip                     # into your Open Handoff folder
+open-handoff import ~/Downloads/launch.zip --folder ./launch   # into a folder of your choice
 ```
 
-In Open Artifacts Desktop, **File > Import…** takes it too.
+In Open Handoff Desktop, **File > Import…** takes it too.
 
 - The import creates a new local Motion artifact. It takes the folder name from the archive and the film title from `film.json` or `film/meta.json`.
 - What is kept: the cut (`cut.js`, or `film/script.js`), every module in `modules/` (one too large for a single document is split the way the film stores it), and the pictures, fonts, clips and sounds in `assets/`, which become the film's uploads.
 - Left out without a word, because an export makes them again: the readme, `index.html`, `transcript.txt`, `score.mid` (the score is `modules/score.js`) and `fonts/` (the player has its own typefaces, and the page fetches the Google Fonts families the film names).
-- Any other file is left out too, and the answer's `notes` list it: `open-artifacts import` prints them, while Desktop's Import… does not show them.
+- Any other file is left out too, and the answer's `notes` list it: `open-handoff import` prints them, while Desktop's Import… does not show them.
 - Asset dimensions and notes are omitted. For a shared video excerpt, the importer reads `previews` in `film.json`. The saved `excerpt` on the new video preserves the start and duration of that piece, so the picture and sound stay in step. A ZIP carries no access to the original folder.
 - A ZIP that cannot be stored as a film (for example, no title in its `film.json` or `film/meta.json`, a module or asset whose name ends in a way the film does not know, text that is not UTF-8, a module too large even in parts) is refused, naming the ZIP and the file; nothing is written. Nothing in the ZIP runs while it is imported.
 - Reopen the imported film and check the cut. The ZIP keeps the applied edits and omits hidden additions and files used only by those additions. The film’s timestamp is the export time.
 
 ## How to use (for agents)
 
-- **Type ID**: `motion` (`type_url: "open-artifacts://type/motion"`)
+- **Type ID**: `motion` (`type_url: "open-handoff://type/motion"`)
 - **Storage model**: Live JSON document store under `<root>/db/`:
   - `db/film/meta.json` — `{"v": 1, "title", "updatedAt"}` (renaming the film on the Share panel's Settings page writes its title here too)
   - `db/film/cover.json` — `{"v": 1, "scene", "at"}`: the frame chosen as the thumbnail (seconds into that scene), written by the page
@@ -135,26 +135,26 @@ In Open Artifacts Desktop, **File > Import…** takes it too.
   - `modules/take-words.json` carries requested script lines or captions for a recording. The editor consumes them and saves the result in `laid.json`. See [Voice](../../artifact-types/motion/reference/voice.md).
   - Check `sources/on` before updating `sources/list`. The editor advertises supported actions in view context. It also handles temporary `look/` requests. See [Sources](../../artifact-types/motion/reference/their-work.md) and [Frame inspection](../../artifact-types/motion/reference/look.md).
 - **Limits**: 1–24 scenes; up to 36,000 seconds (10 hours); 200 KiB per document (larger modules split into `<name>~1`…`~99`); up to 500 modules (16 MiB total) and 96 assets; batches up to 50 writes / 1 MB.
-- **Import a source ZIP** with `open-artifacts import <file.zip> [--folder <dir>]`. The daemon creates a new Motion artifact and returns skipped files in `notes`. `Artifact import` takes links only. See [Import a film's source ZIP](#import-a-films-source-zip).
+- **Import a source ZIP** with `open-handoff import <file.zip> [--folder <dir>]`. The daemon creates a new Motion artifact and returns skipped files in `notes`. `Artifact import` takes links only. See [Import a film's source ZIP](#import-a-films-source-zip).
 
 ### Workflow & commands
 
 | Task | Under daemon (MCP tools) | Standalone CLI (`artifact-types/motion/scripts/cli.mjs`) |
 | --- | --- | --- |
-| Create | `Artifact {action: "publish", type_url: "open-artifacts://type/motion", title, open: "after_first_write"}` | `open-artifacts open <root> --type motion --title "<title>" --json` |
-| Read store | `ArtifactData {action: "list" \| "get", url, ...}` | `open-artifacts read-db <root> [path] [--text]` |
-| Write / batch | `ArtifactData {action: "batch" \| "set" \| "update" \| "str_replace", url, ...}` | `open-artifacts write-db <root> '<writes>'` (supports `{"$file":"..."}`) |
-| Upload media/audio | `Artifact {action: "call", url, name: "upload", args: {file: "<abs path>"}}` (answers an audio file's seconds, `dur`) | `open-artifacts upload <root> <file>... [--name N]` (prints the seconds after the name, `12.34s`) |
+| Create | `Artifact {action: "publish", type_url: "open-handoff://type/motion", title, open: "after_first_write"}` | `open-handoff open <root> --type motion --title "<title>" --json` |
+| Read store | `ArtifactData {action: "list" \| "get", url, ...}` | `open-handoff read-db <root> [path] [--text]` |
+| Write / batch | `ArtifactData {action: "batch" \| "set" \| "update" \| "str_replace", url, ...}` | `open-handoff write-db <root> '<writes>'` (supports `{"$file":"..."}`) |
+| Upload media/audio | `Artifact {action: "call", url, name: "upload", args: {file: "<abs path>"}}` (answers an audio file's seconds, `dur`) | `open-handoff upload <root> <file>... [--name N]` (prints the seconds after the name, `12.34s`) |
 | Record voice-over | `Artifact {action: "call", url, name: "media", args: {kind: "speech", lines: [{text, say?}], voice?, timestamps: "prefer"}}`: one clip a line, as uploads with `dur` and, where the source gives them, `words` | — (the daemon's) |
 | Transcribe a recording | `Artifact {action: "call", url, name: "media", args: {kind: "transcript", audio: "/_blob/<id>", granularity: "word"}}` | — (the daemon's) |
 | Generate music, a sound effect or footage | `{kind: "music", prompt, seconds?, instrumental?}`, `{kind: "sfx", prompt, seconds?, loop?}` or `{kind: "video", prompt, seconds?, aspect?, firstFrame?}` with the same call (video answers as a task): music and effects become `assets/<name>.sound.mp4` and play with `S.fx('@<name>', t)`; a clip is placed like footage | — (the daemon's) |
-| Validate | `Artifact {action: "call", url, name: "check"}` | `open-artifacts check <root>` |
-| Look at frames | `Artifact {action: "call", url, name: "snapshot"}` (the page as it draws now) | `open-artifacts stills <root> --at <t1,t2,...> [--scale n]` |
-| Measure a screen recording to rebuild | the type's CLI, with a shell | `open-artifacts measure <video> <folder> [--from s] [--to s]` |
-| Compare a still of the rebuild with the recording | the type's CLI, with a shell | `open-artifacts measure-compare <folder> <still.png> <second> [--box x,y,w,h]` |
-| Bring an older film up to date | `Artifact {action: "call", url, name: "upgrade"}` | `open-artifacts upgrade <root> [--dry-run] [--json]` |
-| Signal waiting for user | `Artifact {action: "call", url, name: "asking"}` | `open-artifacts asking <root> [--done]` |
-| Inspect time/scene/version | `Artifact {action: "call", url, name: "context"}` | `open-artifacts context <root>` |
+| Validate | `Artifact {action: "call", url, name: "check"}` | `open-handoff check <root>` |
+| Look at frames | `Artifact {action: "call", url, name: "snapshot"}` (the page as it draws now) | `open-handoff stills <root> --at <t1,t2,...> [--scale n]` |
+| Measure a screen recording to rebuild | the type's CLI, with a shell | `open-handoff measure <video> <folder> [--from s] [--to s]` |
+| Compare a still of the rebuild with the recording | the type's CLI, with a shell | `open-handoff measure-compare <folder> <still.png> <second> [--box x,y,w,h]` |
+| Bring an older film up to date | `Artifact {action: "call", url, name: "upgrade"}` | `open-handoff upgrade <root> [--dry-run] [--json]` |
+| Signal waiting for user | `Artifact {action: "call", url, name: "asking"}` | `open-handoff asking <root> [--done]` |
+| Inspect time/scene/version | `Artifact {action: "call", url, name: "context"}` | `open-handoff context <root>` |
 
 ### Key rules for agents
 1. **Open early on rough cut**: Write `film/meta`, `modules/scenes.json` (`"stage": "rough"`, `"prompt": "2"`), `modules/base.css`, and `film/script` first and show the page immediately—before authoring final scenes or score—so the user watches progress live.

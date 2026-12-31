@@ -17,7 +17,7 @@ const TYPE = 'motion';
 const T = { timeout: 120_000 };
 const browserSkip = browserOff || !findChrome();
 const tools = { presenceEffects: true };
-const launch = (options) => launchBrowser({ ...options, initialStorage: { 'open-artifacts.video.flags': JSON.stringify(tools) } });
+const launch = (options) => launchBrowser({ ...options, initialStorage: { 'open-handoff.video.flags': JSON.stringify(tools) } });
 const READY = `document.querySelector('[data-video-transport] button[aria-label="Play"], [data-video-transport] button[aria-label="Pause"]')`;
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const NO_WEBGL2 = `{
@@ -73,7 +73,7 @@ describe(`${TYPE} the agent's presence on the stage and timeline`, { skip: skip(
   before(async () => {
     const { dir } = install(typePath(TYPE), TYPE);
     const home = tmpDir('motion-presence-home');
-    run = cli(dir, { HOME: home, OPEN_ARTIFACTS_TYPE_SERVER_HOME: tmpDir('motion-presence-state'), OPEN_ARTIFACTS_USER: 'E2E' });
+    run = cli(dir, { HOME: home, OPEN_HANDOFF_TYPE_SERVER_HOME: tmpDir('motion-presence-state'), OPEN_HANDOFF_USER: 'E2E' });
     root = path.join(tmpDir('motion-presence-film'), 'film');
     fs.cpSync(fixture, path.join(root, 'db'), { recursive: true });
     const { url: publicUrl } = await run.json(['open', root, '--type', TYPE, '--json']);
@@ -147,7 +147,7 @@ describe(`${TYPE} placeholders while the agent makes a film`, { skip: skip() || 
   before(async () => {
     const { dir } = install(typePath(TYPE), TYPE);
     const home = tmpDir('motion-presence-new-home');
-    run = cli(dir, { HOME: home, OPEN_ARTIFACTS_TYPE_SERVER_HOME: tmpDir('motion-presence-new-state'), OPEN_ARTIFACTS_USER: 'E2E' });
+    run = cli(dir, { HOME: home, OPEN_HANDOFF_TYPE_SERVER_HOME: tmpDir('motion-presence-new-state'), OPEN_HANDOFF_USER: 'E2E' });
     root = path.join(tmpDir('motion-presence-new-film'), 'film');
     fs.mkdirSync(root, { recursive: true });
     const { url: publicUrl } = await run.json(['open', root, '--type', TYPE, '--json']);

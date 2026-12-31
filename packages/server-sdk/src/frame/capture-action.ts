@@ -12,7 +12,7 @@
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve, sep } from 'node:path';
-import { OpenArtifactsError } from '@openartifactsai/protocol';
+import { OpenHandoffError } from '@openhandoff/protocol';
 import type { ServerAction } from '../serve.ts';
 import { CAPTURE_LIMITS, captureSavedPage, captureWebPage, type CapturedShot, type CaptureLimits, type Collected } from '../capture.ts';
 import { findChrome } from '../snapshot.ts';
@@ -246,7 +246,7 @@ export const captureAction: ServerAction = {
     const chrome = findChrome();
     if (!chrome) {
       throw new FrameError('unsupported', 'capture needs Chrome, Chromium or Edge on this computer, and none was found.', 400, {
-        fix: "Install Google Chrome, or set OPEN_ARTIFACTS_CHROME to a Chromium-based browser's path. Until then, follow reference/from-a-page.md with your own tools.",
+        fix: "Install Google Chrome, or set OPEN_HANDOFF_CHROME to a Chromium-based browser's path. Until then, follow reference/from-a-page.md with your own tools.",
       });
     }
     const root = artifact.root;
@@ -286,7 +286,7 @@ export const captureAction: ServerAction = {
         : await captureWebPage(chrome, { source: source.href, width, height, existing, ...(limitsOverride ? { limits: limitsOverride } : {}) });
     } catch (error) {
       if (error instanceof FrameError) throw error;
-      if (error instanceof OpenArtifactsError) throw new FrameError(error.code, `capture: ${error.message}`, error.status ?? 500, error.fix ? { fix: error.fix } : {});
+      if (error instanceof OpenHandoffError) throw new FrameError(error.code, `capture: ${error.message}`, error.status ?? 500, error.fix ? { fix: error.fix } : {});
       throw new FrameError('failed', `capture: ${error instanceof Error ? error.message : String(error)}`, 500);
     }
 

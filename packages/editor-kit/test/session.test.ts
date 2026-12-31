@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createRuntime, createShellProvider, type CapabilityMap, type CapabilityProvider, type DownloadsCapability, type Viewer } from '@openartifactsai/runtime';
+import { createRuntime, createShellProvider, type CapabilityMap, type CapabilityProvider, type DownloadsCapability, type Viewer } from '@openhandoff/runtime';
 import { assertMayExport, saveFile } from '../src/downloads.ts';
 import { connectHost, viewerInCard } from '../src/session.ts';
 
@@ -15,7 +15,7 @@ async function connect(viewer: Viewer, downloads?: DownloadsCapability, timeout 
   Object.assign(globalThis, { window: page, location: new URL('https://frame.test/editor/') });
   try {
     const provider = timeout ? createShellProvider({ origin: 'https://shell.test', fallback, wantTimeoutMs: 1 }) : fallback;
-    Object.assign(page, { openartifacts: createRuntime(provider) });
+    Object.assign(page, { openhandoff: createRuntime(provider) });
     return await connectHost(['downloads'], null);
   } finally {
     Reflect.deleteProperty(globalThis, 'window');
@@ -51,7 +51,7 @@ test('on a local host a Shell timeout preserves both LAN and owner download rout
 
 test('an embedded card may request fewer controls but cannot grant access', () => {
   const owner: Viewer = { ...local, role: 'owner' };
-  assert.deepEqual(viewerInCard(owner, true, '?open_artifacts_card=read'), local);
-  assert.equal(viewerInCard(owner, false, '?open_artifacts_card=read'), owner);
-  assert.equal(viewerInCard(local, true, '?open_artifacts_card=edit'), local);
+  assert.deepEqual(viewerInCard(owner, true, '?open_handoff_card=read'), local);
+  assert.equal(viewerInCard(owner, false, '?open_handoff_card=read'), owner);
+  assert.equal(viewerInCard(local, true, '?open_handoff_card=edit'), local);
 });

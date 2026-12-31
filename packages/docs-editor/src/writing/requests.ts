@@ -1,5 +1,5 @@
-import type { SampleCapability } from '@openartifactsai/runtime';
-import { uiText } from '@openartifactsai/ui/language';
+import type { SampleCapability } from '@openhandoff/runtime';
+import { uiText } from '@openhandoff/ui/language';
 
 export const WRITING = {
   clear: uiText('Make clearer'),

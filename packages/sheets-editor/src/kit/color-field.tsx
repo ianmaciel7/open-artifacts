@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { isComposingKey } from '@openartifactsai/ui/keys';
+import { isComposingKey } from '@openhandoff/ui/keys';
 import { cn } from './cn.ts';
 import { TextInput, type TextInputProps, type TextInputSize } from './text-input.tsx';
 import { useLabel } from './fallback-label.ts';

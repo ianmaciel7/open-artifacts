@@ -10,7 +10,7 @@
  * - Escape cancels a drag; double-clicks on the sheet do nothing else.
  */
 
-import { isComposingKey } from '@openartifactsai/ui/keys';
+import { isComposingKey } from '@openhandoff/ui/keys';
 import { screenToBoard, type Point, type Rect } from '../lib/camera.ts';
 import { isZoomToolBox, isZoomToolKey, zoomToolStep } from '../lib/zoom-tool.ts';
 import { useInteraction } from '../selection/store.ts';

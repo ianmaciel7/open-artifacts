@@ -8,7 +8,7 @@
 // the share is live, 410 once it was taken down and 404 otherwise, and `/device` is a page that says the code, so a
 // browser test can open both.
 //
-// The copy link is served there as well: `/a/<id>/copy` (plain text) and `/a/<id>/copy.json` (what Open Artifacts
+// The copy link is served there as well: `/a/<id>/copy` (plain text) and `/a/<id>/copy.json` (what Open Handoff
 // reads), with the protocol's refusals (`not_found`, `removed`, `copy_not_allowed`). A live revision's files are served
 // from a content origin of its own, a second listener on 127.0.0.1 started the first time a copy link names it: each
 // file at its path and the manifest at `/_share/manifest.json`. Like the real content zone, it refuses a request for a
@@ -87,7 +87,7 @@ export async function startFakeShareServer(options = {}) {
   /** `capabilities` in `GET /api/v1/me`: changed with `setCapabilities` (a plan that changed). */
   let capabilities = options.capabilities;
   /**
-   * The capabilities a `GET /api/v1/me` gets, given its `X-Open-Artifacts-Features`: with `accountLiveFeature`, `live`
+   * The capabilities a `GET /api/v1/me` gets, given its `X-Open-Handoff-Features`: with `accountLiveFeature`, `live`
    * only when the request names `account-live` (an older client is answered as for an account without live artifacts).
    */
   const capabilitiesFor = (features) => {
@@ -445,7 +445,7 @@ export async function startFakeShareServer(options = {}) {
     const path = url.pathname;
     const method = req.method;
     const auth = String(req.headers.authorization ?? '');
-    const features = typeof req.headers['x-open-artifacts-features'] === 'string' ? req.headers['x-open-artifacts-features'] : null;
+    const features = typeof req.headers['x-open-handoff-features'] === 'string' ? req.headers['x-open-handoff-features'] : null;
     requests.push({ method, path: path + url.search, auth: auth.startsWith('Bearer '), features });
     const injected = failures.find((f) => f.times > 0 && f.method === method && f.path.test(path));
     if (injected) {
@@ -466,9 +466,9 @@ export async function startFakeShareServer(options = {}) {
       }
     };
     if (method === 'GET' && path === '/api/v1/meta') return send(res, 200, meta);
-    // A site's discovery document (`/.well-known/open-artifacts`): served only when the test gives one (a function gets
+    // A site's discovery document (`/.well-known/open-handoff`): served only when the test gives one (a function gets
     // this server's origin), as an older share service has none.
-    if (method === 'GET' && path === '/.well-known/open-artifacts' && options.discovery) {
+    if (method === 'GET' && path === '/.well-known/open-handoff' && options.discovery) {
       return send(res, 200, typeof options.discovery === 'function' ? options.discovery(origin) : options.discovery);
     }
     if (method === 'GET' && path === '/device') {

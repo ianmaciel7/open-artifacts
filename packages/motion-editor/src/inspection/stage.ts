@@ -11,8 +11,8 @@ import {
   shapeOfRatio,
   TUNED_MODULE,
   type Film,
-} from '@openartifactsai/motion-core';
-import type { DbCapability } from '@openartifactsai/runtime';
+} from '@openhandoff/motion-core';
+import type { DbCapability } from '@openhandoff/runtime';
 import runtime from 'virtual:motion-stage-runtime';
 import { applyFilmRecords } from '../engine/applied-film.ts';
 import { filmStageFaces } from '../engine/film-faces.ts';

@@ -1,5 +1,5 @@
 /**
- * The transport-neutral part of Open Artifacts' MCP servers: protocol versions, the JSON-RPC shapes and one function,
+ * The transport-neutral part of Open Handoff' MCP servers: protocol versions, the JSON-RPC shapes and one function,
  * {@link serveMcp}, that answers one message. The daemon's `/mcp` (loopback, the daemon token) and the cloud host's
  * `/mcp` (OAuth) both use it, each with its own tools and its own idea of who calls.
  *
@@ -12,7 +12,7 @@
  */
 
 import { RPC_ERRORS } from './harness.ts';
-import { currentMcpUiUri } from './legacy-wire.ts';
+
 import {
   MCP_EVENTS_EXTENSION,
   MCP_EVENTS_ERRORS,
@@ -119,10 +119,10 @@ export function toolCallContent(result: ToolCallResult | null | undefined, struc
 }
 
 /** Where MCP `tools/list` puts each tool's action kinds (`ToolDefinition.actions`): MCP has no field of its own for them. */
-export const MCP_ACTIONS_META = 'open-artifacts/actions';
+export const MCP_ACTIONS_META = 'open-handoff/actions';
 
 /** Where MCP `tools/list` puts the actions that leave this computer for a remote type (`ToolDefinition.remoteActions`). */
-export const MCP_REMOTE_ACTIONS_META = 'open-artifacts/remote-actions';
+export const MCP_REMOTE_ACTIONS_META = 'open-handoff/remote-actions';
 
 /**
  * A tool definition as MCP lists it: its `actions` and `remoteActions` move under `_meta`, so a strict client sees
@@ -186,7 +186,7 @@ export async function serveMcp(message: McpMessage, endpoint: McpEndpoint): Prom
       return reply({
         protocolVersion: negotiateProtocol(params?.protocolVersion),
         capabilities: { tools: { listChanged: false }, ...(apps && endpoint.resources ? { resources: {} } : {}) },
-        serverInfo: { name: 'open-artifacts', version: endpoint.version },
+        serverInfo: { name: 'open-handoff', version: endpoint.version },
         instructions: endpoint.instructions(apps),
       });
     }
@@ -202,8 +202,8 @@ export async function serveMcp(message: McpMessage, endpoint: McpEndpoint): Prom
     case 'resources/templates/list':
       return reply({ resourceTemplates: [] });
     case 'resources/read': {
-      // A client that kept a tool's view from before the rename asks for `ui://open-artifact/…`: the same resource.
-      const contents = typeof params?.uri === 'string' ? (endpoint.resources?.read(currentMcpUiUri(params.uri)) ?? null) : null;
+      // A client that kept a tool's view from before the rename asks for `ui://open-handoff/…`: the same resource.
+      const contents = typeof params?.uri === 'string' ? (endpoint.resources?.read(params.uri) ?? null) : null;
       if (!contents) return fail(RPC_ERRORS.invalidParams, `No resource ${String(params?.uri)}.`);
       // Under the address it was asked for, which the client matches its answer by.
       return reply({ contents: [{ ...contents, uri: params!.uri }] });
@@ -239,7 +239,7 @@ async function serveModern(message: McpMessage, endpoint: McpEndpoint, era: { ve
         ...result,
         resultType: 'complete',
         ...(cacheable ? { ttlMs: 0, cacheScope: 'private' } : {}),
-        _meta: { ...meta, [MCP_META.serverInfo]: { name: 'open-artifacts', version: endpoint.version } },
+        _meta: { ...meta, [MCP_META.serverInfo]: { name: 'open-handoff', version: endpoint.version } },
       },
     };
   };
@@ -271,7 +271,7 @@ async function serveModern(message: McpMessage, endpoint: McpEndpoint, era: { ve
     case 'resources/templates/list':
       return complete({ resourceTemplates: [] }, true);
     case 'resources/read': {
-      const contents = typeof params?.uri === 'string' ? (endpoint.resources?.read(currentMcpUiUri(params.uri)) ?? null) : null;
+      const contents = typeof params?.uri === 'string' ? (endpoint.resources?.read(params.uri) ?? null) : null;
       if (!contents) return fail(RPC_ERRORS.invalidParams, `No resource ${String(params?.uri)}.`);
       return complete({ contents: [{ ...contents, uri: params!.uri }] }, true);
     }

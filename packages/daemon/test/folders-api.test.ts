@@ -19,18 +19,18 @@ import {
   type FoldersResponse,
   type LibraryEvent,
   type MoveToFolderResult,
-} from '@openartifactsai/protocol';
+} from '@openhandoff/protocol';
 import { readDaemon } from '../src/client.ts';
 import { startDaemon, type Daemon } from '../src/daemon.ts';
 
 let daemon: Daemon;
 let state: DaemonState;
-const home = tempDir('open-artifacts-folders-ws-');
+const home = tempDir('open-handoff-folders-ws-');
 const events: LibraryEvent[] = [];
 let n = 0;
 
 before(async () => {
-  daemon = await startDaemon({ port: 0, quiet: true, shellDir: tempDir('open-artifacts-shell-'), homeDir: tempDir('open-artifacts-no-home-') });
+  daemon = await startDaemon({ port: 0, quiet: true, shellDir: tempDir('open-handoff-shell-'), homeDir: tempDir('open-handoff-no-home-') });
   state = (await readDaemon())!;
   const broadcast = daemon.broadcast.bind(daemon);
   daemon.broadcast = (event) => {
@@ -42,7 +42,7 @@ before(async () => {
 after(() => daemon.close());
 
 async function post<T>(name: string, body: unknown, headers: Record<string, string> = { origin: state.url }): Promise<{ status: number; body: T }> {
-  const response = await fetch(`${state.url}/api/open-artifacts.${name}`, {
+  const response = await fetch(`${state.url}/api/open-handoff.${name}`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', ...headers },
     body: JSON.stringify(body),
@@ -51,7 +51,7 @@ async function post<T>(name: string, body: unknown, headers: Record<string, stri
 }
 
 async function get<T>(name: string): Promise<T> {
-  const response = await fetch(`${state.url}/api/open-artifacts.${name}`);
+  const response = await fetch(`${state.url}/api/open-handoff.${name}`);
   assert.equal(response.status, 200);
   return (await response.json()) as T;
 }
@@ -222,22 +222,22 @@ test('folders: an artifact put back from the trash returns to its folder, or to 
 test('Artifact publish files a new artifact in the library folder library_folder names; one that is not there makes nothing', async () => {
   const caller = { harness: 'myide', session: 'folders-tool', workspace: home };
   const into = await folder('From the agent');
-  const made = (await daemon.tools.call('Artifact', { action: 'publish', type_url: 'open-artifacts://type/design', title: 'Filed by the agent', library_folder: into.id, open: 'never' }, caller)) as { url?: string; error?: unknown };
+  const made = (await daemon.tools.call('Artifact', { action: 'publish', type_url: 'open-handoff://type/design', title: 'Filed by the agent', library_folder: into.id, open: 'never' }, caller)) as { url?: string; error?: unknown };
   assert.ok(made.url, JSON.stringify(made));
-  const id = made.url!.replace('open-artifacts://artifact/', '');
+  const id = made.url!.replace('open-handoff://artifact/', '');
   assert.equal(daemon.store.get(id)?.folderId, into.id);
   assert.equal(daemon.artifactView(daemon.store.get(id)!).folderId, into.id);
   assert.equal((await listed(id))?.folderId, into.id);
 
-  const plain = (await daemon.tools.call('Artifact', { action: 'publish', type_url: 'open-artifacts://type/design', title: 'Not filed', open: 'never' }, caller)) as { url?: string };
-  const plainId = plain.url!.replace('open-artifacts://artifact/', '');
+  const plain = (await daemon.tools.call('Artifact', { action: 'publish', type_url: 'open-handoff://type/design', title: 'Not filed', open: 'never' }, caller)) as { url?: string };
+  const plainId = plain.url!.replace('open-handoff://artifact/', '');
   assert.equal(daemon.store.get(plainId)?.folderId, undefined, 'without it, as before');
   assert.equal(daemon.artifactView(daemon.store.get(plainId)!).folderId, null);
 
   const count = daemon.store.list().length;
   for (const wrong of ['fld_0000000000nothere', 'Projects', '/tmp/somewhere', 42]) {
     const target = join(home, `refused-${++n}`);
-    const refused = (await daemon.tools.call('Artifact', { action: 'publish', type_url: 'open-artifacts://type/design', title: 'Refused', folder: target, library_folder: wrong }, caller)) as {
+    const refused = (await daemon.tools.call('Artifact', { action: 'publish', type_url: 'open-handoff://type/design', title: 'Refused', folder: target, library_folder: wrong }, caller)) as {
       url?: string;
       error?: { code: string; message: string };
     };
@@ -271,7 +271,7 @@ test('Artifact list scope folders lists the library folders; Artifact move files
   assert.deepEqual(listedFolders.folders!.find((f) => f.id === top.id), { id: top.id, name: 'Agent area', path: 'Agent area', parent: null, shared: false });
 
   const made = await artifact('To be filed');
-  const url = `open-artifacts://artifact/${made.id}`;
+  const url = `open-handoff://artifact/${made.id}`;
   const into = (await daemon.tools.call('Artifact', { action: 'move', url, library_folder: inner.id }, caller)) as Record<string, unknown>;
   assert.equal(into.error, undefined, JSON.stringify(into));
   assert.deepEqual(into.library_folder, { id: inner.id, path: 'Agent area / TEST' });
@@ -291,7 +291,7 @@ test('Artifact list scope folders lists the library folders; Artifact move files
     const out = (await daemon.tools.call('Artifact', { action: 'move', url, library_folder: wrong }, caller)) as { error?: { code: string } };
     assert.equal(out.error?.code, code, JSON.stringify(wrong));
   }
-  const noUrl = (await daemon.tools.call('Artifact', { action: 'move', url: 'open-artifacts://artifact/art_nothere000000', library_folder: inner.id }, caller)) as { error?: { code: string } };
+  const noUrl = (await daemon.tools.call('Artifact', { action: 'move', url: 'open-handoff://artifact/art_nothere000000', library_folder: inner.id }, caller)) as { error?: { code: string } };
   assert.equal(noUrl.error?.code, 'not_found');
   assert.equal(daemon.artifactView(daemon.store.get(made.id)!).folderId, null);
 });

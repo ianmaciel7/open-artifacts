@@ -1,12 +1,12 @@
-# @openartifactsai/library-page
+# @openhandoff/library-page
 
-The Open Artifacts library page as a React component: the list of artifacts (grid or list, search, filters by type,
+The Open Handoff library page as a React component: the list of artifacts (grid or list, search, filters by type,
 project, date and sharing), new artifacts from the New menu, rename, pin, duplicate, copy link, delete with undo, thumbnails, an
 update panel, the changelog, and the settings view (the sites artifacts are shared to, the send
 targets, model sources, access and limits, usage, types, the version and its updates). Three hosts mount it: the DSH plugin (`plugins/dsh`) in DSH's sidebar, bundled into
-its `lib/client.js`; Open Artifacts Desktop (`apps/desktop`) as its home tab, bundled into the window's page; and the
+its `lib/client.js`; Open Handoff Desktop (`apps/desktop`) as its home tab, bundled into the window's page; and the
 daemon's library page (`packages/shell/src/home/library/`, built into `dist/daemon/home/library/` and served at
-`/_open-artifacts/home/library/`), which an agent app's MCP Apps view (Antigravity's sidebar) frames. The
+`/_open-handoff/home/library/`), which an agent app's MCP Apps view (Antigravity's sidebar) frames. The
 package is private: hosts in this repository bundle it.
 
 The page knows nothing of the app around it. A host gives it its routes, its app and its words through the interfaces
@@ -16,11 +16,11 @@ below, maps the page's `--oa-page-*` tokens onto its own design tokens, and sets
 
 | Import | What it has | DOM / React |
 | --- | --- | --- |
-| `@openartifactsai/library-page` | `ArtifactsPage` (and its `TileGroup`), `TypeIcon`, `EnvProvider`, `StoreProvider`, `createPageStore`, the update panel, the changelog views, `Dialog`, the settings view (`SettingsView`, `DEFAULT_SETTINGS_SECTIONS`, and the blocks a host's own section is drawn with: `SettingsGroup`, `SettingsRow`, `SettingsSwitch`, `SettingsSegmented`, `SettingsSelect`, `SettingsButton`, `SettingsNote`), Settings → Sharing's add-site dialog for a host to show on its own (`AddSiteDialog`, with `ApprovalBox` and `waitForApproval` for a sign-in), the words, the CSS, and everything below | React (a peer dependency, `>=19`) |
-| `@openartifactsai/library-page/library` | What a host's server needs too: the route answers' shapes (`PageArtifact`, `ArtifactList`, `OpenAnswer`, `DeleteAnswer`, `TypeTile`), the Library API answers in those shapes (`pageView`, `artifactList`, `openAnswer`, `deleteAnswer`, `typeTiles`, `thumbnailStamp`), `isNewer`, `latestOf`, the changelog parser (`parseChangelog`, `releasesBetween`, …), `fetchReleaseNotes` and `repositoryChangelogSources` (a release's CHANGELOG.md from the web), `captureRecipe`, and the settings view's routes (`SETTINGS_ROUTES`, `settingsRouteOf`, `SettingsRoute`) | neither |
-| `@openartifactsai/library-page/settings` | The settings view's logic: how model use is said (`usageRows`, `usageCsv`, `harnessDetailOf`, …), the model source form (`emptyDraft`, `draftProblem`, `saveRequestOf`, …), the model picker, "Always allow" and the limits (`alwaysAllowOf`, `limitsRequestOf`, …), the send targets (`sendTargetState`, `sendDraftProblem`, `sendSaveRequest`, and `sendErrorWords`, which the Shell's **Send to** uses too), and the types of connected sites (`typesSitesOf`, `siteTypeOffer`) | neither |
-| `@openartifactsai/library-page/styles` | `PAGE_CSS`, `UPDATE_CSS`, `injectStyles` | DOM only |
-| `@openartifactsai/library-page/words` | The page's words in Simplified Chinese, English and Brazilian Portuguese (`zh`, `en`, `ptBR`), plus `translator`, `fill` and `isKey`. Each dictionary includes its settings words, also available separately as `SETTINGS_ZH`, `SETTINGS_EN` and `SETTINGS_PT_BR`, keyed by `SettingsKey`. | neither |
+| `@openhandoff/library-page` | `ArtifactsPage` (and its `TileGroup`), `TypeIcon`, `EnvProvider`, `StoreProvider`, `createPageStore`, the update panel, the changelog views, `Dialog`, the settings view (`SettingsView`, `DEFAULT_SETTINGS_SECTIONS`, and the blocks a host's own section is drawn with: `SettingsGroup`, `SettingsRow`, `SettingsSwitch`, `SettingsSegmented`, `SettingsSelect`, `SettingsButton`, `SettingsNote`), Settings → Sharing's add-site dialog for a host to show on its own (`AddSiteDialog`, with `ApprovalBox` and `waitForApproval` for a sign-in), the words, the CSS, and everything below | React (a peer dependency, `>=19`) |
+| `@openhandoff/library-page/library` | What a host's server needs too: the route answers' shapes (`PageArtifact`, `ArtifactList`, `OpenAnswer`, `DeleteAnswer`, `TypeTile`), the Library API answers in those shapes (`pageView`, `artifactList`, `openAnswer`, `deleteAnswer`, `typeTiles`, `thumbnailStamp`), `isNewer`, `latestOf`, the changelog parser (`parseChangelog`, `releasesBetween`, …), `fetchReleaseNotes` and `repositoryChangelogSources` (a release's CHANGELOG.md from the web), `captureRecipe`, and the settings view's routes (`SETTINGS_ROUTES`, `settingsRouteOf`, `SettingsRoute`) | neither |
+| `@openhandoff/library-page/settings` | The settings view's logic: how model use is said (`usageRows`, `usageCsv`, `harnessDetailOf`, …), the model source form (`emptyDraft`, `draftProblem`, `saveRequestOf`, …), the model picker, "Always allow" and the limits (`alwaysAllowOf`, `limitsRequestOf`, …), the send targets (`sendTargetState`, `sendDraftProblem`, `sendSaveRequest`, and `sendErrorWords`, which the Shell's **Send to** uses too), and the types of connected sites (`typesSitesOf`, `siteTypeOffer`) | neither |
+| `@openhandoff/library-page/styles` | `PAGE_CSS`, `UPDATE_CSS`, `injectStyles` | DOM only |
+| `@openhandoff/library-page/words` | The page's words in Simplified Chinese, English and Brazilian Portuguese (`zh`, `en`, `ptBR`), plus `translator`, `fill` and `isKey`. Each dictionary includes its settings words, also available separately as `SETTINGS_ZH`, `SETTINGS_EN` and `SETTINGS_PT_BR`, keyed by `SettingsKey`. | neither |
 
 The package ships TypeScript source (`src/`); a host bundles it. React and `react/jsx-runtime` are imported, not
 bundled in: the host's bundler decides where they come from.
@@ -28,7 +28,7 @@ bundled in: the host's bundler decides where they come from.
 ## Mounting it
 
 ```tsx
-import { ArtifactsPage, createPageStore, EnvProvider, StoreProvider, translator, PAGE_CSS, UPDATE_CSS, injectStyles } from '@openartifactsai/library-page';
+import { ArtifactsPage, createPageStore, EnvProvider, StoreProvider, translator, PAGE_CSS, UPDATE_CSS, injectStyles } from '@openhandoff/library-page';
 
 injectStyles('my-app/page.css', MY_TOKEN_CSS + PAGE_CSS + UPDATE_CSS);
 const t = translator(myLocaleLookup); // An undefined lookup falls back to English.
@@ -139,7 +139,7 @@ folder's row has a button that opens it in place (`PageState.expanded`, `expandF
 `PageHost.storage`), and a drop lands in the folder whose rows it is among. **Select** chooses several artifacts
 (`pick.ts`, `PageState.picked`, `startPick`, `movePicked`, `pinPicked`, `removePicked`), only the person's own and only
 among those listed; a move that would ask who it lets in is left undone and stays chosen. A card can be dragged onto a folder, or onto the path's folders and
-**Artifacts** (out to the top level): the browser's own drag, of type `application/x-open-artifacts-move`
+**Artifacts** (out to the top level): the browser's own drag, of type `application/x-open-handoff-move`
 (`PAGE_MOVE_TYPE`), which the page never reads as a link to import. A move shows at once and is undone when the daemon
 refuses it; what it did is said in a notice, or only to a screen reader (`role=status`) when the folder it went to is on
 screen. A host keeps the folder in its address if it likes (the daemon's page: `#folder/<id>`).
@@ -393,7 +393,7 @@ four types the chips offer and what Recent lists are `newChips` and `recentArtif
 
 Every class starts with `oa-` (the page; `oa-set-` in the settings view) or `oau-` (the update panel), so the CSS
 reaches nothing around the page.
-The layout choice is kept under the `open-artifacts.view` key of `PageHost.storage`.
+The layout choice is kept under the `open-handoff.view` key of `PageHost.storage`.
 
 ## Test
 

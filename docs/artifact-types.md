@@ -2,7 +2,7 @@
 
 [中文](artifact-types.zh-CN.md)
 
-Open Artifacts ships with **9 built-in artifact types**. Each type combines a plain on-disk storage format, a dedicated interactive web editor, comment anchoring, version history, export pipelines, and a self-contained skill (`artifact-types/<type>/SKILL.md`) that teaches any AI agent how to author and revise it. The exception is `page`: a free HTML page the agent writes whole, with no editor or exports of its own.
+Open Handoff ships with **9 built-in artifact types**. Each type combines a plain on-disk storage format, a dedicated interactive web editor, comment anchoring, version history, export pipelines, and a self-contained skill (`artifact-types/<type>/SKILL.md`) that teaches any AI agent how to author and revise it. The exception is `page`: a free HTML page the agent writes whole, with no editor or exports of its own.
 
 A [template](templates.md) builds on one of these types: a weekly report, a deck in your company's look, a digest of a
 podcast. What it makes opens in that type's editor, with all its edits and exports; the template adds the steps your
@@ -46,7 +46,7 @@ new version. On a Page, the owner's sharing settings also apply to the page's bu
 
 ### Making one without an agent
 
-The home page's **New** menu offers every built-in type (Open Artifacts Desktop's home tab groups them by how they
+The home page's **New** menu offers every built-in type (Open Handoff Desktop's home tab groups them by how they
 start). Picking one makes an untitled artifact of that type and opens it.
 Docs, Sheets, Whiteboard, Slides and Design System start right away: the artifact gets its type's starting files and
 opens in its editor, so you can write it yourself; on a Design System's welcome page, **Start by hand** goes to its
@@ -86,22 +86,22 @@ Both users and agents can use these rules to pick the right type quickly:
 - **Page last**: Choose **`page`** only when none of the above fits: a small interactive thing (a tool, a calculator, a mini game, an explainer page) the agent writes as one HTML page, with the runtime capabilities it declares. A web page you give by URL to translate, rebuild or copy is a `page` too: the agent carries over its own pictures, SVGs, fonts, stylesheets and scripts rather than redrawing them.
 - **Design System first**: If you have brand guidelines, a product codebase, or recurring visual deliverables, build a **`design-system`** first—then **`design`**, **`slides`**, **`data`**, and **`motion`** can install and reuse its exact colors, typography, fonts, and components.
 
-> **For agents:** If the user does not specify a type word after `/open-artifacts`, call `Artifact {action: "quickstart", intent: "<what they asked for>"}`. When the request names a type exactly, the daemon answers that type, with `related` artifacts (such as existing `design-system` folders) you can reuse. Otherwise it answers a `catalog` with one line per installed template and type: choose the line that fits and call quickstart again with its id as `type`.
+> **For agents:** If the user does not specify a type word after `/open-handoff`, call `Artifact {action: "quickstart", intent: "<what they asked for>"}`. When the request names a type exactly, the daemon answers that type, with `related` artifacts (such as existing `design-system` folders) you can reuse. Otherwise it answers a `catalog` with one line per installed template and type: choose the line that fits and call quickstart again with its id as `type`.
 
 ## How artifact types store data (for agents & developers)
 
-Open Artifacts uses three storage styles, plus the free page—knowing which style a type uses tells you immediately how agents read and write it:
+Open Handoff uses three storage styles, plus the free page—knowing which style a type uses tells you immediately how agents read and write it:
 
 1. **Project files (`slides`, `design`, `design-system`)**
    - Content lives as human-readable files under `<root>/project/` (index JSON + HTML/CSS/Markdown/tokens).
    - Agents write files directly into `<root>/project/` with their normal file tools (or `Artifact {action: "publish", url, files}`), and validate with `Artifact {action: "call", url, name: "check"}`.
    - Design components can [receive props and child content](types/design.md#passing-data-and-content-to-a-component) from another artboard.
 2. **Live JSON document store (`whiteboard`, `data`, `motion`)**
-   - Content lives as small JSON documents under `<root>/db/<collection>/<id>.json`, synced in real time via `@openartifactsai/live-store`.
-   - Agents read and write through `ArtifactData` (`get`, `list`, `query`, `set`, `update`, `delete`, `str_replace`, `batch`) under a host, or `open-artifacts read-db` / `write-db` standalone.
+   - Content lives as small JSON documents under `<root>/db/<collection>/<id>.json`, synced in real time via `@openhandoff/live-store`.
+   - Agents read and write through `ArtifactData` (`get`, `list`, `query`, `set`, `update`, `delete`, `str_replace`, `batch`) under a host, or `open-handoff read-db` / `write-db` standalone.
 3. **Structured operational stores (`sheets`, `docs`)**
    - Content is maintained as structured revisions/operations (`sheet/edits.jsonl` for Sheets; block & character-ID trees in `doc/` for Docs).
-   - Agents never edit the JSON files by hand; instead they call type actions via `Artifact {action: "call", url, name: "read" | "update" | "batch" | ...}` (or standalone `open-artifacts read` / `update` / `batch`).
+   - Agents never edit the JSON files by hand; instead they call type actions via `Artifact {action: "call", url, name: "read" | "update" | "batch" | ...}` (or standalone `open-handoff read` / `update` / `batch`).
 
 4. **A free page (`page`)**
    - The folder itself: `<root>/index.html` is the page, written whole by the agent, with files beside it. It has no editor of its own; it keeps data through the runtime capabilities it declares (`db/`, `_blobs/`, `comments.json`).
@@ -183,14 +183,14 @@ from words, version summaries, and the descriptions of charts in an exported `.x
 opens the Shell's consent dialog, where you pick a source and allow the artifact (or its type, or every artifact);
 exporting an `.xlsx` with charts asks in that dialog too, without calling a model. Asks the editor makes in the
 background never open the dialog: they wait until the artifact is allowed. The Shell's AI badge counts the calls.
-A guest's editor does not ask, and neither does one on a site set to `OA_SAMPLE=off` or in an older Open Artifacts. On
+A guest's editor does not ask, and neither does one on a site set to `OA_SAMPLE=off` or in an older Open Handoff. On
 a site the editor uses the viewer's own key, added in the same dialog and kept in their browser
 ([Hosting](hosting.md#pages-and-editors-that-ask-a-model)).
 
 ### Sound, pictures and video from your sources
 
 Every type on this computer can use speech, transcripts, pictures, music, sound effects and video clips made by the
-sources you set up in **Settings → Models** (or with `open-artifacts media`). Whenever an agent gets a type's instructions (it creates an
+sources you set up in **Settings → Models** (or with `open-handoff media`). Whenever an agent gets a type's instructions (it creates an
 artifact, takes one over, or reads the type), they start with a short section on what it can generate now, one line
 per kind, and the answer carries the same as a `media` field. No type has to declare anything for it, and a type that
 runs on another computer gets none: media is made on this computer only. The agent calls the artifact's `media` action, and the
@@ -225,27 +225,27 @@ An export you start in a page (a PowerPoint file, an image, a video, a Word file
 
 | Where the page is open | The file goes to |
 | --- | --- |
-| A browser on the computer that runs Open Artifacts | That computer's Downloads folder. |
+| A browser on the computer that runs Open Handoff | That computer's Downloads folder. |
 | An agent app's own view of the page | The same folder, and the app is told the path: such views often drop a download without a word. |
-| A browser on another device (Open Artifacts on a server, reached through a forwarded port or a proxy) | That browser's own download, in the folder and by the rules the browser is set to. |
+| A browser on another device (Open Handoff on a server, reached through a forwarded port or a proxy) | That browser's own download, in the folder and by the rules the browser is set to. |
 | A site, or a link someone shared with you | Your browser's own download. |
 
-Open Artifacts tells another device by what is certain: the computer that runs it has no screen (Linux without a
+Open Handoff tells another device by what is certain: the computer that runs it has no screen (Linux without a
 display), the browser runs on another operating system than that computer, or the page's address is not that
 computer's own (`127.0.0.1`, `localhost`). The same system on both ends of a tunnel shows none of these: start the
-daemon (or the agent app that starts it) with `OPEN_ARTIFACTS_DOWNLOADS=browser` there, and every export is the
-browser's download. `OPEN_ARTIFACTS_DOWNLOADS=folder` keeps every export in the computer's Downloads folder instead.
+daemon (or the agent app that starts it) with `OPEN_HANDOFF_DOWNLOADS=browser` there, and every export is the
+browser's download. `OPEN_HANDOFF_DOWNLOADS=folder` keeps every export in the computer's Downloads folder instead.
 An export an agent makes (`export`, a snapshot) is not a page's: it goes where the agent says.
 
 ## Cross-type workflows
 
 - **Design System → Design / Slides / Data / Motion**: Create a brand kit once (`design-system`), then tell your agent *"use our Acme design system"* when making a UI mockup, pitch deck, dashboard, or launch animation. The agent installs the system's tokens, fonts, and (for Design) live component bundles so the editor's color/type pickers reflect your brand.
 - **Templates**: Turn a way of working into a template on top of any type above. Say in a sentence what each artifact
-  should be (`/open-artifacts new-template`, or **Make your own template** in the home page's **Templates**), and your
+  should be (`/open-handoff new-template`, or **Make your own template** in the home page's **Templates**), and your
   agent writes the template, checks it and makes one example. Share it with **Export** (a `.zip` file) or from a GitHub
-  repository; others install it with **Install type** or `open-artifacts types install <file | folder | owner/repo[/path]>`.
+  repository; others install it with **Install type** or `open-handoff types install <file | folder | owner/repo[/path]>`.
   See [Templates: make, share and install](templates.md).
-- **Your own types**: Because each type is a self-contained folder with `artifact-type.json`, you can make your own: `open-artifacts types new <id>` (or **New type** in the home page's **Settings → Types**) writes one that works as is, `open-artifacts types from <page artifact | saved page>` turns a page (or one saved from claude.ai) into one, and `open-artifacts types check` says what is wrong. A project's types are limited (like an installed type's) until you trust the project; you can turn any type off. `open-artifacts types publish <id>` puts a type of your own on a Node site, so artifacts of it publish there. See [Making your own artifact types](custom-types.md). Agents discover everything available via `Artifact {action: "list", scope: "types"}`.
+- **Your own types**: Because each type is a self-contained folder with `artifact-type.json`, you can make your own: `open-handoff types new <id>` (or **New type** in the home page's **Settings → Types**) writes one that works as is, `open-handoff types from <page artifact | saved page>` turns a page (or one saved from claude.ai) into one, and `open-handoff types check` says what is wrong. A project's types are limited (like an installed type's) until you trust the project; you can turn any type off. `open-handoff types publish <id>` puts a type of your own on a Node site, so artifacts of it publish there. See [Making your own artifact types](custom-types.md). Agents discover everything available via `Artifact {action: "list", scope: "types"}`.
 
 ## Detailed guides by type
 

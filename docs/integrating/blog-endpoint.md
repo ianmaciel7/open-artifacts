@@ -7,10 +7,10 @@ The site needs a small interface for that: a few requests that take files and a 
 the page to your coding agent as it is:
 
 > Read this page and add the endpoint it describes to my site. Do the recommended level. When it runs, tell me what to enter
-> in Open Artifacts and how to check it.
+> in Open Handoff and how to check it.
 
 The interface is [Micropub](https://www.w3.org/TR/micropub/), a W3C Recommendation, so other Micropub apps can post to the
-same endpoint. Open Artifacts adds one thing of its own, an optional [description](#what-the-site-says-of-itself) of what
+same endpoint. Open Handoff adds one thing of its own, an optional [description](#what-the-site-says-of-itself) of what
 your site takes. Some sites speak Micropub already ([below](#sites-that-speak-micropub-already)).
 
 It needs a server that can answer requests. A site that is only built from files (Hugo, Hexo, Astro without a server) has
@@ -26,7 +26,7 @@ none: there, [a program on your computer](send-program.md) that writes the post 
 5  GET  <endpoint>?q=source&url=…      what the post is now, to compare with next time
 ```
 
-All requests come from the person's own computer, with your token. No server of Open Artifacts is in between, and no web
+All requests come from the person's own computer, with your token. No server of Open Handoff is in between, and no web
 page asks, so the endpoint needs no CORS headers.
 
 ## The three levels
@@ -64,7 +64,7 @@ export async function micropub(request, site) {
     return Response.json({
       'media-endpoint': `${site.url}/micropub/media`,
       // It publishes every post at once, updates none and takes no videos, so it says that.
-      'open-artifacts': { v: 1, properties: [], update: 'none', videos: false },
+      'open-handoff': { v: 1, properties: [], update: 'none', videos: false },
     });
   }
   if (pathname.endsWith('/media')) {
@@ -217,7 +217,7 @@ Content-Type: application/json
 }
 ```
 
-Open Artifacts asks this right after a send and again before the next update. When `name`, `summary`, `content` or `updated`
+Open Handoff asks this right after a send and again before the next update. When `name`, `summary`, `content` or `updated`
 is not what it was, someone changed the post on the site, and the person is asked before it is replaced. So:
 
 - answer with the text **as it is stored now**, with changes made in your own editor in it;
@@ -270,13 +270,13 @@ A status of 400 or more, and a JSON body:
 
 ## What the site says of itself
 
-An object under the key `open-artifacts` in the answer to `q=config`. Other Micropub apps leave it alone. All of it but `v` is
+An object under the key `open-handoff` in the answer to `q=config`. Other Micropub apps leave it alone. All of it but `v` is
 optional. A part that is wrong is left out, and the rest counts.
 
 ```json
 {
   "media-endpoint": "https://example.com/micropub/media",
-  "open-artifacts": {
+  "open-handoff": {
     "v": 1,
     "label": "My blog",
     "body": "markdown",
@@ -315,7 +315,7 @@ starts with `mp-`, or a field the form has already: `title`, `digest`, `tags`, `
 The description says how a form looks and what fits. It can ask for nothing else, and is kept for 10 minutes; **Test** asks
 again.
 
-## What Open Artifacts sends
+## What Open Handoff sends
 
 | Property | Holds | When |
 | --- | --- | --- |
@@ -353,7 +353,7 @@ cells.
 in HTML, and a link, `[▶ its name](https://example.com/media/v1.mp4)`, in Markdown, which has no videos. A YouTube video is its
 still picture and a link.
 
-Besides, Open Artifacts
+Besides, Open Handoff
 
 - sends JSON only, never a form, but for the files;
 - follows no redirect, as the token would go along: give the address the endpoint really has, with or without the slash at
@@ -372,7 +372,7 @@ standard.
 
 ## What each answer means to the person
 
-| Your answer | What Open Artifacts does |
+| Your answer | What Open Handoff does |
 | --- | --- |
 | `201` or `202` with `Location` to a new post | Done, with a link to the post. With `202` it says that the site needs a moment |
 | Success without `Location` to a new post, or an answer it cannot read | Says that the post may be there, and to look before sending again |
@@ -409,13 +409,13 @@ session or the preview key.
 
 - **Clean the HTML** before you store or show it, with a sanitizer library, as you would clean a comment. It was written by a
   person or an agent somewhere else, and the token is the only thing that says it is yours. Allow the tags
-  [above](#what-open-artifacts-sends), `video` with its `src` on your own media address, the disabled checkbox, and
+  [above](#what-open-handoff-sends), `video` with its `src` on your own media address, the disabled checkbox, and
   `class="language-…"`. Or build the page from the Markdown, with raw HTML turned off.
 - **The token** is long and random (`openssl rand -hex 32`), made for this use only, and can be withdrawn without changing
   your password. Keep it in the environment or your host's secrets, not in the repository. Compare it in constant time. Take
   it from the header only, and keep it out of logs.
 - **Tell a file's type from its first bytes**, not from its name or its `Content-Type`. Take pictures and videos only. An SVG
-  or an HTML file opened on your main domain can run a script there, so refuse both; Open Artifacts sends neither. Pick the
+  or an HTML file opened on your main domain can run a script there, so refuse both; Open Handoff sends neither. Pick the
   file's name yourself, a random one. Serve files with `X-Content-Type-Options: nosniff`, on a domain of their own if you have
   one.
 - **Never use a name from outside as a path.** That goes for `mp-slug`, a title and a file's name.
@@ -425,13 +425,13 @@ session or the preview key.
 
 ## Try it
 
-Set the site up as a send target. In Open Artifacts, open **Settings → Send targets → Add a target**, choose **Blog or
+Set the site up as a send target. In Open Handoff, open **Settings → Send targets → Add a target**, choose **Blog or
 website**, and give the endpoint's address and the token. Or in a terminal:
 
 ```bash
-open-artifacts send targets add my-blog --provider micropub --set endpoint=https://example.com/micropub --secret-env BLOG_TOKEN
-open-artifacts send targets test my-blog
-open-artifacts send targets check my-blog
+open-handoff send targets add my-blog --provider micropub --set endpoint=https://example.com/micropub --secret-env BLOG_TOKEN
+open-handoff send targets test my-blog
+open-handoff send targets check my-blog
 ```
 
 `--secret-env` keeps only the variable's name: the daemon reads it from its own environment each time. With `--secret-stdin`
@@ -457,7 +457,7 @@ delete it there. On a site that does not say it keeps drafts, the post may be pu
 | `address` | Whether the address stays when the title changes |
 | `missing` | The answer about a post that does not exist |
 
-Then send a real doc: `open-artifacts send <artifact> --to my-blog`.
+Then send a real doc: `open-handoff send <artifact> --to my-blog`.
 
 ## The example server
 
@@ -471,7 +471,7 @@ BLOG_TOKEN=$(openssl rand -hex 32) node examples/blog-endpoint/server.mjs
 
 ## Sites that speak Micropub already
 
-These need no code. What follows was read in their source or documentation in December 2026; Open Artifacts has not been
+These need no code. What follows was read in their source or documentation in December 2026; Open Handoff has not been
 tested with them.
 
 | Site | Endpoint and token | Good to know |

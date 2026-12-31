@@ -4,7 +4,7 @@
  * or the board can change what the last step made.
  */
 
-import type { ResizeKeys } from '@openartifactsai/whiteboard-core';
+import type { ResizeKeys } from '@openhandoff/whiteboard-core';
 import { screenToBoard, type Point } from '../lib/camera.ts';
 import { useCamera } from '../state/camera.ts';
 import type { PointerSample } from '../tools/gesture.ts';

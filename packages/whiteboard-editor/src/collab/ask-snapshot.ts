@@ -1,7 +1,7 @@
 /** What a whiteboard ask is about, as its `selectionSnapshot` (pure). */
 
-import type { JsonRecord, SelectionSnapshot } from '@openartifactsai/runtime';
-import { selectionSnapshotOf } from '@openartifactsai/editor-kit';
+import type { JsonRecord, SelectionSnapshot } from '@openhandoff/runtime';
+import { selectionSnapshotOf } from '@openhandoff/editor-kit';
 
 /**
  * What an ask is about, as its `selectionSnapshot`: the selected elements, the elements in an area or at a point

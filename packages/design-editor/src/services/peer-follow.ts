@@ -5,7 +5,7 @@
  */
 
 import { create } from 'zustand';
-import { isTextField } from '@openartifactsai/editor-kit';
+import { isTextField } from '@openhandoff/editor-kit';
 import { useView, MIN_ZOOM } from '../state/view.ts';
 import { useDocument } from '../state/document.ts';
 import { usePresence, type DesignPeer } from './presence.ts';

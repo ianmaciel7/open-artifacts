@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { LinkedArtifact } from '@openartifactsai/runtime';
+import type { LinkedArtifact } from '@openhandoff/runtime';
 import { cleanLinkedTitle, linksToAsk, readLinkedArtifacts, watchLinkedArtifacts, type LinkedArtifacts } from '../src/linked-artifacts.ts';
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));

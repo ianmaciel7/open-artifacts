@@ -10,8 +10,8 @@
   "base": "page",
   "intents": ["talk-brief"],
   "when": "The person asks for a brief for a talk.",
-  "engines": { "openArtifacts": ">=1" },
-  "openArtifacts": { "network": ["https://declared.invalid"] },
+  "engines": { "openHandoff": ">=1" },
+  "openHandoff": { "network": ["https://declared.invalid"] },
   "inputs": [
     { "id": "material", "label": "What the talk is about", "type": "source", "required": true, "placeholder": "Paste notes or an address, or drop files" },
     { "id": "length", "label": "Time slot", "type": "select", "options": ["10", "20", "45"], "default": "20", "help": "Minutes on stage." },

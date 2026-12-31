@@ -1,8 +1,8 @@
 /** The card of a thread being written: the words it will hang on (what the cells are, on several), and its text box. */
-import { annotateWord, announce } from '@openartifactsai/editor-kit';
-import { ChromeButton, useAgentTarget } from '@openartifactsai/editor-kit/react';
-import { ConfirmDialog } from '@openartifactsai/ui';
-import { uiText } from '@openartifactsai/ui/language';
+import { annotateWord, announce } from '@openhandoff/editor-kit';
+import { ChromeButton, useAgentTarget } from '@openhandoff/editor-kit/react';
+import { ConfirmDialog } from '@openhandoff/ui';
+import { uiText } from '@openhandoff/ui/language';
 import { PenLine } from 'lucide-react';
 import { type ReactNode, type Ref, useEffect, useState } from 'react';
 import { type ReplyOutcome, replyTooLate, replyTooLateSaid } from '../suggest/reply.ts';

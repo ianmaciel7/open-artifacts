@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { mediaTypeOf } from '@openartifactsai/runtime';
+import { mediaTypeOf } from '@openhandoff/runtime';
 import { projectUrl } from '../colors/color.ts';
 import { useFiles } from '../sync/files.ts';
 import { artifactPath, session } from '../host/session.ts';

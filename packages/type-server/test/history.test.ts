@@ -10,7 +10,7 @@ import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, it, mock } from 'node:test';
-import type { HistoryFileDiff, HistoryListing, HistoryRestoreResult } from '@openartifactsai/runtime/capabilities';
+import type { HistoryFileDiff, HistoryListing, HistoryRestoreResult } from '@openhandoff/runtime/capabilities';
 import { HISTORY_AGENT, HISTORY_SYSTEM, History, undoes } from '../src/history.ts';
 import { runHistoryAction } from '../src/history-agent.ts';
 import { createTypeServer, main, sha256, type TypeServer } from '../src/index.ts';
@@ -88,7 +88,7 @@ async function cli(argv: string[]): Promise<{ code: number; out: string }> {
 describe('History store', () => {
   let dir: string;
   before(async () => {
-    dir = await mkdtemp(join(tmpdir(), 'open-artifacts-history-'));
+    dir = await mkdtemp(join(tmpdir(), 'open-handoff-history-'));
   });
   after(async () => {
     await rm(dir, { recursive: true, force: true });
@@ -101,7 +101,7 @@ describe('History store', () => {
       const target = { root, type: 'slides' as const };
       const record = async (text: string, author: object): Promise<void> => {
         await writeFile(join(root, 'project', 'deck.json'), text);
-        await runHistoryAction('open-artifacts.history.record', target, { paths: ['project/deck.json'], author });
+        await runHistoryAction('open-handoff.history.record', target, { paths: ['project/deck.json'], author });
       };
       await record('{"title":"One"}', { id: 'agt_1', name: 'Agent of Ada' });
       await record('{"title":"Two"}', { id: 'usr_1', name: 'Ada', kind: 'person' });
@@ -308,7 +308,7 @@ describe('History on the type server', () => {
   const list = async (page: string): Promise<HistoryListing> => (await (await fetch(new URL('_api/history', page))).json()) as HistoryListing;
 
   before(async () => {
-    dir = await mkdtemp(join(tmpdir(), 'open-artifacts-history-server-'));
+    dir = await mkdtemp(join(tmpdir(), 'open-handoff-history-server-'));
     const assets = join(dir, 'assets');
     for (const type of ['design', 'whiteboard']) {
       await mkdir(join(assets, 'editors', type), { recursive: true });

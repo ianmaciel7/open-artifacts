@@ -68,7 +68,7 @@ async function startComputers({ root, site, browser, names }) {
   for (const name of names) {
     const at = path.join(root, name);
     fs.mkdirSync(at, { recursive: true });
-    const env = { OPEN_ARTIFACTS_LINK_RESCAN_MS: '250', OPEN_ARTIFACTS_SYNC_QUIET_MS: '600', OPEN_ARTIFACTS_LINK_RETRY_MS: '200' };
+    const env = { OPEN_HANDOFF_LINK_RESCAN_MS: '250', OPEN_HANDOFF_SYNC_QUIET_MS: '600', OPEN_HANDOFF_LINK_RETRY_MS: '200' };
     const computer = await startComputer({ root: at, session: `e2e-${name}`, env });
     computers.push(computer);
     await computer.ok(['config', 'set', 'sharing.sync', 'manual']);
@@ -110,7 +110,7 @@ export function localCopyCases(it, ctx) {
   };
   const deckOnBoth = name => onBoth('slides', 'ferry', name);
   /** One of the type's own calls, as an agent on `computer` makes it. */
-  const call = (computer, id, name, args) => computer.tool('artifact', { action: 'call', url: `open-artifacts://artifact/${id}`, name, args });
+  const call = (computer, id, name, args) => computer.tool('artifact', { action: 'call', url: `open-handoff://artifact/${id}`, name, args });
   /** Whether every one of `words` is in what the framed page of a tab holds, within half a minute. */
   const shows = (page, ...words) =>
     until(async () => {
@@ -240,7 +240,7 @@ export function localCopyCases(it, ctx) {
     assert.match(waited.stdout, /Please make it blue/, waited.stdout + waited.stderr);
 
     // The agent answers here: its reply is on the site's page after a sync, and on the other computer, which is asked nothing.
-    await desk.tool('comments', { action: 'reply', url: `open-artifacts://artifact/${id}`, thread_id: sent.thread, text: 'Done, it is blue now' });
+    await desk.tool('comments', { action: 'reply', url: `open-handoff://artifact/${id}`, thread_id: sent.thread, text: 'Done, it is blue now' });
     await synced(desk, id);
     const thread = () => inFrame(page, `async (base) => JSON.stringify(await (await fetch(base + '_api/comments')).json())`);
     assert.ok(await until(async () => /Done, it is blue now/.test((await thread()) ?? ''), 15000), `the reply is not on the site: ${await thread()}`);
@@ -499,7 +499,7 @@ export function localCopyCases(it, ctx) {
     await desk.ok(['sync', id, '--live']);
     assert.equal(await modeOf(desk, id), 'live');
     const state = "document.querySelector('main')?.dataset.state";
-    const page = await owner.load(`${desk.url}/a/${id}?open_artifacts_work=local&open_artifacts_here_key=not-the-key#slide-~timetable`, { ready: `${state} === 'asks'`, timeout: 30000, ignore: IGNORE });
+    const page = await owner.load(`${desk.url}/a/${id}?open_handoff_work=local&open_handoff_here_key=not-the-key#slide-~timetable`, { ready: `${state} === 'asks'`, timeout: 30000, ignore: IGNORE });
     await sleep(1500);
     assert.deepEqual([await page.evaluate(state), await modeOf(desk, id)], ['asks', 'live'], 'a link switched it by itself');
     await shots(page, 'mode-switch-asks.png');
@@ -546,7 +546,7 @@ export function localCopyCases(it, ctx) {
       assert.ok(await page.waitFor(link, 10000), 'the menu does not lead to this computer');
       assert.deepEqual(
         await page.evaluate(`(a => [a.href, a.target, a.rel, document.querySelectorAll('[role=menu] [data-work]').length])(${link})`),
-        [`http://127.0.0.1:4800/a/${id}?open_artifacts_work=local#slide-~timetable`, '_blank', 'noopener noreferrer', 0],
+        [`http://127.0.0.1:4800/a/${id}?open_handoff_work=local#slide-~timetable`, '_blank', 'noopener noreferrer', 0],
       );
       await shots(page, 'title-live-elsewhere.png');
       await clickOn(page, link, 'Open on this computer');
@@ -566,7 +566,7 @@ export function localCopyCases(it, ctx) {
       assert.equal(await modeOf(desk, id), 'local');
       await asks.close();
 
-      // No Open Artifacts runs on a phone.
+      // No Open Handoff runs on a phone.
       await page.cdp('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
       await page.cdp('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
       await page.reload();
@@ -607,7 +607,7 @@ export function localCopyCases(it, ctx) {
     const { desk, friend, owner, site } = ctx;
     // Each picture has a width of its own, to tell on the card which one it is.
     const picture = width => png([40, 120, 140], { width, height: 63 });
-    const made = await desk.tool('artifact', { action: 'publish', type_url: 'open-artifacts://type/page', title: 'Morning brief', open: 'never' });
+    const made = await desk.tool('artifact', { action: 'publish', type_url: 'open-handoff://type/page', title: 'Morning brief', open: 'never' });
     const id = /art_[0-9a-z]+/.exec(made.url)[0];
     const write = (file, bytes) => fs.writeFileSync(path.join(made.root, file), bytes);
     write('thumb.png', picture(120));
@@ -654,7 +654,7 @@ export function localCopyCases(it, ctx) {
     // Invited by address, then changed as the member the site lists.
     let member = `email:${BOB}`;
     const share = async role => {
-      const answer = await home.evaluate(`fetch('/api/open-artifacts.artifact.share', { method: 'POST', headers: { 'content-type': 'application/json' }, body: ${JSON.stringify(JSON.stringify({ id, members: { [member]: role } }))} }).then(async r => ({ status: r.status, ...(await r.json()) }))`);
+      const answer = await home.evaluate(`fetch('/api/open-handoff.artifact.share', { method: 'POST', headers: { 'content-type': 'application/json' }, body: ${JSON.stringify(JSON.stringify({ id, members: { [member]: role } }))} }).then(async r => ({ status: r.status, ...(await r.json()) }))`);
       const listed = answer.cloud?.members?.find(({ email }) => email === BOB);
       assert.deepEqual([answer.status, listed?.role], [200, role ?? undefined], `sharing with Bob as ${role}: ${JSON.stringify(answer)}`);
       if (listed) member = listed.id;

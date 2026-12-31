@@ -9,7 +9,7 @@
  */
 
 import { join } from 'node:path';
-import { ANNOTATION_DIR, ANNOTATION_PICTURE_FILE, isAnnotationMessageId, type WakeRequestItem, type WakeThread } from '@openartifactsai/protocol';
+import { ANNOTATION_DIR, ANNOTATION_PICTURE_FILE, isAnnotationMessageId, type WakeRequestItem, type WakeThread } from '@openhandoff/protocol';
 
 /** `…/_comments/<message id>/marked.png`, with either slash. */
 const PICTURE = /(?:^|[\\/])_comments[\\/]([A-Za-z0-9_-]{1,64})[\\/]marked\.png$/;

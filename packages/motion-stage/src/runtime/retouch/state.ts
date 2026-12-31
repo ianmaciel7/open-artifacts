@@ -1,5 +1,5 @@
-import { parseRetouchedRecord, readSays } from '@openartifactsai/motion-core';
-import type { RetouchedRecord } from '@openartifactsai/motion-core';
+import { parseRetouchedRecord, readSays } from '@openhandoff/motion-core';
+import type { RetouchedRecord } from '@openhandoff/motion-core';
 import { ART, PAINT, PAINT_KEYS, SHAPE } from '../layers/parts.ts';
 import type { Entry, Told } from './entry.ts';
 import { CORNERS, KEYS } from './look.ts';

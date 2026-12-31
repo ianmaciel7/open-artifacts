@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
 import { before, beforeEach, describe, it } from 'node:test';
-import type { AgentRequest, AgentSendResult } from '@openartifactsai/runtime';
+import type { AgentRequest, AgentSendResult } from '@openhandoff/runtime';
 
 // The toasts come from the ui package, whose components the test runner can't load: a stub keeps them.
 const stub = new URL('./toast-stub.ts', import.meta.url).href;
 registerHooks({
   resolve(specifier, context, next) {
-    if (specifier === '@openartifactsai/ui') return { url: stub, shortCircuit: true };
+    if (specifier === '@openhandoff/ui') return { url: stub, shortCircuit: true };
     return next(specifier, context);
   },
 });

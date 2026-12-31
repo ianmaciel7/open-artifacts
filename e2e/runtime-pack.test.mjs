@@ -1,11 +1,11 @@
-// End-to-end test of a runtime with some of the built-in types (`open-artifacts runtime pack`), as an app that carries
-// Open Artifacts makes one in its own build and starts it on the person's computer: the real package
-// (skills/open-artifacts, what @openartifactsai/cli holds), its own command, the kit, Chrome.
+// End-to-end test of a runtime with some of the built-in types (`open-handoff runtime pack`), as an app that carries
+// Open Handoff makes one in its own build and starts it on the person's computer: the real package
+// (skills/open-handoff, what @openhandoff/cli holds), its own command, the kit, Chrome.
 //
 // Packed with each built-in type alone, every file that type's page has in the whole package is in the copy too. Then an
 // app packs three types and starts them in a home of its own: an artifact of each opens with nothing missing, one of a
 // type that is not in it says why, in the app's name. The next version of the app adds the other types but motion
-// (`--add`) without a new version of Open Artifacts: the daemon that runs makes room, what was made before still opens,
+// (`--add`) without a new version of Open Handoff: the daemon that runs makes room, what was made before still opens,
 // and so do the new types. The copy of the first list goes once it is an old one.
 //
 // Needs `npm run build` and `node scripts/build-skill.mjs`; skipped, and says why, otherwise. The first case needs no
@@ -15,7 +15,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { after, before, describe, it } from 'node:test';
-import { declareHost, ensureDaemon, runtimeFolderName, runtimeInfo, stopDaemon } from '@openartifactsai/harness-kit';
+import { declareHost, ensureDaemon, runtimeFolderName, runtimeInfo, stopDaemon } from '@openhandoff/harness-kit';
 import { findChrome, launch, screenshots } from './lib/browser.mjs';
 import { run } from './lib/cli.mjs';
 import { postJson, until } from './lib/http.mjs';
@@ -23,11 +23,11 @@ import { samplePage } from './lib/sample-pages.mjs';
 import { browserOff, removeTmp, repoRoot, tmpDir } from './lib/target.mjs';
 
 const T = { timeout: 180000 };
-const PACKAGE = path.join(repoRoot, 'skills', 'open-artifacts');
+const PACKAGE = path.join(repoRoot, 'skills', 'open-handoff');
 const PAGES = path.join('vendor', 'type-server');
 const TYPES = fs.readdirSync(path.join(repoRoot, 'artifact-types')).filter(id => fs.existsSync(path.join(repoRoot, 'artifact-types', id, 'artifact-type.json')));
 const shots = screenshots();
-const missing = ['scripts/open-artifacts.mjs', 'vendor/open-artifacts.mjs', 'vendor/runtime.json', 'vendor/type-server/files.json'].filter(f => !fs.existsSync(path.join(PACKAGE, f)));
+const missing = ['scripts/open-handoff.mjs', 'vendor/open-handoff.mjs', 'vendor/runtime.json', 'vendor/type-server/files.json'].filter(f => !fs.existsSync(path.join(PACKAGE, f)));
 const skip = missing.length ? `the skill folder is not built (npm run build, node scripts/build-skill.mjs): no ${missing.join(', ')}` : false;
 if (skip) console.log(`# runtime-pack: skipped: ${skip}`);
 
@@ -43,7 +43,7 @@ const placesOf = (runtime, type) => {
 };
 
 /** The command of a runtime folder, in an app's home. */
-const command = (runtime, args, env = {}) => run(path.join(runtime, 'scripts', 'open-artifacts.mjs'), args, { cwd: repoRoot, env: { ...process.env, NODE_TEST_CONTEXT: '', ...env } });
+const command = (runtime, args, env = {}) => run(path.join(runtime, 'scripts', 'open-handoff.mjs'), args, { cwd: repoRoot, env: { ...process.env, NODE_TEST_CONTEXT: '', ...env } });
 async function pack(to, ...args) {
   const made = await command(PACKAGE, ['runtime', 'pack', to, ...args, '--json']);
   assert.equal(made.code, 0, made.stderr);
@@ -105,7 +105,7 @@ describe('an app that carries a runtime with some types', { skip: skip || noBrow
       fs.mkdirSync(folder);
       fs.writeFileSync(path.join(folder, 'index.html'), samplePage('garden'));
     } else fs.cpSync(path.join(repoRoot, 'test-artifacts', SAMPLES[type]), folder, { recursive: true });
-    const said = await command(ctx.runtime, ['artifact', JSON.stringify({ action: 'adopt', folder, type_url: `open-artifacts://type/${type}` })], ctx.env);
+    const said = await command(ctx.runtime, ['artifact', JSON.stringify({ action: 'adopt', folder, type_url: `open-handoff://type/${type}` })], ctx.env);
     assert.equal(said.code, 0, said.stderr || said.stdout);
     ctx.made[type] = /art_[0-9a-z]+/.exec(said.stdout)?.[0];
     assert.ok(ctx.made[type], said.stdout);
@@ -126,14 +126,14 @@ describe('an app that carries a runtime with some types', { skip: skip || noBrow
     ctx.root = tmpDir('runtime-pack');
     ctx.home = path.join(ctx.root, 'home');
     ctx.workspace = path.join(ctx.root, 'work');
-    ctx.runtime = path.join(ctx.root, 'app', 'resources', 'open-artifacts');
+    ctx.runtime = path.join(ctx.root, 'app', 'resources', 'open-handoff');
     fs.mkdirSync(ctx.workspace, { recursive: true });
     ctx.env = {
       ...process.env,
-      OPEN_ARTIFACTS_HOME: ctx.home,
-      OPEN_ARTIFACTS_PORT: '0',
-      OPEN_ARTIFACTS_REGISTRY: 'http://127.0.0.1:9/',
-      OPEN_ARTIFACTS_RUNTIME_UPDATE: 'off',
+      OPEN_HANDOFF_HOME: ctx.home,
+      OPEN_HANDOFF_PORT: '0',
+      OPEN_HANDOFF_REGISTRY: 'http://127.0.0.1:9/',
+      OPEN_HANDOFF_RUNTIME_UPDATE: 'off',
     };
     ctx.browser = await launch();
   }, T);
@@ -151,16 +151,16 @@ describe('an app that carries a runtime with some types', { skip: skip || noBrow
       await adopt(type);
       await opens(type);
     }
-    const said = await command(ctx.runtime, ['artifact', JSON.stringify({ action: 'publish', type_url: 'open-artifacts://type/slides', title: 'Deck' })], ctx.env);
+    const said = await command(ctx.runtime, ['artifact', JSON.stringify({ action: 'publish', type_url: 'open-handoff://type/slides', title: 'Deck' })], ctx.env);
     assert.match(`${said.stdout}\n${said.stderr}`, /My App was packaged without slides artifacts/);
     // The catalog an agent chooses from has what there is.
     const catalog = await command(ctx.runtime, ['artifact', JSON.stringify({ action: 'quickstart', intent: 'something about our trip' })], ctx.env);
     assert.equal(catalog.code, 0, catalog.stderr);
     assert.match(catalog.stdout, /whiteboard/);
-    for (const id of ['slides', 'motion', 'data']) assert.ok(!new RegExp(`open-artifacts://type/${id}\\b|^\\W*${id}\\b`, 'm').test(catalog.stdout), `${id}: ${catalog.stdout}`);
+    for (const id of ['slides', 'motion', 'data']) assert.ok(!new RegExp(`open-handoff://type/${id}\\b|^\\W*${id}\\b`, 'm').test(catalog.stdout), `${id}: ${catalog.stdout}`);
   });
 
-  it('the next version of the app has more types: the same Open Artifacts starts again with them', T, async () => {
+  it('the next version of the app has more types: the same Open Handoff starts again with them', T, async () => {
     const before = ctx.daemon;
     await pack(ctx.runtime, '--add', 'slides,design,data,page');
     ctx.daemon = await start();
@@ -171,7 +171,7 @@ describe('an app that carries a runtime with some types', { skip: skip || noBrow
       await adopt(type);
       await opens(type);
     }
-    const refused = await postJson(`${ctx.daemon.url}/api/open-artifacts.artifacts.create`, { type: 'motion', title: 'Film' });
+    const refused = await postJson(`${ctx.daemon.url}/api/open-handoff.artifacts.create`, { type: 'motion', title: 'Film' });
     assert.match(await refused.text(), /My App was packaged without motion artifacts/);
     // Each list has a copy of its own, so the first daemon's folder was not replaced under it.
     const names = fs.readdirSync(path.join(ctx.home, 'runtime')).filter(name => !name.startsWith('.'));

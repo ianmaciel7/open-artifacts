@@ -16,7 +16,7 @@
  * - an upload listed for {@link UPLOAD_MAX_AGE_MS} is dropped.
  */
 
-import type { JsonValue, RoomCapability } from '@openartifactsai/runtime';
+import type { JsonValue, RoomCapability } from '@openhandoff/runtime';
 import { maybeSession } from '../services/session.ts';
 import { flushSync } from '../services/sync.ts';
 import { onRemoteChange, useBoard } from '../state/board.ts';

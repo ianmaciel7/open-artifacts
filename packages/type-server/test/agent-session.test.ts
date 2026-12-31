@@ -10,7 +10,7 @@ import { createServer, request } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
-import type { TypeApiPresence } from '@openartifactsai/protocol';
+import type { TypeApiPresence } from '@openhandoff/protocol';
 import { sameSession, sessionInfoOf } from '../src/agent.ts';
 import { createTypeServer, type TypeApiLike, type TypeServer } from '../src/index.ts';
 
@@ -47,7 +47,7 @@ describe('the owner session, on this computer and hosted', () => {
   };
 
   before(async () => {
-    dir = await mkdtemp(join(tmpdir(), 'open-artifacts-agent-session-'));
+    dir = await mkdtemp(join(tmpdir(), 'open-handoff-agent-session-'));
     const assets = join(dir, 'assets');
     await mkdir(join(assets, 'editors', 'whiteboard'), { recursive: true });
     await writeFile(join(assets, 'editors', 'whiteboard', 'index.html'), '<!doctype html><title>whiteboard</title>');

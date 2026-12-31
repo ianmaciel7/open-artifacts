@@ -1,6 +1,6 @@
 /** The artboard being worked in, read from the stores (see `boardWorkedIn` in `lib/menu-press.ts`). */
 
-import { boardsOnPage } from '@openartifactsai/design-core';
+import { boardsOnPage } from '@openhandoff/design-core';
 import { boardWorkedIn } from '../lib/menu-press.ts';
 import { useDocument } from '../state/document.ts';
 import { useView } from '../state/view.ts';

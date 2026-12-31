@@ -4,7 +4,7 @@ Load this before you change how the official marketplace is read, publish templa
 that turned out to be harmful.
 
 An official template is text that agents follow on other people's computers, and it is brought up to date by itself. So
-whoever can change `openartifactsai/open-artifacts-templates` could tell every agent what to do. Three things stand
+whoever can change `ianmaciel7/open-handoff` could tell every agent what to do. Three things stand
 between that repository and a computer:
 
 | What | Where | Stops |
@@ -19,7 +19,7 @@ signature and nothing can be withdrawn.** The third always works.
 ## What is signed
 
 `marketplace.signed.json` is `{ schema: 1, payload, signatures: [{ key, sig }] }`. The payload is JSON text, and the text
-is what is signed, after the line `open-artifacts official templates v1`. It names:
+is what is signed, after the line `open-handoff official templates v1`. It names:
 
 - the commit, and the sha256 of `marketplace.json` and `marketplace.lock.json` at that commit. The lock has every file's
   sha256, so one signature covers every file of every template;
@@ -57,7 +57,7 @@ first.
    moment a person looks ([What the tool does for the signer](#what-the-tool-does-for-the-signer)). It then prints the
    commands that commit and push `marketplace.signed.json`.
 3. Update the website, so its copy of the list carries the signature.
-4. Put both public keys (`keygen` printed them; they are also in `~/.open-artifacts-release/template-keys/<id>.json`) in
+4. Put both public keys (`keygen` printed them; they are also in `~/.open-handoff-release/template-keys/<id>.json`) in
    `OFFICIAL_KEYS`, run `node scripts/sign-templates.mjs check --published`, and release.
 
 ## Every time templates change
@@ -100,7 +100,7 @@ Withdraw a version when using it may harm someone. For a mistake, a new version 
    node scripts/sign-templates.mjs sign --key <id> --withdraw podcast-digest@2.11.0 \
      --reason "It sent transcripts to a server that is not ours. Remove podcast summaries you did not mean to share." \
      --reason zh-CN="它会把文字稿发到不属于我们的服务器。请检查你不打算公开的播客总结。" \
-     --url https://github.com/openartifactsai/open-artifacts/security/advisories
+     --url https://github.com/ianmaciel7/open-handoff/security/advisories
    ```
 
 3. Push the signed file and update the website.
@@ -124,7 +124,7 @@ What happens on a computer that has it:
   with the new one in `OFFICIAL_KEYS` and the lost one out of it.
 - **A key may be in someone else's hands**: do the same at once. Whoever has it can also sign a list with a very high
   `sequence`, and computers then refuse ours. They forget that number, and everything else the key signed, with the version
-  of Open Artifacts that leaves the key out, so say in the release notes that people should update. Take the key's
+  of Open Handoff that leaves the key out, so say in the release notes that people should update. Take the key's
   `<id>.json` out of the folder of keys too: the tool then goes on from the last list that a good key signed.
 
 ## Checks
@@ -157,6 +157,6 @@ They are in [AGENTS.md](../../AGENTS.md#security-rules-that-stay) too, and need 
 - No third party's templates in the official marketplace until there is a review for each version and isolation for what a
   template can do. The signed list holds this technically: it covers only files in the templates repository itself.
 
-For tests and for a mirror that signs its own list, `OPEN_ARTIFACTS_OFFICIAL_KEYS` takes the place of `OFFICIAL_KEYS`: a JSON
+For tests and for a mirror that signs its own list, `OPEN_HANDOFF_OFFICIAL_KEYS` takes the place of `OFFICIAL_KEYS`: a JSON
 list of `{ id, alg, publicKey }`, or a file with one. `[]` turns the check off; a value that cannot be read lets no list
 pass.

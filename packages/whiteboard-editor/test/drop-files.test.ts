@@ -6,7 +6,7 @@
 
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { ImageElement } from '@openartifactsai/whiteboard-core';
+import type { ImageElement } from '@openhandoff/whiteboard-core';
 import { DROP_ROW_GAP, firstDropSpot, nextInRow } from '../src/lib/drop-rows.ts';
 import { afterBoardHistory, boardTakesKey, LANDED_UNDO_START } from '../src/lib/landed-undo.ts';
 import { dragOffersReplacement, droppedReplacement, matrixTurn, placeReplaceHint, replaceHintText, takesDroppedReplacement, turnedBox, type ReplaceSpot } from '../src/lib/replace-drop.ts';

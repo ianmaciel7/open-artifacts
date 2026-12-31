@@ -3,15 +3,15 @@
 import { uiText } from '../i18n/locale.ts';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Popover } from '@base-ui/react/popover';
-import { Dialog } from '@openartifactsai/ui';
-import { ArtifactPicker, type ArtifactPickerProps } from '@openartifactsai/editor-kit/react';
+import { Dialog } from '@openhandoff/ui';
+import { ArtifactPicker, type ArtifactPickerProps } from '@openhandoff/editor-kit/react';
 import { stageDestination } from '../lib/focus-landing.ts';
 import { artifactSource, insertArtifact, lastPointed } from '../services/linked-artifacts.ts';
 import { useDeck } from '../state/deck.ts';
 import { useView } from '../state/view.ts';
 
 export function ArtifactDialog({ onClose }: { onClose: () => void }): ReactNode {
-  const [button] = useState(() => document.querySelector<HTMLElement>('[data-open-artifacts-media]'));
+  const [button] = useState(() => document.querySelector<HTMLElement>('[data-open-handoff-media]'));
   const [openedByKey] = useState(() => !lastPointed());
   const [source] = useState(artifactSource);
   const input = useRef<HTMLInputElement>(null);

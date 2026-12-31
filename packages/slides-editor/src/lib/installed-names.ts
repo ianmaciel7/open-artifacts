@@ -1,7 +1,7 @@
 /** Names of installed fonts: which ones a deck can use, which are worth looking for, and what a typed name finds. */
 
-import { cleanFamily } from '@openartifactsai/editor-kit';
-import { FAMILY_PATTERN, GENERIC_FAMILIES } from '@openartifactsai/slides-core';
+import { cleanFamily } from '@openhandoff/editor-kit';
+import { FAMILY_PATTERN, GENERIC_FAMILIES } from '@openhandoff/slides-core';
 import { uiText } from '../i18n/locale.ts';
 
 const same = (a: string, b: string): boolean => a.trim().toLowerCase() === b.trim().toLowerCase();

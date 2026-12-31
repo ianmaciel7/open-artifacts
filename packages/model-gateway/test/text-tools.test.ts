@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { after, before, beforeEach, test } from 'node:test';
-import type { SampleToolCall, SampleUsageRecord, SampleWireOptions } from '@openartifactsai/protocol';
+import type { SampleToolCall, SampleUsageRecord, SampleWireOptions } from '@openhandoff/protocol';
 import {
   createKeyProvider,
   emulateTools,

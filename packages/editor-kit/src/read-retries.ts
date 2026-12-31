@@ -4,7 +4,7 @@
  * point where so much is failing that waiting longer is pointless.
  */
 
-import { isArtifactError } from '@openartifactsai/runtime';
+import { isArtifactError } from '@openhandoff/runtime';
 
 /** The numbers a load reads by. */
 export interface ReadPolicy {

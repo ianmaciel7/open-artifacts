@@ -22,7 +22,7 @@
  *   here" or the Share panel's online list (its viewer carries no principal); the type server keeps its page
  *   read-only and standalone.
  *
- * The type server's `/__open-artifacts/*` routes stay on its own loopback listener behind a random secret
+ * The type server's `/__open-handoff/*` routes stay on its own loopback listener behind a random secret
  * (`action`, `internal`).
  */
 
@@ -31,9 +31,9 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import type { Duplex } from 'node:stream';
-import { SHELL_PARAMS, artifactIdOf, artifactUrl, shellPath, type OpenArtifactsErrorCode, type TypeApiPresence, type TypeApiWakeResult } from '@openartifactsai/protocol';
-import type { Viewer } from '@openartifactsai/runtime/capabilities';
-import { createTypeServer, folderFiles, isTypeName, readArtifactTitle, TITLE_FROM, type ArtifactTurn, type HostedSystemSource, type TypeApiLike, type TypeServer, type TypeServerHosting } from '@openartifactsai/type-server';
+import { SHELL_PARAMS, artifactIdOf, artifactUrl, shellPath, type OpenHandoffErrorCode, type TypeApiPresence, type TypeApiWakeResult } from '@openhandoff/protocol';
+import type { Viewer } from '@openhandoff/runtime/capabilities';
+import { createTypeServer, folderFiles, isTypeName, readArtifactTitle, TITLE_FROM, type ArtifactTurn, type HostedSystemSource, type TypeApiLike, type TypeServer, type TypeServerHosting } from '@openhandoff/type-server';
 import { AccessCache, refKey, type AccessCacheOptions, type PrincipalRef } from '../core/authz/access.ts';
 import type { Catalog } from '../core/catalog/catalog.ts';
 import type { HostEvents } from '../core/events.ts';
@@ -106,7 +106,7 @@ export interface HostRooms {
   /** Runs `task` while nothing else here writes the artifact's files: not a page or an action, nor another task of this. */
   exclusive<T>(id: string, task: (turn: ArtifactTurn) => Promise<T>): Promise<T>;
   /**
-   * The page address the Shell frames for this principal, `<content origin>/<type>/<page token>/?open_artifacts_shell=<app
+   * The page address the Shell frames for this principal, `<content origin>/<type>/<page token>/?open_handoff_shell=<app
    * origin>` (as a daemon's `OpenResult.url`), the same without the parameter (`pageUrl`), and the token. Mints the token.
    */
   pageFor(artifact: ArtifactRow, principal: Principal, role: ArtifactRole): Promise<{ url: string; pageUrl: string; token: string }>;
@@ -127,9 +127,9 @@ export interface HostRooms {
   refreshMany(ids: readonly string[]): Promise<void>;
   /** The principals that have a page of the artifact open now (each once). */
   connected(id: string): PrincipalRef[];
-  /** Calls an action of the embedded type server on behalf of the host (`/__open-artifacts/actions/<name>`); the answer's JSON. */
+  /** Calls an action of the embedded type server on behalf of the host (`/__open-handoff/actions/<name>`); the answer's JSON. */
   action(id: string, name: string, args: Record<string, unknown>): Promise<unknown>;
-  /** Another `/__open-artifacts/<route>` of the type server (archive, close, list, health), as its raw answer. */
+  /** Another `/__open-handoff/<route>` of the type server (archive, close, list, health), as its raw answer. */
   internal(route: string, init?: { method?: string; query?: Record<string, string>; body?: unknown }): Promise<Response>;
   /** What the type server calls back as its daemon (for tests and the Link layer). */
   readonly typeApi: TypeApiLike;
@@ -143,7 +143,7 @@ export interface HostRooms {
 }
 
 /** Host-side state on a page's viewer: who the page token named (not sent to the page: JSON leaves symbols out). */
-const PRINCIPAL = Symbol('open-artifacts.host.principal');
+const PRINCIPAL = Symbol('open-handoff.host.principal');
 type TaggedViewer = Viewer & { [PRINCIPAL]?: PrincipalRef };
 
 /** The principal a page connection's viewer stands for: the host's tag, else its kind and id (never `owner`). */
@@ -187,7 +187,7 @@ export function nodeTitles(rooms: Pick<HostRooms, 'rootOf' | 'internal'> & { fol
       await rooms.folders?.ready(id);
       const expectedTitle = await readArtifactTitle(root, type);
       const answer = await rooms.internal('rename', { method: 'POST', body: { id, root, type, viewer, title, expectedTitle } });
-      const body = (await answer.json()) as { title?: string; code?: OpenArtifactsErrorCode; message?: string };
+      const body = (await answer.json()) as { title?: string; code?: OpenHandoffErrorCode; message?: string };
       if (!answer.ok) throw httpError(body.code ?? 'server_failed', body.message ?? 'Rename failed.', { status: answer.status });
       if (!body.title) throw httpError('server_failed', 'The editor did not confirm the title.', { status: 500 });
       return { title: body.title, path: TITLE_FROM[type].split('#')[0]! };
@@ -455,7 +455,7 @@ export async function createRooms(options: RoomsOptions): Promise<HostRooms> {
   };
 
   const internal = async (route: string, init: { method?: string; query?: Record<string, string>; body?: unknown } = {}): Promise<Response> => {
-    const url = new URL(`__open-artifacts/${route}`, internalUrl);
+    const url = new URL(`__open-handoff/${route}`, internalUrl);
     for (const [key, value] of Object.entries(init.query ?? {})) url.searchParams.set(key, value);
     const post = init.body !== undefined;
     return fetch(url, {
@@ -625,7 +625,7 @@ export async function createRooms(options: RoomsOptions): Promise<HostRooms> {
       if (!answer.ok) {
         const code = typeof body?.code === 'string' ? body.code : 'server_failed';
         const message = typeof body?.message === 'string' ? body.message : `The action ${name} failed (HTTP ${answer.status}).`;
-        throw httpError(code as OpenArtifactsErrorCode, message, { status: answer.status, ...(typeof body?.fix === 'string' ? { fix: body.fix } : {}), ...(typeof body?.data?.refusal === 'string' ? { refusal: body.data.refusal } : {}) });
+        throw httpError(code as OpenHandoffErrorCode, message, { status: answer.status, ...(typeof body?.fix === 'string' ? { fix: body.fix } : {}), ...(typeof body?.data?.refusal === 'string' ? { refusal: body.data.refusal } : {}) });
       }
       await actionSaved(id);
       return body;

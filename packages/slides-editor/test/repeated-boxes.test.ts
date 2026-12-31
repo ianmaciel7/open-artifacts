@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'node:test';
-import { nodeAt, nodeText, parseDeckIndex, type Slide, type SlideNode } from '@openartifactsai/slides-core';
+import { nodeAt, nodeText, parseDeckIndex, type Slide, type SlideNode } from '@openhandoff/slides-core';
 import { isSlideFull, updateMatches, type DeckPlace, type MatchUpdate } from '../src/lib/repeated-boxes.ts';
 import { configureDeck, slideText, useDeck } from '../src/state/deck.ts';
 

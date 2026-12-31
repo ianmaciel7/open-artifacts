@@ -1,4 +1,4 @@
-import type { LoadFailure, LoadResult, PollClock } from '@openartifactsai/data-core';
+import type { LoadFailure, LoadResult, PollClock } from '@openhandoff/data-core';
 
 /** A failure soon after the page was shown (or a load began) is likely passing: it is tried again by itself. */
 export const RECENTLY_SHOWN_MS = 4 * 6000;

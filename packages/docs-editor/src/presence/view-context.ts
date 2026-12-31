@@ -1,4 +1,4 @@
-import type { RoomCapability } from '@openartifactsai/runtime';
+import type { RoomCapability } from '@openhandoff/runtime';
 import { docClient } from '../app/doc-client.ts';
 import { getDocs, useDocs } from '../app/store.ts';
 import { useVersionHistory } from '../history/store.ts';

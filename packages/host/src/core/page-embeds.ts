@@ -2,7 +2,7 @@
  * A page's `embed` on a site: which artifact a link the page names is, and whether the viewer who asks may see it.
  * Both sites' frame engines (Node's `node/frames.ts`, Cloudflare's `room-host.ts`) answer `embed.resolve` with it.
  *
- * A link names an artifact here by its `open-artifacts://artifact/<id>` address (what the frame core makes of a bare
+ * A link names an artifact here by its `open-handoff://artifact/<id>` address (what the frame core makes of a bare
  * id) or by its Shell on this site (`<app origin>/a/<id>`); a query and a trailing slash are left aside, and the core
  * has already taken off the place after `#`. Any other address (another site, this computer, a folder) names nothing:
  * a site knows only its own catalog.
@@ -14,7 +14,7 @@
  * Pure (no Node), so the Cloudflare host uses it as the Node host does.
  */
 
-import { ARTIFACT_ID } from '@openartifactsai/protocol';
+import { ARTIFACT_ID } from '@openhandoff/protocol';
 import type { CurrentAccess, PrincipalRef } from './authz/access.ts';
 
 /** What `embed.resolve` answers about the artifact a link names. */
@@ -36,12 +36,12 @@ function idOfSegment(segment: string | undefined): string | null {
 }
 
 /**
- * The artifact id a page's embed link names on the site whose app origin is `appOrigin`: `open-artifacts://artifact/<id>`
+ * The artifact id a page's embed link names on the site whose app origin is `appOrigin`: `open-handoff://artifact/<id>`
  * or `<appOrigin>/a/<id>` (a query and a trailing slash allowed), else null.
  */
 export function embedLinkArtifactId(link: string, appOrigin: string): string | null {
   const text = link.trim();
-  const named = /^open-artifacts:\/\/artifact\/([^/?#]+)\/?(?:\?[^#]*)?$/.exec(text);
+  const named = /^open-handoff:\/\/artifact\/([^/?#]+)\/?(?:\?[^#]*)?$/.exec(text);
   if (named) return idOfSegment(named[1]);
   let url: URL;
   let site: string;

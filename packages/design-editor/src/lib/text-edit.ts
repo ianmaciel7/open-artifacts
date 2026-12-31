@@ -15,7 +15,7 @@ import {
   type HtmlElement,
   type ImportTextTarget,
   type TextEditOptions,
-} from '@openartifactsai/dc';
+} from '@openhandoff/dc';
 
 /**
  * Options for `editText` on `element` of the board `source` (whose template

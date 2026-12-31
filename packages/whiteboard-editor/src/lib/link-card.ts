@@ -2,7 +2,7 @@
  * The rules behind board links and their hover card: when a click opens a
  * link, why a link does not open, and the hint for an item with several
  * links. The card's shared rules (timing, address, placement) come from
- * `@openartifactsai/ui`. Pure; `services/link-card.ts` runs them.
+ * `@openhandoff/ui`. Pure; `services/link-card.ts` runs them.
  */
 
 import { uiFormat } from '../i18n/locale.ts';
@@ -29,7 +29,7 @@ export {
   type LinkClickAction,
   type PressSpan,
   type ScreenBox,
-} from '@openartifactsai/ui/link-card';
+} from '@openhandoff/ui/link-card';
 
 /** A plain click opens its link after this long (ms), unless a double click follows. */
 export const LINK_OPEN_DELAY_MS = 250;

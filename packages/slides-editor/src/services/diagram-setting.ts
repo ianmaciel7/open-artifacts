@@ -1,6 +1,6 @@
 /** What a diagram of the slide on stage goes by when its steps change: the ids in use, the deck's colors, and how it is drawn. */
 
-import { type DiagramSetting, type NodePath, type Slide } from '@openartifactsai/slides-core';
+import { type DiagramSetting, type NodePath, type Slide } from '@openhandoff/slides-core';
 import { uiText } from '../i18n/locale.ts';
 import { diagramSetting, type DiagramSpot } from '../lib/diagram-steps.ts';
 import { drawnBox } from './stage-measure.ts';

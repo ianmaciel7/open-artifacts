@@ -1,6 +1,6 @@
 /** The keyboard shortcuts sheet's contents: every key the editor answers, and what typing turns into. Pure. */
 
-import { uiText, uiFormat } from '@openartifactsai/ui/language';
+import { uiText, uiFormat } from '@openhandoff/ui/language';
 
 /** One row: what it does, and the keys (any of which works). */
 export interface ShortcutRow {

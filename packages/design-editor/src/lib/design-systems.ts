@@ -12,7 +12,7 @@
  *   `tokens.css`, and still renders the literal when it does not;
  * - its type styles, as text styles: plain declarations (size, line height,
  *   weight, letter spacing, family), never a token reference
- *   (`styleDeclarations`, `@openartifactsai/design-system-core`);
+ *   (`styleDeclarations`, `@openhandoff/design-system-core`);
  * - its font families, spacing and radius scales, for the Theme tab;
  * - its themes, read as a look for the Theme tab (`lib/theme/system.ts`, from
  *   the file's own text).
@@ -21,11 +21,11 @@
 import { fontVariables } from './type-variables.ts';
 import { readSystemLooks } from './theme/system.ts';
 import type { Look } from './theme/look.ts';
-import { styleDeclarations, styleTag, type NormalizedStyle, type NormalizedTokens } from '@openartifactsai/design-system-core';
-import { DS_FOLDER_PATTERN, type DesignSystemRecord } from '@openartifactsai/design-core';
+import { styleDeclarations, styleTag, type NormalizedStyle, type NormalizedTokens } from '@openhandoff/design-system-core';
+import { DS_FOLDER_PATTERN, type DesignSystemRecord } from '@openhandoff/design-core';
 
-/** Where installed systems live, as an artifact path (`@openartifactsai/editor-kit`). */
-export { DS_DIR } from '@openartifactsai/editor-kit';
+/** Where installed systems live, as an artifact path (`@openhandoff/editor-kit`). */
+export { DS_DIR } from '@openhandoff/editor-kit';
 
 /** Most systems a canvas offers (design-systems.md: four at most). */
 export const MAX_SYSTEMS = 4;

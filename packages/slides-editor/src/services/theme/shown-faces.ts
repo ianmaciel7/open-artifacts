@@ -5,7 +5,7 @@
  * its family, with the generic it falls back to: nothing is fetched for it.
  */
 
-import { drawnFontFiles, familyList, formatFamilies, type DeckFace } from '@openartifactsai/slides-core';
+import { drawnFontFiles, familyList, formatFamilies, type DeckFace } from '@openhandoff/slides-core';
 import { faceNamed } from '../../lib/fonts.ts';
 import { fontDescriptors } from '../../render/fonts.ts';
 import type { InstalledSystem } from '../design-systems.ts';

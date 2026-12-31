@@ -13,7 +13,7 @@ import { repoRoot } from './target.mjs';
 export const DEPLOY = path.join(repoRoot, 'deploy', 'cloudflare');
 export const WRANGLER = path.join(DEPLOY, 'node_modules', '.bin', 'wrangler');
 /** The product Worker's D1 database name (`wrangler.jsonc`). */
-export const D1_NAME = 'open-artifacts';
+export const D1_NAME = 'open-handoff';
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -65,7 +65,7 @@ export function buildSeparateWorkers({ dist, name, env }) {
     no_bundle: true,
     base_dir: 'site',
     rules: [{ type: 'CompiledWasm', globs: ['**/*.wasm'], fallthrough: false }],
-    assets: { directory: 'assets', binding: 'ASSETS', html_handling: 'none', not_found_handling: 'none', run_worker_first: ['/_open-artifacts/shell/index.html'] },
+    assets: { directory: 'assets', binding: 'ASSETS', html_handling: 'none', not_found_handling: 'none', run_worker_first: ['/_open-handoff/shell/index.html'] },
     d1_databases: [{ binding: 'DB', database_name: D1_NAME, database_id: '00000000-0000-0000-0000-000000000000' }],
     durable_objects: { bindings: [{ name: 'ROOMS', class_name: 'ArtifactObject' }, { name: 'HUB', class_name: 'SiteHubObject' }] },
     migrations: [{ tag: 'v1', new_sqlite_classes: ['ArtifactObject', 'SiteHubObject'] }],
@@ -170,7 +170,7 @@ export async function zipFolder(dir) {
 
 /** The D1 counts the Worker reports on an answer with `OA_DEBUG_STATS=1`: `{ queries, read, written }`, or null. */
 export function d1Cost(response) {
-  const header = response.headers.get('x-open-artifacts-d1');
+  const header = response.headers.get('x-open-handoff-d1');
   if (!header) return null;
   return Object.fromEntries(header.split(';').map(part => part.split('=')).map(([k, v]) => [k, Number(v)]));
 }

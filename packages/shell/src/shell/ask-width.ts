@@ -11,7 +11,7 @@ export const ASK_WIDTH_CAP = 720;
 /** At most this share of the window, so the page beside it keeps a quarter. */
 const ASK_WIDTH_SHARE = 0.75;
 /** The width kept in this browser, px. */
-export const ASK_WIDTH_KEY = 'open-artifacts-ask-width';
+export const ASK_WIDTH_KEY = 'open-handoff-ask-width';
 /** A key's step, px; with Shift, the bigger one. */
 const STEP = 8;
 const BIG_STEP = 32;

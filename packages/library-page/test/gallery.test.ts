@@ -9,7 +9,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { LIBRARY_ROUTES, MARKET_STALE_MS, TEMPLATE_LIMITS, type GalleryEntry, type MarketplaceView, type TypePackagePreview, type TypesSite, type TypeView } from '@openartifactsai/protocol';
+import { LIBRARY_ROUTES, MARKET_STALE_MS, TEMPLATE_LIMITS, type GalleryEntry, type MarketplaceView, type TypePackagePreview, type TypesSite, type TypeView } from '@openhandoff/protocol';
 import type { PageApi } from '../src/api.ts';
 import {
   addAnswerOf,
@@ -321,14 +321,14 @@ describe('gallery: cards', () => {
   it('names the marketplace on every entry, and marks only an official one’s', () => {
     const cards = galleryCards({
       markets: [
-        { view: { official: true }, entries: [entry('deck', {}, 'open-artifacts')] },
+        { view: { official: true }, entries: [entry('deck', {}, 'open-handoff')] },
         { view: { official: false }, entries: [entry('deck', {}, 'team')] },
       ],
       sites: [],
       locals: [],
     });
     assert.deepEqual(cards.map((c) => [c.key, c.source.kind === 'marketplace' && c.source.official]), [
-      ['deck@open-artifacts', true],
+      ['deck@open-handoff', true],
       ['deck@team', false],
     ]);
   });
@@ -378,7 +378,7 @@ describe('gallery: cards', () => {
 describe('gallery: tabs, search and categories', () => {
   const cards = galleryCards({
     markets: [
-      { view: { official: true }, entries: [entry('deck', { category: 'presentations', name: 'Tech talk' }, 'open-artifacts'), entry('digest', { category: 'writing', name: 'Podcast digest', tags: ['audio'] }, 'open-artifacts')] },
+      { view: { official: true }, entries: [entry('deck', { category: 'presentations', name: 'Tech talk' }, 'open-handoff'), entry('digest', { category: 'writing', name: 'Podcast digest', tags: ['audio'] }, 'open-handoff')] },
       { view: { official: false }, entries: [entry('cards', { category: 'social', standing: 'installed', local: { id: 'cards', version: '1.0.0', scope: 'installed' } })] },
     ],
     sites: [site('cloud', [siteType('survey')])],
@@ -389,21 +389,21 @@ describe('gallery: tabs, search and categories', () => {
   it('a source tab: all, installed, one marketplace, one site', () => {
     assert.equal(filterCards(cards, { tab: 'all', query: '', category: '' }).length, 5);
     assert.deepEqual(keys(filterCards(cards, { tab: 'installed', query: '', category: '' })), ['cards@team', 'local:mine']);
-    assert.deepEqual(keys(filterCards(cards, { tab: 'market:open-artifacts', query: '', category: '' })), ['deck@open-artifacts', 'digest@open-artifacts']);
+    assert.deepEqual(keys(filterCards(cards, { tab: 'market:open-handoff', query: '', category: '' })), ['deck@open-handoff', 'digest@open-handoff']);
     assert.deepEqual(keys(filterCards(cards, { tab: 'site:cloud', query: '', category: '' })), ['site:cloud/survey']);
   });
 
   it('every word of a search, in any field; a category, by its id or its name', () => {
-    assert.deepEqual(keys(filterCards(cards, { tab: 'all', query: 'podcast AUDIO', category: '' })), ['digest@open-artifacts']);
+    assert.deepEqual(keys(filterCards(cards, { tab: 'all', query: 'podcast AUDIO', category: '' })), ['digest@open-handoff']);
     assert.deepEqual(keys(filterCards(cards, { tab: 'all', query: 'podcast deck', category: '' })), []);
-    assert.deepEqual(keys(filterCards(cards, { tab: 'all', query: '', category: 'presentations' })), ['deck@open-artifacts']);
-    assert.deepEqual(keys(filterCards(cards, { tab: 'all', query: '演示', category: '', categoryName: (id) => categoryName(id, 'zh-CN') })), ['deck@open-artifacts']);
+    assert.deepEqual(keys(filterCards(cards, { tab: 'all', query: '', category: 'presentations' })), ['deck@open-handoff']);
+    assert.deepEqual(keys(filterCards(cards, { tab: 'all', query: '演示', category: '', categoryName: (id) => categoryName(id, 'zh-CN') })), ['deck@open-handoff']);
   });
 
   it('a chip for each source, in order, each counting its cards for the search in every category', () => {
     const markets = [
       { name: 'team', title: 'Team <b>shelf</b>', official: false },
-      { name: 'open-artifacts', title: 'Open Artifacts', official: true },
+      { name: 'open-handoff', title: 'Open Handoff', official: true },
       { name: 'empty', title: null, official: false },
     ];
     const chips = sourceChips(cards, { markets, sites: [{ remote: 'cloud' }], query: '' });
@@ -411,7 +411,7 @@ describe('gallery: tabs, search and categories', () => {
       chips.map((c) => [c.id, c.kind, c.label, c.count]),
       [
         ['all', 'all', '', 5],
-        ['market:open-artifacts', 'official', '', 2],
+        ['market:open-handoff', 'official', '', 2],
         ['installed', 'installed', '', 2],
         ['market:team', 'market', 'Team <b>shelf</b>', 1],
         ['market:empty', 'market', 'empty', 0],
@@ -456,7 +456,7 @@ describe('templates: adding a marketplace in two steps', () => {
       ...more,
     })!;
   const listed = [
-    { name: 'open-artifacts', sourceText: 'openartifactsai/open-artifacts-templates#main' },
+    { name: 'open-handoff', sourceText: 'ianmaciel7/open-handoff#main' },
     { name: 'team', sourceText: '/srv/team' },
   ];
 
@@ -505,9 +505,9 @@ describe('templates: adding a marketplace in two steps', () => {
     assert.deepEqual(nameProblemOf('Awesome!', own, listed), { kind: 'invalid' });
     assert.deepEqual(nameProblemOf('x'.repeat(41), own, listed), { kind: 'invalid' });
     assert.deepEqual(nameProblemOf('team', own, listed), { kind: 'taken', name: 'team', by: '/srv/team', suggestion: 'team-jim' }, 'another marketplace has it: which, and a free name by the owner');
-    assert.deepEqual(nameProblemOf('open-artifacts', own, listed), { kind: 'taken', name: 'open-artifacts', by: 'openartifactsai/open-artifacts-templates#main', suggestion: 'open-artifacts-jim' }, 'never the official name');
-    const official = preview({ name: 'open-artifacts' }, { name: 'open-artifacts', official: true, source: { source: 'github', repo: 'openartifactsai/open-artifacts-templates', ref: 'main' }, sourceText: 'openartifactsai/open-artifacts-templates#main' });
-    assert.equal(nameProblemOf('open-artifacts', official, []), null, 'the official one itself, when it is not here');
+    assert.deepEqual(nameProblemOf('open-handoff', own, listed), { kind: 'taken', name: 'open-handoff', by: 'ianmaciel7/open-handoff#main', suggestion: 'open-handoff-jim' }, 'never the official name');
+    const official = preview({ name: 'open-handoff' }, { name: 'open-handoff', official: true, source: { source: 'github', repo: 'ianmaciel7/open-handoff', ref: 'main' }, sourceText: 'ianmaciel7/open-handoff#main' });
+    assert.equal(nameProblemOf('open-handoff', official, []), null, 'the official one itself, when it is not here');
 
     const taken = preview({ nameTaken: { by: 'lee/awesome', suggestion: 'awesome-jim' } });
     assert.equal(initialName(taken), 'awesome-jim', 'filled in with the suggestion');
@@ -553,7 +553,7 @@ describe('gallery: what a card’s button does', () => {
     assert.equal(cardOffer(card({ standing: 'published-here', local: { id: 'translate', version: '1.0.0', scope: 'user' } })), 'none');
   });
 
-  it('one the app that carries Open Artifacts does not offer: no button, no start, its details say why', () => {
+  it('one the app that carries Open Handoff does not offer: no button, no start, its details say why', () => {
     const said = 'My App does not offer page artifacts.';
     const [blocked] = galleryCards({ markets: [{ ...market('team'), entries: [entry('translate', { blocked: said })] }], sites: [], locals: [] });
     assert.equal(blocked!.blocked, said);
@@ -673,20 +673,20 @@ describe('gallery state in the store', () => {
 
 describe('templates: the card, the home page’s shelf, Use', () => {
   const cardsOf = (entries: GalleryEntry[], official = false) => galleryCards({ markets: [{ view: { official }, entries }], sites: [], locals: [] });
-  const installedLocal = { id: 'deck', version: '1.0.0', scope: 'installed' as const, installedFrom: 'open-artifacts:deck@abc' };
+  const installedLocal = { id: 'deck', version: '1.0.0', scope: 'installed' as const, installedFrom: 'open-handoff:deck@abc' };
   const view = (name: string, more: Partial<MarketplaceView> = {}): MarketplaceView =>
     ({ name, official: false, title: null, description: null, source: { source: 'github', repo: `x/${name}` }, sourceText: `github:x/${name}`, at: null, readAt: null, entries: 0, error: null, ...more }) as MarketplaceView;
 
   it('a card says Official for the official marketplace’s only, where a third party’s comes from, and how it stands', () => {
-    const [official] = cardsOf([entry('deck', {}, 'open-artifacts')], true);
+    const [official] = cardsOf([entry('deck', {}, 'open-handoff')], true);
     assert.deepEqual(templateCardView(official!), { official: true, base: ['slides'], from: null, state: null });
     const [team] = cardsOf([entry('deck')]);
     assert.equal(templateCardView(team!, (name) => (name === 'team' ? 'Team Templates' : null)).from, 'Team Templates');
     assert.equal(templateCardView(team!).from, 'team', 'no title: its name');
     assert.equal(templateCardView(team!, () => '\u0007<b>Ours</b>').from, '<b>Ours</b>', 'a title is text, without control characters');
-    const [installed] = cardsOf([entry('deck', { standing: 'installed', local: installedLocal }, 'open-artifacts')], true);
+    const [installed] = cardsOf([entry('deck', { standing: 'installed', local: installedLocal }, 'open-handoff')], true);
     assert.equal(templateCardView(installed!).state, 'installed');
-    const [update] = cardsOf([entry('deck', { standing: 'update', local: { ...installedLocal, version: '0.9.0' } }, 'open-artifacts')], true);
+    const [update] = cardsOf([entry('deck', { standing: 'update', local: { ...installedLocal, version: '0.9.0' } }, 'open-handoff')], true);
     assert.equal(templateCardView(update!).state, 'update');
     const [clash] = cardsOf([entry('deck', { standing: 'clash', local: { id: 'deck', version: null, scope: 'user' } })]);
     assert.equal(templateCardView(clash!).state, 'clash');
@@ -697,9 +697,9 @@ describe('templates: the card, the home page’s shelf, Use', () => {
   });
 
   it('Use starts one on this computer, installs and starts an official one, confirms a third party’s, and sends a clash to its details', () => {
-    const [installed] = cardsOf([entry('deck', { standing: 'installed', local: installedLocal }, 'open-artifacts')], true);
-    const [update] = cardsOf([entry('deck', { standing: 'update', local: installedLocal }, 'open-artifacts')], true);
-    const [official] = cardsOf([entry('deck', {}, 'open-artifacts')], true);
+    const [installed] = cardsOf([entry('deck', { standing: 'installed', local: installedLocal }, 'open-handoff')], true);
+    const [update] = cardsOf([entry('deck', { standing: 'update', local: installedLocal }, 'open-handoff')], true);
+    const [official] = cardsOf([entry('deck', {}, 'open-handoff')], true);
     const [team] = cardsOf([entry('deck')]);
     const [clash] = cardsOf([entry('deck', { standing: 'clash', local: { id: 'deck', version: null, scope: 'user' } })]);
     const [onSite] = galleryCards({ markets: [], sites: [site('cloud', [siteType('survey')])], locals: [] });
@@ -712,7 +712,7 @@ describe('templates: the card, the home page’s shelf, Use', () => {
 
   it('a click on the card does the same, but for what it cannot start and what Use would make at once: those show their details', () => {
     const asks = { inputs: [{ id: 'topic', label: 'Topic', type: 'text' as const }] };
-    const [official] = cardsOf([entry('deck', {}, 'open-artifacts')], true);
+    const [official] = cardsOf([entry('deck', {}, 'open-handoff')], true);
     const [team] = cardsOf([entry('deck')]);
     const [clash] = cardsOf([entry('deck', { standing: 'clash', local: { id: 'deck', version: null, scope: 'user' }, ...asks })]);
     const [installed] = cardsOf([entry('deck', { standing: 'installed', local: installedLocal })]);
@@ -724,7 +724,7 @@ describe('templates: the card, the home page’s shelf, Use', () => {
 
   it('used recently: the installed cards an artifact was made with, the last first, each once', () => {
     const cards = [
-      ...cardsOf([entry('deck', { standing: 'update', local: installedLocal }, 'open-artifacts'), entry('brief', {}, 'open-artifacts')], true),
+      ...cardsOf([entry('deck', { standing: 'update', local: installedLocal }, 'open-handoff'), entry('brief', {}, 'open-handoff')], true),
       ...cardsOf([entry('deck', { standing: 'installed', local: installedLocal })]),
       ...cardsOf([entry('taken', { standing: 'clash', local: { id: 'mine', version: null, scope: 'user' } })]),
       localCard(localType('mine')),
@@ -735,17 +735,17 @@ describe('templates: the card, the home page’s shelf, Use', () => {
     const recent = recentTemplates(cards, artifacts, 4);
     assert.deepEqual(recent.map((r) => [r.id, r.card.key, r.used]), [
       ['mine', 'local:mine', Date.parse('2026-12-03T00:00:00Z')],
-      [installedLocal.id, 'deck@open-artifacts', Date.parse('2026-12-02T00:00:00Z')],
+      [installedLocal.id, 'deck@open-handoff', Date.parse('2026-12-02T00:00:00Z')],
     ]);
     assert.equal(recentTemplates(cards, artifacts, 1).length, 1);
     assert.deepEqual(recentTemplates(cards, [], 4), []);
   });
 
   it('the home page shows the official marketplace’s entries only while it is here and listing some', () => {
-    const official = view('open-artifacts', { official: true, title: 'Open Artifacts' });
-    const entries = [entry('deck', {}, 'open-artifacts'), entry('brief', {}, 'open-artifacts'), entry('other', {}, 'team')];
+    const official = view('open-handoff', { official: true, title: 'Open Handoff' });
+    const entries = [entry('deck', {}, 'open-handoff'), entry('brief', {}, 'open-handoff'), entry('other', {}, 'team')];
     const cards = officialCards([view('team'), official], { marketplace: official, entries });
-    assert.deepEqual(cards?.map((c) => c.key), ['deck@open-artifacts', 'brief@open-artifacts'], 'its own entries, in its order');
+    assert.deepEqual(cards?.map((c) => c.key), ['deck@open-handoff', 'brief@open-handoff'], 'its own entries, in its order');
     assert.ok(cards!.every((c) => templateCardView(c).official));
     assert.equal(officialCards([view('team')], { marketplace: null, entries }), null, 'no official marketplace here');
     assert.equal(officialCards(null, { marketplace: official, entries }), null, 'not read yet');
@@ -779,11 +779,11 @@ describe('templates: the card, the home page’s shelf, Use', () => {
         sites: [],
         locals: [],
       })[0]!;
-    assert.equal(updateLink(from('open-artifacts', true)), 'here');
+    assert.equal(updateLink(from('open-handoff', true)), 'here');
     assert.equal(updateLink(from('team', false)), 'details');
-    assert.equal(updateLink(from('open-artifacts', true, { local: { id: 'recap', version: '1.0.0', scope: 'installed', installedFrom: '/a/recap.zip' } })), 'details', 'it came from elsewhere');
-    assert.equal(updateLink(from('open-artifacts', true, { standing: 'installed', local: { id: 'recap', version: '1.1.0', scope: 'installed' } })), null);
-    assert.equal(updateLink(from('open-artifacts', true, { standing: 'published-here', local: { id: 'recap', version: '1.0.0', scope: 'user' } })), null, 'an update never replaces it');
+    assert.equal(updateLink(from('open-handoff', true, { local: { id: 'recap', version: '1.0.0', scope: 'installed', installedFrom: '/a/recap.zip' } })), 'details', 'it came from elsewhere');
+    assert.equal(updateLink(from('open-handoff', true, { standing: 'installed', local: { id: 'recap', version: '1.1.0', scope: 'installed' } })), null);
+    assert.equal(updateLink(from('open-handoff', true, { standing: 'published-here', local: { id: 'recap', version: '1.0.0', scope: 'user' } })), null, 'an update never replaces it');
 
     const same = { capabilities: { added: [], removed: ['db'] }, network: { added: [], removed: [] }, skill: { changed: true, lines: ['+ x'] } };
     assert.equal(plainUpdate(same), true);
@@ -800,7 +800,7 @@ describe('templates: the card, the home page’s shelf, Use', () => {
   it('the official list is read again an hour after it was read, or after a read that failed; no other marketplace', () => {
     const now = Date.parse('2026-12-21T12:00:00Z');
     const ago = (ms: number) => new Date(now - ms).toISOString();
-    const official = (more: Partial<MarketplaceView>) => view('open-artifacts', { official: true, ...more });
+    const official = (more: Partial<MarketplaceView>) => view('open-handoff', { official: true, ...more });
     assert.equal(marketStale(official({ readAt: ago(MARKET_STALE_MS) }), now), true);
     assert.equal(marketStale(official({ readAt: ago(MARKET_STALE_MS - 1) }), now), false);
     assert.equal(marketStale(official({ readAt: ago(MARKET_STALE_MS), error: 'GitHub could not be reached.' }), now), true);
@@ -810,22 +810,22 @@ describe('templates: the card, the home page’s shelf, Use', () => {
   });
 
   it('the home page’s shelf: what is on this computer, used last first, then the official entries not installed, never twice', () => {
-    const official = view('open-artifacts', { official: true, title: 'Open Artifacts' });
+    const official = view('open-handoff', { official: true, title: 'Open Handoff' });
     const tile = (id: string, more: Partial<TypeTile> = {}): TypeTile => ({ id, title: id, description: `${id} type`, scope: 'installed', ...more });
     const tiles = [tile('slides', { scope: 'builtin' }), tile('docs', { scope: 'builtin' }), tile('translate', { base: ['docs'] }), tile('deck', { base: ['slides'] }), tile('mine', { scope: 'user' }), tile('poll', { scope: 'user' })];
     const entries = [
-      entry('brief', {}, 'open-artifacts'),
-      entry('deck', { standing: 'update', local: installedLocal }, 'open-artifacts'),
-      entry('poster', { standing: 'clash', local: { id: 'poster', version: null, scope: 'user' } }, 'open-artifacts'),
+      entry('brief', {}, 'open-handoff'),
+      entry('deck', { standing: 'update', local: installedLocal }, 'open-handoff'),
+      entry('poster', { standing: 'clash', local: { id: 'poster', version: null, scope: 'user' } }, 'open-handoff'),
     ];
     const cards = officialCards([official], { marketplace: official, entries })!;
     const made = (type: string, createdAt: string, template?: string) => ({ type, createdAt, ...(template ? { template: { slug: template, uid: null, name: null, installed: true } } : {}) });
     const shelf = templateShelf(tiles, [made('slides', '2026-12-10T00:00:00Z', 'deck'), made('mine', '2026-12-12T00:00:00Z')], cards, 'en');
     // Built-in types are never on it; the installed official one is its entry's card, ahead of the rest, and not again.
-    assert.deepEqual(shelf.installed.map((i) => i.key), ['local:mine', 'deck@open-artifacts', 'local:translate', 'local:poll']);
-    assert.deepEqual(shelf.official.map((i) => i.key), ['brief@open-artifacts', 'poster@open-artifacts']);
+    assert.deepEqual(shelf.installed.map((i) => i.key), ['local:mine', 'deck@open-handoff', 'local:translate', 'local:poll']);
+    assert.deepEqual(shelf.official.map((i) => i.key), ['brief@open-handoff', 'poster@open-handoff']);
     const deck = shelf.installed[1]!;
-    assert.deepEqual([deck.installed, deck.tile?.id, deck.card?.key, deck.official, deck.state, deck.base], [true, 'deck', 'deck@open-artifacts', true, 'update', ['slides']]);
+    assert.deepEqual([deck.installed, deck.tile?.id, deck.card?.key, deck.official, deck.state, deck.base], [true, 'deck', 'deck@open-handoff', true, 'update', ['slides']]);
     const mine = shelf.installed[0]!;
     assert.deepEqual([mine.card, mine.official, mine.state, mine.base, mine.summary], [null, false, 'installed', null, 'mine type']);
     const brief = shelf.official[0]!;
@@ -866,7 +866,7 @@ describe('templates: the card, the home page’s shelf, Use', () => {
       ],
       i18n: { 'zh-CN': { inputs: { book: { label: '书', help: '哪一本' }, count: { label: '张数', options: { 8: '八张' } } } } },
     };
-    const [card] = cardsOf([entry('cards', asks, 'open-artifacts')], true);
+    const [card] = cardsOf([entry('cards', asks, 'open-handoff')], true);
     assert.deepEqual(askedOf(cardStartView(card!, undefined, 'zh-CN')), [
       { id: 'book', label: '书', required: true, type: 'text', help: '哪一本', example: null, options: [], on: null },
       { id: 'count', label: '张数', required: false, type: 'select', help: null, example: null, options: [{ label: '八张', chosen: false }, { label: '12', chosen: true }], on: null },
@@ -886,7 +886,7 @@ describe('templates: the card, the home page’s shelf, Use', () => {
       { id: 'doc', name: 'As a doc', prompt: 'Doc.', base: 'docs' },
       { id: 'any', name: 'As it fits', prompt: 'Fit.' },
     ];
-    const starts = (base: string[]) => startsOf(cardStartView(cardsOf([entry('cards', { templates, base }, 'open-artifacts')], true)[0]!, undefined, 'en'), base);
+    const starts = (base: string[]) => startsOf(cardStartView(cardsOf([entry('cards', { templates, base }, 'open-handoff')], true)[0]!, undefined, 'en'), base);
     assert.deepEqual(starts(['docs', 'page']), [{ id: 'doc', name: 'As a doc', base: 'docs' }, { id: 'any', name: 'As it fits', base: null }]);
     assert.deepEqual(starts(['docs']).map((s) => s.base), [null, null], 'with one type there is nothing to tell apart');
   });
@@ -906,7 +906,7 @@ describe('templates: the card, the home page’s shelf, Use', () => {
   });
 
   it('who made it: the author, or for an adapted one the design, its author and who adapted it; https addresses only', () => {
-    const credit = (author: unknown) => creditView(cardsOf([entry('cards', { author }, 'open-artifacts')], true)[0]!);
+    const credit = (author: unknown) => creditView(cardsOf([entry('cards', { author }, 'open-handoff')], true)[0]!);
     assert.deepEqual(credit({ name: 'Team', url: 'https://www.team.example/about' }), { author: 'Team', link: { href: 'https://www.team.example/about', host: 'team.example' }, adaptedBy: null, original: null });
     assert.deepEqual(credit({ name: 'Studio Example, adapted by Team', url: 'https://designs.example/1' }), {
       author: 'Studio Example',
@@ -1028,7 +1028,7 @@ describe('templates: the card, the home page’s shelf, Use', () => {
 });
 
 describe('templates: Use in the store', () => {
-  const deckEntry = (more: Record<string, unknown> = {}) => entry('deck', { inputs: [{ id: 'topic', label: 'Topic', type: 'text', required: true }], ...more }, 'open-artifacts');
+  const deckEntry = (more: Record<string, unknown> = {}) => entry('deck', { inputs: [{ id: 'topic', label: 'Topic', type: 'text', required: true }], ...more }, 'open-handoff');
   const make = (types: () => TypeTile[]) => {
     const made: Array<{ type: { id: string; title: string } | undefined; start: unknown }> = [];
     let lists = 0;
@@ -1057,8 +1057,8 @@ describe('templates: Use in the store', () => {
   it('opens the dialog Use takes, and the details for a clash; opening the gallery closes it', () => {
     const { page } = make(() => []);
     const [official] = galleryCards({ markets: [{ view: { official: true }, entries: [deckEntry()] }], sites: [], locals: [] });
-    page.getState().startTemplate(official!, { marketTitle: 'Open Artifacts' });
-    assert.deepEqual([page.getState().templateUse?.step, page.getState().templateUse?.marketTitle], ['start', 'Open Artifacts']);
+    page.getState().startTemplate(official!, { marketTitle: 'Open Handoff' });
+    assert.deepEqual([page.getState().templateUse?.step, page.getState().templateUse?.marketTitle], ['start', 'Open Handoff']);
     const [team] = galleryCards({ markets: [{ view: { official: false }, entries: [entry('deck')] }], sites: [], locals: [] });
     page.getState().startTemplate(team!);
     assert.deepEqual([page.getState().templateUse?.step, page.getState().templateUse?.marketTitle], ['confirm', null]);

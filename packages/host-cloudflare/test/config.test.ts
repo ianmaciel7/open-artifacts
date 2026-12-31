@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ConfigError } from '@openartifactsai/host';
+import { ConfigError } from '@openhandoff/host';
 import { isLocalHostName, parseCloudflareConfig, parseRoomTimings, stringVars } from '../src/config.ts';
 
 const BASE = {

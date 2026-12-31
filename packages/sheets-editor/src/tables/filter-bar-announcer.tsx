@@ -1,4 +1,4 @@
-import type { SheetId } from '@openartifactsai/sheets-core';
+import type { SheetId } from '@openhandoff/sheets-core';
 import * as React from 'react';
 import { filterMessages, sortMessages, rowsInViewOfAllText, sortWithCountLabel } from './filter-messages.ts';
 import { sortedByWords } from './sort-filter-labels.ts';

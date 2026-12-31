@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import { playSeconds, type ClipSoundUse } from '@openartifactsai/motion-core';
+import { playSeconds, type ClipSoundUse } from '@openhandoff/motion-core';
 import { speechOnClock, speechSpans, stepPeaks } from '../src/captions/speech.ts';
 
 /** A file at 1000 samples a second, loud (1) or quiet (0.05) in the stretches given, silent elsewhere. */

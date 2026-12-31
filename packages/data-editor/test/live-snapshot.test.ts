@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { DbCapability, DbChangeEvent } from '@openartifactsai/runtime';
-import type { McpToolResult, UnknownRecord } from '@openartifactsai/data-core';
+import type { DbCapability, DbChangeEvent } from '@openhandoff/runtime';
+import type { McpToolResult, UnknownRecord } from '@openhandoff/data-core';
 import {
   askSnapshotRefresh,
   createLiveSnapshotSource,

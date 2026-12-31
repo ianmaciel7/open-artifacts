@@ -54,7 +54,7 @@ import {
   type Splice,
   type StylePatch,
   type TemplateModel,
-} from '@openartifactsai/dc';
+} from '@openhandoff/dc';
 import { knownWords } from './text-edit.ts';
 import { blockedText, protectedFields, textField } from './find-source.ts';
 import { lockSplices, withoutLocks } from './locks.ts';

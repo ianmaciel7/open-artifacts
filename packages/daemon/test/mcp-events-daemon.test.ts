@@ -10,7 +10,7 @@ import { tempDir, until } from './helpers.ts';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
-import { MCP_EVENTS_EXTENSION, MCP_META, modernRequestHeaders, type DaemonState, type McpMessage, type McpMeta, type SessionRef } from '@openartifactsai/protocol';
+import { MCP_EVENTS_EXTENSION, MCP_META, modernRequestHeaders, type DaemonState, type McpMessage, type McpMeta, type SessionRef } from '@openhandoff/protocol';
 import { readDaemon } from '../src/client.ts';
 import { startDaemon, type Daemon } from '../src/daemon.ts';
 import { FEEDBACK_EVENT } from '../src/mcp-events.ts';
@@ -20,7 +20,7 @@ const VERSION = '2026-07-28';
 let daemon: Daemon;
 let state: DaemonState;
 const nudges: SessionRef[] = [];
-const workspace = tempDir('open-artifacts-events-ws-');
+const workspace = tempDir('open-handoff-events-ws-');
 const stops: AbortController[] = [];
 let n = 0;
 
@@ -28,8 +28,8 @@ before(async () => {
   daemon = await startDaemon({
     port: 0,
     quiet: true,
-    shellDir: tempDir('open-artifacts-shell-'),
-    homeDir: tempDir('open-artifacts-no-home-'),
+    shellDir: tempDir('open-handoff-shell-'),
+    homeDir: tempDir('open-handoff-no-home-'),
     mcpEventsHeartbeat: { minMs: 20, maxMs: 2000, defaultMs: 50 },
     nudge: (target) => {
       nudges.push(target);
@@ -61,9 +61,9 @@ function headersOf(session: string, message: McpMessage, extra: Record<string, s
     authorization: `Bearer ${state.token}`,
     'content-type': 'application/json',
     accept: 'application/json, text/event-stream',
-    'x-open-artifacts-harness': 'eventsapp',
-    'x-open-artifacts-session': session,
-    'x-open-artifacts-workspace': encodeURIComponent(workspace),
+    'x-open-handoff-harness': 'eventsapp',
+    'x-open-handoff-session': session,
+    'x-open-handoff-workspace': encodeURIComponent(workspace),
     ...modernRequestHeaders(message),
     ...extra,
   };
@@ -114,7 +114,7 @@ async function owned(owner: SessionRef): Promise<string> {
 }
 
 async function askFromPage(id: string, text: string): Promise<{ via: string }> {
-  const response = await fetch(`${state.url}/api/open-artifacts.artifacts.ask`, {
+  const response = await fetch(`${state.url}/api/open-handoff.artifacts.ask`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', origin: state.url },
     body: JSON.stringify({ id, text }),
@@ -134,14 +134,14 @@ test('server/discover: the modern revision, the Events extension, serverInfo in 
   assert.ok(result.capabilities.tools);
   assert.equal(typeof result.instructions, 'string');
   assert.equal(typeof result.ttlMs, 'number');
-  assert.equal(result._meta[MCP_META.serverInfo].name, 'open-artifacts');
+  assert.equal(result._meta[MCP_META.serverInfo].name, 'open-handoff');
   const list = await post('discover', modern('events/list'));
   assert.equal(list.body.result.events[0].name, FEEDBACK_EVENT);
   assert.deepEqual(list.body.result.events[0].delivery, ['poll', 'push']);
 });
 
 test('Desktop previews negotiate the UI extension per modern request without a bridge', async () => {
-  for (const name of ['github/autopilot', 'codex-mcp-client', 'claude-ai', 'claude-code', 'local-agent-mode-Open Artifacts', 'opencode']) {
+  for (const name of ['github/autopilot', 'codex-mcp-client', 'claude-ai', 'claude-code', 'local-agent-mode-Open Handoff', 'opencode']) {
     const request = modern('tools/list');
     const meta = request.params!._meta! as Record<string, unknown>;
     meta[MCP_META.clientInfo] = { name, version: '1' };
@@ -149,7 +149,7 @@ test('Desktop previews negotiate the UI extension per modern request without a b
     const { body } = await post('preview', request);
     const tools = body.result.tools as Array<{ name: string; _meta?: { ui?: { visibility?: string[]; resourceUri?: string } } }>;
     assert.deepEqual(tools.find(tool => tool.name === 'ArtifactPreview')?._meta?.ui?.visibility, ['app']);
-    assert.equal(tools.find(tool => tool.name === 'ShowArtifact')?._meta?.ui?.resourceUri, 'ui://open-artifacts/preview.html');
+    assert.equal(tools.find(tool => tool.name === 'ShowArtifact')?._meta?.ui?.resourceUri, 'ui://open-handoff/preview.html');
     delete meta[MCP_META.clientCapabilities];
     const plain = await post('preview', request);
     assert.ok(!plain.body.result.tools.some((tool: { name: string }) => tool.name === 'ArtifactPreview'));
@@ -205,7 +205,7 @@ test('an open stream takes a page request as it comes: via events, taken in the 
 });
 
 test('a stream in a different workspace waits for its own hook despite an old bridge session', async () => {
-  const next = { ...sessionOf('new-session'), workspace: tempDir('open-artifacts-events-next-') };
+  const next = { ...sessionOf('new-session'), workspace: tempDir('open-handoff-events-next-') };
   const open = await stream('old-session', { cursor: null }, { workspace: next.workspace });
   try {
     assert.equal(daemon.mcpEvents.open(sessionKeyOf(sessionOf('old-session'))!), 0);
@@ -233,10 +233,10 @@ test('a tool call that declares the extension leaves feedback out; one of the ea
   assert.equal(daemon.inbox.count(key), 1, 'it still waits, for the events');
   const legacy = await fetch(`${state.url}/mcp`, {
     method: 'POST',
-    headers: { authorization: `Bearer ${state.token}`, 'content-type': 'application/json', 'x-open-artifacts-harness': 'eventsapp', 'x-open-artifacts-session': 'caller', 'x-open-artifacts-workspace': encodeURIComponent(workspace) },
+    headers: { authorization: `Bearer ${state.token}`, 'content-type': 'application/json', 'x-open-handoff-harness': 'eventsapp', 'x-open-handoff-session': 'caller', 'x-open-handoff-workspace': encodeURIComponent(workspace) },
     body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'Artifact', arguments: { action: 'list' } } }),
   });
-  assert.equal(legacy.headers.get('mcp-session-id'), 'open-artifacts');
+  assert.equal(legacy.headers.get('mcp-session-id'), 'open-handoff');
   assert.match(JSON.stringify(((await legacy.json()) as any).result.content), /Feedback for later/);
   assert.equal(daemon.inbox.count(key), 0);
 });

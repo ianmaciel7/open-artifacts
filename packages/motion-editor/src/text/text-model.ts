@@ -19,8 +19,8 @@ import {
   type ShownText,
   type TextScan,
   type TextSite,
-} from '@openartifactsai/motion-core';
-import type { StageText } from '@openartifactsai/motion-stage';
+} from '@openhandoff/motion-core';
+import type { StageText } from '@openhandoff/motion-stage';
 
 /** A stage's text node as the word list reads it: a box only when every side of it is known. */
 export function shownText(node: StageText): ShownText {

@@ -37,8 +37,8 @@ import {
   stickerLabel,
   type ImageElement,
   type StickerDrawing,
-} from '@openartifactsai/whiteboard-core';
-import { isComposingKey } from '@openartifactsai/ui';
+} from '@openhandoff/whiteboard-core';
+import { isComposingKey } from '@openhandoff/ui';
 import { canEditBoard } from '../services/actions.ts';
 import { READ_ONLY_MESSAGE, refuse } from '../services/announce.ts';
 import { viewCenter } from '../services/navigation.ts';

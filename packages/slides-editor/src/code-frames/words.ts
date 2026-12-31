@@ -33,7 +33,7 @@ export interface WordPose extends Transform {
 export type WordBoxes = Record<string, WordBox>;
 
 function anchors(root: HTMLElement): HTMLElement[] {
-  return Array.from(root.querySelectorAll<HTMLElement>('[data-slide-anchor][data-open-artifacts-kind="text"]'));
+  return Array.from(root.querySelectorAll<HTMLElement>('[data-slide-anchor][data-open-handoff-kind="text"]'));
 }
 
 /** Range measurements keep ligatures, wrapping and actual font metrics in the browser. */
@@ -129,7 +129,7 @@ export function poseController(root: HTMLElement | null, boxes: WordBoxes) {
     const box = boxes[id];
     const style = getComputedStyle(el);
     if (!box || style.transform !== 'none' || Number(style.opacity) !== 1 ||
-        style.backgroundImage !== 'none' || el.className.includes('open-artifacts-build-')) return [];
+        style.backgroundImage !== 'none' || el.className.includes('open-handoff-build-')) return [];
     const saved = { transform: el.style.transform, opacity: el.style.opacity, clipPath: el.style.clipPath };
     let layer: HTMLElement | undefined;
     return [(poses: Record<string, WordPose>) => {

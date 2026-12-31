@@ -1,7 +1,7 @@
 /** The card of a place both wrote in: what it shows. */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { applyOps, type DocState, parseMarkdown } from '@openartifactsai/docs-core';
+import { applyOps, type DocState, parseMarkdown } from '@openhandoff/docs-core';
 import { type ClashRecord, clashCard, clashSaid } from '../src/offline/clashes.ts';
 import { type Clash, rejoin } from '../src/sync/apart.ts';
 import { diffPage } from '../src/sync/diff.ts';

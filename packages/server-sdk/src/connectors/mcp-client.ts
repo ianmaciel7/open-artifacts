@@ -16,8 +16,8 @@ import { request as httpRequest, type IncomingMessage } from 'node:http';
 import { request as httpsRequest } from 'node:https';
 import { createInterface } from 'node:readline';
 import { Readable } from 'node:stream';
-import { PendingCalls, readSse, type SseEvent } from '@openartifactsai/protocol';
-import type { JsonRecord, McpContent, McpErrorCode, McpToolInfo, McpToolResult } from '@openartifactsai/runtime/capabilities';
+import { PendingCalls, readSse, type SseEvent } from '@openhandoff/protocol';
+import type { JsonRecord, McpContent, McpErrorCode, McpToolInfo, McpToolResult } from '@openhandoff/runtime/capabilities';
 import { hasExited, stopChild } from '../child.ts';
 
 /** How long one request may take by default, and at most, ms (the editor runtime's `mcp` says the same numbers). */
@@ -84,7 +84,7 @@ export interface McpClientInfo {
   version: string;
 }
 
-const DEFAULT_CLIENT_INFO: McpClientInfo = { name: 'open-artifacts', version: '0.1.0' };
+const DEFAULT_CLIENT_INFO: McpClientInfo = { name: 'open-handoff', version: '0.1.0' };
 
 type JsonRpcId = number | string;
 

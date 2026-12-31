@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, afterEach, before, beforeEach, test } from 'node:test';
-import type { ConflictAnswer } from '@openartifactsai/protocol';
+import type { ConflictAnswer } from '@openhandoff/protocol';
 import { wholeFiles } from './whole-files.ts';
 import { FakeHost } from './fake-host.ts';
 import { Computer } from './replica-rig.ts';

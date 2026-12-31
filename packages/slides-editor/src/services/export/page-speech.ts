@@ -26,7 +26,7 @@ export function spokenWords(part: SpokenPart, empty: string): string {
 export function createPageSpeech(words: typeof spokenWords, empty: string) {
   const status = document.createElement('div');
   status.setAttribute('role', 'status');
-  status.className = 'open-artifacts-announcement';
+  status.className = 'open-handoff-announcement';
   document.body.append(status);
   let page: string | null = null;
   let shown = '';

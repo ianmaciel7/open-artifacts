@@ -5,7 +5,7 @@ import type {
   LookOfAnotherProgram,
   SheetId,
   ValueOfAnotherProgram,
-} from '@openartifactsai/sheets-core';
+} from '@openhandoff/sheets-core';
 import type { WorkbookReads } from '../model/workbook.ts';
 import type { CellArea } from '../selection/model.ts';
 import type { LineSpan } from '../model/line-ids.ts';

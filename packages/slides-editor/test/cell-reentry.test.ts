@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { TableNode } from '@openartifactsai/slides-core';
+import type { TableNode } from '@openhandoff/slides-core';
 import { cellAfterChange, cellWithSameWords, clampCell, reachesStep } from '../src/lib/cell-reentry.ts';
 
 const table = (...rows: string[][]): TableNode => ({

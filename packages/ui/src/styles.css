@@ -1,11 +1,11 @@
 /*
- * Open Artifacts UI theme.
+ * Open Handoff UI theme.
  *
  * Tailwind CSS v4 with a small set of semantic color tokens. Components use
  * the semantic names (`bg-surface`, `text-fg-muted`, `border-line`…) only,
  * so light and dark themes are just two sets of variable values.
  *
- * Apps import this file once: `@import "@openartifactsai/ui/styles.css";`.
+ * Apps import this file once: `@import "@openhandoff/ui/styles.css";`.
  */
 @import "tailwindcss";
 @import "./theme.css";
@@ -16,67 +16,67 @@
 /* Light theme (default). */
 :root {
   color-scheme: light;
-  --open-artifacts-canvas: #f2f2f0;
-  --open-artifacts-surface: #ffffff;
-  --open-artifacts-surface-2: #f7f7f5;
-  --open-artifacts-hover: rgb(0 0 0 / 0.05);
-  --open-artifacts-line: rgb(0 0 0 / 0.1);
-  --open-artifacts-line-strong: rgb(0 0 0 / 0.2);
-  --open-artifacts-fg: #1c1c1a;
-  --open-artifacts-fg-muted: #5c5c57;
-  --open-artifacts-fg-subtle: #8a8a84;
-  --open-artifacts-accent: #2563eb;
-  --open-artifacts-accent-fg: #ffffff;
-  --open-artifacts-accent-soft: rgb(37 99 235 / 0.12);
-  --open-artifacts-danger: #c2410c;
-  --open-artifacts-warning: #b45309;
-  --open-artifacts-success: #15803d;
-  --open-artifacts-select: #2563eb;
-  --open-artifacts-scrim: rgb(0 0 0 / 0.4);
+  --open-handoff-canvas: #f2f2f0;
+  --open-handoff-surface: #ffffff;
+  --open-handoff-surface-2: #f7f7f5;
+  --open-handoff-hover: rgb(0 0 0 / 0.05);
+  --open-handoff-line: rgb(0 0 0 / 0.1);
+  --open-handoff-line-strong: rgb(0 0 0 / 0.2);
+  --open-handoff-fg: #1c1c1a;
+  --open-handoff-fg-muted: #5c5c57;
+  --open-handoff-fg-subtle: #8a8a84;
+  --open-handoff-accent: #2563eb;
+  --open-handoff-accent-fg: #ffffff;
+  --open-handoff-accent-soft: rgb(37 99 235 / 0.12);
+  --open-handoff-danger: #c2410c;
+  --open-handoff-warning: #b45309;
+  --open-handoff-success: #15803d;
+  --open-handoff-select: #2563eb;
+  --open-handoff-scrim: rgb(0 0 0 / 0.4);
 }
 
 /* Dark theme: follows the system unless a page pins `data-theme`. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --open-artifacts-canvas: #1a1a19;
-    --open-artifacts-surface: #242423;
-    --open-artifacts-surface-2: #2c2c2a;
-    --open-artifacts-hover: rgb(255 255 255 / 0.07);
-    --open-artifacts-line: rgb(255 255 255 / 0.1);
-    --open-artifacts-line-strong: rgb(255 255 255 / 0.2);
-    --open-artifacts-fg: #ededeb;
-    --open-artifacts-fg-muted: #a8a8a3;
-    --open-artifacts-fg-subtle: #7c7c77;
-    --open-artifacts-accent: #60a5fa;
-    --open-artifacts-accent-fg: #0b1220;
-    --open-artifacts-accent-soft: rgb(96 165 250 / 0.16);
-    --open-artifacts-danger: #fb923c;
-    --open-artifacts-warning: #fbbf24;
-    --open-artifacts-success: #4ade80;
-    --open-artifacts-select: #60a5fa;
-    --open-artifacts-scrim: rgb(0 0 0 / 0.5);
+    --open-handoff-canvas: #1a1a19;
+    --open-handoff-surface: #242423;
+    --open-handoff-surface-2: #2c2c2a;
+    --open-handoff-hover: rgb(255 255 255 / 0.07);
+    --open-handoff-line: rgb(255 255 255 / 0.1);
+    --open-handoff-line-strong: rgb(255 255 255 / 0.2);
+    --open-handoff-fg: #ededeb;
+    --open-handoff-fg-muted: #a8a8a3;
+    --open-handoff-fg-subtle: #7c7c77;
+    --open-handoff-accent: #60a5fa;
+    --open-handoff-accent-fg: #0b1220;
+    --open-handoff-accent-soft: rgb(96 165 250 / 0.16);
+    --open-handoff-danger: #fb923c;
+    --open-handoff-warning: #fbbf24;
+    --open-handoff-success: #4ade80;
+    --open-handoff-select: #60a5fa;
+    --open-handoff-scrim: rgb(0 0 0 / 0.5);
   }
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --open-artifacts-canvas: #1a1a19;
-  --open-artifacts-surface: #242423;
-  --open-artifacts-surface-2: #2c2c2a;
-  --open-artifacts-hover: rgb(255 255 255 / 0.07);
-  --open-artifacts-line: rgb(255 255 255 / 0.1);
-  --open-artifacts-line-strong: rgb(255 255 255 / 0.2);
-  --open-artifacts-fg: #ededeb;
-  --open-artifacts-fg-muted: #a8a8a3;
-  --open-artifacts-fg-subtle: #7c7c77;
-  --open-artifacts-accent: #60a5fa;
-  --open-artifacts-accent-fg: #0b1220;
-  --open-artifacts-accent-soft: rgb(96 165 250 / 0.16);
-  --open-artifacts-danger: #fb923c;
-  --open-artifacts-warning: #fbbf24;
-  --open-artifacts-success: #4ade80;
-  --open-artifacts-select: #60a5fa;
-  --open-artifacts-scrim: rgb(0 0 0 / 0.5);
+  --open-handoff-canvas: #1a1a19;
+  --open-handoff-surface: #242423;
+  --open-handoff-surface-2: #2c2c2a;
+  --open-handoff-hover: rgb(255 255 255 / 0.07);
+  --open-handoff-line: rgb(255 255 255 / 0.1);
+  --open-handoff-line-strong: rgb(255 255 255 / 0.2);
+  --open-handoff-fg: #ededeb;
+  --open-handoff-fg-muted: #a8a8a3;
+  --open-handoff-fg-subtle: #7c7c77;
+  --open-handoff-accent: #60a5fa;
+  --open-handoff-accent-fg: #0b1220;
+  --open-handoff-accent-soft: rgb(96 165 250 / 0.16);
+  --open-handoff-danger: #fb923c;
+  --open-handoff-warning: #fbbf24;
+  --open-handoff-success: #4ade80;
+  --open-handoff-select: #60a5fa;
+  --open-handoff-scrim: rgb(0 0 0 / 0.5);
 }
 
 @layer base {
@@ -87,8 +87,8 @@
   }
   body {
     margin: 0;
-    background: var(--open-artifacts-canvas);
-    color: var(--open-artifacts-fg);
+    background: var(--open-handoff-canvas);
+    color: var(--open-handoff-fg);
     font-family: var(--font-sans);
     font-size: 13px;
     -webkit-font-smoothing: antialiased;

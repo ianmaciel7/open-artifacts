@@ -9,11 +9,11 @@ stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT
 
 # Doubao Work and Grok Bot are given their archives as they are, without a containing folder.
-cp "$source_dir/open-artifacts-doubao.zip" "$source_dir/open-artifacts-grok-bot.zip" "$output/"
+cp "$source_dir/open-handoff-doubao.zip" "$source_dir/open-handoff-grok-bot.zip" "$output/"
 for folder in "$source_dir"/*/; do
   app=$(basename "$folder")
   [[ "$app" != doubao && "$app" != grok-bot ]] || continue
-  name="open-artifacts-$app"
+  name="open-handoff-$app"
   mkdir "$stage/$name"
   cp -R "${folder%/}" "$stage/$name/$app"
   case "$app" in

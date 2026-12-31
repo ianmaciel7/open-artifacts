@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { LIBRARY_ROUTES as R, SITES_ROUTES } from '@openartifactsai/protocol';
+import { LIBRARY_ROUTES as R, SITES_ROUTES } from '@openhandoff/protocol';
 import { folderCommand } from '../src/cli-folders.ts';
 
 function setup() {

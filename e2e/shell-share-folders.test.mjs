@@ -75,7 +75,7 @@ describe('the Share panel of an artifact in shared folders', { skip: skip() }, (
   const ctx = {};
 
   const call = async (name, body, query) => {
-    const res = await fetch(`${ctx.daemon.origin}/api/open-artifacts.${name}${query ? `?${new URLSearchParams(query)}` : ''}`, {
+    const res = await fetch(`${ctx.daemon.origin}/api/open-handoff.${name}${query ? `?${new URLSearchParams(query)}` : ''}`, {
       method: body === undefined ? 'GET' : 'POST',
       headers: { authorization: `Bearer ${ctx.daemon.token}`, ...(body === undefined ? {} : { 'content-type': 'application/json' }) },
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
@@ -86,7 +86,7 @@ describe('the Share panel of an artifact in shared folders', { skip: skip() }, (
   };
   const make = async title => {
     const caller = { harness: 'e2e-share-folders', session: 's1', workspace: ctx.workspace };
-    const made = await ctx.daemon.tools.call('Artifact', { action: 'publish', type_url: 'open-artifacts://type/page', title, open: 'never' }, caller);
+    const made = await ctx.daemon.tools.call('Artifact', { action: 'publish', type_url: 'open-handoff://type/page', title, open: 'never' }, caller);
     assert.equal(made.error, undefined, JSON.stringify(made.error));
     await ctx.daemon.tools.call('Artifact', { action: 'publish', url: made.url, files: { 'index.html': `<!doctype html><title>${title}</title><p>${title}</p>` } }, caller);
     return ctx.daemon.store.require(made.url);
@@ -127,20 +127,20 @@ describe('the Share panel of an artifact in shared folders', { skip: skip() }, (
     ctx.service = await startFakeShareServer({
       folders: true,
       discovery: origin => ({
-        open_artifacts: 1,
-        site: { name: 'Open Artifacts', account_url: `${origin}/account` },
+        open_handoff: 1,
+        site: { name: 'Open Handoff', account_url: `${origin}/account` },
         snapshot: { protocol: 1, api: `${origin}/api/v1`, access: ['link'], roles: ['viewer'], copy: true, folders: { max: 50 } },
       }),
     });
-    for (const name of ['OPEN_ARTIFACTS_EXTRA_TYPES', 'OPEN_ARTIFACTS_SHELL_DIR', 'OPEN_ARTIFACTS_HOME_DIR', 'OPEN_ARTIFACTS_REMOTE', 'OPEN_ARTIFACTS_REMOTE_TOKEN', 'OPEN_ARTIFACTS_HARNESS', 'OPEN_ARTIFACTS_SESSION', 'OPEN_ARTIFACTS_TRUST_PROJECTS', 'OPEN_ARTIFACTS_OFFICIAL_SITE', 'OPEN_ARTIFACTS_DEFAULT_SITE']) delete process.env[name];
+    for (const name of ['OPEN_HANDOFF_EXTRA_TYPES', 'OPEN_HANDOFF_SHELL_DIR', 'OPEN_HANDOFF_HOME_DIR', 'OPEN_HANDOFF_REMOTE', 'OPEN_HANDOFF_REMOTE_TOKEN', 'OPEN_HANDOFF_HARNESS', 'OPEN_HANDOFF_SESSION', 'OPEN_HANDOFF_TRUST_PROJECTS', 'OPEN_HANDOFF_OFFICIAL_SITE', 'OPEN_HANDOFF_DEFAULT_SITE']) delete process.env[name];
     const port = await freePort();
     Object.assign(process.env, {
-      OPEN_ARTIFACTS_HOME: ctx.home,
-      OPEN_ARTIFACTS_USER_TYPES: path.join(tmp, 'types'),
-      OPEN_ARTIFACTS_INSTALLED_TYPES: path.join(tmp, 'installed-types'),
-      OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmp, 'servers'),
-      OPEN_ARTIFACTS_PORT: String(port),
-      OPEN_ARTIFACTS_OFFICIAL_SITE_URL: ctx.service.origin,
+      OPEN_HANDOFF_HOME: ctx.home,
+      OPEN_HANDOFF_USER_TYPES: path.join(tmp, 'types'),
+      OPEN_HANDOFF_INSTALLED_TYPES: path.join(tmp, 'installed-types'),
+      OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmp, 'servers'),
+      OPEN_HANDOFF_PORT: String(port),
+      OPEN_HANDOFF_OFFICIAL_SITE_URL: ctx.service.origin,
     });
     const { startDaemon } = await import('../packages/daemon/src/daemon.ts');
     ctx.daemon = await startDaemon({ port, idleMs: 0, quiet: true, browse: null, harnessCli: async () => [] });
@@ -205,7 +205,7 @@ describe('the Share panel of an artifact in shared folders', { skip: skip() }, (
       assert.ok(await page.waitFor(`!!${q('[data-ask-ok]')}`, 5000), await body(page));
       assert.equal(await page.evaluate(`!!${q('[data-ask-alt]')}`), false, 'no “Keep it in its folders”');
       assert.equal(await text(page, '[data-ask-ok]'), 'Stop everywhere');
-      assert.match(await body(page), /It is in shared folders on Open Artifacts: stopping takes it out of them too\./);
+      assert.match(await body(page), /It is in shared folders on Open Handoff: stopping takes it out of them too\./);
       assert.doesNotMatch(await body(page), /Keep it in its folders/);
       await panelShot(page, 'panel-stop-question.png');
       await click(page, '[data-ask-cancel]');
@@ -236,7 +236,7 @@ describe('the Share panel of an artifact in shared folders', { skip: skip() }, (
       assert.ok(await page.waitFor(`!!${q('[data-ask-ok]')}`, 5000), await body(page));
       assert.equal(await page.evaluate(`!!${q('[data-ask-alt]')}`), false);
       assert.equal(await text(page, '[data-ask-ok]'), 'Stop everywhere');
-      assert.match(await body(page), /It is in shared folders on Open Artifacts: stopping takes it out of them too\./);
+      assert.match(await body(page), /It is in shared folders on Open Handoff: stopping takes it out of them too\./);
       await click(page, '[data-ask-ok]');
       // Stopped everywhere: the share ends at the service, its folder leaves it out, and the card offers Share again.
       assert.ok(await page.waitFor(`!${q('[data-share-card-settings-page]')} && ${q(inCard('official'))}?.dataset.shared !== 'snapshot'`, 15000), await body(page));
@@ -262,7 +262,7 @@ describe('the Share panel of an artifact in shared folders', { skip: skip() }, (
       assert.ok(await page.waitFor(`!!${q('[data-share-setting="auto"]')}`, 10000), await body(page));
       assert.equal(await page.evaluate(`!!${q(OWN)}`), false);
       assert.doesNotMatch(await body(page), /独立链接/);
-      assert.equal(await text(page, '[data-share-pop] h2'), 'Open Artifacts 设置');
+      assert.equal(await text(page, '[data-share-pop] h2'), 'Open Handoff 设置');
       await panelShot(page, 'panel-folder-settings-zh.png');
       assert.deepEqual(page.problems, []);
     } finally {
@@ -325,7 +325,7 @@ describe('the Share panel of an artifact in shared folders', { skip: skip() }, (
     // (Not read again from the service here: that sends a missing preview too, and this case is about the thumbnail.)
     // The thumbnail the library page takes, posted as it posts it (a JPEG body).
     const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01, 0xff, 0xd9]);
-    const saved = await fetch(`${ctx.daemon.origin}/api/open-artifacts.artifacts.thumbnail?id=${encodeURIComponent(pier.id)}&drawn=1`, {
+    const saved = await fetch(`${ctx.daemon.origin}/api/open-handoff.artifacts.thumbnail?id=${encodeURIComponent(pier.id)}&drawn=1`, {
       method: 'POST',
       headers: { authorization: `Bearer ${ctx.daemon.token}`, 'content-type': 'image/jpeg' },
       body: jpeg,

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { packZip } from '@openartifactsai/wasm-export';
-import { compileSlide, nodeHasMark, normalizeChartSpec, toggleNodeMark, type Slide } from '@openartifactsai/slides-core';
+import { packZip } from '@openhandoff/wasm-export';
+import { compileSlide, nodeHasMark, normalizeChartSpec, toggleNodeMark, type Slide } from '@openhandoff/slides-core';
 import { ZipArchive, isOleCompoundFile } from '../src/import/zip-read.ts';
 import { parsePptxFile, PptxImportError } from '../src/import/pptx-import.ts';
 import { buildChartWorkbook, buildChartXml } from '../src/services/export/chart-pptx.ts';
@@ -18,12 +18,12 @@ const encoder = new TextEncoder();
 describe('zip-read and pptx import/export roundtrip', () => {
   it('reads stored and deflated entries from packZip archives', async () => {
     const bytes = await packZip([
-      { name: 'hello.txt', data: encoder.encode('Hello Open Artifacts!') },
+      { name: 'hello.txt', data: encoder.encode('Hello Open Handoff!') },
       { name: 'nested/data.json', data: encoder.encode(JSON.stringify({ ok: true, count: 42 })) },
     ]);
     const zip = new ZipArchive(bytes);
     assert.deepEqual(zip.list().sort(), ['hello.txt', 'nested/data.json']);
-    assert.equal(await zip.readText('hello.txt'), 'Hello Open Artifacts!');
+    assert.equal(await zip.readText('hello.txt'), 'Hello Open Handoff!');
     assert.equal(JSON.parse((await zip.readText('nested/data.json'))!).count, 42);
   });
 

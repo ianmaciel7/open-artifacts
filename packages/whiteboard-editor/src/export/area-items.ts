@@ -1,6 +1,6 @@
 /** The items a picture of one area of the board draws (a comment's picture: area-picture.ts). */
 
-import { arrowBoundsBox, arrowEndIds, elementBounds, type BoardElement, type Box, type ElementMeasures } from '@openartifactsai/whiteboard-core';
+import { arrowBoundsBox, arrowEndIds, elementBounds, type BoardElement, type Box, type ElementMeasures } from '@openhandoff/whiteboard-core';
 
 const overlaps = (a: Box, b: Box): boolean => a.x <= b.x + b.w && a.x + a.w >= b.x && a.y <= b.y + b.h && a.y + a.h >= b.y;
 

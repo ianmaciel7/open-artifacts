@@ -3,17 +3,17 @@
  * Shared by the two builds that write them, so a plugin assembled on a person's computer from the skill's copy is the
  * same, byte for byte, as the one `dist/plugins/` holds:
  *
- *   scripts/build-plugins.mjs   dist/plugins/<name>/ = the wrapper + skills/open-artifacts/ (the skill; WorkBuddy's and
+ *   scripts/build-plugins.mjs   dist/plugins/<name>/ = the wrapper + skills/open-handoff/ (the skill; WorkBuddy's and
  *                               Kimi Work's at the plugin's root, `SKILL_AT`)
- *   scripts/build-skill.mjs     skills/open-artifacts/vendor/agent-plugins/<name>/ = the wrapper alone, and
+ *   scripts/build-skill.mjs     skills/open-handoff/vendor/agent-plugins/<name>/ = the wrapper alone, and
  *                               vendor/agent-plugins/marketplace/ = plugins/_marketplace/ (the marketplace files)
  *
  * The command line's `agents` engine (packages/daemon/src/agent-apps/) assembles a plugin from the second: the wrapper,
- * then the skill folder it runs from copied as `skills/open-artifacts/` (or where its driver's `skillAt` says).
+ * then the skill folder it runs from copied as `skills/open-handoff/` (or where its driver's `skillAt` says).
  *
  * A wrapper is `plugins/<name>/` without its `test/` folder (and the plugin's `LEFT_OUT` folders and files),
  * `node_modules` and `__pycache__`, with its `BUNDLED` files bundled with esbuild into one dependency-free ES module
- * (plugins/zcode's extension, which imports @openartifactsai/harness-kit and which ZCode loads as it is; plugins/orca's
+ * (plugins/zcode's extension, which imports @openhandoff/harness-kit and which ZCode loads as it is; plugins/orca's
  * `src/main.mjs` into `dist/main.mjs`), and the repository's LICENSE and NOTICE.
  *
  * A plugin in `LIGHT_SKILL` (plugins/doubao, plugins/minimax, plugins/gemini, plugins/grok-bot) is whole as its wrapper: it carries a light skill of its
@@ -31,15 +31,15 @@ export const BUNDLED = { zcode: ['extension/index.mjs'], orca: [['src/main.mjs',
 /** Plugins that carry no copy of the skill. */
 export const NO_SKILL = new Set(['orca']);
 /**
- * Per plugin, where it carries the skill when not in `skills/open-artifacts/`: `.`, the plugin's root. WorkBuddy loads
+ * Per plugin, where it carries the skill when not in `skills/open-handoff/`: `.`, the plugin's root. WorkBuddy loads
  * every `SKILL.md` under a plugin's `skills/`, the type skills in the skill's `vendor/artifact-types/` too, and at the
  * root only `SKILL.md` (the daemon's WorkBuddy driver says the same, `skillAt`). Kimi Work takes a plugin's root
  * `SKILL.md` as its only skill when its manifest names no `skills` (its driver, `skillAt`).
  */
 export const SKILL_AT = { workbuddy: '.', kimi: '.' };
 
-/** Where plugin `name` carries the skill, inside the plugin folder (`/`-separated): `skills/open-artifacts`, or `.`. */
-export const skillPathOf = (name) => SKILL_AT[name] ?? 'skills/open-artifacts';
+/** Where plugin `name` carries the skill, inside the plugin folder (`/`-separated): `skills/open-handoff`, or `.`. */
+export const skillPathOf = (name) => SKILL_AT[name] ?? 'skills/open-handoff';
 /** Per plugin, folders and files (inside the plugin folder) left out of the build besides `test/`. */
 export const LEFT_OUT = { orca: ['src'], doubao: ['src', 'README.md', 'README.zh-CN.md'], minimax: ['src'], gemini: ['src', 'README.md', 'README.zh-CN.md'], 'grok-bot': ['README.md', 'README.zh-CN.md'] };
 
@@ -47,7 +47,7 @@ export const LEFT_OUT = { orca: ['src'], doubao: ['src', 'README.md', 'README.zh
  * Plugins that carry a light skill instead of the whole one: apps whose plugins the runtime does not fit in (Doubao
  * Work: only skills, in a 16 MB ZIP; MiniMax Code: at most 1024 files, all with plain ASCII names), and the Gemini app,
  * which has no plugins and runs the one command line a person gives it (the plugin's `mcp.sh`, which runs the
- * launcher). Their `skills/open-artifacts/` holds SKILL.md, the skill's `reference/`, and `scripts/open-artifacts.mjs`
+ * launcher). Their `skills/open-handoff/` holds SKILL.md, the skill's `reference/`, and `scripts/open-handoff.mjs`
  * bundled from the plugin's `launcher` (with `packages/daemon/src/light-launcher.ts`), which runs a runtime of the
  * computer and downloads the plugin's own version the first time. SKILL.md is rendered for `harness` when the plugin
  * names one (Doubao: front matter by its rules, `packages/daemon/src/doubao-package.ts`), else the skill's own, as it
@@ -107,7 +107,7 @@ export function writeWrapper({ repo, name, target }) {
     });
   }
   for (const file of ['LICENSE', 'NOTICE']) cpSync(join(repo, file), join(target, file));
-  if (LIGHT_SKILL[name]) writeLightSkill({ repo, name, target: join(target, 'skills', 'open-artifacts') });
+  if (LIGHT_SKILL[name]) writeLightSkill({ repo, name, target: join(target, 'skills', 'open-handoff') });
 }
 
 /**
@@ -116,22 +116,22 @@ export function writeWrapper({ repo, name, target }) {
  * gets in (the daemon's modules read their variables when they load).
  */
 function renderLightSkill(repo, { harness, render: [file, render], cli }) {
-  const home = mkdtempSync(join(tmpdir(), 'open-artifacts-light-skill-'));
+  const home = mkdtempSync(join(tmpdir(), 'open-handoff-light-skill-'));
   try {
-    const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('OPEN_ARTIFACT')));
+    const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('OPEN_HANDOFF')));
     // The default user type root (~/.agents/artifact-types) follows the OS home independently of the app home.
     Object.assign(env, {
       HOME: home,
       USERPROFILE: home,
-      OPEN_ARTIFACTS_HOME: home,
-      OPEN_ARTIFACTS_HOME_WORKSPACE: join(home, 'OpenArtifacts'),
-      OPEN_ARTIFACTS_APP_HOME: home,
+      OPEN_HANDOFF_HOME: home,
+      OPEN_HANDOFF_HOME_WORKSPACE: join(home, 'OpenHandoff'),
+      OPEN_HANDOFF_APP_HOME: home,
     });
     const module = (path) => JSON.stringify(pathToFileURL(join(repo, path)).href);
     const script = [
       `import { renderSkillFor } from ${module('packages/daemon/src/cli-skill.ts')};`,
       `import * as plugin from ${module(`packages/daemon/src/${file}`)};`,
-      `const skill = renderSkillFor({ harness: ${JSON.stringify(harness)}, ${cli ? `cli: plugin.${cli}, ` : ''}workspace: process.env.OPEN_ARTIFACTS_HOME });`,
+      `const skill = renderSkillFor({ harness: ${JSON.stringify(harness)}, ${cli ? `cli: plugin.${cli}, ` : ''}workspace: process.env.OPEN_HANDOFF_HOME });`,
       `process.stdout.write(plugin.${render}({ body: skill.body, version: skill.version }));`,
     ].join('\n');
     const run = spawnSync(process.execPath, ['--input-type=module', '-e', script], { cwd: home, env, encoding: 'utf8', maxBuffer: 16 << 20 });
@@ -147,10 +147,10 @@ function writeLightSkill({ repo, name, target: dir }) {
   const { harness, launcher } = LIGHT_SKILL[name];
   mkdirSync(dir, { recursive: true });
   if (harness) writeFileSync(join(dir, 'SKILL.md'), renderLightSkill(repo, LIGHT_SKILL[name]));
-  else cpSync(join(repo, 'skills', 'open-artifacts', 'SKILL.md'), join(dir, 'SKILL.md'));
-  cpSync(join(repo, 'skills', 'open-artifacts', 'reference'), join(dir, 'reference'), { recursive: true });
+  else cpSync(join(repo, 'skills', 'open-handoff', 'SKILL.md'), join(dir, 'SKILL.md'));
+  cpSync(join(repo, 'skills', 'open-handoff', 'reference'), join(dir, 'reference'), { recursive: true });
   if (!launcher) return;
-  const entry = join(dir, 'scripts', 'open-artifacts.mjs');
+  const entry = join(dir, 'scripts', 'open-handoff.mjs');
   buildSync({
     entryPoints: [join(repo, 'plugins', name, launcher)],
     outfile: entry,

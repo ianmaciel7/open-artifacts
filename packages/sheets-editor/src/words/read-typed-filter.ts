@@ -3,7 +3,7 @@
  * filter, read in the English its Chinese says. A sentence neither reads keeps the reading of their own words, which
  * are what the agent is then asked.
  */
-import type { ColumnId } from '@openartifactsai/sheets-core';
+import type { ColumnId } from '@openhandoff/sheets-core';
 import type { TableHolds, WordsReadAsFilter } from '../state/initial-state.ts';
 import { chineseFilterWords } from './chinese-filter-words.ts';
 import { readWordsAsFilter, type FilterWordsSituation } from './read-filter.ts';

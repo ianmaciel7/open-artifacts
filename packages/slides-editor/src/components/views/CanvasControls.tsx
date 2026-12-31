@@ -1,7 +1,7 @@
 import { uiText } from '../../i18n/locale.ts';
 import { useLayoutEffect, type ReactNode } from 'react';
 import { Maximize, Minus, Plus } from 'lucide-react';
-import { Card, ChromeButton, ChromeDivider, ChromeMenu, ChromeMenuItem, MOD, Tip, useWheelZooms } from '@openartifactsai/editor-kit/react';
+import { Card, ChromeButton, ChromeDivider, ChromeMenu, ChromeMenuItem, MOD, Tip, useWheelZooms } from '@openhandoff/editor-kit/react';
 import { watchCanvasZoom, type CanvasZoom } from '../../lib/canvas-zoom.ts';
 import { useSingleKeys } from '../../state/single-keys.ts';
 import { useView } from '../../state/view.ts';

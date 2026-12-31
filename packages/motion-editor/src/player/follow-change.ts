@@ -4,7 +4,7 @@
  * rests where the most of its new words are on screen. Pure; `follow-changes.ts` runs it.
  */
 
-import { SCENES_MODULE, sceneModuleName } from '@openartifactsai/motion-core';
+import { SCENES_MODULE, sceneModuleName } from '@openhandoff/motion-core';
 
 /** How far into the changed scene the playhead rests before its words are read. */
 export const REST_FRACTION = 0.6;

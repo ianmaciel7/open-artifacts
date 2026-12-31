@@ -4,11 +4,11 @@
   "agentName": "Trae",
   "level": "L2",
   "entry": "mcp",
-  "plugin": "open-artifacts",
+  "plugin": "open-handoff",
   "mcp": {
     "command": "node",
     "args": [
-      "./skills/open-artifacts/scripts/open-artifacts.mjs",
+      "./skills/open-handoff/scripts/open-handoff.mjs",
       "mcp",
       "--harness",
       "trae",
@@ -27,7 +27,7 @@
     "tools": "mcp",
     "commands": {
       "names": [
-        "open-artifacts"
+        "open-handoff"
       ]
     }
   },

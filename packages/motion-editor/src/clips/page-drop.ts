@@ -4,9 +4,9 @@
  * converting, saving) they wait in a {@link FileQueue} and go once it is free.
  */
 
-import { toast } from '@openartifactsai/ui';
+import { toast } from '@openhandoff/ui';
 import { importSounds, isSoundFile } from '../media/sound-files.ts';
-import { carriesFiles } from '@openartifactsai/editor-kit';
+import { carriesFiles } from '@openhandoff/editor-kit';
 import { maybeSession } from '../host/session.ts';
 import { useWorking } from '../stores/working.ts';
 import { pickFiles } from './add-media.ts';

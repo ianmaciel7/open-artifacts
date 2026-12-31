@@ -1,5 +1,5 @@
 /**
- * Templates agents need and the person decides about, in the home of an app that carries Open Artifacts
+ * Templates agents need and the person decides about, in the home of an app that carries Open Handoff
  * (`embedding-host.ts`).
  *
  * Elsewhere an agent that may not install a template gives the person a link to our home page. An app that embeds us has
@@ -15,7 +15,7 @@
 import { randomBytes } from 'node:crypto';
 import {
   errorBody,
-  OpenArtifactsError,
+  OpenHandoffError,
   TASK_HEADER,
   WAKE_SOURCE_KIND,
   typeUrl,
@@ -24,7 +24,7 @@ import {
   type InstallRequest,
   type SessionRef,
   type WakePayload,
-} from '@openartifactsai/protocol';
+} from '@openhandoff/protocol';
 import type { AvailableEntry } from './marketplaces.ts';
 import { files, readJson, writeJson } from './paths.ts';
 import { sessionKeyOf } from './store.ts';
@@ -117,7 +117,7 @@ export class InstallRequests {
 
   /** What the person said. A failed install leaves the request waiting, so they may try again. */
   answer(id: string, answer: InstallAnswer): Promise<InstallAnswered> {
-    if (answer !== 'install' && answer !== 'decline') throw new OpenArtifactsError('invalid_argument', 'answer is install or decline.');
+    if (answer !== 'install' && answer !== 'decline') throw new OpenHandoffError('invalid_argument', 'answer is install or decline.');
     const running = this.answering.get(id);
     if (running) return running;
     const work = this.settle(id, answer).finally(() => this.answering.delete(id));
@@ -127,7 +127,7 @@ export class InstallRequests {
 
   private async settle(id: string, answer: InstallAnswer): Promise<InstallAnswered> {
     const request = this.read().find((r) => r.id === id);
-    if (!request) throw new OpenArtifactsError('not_found', `No install request ${id} waits: it was answered already.`, { status: 404 });
+    if (!request) throw new OpenHandoffError('not_found', `No install request ${id} waits: it was answered already.`, { status: 404 });
     if (answer === 'decline') {
       this.finish(request, 'declined');
       return { state: 'declined' };

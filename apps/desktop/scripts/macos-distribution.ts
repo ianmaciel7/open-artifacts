@@ -37,7 +37,7 @@ export function verifySignedApp(app: string, config: Signing, version: string, w
   const info: { CFBundleIdentifier?: string; CFBundleShortVersionString?: string; CFBundleVersion?: string } = JSON.parse(
     command('plutil', ['-convert', 'json', '-o', '-', join(app, 'Contents/Info.plist')]),
   );
-  if (info.CFBundleIdentifier !== 'dev.openartifact.desktop' || info.CFBundleShortVersionString !== version || info.CFBundleVersion !== version)
+  if (info.CFBundleIdentifier !== 'dev.openhandoff.desktop' || info.CFBundleShortVersionString !== version || info.CFBundleVersion !== version)
     throw new Error('App bundle ID or version differs from the release');
   command('codesign', ['--verify', '--deep', '--strict', '--verbose=2', app]);
   const details = command('codesign', ['-d', '--verbose=4', app]);
@@ -87,22 +87,22 @@ export async function distributeMac(app: string, version: string, config: Signin
   run('xcrun', ['stapler', 'staple', app]);
   run('xcrun', ['stapler', 'validate', app]);
   run('spctl', ['--assess', '--type', 'execute', '--verbose=4', app]);
-  const stem = `Open-Artifacts-${version}-darwin-arm64`;
+  const stem = `Open-Handoff-${version}-darwin-arm64`;
   const zip = join(output, `${stem}.zip`);
   run('ditto', ['-c', '-k', '--sequesterRsrc', '--keepParent', app, zip]);
   const extracted = join(work, 'extracted');
   mkdirSync(extracted);
   run('ditto', ['-x', '-k', zip, extracted]);
-  const extractedApp = join(extracted, 'Open Artifacts.app');
+  const extractedApp = join(extracted, 'Open Handoff.app');
   verifySignedApp(extractedApp, config, version, work);
   run('xcrun', ['stapler', 'validate', extractedApp]);
   run('spctl', ['--assess', '--type', 'execute', '--verbose=4', extractedApp]);
   const root = join(work, 'dmg-root');
   mkdirSync(root);
-  run('ditto', [extractedApp, join(root, 'Open Artifacts.app')]);
+  run('ditto', [extractedApp, join(root, 'Open Handoff.app')]);
   symlinkSync('/Applications', join(root, 'Applications'));
   const dmg = join(output, `${stem}.dmg`);
-  run('hdiutil', ['create', '-volname', `Open Artifacts ${version}`, '-srcfolder', root, '-format', 'ULFO', dmg]);
+  run('hdiutil', ['create', '-volname', `Open Handoff ${version}`, '-srcfolder', root, '-format', 'ULFO', dmg]);
   run('codesign', ['--sign', config.identity, '--timestamp', ...keychainArgs(config), dmg]);
   console.log('package: submitting signed DMG to Apple notarization');
   const dmgSubmission = notarize(dmg, config, work, 'dmg');
@@ -119,7 +119,7 @@ export async function distributeMac(app: string, version: string, config: Signin
     files.push({ name, sha256: digest });
   }
   const report = {
-    schema: 1, version, arch: 'arm64', appId: 'dev.openartifact.desktop',
+    schema: 1, version, arch: 'arm64', appId: 'dev.openhandoff.desktop',
     sourceCommit: run('git', ['-C', join(import.meta.dirname, '..'), 'rev-parse', 'HEAD']).trim(),
     signingSha1: config.identity, teamId: config.team, notarized: true, appSubmission, dmgSubmission, files,
   };

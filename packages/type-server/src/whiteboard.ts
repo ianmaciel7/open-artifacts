@@ -1,6 +1,6 @@
 /**
  * The Whiteboard type as the server sees it: a db-backed type whose content
- * is the documents under `db/` (see `@openartifactsai/whiteboard-core`'s
+ * is the documents under `db/` (see `@openhandoff/whiteboard-core`'s
  * codec), not files under `project/`.
  *
  * ```
@@ -13,7 +13,7 @@
  * ```
  */
 
-import { BOARD_CLAIM_PREFIX, BOARD_GRID_PATH, BOARD_INKS_PATH, BOARD_META_PATH, BOARD_STYLE_PATH, BOARD_TIMER_PATH, checkBoardDocuments, type DocumentValue } from '@openartifactsai/whiteboard-core';
+import { BOARD_CLAIM_PREFIX, BOARD_GRID_PATH, BOARD_INKS_PATH, BOARD_META_PATH, BOARD_STYLE_PATH, BOARD_TIMER_PATH, checkBoardDocuments, type DocumentValue } from '@openhandoff/whiteboard-core';
 import type { CheckFinding } from './types.ts';
 
 /** Largest view context the editor may publish, bytes of JSON. */

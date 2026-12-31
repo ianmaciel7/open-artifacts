@@ -9,7 +9,7 @@
  */
 
 import { uiFormat, uiText } from '../i18n/locale.ts';
-import { isPageMintedElementId, type BoardElement } from '@openartifactsai/whiteboard-core';
+import { isPageMintedElementId, type BoardElement } from '@openhandoff/whiteboard-core';
 
 export type TurnPhase = 'rest' | 'working' | 'waits' | 'fading';
 

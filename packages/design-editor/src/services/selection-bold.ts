@@ -1,6 +1,6 @@
 /** ⌘B on selected text that is not being typed in: the Bold button of the selection toolbar. */
 
-import { attributeValue, hasDynamicStyle, resolveElement, styleMap } from '@openartifactsai/dc';
+import { attributeValue, hasDynamicStyle, resolveElement, styleMap } from '@openhandoff/dc';
 import { isLayoutGroup } from '../lib/layout-group.ts';
 import { isLockable } from '../lib/locks.ts';
 import { rootElementOf } from '../lib/page-fill.ts';

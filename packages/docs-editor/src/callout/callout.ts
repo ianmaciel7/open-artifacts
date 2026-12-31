@@ -3,7 +3,7 @@
  * Nothing in the doc marks it but the emoji, so Markdown round-trips it. The panel's icon button changes the kind
  * (it rewrites the emoji) and its × removes the panel.
  */
-import { uiText } from '@openartifactsai/ui/language';
+import { uiText } from '@openhandoff/ui/language';
 import { closeHistory } from 'prosemirror-history';
 import type { Node as PMNode } from 'prosemirror-model';
 import { type EditorState, Plugin, PluginKey, Selection, TextSelection, type Transaction } from 'prosemirror-state';

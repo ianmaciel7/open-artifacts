@@ -11,8 +11,8 @@ import type { UserRecord } from '../src/core/types.ts';
 import { REMOTE_NOTE } from '../src/core/mcp/tools.ts';
 import { makeMcpHost, type McpHost } from './mcp-fixture.ts';
 
-const idOf = (url: unknown): string => String(url).replace('open-artifacts://artifact/', '');
-const urlOf = (id: string): string => `open-artifacts://artifact/${id}`;
+const idOf = (url: unknown): string => String(url).replace('open-handoff://artifact/', '');
+const urlOf = (id: string): string => `open-handoff://artifact/${id}`;
 type Err = { code: string; message: string; fix?: string; current?: unknown } | undefined;
 
 describe('MCP tools and library folders', () => {
@@ -126,14 +126,14 @@ describe('MCP tools and library folders', () => {
 
   it('a create files the new artifact in a folder by the same rules, checked before anything is made', async () => {
     const test = (await host.catalog.listFoldersOf(ada.id)).find((f) => f.name === 'TEST')!;
-    const made = await call({ action: 'publish', type_url: 'open-artifacts://type/whiteboard', title: 'Into TEST', library_folder: test.id });
+    const made = await call({ action: 'publish', type_url: 'open-handoff://type/whiteboard', title: 'Into TEST', library_folder: test.id });
     assert.equal(made.error, undefined, JSON.stringify(made));
     assert.equal(await host.catalog.artifactFolderId(idOf(made.url)), test.id);
 
     const team = (await host.catalog.listFoldersOf(ada.id)).find((f) => f.name === 'Team')!;
     const before = (await call({ action: 'list', scope: 'mine' })).total;
     for (const [folder, code] of [['fld_doesnotexist000', 'not_found'], [team.id, 'not_granted'], ['TEST', 'invalid_argument']] as const) {
-      const out = await call({ action: 'publish', type_url: 'open-artifacts://type/whiteboard', title: 'Refused', library_folder: folder });
+      const out = await call({ action: 'publish', type_url: 'open-handoff://type/whiteboard', title: 'Refused', library_folder: folder });
       assert.equal((out.error as Err)?.code, code, JSON.stringify(out));
       assert.equal(out.url, undefined);
     }

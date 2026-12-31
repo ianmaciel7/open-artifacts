@@ -8,8 +8,8 @@
  */
 
 import { useCallback, useEffect, useMemo, useState, type ReactElement } from 'react';
-import { AllComments, AnnotateLayer, AnnotateToolbar, CommentPins, CommentPopover, CommentsLayer, ThreadCard, type AgentBadge } from '@openartifactsai/editor-kit/react';
-import type { PinPlace } from '@openartifactsai/editor-kit';
+import { AllComments, AnnotateLayer, AnnotateToolbar, CommentPins, CommentPopover, CommentsLayer, ThreadCard, type AgentBadge } from '@openhandoff/editor-kit/react';
+import type { PinPlace } from '@openhandoff/editor-kit';
 import { useAgentActivity } from '../platform/agent-activity.ts';
 import { pageComments, useComments, type PageAnchor } from './comments.ts';
 import { findTarget, pinPoint, ROOT_ID } from './comment-targets.ts';

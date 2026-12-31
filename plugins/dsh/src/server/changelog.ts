@@ -9,11 +9,11 @@
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { fetchReleaseNotes, parseChangelog, releasesBetween, type ChangelogAnswer, type NotesFetch, type ReleaseNotes } from '@openartifactsai/library-page/library';
+import { fetchReleaseNotes, parseChangelog, releasesBetween, type ChangelogAnswer, type NotesFetch, type ReleaseNotes } from '@openhandoff/library-page/library';
 import type { UpdateCheck } from '../shared/routes.ts';
 
 /** Where the repository keeps each release, by its `v<version>` tag. */
-const REPOSITORY_RAW = 'https://raw.githubusercontent.com/openartifactsai/open-artifacts';
+const REPOSITORY_RAW = 'https://raw.githubusercontent.com/ianmaciel7/open-handoff';
 
 /** Where a release's CHANGELOG.md may be, in the order to ask. */
 export function changelogSources(name: string, version: string, registry: string): string[] {

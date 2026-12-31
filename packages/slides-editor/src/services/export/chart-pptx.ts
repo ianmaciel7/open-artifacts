@@ -3,7 +3,7 @@
  * (`ppt/embeddings/chartN.xlsx`) generator for `<x-chart>` elements.
  */
 
-import { packZip } from '@openartifactsai/wasm-export';
+import { packZip } from '@openhandoff/wasm-export';
 import {
   asksChartShare,
   axisNumberFormat,
@@ -39,7 +39,7 @@ import {
   type ChartSeriesSpec,
   type ChartSpec,
   type ChartValueLabel,
-} from '@openartifactsai/slides-core';
+} from '@openhandoff/slides-core';
 import { chartInk, esc, placeAt, plain, type ChartInk, type FadedFill, type LineStyle, type WordStyle } from './chart-ink.ts';
 import { barsOverlap, chartColumns, columnGroups, funnelWidth, planChart, type ChartColumn, type ChartPlan, type ChartShown } from './chart-plan.ts';
 

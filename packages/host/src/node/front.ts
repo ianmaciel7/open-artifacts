@@ -13,10 +13,10 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import type { Duplex } from 'node:stream';
-import { adoptLegacyPath, withLegacyMarker, type DaemonHealth } from '@openartifactsai/protocol';
+import { type DaemonHealth } from '@openhandoff/protocol';
 
 /** The health check (no session, on any host name): what the daemon's answers, once the catalog answers a query. */
-export const HEALTH_PATH = '/__open-artifacts/health';
+export const HEALTH_PATH = '/__open-handoff/health';
 
 /** How long an idle connection is kept open behind a trusted proxy, ms (longer than the proxies' own idle timeouts). */
 export const PROXY_KEEP_ALIVE_MS = 130_000;
@@ -91,10 +91,10 @@ export function createFront(options: FrontOptions): Front {
 
   const health = async (res: ServerResponse): Promise<void> => {
     let status = 200;
-    let body: DaemonHealth & { standby?: true; code?: string; message?: string } = { openArtifacts: 1, version };
+    let body: DaemonHealth & { standby?: true; code?: string; message?: string } = { openHandoff: 1, version };
     const unavailable = (message: string): void => {
       status = 503;
-      body = { openArtifacts: 1, version, code: 'unavailable', message };
+      body = { openHandoff: 1, version, code: 'unavailable', message };
     };
     if (handlers) {
       try {
@@ -102,17 +102,17 @@ export function createFront(options: FrontOptions): Front {
       } catch (error) {
         unavailable(`The catalog does not answer: ${error instanceof Error ? error.message : String(error)}`);
       }
-    } else if (!shut && standbySince !== null && Date.now() - standbySince < standbyMs) body = { openArtifacts: 1, version, standby: true };
+    } else if (!shut && standbySince !== null && Date.now() - standbySince < standbyMs) body = { openHandoff: 1, version, standby: true };
     else unavailable(why);
-    // Both markers: a daemon from before the rename checks `openArtifact === 1`.
-    const text = JSON.stringify(withLegacyMarker(body));
+    // Both markers: a daemon from before the rename checks `openHandoff === 1`.
+    const text = JSON.stringify(body);
     res.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'content-length': Buffer.byteLength(text), 'cache-control': 'no-store' });
     res.end(res.req.method === 'HEAD' ? undefined : text);
   };
 
   const server = createServer({ requestTimeout: 0 }, (req, res) => {
-    // A daemon or page from before the rename asks `/api/open-artifact.*`, `/__open-artifact/*`, `/_open-artifact/*`.
-    adoptLegacyPath(req);
+    // A daemon or page from before the rename asks `/api/open-handoff.*`, `/__open-handoff/*`, `/_open-handoff/*`.
+    
     // The health check answers on any name: a load balancer probes by address.
     if (req.url === HEALTH_PATH && (req.method === 'GET' || req.method === 'HEAD')) return void health(res);
     if (handlers) handlers.request(req, res);
@@ -126,7 +126,7 @@ export function createFront(options: FrontOptions): Front {
     server.headersTimeout = PROXY_KEEP_ALIVE_MS + 5_000;
   }
   server.on('upgrade', (req, socket, head) => {
-    adoptLegacyPath(req);
+    
     // A page opens its socket again by itself, so it is not held.
     if (handlers) handlers.upgrade(req, socket, head);
     else socket.end(`HTTP/1.1 503 Service Unavailable\r\nConnection: close\r\nRetry-After: ${RETRY_AFTER}\r\nContent-Length: 0\r\n\r\n`);

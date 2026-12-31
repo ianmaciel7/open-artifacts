@@ -5,7 +5,7 @@
  */
 
 import { uiText } from '../i18n/locale.ts';
-import { chordLabel, type KeyChord } from '@openartifactsai/ui/key-chord';
+import { chordLabel, type KeyChord } from '@openhandoff/ui/key-chord';
 import { SLIDE_MOVE_KEYS } from './slide-order-key.ts';
 
 /** A key of a row: a chord, or words shown as they are (`1–9`). */

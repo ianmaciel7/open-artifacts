@@ -1,5 +1,5 @@
-import { stashFresh, storedJson } from '@openartifactsai/editor-kit';
-import { ID_PATTERN } from '@openartifactsai/slides-core';
+import { stashFresh, storedJson } from '@openhandoff/editor-kit';
+import { ID_PATTERN } from '@openhandoff/slides-core';
 
 type Files = Record<string, string | null>;
 
@@ -76,7 +76,7 @@ export function combineCopies(copies: readonly StoredCopy[], known: Known = { sl
 }
 
 export function recoveryPrefix(artifact: string, viewer: string): string {
-  return `open-artifacts-slides:drafts:${encodeURIComponent(artifact)}:${encodeURIComponent(viewer)}:`;
+  return `open-handoff-slides:drafts:${encodeURIComponent(artifact)}:${encodeURIComponent(viewer)}:`;
 }
 
 const store = (key: string) => storedJson<Recovery & { v?: 1 }>(key, parseRecovery);

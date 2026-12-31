@@ -29,7 +29,7 @@ const app = (id: string, title: string, state: string, actions: string[], notes:
   title,
   method: actions[0] === 'guide' ? 'guide' : 'copy',
   app: { found: true, by: 'bundle', cli: null, bundle: `/Applications/${title}.app` },
-  plugin: { state, version: state === 'absent' ? null : '0.24.0', path: state === 'absent' ? null : `${HOME}/.${id}/plugins/open-artifacts`, source: state === 'absent' ? null : 'managed', legacy: null },
+  plugin: { state, version: state === 'absent' ? null : '0.24.0', path: state === 'absent' ? null : `${HOME}/.${id}/plugins/open-handoff`, source: state === 'absent' ? null : 'managed', legacy: null },
   actions,
   notes,
   ...extra,
@@ -43,24 +43,24 @@ const LIST = {
     app('dsh', 'DeepSeek Harness', 'absent', ['guide', 'prepare'], [{ code: 'guide-only', args: { title: 'DeepSeek Harness' } }]),
     app('codex', 'Codex', 'legacy', ['migrate', 'remove-legacy']),
     app('claude-code', 'Claude Code', 'absent', ['install'], [{ code: 'replaces-other-source', args: { path: '/elsewhere', source: 'git' } }]),
-    app('grok', 'Grok', 'current', ['update', 'uninstall'], [{ code: 'daemon-in-use', args: { path: `${HOME}/.grok/plugins/open-artifacts` } }]),
+    app('grok', 'Grok', 'current', ['update', 'uninstall'], [{ code: 'daemon-in-use', args: { path: `${HOME}/.grok/plugins/open-handoff` } }]),
     { id: '../bad', title: 'Bad' },
   ],
   skills: [
-    { path: `${HOME}/.agents/skills/open-artifacts`, form: 'full', scope: 'global', version: '0.25.0', state: 'current', managed: true, display: '~/.agents/skills/open-artifacts', project: null, extra: 'x' },
-    { path: `${HOME}/.claude/skills/open-artifacts`, form: 'full', scope: 'global', version: '0.24.0', state: 'outdated', managed: false, display: '~/.claude/skills/open-artifacts', project: null },
+    { path: `${HOME}/.agents/skills/open-handoff`, form: 'full', scope: 'global', version: '0.25.0', state: 'current', managed: true, display: '~/.agents/skills/open-handoff', project: null, extra: 'x' },
+    { path: `${HOME}/.claude/skills/open-handoff`, form: 'full', scope: 'global', version: '0.24.0', state: 'outdated', managed: false, display: '~/.claude/skills/open-handoff', project: null },
     {
-      path: `${HOME}/work/ferry/.agents/skills/open-artifacts`,
+      path: `${HOME}/work/ferry/.agents/skills/open-handoff`,
       form: 'light',
       scope: 'project',
       version: '0.24.0',
       state: 'outdated',
       managed: true,
-      display: '~/work/ferry/.agents/skills/open-artifacts',
+      display: '~/work/ferry/.agents/skills/open-handoff',
       project: { dir: `${HOME}/work/ferry`, display: '~/work/ferry', subdir: '.agents/skills' },
       links: ['.claude/skills', '../out', '.claude/skills'],
     },
-    { path: `${HOME}/.codex/skills/open-artifacts`, form: 'full', scope: 'global', version: '0.26.0', state: 'dev', managed: false, display: '~/.codex/skills/open-artifacts', project: null },
+    { path: `${HOME}/.codex/skills/open-handoff`, form: 'full', scope: 'global', version: '0.26.0', state: 'dev', managed: false, display: '~/.codex/skills/open-handoff', project: null },
   ],
   skillTargets: [
     { id: 'default', dir: `${HOME}/.agents/skills`, label: '~/.agents/skills', display: '~/.agents/skills', title: null, skill: 0 },
@@ -68,7 +68,7 @@ const LIST = {
     { id: 'claude-code', dir: `${HOME}/.claude/skills`, label: 'Claude Code (~/.claude/skills)', display: '~/.claude/skills', title: 'Claude Code', skill: 1 },
   ],
   skillUpdates: 2,
-  mcp: { command: 'node', args: [`${HOME}/.agents/skills/open-artifacts/scripts/open-artifacts.mjs`, 'mcp'], json: '{"open-artifacts":{}}' },
+  mcp: { command: 'node', args: [`${HOME}/.agents/skills/open-handoff/scripts/open-handoff.mjs`, 'mcp'], json: '{"open-handoff":{}}' },
 };
 const ok = (value: unknown): CliResult => ({ code: 0, stdout: JSON.stringify(value), stderr: '' });
 
@@ -380,7 +380,7 @@ describe('Agent plugins, as the main process keeps them', () => {
       restart.reasons.map((r) => r.code),
       ['uninstall', 'restart'],
     );
-    assert.equal(restart.reasons[1].args.path, `${HOME}/.grok/plugins/open-artifacts`);
+    assert.equal(restart.reasons[1].args.path, `${HOME}/.grok/plugins/open-handoff`);
     resultOf(await agents.do({ act: 'confirm', ticket: restart.ticket }));
     assert.deepEqual(actions(), ['agents install claude-code --replace --json', 'agents uninstall grok --restart-daemon --json']);
   });
@@ -477,15 +477,15 @@ describe('Agent plugins, as the main process keeps them', () => {
     assert.deepEqual(rowOf(await agents.do({ act: 'skill-global', target: 'cursor' })), ['target:cursor', 'globals']);
     pickNext('/picked/skills');
     // A folder picked has no row until the list is read: its copy's.
-    // The copy's path is made as the system makes one (`\picked\skills\open-artifacts` on Windows).
-    assert.deepEqual(rowOf(await agents.do({ act: 'skill-global', target: 'other' })), [`copy:${join('/picked/skills', 'open-artifacts')}`, 'globals']);
+    // The copy's path is made as the system makes one (`\picked\skills\open-handoff` on Windows).
+    assert.deepEqual(rowOf(await agents.do({ act: 'skill-global', target: 'other' })), [`copy:${join('/picked/skills', 'open-handoff')}`, 'globals']);
     pickNext('/projects/ferry');
     assert.equal(batchOf(await agents.do({ act: 'skill-project', subdir: '.agents/skills' })).length, 1);
     // A `full` from an older page changes nothing: a project always gets a whole copy.
     assert.equal(batchOf(await agents.do({ act: 'skill-project', full: false, subdir: '.claude/skills', links: [] })).length, 1);
     // The folders linked to the copy: each once, never the copy's own; one the person added; `\` read as `/`.
     const linked = batchOf(await agents.do({ act: 'skill-project', subdir: '.agents/skills', links: ['.claude/skills', '.agents/skills', '.claude/skills/', '.windsurf\\skills'] }));
-    assert.deepEqual([linked[0].row, linked[0].section], [`copy:${join('/projects/ferry', '.agents', 'skills', 'open-artifacts')}`, 'projects']);
+    assert.deepEqual([linked[0].row, linked[0].section], [`copy:${join('/projects/ferry', '.agents', 'skills', 'open-handoff')}`, 'projects']);
     // Anything that is not a folder inside the project is refused before anything runs.
     for (const bad of [{ subdir: '../up' }, { subdir: '/abs' }, { subdir: '.agents/skills', links: ['~/x'] }, { subdir: '.agents/skills', links: '.claude/skills' }, { subdir: '.agents/skills', links: Array(13).fill('a') }]) {
       await assert.rejects(agents.do({ act: 'skill-project', ...bad }), { code: 'agents_unknown' }, JSON.stringify(bad));
@@ -497,9 +497,9 @@ describe('Agent plugins, as the main process keeps them', () => {
     const updated = resultOf(await agents.do({ act: 'skill', index: 0, generation: agents.view().generation, action: 'update' }));
     assert.deepEqual([updated.row, updated.section], ['target:default', 'globals']);
     const project = resultOf(await agents.do({ act: 'skill', index: 2, generation: agents.view().generation, action: 'update' }));
-    assert.deepEqual([project.row, project.section], [`copy:${HOME}/work/ferry/.agents/skills/open-artifacts`, 'projects']);
+    assert.deepEqual([project.row, project.section], [`copy:${HOME}/work/ferry/.agents/skills/open-handoff`, 'projects']);
     const remove = confirmOf(await agents.do({ act: 'skill', index: 0, generation: agents.view().generation, action: 'remove' }));
-    assert.deepEqual(remove.reasons, [{ code: 'remove-skill', args: { path: `${HOME}/.agents/skills/open-artifacts` } }]);
+    assert.deepEqual(remove.reasons, [{ code: 'remove-skill', args: { path: `${HOME}/.agents/skills/open-handoff` } }]);
     resultOf(await agents.do({ act: 'confirm', ticket: remove.ticket }));
     assert.ok(agents.view().generation > generation);
     assert.deepEqual(shown.picks, ['global', 'project', 'project', 'project', 'project']);
@@ -510,20 +510,20 @@ describe('Agent plugins, as the main process keeps them', () => {
       'agents skill install --project /projects/ferry --full --json',
       'agents skill install --project /projects/ferry --subdir .claude/skills --full --json',
       'agents skill install --project /projects/ferry --link .claude/skills --link .windsurf/skills --full --json',
-      `agents skill update ${HOME}/.agents/skills/open-artifacts --json`,
-      `agents skill update ${HOME}/work/ferry/.agents/skills/open-artifacts --json`,
-      `agents skill remove ${HOME}/.agents/skills/open-artifacts --json`,
+      `agents skill update ${HOME}/.agents/skills/open-handoff --json`,
+      `agents skill update ${HOME}/work/ferry/.agents/skills/open-handoff --json`,
+      `agents skill remove ${HOME}/.agents/skills/open-handoff --json`,
     ]);
     await agents.do({ act: 'copy', what: 'mcp' });
     await agents.do({ act: 'reveal', what: 'skill', index: 0, generation: agents.view().generation });
-    assert.deepEqual(shown.copy, ['{"open-artifacts":{}}']);
+    assert.deepEqual(shown.copy, ['{"open-handoff":{}}']);
     // The entry in another format, and naming Node by the path the list found (none here: by name).
-    const script = `${HOME}/.agents/skills/open-artifacts/scripts/open-artifacts.mjs`;
+    const script = `${HOME}/.agents/skills/open-handoff/scripts/open-handoff.mjs`;
     await agents.do({ act: 'copy', what: 'mcp', format: 'toml' });
     await agents.do({ act: 'copy', what: 'mcp', format: 'command', node: true });
-    assert.deepEqual(shown.copy.slice(1), [`[mcp_servers.open-artifacts]\ncommand = "node"\nargs = ["${script}", "mcp"]`, `node ${script} mcp`]);
+    assert.deepEqual(shown.copy.slice(1), [`[mcp_servers.open-handoff]\ncommand = "node"\nargs = ["${script}", "mcp"]`, `node ${script} mcp`]);
     await assert.rejects(agents.do({ act: 'copy', what: 'mcp', format: 'yaml' }), { code: 'agents_unknown' });
-    assert.deepEqual(shown.reveal, [`${HOME}/.agents/skills/open-artifacts`]);
+    assert.deepEqual(shown.reveal, [`${HOME}/.agents/skills/open-handoff`]);
   });
 
   it('Add Projects: several folders in turn, one command line at a time; one failing does not stop the rest', async () => {
@@ -533,7 +533,7 @@ describe('Agent plugins, as the main process keeps them', () => {
     const broken = join(home, 'broken');
     const b = join(home, 'b');
     const said = (project: string) => project.replace(home, '~').split(sep).join('/');
-    const install = (project: string) => ok({ ok: true, steps: [], next: [{ code: 'install-global-first', args: { path: `${HOME}/.agents/skills/open-artifacts` } }], skill: { ...LIST.skills[2], path: `${project}/.claude/skills/open-artifacts`, version: '0.25.0', state: 'current', display: said(project), project: { dir: project, display: said(project), subdir: '.claude/skills' } } });
+    const install = (project: string) => ok({ ok: true, steps: [], next: [{ code: 'install-global-first', args: { path: `${HOME}/.agents/skills/open-handoff` } }], skill: { ...LIST.skills[2], path: `${project}/.claude/skills/open-handoff`, version: '0.25.0', state: 'current', display: said(project), project: { dir: project, display: said(project), subdir: '.claude/skills' } } });
     const picked: string[] = [];
     const calls: string[] = [];
     let agents: AgentApps;
@@ -609,9 +609,9 @@ describe('Agent plugins, as the main process keeps them', () => {
   });
 
   it('Update All updates every older copy in turn (never the link); one the daemon runs from is asked about once, then run again', async () => {
-    const inUse = AGENT_CODES.daemon_in_use.replace('{path}', `${HOME}/.claude/skills/open-artifacts`);
+    const inUse = AGENT_CODES.daemon_in_use.replace('{path}', `${HOME}/.claude/skills/open-handoff`);
     const { agents, actions } = fake((args) =>
-      args.includes(`${HOME}/.claude/skills/open-artifacts`) && !args.includes('--restart-daemon')
+      args.includes(`${HOME}/.claude/skills/open-handoff`) && !args.includes('--restart-daemon')
         ? { code: 1, stdout: JSON.stringify({ ok: false, error: { code: 'daemon_in_use', message: inUse } }), stderr: '' }
         : ok({ ok: true, steps: [], skill: { ...LIST.skills[1], path: args[3], state: 'current', version: '0.25.0' } }),
     );
@@ -619,7 +619,7 @@ describe('Agent plugins, as the main process keeps them', () => {
     const confirm = confirmOf(await agents.do({ act: 'skill-update-all', generation: agents.view().generation }));
     assert.equal(confirm.retry, true);
     assert.deepEqual(confirm.subject, { kind: 'skills', count: 1, action: 'update' });
-    assert.deepEqual(confirm.reasons, [{ code: 'restart', args: { path: `${HOME}/.claude/skills/open-artifacts` } }]);
+    assert.deepEqual(confirm.reasons, [{ code: 'restart', args: { path: `${HOME}/.claude/skills/open-handoff` } }]);
     // The one that worked is kept already.
     assert.equal(agents.view().batch?.results.length, 1);
     const results = batchOf(await agents.do({ act: 'confirm', ticket: confirm.ticket }));
@@ -632,9 +632,9 @@ describe('Agent plugins, as the main process keeps them', () => {
     );
     assert.deepEqual(agents.view().batch?.results, results.map((r) => r.id));
     assert.deepEqual(actions(), [
-      `agents skill update ${HOME}/.claude/skills/open-artifacts --json`,
-      `agents skill update ${HOME}/work/ferry/.agents/skills/open-artifacts --json`,
-      `agents skill update ${HOME}/.claude/skills/open-artifacts --restart-daemon --json`,
+      `agents skill update ${HOME}/.claude/skills/open-handoff --json`,
+      `agents skill update ${HOME}/work/ferry/.agents/skills/open-handoff --json`,
+      `agents skill update ${HOME}/.claude/skills/open-handoff --restart-daemon --json`,
     ]);
     // Nothing older: nothing to run.
     const current = fake(() => ok({ ok: true, steps: [] }), { ...LIST, skills: [LIST.skills[0]], skillTargets: [] });
@@ -850,7 +850,7 @@ describe('Agent plugins, as the main process keeps them', () => {
 
   it('Update All of the skill’s copies: each row says so as its copy is done, the old name’s moved one too', async () => {
     const [, claude, ferry] = LIST.skills;
-    const list = { ...LIST, skills: LIST.skills.map((skill) => (skill === claude ? { ...skill!, path: `${HOME}/.claude/skills/open-artifact`, state: 'legacy' } : skill)) };
+    const list = { ...LIST, skills: LIST.skills.map((skill) => (skill === claude ? { ...skill!, path: `${HOME}/.claude/skills/open-handoff`, state: 'legacy' } : skill)) };
     const waiting: (() => void)[] = [];
     const { agents } = fake(async (args) => {
       if (args[3] === ferry!.path) await new Promise<void>((resolve) => waiting.push(resolve));
@@ -897,7 +897,7 @@ describe('Agent plugins, as the main process keeps them', () => {
     await agents.do({ act: 'link', to: 'app', id: 'cursor' });
     await agents.do({ act: 'link', to: 'node' });
     assert.deepEqual(shown.copy, ['cursor --install-extension x']);
-    assert.deepEqual(shown.links, ['https://github.com/openartifactsai/open-artifacts/tree/main/plugins/cursor', 'https://nodejs.org/en/download']);
+    assert.deepEqual(shown.links, ['https://github.com/ianmaciel7/open-handoff/tree/main/plugins/cursor', 'https://nodejs.org/en/download']);
   });
 
   it('closing stops a run under way and sends nothing more', async () => {
@@ -932,29 +932,29 @@ describe('Agent plugins, as the main process keeps them', () => {
 
   it("test mode never looks at this computer's apps or login shell, unless a test names its own folders", () => {
     assert.deepEqual(agentsEnv({ HOME: '/h' }, false), { HOME: '/h' });
-    assert.deepEqual(agentsEnv({ HOME: '/h' }, true), { HOME: '/h', OPEN_ARTIFACTS_AGENTS_APP_DIRS: '', OPEN_ARTIFACTS_AGENTS_BIN_DIRS: '', OPEN_ARTIFACTS_AGENTS_LOGIN_SHELL: 'off' });
-    assert.equal(agentsEnv({ OPEN_ARTIFACTS_AGENTS_APP_DIRS: '/fake', OPEN_ARTIFACTS_AGENTS_LOGIN_SHELL: 'on' }, true).OPEN_ARTIFACTS_AGENTS_APP_DIRS, '/fake');
-    assert.equal(agentsEnv({ OPEN_ARTIFACTS_AGENTS_LOGIN_SHELL: 'on' }, true).OPEN_ARTIFACTS_AGENTS_LOGIN_SHELL, 'off');
+    assert.deepEqual(agentsEnv({ HOME: '/h' }, true), { HOME: '/h', OPEN_HANDOFF_AGENTS_APP_DIRS: '', OPEN_HANDOFF_AGENTS_BIN_DIRS: '', OPEN_HANDOFF_AGENTS_LOGIN_SHELL: 'off' });
+    assert.equal(agentsEnv({ OPEN_HANDOFF_AGENTS_APP_DIRS: '/fake', OPEN_HANDOFF_AGENTS_LOGIN_SHELL: 'on' }, true).OPEN_HANDOFF_AGENTS_APP_DIRS, '/fake');
+    assert.equal(agentsEnv({ OPEN_HANDOFF_AGENTS_LOGIN_SHELL: 'on' }, true).OPEN_HANDOFF_AGENTS_LOGIN_SHELL, 'off');
   });
 
   it("a project's skills folder is a folder inside it; the MCP entry is written for each way agents read one", () => {
     for (const [given, dir] of [
       ['.agents/skills', '.agents/skills'],
       ['.claude/skills/', '.claude/skills'],
-      ['.cursor/skills/open-artifacts', '.cursor/skills'],
+      ['.cursor/skills/open-handoff', '.cursor/skills'],
       ['tools\\skills', 'tools/skills'],
       [' .github/skills ', '.github/skills'],
     ]) assert.equal(projectDirOf(given), dir, given);
     for (const bad of ['', '/', '/abs/skills', '~/skills', 'C:/skills', '../skills', 'a/../b', './skills', 'a//b', 'a b', 'a/b/c/d/e/f/g', 7, null, 'x'.repeat(201)]) assert.equal(projectDirOf(bad), null, String(bad));
-    const args = ['/Users/me/.agents/skills/open-artifacts/scripts/open-artifacts.mjs', 'mcp'];
-    assert.deepEqual(JSON.parse(mcpText('json', 'node', args)), { mcpServers: { 'open-artifacts': { command: 'node', args } } });
-    assert.deepEqual(JSON.parse(mcpText('vscode', 'node', args)), { servers: { 'open-artifacts': { type: 'stdio', command: 'node', args } } });
-    assert.equal(mcpText('toml', 'node', args), `[mcp_servers.open-artifacts]\ncommand = "node"\nargs = ["${args[0]}", "mcp"]`);
+    const args = ['/Users/me/.agents/skills/open-handoff/scripts/open-handoff.mjs', 'mcp'];
+    assert.deepEqual(JSON.parse(mcpText('json', 'node', args)), { mcpServers: { 'open-handoff': { command: 'node', args } } });
+    assert.deepEqual(JSON.parse(mcpText('vscode', 'node', args)), { servers: { 'open-handoff': { type: 'stdio', command: 'node', args } } });
+    assert.equal(mcpText('toml', 'node', args), `[mcp_servers.open-handoff]\ncommand = "node"\nargs = ["${args[0]}", "mcp"]`);
     assert.equal(mcpText('command', 'node', args), `node ${args[0]} mcp`);
     // Quoted where a shell would split it, and a Windows path in TOML has its backslashes escaped.
     assert.equal(mcpText('command', '/opt/my node/bin/node', ["/it's/x.mjs", 'mcp']), `'/opt/my node/bin/node' '/it'\\''s/x.mjs' mcp`);
     assert.equal(mcpText('command', 'C:\\Program Files\\nodejs\\node.exe', ['C:\\x.mjs', 'mcp'], true), '"C:\\Program Files\\nodejs\\node.exe" C:\\x.mjs mcp');
-    assert.equal(mcpText('toml', 'node', ['C:\\x.mjs']), '[mcp_servers.open-artifacts]\ncommand = "node"\nargs = ["C:\\\\x.mjs"]');
+    assert.equal(mcpText('toml', 'node', ['C:\\x.mjs']), '[mcp_servers.open-handoff]\ncommand = "node"\nargs = ["C:\\\\x.mjs"]');
   });
 
   it("an error's arguments are read back from the engine's English", () => {
@@ -967,13 +967,13 @@ describe('Agent plugins, as the main process keeps them', () => {
 });
 
 describe('Agent plugins: Doubao Work’s ZIP, prompt and sign-in', () => {
-  const ZIP_NAME = 'open-artifacts-doubao.zip';
+  const ZIP_NAME = 'open-handoff-doubao.zip';
   const PAGE = 'https://open.doubao.com/apps-plugin/oauth/device?user_code=ABCD-EFGH';
   const signInMessage = (url: string, code = 'ABCD-EFGH') => AGENT_CODES.doubao_sign_in.replace('{url}', url).replace('{code}', code);
-  const PROMPT_COMMAND = 'node "/runtime/scripts/open-artifacts.mjs" agents install doubao';
+  const PROMPT_COMMAND = 'node "/runtime/scripts/open-handoff.mjs" agents install doubao';
   const GUIDE = {
     steps: [
-      { code: 'guide-use-install', args: { command: 'open-artifacts agents install doubao' }, command: 'open-artifacts agents install doubao' },
+      { code: 'guide-use-install', args: { command: 'open-handoff agents install doubao' }, command: 'open-handoff agents install doubao' },
       { code: 'guide-doubao-prompt', args: { command: PROMPT_COMMAND }, command: DOUBAO_PROMPT.replace('{command}', PROMPT_COMMAND) },
       { code: 'guide-doubao-use', args: {} },
     ],
@@ -1034,7 +1034,7 @@ describe('Agent plugins: Doubao Work’s ZIP, prompt and sign-in', () => {
       const answer = await w.agents.do({ act: 'zip', id: 'doubao' });
       assert.equal(answer.kind, 'saved', JSON.stringify(answer));
       if (answer.kind !== 'saved') return;
-      const saved = join(w.downloads, 'open-artifacts-doubao-0.26.0.zip');
+      const saved = join(w.downloads, 'open-handoff-doubao-0.26.0.zip');
       assert.equal(answer.path, saved);
       assert.equal(answer.result?.action, 'prepare');
       assert.equal(readFileSync(saved, 'utf8'), 'zip 0.26.0');
@@ -1064,7 +1064,7 @@ describe('Agent plugins: Doubao Work’s ZIP, prompt and sign-in', () => {
       await older.agents.open();
       assert.equal((await older.agents.do({ act: 'zip', id: 'doubao' })).kind, 'saved');
       assert.deepEqual(older.actions(), ['agents prepare doubao --json']);
-      assert.equal(readFileSync(join(older.downloads, 'open-artifacts-doubao-0.26.0.zip'), 'utf8'), 'zip 0.26.0');
+      assert.equal(readFileSync(join(older.downloads, 'open-handoff-doubao-0.26.0.zip'), 'utf8'), 'zip 0.26.0');
     } finally {
       older.done();
     }
@@ -1090,7 +1090,7 @@ describe('Agent plugins: Doubao Work’s ZIP, prompt and sign-in', () => {
         assert.deepEqual(w.actions(), ['agents guide doubao --json'], 'the guide is read for it');
         const [copied] = w.shown.copy;
         assert.ok(copied?.includes(`\n\n${PROMPT_COMMAND}\n\n`), copied);
-        if (locale === 'zh') assert.match(copied!, /^请在这台电脑上安装或升级豆包工作的 Open Artifacts 插件。/);
+        if (locale === 'zh') assert.match(copied!, /^请在这台电脑上安装或升级豆包工作的 Open Handoff 插件。/);
         else assert.equal(copied, DOUBAO_PROMPT.replace('{command}', PROMPT_COMMAND));
       } finally {
         w.done();
@@ -1119,7 +1119,7 @@ describe('Agent plugins: Doubao Work’s ZIP, prompt and sign-in', () => {
       const { agents, shown } = fake((args) => ok(args[1] === 'guide' ? guide : { ok: true, steps: [] }), list, t ? { prompt: (name, args) => promptIn(t, name, args) } : {});
       await agents.open();
       assert.equal((await agents.do({ act: 'copy', what: 'prompt', id: 'grok-bot' })).kind, 'ok');
-      if (locale === 'zh') assert.match(shown.copy[0]!, /^请把附件里的 Open Artifacts 插件存成我的私有 skill/);
+      if (locale === 'zh') assert.match(shown.copy[0]!, /^请把附件里的 Open Handoff 插件存成我的私有 skill/);
       else assert.deepEqual(shown.copy, [GROK_BOT_PROMPT]);
     }
     for (const words of [APP_WORDS.zh, APP_WORDS.en] as Array<Record<string, string>>) for (const id of ['doubao', 'grok-bot']) assert.ok(words[`agents.zip.hint.${id}`], id);
@@ -1150,7 +1150,7 @@ describe('Agent plugins: Doubao Work’s ZIP, prompt and sign-in', () => {
 });
 
 describe('Agent plugins: Grok Bot, opened with the message to send', () => {
-  const ZIP = '/test-home/.agents/open-artifacts/agent-plugins/grok-bot/open-artifacts-grok-bot.zip';
+  const ZIP = '/test-home/.agents/open-handoff/agent-plugins/grok-bot/open-handoff-grok-bot.zip';
   const NOTES = [{ code: 'detection-unknown', args: { title: 'Grok Bot' } }, { code: 'guide-only' }];
   /** Grok Bot found, its ZIP `state`; `guide`: the steps before the ones about the ZIP attached; `zip`: where the ZIP is. */
   function grokWorld(state: 'missing' | 'current' | 'outdated', options: Partial<AgentAppsOptions> & { inHome?: boolean; zip?: string; prepare?: 'fails'; hold?: Promise<void> } = {}) {
@@ -1194,7 +1194,7 @@ describe('Agent plugins: Grok Bot, opened with the message to send', () => {
       assert.equal(shown.apps.length, 1);
       const text = textOf(shown.apps[0]);
       assert.ok(text?.includes(`"${ZIP}"`), text ?? '');
-      if (locale === 'zh') assert.match(text!, /^请把我电脑上的 Open Artifacts 插件存成我的私有 skill/);
+      if (locale === 'zh') assert.match(text!, /^请把我电脑上的 Open Handoff 插件存成我的私有 skill/);
       else assert.equal(text, GROK_BOT_PATH_PROMPT.replace('{path}', ZIP));
       // It says the message was handed over, with what is left to do there: not that anything is installed.
       assert.deepEqual([result.action, result.ok, result.version, result.next.map((note) => note.code)], ['send', true, null, ['grok-bot-press-send', 'grok-bot-no-message']]);
@@ -1241,7 +1241,7 @@ describe('Agent plugins: Grok Bot, opened with the message to send', () => {
     const t = wordsFor('zh');
     const prompt: AgentAppsOptions['prompt'] = (name, args) => promptIn(t, name, args);
     // A folder whose name takes the Chinese message over the limit of a link, and not the English one.
-    const zip = `/test-home/${'文'.repeat(70)}/open-artifacts-grok-bot.zip`;
+    const zip = `/test-home/${'文'.repeat(70)}/open-handoff-grok-bot.zip`;
     assert.equal(grokBotLink(promptIn(t, 'grok-bot-send', { path: zip })!), null);
     const w = grokWorld('current', { zip, prompt });
     await w.agents.open();
@@ -1260,7 +1260,7 @@ describe('Agent plugins: Grok Bot, opened with the message to send', () => {
   });
 
   it('with an ordinary home folder the message fits in a link in both languages, on macOS and Windows', () => {
-    const paths = [ZIP, '/Users/张三丰/.agents/open-artifacts/agent-plugins/grok-bot/open-artifacts-grok-bot.zip', 'C:\\Users\\A Longer Name\\.agents\\open-artifacts\\agent-plugins\\grok-bot\\open-artifacts-grok-bot.zip'];
+    const paths = [ZIP, '/Users/张三丰/.agents/open-handoff/agent-plugins/grok-bot/open-handoff-grok-bot.zip', 'C:\\Users\\A Longer Name\\.agents\\open-handoff\\agent-plugins\\grok-bot\\open-handoff-grok-bot.zip'];
     for (const locale of ['zh', 'en']) for (const path of paths) assert.equal(textOf(grokBotLink(promptIn(wordsFor(locale), 'grok-bot-send', { path })!) ?? undefined)?.includes(path), true, `${locale} ${path}`);
   });
 });

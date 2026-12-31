@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { makeLayout, nodeText, walkNodes, type Slide } from '@openartifactsai/slides-core';
+import { makeLayout, nodeText, walkNodes, type Slide } from '@openhandoff/slides-core';
 import { cardSlideShare, changeLayoutChoices, hasTypedStarterText, slideInLayout } from '../src/lib/start-layouts.ts';
 
 function firstText(slide: Slide): string {

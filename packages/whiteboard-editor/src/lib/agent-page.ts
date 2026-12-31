@@ -25,7 +25,7 @@ import {
   type ClaimedArea,
   type ElementId,
   type PageId,
-} from '@openartifactsai/whiteboard-core';
+} from '@openhandoff/whiteboard-core';
 
 /** How long the agent may stop and still be on the same run, ms. */
 export const SAME_RUN_PAUSE_MS = 2000;

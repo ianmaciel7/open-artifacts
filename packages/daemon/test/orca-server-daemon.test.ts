@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, before, beforeEach, test } from 'node:test';
-import { artifactIdOf, LIBRARY_ROUTES, type DaemonState, type SessionRef } from '@openartifactsai/protocol';
+import { artifactIdOf, LIBRARY_ROUTES, type DaemonState, type SessionRef } from '@openhandoff/protocol';
 import { api, readDaemon } from '../src/client.ts';
 import { startDaemon, type Daemon } from '../src/daemon.ts';
 import type { HostRunResult } from '../src/host-starters.ts';
@@ -20,7 +20,7 @@ import { files } from '../src/paths.ts';
 
 let daemon: Daemon;
 let state: DaemonState;
-const workspace = tempDir('open-artifacts-orca-server-ws-');
+const workspace = tempDir('open-handoff-orca-server-ws-');
 const PANE = 'tab-3:6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c2d';
 const runs: Array<{ args: string[] }> = [];
 const browsed: string[] = [];
@@ -34,7 +34,7 @@ let skew = 0;
 const ok = (result: unknown): HostRunResult => ({ ok: true, stdout: JSON.stringify({ ok: true, result }) });
 
 before(async () => {
-  const shellDir = tempDir('open-artifacts-shell-');
+  const shellDir = tempDir('open-handoff-shell-');
   writeFileSync(join(shellDir, 'index.html'), '<!doctype html><title>shell</title>');
   daemon = await startDaemon({
     port: 0,
@@ -76,8 +76,8 @@ beforeEach(() => {
 const hook = (ref: SessionRef, event: string, extra: Record<string, unknown> = {}) => api<{ messages: string[] }>(state, 'hook', { event, ...ref, pids: [], take: false, ...extra });
 const sends = () => runs.filter((r) => r.args[0] === 'terminal');
 const statuses = () => runs.filter((r) => r.args[0] === 'status');
-const publish = async (title: string, caller: SessionRef) => artifactIdOf(String(((await daemon.tools.call('Artifact', { action: 'publish', type_url: 'open-artifacts://type/whiteboard', title, open: 'never' }, caller)) as Record<string, unknown>).url))!;
-const open = async (id: string, caller: SessionRef) => (await daemon.tools.call('Artifact', { action: 'open', url: `open-artifacts://artifact/${id}` }, caller)) as Record<string, unknown>;
+const publish = async (title: string, caller: SessionRef) => artifactIdOf(String(((await daemon.tools.call('Artifact', { action: 'publish', type_url: 'open-handoff://type/whiteboard', title, open: 'never' }, caller)) as Record<string, unknown>).url))!;
+const open = async (id: string, caller: SessionRef) => (await daemon.tools.call('Artifact', { action: 'open', url: `open-handoff://artifact/${id}` }, caller)) as Record<string, unknown>;
 
 // 2026-12-07 (issue #133): a server with a remote desktop session counted as a computer with a screen: agents' pages
 // opened in its own browser, which nobody looks at, and idle agents were not woken.
@@ -159,7 +159,7 @@ test('orca server: another kind of agent runs in the pane now: no line, and the 
   await hook(agent, 'SessionStart', { orca: { pane: PANE } });
   await until(() => daemon.orcaKind.known() === 'server', 5000);
   const id = await publish('Swapped board', agent);
-  // The cursor agent ended; a Codex without the Open Artifacts hooks started in the same terminal.
+  // The cursor agent ended; a Codex without the Open Handoff hooks started in the same terminal.
   agentType = 'codex';
   const before = sends().length;
   await api(state, LIBRARY_ROUTES.ask, { id, text: 'Still for cursor' });

@@ -1,4 +1,4 @@
-# Open Artifacts for ChatGPT
+# Open Handoff for ChatGPT
 
 **ChatGPT desktop** can install the Codex plugin from its Plugins tab. Follow the [Codex installation and upgrade guide](../codex/README.md).
 
@@ -6,15 +6,14 @@
 installed, run the connector and leave it running:
 
 ```bash
-npx -y @openartifactsai/cli@latest chatgpt --workspace ~/Documents
+npx -y @openhandoff/cli@latest chatgpt --workspace ~/Documents
 ```
 
-With the command line installed (`npm install -g @openartifactsai/cli`), that is `open-artifacts chatgpt --workspace
-~/Documents`. Without access to npm, download `open-artifacts-chatgpt.zip` from
-[GitHub Releases](https://github.com/openartifactsai/open-artifacts/releases), extract it and run the same connector from it:
+~/Documents`. Without access to npm, download `open-handoff-chatgpt.zip` from
+[GitHub Releases](https://github.com/ianmaciel7/open-handoff/releases), extract it and run the same connector from it:
 
 ```bash
-node "/path/to/open-artifacts-chatgpt/chatgpt/skills/open-artifacts/scripts/open-artifacts.mjs" chatgpt --workspace ~/Documents
+node "/path/to/open-handoff-chatgpt/chatgpt/skills/open-handoff/scripts/open-handoff.mjs" chatgpt --workspace ~/Documents
 ```
 
 It prints a local address with a secret path, `http://127.0.0.1:4891/mcp/<secret>`. Then:
@@ -31,8 +30,8 @@ by that path, so it keeps them there ([Settings](../../docs/settings.md)).
 To upgrade, stop the connector and run the same command again: `@latest` runs the newest release. For the ZIP, replace
 the extracted folder with the one from the new ZIP first.
 
-From the folder of 0.22 or earlier (`open-artifact-plugins/`), the command changes with the new names: run the one
-above, `chatgpt/skills/open-artifacts/scripts/open-artifacts.mjs`, from the new folder.
+From the folder of 0.22 or earlier (`open-handoff-plugins/`), the command changes with the new names: run the one
+above, `chatgpt/skills/open-handoff/scripts/open-handoff.mjs`, from the new folder.
 
 ## What it adds to the daemon's tools
 
@@ -40,7 +39,7 @@ above, `chatgpt/skills/open-artifacts/scripts/open-artifacts.mjs`, from the new 
   Chromium or Edge on the computer running the connector (`ArtifactPreview`, which only the card calls), a chart of a
   dashboard's saved tables, **Open in browser** (the page) and **Send comments**, which posts a message asking ChatGPT to
   read and handle the comments. ChatGPT cannot be woken from outside a conversation, so this button is how "Send to agent"
-  reaches it; comments also arrive in the result of ChatGPT's next Open Artifacts call.
+  reaches it; comments also arrive in the result of ChatGPT's next Open Handoff call.
 - A note in the instructions: ChatGPT has no file tools on your computer, so it writes and reads the artifact's files
   through `Artifact` (`publish` with `files`, `read` with `path`).
 

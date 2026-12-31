@@ -12,7 +12,7 @@ import {
   type ClipSoundUse,
   type FilmAsset,
   type MusicReview,
-} from '@openartifactsai/motion-core';
+} from '@openhandoff/motion-core';
 import { create } from 'zustand';
 import { maybeSession } from '../host/session.ts';
 import { recordText, writeRecord } from '../tweaks/record-documents.ts';

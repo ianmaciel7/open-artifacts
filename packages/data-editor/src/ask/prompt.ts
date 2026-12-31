@@ -6,9 +6,9 @@
  */
 
 import { uiText } from '../i18n/locale.ts';
-import type { AgentRequest, SelectionSnapshot } from '@openartifactsai/runtime';
-import { agentResultMessage, selectionSnapshotOf } from '@openartifactsai/editor-kit';
-import { stripColumnNamespace, type ParameterValue, type Parameters, type SourceAddress } from '@openartifactsai/data-core';
+import type { AgentRequest, SelectionSnapshot } from '@openhandoff/runtime';
+import { agentResultMessage, selectionSnapshotOf } from '@openhandoff/editor-kit';
+import { stripColumnNamespace, type ParameterValue, type Parameters, type SourceAddress } from '@openhandoff/data-core';
 import type { RequestSelection } from '../drafts/request.ts';
 import { getSelectionLabelText, type ElementSelection } from '../page/selection.ts';
 

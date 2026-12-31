@@ -1,4 +1,4 @@
-import { snapSceneDuration, type ClockPart } from '@openartifactsai/motion-core';
+import { snapSceneDuration, type ClockPart } from '@openhandoff/motion-core';
 import { sceneLengthBounds } from '../recut/bounds.ts';
 import { VOICE_FIT_SLACK } from '../recut/voice-fit.ts';
 import { speechTime } from './speech-clock.ts';

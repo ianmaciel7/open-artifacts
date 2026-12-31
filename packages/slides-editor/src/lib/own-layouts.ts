@@ -4,7 +4,7 @@
  * takes it as most slides have it, which the layout's file may not know.
  */
 
-import { LAYOUT_WORDS, starterLeft, walkNodes, withContentOf, type Slide, type SlideNode, type Translate } from '@openartifactsai/slides-core';
+import { LAYOUT_WORDS, starterLeft, walkNodes, withContentOf, type Slide, type SlideNode, type Translate } from '@openhandoff/slides-core';
 import { boxLook, madeLike } from './repeated-boxes.ts';
 
 export interface OwnLayout {

@@ -6,7 +6,7 @@
  */
 
 import { uiText } from '../i18n/locale.ts';
-import { elementLayoutBox, moveElements, planTextPush, textPushGrowth, type ElementId, type TextPushPlan } from '@openartifactsai/whiteboard-core';
+import { elementLayoutBox, moveElements, planTextPush, textPushGrowth, type ElementId, type TextPushPlan } from '@openhandoff/whiteboard-core';
 import { editCoalesceKey } from '../elements/TextEditor.tsx';
 import { useBoard } from '../state/board.ts';
 import { currentMeasures, useMeasures } from '../state/measures.ts';

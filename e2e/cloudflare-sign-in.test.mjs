@@ -71,7 +71,7 @@ describe('cloudflare: signing in through OIDC and Cloudflare Access on workerd',
           { kind: 'owner-key' },
         ]),
       },
-      ready: async origin => (await fetch(`${origin}/__open-artifacts/health`)).status === 200,
+      ready: async origin => (await fetch(`${origin}/__open-handoff/health`)).status === 200,
     });
   });
 
@@ -99,7 +99,7 @@ describe('cloudflare: signing in through OIDC and Cloudflare Access on workerd',
   }
 
   async function principal(session) {
-    const me = await (await fetch(`${ctx.app}/api/open-artifacts.auth.me`, { headers: { cookie: `oa_session=${session}` } })).json();
+    const me = await (await fetch(`${ctx.app}/api/open-handoff.auth.me`, { headers: { cookie: `oa_session=${session}` } })).json();
     assert.equal(me.principal.kind, 'user');
     return me.principal;
   }
@@ -132,7 +132,7 @@ describe('cloudflare: signing in through OIDC and Cloudflare Access on workerd',
     const { app, server } = ctx;
     const now = Math.floor(Date.now() / 1000);
     const assertion = signJwt({ iss: TEAM, aud: [AUD], sub: 'access-sub-bob', email: 'bob@corp.example', iat: now, exp: now + 300 });
-    const ask = async () => (await (await fetch(`${app}/api/open-artifacts.auth.me`, { headers: { 'cf-access-jwt-assertion': assertion } })).json()).principal.kind;
+    const ask = async () => (await (await fetch(`${app}/api/open-handoff.auth.me`, { headers: { 'cf-access-jwt-assertion': assertion } })).json()).principal.kind;
     const lines = () => server.log().split('\n').filter(line => line.includes(ACCESS_LINE));
 
     assert.equal(await ask(), 'anonymous', 'the team keys cannot be fetched: nobody is signed in');

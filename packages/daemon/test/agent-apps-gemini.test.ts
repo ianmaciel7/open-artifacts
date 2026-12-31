@@ -8,7 +8,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { test } from 'node:test';
 import { agentText, type AgentAppStatus } from '../src/agent-apps/contract.ts';
 import type { AgentsContext } from '../src/agent-apps/context.ts';
-import { commandKind, geminiCommand, geminiServers, runsOpenArtifacts } from '../src/agent-apps/drivers/gemini.ts';
+import { commandKind, geminiCommand, geminiServers, runsOpenHandoff } from '../src/agent-apps/drivers/gemini.ts';
 import { INSTALL_MARK } from '../src/agent-apps/drivers/copy.ts';
 import { guideFor, inspect, runAgentAction } from '../src/agent-apps/engine.ts';
 import { driverOf } from '../src/agent-apps/registry.ts';
@@ -16,7 +16,7 @@ import { driverOf } from '../src/agent-apps/registry.ts';
 const codes = (status: AgentAppStatus): string[] => status.notes.map((note) => note.code);
 const statusOf = async (ctx: AgentsContext): Promise<AgentAppStatus> => (await inspect(ctx, driverOf('gemini')!)).status;
 /** Where the engine puts the plugin. */
-const pluginOf = (w: World): string => join(w.home, 'gemini', 'open-artifacts');
+const pluginOf = (w: World): string => join(w.home, 'gemini', 'open-handoff');
 
 /** A context on macOS whose Applications folder holds `Gemini.app`. */
 function onMac(w: World, ctx: AgentsContext = w.ctx): AgentsContext {
@@ -47,8 +47,8 @@ function geminiStore(w: World, servers: Array<{ name: string; command: string; a
   db.close();
 }
 
-const NPX = '/usr/bin/env PATH=/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin npx -y @openartifactsai/cli@latest mcp --harness gemini';
-const ANTIGRAVITY = '/opt/homebrew/bin/node /Users/me/.gemini/config/plugins/open-artifacts/skills/open-artifacts/scripts/open-artifacts.mjs mcp';
+const NPX = '/usr/bin/env PATH=/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin npx -y @openhandoff/cli@latest mcp --harness gemini';
+const ANTIGRAVITY = '/opt/homebrew/bin/node /Users/me/.gemini/config/plugins/open-handoff/skills/open-handoff/scripts/open-handoff.mjs mcp';
 
 // ---- where it is
 
@@ -79,22 +79,22 @@ test('gemini: the lines Gemini runs, read from its store; the servers it brings 
   geminiStore(w, [
     { name: 'Git', command: 'git_mcp_server', bundled: true },
     { name: 'Notes', command: '/usr/local/bin/notes-mcp' },
-    { name: 'Open Artifacts', command: ANTIGRAVITY },
+    { name: 'Open Handoff', command: ANTIGRAVITY },
     { name: 'OA npx', command: NPX, access: false },
   ]);
   assert.deepEqual(geminiServers(ctx), [
     { id: 'id-1', name: 'Notes', command: '/usr/local/bin/notes-mcp', fullAccess: true, hasTools: true },
-    { id: 'id-2', name: 'Open Artifacts', command: ANTIGRAVITY, fullAccess: true, hasTools: true },
+    { id: 'id-2', name: 'Open Handoff', command: ANTIGRAVITY, fullAccess: true, hasTools: true },
     { id: 'id-3', name: 'OA npx', command: NPX, fullAccess: false, hasTools: true },
   ]);
   assert.equal(geminiServers({ ...ctx, platform: 'linux' }), null, 'not looked for on another system');
 
-  assert.deepEqual([NPX, ANTIGRAVITY, 'open-artifact mcp', '/usr/local/bin/notes-mcp'].map(runsOpenArtifacts), [true, true, true, false]);
+  assert.deepEqual([NPX, ANTIGRAVITY, 'open-handoff mcp', '/usr/local/bin/notes-mcp'].map(runsOpenHandoff), [true, true, true, false]);
   assert.equal(commandKind(ctx, geminiCommand(ctx)), 'here');
   assert.equal(commandKind(ctx, geminiCommand(ctx) + '-other'), 'other');
   assert.equal(commandKind(ctx, NPX), 'npx-latest');
-  assert.equal(commandKind(ctx, 'npx -y @openartifactsai/cli mcp'), 'npx-latest');
-  assert.equal(commandKind(ctx, 'npx -y @openartifactsai/cli@0.31.0 mcp --harness gemini'), 'npx-pinned');
+  assert.equal(commandKind(ctx, 'npx -y @openhandoff/cli mcp'), 'npx-latest');
+  assert.equal(commandKind(ctx, 'npx -y @openhandoff/cli@0.31.0 mcp --harness gemini'), 'npx-pinned');
   assert.equal(commandKind(ctx, ANTIGRAVITY), 'other');
   assert.equal(geminiCommand(ctx), `/bin/sh ${join(pluginOf(w), 'mcp.sh')}`);
 });
@@ -102,19 +102,19 @@ test('gemini: the lines Gemini runs, read from its store; the servers it brings 
 test('gemini: with nothing installed here, what Gemini runs is said: npx, another copy, no --harness, no file access', async () => {
   const w = world();
   const ctx = onMac(w);
-  geminiStore(w, [{ name: 'Open Artifacts', command: NPX }]);
+  geminiStore(w, [{ name: 'Open Handoff', command: NPX }]);
   const npx = await statusOf(ctx);
   assert.deepEqual([npx.plugin.state, npx.actions], ['absent', ['install', 'guide']]);
   assert.deepEqual(npx.notes, [{ code: 'gemini-npx', args: { command: NPX } }]);
 
-  geminiStore(w, [{ name: 'Open Artifacts', command: ANTIGRAVITY, access: false }]);
+  geminiStore(w, [{ name: 'Open Handoff', command: ANTIGRAVITY, access: false }]);
   const other = await statusOf(ctx);
   assert.deepEqual(other.notes, [
     { code: 'gemini-runs', args: { command: ANTIGRAVITY } },
-    { code: 'gemini-no-harness', args: { name: 'Open Artifacts' } },
-    { code: 'gemini-file-access', args: { name: 'Open Artifacts' } },
+    { code: 'gemini-no-harness', args: { name: 'Open Handoff' } },
+    { code: 'gemini-file-access', args: { name: 'Open Handoff' } },
   ]);
-  assert.equal(agentText(other.notes[1]!), 'Gemini’s connector Open Artifacts runs Open Artifacts without --harness gemini, so Gemini misses its own rules: add it to the end of the Command.');
+  assert.equal(agentText(other.notes[1]!), 'Gemini’s connector Open Handoff runs Open Handoff without --harness gemini, so Gemini misses its own rules: add it to the end of the Command.');
 });
 
 // The Desktop suite runs the real Core Data code on macOS. Exercise the same registration boundary on every OS.
@@ -137,7 +137,7 @@ function withStore(w: World, ctx = w.ctx): AgentsContext {
           assert.equal(change.create, !result.changes);
           if (!result.changes) {
             assert.ok(access);
-            db.prepare('INSERT INTO ZPERSISTENTCUSTOMLOCALMCPSERVER (ZISBUNDLED, ZCOMMAND, ZID, ZNAME, ZSANDBOXCONFIGDATA, ZSUPPORTEDOPERATIONSDATA) VALUES (0, ?, ?, ?, ?, ?)').run(change.command, change.id, 'Open Artifacts', access, tools);
+            db.prepare('INSERT INTO ZPERSISTENTCUSTOMLOCALMCPSERVER (ZISBUNDLED, ZCOMMAND, ZID, ZNAME, ZSANDBOXCONFIGDATA, ZSUPPORTEDOPERATIONSDATA) VALUES (0, ?, ?, ?, ?, ?)').run(change.command, change.id, 'Open Handoff', access, tools);
           }
         }
       } finally {
@@ -175,17 +175,17 @@ test('gemini: install needs approval, update reuses the connector, uninstall onl
   const installed = await runAgentAction(old, 'gemini', 'install', { approve });
   assert.ok(installed.ok, JSON.stringify(installed.error));
   const dir = pluginOf(w);
-  for (const file of ['plugin.json', 'mcp.sh', INSTALL_MARK, join('skills', 'open-artifacts', 'SKILL.md'), join('skills', 'open-artifacts', 'scripts', 'open-artifacts.mjs')]) {
+  for (const file of ['plugin.json', 'mcp.sh', INSTALL_MARK, join('skills', 'open-handoff', 'SKILL.md'), join('skills', 'open-handoff', 'scripts', 'open-handoff.mjs')]) {
     assert.equal(existsSync(join(dir, file)), true, file);
   }
-  assert.equal(existsSync(join(dir, 'skills', 'open-artifacts', 'vendor')), false);
+  assert.equal(existsSync(join(dir, 'skills', 'open-handoff', 'vendor')), false);
   assert.deepEqual(installed.next, [{ code: 'gemini-restart' }]);
   assert.deepEqual([installed.app!.plugin.state, installed.app!.plugin.version, installed.app!.plugin.source], ['current', '0.24.0', 'managed']);
   assert.deepEqual(installed.app!.actions, ['uninstall', 'repair', 'guide']);
   assert.ok(codes(installed.app!).includes('gemini-other-command'));
   const id = geminiServers(old)!.at(-1)!.id;
   assert.match(id, /^open-[0-9a-f]{6}$/);
-  const connected = [...before, { id, name: 'Open Artifacts', command, fullAccess: true, hasTools: true }];
+  const connected = [...before, { id, name: 'Open Handoff', command, fullAccess: true, hasTools: true }];
   assert.deepEqual(geminiServers(old), connected);
 
   const ctx = withStore(w, w.withVersion('0.26.0'));
@@ -211,7 +211,7 @@ test('gemini: repair a folder-only install and missing permissions, detect missi
   const ctx = withStore(w);
   geminiStore(w, []);
   const dir = pluginOf(w);
-  manifestAt(dir, 'plugin.json', 'open-artifacts', ctx.version);
+  manifestAt(dir, 'plugin.json', 'open-handoff', ctx.version);
   writeFileSync(join(dir, INSTALL_MARK), '{}');
   const status = await statusOf(ctx);
   assert.deepEqual([status.plugin.state, status.actions[0], codes(status)], ['broken', 'repair', ['gemini-not-added']]);
@@ -287,7 +287,7 @@ test('gemini: the guide describes approval and where to find the connector', asy
     guide.steps.map((step) => step.code),
     ['guide-gemini-install', 'guide-gemini-access', 'gemini-restart', 'guide-gemini-connectors'],
   );
-  assert.equal(guide.steps[0]!.command, 'open-artifacts agents install gemini');
+  assert.equal(guide.steps[0]!.command, 'open-handoff agents install gemini');
   assert.match(agentText(guide.steps[1]!), /--approve/);
   assert.match(agentText(guide.steps[3]!), /Custom apps/);
 });

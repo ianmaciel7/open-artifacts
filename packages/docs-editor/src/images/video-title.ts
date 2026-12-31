@@ -1,5 +1,5 @@
 /** What YouTube says of a video before it goes into the doc: its title, or that it can't be shown on other sites. */
-import { youtubeLinkOf } from '@openartifactsai/docs-core';
+import { youtubeLinkOf } from '@openhandoff/docs-core';
 
 /** `missing`: there is no such video; `private`: its owner doesn't let it play here. */
 export type VideoLookup = { title: string } | { refused: 'missing' | 'private' };

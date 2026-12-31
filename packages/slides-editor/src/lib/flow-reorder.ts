@@ -5,7 +5,7 @@
  * the order that comes out while the drag goes on.
  */
 
-import { boxPaints, isPinned, nodeText, parseTransform, updateNodeAt, withoutShift, type NodePath, type Rect, type Slide, type SlideNode } from '@openartifactsai/slides-core';
+import { boxPaints, isPinned, nodeText, parseTransform, updateNodeAt, withoutShift, type NodePath, type Rect, type Slide, type SlideNode } from '@openhandoff/slides-core';
 
 /** How far a drag may stray across the flow and still take another place, in screen pixels. */
 export const STRAY = 16;

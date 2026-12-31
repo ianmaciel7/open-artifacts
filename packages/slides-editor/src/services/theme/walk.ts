@@ -7,7 +7,7 @@
  * highlighted words, which keep the colour they had, are left alone. Models are immutable: an unchanged slide (or node) is returned as is.
  */
 
-import { isHighlighted, keepHighlightedInk, mapCellPictures, mapChartColors, NAMED_COLORS, type Run, type Slide, type SlideNode, type StyleMap, type TableRow } from '@openartifactsai/slides-core';
+import { isHighlighted, keepHighlightedInk, mapCellPictures, mapChartColors, NAMED_COLORS, type Run, type Slide, type SlideNode, type StyleMap, type TableRow } from '@openhandoff/slides-core';
 import { defaultInk } from '../../lib/source-look.ts';
 import { hexOf } from './color.ts';
 

@@ -26,9 +26,9 @@ import { until } from './lib/http.mjs';
 import { browserOff, removeTmp, repoRoot, tmpDir } from './lib/target.mjs';
 
 const T = { timeout: 120000 };
-const BIN = path.join(repoRoot, 'packages', 'daemon', 'src', 'bin', 'open-artifacts.ts');
+const BIN = path.join(repoRoot, 'packages', 'daemon', 'src', 'bin', 'open-handoff.ts');
 const SIGN = path.join(repoRoot, 'scripts', 'sign-templates.mjs');
-const REPO = 'openartifactsai/open-artifacts-templates';
+const REPO = 'ianmaciel7/open-handoff';
 const IGNORE = [/favicon\.ico/];
 const shots = screenshots();
 const NOTICE = '[data-testid=template-withdrawn]';
@@ -65,7 +65,7 @@ describe('official templates: signed lists, new steps, withdrawn versions', { sk
     fs.writeFileSync(path.join(dir, 'artifact-type.json'), `${JSON.stringify({ slug, uid, name, title: name, description: `Makes a ${slug}.`, summary: `A ${slug}, said plainly.`, version, skill: 'SKILL.md', base: 'docs', intents: [slug], when: `The person asks for a ${slug}.` }, null, 2)}\n`);
     fs.writeFileSync(path.join(dir, 'SKILL.md'), `---\nname: ${slug}\ndescription: Makes a ${slug}.\n---\n\n# ${name}\n\nRules of ${slug} ${version}.\n${extra}`);
   };
-  const list = (slugs) => fs.writeFileSync(path.join(ctx.official, 'marketplace.json'), JSON.stringify({ schema: 1, name: 'open-artifacts', title: 'Open Artifacts', entries: slugs.map((s) => ({ source: `./types/${s}` })) }, null, 2));
+  const list = (slugs) => fs.writeFileSync(path.join(ctx.official, 'marketplace.json'), JSON.stringify({ schema: 1, name: 'open-handoff', title: 'Open Handoff', entries: slugs.map((s) => ({ source: `./types/${s}` })) }, null, 2));
   /** Commits the repository and pushes that commit to the stand-in for GitHub. */
   const push = () => {
     git('add', '-A');
@@ -83,11 +83,11 @@ describe('official templates: signed lists, new steps, withdrawn versions', { sk
     return said;
   };
   const api = async (method, route, body) => {
-    const r = await fetch(`${ctx.daemon.origin}/api/open-artifacts.${route}`, { method, headers: { authorization: `Bearer ${ctx.daemon.token}`, 'content-type': 'application/json' }, ...(body ? { body: JSON.stringify(body) } : {}) });
+    const r = await fetch(`${ctx.daemon.origin}/api/open-handoff.${route}`, { method, headers: { authorization: `Bearer ${ctx.daemon.token}`, 'content-type': 'application/json' }, ...(body ? { body: JSON.stringify(body) } : {}) });
     return r.json();
   };
   const tool = (args) => api('POST', 'tools.call', { name: 'Artifact', arguments: args, caller: { harness: 'dsh', session: 'withdrawn-1', workspace: ctx.workspace } });
-  const readList = () => api('POST', 'marketplaces.update', { name: 'open-artifacts' });
+  const readList = () => api('POST', 'marketplaces.update', { name: 'open-handoff' });
   const versionHere = (id) => {
     const file = path.join(ctx.installed, id, 'artifact-type.json');
     return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')).version : null;
@@ -106,22 +106,22 @@ describe('official templates: signed lists, new steps, withdrawn versions', { sk
     for (const dir of [ctx.home, ctx.workspace, ctx.official]) fs.mkdirSync(dir, { recursive: true });
     const pair = generateKeyPairSync('ed25519', { publicKeyEncoding: { type: 'spki', format: 'der' }, privateKeyEncoding: { type: 'pkcs8', format: 'pem' } });
     fs.writeFileSync(ctx.pem, pair.privateKey);
-    fs.writeFileSync(path.join(ctx.home, 'settings.json'), JSON.stringify({ homeWorkspace: path.join(tmp, 'home-workspace'), marketplaces: { 'open-artifacts': { source: { source: 'github', repo: REPO, ref: 'main' } } } }));
-    for (const name of ['OPEN_ARTIFACTS_EXTRA_TYPES', 'OPEN_ARTIFACTS_SHELL_DIR', 'OPEN_ARTIFACTS_HOME_DIR', 'OPEN_ARTIFACTS_REMOTE', 'OPEN_ARTIFACTS_REMOTE_TOKEN', 'OPEN_ARTIFACTS_HARNESS', 'OPEN_ARTIFACTS_SESSION', 'OPEN_ARTIFACTS_TRUST_PROJECTS', 'CLAUDECODE']) delete process.env[name];
+    fs.writeFileSync(path.join(ctx.home, 'settings.json'), JSON.stringify({ homeWorkspace: path.join(tmp, 'home-workspace'), marketplaces: { 'open-handoff': { source: { source: 'github', repo: REPO, ref: 'main' } } } }));
+    for (const name of ['OPEN_HANDOFF_EXTRA_TYPES', 'OPEN_HANDOFF_SHELL_DIR', 'OPEN_HANDOFF_HOME_DIR', 'OPEN_HANDOFF_REMOTE', 'OPEN_HANDOFF_REMOTE_TOKEN', 'OPEN_HANDOFF_HARNESS', 'OPEN_HANDOFF_SESSION', 'OPEN_HANDOFF_TRUST_PROJECTS', 'CLAUDECODE']) delete process.env[name];
     ctx.github = fakeGitHub();
     const github = await ctx.github.listen();
     const port = await freePort();
     Object.assign(process.env, {
-      OPEN_ARTIFACTS_HOME: ctx.home,
-      OPEN_ARTIFACTS_USER_TYPES: path.join(tmp, 'types'),
-      OPEN_ARTIFACTS_INSTALLED_TYPES: ctx.installed,
-      OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmp, 'servers'),
-      OPEN_ARTIFACTS_SIGNING_KEYS: path.join(tmp, 'keys'),
-      OPEN_ARTIFACTS_PORT: String(port),
-      OPEN_ARTIFACTS_OFFICIAL_SITE_URL: `http://127.0.0.1:${await freePort()}`,
-      OPEN_ARTIFACTS_GITHUB_API: `${github}/api`,
-      OPEN_ARTIFACTS_GITHUB_RAW: `${github}/raw`,
-      OPEN_ARTIFACTS_OFFICIAL_KEYS: JSON.stringify([{ id: 'maintainer', alg: 'ed25519', publicKey: pair.publicKey.toString('base64') }]),
+      OPEN_HANDOFF_HOME: ctx.home,
+      OPEN_HANDOFF_USER_TYPES: path.join(tmp, 'types'),
+      OPEN_HANDOFF_INSTALLED_TYPES: ctx.installed,
+      OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmp, 'servers'),
+      OPEN_HANDOFF_SIGNING_KEYS: path.join(tmp, 'keys'),
+      OPEN_HANDOFF_PORT: String(port),
+      OPEN_HANDOFF_OFFICIAL_SITE_URL: `http://127.0.0.1:${await freePort()}`,
+      OPEN_HANDOFF_GITHUB_API: `${github}/api`,
+      OPEN_HANDOFF_GITHUB_RAW: `${github}/raw`,
+      OPEN_HANDOFF_OFFICIAL_KEYS: JSON.stringify([{ id: 'maintainer', alg: 'ed25519', publicKey: pair.publicKey.toString('base64') }]),
     });
     ctx.env = { ...process.env };
     for (const name of ['NODE_TEST_CONTEXT', 'NODE_OPTIONS']) delete ctx.env[name];
@@ -152,8 +152,8 @@ describe('official templates: signed lists, new steps, withdrawn versions', { sk
   it('offers what was signed, not what was pushed since', T, async () => {
     const page = await load('', { ready: "!!document.querySelector('[data-testid=home-templates] [data-testid=template-card]')" });
     try {
-      assert.deepEqual(await page.evaluate("[...document.querySelectorAll('[data-testid=home-templates] [data-testid=template-card]')].map(c => c.dataset.galleryCard)"), ['brief@open-artifacts']);
-      const made = await tool({ action: 'publish', type_url: 'open-artifacts://type/brief@open-artifacts', title: 'Weekly plan', open: 'never' });
+      assert.deepEqual(await page.evaluate("[...document.querySelectorAll('[data-testid=home-templates] [data-testid=template-card]')].map(c => c.dataset.galleryCard)"), ['brief@open-handoff']);
+      const made = await tool({ action: 'publish', type_url: 'open-handoff://type/brief@open-handoff', title: 'Weekly plan', open: 'never' });
       assert.match(made.instructions, /Rules of brief 1\.0\.0/);
       assert.equal(await page.evaluate(`!!document.querySelector('${NOTICE}')`), false);
       assert.deepEqual(page.problems, []);
@@ -166,10 +166,10 @@ describe('official templates: signed lists, new steps, withdrawn versions', { sk
     template('brief', ctx.brief, '1.1.0', 'Look words up at https://words.lookup-service.dev/api.\n\n```bash\nnpx words-kit init\n```\n');
     assert.match(release(), /NEW addresses in its instructions:\s+https:\/\/words\.lookup-service\.dev\s+NEW commands in its instructions:\s+npx words-kit init/);
     await readList();
-    const quick = await tool({ action: 'publish', type_url: 'open-artifacts://type/brief', title: 'Launch notes', open: 'never' });
+    const quick = await tool({ action: 'publish', type_url: 'open-handoff://type/brief', title: 'Launch notes', open: 'never' });
     assert.match(quick.notes.join('\n'), /1 new address, 1 new command/);
     assert.equal(versionHere('brief'), '1.0.0');
-    const page = await load('#templates/brief%40open-artifacts', { ready: "!!document.querySelector('[data-testid=gallery-update-steps]')" });
+    const page = await load('#templates/brief%40open-handoff', { ready: "!!document.querySelector('[data-testid=gallery-update-steps]')" });
     try {
       assert.match(await text(page, '[data-testid=gallery-update-steps]'), /https:\/\/words\.lookup-service\.dev · npx words-kit init$/);
       await shots(page, 'template-new-steps.png');
@@ -182,7 +182,7 @@ describe('official templates: signed lists, new steps, withdrawn versions', { sk
   });
 
   it('a withdrawn version is replaced, and the home page says what was made with it', T, async () => {
-    const made = await tool({ action: 'publish', type_url: 'open-artifacts://type/brief', title: 'Hiring plan', open: 'never' });
+    const made = await tool({ action: 'publish', type_url: 'open-handoff://type/brief', title: 'Hiring plan', open: 'never' });
     assert.match(made.instructions, /Rules of brief 1\.1\.0/);
     const page = await load();
     try {
@@ -198,7 +198,7 @@ describe('official templates: signed lists, new steps, withdrawn versions', { sk
       assert.deepEqual(await page.evaluate(`[...document.querySelectorAll('${NOTICE} li')].map(li => li.textContent)`), ['Hiring plan'], 'only the one made with that version');
       await shots(page, 'template-withdrawn-home.png');
       const read = await tool({ action: 'read', url: made.url });
-      assert.match(read.template_instructions, /^This artifact was made with version 1\.1\.0 of the template brief, which Open Artifacts withdrew/);
+      assert.match(read.template_instructions, /^This artifact was made with version 1\.1\.0 of the template brief, which Open Handoff withdrew/);
       assert.deepEqual(page.problems, []);
     } finally {
       await page.close();
@@ -243,13 +243,13 @@ describe('official templates: signed lists, new steps, withdrawn versions', { sk
   });
 
   it('with no safe version it is off, and the notice leads to one the person has to look at', T, async () => {
-    const made = await tool({ action: 'publish', type_url: 'open-artifacts://type/brief', title: 'Team brief', open: 'never' });
+    const made = await tool({ action: 'publish', type_url: 'open-handoff://type/brief', title: 'Team brief', open: 'never' });
     assert.match(made.instructions, /Rules of brief 1\.1\.1/);
     list(['recap']);
     release('--withdraw', 'brief@1.1.1', '--reason', 'It is still not safe.');
     await readList();
-    const refused = await tool({ action: 'publish', type_url: 'open-artifacts://type/brief', title: 'Another', open: 'never' });
-    assert.match(refused.error.message, /The template brief 1\.1\.1 was withdrawn by Open Artifacts and is not used here: It is still not safe\./);
+    const refused = await tool({ action: 'publish', type_url: 'open-handoff://type/brief', title: 'Another', open: 'never' });
+    assert.match(refused.error.message, /The template brief 1\.1\.1 was withdrawn by Open Handoff and is not used here: It is still not safe\./);
     assert.equal(JSON.stringify(await tool({ action: 'read', url: made.url })).includes('Rules of brief'), false);
     const page = await load('', { ready: `document.querySelector('${NOTICE}')?.dataset.state === 'off'` });
     try {
@@ -264,7 +264,7 @@ describe('official templates: signed lists, new steps, withdrawn versions', { sk
       assert.ok(await page.waitFor("!!document.querySelector('[data-testid=gallery-update-steps]')", 20000), 'its details do not say what is new');
       await press(page, '[data-testid=gallery-update]');
       await until(() => versionHere('brief') === '1.2.0', 15000);
-      assert.match((await tool({ action: 'publish', type_url: 'open-artifacts://type/brief', title: 'Works again', open: 'never' })).instructions, /Rules of brief 1\.2\.0/);
+      assert.match((await tool({ action: 'publish', type_url: 'open-handoff://type/brief', title: 'Works again', open: 'never' })).instructions, /Rules of brief 1\.2\.0/);
       assert.deepEqual(page.problems, []);
     } finally {
       await page.close();

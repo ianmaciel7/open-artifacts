@@ -6,8 +6,8 @@
  * typed character.
  */
 
-import { FONT_SIZE_RANGE } from '@openartifactsai/slides-core';
-import { shortcutLetter } from '@openartifactsai/ui/keys';
+import { FONT_SIZE_RANGE } from '@openhandoff/slides-core';
+import { shortcutLetter } from '@openhandoff/ui/keys';
 import type { ModifiedKey } from './shortcut-keys.ts';
 
 /** Sizes the size menus offer and the size keys step through, in px. */

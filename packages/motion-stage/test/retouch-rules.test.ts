@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { parseRetouchedRecord } from '@openartifactsai/motion-core';
+import { parseRetouchedRecord } from '@openhandoff/motion-core';
 import { sampleLayers } from '../src/runtime/retouch/samples.ts';
 import { entriesOf, rulesText } from '../src/runtime/retouch/state.ts';
 

@@ -1,11 +1,11 @@
 /** Puts Export on the toolbar, and removes the frames of MOVs that pages now closed left on disk. */
 
-import { toast } from '@openartifactsai/ui';
+import { toast } from '@openhandoff/ui';
 import { uiText } from '../i18n/labels.ts';
 import { useExport } from './store.ts';
 import { watchInterruptedExport } from './session.ts';
 import { createElement } from 'react';
-import { sweepDiskFrames } from '@openartifactsai/motion-export';
+import { sweepDiskFrames } from '@openhandoff/motion-export';
 import { TOOLBAR_ORDER, registerToolbarItem } from '../transport/slots.ts';
 import { ExportButton } from './ExportButton.tsx';
 import { closeExport } from './run.ts';

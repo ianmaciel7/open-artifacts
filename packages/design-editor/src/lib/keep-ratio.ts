@@ -1,5 +1,5 @@
-import type { CanvasNote } from '@openartifactsai/design-core';
-import { attributeValue, type HtmlElement, type TemplateModel } from '@openartifactsai/dc';
+import type { CanvasNote } from '@openhandoff/design-core';
+import { attributeValue, type HtmlElement, type TemplateModel } from '@openhandoff/dc';
 import { lineElement } from './line-element.ts';
 
 /** The attribute an element keeps its Lock ratio choice in. */

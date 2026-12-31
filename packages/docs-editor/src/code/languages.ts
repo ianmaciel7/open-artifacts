@@ -1,6 +1,6 @@
 /** The languages a code block offers, how they read in the bar, and which grammar highlights each. */
-import { type LiveKind, liveKind } from '@openartifactsai/docs-core';
-import { uiFormat, uiText } from '@openartifactsai/ui/language';
+import { type LiveKind, liveKind } from '@openhandoff/docs-core';
+import { uiFormat, uiText } from '@openhandoff/ui/language';
 import { CODE_LANGUAGES, type CodeLanguage } from '../insert/languages.ts';
 
 export type { CodeLanguage, LiveKind };

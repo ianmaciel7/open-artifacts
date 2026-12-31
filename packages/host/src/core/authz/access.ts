@@ -12,7 +12,7 @@
  * Pure over the catalog: no Node APIs.
  */
 
-import { FOLDER_ID } from '@openartifactsai/protocol';
+import { FOLDER_ID } from '@openhandoff/protocol';
 import type { Catalog } from '../catalog/catalog.ts';
 import type { FolderFacts } from '../catalog/folders.ts';
 import type { Plugins } from '../plugins/registry.ts';

@@ -14,8 +14,8 @@
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { ArrowUp, FileText, Frame, LayoutGrid, MousePointer2, X } from 'lucide-react';
 import { useEffect, useRef, useState, type ClipboardEvent as ReactClipboardEvent, type DragEvent as ReactDragEvent, type KeyboardEvent as ReactKeyboardEvent } from 'react';
-import { ASK_TOO_LONG, askTooLong } from '@openartifactsai/editor-kit';
-import { cn, toast, isComposingKey } from '@openartifactsai/ui';
+import { ASK_TOO_LONG, askTooLong } from '@openhandoff/editor-kit';
+import { cn, toast, isComposingKey } from '@openhandoff/ui';
 import { isBoardMediaFile } from '../lib/media.ts';
 import { middleCut } from '../lib/middle-cut.ts';
 import { announce } from '../services/announce.ts';

@@ -7,9 +7,9 @@
  * `Object.values(ANNOTATE_WORDS)`, as it does for the video shrink words.
  */
 
-import { cutToBytes } from '@openartifactsai/motion-core/ink';
+import { cutToBytes } from '@openhandoff/motion-core/ink';
 import { uiText } from '../language.ts';
-import { annotationColorName } from '@openartifactsai/runtime';
+import { annotationColorName } from '@openhandoff/runtime';
 import type { AnnotationMark, AnnotationTarget } from './types.ts';
 
 export const ANNOTATE_WORDS = {

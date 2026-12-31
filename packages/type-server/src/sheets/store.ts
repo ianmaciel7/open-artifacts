@@ -34,7 +34,7 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { WorkspaceDirectory } from '@openartifactsai/protocol/workspace-files';
+import { WorkspaceDirectory } from '@openhandoff/protocol/workspace-files';
 import {
   AgentError,
   applyEdits,
@@ -98,9 +98,9 @@ import {
   xlsxPartsOf,
   xlsxRequest,
   chartCodeErrorText,
-} from '@openartifactsai/sheets-core';
-import { sheetsEngine } from '@openartifactsai/wasm-sheets/node';
-import type { AgentRequest } from '@openartifactsai/runtime/capabilities';
+} from '@openhandoff/sheets-core';
+import { sheetsEngine } from '@openhandoff/wasm-sheets/node';
+import type { AgentRequest } from '@openhandoff/runtime/capabilities';
 import { importFileName, looksLikeXlsx, MAX_IMPORT_BYTES, saveImport, zipXlsxParts } from './files.ts';
 import { writeAtomic } from '../write-atomic.ts';
 import { takeWriteLock } from '../write-lock.ts';

@@ -1,8 +1,8 @@
 /** The speaker notes under a slide of the grid: read as text, written in place after a click or Enter. */
 
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
-import { trimNotes } from '@openartifactsai/slides-core';
-import { cn } from '@openartifactsai/ui';
+import { trimNotes } from '@openhandoff/slides-core';
+import { cn } from '@openhandoff/ui';
 import { uiText } from '../../i18n/locale.ts';
 import { noteOffsetAt, notesMarkup, scrollIntoFrame } from '../../lib/notes-dom.ts';
 import { placeInWholeNotes } from '../../lib/notes-field.ts';

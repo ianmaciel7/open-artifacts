@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { flushSync } from 'react-dom';
-import type { CellWrittenFromAnInteractive } from '@openartifactsai/sheets-core';
+import type { CellWrittenFromAnInteractive } from '@openhandoff/sheets-core';
 import { Skeleton } from '../kit/skeleton.tsx';
 import { asThemeMode, VIEWER_FONT_ATTRIBUTE } from '../shell/root-theme.ts';
 import { useDocumentElementAttribute } from '../dom/use-document-element-attribute.ts';

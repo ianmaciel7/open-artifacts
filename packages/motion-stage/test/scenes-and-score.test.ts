@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { playSeconds } from '@openartifactsai/motion-core';
+import { playSeconds } from '@openhandoff/motion-core';
 import { HeldStore, heldKey } from '../src/runtime/held-store.ts';
 import { readScenes, sharedParts } from '../src/runtime/scenes/read.ts';
 import { recordScore } from '../src/runtime/score.ts';

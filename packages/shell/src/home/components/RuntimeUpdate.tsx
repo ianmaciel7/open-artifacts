@@ -1,15 +1,15 @@
 /**
- * The local Open Artifacts runtime's version check, update policy and self-update, as a store and its actions: the
- * library page's update panel and version dialog (`@openartifactsai/library-page`, through `library/page.ts`) draw it.
+ * The local Open Handoff runtime's version check, update policy and self-update, as a store and its actions: the
+ * library page's update panel and version dialog (`@openhandoff/library-page`, through `library/page.ts`) draw it.
  */
 
 import { create } from 'zustand';
-import { isNewer } from '@openartifactsai/library-page/library';
-import type { RuntimeStatus, RuntimeUpdatePolicy } from '@openartifactsai/protocol';
+import { isNewer } from '@openhandoff/library-page/library';
+import type { RuntimeStatus, RuntimeUpdatePolicy } from '@openhandoff/protocol';
 import { api, errorText } from '../../lib/api.ts';
 import { dismissedAfterStatus, runtimeCheckDue } from '../library/page.ts';
 
-const DISMISSED_KEY = 'open-artifacts.update.dismissed';
+const DISMISSED_KEY = 'open-handoff.update.dismissed';
 const AUTO_POLL_MS = 2_000;
 const AUTO_POLL_MAX = 30;
 const RESTART_POLL_MS = 400;
@@ -122,7 +122,7 @@ export async function loadRuntimeStatus(options?: { forceCheck?: boolean }): Pro
   }
 }
 
-/** Asks the daemon to check npm for a newer `@openartifactsai/cli` release now. */
+/** Asks the daemon to check npm for a newer `@openhandoff/cli` release now. */
 export async function checkForRuntimeUpdate(options?: { explicit?: boolean }): Promise<void> {
   if (useRuntimeUpdate.getState().checking) return;
   useRuntimeUpdate.setState({ checking: true });

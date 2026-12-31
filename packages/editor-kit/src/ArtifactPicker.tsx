@@ -6,7 +6,7 @@
 import { Autocomplete } from '@base-ui/react/autocomplete';
 import { ChevronLeft, Loader2 } from 'lucide-react';
 import { useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
-import { cn, isComposingKey } from '@openartifactsai/ui';
+import { cn, isComposingKey } from '@openhandoff/ui';
 import { ArtifactTypeIcon } from './artifact-icons.tsx';
 import { createArtifactPicker, type ArtifactChoice, type ArtifactPickerSource } from './artifact-picker.ts';
 import { uiText } from './language.ts';
@@ -53,7 +53,7 @@ export function ArtifactPicker({ source, onPick, inputRef, back, className }: Ar
         if (details.reason !== 'item-press') picker.type(next);
       }}
     >
-      <div className={cn('flex min-h-0 flex-col', className)} data-open-artifacts-artifact-picker="" onKeyDownCapture={holdTab}>
+      <div className={cn('flex min-h-0 flex-col', className)} data-open-handoff-artifact-picker="" onKeyDownCapture={holdTab}>
         {back ? (
           <button
             ref={backButton}

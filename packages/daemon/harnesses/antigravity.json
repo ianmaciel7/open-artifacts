@@ -5,11 +5,11 @@
   "agentMedia": ["image"],
   "level": "L2",
   "entry": "mcp",
-  "plugin": "open-artifacts",
+  "plugin": "open-handoff",
   "mcp": {
     "command": "node",
     "args": [
-      "${PLUGIN_ROOT}/skills/open-artifacts/scripts/open-artifacts.mjs",
+      "${PLUGIN_ROOT}/skills/open-handoff/scripts/open-handoff.mjs",
       "mcp",
       "--harness",
       "antigravity"
@@ -34,7 +34,7 @@
   },
   "nudge": {
     "command": [
-      "${env:OPEN_ARTIFACTS_ANTIGRAVITY_AGENTAPI}",
+      "${env:OPEN_HANDOFF_ANTIGRAVITY_AGENTAPI}",
       "~/.gemini/antigravity/bin/agentapi",
       [
         "~/AppData/Local/Programs/antigravity/resources/bin/language_server.exe",
@@ -66,7 +66,7 @@
   },
   "start": {
     "command": [
-      "${env:OPEN_ARTIFACTS_ANTIGRAVITY_AGENTAPI}",
+      "${env:OPEN_HANDOFF_ANTIGRAVITY_AGENTAPI}",
       "~/.gemini/antigravity/bin/agentapi",
       [
         "~/AppData/Local/Programs/antigravity/resources/bin/language_server.exe",
@@ -130,7 +130,7 @@
     "tools": "mcp",
     "commands": {
       "names": [
-        "open-artifacts"
+        "open-handoff"
       ]
     }
   },

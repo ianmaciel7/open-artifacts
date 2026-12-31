@@ -4,8 +4,8 @@
  * Backspace in front of the words under a table puts the caret in its last cell first. Over picked cells it deletes the
  * rows or columns that are picked whole.
  */
-import { isApplePlatform } from '@openartifactsai/editor-kit';
-import { isComposingKey } from '@openartifactsai/ui/keys';
+import { isApplePlatform } from '@openhandoff/editor-kit';
+import { isComposingKey } from '@openhandoff/ui/keys';
 import { GapCursor } from 'prosemirror-gapcursor';
 import { undoInputRule } from 'prosemirror-inputrules';
 import { type EditorState, NodeSelection, Plugin, Selection, TextSelection } from 'prosemirror-state';

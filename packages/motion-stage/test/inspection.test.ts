@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { BAND_TRACKS, filmSeconds, playSeconds } from '@openartifactsai/motion-core';
+import { BAND_TRACKS, filmSeconds, playSeconds } from '@openhandoff/motion-core';
 import { toolsFilm } from '../src/tools/film.ts';
 import { mostlyStill, narrationHolds } from '../src/tools/holds.ts';
 import { mixFindings, scoreFindings } from '../src/tools/listen.ts';

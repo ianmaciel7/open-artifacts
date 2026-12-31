@@ -2,7 +2,7 @@
  * A code block on the page. A plain one is its code, with its language and Copy at the corners. A live one (a table, a
  * formula, a preview, a diagram) shows its rendering; its source is closed until Source opens it under the rendering.
  */
-import { uiText } from '@openartifactsai/ui/language';
+import { uiText } from '@openhandoff/ui/language';
 import type { Node as PMNode } from 'prosemirror-model';
 import { NodeSelection, TextSelection } from 'prosemirror-state';
 import type { Decoration, DecorationSource, EditorView, NodeView, ViewMutationRecord } from 'prosemirror-view';

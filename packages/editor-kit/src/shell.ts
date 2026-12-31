@@ -1,5 +1,5 @@
 /**
- * The bridge to an Open Artifacts Shell framing the page.
+ * The bridge to an Open Handoff Shell framing the page.
  *
  * The Shell draws the shared top bar (save state, comments, export, Ask)
  * from one report the page sends whole. An editor builds that report one of
@@ -16,7 +16,7 @@
  */
 
 import { create, type StoreApi, type UseBoundStore } from 'zustand';
-import type { ChromeCommand, ChromeDraw, ChromeExportItem, ChromeReport, ShellConnection } from '@openartifactsai/runtime';
+import type { ChromeCommand, ChromeDraw, ChromeExportItem, ChromeReport, ShellConnection } from '@openhandoff/runtime';
 
 /** The agent part of a report, from the agent status every editor watches. */
 export function agentChrome(status: { available: boolean; busy: boolean }): NonNullable<ChromeReport['agent']> {

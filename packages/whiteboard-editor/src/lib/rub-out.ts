@@ -24,7 +24,7 @@ import {
   type ElementId,
   type Point,
   type StrokeElement,
-} from '@openartifactsai/whiteboard-core';
+} from '@openhandoff/whiteboard-core';
 
 /** The shortest piece kept, board pixels. */
 export const SHORTEST_PIECE = 1.5;

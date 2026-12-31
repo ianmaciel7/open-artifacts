@@ -1,4 +1,4 @@
-import type { ScoreData, ScoreEvent } from '@openartifactsai/motion-core';
+import type { ScoreData, ScoreEvent } from '@openhandoff/motion-core';
 
 /**
  * The score's drum hits, for pictures that hit with their music: `kit.hits`, `kit.bounce` and `kit.slam`. They are

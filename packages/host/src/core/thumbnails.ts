@@ -10,7 +10,7 @@
  * list that is open is told to read again (`thumbnails-changed`) when what it showed is no longer so.
  */
 
-import { LIBRARY_ROUTES } from '@openartifactsai/protocol';
+import { LIBRARY_ROUTES } from '@openhandoff/protocol';
 import type { Catalog } from './catalog/catalog.ts';
 import type { HostEvents } from './events.ts';
 import type { ArtifactRow } from './types.ts';
@@ -44,7 +44,7 @@ export interface PagePictures {
 export function thumbnailOf(row: ArtifactRow): { thumbnail: string | null; thumbnailDark?: true } {
   if (row.type !== PAGE_TYPE || row.trashedAt !== null || !row.thumbnail) return { thumbnail: null };
   const query = new URLSearchParams({ id: row.id, v: row.thumbnail });
-  return { thumbnail: `/api/open-artifacts.${LIBRARY_ROUTES.thumbnail}?${query}`, ...(row.thumbnail.includes('-') ? { thumbnailDark: true } : {}) };
+  return { thumbnail: `/api/open-handoff.${LIBRARY_ROUTES.thumbnail}?${query}`, ...(row.thumbnail.includes('-') ? { thumbnailDark: true } : {}) };
 }
 
 /** What {@link PageThumbnails.look} needs of a request. */

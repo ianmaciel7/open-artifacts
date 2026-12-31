@@ -1,7 +1,7 @@
 /** Editing a dropdown list: its name, and its options' names, colours and order; saved options retire, new ones go. */
-import { ChromeButton, SwatchRow } from '@openartifactsai/editor-kit/react';
-import { Button, cn, isComposingKey } from '@openartifactsai/ui';
-import { uiText } from '@openartifactsai/ui/language';
+import { ChromeButton, SwatchRow } from '@openhandoff/editor-kit/react';
+import { Button, cn, isComposingKey } from '@openhandoff/ui';
+import { uiText } from '@openhandoff/ui/language';
 import { ArrowLeft, GripVertical, Plus, Trash2, X } from 'lucide-react';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { type Draft, type DraftOption, addDraftOption, moveDraftOption, shownPlace } from './dropdown-model.ts';

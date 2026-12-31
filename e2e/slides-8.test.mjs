@@ -11,14 +11,14 @@ import { pickExport } from './lib/export-panel.mjs';
 import { png, until } from './lib/http.mjs';
 import { browserOff, install, removeTmp, skipFor, tmpDir, typePath } from './lib/target.mjs';
 
-const EDIT = '[data-open-artifacts-mode="edit"]';
+const EDIT = '[data-open-handoff-mode="edit"]';
 const SHOW = '[role="dialog"][aria-label="Presentation"]';
-const node = at => `document.querySelector('${EDIT} [data-open-artifacts-path="${at}"]')`;
+const node = at => `document.querySelector('${EDIT} [data-open-handoff-path="${at}"]')`;
 const button = name => `[...document.querySelectorAll('button')].find(b => (b.getAttribute('aria-label') ?? b.textContent).trim() === ${JSON.stringify(name)})`;
 const toasts = `[...document.querySelectorAll('[data-toast]')].map(el => el.textContent).join('|')`;
 /** The slide of a show: not the one leaving, nor one that opens ahead. */
-const onShow = id => `document.querySelector('${SHOW} [data-open-artifacts-mode="present"][data-open-artifacts-slide="${id}"]')`;
-const shown = at => `document.querySelector('${SHOW} [data-open-artifacts-mode="present"] [data-open-artifacts-path="${at}"]')`;
+const onShow = id => `document.querySelector('${SHOW} [data-open-handoff-mode="present"][data-open-handoff-slide="${id}"]')`;
+const shown = at => `document.querySelector('${SHOW} [data-open-handoff-mode="present"] [data-open-handoff-path="${at}"]')`;
 /** How much of an element is seen, with what holds it. */
 const opacity = element => `(at => { let seen = 1; for (let el = at; el; el = el.parentElement) { const s = getComputedStyle(el); seen *= s.visibility === 'hidden' ? 0 : Number(s.opacity); } return seen; })(${element})`;
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -28,7 +28,7 @@ describe('slides shows, live artifacts and saving', { skip: skipFor('slides') ||
   let browser, run, mac;
   before(async () => {
     const home = tmpDir('slides-use-home');
-    run = cli(install(typePath('slides')).dir, { HOME: home, OPEN_ARTIFACTS_TYPE_SERVER_HOME: tmpDir('slides-use-state') });
+    run = cli(install(typePath('slides')).dir, { HOME: home, OPEN_HANDOFF_TYPE_SERVER_HOME: tmpDir('slides-use-state') });
     browser = await launch();
   });
   after(async () => {
@@ -68,7 +68,7 @@ describe('slides shows, live artifacts and saving', { skip: skipFor('slides') ||
   async function deck(t, slides, { slide = Object.keys(slides)[0], query = '', ...options } = {}) {
     const files = await deckFiles(t, slides, options);
     const open = async (at = slide) => {
-      const tab = await browser.load(new URL(`index.html?lang=en${query}#slide-~${at}`, files.url).href, { ready: `!!document.querySelector('${EDIT}[data-open-artifacts-slide="${at}"]')` });
+      const tab = await browser.load(new URL(`index.html?lang=en${query}#slide-~${at}`, files.url).href, { ready: `!!document.querySelector('${EDIT}[data-open-handoff-slide="${at}"]')` });
       files.tabs.push(tab);
       mac ??= await tab.evaluate("navigator.platform.includes('Mac')");
       return tab;
@@ -136,12 +136,12 @@ describe('slides shows, live artifacts and saving', { skip: skipFor('slides') ||
     it('has the slide on screen in the page once, as it opens, turns back and forth and is changed on disk', async t => {
       const moving = id => `<section id="${id}" data-transition="push"><h1 style="position:absolute;left:160px;top:100px;width:1400px">${id}</h1>${text('Point', 400, 'data-build-in="fade"')}</section>`;
       const { page, write } = await deck(t, { one: moving('one'), two: moving('two'), three: moving('three') });
-      const copies = id => page.evaluate(`document.querySelectorAll('${SHOW} [data-open-artifacts-slide="${id}"]').length`);
+      const copies = id => page.evaluate(`document.querySelectorAll('${SHOW} [data-open-handoff-slide="${id}"]').length`);
       await show(page, 'one');
       assert.equal(await copies('one'), 1);
       for (const key of ['ArrowRight', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'ArrowRight']) await page.press(key);
       await turnsTo(page, 'two');
-      assert.ok(await page.waitFor(`window === top && document.querySelectorAll('${SHOW} [data-open-artifacts-slide]').length === 1`, 4000), 'a slide that left stayed in the page');
+      assert.ok(await page.waitFor(`window === top && document.querySelectorAll('${SHOW} [data-open-handoff-slide]').length === 1`, 4000), 'a slide that left stayed in the page');
       write('two', `<h1 style="position:absolute;left:160px;top:100px;width:1400px">Rewritten</h1>`);
       assert.ok(await page.waitFor(`${onShow('two')}?.textContent.includes('Rewritten')`, 8000), 'the change on disk did not reach the show');
       assert.equal(await copies('two'), 1);
@@ -202,7 +202,7 @@ describe('slides shows, live artifacts and saving', { skip: skipFor('slides') ||
         await page.press('Escape');
         assert.ok(await page.waitFor(`window === top && !document.querySelector('${SHOW}')`), 'the show did not end');
         assert.ok(await page.waitFor(`document.activeElement === ${present}`, 3000), `opened ${opened}, the keyboard is on ${await page.evaluate('document.activeElement.outerHTML.slice(0, 80)')}`);
-        assert.equal(await page.evaluate(`document.querySelector('${EDIT}').getAttribute('data-open-artifacts-slide')`), to);
+        assert.equal(await page.evaluate(`document.querySelector('${EDIT}').getAttribute('data-open-handoff-slide')`), to);
       }
       assert.deepEqual(page.problems, []);
     });
@@ -252,7 +252,7 @@ describe('slides shows, live artifacts and saving', { skip: skipFor('slides') ||
       const { page } = await deck(t, { one: '<div data-href="#three" aria-label="To the end" style="position:absolute;left:200px;top:200px;width:400px;height:300px;background:#2255aa"></div>', two: '<h1>Two</h1>', three: '<h1>Three</h1>', four: '<h1>Four</h1>' });
       await show(page, 'one');
       await page.press('Tab');
-      assert.ok(await page.waitFor(`document.activeElement?.closest('[data-open-artifacts-path="0"]') && ${onShow('one')}.contains(document.activeElement)`, 3000), 'Tab did not reach the object');
+      assert.ok(await page.waitFor(`document.activeElement?.closest('[data-open-handoff-path="0"]') && ${onShow('one')}.contains(document.activeElement)`, 3000), 'Tab did not reach the object');
       await page.press('Enter');
       await turnsTo(page, 'three', 'Enter did not follow it');
       await page.press('ArrowRight');
@@ -340,7 +340,7 @@ describe('slides shows, live artifacts and saving', { skip: skipFor('slides') ||
       await page.cdp('Emulation.setDeviceMetricsOverride', { width: 1200, height: 860, deviceScaleFactor: 1, mobile: false });
       await show(page, 'one');
       await page.press('ArrowRight');
-      assert.ok(await page.waitFor(`document.querySelectorAll('${SHOW} [data-open-artifacts-slide]').length === 2 && document.getAnimations().some(a => a.effect.getComputedTiming().duration > 300)`, 3000), 'no transition ran');
+      assert.ok(await page.waitFor(`document.querySelectorAll('${SHOW} [data-open-handoff-slide]').length === 2 && document.getAnimations().some(a => a.effect.getComputedTiming().duration > 300)`, 3000), 'no transition ran');
       assert.ok(await holdHalfway(page) > 0);
       const [top, edge, inside] = await windowColours(page, [[60, 4], [60, 855], [60, 200]]);
       assert.deepEqual([top, edge], [inside, inside], 'the bars show during the transition');
@@ -356,7 +356,7 @@ describe('slides shows, live artifacts and saving', { skip: skipFor('slides') ||
       await show(page, 'one');
       await pause(1500);
       await page.press('ArrowRight');
-      const left = `document.querySelector('${SHOW} [aria-hidden="true"] [data-open-artifacts-slide="one"]')`;
+      const left = `document.querySelector('${SHOW} [aria-hidden="true"] [data-open-handoff-slide="one"]')`;
       assert.ok(await page.waitFor(left, 2000), 'no transition ran');
       await holdHalfway(page);
       assert.deepEqual(await page.evaluate(`[${left}.querySelectorAll('iframe').length, !!${left}.querySelector('img')?.naturalWidth]`), [0, true]);
@@ -372,7 +372,7 @@ describe('slides shows, live artifacts and saving', { skip: skipFor('slides') ||
       tight: `<section id="tight" style="padding:128px"><div style="display:flex;gap:96px"><p style="flex:1;height:200px">${long}</p><p style="flex:1">Short</p></div></section>`,
       column: `<section id="column" style="display:flex;flex-direction:column;padding:128px"><p style="font-size:60px">${long.repeat(2)}</p></section>`,
     });
-    const sizes = (id, tag = 'p') => `[...document.querySelectorAll('${EDIT}[data-open-artifacts-slide="${id}"] ${tag}')].map(el => parseFloat(getComputedStyle(el).fontSize))`;
+    const sizes = (id, tag = 'p') => `[...document.querySelectorAll('${EDIT}[data-open-handoff-slide="${id}"] ${tag}')].map(el => parseFloat(getComputedStyle(el).fontSize))`;
     const at = async id => {
       await page.evaluate(`location.hash = '#slide-~${id}'`);
       assert.ok(await page.waitFor(`${sizes(id)}.length > 0`, 8000), id + ' did not open');
@@ -401,8 +401,8 @@ describe('slides shows, live artifacts and saving', { skip: skipFor('slides') ||
   });
 
   describe('in the app', () => {
-    const STAGE = '[data-open-artifacts-stage]';
-    const FRAME = `document.querySelector('${STAGE} iframe[data-open-artifacts-card]')`;
+    const STAGE = '[data-open-handoff-stage]';
+    const FRAME = `document.querySelector('${STAGE} iframe[data-open-handoff-card]')`;
     let daemon, state, api, previous, downloads, budget;
     before(async () => {
       const home = tmpDir('slides-use-person');
@@ -411,11 +411,11 @@ describe('slides shows, live artifacts and saving', { skip: skipFor('slides') ||
       const overrides = {
         // What is exported is saved in this person's Downloads.
         HOME: home,
-        OPEN_ARTIFACTS_HOME: tmpDir('slides-use-daemon'),
-        OPEN_ARTIFACTS_TYPE_SERVER_HOME: tmpDir('slides-use-servers'),
-        OPEN_ARTIFACTS_USER_TYPES: tmpDir('slides-use-types'),
-        OPEN_ARTIFACTS_BROWSER: 'none',
-        OPEN_ARTIFACTS_CHROME: process.env.OPEN_ARTIFACTS_CHROME,
+        OPEN_HANDOFF_HOME: tmpDir('slides-use-daemon'),
+        OPEN_HANDOFF_TYPE_SERVER_HOME: tmpDir('slides-use-servers'),
+        OPEN_HANDOFF_USER_TYPES: tmpDir('slides-use-types'),
+        OPEN_HANDOFF_BROWSER: 'none',
+        OPEN_HANDOFF_CHROME: process.env.OPEN_HANDOFF_CHROME,
       };
       previous = Object.fromEntries(Object.keys(overrides).map(key => [key, process.env[key]]));
       for (const [key, value] of Object.entries(overrides)) if (value !== undefined) process.env[key] = value;
@@ -440,7 +440,7 @@ describe('slides shows, live artifacts and saving', { skip: skipFor('slides') ||
     const slideFile = (url, id) => fs.readFileSync(path.join(rootOf(url), 'project/slides', id + '.html'), 'utf8');
     async function make(title, slides) {
       const made = await api(state, 'tools.call', {
-        name: 'Artifact', arguments: { action: 'publish', type_url: 'open-artifacts://type/slides', title },
+        name: 'Artifact', arguments: { action: 'publish', type_url: 'open-handoff://type/slides', title },
         caller: { harness: 'e2e', session: 'slides-use', workspace: tmpDir('slides-use-workspace') },
       });
       assert.equal(made.error, undefined, JSON.stringify(made.error));
@@ -462,19 +462,19 @@ describe('slides shows, live artifacts and saving', { skip: skipFor('slides') ||
     }
     /** What the page the expression is about answers: the shell, the deck in it or a deck in that. */
     const first = async (page, expr) => (await page.evaluateAll(expr)).find(value => value !== undefined && value !== null && value !== false);
-    const inBudget = expr => `location.search.includes('open_artifacts_id=${budget.split('/').at(-1)}') && (${expr})`;
+    const inBudget = expr => `location.search.includes('open_handoff_id=${budget.split('/').at(-1)}') && (${expr})`;
     /** Where the middle of an element of the shell or the deck in it is on the page. */
     async function middleOf(page, element) {
       assert.ok(await page.waitFor(`!!(${element})`, 8000), `not there: ${element}`);
       const inside = await first(page, `(el => { el?.scrollIntoViewIfNeeded(); const r = el?.getBoundingClientRect(); return r && [r.x + r.width / 2, r.y + r.height / 2]; })(${element})`);
-      const [x, y] = await page.evaluate(`(r => r ? [r.left, r.top] : [0, 0])(document.querySelector('iframe[name="open-artifacts-shell"]')?.getBoundingClientRect())`);
+      const [x, y] = await page.evaluate(`(r => r ? [r.left, r.top] : [0, 0])(document.querySelector('iframe[name="open-handoff-shell"]')?.getBoundingClientRect())`);
       return [x + inside[0], y + inside[1]];
     }
     const press = async (page, element) => page.click(...await middleOf(page, element));
     /** Selects the live artifact on the slide, then goes into it. */
     async function goInto(page) {
       assert.ok(await page.waitFor(FRAME, 15000), 'nothing live on the slide');
-      assert.ok(await page.waitFor(inBudget(`!!document.querySelector('[data-open-artifacts-slide]')`), 15000), 'its deck did not open');
+      assert.ok(await page.waitFor(inBudget(`!!document.querySelector('[data-open-handoff-slide]')`), 15000), 'its deck did not open');
       await press(page, FRAME);
       assert.ok(await page.waitFor(`${FRAME}?.style.pointerEvents === 'auto'`, 8000), 'it was not selected');
       await pause(700);
@@ -482,7 +482,7 @@ describe('slides shows, live artifacts and saving', { skip: skipFor('slides') ||
       assert.ok(await page.waitFor(`!!${FRAME} && document.activeElement === ${FRAME}`, 5000), 'the pointer did not go into it');
       assert.ok(await page.waitFor(inBudget('document.hasFocus()'), 5000), 'the keyboard did not go into it');
     }
-    const thumb = n => `document.querySelectorAll('[data-open-artifacts-thumbs] [data-slide-index]')[${n}]`;
+    const thumb = n => `document.querySelectorAll('[data-open-handoff-thumbs] [data-slide-index]')[${n}]`;
     const startShow = async page => {
       await press(page, `document.querySelector('${STAGE}')`);
       await page.press('Enter', { meta: mac, ctrl: !mac });
@@ -519,7 +519,7 @@ describe('slides shows, live artifacts and saving', { skip: skipFor('slides') ||
       await press(page, `[...document.querySelectorAll('[role^="menuitem"]')].find(el => el.textContent.trim() === 'Artifact')`);
       assert.ok(await page.waitFor(`document.activeElement?.getAttribute('aria-label') === 'Search by title or paste a link'`, 5000), 'the search field was not ready to type in');
       await page.type('budget');
-      const row = `[...document.querySelectorAll('[data-open-artifacts-artifact-picker] [role="option"]')].find(el => el.textContent.trim() === 'Budget review')`;
+      const row = `[...document.querySelectorAll('[data-open-handoff-artifact-picker] [role="option"]')].find(el => el.textContent.trim() === 'Budget review')`;
       assert.ok(await page.waitFor(row, 8000), 'it was not found');
       await press(page, row);
       assert.ok(await page.waitFor(inBudget(`document.body.innerText.includes('Totals')`), 15000), 'it did not open on the slide');
@@ -549,7 +549,7 @@ describe('slides shows, live artifacts and saving', { skip: skipFor('slides') ||
       await press(page, `[...document.querySelectorAll('[role="dialog"] [role="option"]')].find(el => el.textContent.trim() === 'Artifact')`);
       assert.ok(await page.waitFor(`document.activeElement?.getAttribute('aria-label') === 'Search by title or paste a link'`, 5000), 'no search in the dialog');
       await page.type('budget');
-      assert.ok(await page.waitFor(`!!document.querySelector('[data-open-artifacts-artifact-picker] [role="option"][data-highlighted]')`, 8000), 'nothing found');
+      assert.ok(await page.waitFor(`!!document.querySelector('[data-open-handoff-artifact-picker] [role="option"][data-highlighted]')`, 8000), 'nothing found');
       await page.press('Enter');
       assert.ok(await until(() => order().length === 2, 8000), 'no slide from the dialog');
       await saved(url, order()[1], whole, 'it does not fill the slide');
@@ -563,7 +563,7 @@ describe('slides shows, live artifacts and saving', { skip: skipFor('slides') ||
       await press(page, `[...document.querySelectorAll('[role^="menuitem"]')].find(el => el.textContent.trim() === 'Artifact')`);
       assert.ok(await page.waitFor(`document.activeElement?.getAttribute('aria-label') === 'Search by title or paste a link'`, 5000), 'no search');
       await page.type('budget');
-      assert.ok(await page.waitFor(`!!document.querySelector('[data-open-artifacts-artifact-picker] [role="option"][data-highlighted]')`, 8000), 'nothing found');
+      assert.ok(await page.waitFor(`!!document.querySelector('[data-open-handoff-artifact-picker] [role="option"][data-highlighted]')`, 8000), 'nothing found');
       await page.press('Enter');
       const seen = `!!${FRAME}?.checkVisibility({ visibilityProperty: true, opacityProperty: true })`;
       assert.ok(await page.waitFor(seen, 15000), 'it is not live on the slide');
@@ -606,16 +606,16 @@ describe('slides shows, live artifacts and saving', { skip: skipFor('slides') ||
       await goInto(page);
       const before = await page.evaluate('history.length');
       await page.evaluateAll(inBudget('window.kept = true'));
-      const showing = id => page.waitFor(inBudget(`window.kept && document.querySelector('[data-open-artifacts-slide]')?.dataset.openArtifactsSlide === '${id}'`), 5000);
+      const showing = id => page.waitFor(inBudget(`window.kept && document.querySelector('[data-open-handoff-slide]')?.dataset.openHandoffSlide === '${id}'`), 5000);
       for (const id of ['blue', 'green']) {
-        for (let presses = 0; presses < 4 && !await first(page, inBudget(`document.querySelector('[data-open-artifacts-slide]')?.dataset.openArtifactsSlide === '${id}'`)); presses++) {
+        for (let presses = 0; presses < 4 && !await first(page, inBudget(`document.querySelector('[data-open-handoff-slide]')?.dataset.openHandoffSlide === '${id}'`)); presses++) {
           await page.press('ArrowRight');
           await pause(150);
         }
         assert.ok(await showing(id), `it was not turned to ${id}`);
         await saved(url, 'one', new RegExp(`#slide-~${id}"`), 'the link did not follow');
       }
-      await press(page, `document.querySelector('${STAGE} [data-open-artifacts-path="0"]')`);
+      await press(page, `document.querySelector('${STAGE} [data-open-handoff-path="0"]')`);
       await page.press('z', { meta: mac, ctrl: !mac });
       await saved(url, 'one', /#slide-~red"/, 'one undo did not go back to the first slide');
       assert.ok(await showing('red'), 'the deck was opened again or stayed where it was');
@@ -626,8 +626,8 @@ describe('slides shows, live artifacts and saving', { skip: skipFor('slides') ||
     it('keeps the tools of a live deck away in a card too small for them', async t => {
       const url = await make('Host', { one: live(budget, [100, 200, 340, 230], 'edit') + live(budget, [500, 200, 900, 600], 'edit') });
       const page = await open(t, url);
-      const frame = at => `document.querySelectorAll('${STAGE} iframe[data-open-artifacts-card="edit"]')[${at}]`;
-      const tools = `[...document.querySelectorAll('[data-open-artifacts-toolbar]')].some(el => el.checkVisibility({ opacityProperty: true, visibilityProperty: true }))`;
+      const frame = at => `document.querySelectorAll('${STAGE} iframe[data-open-handoff-card="edit"]')[${at}]`;
+      const tools = `[...document.querySelectorAll('[data-open-handoff-toolbar]')].some(el => el.checkVisibility({ opacityProperty: true, visibilityProperty: true }))`;
       const ready = small => inBudget(`document.documentElement.hasAttribute('data-slide-card-small') === ${small} && document.documentElement.dataset.slideCard`);
       for (const [at, small] of [[0, true], [1, false]]) {
         assert.ok(await page.waitFor(`${ready(small)} === 'away'`, 15000), `card ${at + 1} did not open`);
@@ -646,9 +646,9 @@ describe('slides shows, live artifacts and saving', { skip: skipFor('slides') ||
       const page = await open(t, url);
       await startShow(page);
       const frame = `document.querySelector('${SHOW} iframe')`;
-      assert.ok(await page.waitFor(inBudget(`!!document.querySelector('[data-open-artifacts-inline-view] [data-open-artifacts-slide]')`), 15000), 'the next slide did not open ahead');
+      assert.ok(await page.waitFor(inBudget(`!!document.querySelector('[data-open-handoff-inline-view] [data-open-handoff-slide]')`), 15000), 'the next slide did not open ahead');
       await page.evaluateAll(`${frame} && (${frame}.kept = true)`);
-      const words = `(document.querySelector('[data-open-artifacts-inline-view]') ? [...document.querySelectorAll('[data-open-artifacts-inline-view] p[data-open-artifacts-path]')].filter(el => ${opacity('el')} > 0.99).map(el => el.textContent.trim()).join(' ') : undefined)`;
+      const words = `(document.querySelector('[data-open-handoff-inline-view]') ? [...document.querySelectorAll('[data-open-handoff-inline-view] p[data-open-handoff-path]')].filter(el => ${opacity('el')} > 0.99).map(el => el.textContent.trim()).join(' ') : undefined)`;
       const at = async (slide, said, how) => {
         assert.ok(await page.waitFor(`${onShow(slide)}`, 5000), `${how}: slide ${slide} is not on`);
         if (said) assert.ok(await page.waitFor(inBudget(`${words} === ${JSON.stringify(said)}`), 5000), `${how}: ${JSON.stringify(await page.evaluateAll(words))}`);
@@ -667,7 +667,7 @@ describe('slides shows, live artifacts and saving', { skip: skipFor('slides') ||
         await at(slide, said, 'back');
         if (said !== 'Costs') continue;
         await page.evaluateAll(`${frame}?.focus()`);
-        assert.ok(await page.waitFor(inBudget(`!!document.querySelector('[data-open-artifacts-slide]') && document.hasFocus()`), 5000), 'the deck did not take the keyboard');
+        assert.ok(await page.waitFor(inBudget(`!!document.querySelector('[data-open-handoff-slide]') && document.hasFocus()`), 5000), 'the deck did not take the keyboard');
         await page.press('Escape');
         assert.ok(await page.waitFor(`document.activeElement?.matches('[data-presenter-frame]')`, 5000), 'Escape did not come back out');
       }
@@ -684,8 +684,8 @@ describe('slides shows, live artifacts and saving', { skip: skipFor('slides') ||
       await page.press('Tab');
       assert.ok(await page.waitFor(stop, 5000), 'Tab did not stop at it');
       assert.equal(await first(page, `document.activeElement?.matches('[data-presenter-frame]') && document.activeElement.getAttribute('aria-label')`), 'Budget review, interact');
-      assert.ok(await page.waitFor(inBudget(`!!document.querySelector('[data-open-artifacts-inline-view] [data-open-artifacts-slide]')`), 15000));
-      const showing = id => inBudget(`document.hasFocus() && document.querySelector('[data-open-artifacts-slide]')?.dataset.openArtifactsSlide === '${id}'`);
+      assert.ok(await page.waitFor(inBudget(`!!document.querySelector('[data-open-handoff-inline-view] [data-open-handoff-slide]')`), 15000));
+      const showing = id => inBudget(`document.hasFocus() && document.querySelector('[data-open-handoff-slide]')?.dataset.openHandoffSlide === '${id}'`);
       for (const [from, to] of [['red', 'blue'], ['blue', 'green']]) {
         await page.press('Enter');
         assert.ok(await page.waitFor(showing(from), 5000), 'Enter did not go into it');
@@ -702,7 +702,7 @@ describe('slides shows, live artifacts and saving', { skip: skipFor('slides') ||
 
     it('steps through a deck on a slide from the keyboard once the pointer is in it', async t => {
       const url = await make('Host', { one: live(budget) });
-      const words = `[...document.querySelectorAll('[data-open-artifacts-inline-view] p[data-open-artifacts-path]')].filter(el => ${opacity('el')} > 0.99).map(el => el.textContent.trim()).join(' ')`;
+      const words = `[...document.querySelectorAll('[data-open-handoff-inline-view] p[data-open-handoff-path]')].filter(el => ${opacity('el')} > 0.99).map(el => el.textContent.trim()).join(' ')`;
       const pager = name => `document.querySelector('[data-slide-pager] button[aria-label="${name}"]')`;
       const page = await open(t, url);
       const says = async (expected, how) => assert.ok(await page.waitFor(inBudget(`${words} === ${JSON.stringify(expected)}`), 5000), `${how}: ${JSON.stringify(await page.evaluateAll(inBudget(words)))}`);
@@ -755,13 +755,13 @@ describe('slides shows, live artifacts and saving', { skip: skipFor('slides') ||
       await api(state, 'artifacts.update', { url: plans, title: 'Plans for spring' });
       const page = await open(t, url, { ignore: [/HTTP 409: .*artifact-picture/] });
       await page.evaluateAll(`window.print = () => { window.printed = [...document.querySelectorAll('[data-print-slide]')].map(el => el.textContent); }`);
-      process.env.OPEN_ARTIFACTS_CHROME = '/nowhere';
+      process.env.OPEN_HANDOFF_CHROME = '/nowhere';
       try {
         await pickExport(page, 'Print\u2026');
         assert.ok(await page.waitFor('window.printed?.length === 1', 30_000), 'nothing was printed');
       } finally {
-        if (previous.OPEN_ARTIFACTS_CHROME === undefined) delete process.env.OPEN_ARTIFACTS_CHROME;
-        else process.env.OPEN_ARTIFACTS_CHROME = previous.OPEN_ARTIFACTS_CHROME;
+        if (previous.OPEN_HANDOFF_CHROME === undefined) delete process.env.OPEN_HANDOFF_CHROME;
+        else process.env.OPEN_HANDOFF_CHROME = previous.OPEN_HANDOFF_CHROME;
       }
       const [printed] = await first(page, 'window.printed');
       assert.match(printed, /Plans for spring/);
@@ -774,19 +774,19 @@ describe('slides shows, live artifacts and saving', { skip: skipFor('slides') ||
         start: '<h2 data-starter="Heading">Heading</h2><ul data-starter="First point|Second point|Third point"><li>Rent goes up</li><li>Second point</li><li>Third point</li></ul>',
       });
       const page = await open(t, url);
-      const words = at => `[...document.querySelectorAll('${at} [data-open-artifacts-path]')].map(el => el.innerText.trim()).filter(Boolean).join('|')`;
+      const words = at => `[...document.querySelectorAll('${at} [data-open-handoff-path]')].map(el => el.innerText.trim()).filter(Boolean).join('|')`;
       const canvas = await first(page, `document.querySelector('${EDIT}') && ${words(EDIT)}`);
       for (const line of ['Heading', 'Rent goes up', 'Second point', 'Third point']) assert.ok(canvas.includes(line), canvas);
-      assert.deepEqual(await first(page, `document.querySelector('${EDIT}') && [...document.querySelectorAll('${EDIT} [data-open-artifacts-hint]')].map(el => el.textContent)`), ['Heading', 'Second point', 'Third point']);
+      assert.deepEqual(await first(page, `document.querySelector('${EDIT}') && [...document.querySelectorAll('${EDIT} [data-open-handoff-hint]')].map(el => el.textContent)`), ['Heading', 'Second point', 'Third point']);
       await startShow(page);
-      const seen = await first(page, `document.querySelector('${SHOW}') && document.querySelector('${SHOW} [data-open-artifacts-slide]').innerText`);
+      const seen = await first(page, `document.querySelector('${SHOW}') && document.querySelector('${SHOW} [data-open-handoff-slide]').innerText`);
       assert.match(seen, /Rent goes up/);
       assert.doesNotMatch(seen, /Heading|Second point|Third point/);
       await page.press('Escape');
       const html = Buffer.from(await exported(page, 'Web page (.html)', '.html'), 'base64').toString();
       const file = path.join(tmpDir('slides-use-html'), 'plans.html');
       fs.writeFileSync(file, html);
-      const player = await browser.load(pathToFileURL(file).href, { ready: `document.querySelector('.open-artifacts-on')` });
+      const player = await browser.load(pathToFileURL(file).href, { ready: `document.querySelector('.open-handoff-on')` });
       t.after(() => player.close());
       const page1 = await player.evaluate('document.body.innerText');
       assert.match(page1, /Rent goes up/);
@@ -864,9 +864,9 @@ describe('slides shows, live artifacts and saving', { skip: skipFor('slides') ||
       assert.ok(await page.evaluate(`${said} && document.activeElement === ${button('Try again')}`), 'the message or the button left while it tries');
       await page.evaluate('window.answer()');
       assert.ok(await page.waitFor(`!!document.querySelector('${EDIT}')`, 8000), 'the deck did not open');
-      assert.ok(await page.waitFor(`!!document.activeElement.closest('[data-open-artifacts-stage]')`, 3000), await page.evaluate('document.activeElement.outerHTML.slice(0, 200)'));
+      assert.ok(await page.waitFor(`!!document.activeElement.closest('[data-open-handoff-stage]')`, 3000), await page.evaluate('document.activeElement.outerHTML.slice(0, 200)'));
       await page.press('ArrowRight');
-      assert.ok(await page.waitFor(`document.querySelector('${EDIT}[data-open-artifacts-slide="two"]')`, 3000), 'the arrows do not turn the slides');
+      assert.ok(await page.waitFor(`document.querySelector('${EDIT}[data-open-handoff-slide="two"]')`, 3000), 'the arrows do not turn the slides');
       assert.deepEqual(page.problems, []);
     });
   });
@@ -919,7 +919,7 @@ describe('slides shows, live artifacts and saving', { skip: skipFor('slides') ||
         one: `<h2 data-starter="Your heading" ${box(100)}>Your heading</h2>` +
           `<ul data-starter="First point|Second point|Third point" ${box(400)}><li>Rent</li><li>Second point</li><li>Third point</li></ul>`,
       });
-      const hints = `[...document.querySelectorAll('${EDIT} [data-open-artifacts-hint]')].map(el => el.textContent)`;
+      const hints = `[...document.querySelectorAll('${EDIT} [data-open-handoff-hint]')].map(el => el.textContent)`;
       assert.deepEqual(await page.evaluate(hints), ['Your heading', 'Second point', 'Third point']);
       /** Double-clicks the middle of these letters of a text, types `words` and clicks away. */
       const typeOver = async (element, [from, to], selected, words) => {
@@ -957,7 +957,7 @@ describe('slides shows, live artifacts and saving', { skip: skipFor('slides') ||
       assert.ok(await until(() => order().length === 3), JSON.stringify(order()));
       assert.equal(await page.evaluate(`!!document.querySelector('[role="dialog"]')`), false, 'a dialog opened');
       assert.deepEqual([order()[0], order()[2]], ['one', 'two']);
-      assert.ok(await page.waitFor(`document.querySelector('${EDIT}').getAttribute('data-open-artifacts-slide') === '${order()[1]}'`), 'the new slide is not shown');
+      assert.ok(await page.waitFor(`document.querySelector('${EDIT}').getAttribute('data-open-handoff-slide') === '${order()[1]}'`), 'the new slide is not shown');
       assert.ok(await until(() => read('one').includes('Costs so far')), read('one'));
       await command(page, 'z');
       assert.ok(await until(() => order().length === 2), 'one undo did not take the slide away');

@@ -1,6 +1,6 @@
 /** The Docs page: the top bar, the open tab's text on its page with the cards over it and the toolbar at its foot, and the panels beside it. */
-import { isDeviceFont, themeCssVars, themeTypographyCss } from '@openartifactsai/docs-core';
-import { keepPageScale } from '@openartifactsai/editor-kit';
+import { isDeviceFont, themeCssVars, themeTypographyCss } from '@openhandoff/docs-core';
+import { keepPageScale } from '@openhandoff/editor-kit';
 import { type CSSProperties, type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { editorActions } from './app/actions.ts';
 import { useDisplay, useDocs } from './app/store.ts';
@@ -23,7 +23,7 @@ import { useDocumentWebFonts } from './page/web-fonts.ts';
 import { useDarkMode } from './theme/store.ts';
 import { TabsFrame } from './tabs/TabsFrame.tsx';
 import { ExportScopeDialog } from './topbar/ExportScopeDialog.tsx';
-import { uiText } from '@openartifactsai/ui/language';
+import { uiText } from '@openhandoff/ui/language';
 
 export function App(): ReactNode {
   const phase = useDocs(state => state.phase);

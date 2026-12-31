@@ -1,5 +1,5 @@
-import type { LaidShape } from '@openartifactsai/motion-core';
-import { isComposingKey, shortcutLetter } from '@openartifactsai/ui/keys';
+import type { LaidShape } from '@openhandoff/motion-core';
+import { isComposingKey, shortcutLetter } from '@openhandoff/ui/keys';
 
 /** The keys that pick a shape while the shapes are open (single-key shortcuts on). */
 export const SHAPE_KEYS: Record<LaidShape, string> = { rect: 'R', oval: 'O', line: 'L', arrow: 'Shift+L' };

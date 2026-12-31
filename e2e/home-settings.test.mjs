@@ -5,12 +5,12 @@
 // pushed from the library, so the browser's Back returns there); `#models` and `#settings/types` open on their section;
 // the Artifacts tab and the browser's Back both return to the library, and Forward opens the section again. Settings
 // → Access saves the limits into models.json, a source with a key shows its day against the daily limit, Settings → Types turns a type off and on (settings.json's
-// `disabledTypes`), and the old home page's address (`/_open-artifacts/home/`) lands on `/`, its query and fragment
+// `disabledTypes`), and the old home page's address (`/_open-handoff/home/`) lands on `/`, its query and fragment
 // kept. OA_E2E_SHOTS=<folder> saves screenshots of the key settings (keys-1-form.png …).
 //
 // An app that frames `/` with harness-kit's `embedLibrary` (bundled from source, in a page on another origin): the page
 // answers `home_ready`, lists only the artifacts of the app's harness (its hello's `library`), and a card of one of the
-// app's own sessions sends `open_session` for that session before `open_artifact`.
+// app's own sessions sends `open_session` for that session before `open_handoff`.
 //
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -86,7 +86,7 @@ describe("the daemon's home page: the library page and its settings", { skip: sk
   /** An artifact of a session of `harness`, made as that app's agent makes one. */
   const make = async (title, harness, session) => {
     const caller = { harness, session, workspace: ctx.workspace };
-    const made = await ctx.daemon.tools.call('Artifact', { action: 'publish', type_url: 'open-artifacts://type/page', title, open: 'never' }, caller);
+    const made = await ctx.daemon.tools.call('Artifact', { action: 'publish', type_url: 'open-handoff://type/page', title, open: 'never' }, caller);
     assert.equal(made.error, undefined, JSON.stringify(made.error));
     await ctx.daemon.tools.call('Artifact', { action: 'publish', url: made.url, files: { 'index.html': `<!doctype html><title>${title}</title><p>${title}</p>` } }, caller);
     return ctx.daemon.store.require(made.url);
@@ -99,16 +99,16 @@ describe("the daemon's home page: the library page and its settings", { skip: sk
     fs.mkdirSync(ctx.home, { recursive: true });
     fs.mkdirSync(ctx.workspace, { recursive: true });
     fs.writeFileSync(path.join(ctx.home, 'settings.json'), JSON.stringify({ homeWorkspace: path.join(tmp, 'home-workspace') }));
-    for (const name of ['OPEN_ARTIFACTS_EXTRA_TYPES', 'OPEN_ARTIFACTS_SHELL_DIR', 'OPEN_ARTIFACTS_HOME_DIR', 'OPEN_ARTIFACTS_REMOTE', 'OPEN_ARTIFACTS_REMOTE_TOKEN', 'OPEN_ARTIFACTS_HARNESS', 'OPEN_ARTIFACTS_SESSION', 'OPEN_ARTIFACTS_TRUST_PROJECTS']) delete process.env[name];
+    for (const name of ['OPEN_HANDOFF_EXTRA_TYPES', 'OPEN_HANDOFF_SHELL_DIR', 'OPEN_HANDOFF_HOME_DIR', 'OPEN_HANDOFF_REMOTE', 'OPEN_HANDOFF_REMOTE_TOKEN', 'OPEN_HANDOFF_HARNESS', 'OPEN_HANDOFF_SESSION', 'OPEN_HANDOFF_TRUST_PROJECTS']) delete process.env[name];
     const port = await freePort();
     Object.assign(process.env, {
-      OPEN_ARTIFACTS_HOME: ctx.home,
-      OPEN_ARTIFACTS_USER_TYPES: path.join(tmp, 'types'),
-      OPEN_ARTIFACTS_INSTALLED_TYPES: path.join(tmp, 'installed-types'),
-      OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmp, 'servers'),
-      OPEN_ARTIFACTS_PORT: String(port),
+      OPEN_HANDOFF_HOME: ctx.home,
+      OPEN_HANDOFF_USER_TYPES: path.join(tmp, 'types'),
+      OPEN_HANDOFF_INSTALLED_TYPES: path.join(tmp, 'installed-types'),
+      OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmp, 'servers'),
+      OPEN_HANDOFF_PORT: String(port),
       // Settings → Sharing reads the official site: here a port nobody listens on, so nothing leaves this computer.
-      OPEN_ARTIFACTS_OFFICIAL_SITE_URL: `http://127.0.0.1:${await freePort()}`,
+      OPEN_HANDOFF_OFFICIAL_SITE_URL: `http://127.0.0.1:${await freePort()}`,
     });
     const { startDaemon } = await import('../packages/daemon/src/daemon.ts');
     ctx.daemon = await startDaemon({ port, idleMs: 0, quiet: true, browse: null, harnessCli: async () => [] });
@@ -133,7 +133,7 @@ describe("the daemon's home page: the library page and its settings", { skip: sk
       assert.equal(await address(page), '/');
       // The title, then the tabs (Artifacts is the one on screen, then the gallery), the library's tools over its
       // artifacts; no gear.
-      assert.equal(await page.evaluate("document.querySelector('.oa-heading h1')?.textContent"), 'Open Artifacts');
+      assert.equal(await page.evaluate("document.querySelector('.oa-heading h1')?.textContent"), 'Open Handoff');
       assert.deepEqual(await page.evaluate(TABS), [['Artifacts', 'page'], ['Templates', null], ['Settings', null]]);
       assert.equal(await page.evaluate("!!document.querySelector('[data-testid=home-artifacts] .oa-tools .oa-tool[aria-label=\"Sort and filter\"]')"), true);
       assert.equal(await page.evaluate("!!document.querySelector('[data-testid=open-settings]')"), false, 'the gear is gone');
@@ -142,7 +142,7 @@ describe("the daemon's home page: the library page and its settings", { skip: sk
       await clickOn(page, '[data-testid=tab-settings]');
       assert.ok(await page.waitFor(SECTION('sharing'), 10000), 'Settings → Sharing is on screen');
       // The title and the tabs stay, Settings now the one on screen; the library's tools are not there.
-      assert.equal(await page.evaluate("document.querySelector('.oa-heading h1')?.textContent"), 'Open Artifacts');
+      assert.equal(await page.evaluate("document.querySelector('.oa-heading h1')?.textContent"), 'Open Handoff');
       assert.deepEqual(await page.evaluate(TABS), [['Artifacts', null], ['Templates', null], ['Settings', 'page']]);
       assert.equal(await page.evaluate("document.querySelectorAll('.oa-tabbar .oa-tools .oa-tool').length"), 0);
       assert.equal(await address(page), '/#settings/sharing');
@@ -265,7 +265,7 @@ describe("the daemon's home page: the library page and its settings", { skip: sk
       await clickOn(page, '[data-testid=models-add-source]');
       const form = '[data-model-source-form]';
       assert.ok(await page.waitFor(`!!document.querySelector('${form} [data-key-advice]')`, 5000), 'the key field has the advice');
-      assert.match(await page.evaluate(`document.querySelector('${form} [data-key-advice]').textContent`), /made only for Open Artifacts, with a spending limit/);
+      assert.match(await page.evaluate(`document.querySelector('${form} [data-key-advice]').textContent`), /made only for Open Handoff, with a spending limit/);
       const hint = await page.evaluate(`(() => { const f = document.querySelector('${form} input[type=password]'); return document.getElementById(f.getAttribute('aria-describedby')).textContent; })()`);
       assert.match(hint, /Kept in a file only you can read\./);
       await shots(page, 'keys-1-form.png');
@@ -453,14 +453,14 @@ describe("the daemon's home page: the library page and its settings", { skip: sk
   });
 
   it("the old home page's address lands on /, its query and fragment kept", T, async () => {
-    const page = await ctx.browser.load(`${ctx.daemon.origin}/_open-artifacts/home/?from=bookmark#settings/types`, { ready: SECTION('types'), ignore: IGNORE });
+    const page = await ctx.browser.load(`${ctx.daemon.origin}/_open-handoff/home/?from=bookmark#settings/types`, { ready: SECTION('types'), ignore: IGNORE });
     try {
       assert.equal(await address(page), '/?from=bookmark#settings/types');
       assert.deepEqual(page.problems, []);
     } finally {
       await page.close();
     }
-    const plain = await ctx.browser.load(`${ctx.daemon.origin}/_open-artifacts/home/index.html`, { ready: LIBRARY, ignore: IGNORE });
+    const plain = await ctx.browser.load(`${ctx.daemon.origin}/_open-handoff/home/index.html`, { ready: LIBRARY, ignore: IGNORE });
     try {
       assert.equal(await address(plain), '/');
     } finally {
@@ -492,7 +492,7 @@ describe("the daemon's home page: the library page and its settings", { skip: sk
     harness: ${JSON.stringify(APP_HARNESS)},
     agentName: 'E2E App',
     onOpenSession: (request) => got.push(['open_session', request]),
-    onOpenArtifact: (artifact) => got.push(['open_artifact', artifact]),
+    onOpenHandoff: (artifact) => got.push(['open_handoff', artifact]),
     onReady: () => window.ready++,
   });
 </script>`;
@@ -526,10 +526,10 @@ describe("the daemon's home page: the library page and its settings", { skip: sk
       await page.click(frame[0] + inFrame[0], frame[1] + inFrame[1]);
       assert.ok(await page.waitFor('window.got.length >= 2', 15000), `the app was sent: ${JSON.stringify(await page.evaluate('window.got'))}`);
       const got = await page.evaluate('window.got');
-      assert.deepEqual(got.map(([what]) => what), ['open_session', 'open_artifact'], JSON.stringify(got));
+      assert.deepEqual(got.map(([what]) => what), ['open_session', 'open_handoff'], JSON.stringify(got));
       assert.deepEqual(got[0][1], { session: 'app-session-1', harness: APP_HARNESS });
       const { type, ...shown } = got[1][1];
-      assert.deepEqual(shown, { url: `open-artifacts://artifact/${ctx.mine.id}`, id: ctx.mine.id, title: 'Harbour notes' });
+      assert.deepEqual(shown, { url: `open-handoff://artifact/${ctx.mine.id}`, id: ctx.mine.id, title: 'Harbour notes' });
       assert.match(type, /page/i, 'its type, as the list names it');
       assert.deepEqual(page.problems, []);
     } finally {

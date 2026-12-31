@@ -3,16 +3,16 @@
 [中文](sharing.zh-CN.md)
 
 Sharing gives one artifact a link that **anyone with the link** can open in a browser: they see it read-only, with no
-Open Artifacts of their own and no account. The artifact stays on your computer; the share service keeps a copy of its
+Open Handoff of their own and no account. The artifact stays on your computer; the share service keeps a copy of its
 files and serves them at the link until you stop sharing.
 
 An artifact can be shared to more than one kind of place. The official share service keeps a read-only copy of the
 version you sent (a snapshot). A site you run yourself ([hosting](hosting.md)) keeps the artifact live: people sign in,
-comment and edit together. Both are **sites** to Open Artifacts, and one list and one command, `open-artifacts share`,
+comment and edit together. Both are **sites** to Open Handoff, and one list and one command, `open-handoff share`,
 cover them: see [Sites](#sites).
 
 This page is about one artifact. A whole library folder of your computer can be shared too, as one link with everything
-in it (`open-artifacts folder share`): see [Share a folder from your computer](library.md#share-a-folder-from-your-computer).
+in it (`open-handoff folder share`): see [Share a folder from your computer](library.md#share-a-folder-from-your-computer).
 On a site you can also share a folder with people who sign in, with a role each, from the folder's Share dialog on the
 site's home page: see [Folders on a site](library.md#folders-on-a-site).
 
@@ -78,7 +78,7 @@ the official site, then the sites you added. Every card starts closed, as one ro
 example **3 links on**, **Not shared**, **Shared · live**) and, on one not shared yet, **Share**. Click a row to open its
 card; the panel keeps what you opened while it is open and forgets it when it closes. Each time it opens it reads every
 site again (its name, what it offers your account). The panel and the **Add a site** preview use the built-in
-Open Artifacts icon for the official site. Other sites can supply their own icons.
+Open Handoff icon for the official site. Other sites can supply their own icons.
 
 1. **Sign in.** A card whose site needs this computer signed in shows **Sign in**: a code, and the site's approval page in
    your browser. Approve this computer there and the card goes on by itself. On a site with both ways, live is a second
@@ -144,18 +144,18 @@ them, always in this order:
 | Site | `site` name | What it is |
 | --- | --- | --- |
 | This network | `local` | This computer, for the people on its network. It has no address and no account, is always on, and cannot be removed or turned off. |
-| The built-in site | `official` | The official share service, `https://open-artifacts.ai`. It can be turned off, never removed. |
+| The built-in site | `official` | The official share service, `https://artifacts.example.com`. It can be turned off, never removed. |
 | Sites you added | the name you gave | Any other site, by its address: a [site you run](hosting.md), or another share service. In the order you added them. |
 
 ```bash
-open-artifacts site list          # one line per site; --json for the details, --fresh to read each site again
-open-artifacts site status [<site>]   # what a site offers, who you are there, how many artifacts are published there
+open-handoff site list          # one line per site; --json for the details, --fresh to read each site again
+open-handoff site status [<site>]   # what a site offers, who you are there, how many artifacts are published there
 ```
 
 A `site list` line has, separated by tabs: the site's name, its own name, its address, its state, the ways it shares
 (`live`, `snapshot`), who this computer is signed in as, how many of this computer's artifacts are published there, and
 `default` for the default site. The state is `ready`, `signed out` (sign this computer in first), `offline` (it could not
-be reached; what it offers is as last known), `unsupported` (it answers but offers nothing Open Artifacts can share to) or
+be reached; what it offers is as last known), `unsupported` (it answers but offers nothing Open Handoff can share to) or
 `off` (you turned it off, [below](#turning-a-site-off)).
 
 ### Two ways content is kept in step
@@ -183,7 +183,7 @@ one line in `site list`, one card in the Share panel. Signing in for live is a s
 where live artifacts are.
 
 What a site offers can depend on your account. When your plan there has no live artifacts but the site says another plan
-does, live sharing is shown as a **paid feature** with an **Upgrade** link (the site's own page; Open Artifacts shows no
+does, live sharing is shown as a **paid feature** with an **Upgrade** link (the site's own page; Open Handoff shows no
 price and takes no payment). Asking for it anyway is refused with `upgrade_required`: the command prints one sentence and
 the address to upgrade at, and nothing is sent. Once this computer is connected for live, what the site's Link says for
 your account wins over the share service's word.
@@ -197,11 +197,11 @@ question before a live share says so.
 Before anyone signs in, the computer asks the site what it offers: the ways it shares, which levels of general access
 (`restricted`, `link`, `public`), which roles a link can give (`viewer`, `commenter`, `editor`), whether people can be
 named, whether a snapshot may be copied. The answer is the site's **discovery document**, `GET
-<site>/.well-known/open-artifacts`; [Site discovery](spec/site-discovery.md) is the reference, for people who run a site
+<site>/.well-known/open-handoff`; [Site discovery](spec/site-discovery.md) is the reference, for people who run a site
 with their own sign-in and permissions. A site that has no document is asked at each protocol's own address instead
-(`/api/v1/meta` for a share service, `/__open-artifacts/health` for a site you run), which is how the official site is
+(`/api/v1/meta` for a share service, `/__open-handoff/health` for a site you run), which is how the official site is
 read today. After you sign in the site may say more or less for your account. What was read is kept for a day (in
-`site-offers.json` in the Open Artifacts home), so a restart or an offline start still knows it, and `site status` or
+`site-offers.json` in the Open Handoff home), so a restart or an offline start still knows it, and `site status` or
 `site list --fresh` read it again.
 
 A choice the site does not offer is refused (`unsupported`), saying what the site does not offer or offers only for the
@@ -210,16 +210,16 @@ other way of sharing.
 ### Add a site, sign in
 
 ```bash
-open-artifacts site add https://artifacts.example.com --name work
-open-artifacts site add https://artifacts.example.com --no-browser   # print the address and code instead
-open-artifacts site login official [--sync snapshot|live] [--no-browser]
-open-artifacts site logout <site>
+open-handoff site add https://artifacts.example.com --name work
+open-handoff site add https://artifacts.example.com --no-browser   # print the address and code instead
+open-handoff site login official [--sync snapshot|live] [--no-browser]
+open-handoff site logout <site>
 ```
 
 `site add` reads what the site offers, adds it and signs this computer in over the protocol it offers (live first when
 it offers both): it shows a code, opens the site's approval page in your browser (`--no-browser` prints the address
 instead) and waits until you approve. A name is letters, digits, `-` and `_` (at most 32); `local` and `official` are
-taken; without `--name` it is made from the site's own name (a site called Open Artifacts gives `open-artifacts`), or
+taken; without `--name` it is made from the site's own name (a site called Open Handoff gives `open-handoff`), or
 from the address when the site gives no usable name (`artifacts.example.com` gives `artifacts`). An address is `https`;
 plain `http` only for this computer or a private network, and for another host with `--insecure-http` (`site status` then
 says it is plain http). A site that only takes snapshots is kept as `sharing.sites.<name>.url`; one connected through the
@@ -236,7 +236,7 @@ reloads the tab. If the site offers a sign-in that stays on the site, you can us
 
 ### Sites in Desktop
 
-In Open Artifacts Desktop, the button next to the service status in the library's heading names the [default
+In Open Handoff Desktop, the button next to the service status in the library's heading names the [default
 site](#the-default-site), or says **Only on this computer** when there is none. A dot beside the name means this
 computer is signed out there, or the site could not be reached. There is no "current site": the library is always the
 one on this computer, and switching only chooses where a share goes when no site is named.
@@ -256,21 +256,21 @@ and a check on the default.
 **The official site's live address.** When the address you add is the official site's live address and this computer
 has the official site already, the dialog offers **Sign in for live** to the official site instead of adding a second
 site (or says you are signed in for live already). An address on the official site's host that the official site does
-not name yet (such as `https://app.open-artifacts.ai` before the official site offers live sharing there) is added as a
+not name yet (such as `https://artifacts.example.com` before the official site offers live sharing there) is added as a
 site of its own, and the dialog says so: once the official site offers live sharing at that address itself, the two
 become one site.
 
 ### Share to a site
 
 ```bash
-open-artifacts share <id|url> --site <site> [--sync snapshot|live] [--access link|restricted|public]
+open-handoff share <id|url> --site <site> [--sync snapshot|live] [--access link|restricted|public]
                     [--role viewer|commenter|editor] [--no-copy] [--template on|off] [--with-type] [--data] [--yes]
-open-artifacts share <id|url> --update [--site <site>]     # a new revision now (snapshot), or sync now (live)
-open-artifacts share <id|url> --status [--site <site>]     # every site this artifact is, or can be, shared on (or that one)
-open-artifacts share <id|url> --refresh [--site <site>]    # read it again from the site
-open-artifacts share <id|url> --site <site> --auto on|off | --copy | --no-copy | --template on|off   # a snapshot's settings
-open-artifacts share <id|url> --stop [--site <site>]
-open-artifacts share list --site <site> [--json]           # what this computer shared on that site
+open-handoff share <id|url> --update [--site <site>]     # a new revision now (snapshot), or sync now (live)
+open-handoff share <id|url> --status [--site <site>]     # every site this artifact is, or can be, shared on (or that one)
+open-handoff share <id|url> --refresh [--site <site>]    # read it again from the site
+open-handoff share <id|url> --site <site> --auto on|off | --copy | --no-copy | --template on|off   # a snapshot's settings
+open-handoff share <id|url> --stop [--site <site>]
+open-handoff share list --site <site> [--json]           # what this computer shared on that site
 ```
 
 `--site` names the site; without it the [default site](#the-default-site) is used. The first time the command says what
@@ -337,10 +337,10 @@ of this in its menu.
   has to be settled before.
 - **Back to the local copy:** on the site's page, choose **Work on a local copy**. The page waits until everything is
   saved, then the same tab goes to your computer, which brings the newest version there and opens it at the same place.
-  Open Artifacts has to run on that computer. When you get there another way than from the site's page, one button asks
+  Open Handoff has to run on that computer. When you get there another way than from the site's page, one button asks
   first. When the switch fails, the page says why, with **Try again** and the way back to the site.
 - **When the menu has Open on this computer instead:** you opened the site's page by its link, in a browser that has not
-  come to the site from your computer yet, so the page does not know where your Open Artifacts is. Choose it. A new tab
+  come to the site from your computer yet, so the page does not know where your Open Handoff is. Choose it. A new tab
   opens the artifact there, at the same place, and asks **Use a local copy?** before it switches. It needs Open
   Artifacts 0.39 or later running on this computer, on its usual port (4800). If nothing opens, or the site opens again,
   choose **Work on a local copy** in the artifact's menu on the [library page](library.md#local-copies) there. On a
@@ -377,7 +377,7 @@ syncs only when you ask) and have the sites checked every few minutes too (**Als
 **Comments** people write on the site come with the next sync, and so do their requests to your agent. Until then the
 site says when your computer last synced, and that what they send is delivered at the next sync.
 
-From the command line, `open-artifacts sync` syncs every local copy, `open-artifacts sync <id>` one, and `--live` or
+From the command line, `open-handoff sync` syncs every local copy, `open-handoff sync <id>` one, and `--live` or
 `--local` changes how you work on it.
 
 #### When both sides changed the same thing
@@ -406,7 +406,7 @@ file, and syncs.
 #### An artifact someone shared with you
 
 An artifact somebody else shared with you on a site as an **Editor** can have a local copy on your computer too. Give its
-address to **Import from link…** in the library, to `open-artifacts pull <link>` or to your agent. It opens, syncs and
+address to **Import from link…** in the library, to `open-handoff pull <link>` or to your agent. It opens, syncs and
 settles conflicts like a copy of your own. As a commenter or a viewer you get a copy of your own that does not sync.
 
 The status and the card in the Share panel say whose artifact it is. How it is shared, its name on the site and taking it
@@ -427,8 +427,8 @@ On a site that offers both, a share can change its way and keep its link. This c
 run the share command with the other `--sync`. It says what will happen and asks `Turn it? [y/N]` (`--yes` answers).
 
 ```bash
-open-artifacts share <id> --site official --sync live       # a snapshot becomes a live artifact
-open-artifacts share <id> --site official --sync snapshot   # and back
+open-handoff share <id> --site official --sync live       # a snapshot becomes a live artifact
+open-handoff share <id> --site official --sync snapshot   # and back
 ```
 
 - **Snapshot to live.** The artifact is published to the site, and the folder stays on your computer, as a [local
@@ -455,7 +455,7 @@ and changes it here, and `share <id> --site <site> --access … --role …` sets
 connected before the site offered this has to be connected again: the panel says **Reconnect**, and the command line is
 
 ```bash
-open-artifacts site login <site>
+open-handoff site login <site>
 ```
 
 which asks you to approve this computer again (a `scope_missing` answer means the same). Until you do, what you
@@ -475,35 +475,35 @@ The commands from before sites still work and do what they did. Each has a newer
 
 | Older | Newer |
 | --- | --- |
-| `open-artifacts account login` / `logout` / `status` | `site login official` / `site logout official` / `site status official` |
-| `open-artifacts share <id>` (no `--site`) | `share <id> --site <site> --sync snapshot`. The older form always makes a snapshot, at the default site when that takes snapshots, else the official site. |
-| `open-artifacts share <id> --update` / `--stop` / `--status` / `--refresh` | The same with `--site <site>` |
-| `open-artifacts share <id> --auto on\|off`, `--copy` / `--no-copy`, `--template on\|off` | The same with `--site <site>` |
+| `open-handoff account login` / `logout` / `status` | `site login official` / `site logout official` / `site status official` |
+| `open-handoff share <id>` (no `--site`) | `share <id> --site <site> --sync snapshot`. The older form always makes a snapshot, at the default site when that takes snapshots, else the official site. |
+| `open-handoff share <id> --update` / `--stop` / `--status` / `--refresh` | The same with `--site <site>` |
+| `open-handoff share <id> --auto on\|off`, `--copy` / `--no-copy`, `--template on\|off` | The same with `--site <site>` |
 | `share list [--all]` | No newer spelling yet: use the older form. |
-| `open-artifacts remote add <name> <url>` | `site add <url> --name <name>` |
-| `open-artifacts remote list` / `status` / `remove <name>` | `site list` / `site status` / `site remove <site>` |
-| `open-artifacts remote default <name>` | `site default <site>` |
-| `open-artifacts remote auto on` / `off` | `config set sharing.autoShare auto` / `manual` |
-| `open-artifacts publish <id>` | `share <id> --site <site> --sync live` |
-| `open-artifacts unpublish <id>` | `share <id> --stop --site <site>` |
+| `open-handoff remote add <name> <url>` | `site add <url> --name <name>` |
+| `open-handoff remote list` / `status` / `remove <name>` | `site list` / `site status` / `site remove <site>` |
+| `open-handoff remote default <name>` | `site default <site>` |
+| `open-handoff remote auto on` / `off` | `config set sharing.autoShare auto` / `manual` |
+| `open-handoff publish <id>` | `share <id> --site <site> --sync live` |
+| `open-handoff unpublish <id>` | `share <id> --stop --site <site>` |
 
 The older commands and the newer ones are one thing: a site added with `remote add` is in `site list`, and a share made
 with `publish` is in `share <id> --status`. [Settings](#settings) has the same for the older keys.
 
 ### The default site
 
-The **default site** is the one used when none is named: `open-artifacts share <id>`, and [automatic
+The **default site** is the one used when none is named: `open-handoff share <id>`, and [automatic
 sharing](#automatic-sharing). `site default <site>` chooses it, `site default --clear` says you want **none** (`local`
 cannot be it): every share then names its site. While you have not chosen, the default is the site an install preset
-names (`OPEN_ARTIFACTS_DEFAULT_SITE`), else the official site while it is on, else the only added site that is on. If
+names (`OPEN_HANDOFF_DEFAULT_SITE`), else the official site while it is on, else the only added site that is on. If
 there is none, `share` says `No site to share to: name one` (`--site <site>`). In Desktop, the [site
 switcher](#sites-in-desktop) chooses it too.
 
 ### Turning a site off
 
 ```bash
-open-artifacts site disable <site> [--stop-shares]
-open-artifacts site enable <site>
+open-handoff site disable <site> [--stop-shares]
+open-handoff site enable <site>
 ```
 
 A site that is turned off (`sharing.sites.<name>.enabled: false`) is for the time being not used: nothing new is shared
@@ -511,12 +511,12 @@ there and every command that would share there is refused (`site_disabled`). Wha
 and is never hidden: it is still in `share <id> --status` and `share list --site <site>`, and `share <id> --stop --site
 <site>` still stops it. `--stop-shares` stops every share of this computer there first, then turns the site off; a
 share that could not be stopped is named, and the site is turned off all the same. Turning off the default site forgets
-your choice, so the default is chosen as when you have not chosen one. A site an install preset set up without the official site (`OPEN_ARTIFACTS_OFFICIAL_SITE=0`) cannot be
+your choice, so the default is chosen as when you have not chosen one. A site an install preset set up without the official site (`OPEN_HANDOFF_OFFICIAL_SITE=0`) cannot be
 turned on here.
 
 ### Removing a site
 
-`open-artifacts site remove <site>` takes a site you added off the list, signs this computer out of it and forgets what it
+`open-handoff site remove <site>` takes a site you added off the list, signs this computer out of it and forgets what it
 offers. The built-in sites are refused (turn `official` off instead). A site where this computer has snapshots is refused,
 naming the artifacts: stop them first. A site connected through the Link that still has published artifacts is refused too,
 unless `--force`, which leaves them local only (as `remote remove --force` does). Removing the default site while
@@ -535,7 +535,7 @@ the background, when that site shares live; artifacts made before are left as th
 what you share. It is the older "publish new artifacts by themselves" (`remote auto on`):
 
 ```bash
-open-artifacts config set sharing.autoShare auto
+open-handoff config set sharing.autoShare auto
 ```
 
 Until it is there, the default site's card on the artifact's Share panel says it is being shared automatically, or that
@@ -544,13 +544,13 @@ the last try failed and why; it is tried again by itself.
 ## Before the first share: sign in
 
 ```bash
-open-artifacts account login            # opens the share service in your browser; approve this computer there
-open-artifacts account login --no-browser   # prints the address and the code instead
-open-artifacts account status           # who this computer is signed in as (--json for the details)
-open-artifacts account logout           # forget the sign-in here and revoke it at the service
+open-handoff account login            # opens the share service in your browser; approve this computer there
+open-handoff account login --no-browser   # prints the address and the code instead
+open-handoff account status           # who this computer is signed in as (--json for the details)
+open-handoff account logout           # forget the sign-in here and revoke it at the service
 ```
 
-Signing in is per computer. The token the service gives is kept in `~/.agents/open-artifacts/share-accounts.json`
+Signing in is per computer. The token the service gives is kept in `~/.agents/open-handoff/share-accounts.json`
 (mode `0600`); it is never printed, logged or answered by any route. When the service says it is no longer valid
 (you revoked the computer in your account), it is forgotten and `account login` asks again.
 
@@ -560,7 +560,7 @@ Signing in is per computer. The token the service gives is kept in `~/.agents/op
 ## Share
 
 ```bash
-open-artifacts share <id|url>
+open-handoff share <id|url>
 ```
 
 The first time, the command says what will be sent and what is left out, then asks `Share it? [y/N]`:
@@ -585,7 +585,7 @@ and the command ends with the link.
 
 | Option | Means |
 | --- | --- |
-| `--no-copy` / `--copy` | Whether viewers may copy it into their own Open Artifacts ([Make a copy](#making-a-copy-of-a-shared-artifact) on its page). |
+| `--no-copy` / `--copy` | Whether viewers may copy it into their own Open Handoff ([Make a copy](#making-a-copy-of-a-shared-artifact) on its page). |
 | `--auto on` / `--auto off` | Update the share by itself 30 seconds after you stop changing the artifact or its title, at most once a minute. Off by default. |
 | `--template on` / `--template off` | For an artifact made with a template: whether the share names it ([below](#the-template-an-artifact-was-made-with)). On by default; on a share already made, from its next update. |
 | `--update` | Send a new revision now. Only files that changed are uploaded; the service keeps the rest. |
@@ -622,7 +622,7 @@ there as a **page**: a snapshot of the artifact together with its type's page.
   the type's page as it is then. A share keeps going as a page; if the type is gone from this computer, it cannot be
   updated (`type_missing`) until the type is back, and Stop sharing still works.
 - On the web the page gets what a shared page gets: its data read-only, its own files, and who is viewing. What else its
-  type asks for (a model, connectors, the sites listed in `openArtifacts.network`) does not work there.
+  type asks for (a model, connectors, the sites listed in `openHandoff.network`) does not work there.
 - `_artifact.json` says where it came from: `type` `page`, the capabilities the type's page declares, and `flattenedFrom`
   with the type's id, uid, where it was installed from (`source`, `local` for a folder of yours) and version, and the
   sites it may reach (`network`). A copy reads it ([below](#making-a-copy-of-a-shared-artifact)).
@@ -650,7 +650,7 @@ again. The service keeps the shared files for a while (90 days on the official s
   and updates go to that share. Sharing it again sends a new revision of that share, at the same link. If the live
   revision is not the one this computer last sent (another computer updated it), the artifact shows as changed since.
 - **Restored after its files were gone:** the link stays off until you share the artifact again
-  (`open-artifacts share <id>`, or Share in the panel). That sends its files to the same share, and the same link works
+  (`open-handoff share <id>`, or Share in the panel). That sends its files to the same share, and the same link works
   again. `share <id> --status` says when this is the case, also when this computer never saw the share taken down (it
   was taken down and restored while nothing here asked): it then shows the artifact as no longer shared, taken down,
   and restored.
@@ -683,14 +683,14 @@ On that site's card in the Share panel:
 Putting it in a folder, or taking it out, is the library's **Move to**: the Share panel has no folder picker.
 
 ```bash
-open-artifacts share <id> --stop [--site <site>]               # stop it everywhere: the folders leave it out from then on
+open-handoff share <id> --stop [--site <site>]               # stop it everywhere: the folders leave it out from then on
 ```
 
 Updating it, its automatic updates and copying work as for any share.
 
 The share service shows its preview picture (on its folder's page, for one): this computer's thumbnail of it, or
 a newer picture when the artifact changed since that was taken. One shared before there was a picture of what it holds
-gets its preview once there is one: when one is taken here (by the library page of Open Artifacts Desktop or the DeepSeek
+gets its preview once there is one: when one is taken here (by the library page of Open Handoff Desktop or the DeepSeek
 Harness app) or chosen in [**Edit thumbnail**](#title-and-thumbnail), when its folder is sent, or when its share is read again from the service. The picture goes to the revision people see, with no new revision,
 and only while that revision is what the artifact is here; a share service that takes a preview only with a new
 revision gets it with the next update.
@@ -698,14 +698,14 @@ revision gets it with the next update.
 ## Making a copy of a shared artifact
 
 While a share allows copies, its page offers **Make a copy**. It gives the person a short prompt to paste into an agent
-app that has Open Artifacts; the prompt carries the share's copy link, `https://openartifacts.net/a/<id>/copy`. The
+app that has Open Handoff; the prompt carries the share's copy link, `https://artifacts.example.com/a/<id>/copy`. The
 agent makes the copy from it (`Artifact {action: "import", source: "<copy link>"}`) and it opens for the person. Make a
-copy also offers the files as a `.zip` to download, for someone without Open Artifacts.
+copy also offers the files as a `.zip` to download, for someone without Open Handoff.
 
-Without an agent, make the copy on the home page (`open-artifacts open`, the library page Open Artifacts Desktop shows
+Without an agent, make the copy on the home page (`open-handoff open`, the library page Open Handoff Desktop shows
 as its home tab too). **Import from link…** (in the **+** menu at the top of the library; in Desktop in the **+** menu
 of the tab bar, and **File > Import from Link…**) asks for the link, either the copy link or the share page's own address, and **Make a copy** makes the
-copy in your Open Artifacts folder and opens it. It takes the address of an artifact on a site you are signed in to
+copy in your Open Handoff folder and opens it. It takes the address of an artifact on a site you are signed in to
 ([a copy of someone else's](#an-artifact-someone-shared-with-you)), and the link of a design canvas, a slide deck, a design system or a page shared on claude.ai too
 ([design](types/design.md#bring-a-design-over-from-claudeai), [slides](types/slides.md#bring-a-deck-over-from-claudeai), [design system](types/design-system.md#bring-a-design-system-over-from-claudeai), [page](types/page.md#bring-a-page-over-from-claudeai)). A link pasted on the page
 outside any field, or dragged onto it, opens the same dialog with the link in it; nothing is copied until you choose
@@ -720,8 +720,8 @@ artifact at the top level. Closing the dialog during download lets you keep brow
 From the command line:
 
 ```bash
-open-artifacts import https://openartifacts.net/a/<id>/copy               # into your Open Artifacts folder
-open-artifacts import https://openartifacts.net/a/<id> --folder ./deck    # the share page's own link works too
+open-handoff import https://artifacts.example.com/a/<id>/copy               # into your Open Handoff folder
+open-handoff import https://artifacts.example.com/a/<id> --folder ./deck    # the share page's own link works too
 ```
 
 - The copy is a new artifact of this computer, with an id of its own. Nothing of the share comes along (no link back,
@@ -736,7 +736,7 @@ open-artifacts import https://openartifacts.net/a/<id> --folder ./deck    # the 
   marker's `flattenedFrom` names the type, and the copy's notes say which type it was and, when it was installed from an
   address, the command to install it; install it and import the link again to have the type's artifact. A type that is
   here but turned off counts as not here: the copy is such a page, and its notes say to turn the type on
-  (`open-artifacts types enable <id>`, or **Settings → Types**) and import the link again. Such a page keeps the
+  (`open-handoff types enable <id>`, or **Settings → Types**) and import the link again. Such a page keeps the
   capabilities a copied page may have (its data, comments, who is viewing, …), not a model, connectors or other sites.
 - `_artifact.json` is read, not kept as a file. The template it names stays with the copy, in its marker (`template`)
   and in the library, as it does for a duplicate: the copy says which template it was made with.
@@ -745,7 +745,7 @@ open-artifacts import https://openartifacts.net/a/<id> --folder ./deck    # the 
 - Making a copy needs no account and no sign-in. Only the requests themselves go to the service: no token, no cookie.
   Any `https` share service works; plain `http` only on this computer (`localhost`, `127.0.0.1`).
 
-`open-artifacts import` and the home page's Import from link also take the link of a design canvas, a slide deck, a
+`open-handoff import` and the home page's Import from link also take the link of a design canvas, a slide deck, a
 design system or a page shared on claude.ai, which does not go through a share service: see
 [Bring a design over from claude.ai](types/design.md#bring-a-design-over-from-claudeai),
 [Bring a deck over from claude.ai](types/slides.md#bring-a-deck-over-from-claudeai),
@@ -754,7 +754,7 @@ design system or a page shared on claude.ai, which does not go through a share s
 
 ## Settings
 
-Where artifacts are shared to is in `sharing` in your own settings file (`~/.agents/open-artifacts/settings.json`). A
+Where artifacts are shared to is in `sharing` in your own settings file (`~/.agents/open-handoff/settings.json`). A
 project's settings file cannot set it (`config list` names it as ignored): a repository does not get to add a site or turn
 sharing on.
 
@@ -767,20 +767,20 @@ sharing on.
 | `sharing.syncEvery` | `0` | With `sync` at `auto`, the minutes between checks of the sites in the background, 5 to 1440. `0`: none. |
 | `sharing.sites.<name>.url` | | The address of a site that only takes snapshots, or of a Link site whose own address differs from its Link endpoint. (A site connected through the Link has its Link address in `remotes.json`; `official` has none.) |
 | `sharing.sites.<name>.enabled` | `true` | `false` turns the site off ([above](#turning-a-site-off)). |
-| `sharing.sites.<name>.agentMayPublish` | `false` | In protected mode let an agent publish and withdraw live artifacts on this site with `open-artifacts site <name> --agent-may-publish on\|off`. See [Agent permissions](#agent-permissions). |
+| `sharing.sites.<name>.agentMayPublish` | `false` | In protected mode let an agent publish and withdraw live artifacts on this site with `open-handoff site <name> --agent-may-publish on\|off`. See [Agent permissions](#agent-permissions). |
 | `sharing.sites.<name>.addedAt` | | When you added it (ISO), for the fixed order of the sites. |
 
 ```bash
-open-artifacts config set sharing.enabled false
-open-artifacts config set sharing.defaultSite work
-open-artifacts config set sharing.autoShare auto
-open-artifacts config set sharing.syncEvery 30
-open-artifacts config unset sharing.defaultSite
+open-handoff config set sharing.enabled false
+open-handoff config set sharing.defaultSite work
+open-handoff config set sharing.autoShare auto
+open-handoff config set sharing.syncEvery 30
+open-handoff config unset sharing.defaultSite
 ```
 
 `config set` takes `sharing.enabled`, `sharing.defaultSite`, `sharing.autoShare`, `sharing.sync` and
-`sharing.syncEvery`; sites themselves are added and changed with `open-artifacts site …`, `agentMayPublish` with
-`open-artifacts site <name> --agent-may-publish on|off` (shown in `site list` as `agents may share` and in `site
+`sharing.syncEvery`; sites themselves are added and changed with `open-handoff site …`, `agentMayPublish` with
+`open-handoff site <name> --agent-may-publish on|off` (shown in `site list` as `agents may share` and in `site
 status`). `config list` shows these keys, with where each value comes from.
 
 ### The older keys
@@ -799,7 +799,7 @@ the older one as it is.
 
 `config unset sharing.enabled` and `sharing.autoShare` also remove `share.enabled` and `cloud.publish`, so that older value
 does not come back. An install can preset the default site and turn the official site off for everyone on a computer
-(`OPEN_ARTIFACTS_DEFAULT_SITE`, `OPEN_ARTIFACTS_OFFICIAL_SITE=0`, in the environment or `preset.json`; see [Connecting your
+(`OPEN_HANDOFF_DEFAULT_SITE`, `OPEN_HANDOFF_OFFICIAL_SITE=0`, in the environment or `preset.json`; see [Connecting your
 computers and agents](connecting-agents.md#set-computers-up-in-advance)); what you choose in the settings wins over a
 preset.
 
@@ -814,7 +814,7 @@ later at the share service's site (Manage all shares). Restoring the artifact pi
 Choose [Settings → Access & limits → Agent permissions](settings.md#agent-permissions) for this library.
 
 - **Protected** lets agents read status and open the Share panel. For just one site, run
-  `open-artifacts site work --agent-may-publish on`. It allows live `publish`, `unpublish`, `Artifact share` with
+  `open-handoff site work --agent-may-publish on`. It allows live `publish`, `unpublish`, `Artifact share` with
   `cloud: "work"` and plain live `share --site work` and `--stop`. Invitations, conversions, types and live rows
   need separate permissions. Use `off` to revoke the site grant.
 - **Allow sharing** delegates network invitations and sharing, updating, publishing and stopping artifacts and
@@ -827,16 +827,16 @@ To open your whole library on another device you control, use [owner access over
 
 ## For agents
 
-- Check `open-artifacts config get agentAccess`. Treat an unknown level as protected. Act only on explicit
+- Check `open-handoff config get agentAccess`. Treat an unknown level as protected. Act only on explicit
   instructions in the conversation. On refusal, open `Artifact {action: "open", url, panel: "share"}` for the person.
-- With sharing or full access use `open-artifacts share <id> --site <site>` or `folder share`. For a LAN invitation use
+- With sharing or full access use `open-handoff share <id> --site <site>` or `folder share`. For a LAN invitation use
   `Artifact {action: "share", url, lan: true, role: "viewer"}`. Give the person only the requested link. Use
   `lan: false` to stop network sharing for that artifact. A `web_share` on deletion means the link still works.
 - A share answer of `scope_missing` means this computer has to be connected to the site again: the person runs
-  `open-artifacts site login <site>`. An answer of `upgrade_required` means the person's plan there does not have it:
+  `open-handoff site login <site>`. An answer of `upgrade_required` means the person's plan there does not have it:
   tell them and give them the address it carries (`current.url`); do not try another way.
-- You may read the state: `open-artifacts share <id> --status --json` (the sharing on every site), `open-artifacts site
-  list --json` (the sites and what each offers), `open-artifacts share list --site <site> --json`.
+- You may read the state: `open-handoff share <id> --status --json` (the sharing on every site), `open-handoff site
+  list --json` (the sites and what each offers), `open-handoff share list --site <site> --json`.
 - A copy link (`https://…/a/<id>/copy`, or a share page's link `https://…/a/<id>`) the person gives you is an artifact
   someone shared: `Artifact {action: "import", source: "<the link>"}` makes a local copy of it and opens it for them.
   Making a copy shares nothing.

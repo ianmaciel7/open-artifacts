@@ -8,7 +8,7 @@
  */
 
 /** The RPC's id: the plugin's own. */
-export const RPC_ID = 'open-artifacts';
+export const RPC_ID = 'open-handoff';
 
 /** What `state` answers: the daemon's origin (`http://127.0.0.1:<port>`) and its library page, `''` with no daemon. */
 export interface OpenState {

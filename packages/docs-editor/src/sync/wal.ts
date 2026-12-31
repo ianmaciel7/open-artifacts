@@ -10,7 +10,7 @@
  * A page that is still open holds a lock on its life (Web Locks), so another page of the same doc never takes edits
  * that page is still sending. Without IndexedDB nothing is kept and the page works as it would without the log.
  */
-import type { DiskDoc } from '@openartifactsai/docs-core';
+import type { DiskDoc } from '@openhandoff/docs-core';
 import { getDocs } from '../app/store.ts';
 import { committed, openStore, settle } from './idb.ts';
 

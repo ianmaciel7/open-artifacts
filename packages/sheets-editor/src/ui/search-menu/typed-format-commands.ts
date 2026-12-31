@@ -1,5 +1,5 @@
 import { trimWordQuotes } from './matching.ts';
-import type { BorderStyle, Color, Edges } from '@openartifactsai/sheets-core';
+import type { BorderStyle, Color, Edges } from '@openhandoff/sheets-core';
 import type { MenuCommand } from './matching.ts';
 import type { BorderChoice, BorderLine } from '../../format/borders.ts';
 /** The words the search menu reads borders from, in the words of the page. */

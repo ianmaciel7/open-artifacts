@@ -42,7 +42,7 @@ describe('artifacts kept in an object store', () => {
   let hosts = 0;
 
   before(async () => {
-    dir = await mkdtemp(join(tmpdir(), 'open-artifacts-folders-'));
+    dir = await mkdtemp(join(tmpdir(), 'open-handoff-folders-'));
   });
   // Windows lets go of a deleted file a little later than it says.
   after(() => rm(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
@@ -634,7 +634,7 @@ describe('artifacts kept in an object store', () => {
 // On Windows a folder someone else has in hand can refuse even to be looked at, for a moment.
 describe('an artifact folder that refuses to be looked at', () => {
   it('is not taken for one that is gone', async () => {
-    const dataDir = await mkdtemp(join(tmpdir(), 'open-artifacts-folders-refused-'));
+    const dataDir = await mkdtemp(join(tmpdir(), 'open-handoff-folders-refused-'));
     const real = fs.promises.stat as (...args: unknown[]) => Promise<unknown>;
     const refuse = (times: number): void => {
       let left = times;

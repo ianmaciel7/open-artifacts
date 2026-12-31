@@ -52,8 +52,8 @@ describe('space between the letters of a basic font', () => {
   });
 
   it('shrinks with the text of its box while the spacing of the text stays', () => {
-    assert.equal(spacingCss('3px', 1.2), 'calc(3px + 1.2px * var(--open-artifacts-fit, 1))');
-    assert.equal(spacingCss('-0.02em', 1), 'calc(-0.02em + 1px * var(--open-artifacts-fit, 1))');
+    assert.equal(spacingCss('3px', 1.2), 'calc(3px + 1.2px * var(--open-handoff-fit, 1))');
+    assert.equal(spacingCss('-0.02em', 1), 'calc(-0.02em + 1px * var(--open-handoff-fit, 1))');
   });
 });
 

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { BoardContent, BoardElement, ElementId } from '@openartifactsai/whiteboard-core';
+import type { BoardContent, BoardElement, ElementId } from '@openhandoff/whiteboard-core';
 import { growingNoteRise, inOrder, notesThatRise, riseStep, withGrowingNoteRisen, withNotesRisen } from '../src/lib/rising-notes.ts';
 
 const note = (id: string, x: number, y: number): BoardElement => ({ type: 'note', id, x, y, w: 100, h: 100, color: 'yellow', text: '' }) as BoardElement;

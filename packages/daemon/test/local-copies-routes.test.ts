@@ -38,7 +38,7 @@ import {
   type SharesView,
   type ShellBoot,
   type SitesView,
-} from '@openartifactsai/protocol';
+} from '@openhandoff/protocol';
 import { api, readDaemon } from '../src/client.ts';
 import { startDaemon, type Daemon } from '../src/daemon.ts';
 import { files } from '../src/paths.ts';
@@ -56,7 +56,7 @@ const call = <T>(name: string, body?: unknown, query?: Record<string, string>): 
 
 /** A daemon call as another client makes it: no token unless `headers` has it. */
 async function raw(name: string, init: { method?: string; body?: unknown; headers?: Record<string, string>; query?: string } = {}): Promise<{ status: number; body: Record<string, unknown> }> {
-  const answer = await fetch(new URL(`/api/open-artifacts.${name}${init.query ?? ''}`, state.url), {
+  const answer = await fetch(new URL(`/api/open-handoff.${name}${init.query ?? ''}`, state.url), {
     method: init.method ?? (init.body === undefined ? 'GET' : 'POST'),
     headers: { ...(init.body === undefined ? {} : { 'Content-Type': 'application/json' }), ...init.headers },
     ...(init.body === undefined ? {} : { body: JSON.stringify(init.body) }),
@@ -70,7 +70,7 @@ const log = (): string => readFileSync(join(files.logs(), 'daemon.log'), 'utf8')
 /** `card`: a type at an address of its own. `named`: one whose server the daemon runs, with an event stream for its page. */
 async function testTypes(): Promise<void> {
   typeServer = createServer((req, res) => {
-    if (req.url?.includes('/__open-artifacts/')) {
+    if (req.url?.includes('/__open-handoff/')) {
       res.writeHead(404, { 'Content-Type': 'application/json' });
       return void res.end('{"code":"not_found","message":"no such route"}');
     }
@@ -78,10 +78,10 @@ async function testTypes(): Promise<void> {
     res.end('<!doctype html><title>Card</title>');
   });
   const port = await new Promise<number>((done) => typeServer.listen(0, '127.0.0.1', () => done((typeServer.address() as { port: number }).port)));
-  const dir = join(process.env.OPEN_ARTIFACTS_USER_TYPES!, 'card');
+  const dir = join(process.env.OPEN_HANDOFF_USER_TYPES!, 'card');
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, 'artifact-type.json'), JSON.stringify({ name: 'card', description: 'The card test type.', entry: { url: `http://127.0.0.1:${port}/card/{id}/index.html` } }));
-  const named = join(process.env.OPEN_ARTIFACTS_USER_TYPES!, 'named');
+  const named = join(process.env.OPEN_HANDOFF_USER_TYPES!, 'named');
   mkdirSync(named, { recursive: true });
   writeFileSync(join(named, 'server.mjs'), NAMED_SERVER);
   writeFileSync(join(named, 'artifact-type.json'), JSON.stringify({ name: 'named', description: 'A test type with a server.', entry: { start: { command: 'node', args: ['server.mjs'] }, open: true } }));
@@ -92,8 +92,8 @@ import { createServer } from 'node:http';
 const json = (res, status, body) => res.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(body));
 const server = createServer((req, res) => {
   const { pathname } = new URL(req.url, 'http://x');
-  if (pathname === '/__open-artifacts/health') return json(res, 200, { openArtifacts: 1 });
-  if (pathname === '/__open-artifacts/open') {
+  if (pathname === '/__open-handoff/health') return json(res, 200, { openHandoff: 1 });
+  if (pathname === '/__open-handoff/open') {
     let raw = '';
     req.on('data', (c) => (raw += c));
     req.on('end', () => json(res, 200, { url: '/editor/' + JSON.parse(raw).id + '/', page_url: '/editor/' + JSON.parse(raw).id + '/' }));
@@ -102,13 +102,13 @@ const server = createServer((req, res) => {
   if (pathname.endsWith('/events')) return void res.writeHead(200, { 'content-type': 'text/event-stream' }).write(': open\\n\\n');
   return json(res, 404, { code: 'not_found', message: 'no such route' });
 });
-server.listen(0, '127.0.0.1', () => console.log(JSON.stringify({ openArtifacts: 'ready', url: 'http://127.0.0.1:' + server.address().port + '/', localNames: true })));
+server.listen(0, '127.0.0.1', () => console.log(JSON.stringify({ openHandoff: 'ready', url: 'http://127.0.0.1:' + server.address().port + '/', localNames: true })));
 process.once('SIGTERM', () => process.exit(0));
 `;
 
 before(async () => {
   await testTypes();
-  daemon = await startDaemon({ port: 0, quiet: true, shellDir: tempDir('open-artifacts-shell-'), homeDir: tempDir('open-artifacts-no-home-'), replicas });
+  daemon = await startDaemon({ port: 0, quiet: true, shellDir: tempDir('open-handoff-shell-'), homeDir: tempDir('open-handoff-no-home-'), replicas });
   replicas.store = daemon.store;
   state = (await readDaemon())!;
 });
@@ -235,7 +235,7 @@ test('the writes are guarded as every write of the daemon is: another origin or 
 test('a change of a status goes out on the event stream of the library and the Shells', async () => {
   const id = publishedCopy(daemon.store, 'Told');
   const events: LibraryEvent[] = [];
-  const stream = request(new URL(`/api/open-artifacts.${LIBRARY_ROUTES.events}`, state.url), { headers: { Accept: 'text/event-stream' } });
+  const stream = request(new URL(`/api/open-handoff.${LIBRARY_ROUTES.events}`, state.url), { headers: { Accept: 'text/event-stream' } });
   stream.on('response', (res) => {
     let text = '';
     res.on('data', (chunk) => {
@@ -371,7 +371,7 @@ test('the service hears of an artifact the Shell boots, and of one a session wor
   assert.deepEqual(replicas.calls.filter((c) => c.startsWith('opened')), [`opened ${id}`]);
 
   replicas.calls = [];
-  const caller = { harness: 'dsh', session: 'copies-1', workspace: tempDir('open-artifacts-ws-') };
+  const caller = { harness: 'dsh', session: 'copies-1', workspace: tempDir('open-handoff-ws-') };
   const tool = (args: Record<string, unknown>): Promise<Record<string, unknown>> => api(state, 'tools.call', { name: 'Artifact', arguments: args, caller });
   await tool({ action: 'read', url: artifactUrl(id) });
   await tool({ action: 'read', url: artifactUrl(id) });
@@ -398,7 +398,7 @@ test('the page in front again counts as opened; a read of the status alone does 
 });
 
 test('a turn of the session that owns an artifact counts, also without a tool call', async () => {
-  const owner = { harness: 'dsh', session: 'copies-owner', workspace: tempDir('open-artifacts-ws-') };
+  const owner = { harness: 'dsh', session: 'copies-owner', workspace: tempDir('open-handoff-ws-') };
   const id = publishedCopy(daemon.store, 'Owned', { owner });
   await api(state, 'hook', { event: 'Stop', harness: owner.harness, session: owner.session, workspace: owner.workspace });
   assert.deepEqual(replicas.calls, [`turnEnded ${id}`]);
@@ -465,7 +465,7 @@ test('remote status: a local copy waits for its next sync, or for a choice', asy
     replicas.given.set(id, { state: 'changed', changes: 2 });
     assert.equal(await text(), '    2 changes waiting for the next sync');
     replicas.given.set(id, { state: 'conflict', changes: 1, conflicts: [CONFLICT] });
-    assert.equal(await text(), `    Its sync waits for a choice: a file changed both here and on Work. open-artifacts sync ${id} lists what to choose`);
+    assert.equal(await text(), `    Its sync waits for a choice: a file changed both here and on Work. open-handoff sync ${id} lists what to choose`);
     replicas.given.set(id, { state: 'offline', changes: 1, error: { code: 'unreachable', message: 'no answer' } });
     assert.equal(await text(), '    sync failed (unreachable): no answer; 1 change waiting for the next sync');
   } finally {
@@ -486,7 +486,7 @@ test('unpublishing a local copy syncs it first, and is refused while a conflict 
     const waits = await raw('artifacts.unpublish', { body: { id }, headers: { Authorization: `Bearer ${state.token}` } });
     assert.deepEqual([waits.status, waits.body.code], [409, 'conflict']);
     assert.equal(waits.body.message, '2 files of the artifact changed both here and on Work, and its sync waits for a choice.');
-    assert.equal(waits.body.fix, `Choose first, then try again: open-artifacts sync ${id} lists what to choose.`);
+    assert.equal(waits.body.fix, `Choose first, then try again: open-handoff sync ${id} lists what to choose.`);
     assert.deepEqual(replicas.syncs, [{ id, reason: 'asked' }]);
     replicas.given.set(id, { state: 'offline', changes: 1 });
     const offline = await call('artifacts.unpublish', { id });

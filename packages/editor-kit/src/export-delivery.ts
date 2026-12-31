@@ -7,7 +7,7 @@
 
 import { uiFormat, uiLocale, uiText } from './language.ts';
 import { create } from 'zustand';
-import { type DownloadsCapability } from '@openartifactsai/runtime';
+import { type DownloadsCapability } from '@openhandoff/runtime';
 import { assertMayExport, browserDownload, saveFile, type SavedFile } from './downloads.ts';
 import { typingIn } from './typing-focus.ts';
 

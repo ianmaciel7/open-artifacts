@@ -47,7 +47,7 @@ function freePort() {
 const shellScript = ({ stall = 0, silent = false }) => `if (window === window.top) {
   window.__wants = 0;
   addEventListener('message', event => {
-    if (event.data?.openArtifacts !== 'cap_want') return;
+    if (event.data?.openHandoff !== 'cap_want') return;
     if (++window.__wants === 1 && ${stall}) { const end = performance.now() + ${stall}; while (performance.now() < end); }
     if (${silent}) event.stopImmediatePropagation();
   }, true);
@@ -60,22 +60,22 @@ describe('an editor finds the Shell (Sheets)', { skip: skip() }, () => {
     const tmp = tmpDir('shell-broker');
     const workspace = path.join(tmp, 'workspace');
     fs.mkdirSync(workspace, { recursive: true });
-    for (const name of ['OPEN_ARTIFACTS_EXTRA_TYPES', 'OPEN_ARTIFACTS_SHELL_DIR', 'OPEN_ARTIFACTS_HOME_DIR', 'OPEN_ARTIFACTS_REMOTE', 'OPEN_ARTIFACTS_REMOTE_TOKEN', 'OPEN_ARTIFACTS_HARNESS', 'OPEN_ARTIFACTS_SESSION']) delete process.env[name];
+    for (const name of ['OPEN_HANDOFF_EXTRA_TYPES', 'OPEN_HANDOFF_SHELL_DIR', 'OPEN_HANDOFF_HOME_DIR', 'OPEN_HANDOFF_REMOTE', 'OPEN_HANDOFF_REMOTE_TOKEN', 'OPEN_HANDOFF_HARNESS', 'OPEN_HANDOFF_SESSION']) delete process.env[name];
     Object.assign(process.env, {
       HOME: path.join(tmp, 'user-home'),
-      OPEN_ARTIFACTS_HOME: path.join(tmp, 'home'),
-      OPEN_ARTIFACTS_USER_TYPES: path.join(tmp, 'types'),
-      OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmp, 'servers'),
-      OPEN_ARTIFACTS_BROWSER: 'none',
+      OPEN_HANDOFF_HOME: path.join(tmp, 'home'),
+      OPEN_HANDOFF_USER_TYPES: path.join(tmp, 'types'),
+      OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmp, 'servers'),
+      OPEN_HANDOFF_BROWSER: 'none',
     });
     const { startDaemon } = await import('../packages/daemon/src/daemon.ts');
     ctx.daemon = await startDaemon({ port: await freePort(), idleMs: 0, quiet: true, browse: null, builtinTypesDir: path.dirname(typePath(TYPE)), harnessCli: async () => [] });
-    const made = await ctx.daemon.tools.call('Artifact', { action: 'publish', type_url: 'open-artifacts://type/sheets', title: 'Budget', open: 'never' }, { harness: 'dsh', session: 'e2e-shell-broker', workspace });
+    const made = await ctx.daemon.tools.call('Artifact', { action: 'publish', type_url: 'open-handoff://type/sheets', title: 'Budget', open: 'never' }, { harness: 'dsh', session: 'e2e-shell-broker', workspace });
     assert.equal(made.error, undefined, JSON.stringify(made.error));
     ctx.id = ctx.daemon.store.require(made.url).id;
     const { dir } = install(typePath(TYPE), TYPE);
     const rows = [['Item', 'Cost'], ['Rent', 1200]];
-    await cli(dir, { OPEN_ARTIFACTS_USER: 'E2E' }).json(['update', ctx.daemon.store.require(ctx.id).root, JSON.stringify({ kind: 'applyEdits', base: 1, edits: [{ kind: 'writeCells', sheet: 'Sheet1', topLeft: 'A1', rows }] })]);
+    await cli(dir, { OPEN_HANDOFF_USER: 'E2E' }).json(['update', ctx.daemon.store.require(ctx.id).root, JSON.stringify({ kind: 'applyEdits', base: 1, edits: [{ kind: 'writeCells', sheet: 'Sheet1', topLeft: 'A1', rows }] })]);
     ctx.browser = await launch({ width: 1280, height: 800, args: ['--disable-site-isolation-trials', '--disable-features=IsolateOrigins,site-per-process'] });
   });
 

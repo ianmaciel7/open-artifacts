@@ -84,7 +84,7 @@ import {
   DEFAULT_TEXT_STYLE,
   normalizeBoardTextSize,
   textStyleForSize,
-} from '@openartifactsai/whiteboard-core';
+} from '@openhandoff/whiteboard-core';
 import type { LayerMove } from '../lib/tools.ts';
 import { boxForTextSize, type TextSizeBoxes } from '../lib/text-size-boxes.ts';
 import { blockKindOf, isKindChangeable, setKindForElements, setShapeFillMode, type BlockKind } from '../selection/kind-change.ts';

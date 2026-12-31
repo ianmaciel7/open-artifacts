@@ -1,6 +1,6 @@
 /** The words of a chart's `<table>` cells: names keep their marks, numbers lose what is no part of them. */
 
-import type { HtmlElement, HtmlNode } from '@openartifactsai/dc/html';
+import type { HtmlElement, HtmlNode } from '@openhandoff/dc/html';
 import { oneLine } from '../text.ts';
 
 const RAISED: Readonly<Record<string, string>> = {

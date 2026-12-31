@@ -14,7 +14,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { after, before, describe, it } from 'node:test';
 import { deflateSync, crc32 } from 'node:zlib';
-import { OpenArtifactsError } from '@openartifactsai/protocol';
+import { OpenHandoffError } from '@openhandoff/protocol';
 import { captureSavedPage, captureWebPage, classify, classifyCapturedScripts, cssReferences, fileNameFor, isPrivateAddress, privateHost, rewriteCss } from '../src/capture.ts';
 import { COLLECTOR } from '../src/capture-scripts.ts';
 import { captureAction, localPageActions } from '../src/frame/capture-action.ts';
@@ -282,12 +282,12 @@ describe('capture: a local site in headless Chrome', () => {
   });
 
   it('refuses a page that answers 404 or is no web page', WITH_CHROME, async () => {
-    await assert.rejects(captureWebPage(CHROME!, { source: `${origin}/gone`, width: 800, height: 600, existing: () => 'free' }), (error: OpenArtifactsError) => {
+    await assert.rejects(captureWebPage(CHROME!, { source: `${origin}/gone`, width: 800, height: 600, existing: () => 'free' }), (error: OpenHandoffError) => {
       assert.equal(error.code, 'failed');
       assert.match(error.message, /answered HTTP 404/);
       return true;
     });
-    await assert.rejects(captureWebPage(CHROME!, { source: `${origin}/picture.png`, width: 800, height: 600, existing: () => 'free' }), (error: OpenArtifactsError) => {
+    await assert.rejects(captureWebPage(CHROME!, { source: `${origin}/picture.png`, width: 800, height: 600, existing: () => 'free' }), (error: OpenHandoffError) => {
       assert.equal(error.code, 'invalid_argument');
       assert.match(error.message, /is not a web page \(image\/png\)/);
       return true;

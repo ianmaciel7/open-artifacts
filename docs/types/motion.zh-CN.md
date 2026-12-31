@@ -12,7 +12,7 @@
 
 下面也介绍了默认关闭的可选工具，包括页面与变体对比、画幅切换、图层、额外轨道、录制、分镜和本地音乐识别。没有开启这些工具时，播放器仍然读取已保存的影片内容。宿主的版本历史独立于这些选项。
 
-如需试用，在浏览器的 `open-artifacts.video.flags` 本地存储项中设置所需的布尔值，再刷新页面。例如 `{"versions":true,"pages":true}` 只开启变体和页面管理。删除该项即可恢复默认设置。
+如需试用，在浏览器的 `open-handoff.video.flags` 本地存储项中设置所需的布尔值，再刷新页面。例如 `{"versions":true,"pages":true}` 只开启变体和页面管理。删除该项即可恢复默认设置。
 
 ## 核心功能
 
@@ -30,7 +30,7 @@
 - **绘制布景与可改的分镜计划**：每个场景分层绘制布景，有主光、纵深和天气；物件按共享的计划（`W.plan`）运动，之后改镜头或某个物件的时间只是改一小段数据。
 - **场景转场**：每个场景可以淡入、推入、擦入或圆形展开进场（`scenes.json` 里的 `"enter"`），在页面上也能改。
 - **快剪集锦与宣传卡**：要一支快剪集锦（sizzle reel），Agent 会用一套共用的绘制工具（`kit.motifs`：段落、手绘标记、段与段之间的衔接、Logo）剪成一段段快节奏的小节；要一支宣传片（hype video），其中一张卡可以是一张印刷海报（`FX.poster`），镜头再钻进海报里。Agent 用静帧检查集锦时，还会读每一刻画面怎么用：字没来得及读完就消失、被挡住或跑出画面，产品界面在边缘被切掉，都会提醒。
-- **把录屏重建成可编辑的图层**：让 Agent 重建一段录屏，它会先量一遍（`open-artifacts measure`，需要 ffmpeg）：按多大尺寸搭、指针走过的路径、每处变化的时间、滚动拼成的一张长图，以及每屏的方框和每行字的字号、粗细和颜色。搭出来的影片照录屏的动作播放，每个字都能改；`open-artifacts measure-compare` 再拿它的全尺寸静帧和录屏逐行、逐框对照。
+- **把录屏重建成可编辑的图层**：让 Agent 重建一段录屏，它会先量一遍（`open-handoff measure`，需要 ffmpeg）：按多大尺寸搭、指针走过的路径、每处变化的时间、滚动拼成的一张长图，以及每屏的方框和每行字的字号、粗细和颜色。搭出来的影片照录屏的动作播放，每个字都能改；`open-handoff measure-compare` 再拿它的全尺寸静帧和录屏逐行、逐框对照。
 - **代码合成配乐与带字幕旁白**：通过 `modules/score.js` 合成背景音乐与音效，通过 `modules/narration.js` 与音频素材加入带同步字幕的旁白，也可以直接播放视频片段自己的原声（采访、演讲），逐句配字幕，不用手动剪音频。`modules/narration.js` 里没有写 `audio` 的一行只出字幕、不出声：适合静音观看的影片，或者先出画面、以后再配音。
 - **用你自己的来源配音和转写**：Agent 所在应用自带配音工具时先用它录旁白，否则用你设置的语音来源（你也可以让它总用你的来源），用你的转写来源转写录音（首页的**设置 → 模型**，见[媒体](../settings.zh-CN.md#媒体声音图片和视频)）。每段音频都经过测量、存进影片，来源给得出时还带每个词的时间。一部影片的旁白全用其中一个来录，不会一半一半。既没有语音来源、Agent 自己也没有配音工具时，它改为把字打在画面上，做成标题或只有字幕、没有声音的旁白。
 - **用你自己的来源生成配乐、音效和画面**：在**设置 → 模型**里设置了配乐、音效或视频来源时，Agent 可以给影片配一段录制的背景音乐、生成的配乐里没有的音效（雨声、人群、关门声），或者哪个场景都画不出来的镜头（风景、天气）。配乐和音效会变成影片的声音文件，由配乐代码播放，所以出现在音效那一行，你可以移动、调小或关掉；生成的镜头和你自己的视频素材一样是一段片段。视频要几分钟、比图片贵，所以 Agent 只在影片确实需要时才生成。
@@ -52,9 +52,9 @@
 
 ### 创建短动画
 ```text
-/open-artifacts motion 为我们的开源 CLI 工具做一段 20 秒的发布宣传动画
-/open-artifacts motion 做一段 30 秒的动画科普，讲清 DNS 解析是如何工作的
-/open-artifacts motion 用 Acme 设计系统做一段 10 秒循环播放的宣传 GIF
+/open-handoff motion 为我们的开源 CLI 工具做一段 20 秒的发布宣传动画
+/open-handoff motion 做一段 30 秒的动画科普，讲清 DNS 解析是如何工作的
+/open-handoff motion 用 Acme 设计系统做一段 10 秒循环播放的宣传 GIF
 ```
 
 ### 播放、手改与导出
@@ -82,7 +82,7 @@
 - **视频留在本机。** 在 **Add video** 里选 **Keep on this computer**。原件搬家或改名后，打开 **Local videos → Find files**，编辑器按文件内容重新匹配。浏览器支持 **Find folder** 时，每部影片最多记住三个目录，向下查找三层子目录。如果原件暂时缺失，编辑器会在五秒后用现有权限再查一次。可以断开文件或重新授权。浏览器无法记住权限时，下次打开再选一次文件。
 - **选择要分享的片段。** 原件留在本机。允许为实际用到的片段生成小副本后，其他人才能播放。发链接前先查看进度和已分享的片段，也可以停止分享这些副本。导出独立网页或源码 ZIP 时，每段本地视频都需要已有副本。要用原画质导出视频，请先连好原件。
 - **核对素材来源。** Media 中的 **Context** 列出影片参考的文件、链接、设计系统或其他作品。打开某项的菜单，可以请 Agent 多用一些，或停止使用这项材料。
-- **Properties**：场景菜单 → **Properties** 打开这个场景的面板，焦点落在 **Length** 上；面板的各节可以折叠，隐藏的场景也是一节。窗口窄时，面板从底部升起，成为一张可以拖动把手调高低的面板，并且停在手机屏幕键盘的上方。⌘\ / Ctrl+\ 收起面板、再按打开；在影片旁边有自己侧栏的应用里（Open Artifacts Desktop），这一下也把那个侧栏收起，再按一次放回它收起的东西。如果在**属性**面板加载期间打开**导出**，焦点会留在导出对话框里。按 Esc 可关闭它。
+- **Properties**：场景菜单 → **Properties** 打开这个场景的面板，焦点落在 **Length** 上；面板的各节可以折叠，隐藏的场景也是一节。窗口窄时，面板从底部升起，成为一张可以拖动把手调高低的面板，并且停在手机屏幕键盘的上方。⌘\ / Ctrl+\ 收起面板、再按打开；在影片旁边有自己侧栏的应用里（Open Handoff Desktop），这一下也把那个侧栏收起，再按一次放回它收起的东西。如果在**属性**面板加载期间打开**导出**，焦点会留在导出对话框里。按 Esc 可关闭它。
 - **不再显示的改动**：Agent 改过一个场景之后，你手动做的颜色、大小等 Appearance 改动如果在那里已经落不到任何东西上，会有提示告诉你，方便重新做一遍。手动设的颜色在换调色板时跟着调色板走。
 - **录音片段和其他声音**：录下的片段说话时，铺在它周围的视频声音会压低；同一时刻后录的片段优先，同一次录音里前后相接的片段当作一段播放。
 - **时间轴显示行时添加**：时间轴显示叠放内容的行时，你添加的视频或照片会放在播放头处单独的一行；一次添加多个，就从播放头开始一个接一个排下去（全是照片、又会超出片尾时，整体往前挪，让最后一张和影片同时结束）。这时录下的内容也这样放：屏幕一行，摄像头的圆形画面另一行；为它输入的文字会按录音里听到的说话来对时间。行上只有一种纯色的视频画成带描边的平条。
@@ -105,23 +105,23 @@
 在 **Share → Export** 中选 **Code**，把当前剪辑存成源码 ZIP。把文件交给 Agent 导入，或运行下面的命令。
 
 ```bash
-open-artifacts import ~/Downloads/launch.zip                     # 放进你的 Open Artifacts 文件夹
-open-artifacts import ~/Downloads/launch.zip --folder ./launch   # 放进你指定的文件夹
+open-handoff import ~/Downloads/launch.zip                     # 放进你的 Open Handoff 文件夹
+open-handoff import ~/Downloads/launch.zip --folder ./launch   # 放进你指定的文件夹
 ```
 
-在 Open Artifacts Desktop 里，**文件 > 导入…**也能导入它。
+在 Open Handoff Desktop 里，**文件 > 导入…**也能导入它。
 
 - 导入会在本机新建一部 Motion 影片。文件夹按压缩包里的目录命名，标题取自 `film.json` 或 `film/meta.json`。
 - 保留的：成片脚本（`cut.js`，或 `film/script.js`）、`modules/` 里的每个模块（一个文档放不下的大模块，按影片存储的方式拆开），以及 `assets/` 里的图片、字体、视频片段和声音，它们会变成影片的上传素材。
 - 不提示就略过的，因为导出时会重新生成：说明文件、`index.html`、`transcript.txt`、`score.mid`（配乐就是 `modules/score.js`）和 `fonts/`（播放器有自己的字体，页面会重新获取影片用到的 Google Fonts 字体）。
-- 其他文件也会略过，并列在答复的 `notes` 里：`open-artifacts import` 会把它们打印出来，Desktop 的“导入…”不会显示。
+- 其他文件也会略过，并列在答复的 `notes` 里：`open-handoff import` 会把它们打印出来，Desktop 的“导入…”不会显示。
 - 不恢复素材尺寸和备注。若素材是已分享的视频片段，导入时会读 `film.json` 中的 `previews`，把起点和时长存入新视频的 `excerpt`，使画面和声音仍能对齐。ZIP 不包含原目录的访问权限。
 - 不能存成影片的 ZIP 会被拒绝，并写明是哪个 ZIP、哪个文件，什么都不会写下。比如 `film.json` 或 `film/meta.json` 里没有标题、模块或素材的文件名结尾影片不认识、文本不是 UTF-8、模块拆开后还是太大。导入时 ZIP 里的任何东西都不会运行。
 - 重新打开导入的影片核对剪辑。ZIP 保留已生效的修改，略过隐藏的叠加内容和只有它们用到的文件。影片时间取导出时刻。
 
 ## Agent 怎么用
 
-- **类型 ID**：`motion`（`type_url: "open-artifacts://type/motion"`）
+- **类型 ID**：`motion`（`type_url: "open-handoff://type/motion"`）
 - **存储结构**：实时 JSON 文档库，位于 `<root>/db/`：
   - `db/film/meta.json` — `{"v": 1, "title", "updatedAt"}`（在分享面板的“设置”页给影片改名，标题也写到这里）
   - `db/film/cover.json` — `{"v": 1, "scene", "at"}`：选作缩略图的那一帧（在那个场景里的秒数），由页面写入
@@ -135,26 +135,26 @@ open-artifacts import ~/Downloads/launch.zip --folder ./launch   # 放进你指�
   - `modules/take-words.json` 用于交付用户要求的分场景台词或录音字幕。编辑器读取后把结果存到 `laid.json`。见[旁白指南](../../artifact-types/motion/reference/voice.md)。
   - 更新 `sources/list` 前先检查 `sources/on`。页面在视图上下文中列出可用功能，也会处理临时的 `look/` 请求。见[素材来源](../../artifact-types/motion/reference/their-work.md)和[画面检查](../../artifact-types/motion/reference/look.md)。
 - **限制**：1–24 个场景；片长最多 36000 秒（10 小时）；单文档不超过 200 KiB（超大模块拆分为 `<name>~1`…`~99`）；最多 500 个模块（总计 16 MiB）、96 个素材；单批最多 50 条写入 / 1 MB。
-- **导入源码 ZIP** 用 `open-artifacts import <file.zip> [--folder <dir>]`。守护进程新建 Motion 作品，答复的 `notes` 列出略过的文件。`Artifact import` 只接受链接。见[导入影片的源码 ZIP](#导入影片的源码-zip)。
+- **导入源码 ZIP** 用 `open-handoff import <file.zip> [--folder <dir>]`。守护进程新建 Motion 作品，答复的 `notes` 列出略过的文件。`Artifact import` 只接受链接。见[导入影片的源码 ZIP](#导入影片的源码-zip)。
 
 ### 常用工作流与命令
 
 | 操作 | daemon 下（MCP 工具） | 独立 CLI（`artifact-types/motion/scripts/cli.mjs`） |
 | --- | --- | --- |
-| 创建 | `Artifact {action: "publish", type_url: "open-artifacts://type/motion", title, open: "after_first_write"}` | `open-artifacts open <root> --type motion --title "<标题>" --json` |
-| 读取文档库 | `ArtifactData {action: "list" \| "get", url, ...}` | `open-artifacts read-db <root> [path] [--text]` |
-| 写入 / 批处理 | `ArtifactData {action: "batch" \| "set" \| "update" \| "str_replace", url, ...}` | `open-artifacts write-db <root> '<writes>'`（支持 `{"$file":"..."}`） |
-| 上传媒体/配音 | `Artifact {action: "call", url, name: "upload", args: {file: "<绝对路径>"}}`（音频会返回秒数 `dur`） | `open-artifacts upload <root> <file>... [--name N]`（在文件名后打印秒数，如 `12.34s`） |
+| 创建 | `Artifact {action: "publish", type_url: "open-handoff://type/motion", title, open: "after_first_write"}` | `open-handoff open <root> --type motion --title "<标题>" --json` |
+| 读取文档库 | `ArtifactData {action: "list" \| "get", url, ...}` | `open-handoff read-db <root> [path] [--text]` |
+| 写入 / 批处理 | `ArtifactData {action: "batch" \| "set" \| "update" \| "str_replace", url, ...}` | `open-handoff write-db <root> '<writes>'`（支持 `{"$file":"..."}`） |
+| 上传媒体/配音 | `Artifact {action: "call", url, name: "upload", args: {file: "<绝对路径>"}}`（音频会返回秒数 `dur`） | `open-handoff upload <root> <file>... [--name N]`（在文件名后打印秒数，如 `12.34s`） |
 | 录旁白 | `Artifact {action: "call", url, name: "media", args: {kind: "speech", lines: [{text, say?}], voice?, timestamps: "prefer"}}`：一行一段音频，存为上传，带 `dur`，来源给得出时带 `words` | —（由 daemon 提供） |
 | 转写录音 | `Artifact {action: "call", url, name: "media", args: {kind: "transcript", audio: "/_blob/<id>", granularity: "word"}}` | —（由 daemon 提供） |
 | 生成配乐、音效或画面 | 同一个调用，`{kind: "music", prompt, seconds?, instrumental?}`、`{kind: "sfx", prompt, seconds?, loop?}` 或 `{kind: "video", prompt, seconds?, aspect?, firstFrame?}`（视频按任务回答）：配乐和音效存成 `assets/<name>.sound.mp4`，用 `S.fx('@<name>', t)` 播放；视频片段按素材放进场景 | —（由 daemon 提供） |
-| 校验 | `Artifact {action: "call", url, name: "check"}` | `open-artifacts check <root>` |
-| 截帧查看 | `Artifact {action: "call", url, name: "snapshot"}`（页面当前画面） | `open-artifacts stills <root> --at <t1,t2,...> [--scale n]` |
-| 量录屏以便重建 | 类型自带的 CLI（需要 shell） | `open-artifacts measure <video> <folder> [--from s] [--to s]` |
-| 拿重建的静帧对照录屏 | 类型自带的 CLI（需要 shell） | `open-artifacts measure-compare <folder> <still.png> <second> [--box x,y,w,h]` |
-| 把旧影片升到当前格式 | `Artifact {action: "call", url, name: "upgrade"}` | `open-artifacts upgrade <root> [--dry-run] [--json]` |
-| 标记等待用户回复 | `Artifact {action: "call", url, name: "asking"}` | `open-artifacts asking <root> [--done]` |
-| 查看当前时间/场景/版本 | `Artifact {action: "call", url, name: "context"}` | `open-artifacts context <root>` |
+| 校验 | `Artifact {action: "call", url, name: "check"}` | `open-handoff check <root>` |
+| 截帧查看 | `Artifact {action: "call", url, name: "snapshot"}`（页面当前画面） | `open-handoff stills <root> --at <t1,t2,...> [--scale n]` |
+| 量录屏以便重建 | 类型自带的 CLI（需要 shell） | `open-handoff measure <video> <folder> [--from s] [--to s]` |
+| 拿重建的静帧对照录屏 | 类型自带的 CLI（需要 shell） | `open-handoff measure-compare <folder> <still.png> <second> [--box x,y,w,h]` |
+| 把旧影片升到当前格式 | `Artifact {action: "call", url, name: "upgrade"}` | `open-handoff upgrade <root> [--dry-run] [--json]` |
+| 标记等待用户回复 | `Artifact {action: "call", url, name: "asking"}` | `open-handoff asking <root> [--done]` |
+| 查看当前时间/场景/版本 | `Artifact {action: "call", url, name: "context"}` | `open-handoff context <root>` |
 
 ### Agent 关键规则
 1. **粗剪即展示**：先一次写入 `film/meta`、`modules/scenes.json`（`"stage": "rough"`、`"prompt": "2"`）、`modules/base.css` 和 `film/script` 并立即展示页面，再继续绘制世界、各场景和配乐，让用户实时看到进度。

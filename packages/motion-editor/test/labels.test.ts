@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { LOOK_CONTROLS, MOVEMENT_CONTROLS } from '@openartifactsai/motion-core';
-import { ANNOTATE_WORDS } from '@openartifactsai/editor-kit';
+import { LOOK_CONTROLS, MOVEMENT_CONTROLS } from '@openhandoff/motion-core';
+import { ANNOTATE_WORDS } from '@openhandoff/editor-kit';
 import { builtInName, editorLanguage, formatLabel, languageOf, uiText } from '../src/i18n/labels.ts';
 import { packages } from '../src/i18n/packs.ts';
 

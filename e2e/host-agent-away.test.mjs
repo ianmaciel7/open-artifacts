@@ -1,10 +1,10 @@
 // End-to-end test of a comment whose agent session was closed (Claude Desktop quit, or updated itself), in Chrome.
 //
-// The real host on a free port and a real daemon (`open-artifacts daemon run`, its own home and port) that the owner
+// The real host on a free port and a real daemon (`open-handoff daemon run`, its own home and port) that the owner
 // links by approving its code in Chrome. A Claude Code session of the daemon makes two boards; one is published. What
 // the session runs to be woken is the long poll its background `Stop` hook makes (`session.idle`): open, it listens;
 // closed, it does not. Claude Desktop is "opened" by a script of this test, which writes down the address
-// (OPEN_ARTIFACTS_APP_LINKS).
+// (OPEN_HANDOFF_APP_LINKS).
 //
 //  (a) On the site, nothing of the session listens: the comment's card does not say it waits for the agent, it says that
 //      Claude is not listening, and has a button for its session and one for a new session. Each opens the right
@@ -27,7 +27,7 @@ import { browserOff, removeTmp, repoRoot, tmpDir } from './lib/target.mjs';
 
 const T = { timeout: 180000 };
 const MAIN = path.join(repoRoot, 'packages', 'host', 'src', 'node', 'main.ts');
-const CLI = path.join(repoRoot, 'packages', 'daemon', 'src', 'bin', 'open-artifacts.ts');
+const CLI = path.join(repoRoot, 'packages', 'daemon', 'src', 'bin', 'open-handoff.ts');
 const SAMPLE = path.join(repoRoot, 'test-artifacts', 'whiteboard', 'elements');
 const IGNORE = [/favicon\.ico/, /fonts\.g/];
 const shot = screenshots();
@@ -93,7 +93,7 @@ describe('a comment whose agent session was closed', { skip: skip() }, () => {
   const listen = () => {
     const { url, token } = JSON.parse(fs.readFileSync(path.join(ctx.home, 'daemon.json'), 'utf8'));
     const app = new AbortController();
-    const waiting = fetch(`${url}/api/open-artifacts.session.idle`, {
+    const waiting = fetch(`${url}/api/open-handoff.session.idle`, {
       method: 'POST',
       headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
       body: JSON.stringify({ harness: 'claude-code', session, timeoutMs: 120000 }),
@@ -108,7 +108,7 @@ describe('a comment whose agent session was closed', { skip: skip() }, () => {
   /** Runs the command line as the Claude Code session `as`, or, with `null`, as the person in a terminal of their own. */
   const cli = (args, { as = session, onStderr } = {}) =>
     new Promise(resolve => {
-      const child = spawn(process.execPath, [CLI, ...args], { env: { ...ctx.env, ...(as ? { OPEN_ARTIFACTS_SESSION: as } : { OPEN_ARTIFACTS_HARNESS: 'cli', OPEN_ARTIFACTS_SESSION: 'person' }) }, cwd: ctx.workspace, stdio: ['ignore', 'pipe', 'pipe'] });
+      const child = spawn(process.execPath, [CLI, ...args], { env: { ...ctx.env, ...(as ? { OPEN_HANDOFF_SESSION: as } : { OPEN_HANDOFF_HARNESS: 'cli', OPEN_HANDOFF_SESSION: 'person' }) }, cwd: ctx.workspace, stdio: ['ignore', 'pipe', 'pipe'] });
       let stdout = '';
       let stderr = '';
       child.stdout.on('data', chunk => (stdout += chunk));
@@ -129,7 +129,7 @@ describe('a comment whose agent session was closed', { skip: skip() }, () => {
     fs.cpSync(SAMPLE, folder, { recursive: true, filter: src => !/[\\/](_agent|history)([\\/]|$)/.test(src.slice(SAMPLE.length)) });
     const meta = path.join(folder, 'db', 'board', 'meta.json');
     fs.writeFileSync(meta, JSON.stringify({ ...JSON.parse(fs.readFileSync(meta, 'utf8')), title }));
-    const adopted = await cli(['artifact', JSON.stringify({ action: 'adopt', folder, type_url: 'open-artifacts://type/whiteboard' })]);
+    const adopted = await cli(['artifact', JSON.stringify({ action: 'adopt', folder, type_url: 'open-handoff://type/whiteboard' })]);
     assert.equal(adopted.code, 0, adopted.stdout + adopted.stderr);
     return { id: /art_[0-9a-z]+/.exec(JSON.parse(adopted.stdout).url)[0], folder };
   };
@@ -171,15 +171,15 @@ describe('a comment whose agent session was closed', { skip: skip() }, () => {
     ctx.port = await freePort();
     ctx.env = {
       ...process.env,
-      OPEN_ARTIFACTS_HOME: ctx.home,
-      OPEN_ARTIFACTS_BROWSER: 'none',
-      OPEN_ARTIFACTS_IDLE_MS: '0',
-      OPEN_ARTIFACTS_HARNESS: 'claude-code',
-      OPEN_ARTIFACTS_SESSION: session,
-      OPEN_ARTIFACTS_APP_LINKS: opener,
+      OPEN_HANDOFF_HOME: ctx.home,
+      OPEN_HANDOFF_BROWSER: 'none',
+      OPEN_HANDOFF_IDLE_MS: '0',
+      OPEN_HANDOFF_HARNESS: 'claude-code',
+      OPEN_HANDOFF_SESSION: session,
+      OPEN_HANDOFF_APP_LINKS: opener,
       CLAUDE_CONFIG_DIR: path.join(tmp, 'claude'),
     };
-    for (const name of ['OPEN_ARTIFACTS_EXTRA_TYPES', 'OPEN_ARTIFACTS_BUILTIN_TYPES', 'OPEN_ARTIFACTS_SHELL_DIR', 'OPEN_ARTIFACTS_HOME_DIR', 'OPEN_ARTIFACTS_REMOTE', 'OPEN_ARTIFACTS_REMOTE_TOKEN']) delete ctx.env[name];
+    for (const name of ['OPEN_HANDOFF_EXTRA_TYPES', 'OPEN_HANDOFF_BUILTIN_TYPES', 'OPEN_HANDOFF_SHELL_DIR', 'OPEN_HANDOFF_HOME_DIR', 'OPEN_HANDOFF_REMOTE', 'OPEN_HANDOFF_REMOTE_TOKEN']) delete ctx.env[name];
     ctx.daemon = spawn(process.execPath, [CLI, 'daemon', 'run', '--port', String(ctx.port)], { env: ctx.env, cwd: ctx.workspace, stdio: ['ignore', 'pipe', 'pipe'] });
     ctx.daemon.stdout.on('data', chunk => (ctx.daemonLog += chunk));
     ctx.daemon.stderr.on('data', chunk => (ctx.daemonLog += chunk));
@@ -258,7 +258,7 @@ describe('a comment whose agent session was closed', { skip: skip() }, () => {
     await page.close();
 
     // The new session does what its filled-in message says: it takes the board over, and has the comment.
-    const taken = await cli(['artifact', JSON.stringify({ action: 'adopt', url: `open-artifacts://artifact/${id}`, take_over: true })], { as: randomUUID() });
+    const taken = await cli(['artifact', JSON.stringify({ action: 'adopt', url: `open-handoff://artifact/${id}`, take_over: true })], { as: randomUUID() });
     assert.equal(taken.code, 0, taken.stdout + taken.stderr);
     assert.match(taken.stdout, /Which chapter is this\?/);
   });

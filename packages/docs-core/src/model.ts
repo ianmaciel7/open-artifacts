@@ -6,7 +6,7 @@
  * has an id `<sess>.<n>`: the session that wrote it and that session's counter. The page predicts the ids of what it
  * types from its own session's counter, so the server mints in the same order (see ids.ts).
  */
-import { sha256Hex } from '@openartifactsai/live-store';
+import { sha256Hex } from '@openhandoff/live-store';
 
 import { validPictureCrop, validPictureSize } from './blobs.ts';
 import { THEME_FILLS, THEME_INKS } from './theme.ts';

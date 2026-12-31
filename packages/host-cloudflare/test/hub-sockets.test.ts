@@ -8,8 +8,8 @@
  */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { Catalog, type HostConfig } from '@openartifactsai/host';
-import { EVENT_SOCKET_REVOKED } from '@openartifactsai/protocol';
+import { Catalog, type HostConfig } from '@openhandoff/host';
+import { EVENT_SOCKET_REVOKED } from '@openhandoff/protocol';
 import { d1Driver, ensureMigrated } from '../src/d1.ts';
 import { EVENTS_PATH, LINK_EVENTS_PATH, SiteHub, type HubStorage } from '../src/hub.ts';
 import { HUB_STREAMS_TABLE, LIBRARY_SOCKET_MAX_MS, SOCKET_SILENT_MS } from '../src/hub-sockets.ts';

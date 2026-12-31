@@ -4,7 +4,7 @@
  * With a margin column drawn, the cards join it instead (SuggestionColumnFeed); where there is neither, the looked-at
  * card floats over the page (SuggestionFloat).
  */
-import { cn } from '@openartifactsai/ui';
+import { cn } from '@openhandoff/ui';
 import { type ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useDocs } from '../app/store.ts';
 import { headingPos } from '../editor/fold.ts';

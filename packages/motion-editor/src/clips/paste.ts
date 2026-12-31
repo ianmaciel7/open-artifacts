@@ -3,7 +3,7 @@
  * the dialog opens with them, or takes them while it waits for files.
  */
 
-import { toast } from '@openartifactsai/ui';
+import { toast } from '@openhandoff/ui';
 import { maybeSession } from '../host/session.ts';
 import { OPEN_POPUP } from '../layers/press-away.ts';
 import { pickFiles } from './add-media.ts';

@@ -5,7 +5,7 @@
  */
 
 import { updateClipSound } from '../stores/clip-sound.ts';
-import { toast } from '@openartifactsai/ui';
+import { toast } from '@openhandoff/ui';
 import {
   MAX_LAID_MUTES,
   MAX_LAID_ITEMS,
@@ -21,7 +21,7 @@ import {
   withLaidMute,
   withoutLaidMute,
   type LaidItem,
-} from '@openartifactsai/motion-core';
+} from '@openhandoff/motion-core';
 import { useFilm } from '../stores/film.ts';
 import { filmEngine } from '../engine/engine-context.ts';
 import { changeLaid, laidBlock, laidNow, laidParts, selectLaid } from './state.ts';

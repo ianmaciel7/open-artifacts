@@ -14,10 +14,10 @@
 
 import { readFile } from 'node:fs/promises';
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { MEDIA_BLOB_REF } from '@openartifactsai/protocol';
-import { SITE_MEDIA_EDITORS_ONLY } from '@openartifactsai/protocol';
-import { keepSiteMediaProvenance, mediaProvenanceAnswer } from '@openartifactsai/server-sdk/frame/media-provenance';
-import { API } from '@openartifactsai/runtime/http-api';
+import { MEDIA_BLOB_REF } from '@openhandoff/protocol';
+import { SITE_MEDIA_EDITORS_ONLY } from '@openhandoff/protocol';
+import { keepSiteMediaProvenance, mediaProvenanceAnswer } from '@openhandoff/server-sdk/frame/media-provenance';
+import { API } from '@openhandoff/runtime/http-api';
 import { HttpError, readJson, sendJson, send } from './http.ts';
 import type { ArtifactStore } from './store.ts';
 

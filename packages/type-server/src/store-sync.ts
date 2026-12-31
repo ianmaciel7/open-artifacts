@@ -7,9 +7,9 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { type ConflictAnswer, STORE_ACTIONS, type StoreApplyRequest, type StoreApplyResult, type StoreFileMap, type StoreMergeRequest, type StoreMergeResult, type StoreSplitRequest, type StoreSplitResult, type StoreTidyRequest, type StoreTidyResult, type StoreWrite } from '@openartifactsai/protocol';
-import { WorkspaceDirectory } from '@openartifactsai/protocol/workspace-files';
-import { AgentError } from '@openartifactsai/sheets-core';
+import { type ConflictAnswer, STORE_ACTIONS, type StoreApplyRequest, type StoreApplyResult, type StoreFileMap, type StoreMergeRequest, type StoreMergeResult, type StoreSplitRequest, type StoreSplitResult, type StoreTidyRequest, type StoreTidyResult, type StoreWrite } from '@openhandoff/protocol';
+import { WorkspaceDirectory } from '@openhandoff/protocol/workspace-files';
+import { AgentError } from '@openhandoff/sheets-core';
 import type { DocHost } from './docs/host.ts';
 import { isOwnFile as isDocsOwnFile, mergeDocFiles } from './docs/merge.ts';
 import { splitDoc } from './docs/split.ts';

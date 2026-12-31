@@ -23,7 +23,7 @@ import {
   parseQueryRules,
   reportsMissingTool,
   type UnknownRecord,
-} from '@openartifactsai/data-core';
+} from '@openhandoff/data-core';
 import type {
   ConnectorShareHolder,
   DataShareResponse,
@@ -31,7 +31,7 @@ import type {
   SharedCallAnswer,
   SharedCallRequest,
   SharedConnectorCall,
-} from '@openartifactsai/runtime/http-api';
+} from '@openhandoff/runtime/http-api';
 
 /** The shortest time a shared answer is reused, whatever the page asks. */
 export const SHARED_RESULT_FLOOR_MS = 5 * 60_000;

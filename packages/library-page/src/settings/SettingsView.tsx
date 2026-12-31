@@ -4,6 +4,7 @@
  * groups. The shared sections read and write through the host's settings routes
  * (`PageEnv.settings`); a host's own section draws itself with the same building blocks (primitives.tsx).
  */
+import { STATISTICS_ENDPOINT } from '@openhandoff/protocol';
 import { Component, useEffect, useLayoutEffect, useRef, useState, type ErrorInfo, type ReactNode } from 'react';
 import { usePageEnv } from '../env.tsx';
 import type { Key, Translate } from '../i18n.ts';
@@ -102,7 +103,7 @@ class SectionBoundary extends Component<{ t: Translate; children: ReactNode }, {
     return { error: error instanceof Error ? error.message : String(error) };
   }
   override componentDidCatch(error: unknown, info: ErrorInfo) {
-    console.error('Open Artifacts settings:', error, info.componentStack);
+    console.error('Open Handoff settings:', error, info.componentStack);
   }
   override render() {
     if (this.state.error) return <SettingsNote tone="danger">{this.props.t('settingsSectionFailed', { error: this.state.error })}</SettingsNote>;
@@ -128,7 +129,10 @@ export function SettingsView({ sections = DEFAULT_SETTINGS_SECTIONS, canCreate, 
   const { t, settings } = usePageEnv();
   const [at, start] = usePage((s) => s.settings ?? '').split('/');
   const openSettings = usePage((s) => s.openSettings);
-  const entries = sections.map((entry) => resolve(entry, t, canCreate, !!settings?.browserKeys, gallery, !!settings?.language)).filter((entry): entry is Resolved => entry !== null);
+  const entries = sections
+    .filter((entry) => entry !== 'statistics' || Boolean(STATISTICS_ENDPOINT))
+    .map((entry) => resolve(entry, t, canCreate, !!settings?.browserKeys, gallery, !!settings?.language))
+    .filter((entry): entry is Resolved => entry !== null);
   const current = entries.find((entry) => entry.id === at) ?? entries[0];
   const root = useRef<HTMLDivElement>(null);
   const [narrow, setNarrow] = useState(false);

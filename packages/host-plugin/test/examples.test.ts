@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
-import { audioSeconds } from '@openartifactsai/protocol';
+import { audioSeconds } from '@openhandoff/protocol';
 import { signHmacSha256, type Jwk } from '../src/index.ts';
 import { createPluginHarness } from '../src/testing.ts';
 

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { parseTemplate, type TemplateModel } from '@openartifactsai/dc';
-import type { BoardEntry, CanvasNote, Rect } from '@openartifactsai/design-core';
+import { parseTemplate, type TemplateModel } from '@openhandoff/dc';
+import type { BoardEntry, CanvasNote, Rect } from '@openhandoff/design-core';
 import {
   anchorDetail,
   anchorGone,

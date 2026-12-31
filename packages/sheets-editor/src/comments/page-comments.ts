@@ -1,6 +1,6 @@
-import { canSendComment, commentSummary, createComments, markToScreen, marksBounds, openMessageCount, type CommentSummary, type RoleAbilities, type ShellBridge } from '@openartifactsai/editor-kit';
-import type { AgentBadge } from '@openartifactsai/editor-kit/react';
-import type { AgentStatus, CommentsCapability, CommentThread } from '@openartifactsai/runtime';
+import { canSendComment, commentSummary, createComments, markToScreen, marksBounds, openMessageCount, type CommentSummary, type RoleAbilities, type ShellBridge } from '@openhandoff/editor-kit';
+import type { AgentBadge } from '@openhandoff/editor-kit/react';
+import type { AgentStatus, CommentsCapability, CommentThread } from '@openhandoff/runtime';
 import { create } from 'zustand';
 import { isNonNullObject } from '../utils/objects.ts';
 import { PARKED_DRAFT } from './anchors.ts';
@@ -8,7 +8,7 @@ import { areCellsGone, markingView, readMarksWith, readyPictureFonts, sheetAnnot
 import { COMMENT_CARD_WIDTH } from './card-places.ts';
 import { COMMENT_MODE_ATTRIBUTE } from './comment-mode.ts';
 import { AWAITS_KEYBOARD_ATTRIBUTE } from '../ui/keyboard-handoff.ts';
-import { uiText } from '@openartifactsai/ui/language';
+import { uiText } from '@openhandoff/ui/language';
 
 export const COMMENTS_LAYER_MARK = 'data-comments-layer';
 export const COMMENT_CARD_SELECTOR = '[data-comment-card]';

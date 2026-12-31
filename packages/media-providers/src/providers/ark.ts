@@ -5,7 +5,7 @@
  * sound-effect API here.
  */
 
-import { MEDIA_MAX_REFERENCE_BYTES, type MediaCommandResult, type MediaSecondsRange, type MediaSourceDescription, type MediaSourceSettings, type VideoRequest } from '@openartifactsai/protocol';
+import { MEDIA_MAX_REFERENCE_BYTES, type MediaCommandResult, type MediaSecondsRange, type MediaSourceDescription, type MediaSourceSettings, type VideoRequest } from '@openhandoff/protocol';
 import { bytesToBase64 } from '../base64.ts';
 import { failureFromTask, MediaFailure } from '../failure.ts';
 import { extensionOf, readInput, sniffImage, typeOf, writeOut, type InputFile } from '../files.ts';

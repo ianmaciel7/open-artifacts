@@ -6,7 +6,7 @@
  */
 
 import { create } from 'zustand';
-import type { ElementId } from '@openartifactsai/whiteboard-core';
+import type { ElementId } from '@openhandoff/whiteboard-core';
 
 /** Which hints the viewer has acted on. */
 export interface UsedHints {

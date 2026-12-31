@@ -1,8 +1,8 @@
 /** Fonts chosen in a menu or a dialog: put on what was picked, with the deck carrying them from the same undo step on. */
 
 import { uiText } from '../i18n/locale.ts';
-import { faceOrigin, nodeAt, samePath, type DeckFace, type NodePath, type Slide } from '@openartifactsai/slides-core';
-import { toast } from '@openartifactsai/ui';
+import { faceOrigin, nodeAt, samePath, type DeckFace, type NodePath, type Slide } from '@openhandoff/slides-core';
+import { toast } from '@openhandoff/ui';
 import { keyOf } from '../lib/font-options.ts';
 import { FACE_LIMIT_SENTENCE } from '../lib/font-words.ts';
 import { carryFaces, faceNamed } from '../lib/fonts.ts';

@@ -1,4 +1,4 @@
-import { hexToOklch } from '@openartifactsai/motion-core';
+import { hexToOklch } from '@openhandoff/motion-core';
 
 /**
  * What the text colour box shows its "A" over: a gray behind an ink too pale to read on a light toolbar (`pale`), or

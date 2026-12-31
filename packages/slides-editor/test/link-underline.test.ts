@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { compileSlide, type BoxNode, type SlideNode } from '@openartifactsai/slides-core';
+import { compileSlide, type BoxNode, type SlideNode } from '@openhandoff/slides-core';
 import { ZipArchive } from '../src/import/zip-read.ts';
 import { cardTitleUnderlined } from '../src/lib/cards.ts';
 import { copyAppearance, paintedMarks } from '../src/lib/copied-style.ts';

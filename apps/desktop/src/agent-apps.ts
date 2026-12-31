@@ -5,8 +5,8 @@ import type { CliOptions, CliResult } from './service.ts';
 import type { Log } from './types.ts';
 /**
  * Agent plugins (the window's page of that name, from the sidebar's row), in the main process: the agent apps on this
- * computer and the Open Artifacts plugin in each, the copies of the skill for other agents, and the person's Install,
- * Update, Migrate, Repair, Uninstall… All of it is the carried command line's `open-artifacts agents … --json`
+ * computer and the Open Handoff plugin in each, the copies of the skill for other agents, and the person's Install,
+ * Update, Migrate, Repair, Uninstall… All of it is the carried command line's `open-handoff agents … --json`
  * (`service.ts`'s `runCli`, with this app's executable as Node); nothing here knows an app's own files.
  *
  * - The page never names a path or a command: it names an app by id, an action from that app's `actions`, a skill
@@ -17,7 +17,7 @@ import type { Log } from './types.ts';
  *   command line at a time (its entry in `busy` names the one under way, `queue` how far it is), a failure does not
  *   stop the rest, each result is kept, and the list is read again at the end (`batch` names the results). A copy the
  *   daemon runs from (or an app's install from elsewhere) comes back asking: the person is asked once for all of them,
- *   then those run again. The apps' queue is what `open-artifacts agents update --all` does (the apps whose plugin is
+ *   then those run again. The apps' queue is what `open-handoff agents update --all` does (the apps whose plugin is
  *   older and that take `update`: never a move to the new name, which is asked about on its own row); an app that asks
  *   for the person's approval (Orca) is left to its own row, as its fingerprint is its own. One queue runs at a time.
  * - What needs the person's yes is decided here, from the report: uninstall, migrate, remove-legacy and removing a
@@ -55,7 +55,7 @@ export const ACTION_TIMEOUT_MS = 5 * 60_000;
 /** The window coming back to the front reads the list again at most this often, ms. */
 export const FOCUS_MS = 30_000;
 /** Where the plugins' setup pages are, by app id. */
-const DOCS = 'https://github.com/openartifactsai/open-artifacts/tree/main/plugins';
+const DOCS = 'https://github.com/ianmaciel7/open-handoff/tree/main/plugins';
 const NODE_DOWNLOAD = 'https://nodejs.org/en/download';
 
 const ID = /^[a-z0-9][a-z0-9._-]{0,63}$/i;
@@ -465,9 +465,9 @@ export function agentsEnv(env: NodeJS.ProcessEnv, testMode: boolean): NodeJS.Pro
   if (!testMode) return env;
   return {
     ...env,
-    OPEN_ARTIFACTS_AGENTS_APP_DIRS: env.OPEN_ARTIFACTS_AGENTS_APP_DIRS ?? '',
-    OPEN_ARTIFACTS_AGENTS_BIN_DIRS: env.OPEN_ARTIFACTS_AGENTS_BIN_DIRS ?? '',
-    OPEN_ARTIFACTS_AGENTS_LOGIN_SHELL: 'off',
+    OPEN_HANDOFF_AGENTS_APP_DIRS: env.OPEN_HANDOFF_AGENTS_APP_DIRS ?? '',
+    OPEN_HANDOFF_AGENTS_BIN_DIRS: env.OPEN_HANDOFF_AGENTS_BIN_DIRS ?? '',
+    OPEN_HANDOFF_AGENTS_LOGIN_SHELL: 'off',
   };
 }
 
@@ -754,7 +754,7 @@ export class AgentApps {
   keysOf(job: One): string[] {
     if (job.kind === 'app') return [`app:${job.app.id}`];
     if (job.kind === 'skill') return [`copy:${job.skill.path}`, ...(job.skill.project ? [`project:${job.skill.project.dir}`] : [])];
-    return job.global ? [`copy:${join(job.place, 'open-artifacts')}`] : [`project:${job.place}`];
+    return job.global ? [`copy:${join(job.place, 'open-handoff')}`] : [`project:${job.place}`];
   }
 
   /** The keys of a job, a queue's included (`queue`). */
@@ -963,8 +963,8 @@ export class AgentApps {
       if (target) return { row: `target:${target.id}`, section: 'globals' };
       return { row: `copy:${after?.path ?? job.skill.path}`, section: job.skill.scope === 'project' ? 'projects' : 'globals' };
     }
-    if (job.global) return { row: job.target ? `target:${job.target}` : `copy:${after?.path ?? join(job.place, 'open-artifacts')}`, section: 'globals' };
-    return { row: `copy:${after?.path ?? join(job.place, job.subdir, 'open-artifacts')}`, section: 'projects' };
+    if (job.global) return { row: job.target ? `target:${job.target}` : `copy:${after?.path ?? join(job.place, 'open-handoff')}`, section: 'globals' };
+    return { row: `copy:${after?.path ?? join(job.place, job.subdir, 'open-handoff')}`, section: 'projects' };
   }
 
   /** `agents guide <id> --json`. */

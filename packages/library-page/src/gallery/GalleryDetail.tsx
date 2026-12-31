@@ -30,7 +30,7 @@
  * pictures, then the right column, then what it is in short), and a footer with the same buttons, the failure above
  * them. A window too small for two columns has them in that order too.
  */
-import type { TypePackagePreview } from '@openartifactsai/protocol';
+import type { TypePackagePreview } from '@openhandoff/protocol';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Dialog } from '../components/Dialog.tsx';
 import { PanelBar, useNarrow } from '../components/Panel.tsx';

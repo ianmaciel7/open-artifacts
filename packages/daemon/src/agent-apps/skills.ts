@@ -4,26 +4,26 @@
  * run the global copy (a few KB, fit to commit).
  *
  * Found where `installs.json` says, and in the skills folders known here (`~/.agents/skills`, and every harness
- * profile's `skillsDir`): a folder `open-artifacts` (or `open-artifact`, the name before 0.23) is a full copy when it
- * has `vendor/runtime.json`, a light one when its SKILL.md says `generated-by: open-artifacts <version>`; a link is
+ * profile's `skillsDir`): a folder `open-handoff` (or `open-handoff`, the name before 0.23) is a full copy when it
+ * has `vendor/runtime.json`, a light one when its SKILL.md says `generated-by: open-handoff <version>`; a link is
  * shown and never changed (`dev`). Anything else of that name is not ours and is left alone.
  *
- * A project copy can be linked from the project's other skills folders (`--link`): `<project>/<folder>/open-artifacts`
+ * A project copy can be linked from the project's other skills folders (`--link`): `<project>/<folder>/open-handoff`
  * is a link to it, so the agents that read those folders read the one copy. `installs.json` records the links with the
  * copy; they are not copies of their own, and go with it.
  */
 
 import { renameSync, rmSync } from 'node:fs';
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
-import { compareVersions } from '@openartifactsai/harness-kit';
-import { SKILL_GENERATED_BY, skillFileKey } from '@openartifactsai/protocol';
+import { compareVersions } from '@openhandoff/harness-kit';
+import { SKILL_GENERATED_BY, skillFileKey } from '@openhandoff/protocol';
 import { installSkillFile } from '../cli-skill.ts';
 import { samePath } from '../paths.ts';
 import type { AgentMcpSnippet, AgentMessage, AgentSkillTarget, AgentSkillsReport, AgentStep, AgentsActionResult, SkillInstall } from './contract.ts';
 import { expandTilde, type AgentProfile, type AgentsContext } from './context.ts';
 import { folderInUse } from './daemon-use.ts';
 import { AgentsError } from './errors.ts';
-import { copySkill, isLink, LEGACY_NAME, linkFolder, PLUGIN_NAME, present, readJsonFile, readText, record, removeFolder, replaceFolder, text, type FolderSwap } from './files.ts';
+import { copySkill, isLink, linkFolder, PLUGIN_NAME, present, readJsonFile, readText, record, removeFolder, replaceFolder, text, type FolderSwap } from './files.ts';
 import { readLedger, updateLedger, type LedgerSkill } from './ledger.ts';
 
 /** The skills folder of a project, under it, by default. */
@@ -32,14 +32,14 @@ export const PROJECT_SKILLS = join('.agents', 'skills');
 /**
  * A skills folder of a project as `--subdir` and `--link` take it, or `null` when it is not one: a relative path inside
  * the project (`/`-separated, at most six names of letters, digits, `.`, `_` and `-`, none of them `.` or `..`). A
- * trailing `/` or `/open-artifacts` is dropped, and `\` is read as `/`.
+ * trailing `/` or `/open-handoff` is dropped, and `\` is read as `/`.
  */
 export function projectDirOf(value: string): string | null {
   const dir = value
     .trim()
     .replace(/\\/g, '/')
     .replace(/\/+$/, '')
-    .replace(/\/open-artifacts$/, '');
+    .replace(/\/open-handoff$/, '');
   if (!dir || dir.length > 200 || dir.startsWith('/') || dir.startsWith('~') || /^[a-z]:/i.test(dir)) return null;
   const names = dir.split('/');
   if (names.length > 6 || names.some((name) => name === '.' || name === '..' || !/^[A-Za-z0-9._-]+$/.test(name))) return null;
@@ -85,9 +85,9 @@ export function skillTargets(ctx: AgentsContext, profiles: AgentProfile[] | null
 }
 
 /** A copy older than the version carried here, which `agents skill update` brings to it. */
-export const skillUpdatable = (skill: SkillInstall): boolean => skill.state === 'outdated' || skill.state === 'legacy';
+export const skillUpdatable = (skill: SkillInstall): boolean => skill.state === 'outdated';
 
-/** A project copy's project: `project` when the ledger names it, else the folder three up (`<project>/<a>/<b>/open-artifacts`). */
+/** A project copy's project: `project` when the ledger names it, else the folder three up (`<project>/<a>/<b>/open-handoff`). */
 function projectPlace(ctx: AgentsContext, path: string, project: string | null): NonNullable<SkillInstall['project']> {
   const dir = project ?? projectOf(path);
   return { dir, display: tildePath(ctx, dir), subdir: relative(dir, dirname(path)).split(sep).join('/') };
@@ -103,9 +103,7 @@ function skillAt(ctx: AgentsContext, path: string, scope: SkillInstall['scope'],
   const version = runtime ?? light;
   const state: SkillInstall['state'] = isLink(path)
     ? 'dev'
-    : basename(path) === LEGACY_NAME
-      ? 'legacy'
-      : !version
+    : !version
         ? 'outdated'
         : ((): SkillInstall['state'] => {
             const order = compareVersions(version, ctx.version);
@@ -125,7 +123,7 @@ export function findSkills(ctx: AgentsContext, profiles: AgentProfile[] | null):
   };
   for (const entry of ledger) add(skillAt(ctx, entry.path, entry.scope, true, entry.project ?? null, entry.links));
   for (const target of skillTargets(ctx, profiles)) {
-    for (const name of [PLUGIN_NAME, LEGACY_NAME]) {
+    for (const name of [PLUGIN_NAME]) {
       const path = join(target.dir, name);
       add(skillAt(ctx, path, 'global', ledger.some((entry) => samePath(entry.path, path))));
     }
@@ -135,7 +133,7 @@ export function findSkills(ctx: AgentsContext, profiles: AgentProfile[] | null):
 
 /** The global whole copy the light copies and MCP clients run: the ledger's, else the default folder's. */
 function globalSkill(skills: SkillInstall[], ctx: AgentsContext): SkillInstall | null {
-  const usable = (skill: SkillInstall): boolean => skill.scope === 'global' && skill.form === 'full' && skill.state !== 'legacy';
+  const usable = (skill: SkillInstall): boolean => skill.scope === 'global' && skill.form === 'full';
   const fallback = join(ctx.userHome, '.agents', 'skills', PLUGIN_NAME);
   return skills.find((skill) => usable(skill) && skill.managed) ?? skills.find((skill) => usable(skill) && samePath(skill.path, fallback)) ?? null;
 }
@@ -143,15 +141,15 @@ function globalSkill(skills: SkillInstall[], ctx: AgentsContext): SkillInstall |
 /** The MCP server entry that runs the global copy. */
 export function mcpSnippet(skill: SkillInstall | null): AgentMcpSnippet | null {
   if (!skill) return null;
-  const args = [join(skill.path, 'scripts', 'open-artifacts.mjs'), 'mcp'];
-  return { command: 'node', args, json: JSON.stringify({ mcpServers: { 'open-artifacts': { command: 'node', args } } }, null, 2) };
+  const args = [join(skill.path, 'scripts', 'open-handoff.mjs'), 'mcp'];
+  return { command: 'node', args, json: JSON.stringify({ mcpServers: { 'open-handoff': { command: 'node', args } } }, null, 2) };
 }
 
 /** `agents skill list`: every copy, every global folder with the copy in it, and how many can be updated. */
 export function skillsReport(ctx: AgentsContext, profiles: AgentProfile[] | null): AgentSkillsReport {
   const skills = findSkills(ctx, profiles);
   const targets = skillTargets(ctx, profiles).map((target) => {
-    const index = [PLUGIN_NAME, LEGACY_NAME].map((name) => skills.findIndex((skill) => samePath(skill.path, join(target.dir, name)))).find((i) => i >= 0);
+    const index = [PLUGIN_NAME].map((name) => skills.findIndex((skill) => samePath(skill.path, join(target.dir, name)))).find((i) => i >= 0);
     return { ...target, skill: index ?? null };
   });
   return { skills, skillTargets: targets, skillUpdates: skills.filter(skillUpdatable).length, mcp: mcpSnippet(globalSkill(skills, ctx)) };
@@ -164,7 +162,7 @@ export type SkillPlace = { global: true; dir?: string } | { global: false; proje
 /** What the skill actions are given besides the place. */
 export interface SkillActionOptions {
   restartDaemon?: boolean;
-  /** Writes a light SKILL.md in `dir/open-artifacts/` whose commands run `cli` (tests give their own). */
+  /** Writes a light SKILL.md in `dir/open-handoff/` whose commands run `cli` (tests give their own). */
   renderLight?: (options: { dir: string; cli: string; workspace: string }) => void;
 }
 
@@ -225,7 +223,7 @@ async function writeFull(work: Work, path: string): Promise<void> {
 }
 
 /**
- * Puts a link to the copy at `path` at `link` (`<project>/<folder>/open-artifacts`): one already there is kept, a copy
+ * Puts a link to the copy at `path` at `link` (`<project>/<folder>/open-handoff`): one already there is kept, a copy
  * of the skill there is replaced (deleted once the action is done), anything else is refused.
  */
 async function linkSkill(work: Work, link: string, path: string): Promise<void> {
@@ -273,7 +271,7 @@ async function writeLight(work: Work, path: string, cli: string, workspace: stri
  * `~/…` on as it is, and bash does not expand `~` inside quotes); the quotes keep a home with a space in one argument.
  */
 export const lightCli = (ctx: AgentsContext, path: string): string => {
-  const script = join(path, 'scripts', 'open-artifacts.mjs');
+  const script = join(path, 'scripts', 'open-handoff.mjs');
   const rel = relative(ctx.userHome, script);
   const under = !!rel && !rel.startsWith('..') && !isAbsolute(rel);
   return `node "${under ? '$HOME/' : ''}${(under ? rel : script).split(sep).join('/')}"`;
@@ -394,7 +392,7 @@ export async function installSkill(ctx: AgentsContext, place: SkillPlace, option
 
 /**
  * `agents skill update <path>`: a copy found here brought to this version, in its own form. A copy under the old name
- * (`open-artifact`) is written under the new one beside it, and the old folder removed. A project copy's links lead to
+ * (`open-handoff`) is written under the new one beside it, and the old folder removed. A project copy's links lead to
  * the same folder, so they stay as they are.
  */
 export async function updateSkill(ctx: AgentsContext, target: string, options: SkillActionOptions = {}): Promise<AgentsActionResult> {
@@ -404,7 +402,7 @@ export async function updateSkill(ctx: AgentsContext, target: string, options: S
   const project = entry?.project ?? skill?.project?.dir;
   if (project) work.project = project;
   if (entry?.links) work.links = entry.links;
-  const dest = skill?.state === 'legacy' ? join(dirname(path), PLUGIN_NAME) : path;
+  const dest = path;
   let error: AgentsError | null = null;
   const next: AgentMessage[] = [];
   try {
@@ -414,13 +412,9 @@ export async function updateSkill(ctx: AgentsContext, target: string, options: S
     else {
       const global = globalSkill(findSkills(ctx, safeProfiles(ctx)), ctx);
       const cli = entry?.cli ?? (global ? lightCli(ctx, global.path) : null);
-      if (!cli) throw new AgentsError('skill_not_found', { path: join(ctx.userHome, '.agents', 'skills', PLUGIN_NAME) }, 'Install the global copy first: open-artifacts agents skill install --global');
+      if (!cli) throw new AgentsError('skill_not_found', { path: join(ctx.userHome, '.agents', 'skills', PLUGIN_NAME) }, 'Install the global copy first: open-handoff agents skill install --global');
       await writeLight(work, dest, cli, project ?? projectOf(path));
       if (global) next.push({ code: 'install-global-first', args: { path: global.path } });
-    }
-    if (dest !== path) {
-      if (skill.form === 'full') await freeFolder(work, path);
-      work.swaps.push(await step(work, 'step-remove-legacy-folder', () => removeFolder(ctx, path)));
     }
   } catch (thrown) {
     error = asAgentsError(thrown);
@@ -453,7 +447,7 @@ export async function removeSkill(ctx: AgentsContext, target: string, options: S
 }
 
 /**
- * The skill copy a path names: the folder itself, or a skills folder holding `open-artifacts/`. A link this engine made
+ * The skill copy a path names: the folder itself, or a skills folder holding `open-handoff/`. A link this engine made
  * (`--link`) names the copy it leads to; any other link is itself (`dev`).
  */
 function locateSkill(ctx: AgentsContext, target: string): { path: string; skill: SkillInstall | null; entry: LedgerSkill | null } {
@@ -467,7 +461,7 @@ function locateSkill(ctx: AgentsContext, target: string): { path: string; skill:
   return { path, skill: found ?? skillAt(ctx, path, entry?.scope ?? 'project', !!entry, entry?.project ?? null, entry?.links), entry };
 }
 
-/** The project a project copy is in (`<project>/<a>/<b>/open-artifacts`), for rendering it. */
+/** The project a project copy is in (`<project>/<a>/<b>/open-handoff`), for rendering it. */
 const projectOf = (path: string): string => resolve(path, '..', '..', '..');
 
 function safeProfiles(ctx: AgentsContext): AgentProfile[] | null {

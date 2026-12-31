@@ -1,13 +1,13 @@
 /**
  * Where a session's new artifacts go: the project of a workspace, a project's settings and the person's own for it,
- * the folder under the Open Artifacts folder, and what `Artifact` does with all of it.
+ * the folder under the Open Handoff folder, and what `Artifact` does with all of it.
  */
 import { tempDir } from './helpers.ts';
 import assert from 'node:assert/strict';
 import { existsSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { after, before, beforeEach, describe, test } from 'node:test';
-import { PROJECT_SETTINGS_FILE, artifactIdOf, type ArtifactRecord, type ArtifactView, type DaemonState, type ToolCallResult } from '@openartifactsai/protocol';
+import { PROJECT_SETTINGS_FILE, artifactIdOf, type ArtifactRecord, type ArtifactView, type DaemonState, type ToolCallResult } from '@openhandoff/protocol';
 import { api, readDaemon } from '../src/client.ts';
 import { startDaemon, type Daemon } from '../src/daemon.ts';
 import { files } from '../src/paths.ts';
@@ -16,8 +16,8 @@ import { HOME_PROJECT_MARKER, homeProjectDir, projectOf } from '../src/project.t
 import { artifactsPlacement, projectSettingsOf } from '../src/settings.ts';
 import { slugify } from '../src/store.ts';
 
-/** The Open Artifacts folder of this test process (helpers.ts). */
-const HOME_WS = process.env.OPEN_ARTIFACTS_HOME_WORKSPACE!;
+/** The Open Handoff folder of this test process (helpers.ts). */
+const HOME_WS = process.env.OPEN_HANDOFF_HOME_WORKSPACE!;
 
 /** A folder that looks like the top of a Git checkout. */
 function repo(prefix = 'oa-repo-'): string {
@@ -98,16 +98,16 @@ describe('projectOf', () => {
 
   test("the person's own settings file is never a project's", () => {
     const top = repo();
-    const before = process.env.OPEN_ARTIFACTS_HOME;
-    process.env.OPEN_ARTIFACTS_HOME = join(top, '.agents', 'open-artifacts');
+    const before = process.env.OPEN_HANDOFF_HOME;
+    process.env.OPEN_HANDOFF_HOME = join(top, '.agents', 'open-handoff');
     try {
-      mkdirSync(process.env.OPEN_ARTIFACTS_HOME, { recursive: true });
+      mkdirSync(process.env.OPEN_HANDOFF_HOME, { recursive: true });
       writeFileSync(files.settings(), JSON.stringify({ artifactsLocation: 'workspace' }));
       assert.equal(projectOf(top).configDir, null);
       assert.deepEqual(artifactsPlacement(top).layers.project, {});
       assert.equal(artifactsPlacement(top).locationSource, 'user');
     } finally {
-      process.env.OPEN_ARTIFACTS_HOME = before;
+      process.env.OPEN_HANDOFF_HOME = before;
     }
   });
 });
@@ -222,7 +222,7 @@ describe('harness profiles', () => {
     }
     assert.equal(harnessProfile('pi').policy?.artifacts, undefined);
     assert.equal(harnessProfile('opencode').policy?.artifacts, undefined);
-    assert.equal(harnessProfile('gemini').policy?.artifacts, undefined, 'the Gemini app has no workspace: the Open Artifacts folder');
+    assert.equal(harnessProfile('gemini').policy?.artifacts, undefined, 'the Gemini app has no workspace: the Open Handoff folder');
     assert.equal(harnessProfile('grok-bot').policy?.artifacts, undefined, 'nor has Grok Bot: its commands start in the home folder');
     assert.equal(harnessProfile('mcp').policy?.artifacts, undefined);
   });
@@ -233,7 +233,7 @@ describe('Artifact publish', () => {
   let state: DaemonState;
 
   before(async () => {
-    daemon = await startDaemon({ port: 0, quiet: true, shellDir: tempDir('open-artifacts-shell-'), homeDir: tempDir('open-artifacts-no-home-') });
+    daemon = await startDaemon({ port: 0, quiet: true, shellDir: tempDir('open-handoff-shell-'), homeDir: tempDir('open-handoff-no-home-') });
     state = (await readDaemon())!;
   });
   after(() => daemon.close());
@@ -243,14 +243,14 @@ describe('Artifact publish', () => {
     return api<ToolCallResult>(state, 'tools.call', { name: 'Artifact', arguments: args, caller: { harness, session, workspace } });
   }
   async function make(title: string, workspace: string | null, harness = 'mcp', more: Record<string, unknown> = {}, session = 's1'): Promise<ToolCallResult & { root: string; id: string }> {
-    const made = await artifact({ action: 'publish', type_url: 'open-artifacts://type/design', title, open: 'never', ...more }, workspace, harness, session);
+    const made = await artifact({ action: 'publish', type_url: 'open-handoff://type/design', title, open: 'never', ...more }, workspace, harness, session);
     assert.equal(made.error, undefined, JSON.stringify(made.error));
     return { ...made, root: String(made.root), id: artifactIdOf(String(made.url))! };
   }
   const record = (id: string): ArtifactRecord => JSON.parse(readFileSync(join(files.artifacts(), `${id}.json`), 'utf8')) as ArtifactRecord;
   const notes = (result: ToolCallResult): string => ((result.notes as string[] | undefined) ?? []).join('\n');
 
-  test('with nothing set, a session of an app without a profile makes it under the Open Artifacts folder, by project', async () => {
+  test('with nothing set, a session of an app without a profile makes it under the Open Handoff folder, by project', async () => {
     const top = repo('shop-');
     const made = await make('Launch plan', join(top));
     assert.equal(made.root, join(HOME_WS, slugify(basename(top)), 'launch-plan'));
@@ -286,7 +286,7 @@ describe('Artifact publish', () => {
     assert.equal(existsSync(join(top, 'artifacts', '.gitignore')), false);
     const atHome = await make('Deck', top, 'dsh', { location: 'home' });
     assert.equal(atHome.root, join(HOME_WS, slugify(basename(top)), 'deck'));
-    const bad = await artifact({ action: 'publish', type_url: 'open-artifacts://type/design', title: 'x', location: 'desktop' }, top);
+    const bad = await artifact({ action: 'publish', type_url: 'open-handoff://type/design', title: 'x', location: 'desktop' }, top);
     assert.equal(bad.error?.code, 'invalid_argument');
     // folder still wins, as given.
     assert.equal((await make('Deck', top, 'dsh', { folder: 'exact/place', location: 'home' })).root, join(top, 'exact', 'place'));
@@ -324,7 +324,7 @@ describe('Artifact publish', () => {
     assert.equal((await make('Mock', inner)).root, join(inner, 'made', 'mock'));
   });
 
-  test('no working folder: the artifacts folder of the Open Artifacts folder', async () => {
+  test('no working folder: the artifacts folder of the Open Handoff folder', async () => {
     const made = await make('Loose', null);
     assert.equal(made.root, join(HOME_WS, 'artifacts', 'loose'));
     assert.equal(record(made.id).project, undefined);

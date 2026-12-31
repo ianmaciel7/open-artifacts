@@ -8,8 +8,8 @@
 
 import { useEffect, useRef, type CSSProperties, type PointerEvent } from 'react';
 import { Plus } from 'lucide-react';
-import { IconButton } from '@openartifactsai/ui';
-import { columnWidth, exceedsTableCellLimit, isElementLocked, tableColumnIds, tableRowIds, type ElementId, type TableElement } from '@openartifactsai/whiteboard-core';
+import { IconButton } from '@openhandoff/ui';
+import { columnWidth, exceedsTableCellLimit, isElementLocked, tableColumnIds, tableRowIds, type ElementId, type TableElement } from '@openhandoff/whiteboard-core';
 import { TABLE_MESSAGES, canEditBoard } from '../services/actions.ts';
 import { followPress } from '../lib/pointer-end.ts';
 import { TABLE_PLUS } from '../lib/table-lines.ts';

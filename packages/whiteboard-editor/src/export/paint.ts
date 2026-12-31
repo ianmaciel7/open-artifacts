@@ -129,7 +129,7 @@ import {
   type NoteUnderlays,
   type TextBackdrop,
   type TextElement,
-} from '@openartifactsai/whiteboard-core';
+} from '@openhandoff/whiteboard-core';
 import { avatarColor, avatarInk, initialsOf } from '../lib/avatar.ts';
 import { gridPitchAtZoom } from '../lib/camera.ts';
 import { emojiArtKey } from '../lib/noto-emoji.ts';

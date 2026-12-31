@@ -6,8 +6,8 @@
  * Pure: it reads and writes no file. What belongs to one copy alone ({@link isOwnFile}: the writing sessions, the lock,
  * the versions each side records) is not part of a join.
  */
-import type { ConflictAnswer } from '@openartifactsai/protocol';
-import { type DiskDoc, type DocState, docFromDisk, docToDisk, joinFields, mergeTab, sameValue } from '@openartifactsai/docs-core';
+import type { ConflictAnswer } from '@openhandoff/protocol';
+import { type DiskDoc, type DocState, docFromDisk, docToDisk, joinFields, mergeTab, sameValue } from '@openhandoff/docs-core';
 import { bytesOf, FilesJoin, isRecord, jsonOf, sameBytes, type StoreFiles, type StoreMerge } from '../store-merge.ts';
 import { DELETED_DIR, type DeletedTab, DOC_DIR, type EnumOption, isDocFormat, type Manifest, MANIFEST_FILE, orderBetween, SESSIONS_FILE, type Tab, TABS_DIR, WRITE_LOCK_FILE } from './store.ts';
 

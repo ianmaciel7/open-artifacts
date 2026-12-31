@@ -27,13 +27,13 @@ import { until } from './lib/http.mjs';
 import { browserOff, removeTmp, repoRoot, tmpDir } from './lib/target.mjs';
 
 const T = { timeout: 120000 };
-const BIN = path.join(repoRoot, 'packages', 'daemon', 'src', 'bin', 'open-artifacts.ts');
-const OFFICIAL_REPO = 'openartifactsai/open-artifacts-templates';
+const BIN = path.join(repoRoot, 'packages', 'daemon', 'src', 'bin', 'open-handoff.ts');
+const OFFICIAL_REPO = 'ianmaciel7/open-handoff';
 const IGNORE = [/favicon\.ico/];
 const DAY = 24 * 60 * 60 * 1000;
 const shots = screenshots();
 const testid = (id) => `[data-testid=${id}]`;
-const card = (slug) => `[data-gallery-card=${JSON.stringify(`${slug}@open-artifacts`)}]`;
+const card = (slug) => `[data-gallery-card=${JSON.stringify(`${slug}@open-handoff`)}]`;
 const HOME = "!!document.querySelector('[data-testid=home-templates] [data-testid=template-card]')";
 const SETTINGS = "!!document.querySelector('[data-testid=settings-statistics]')";
 
@@ -66,7 +66,7 @@ function fakeStatistics() {
       res.setHeader('content-type', 'application/json');
       if (req.method === 'POST') return res.writeHead(202).end('{"ok":true,"counted":true}');
       const templates = Object.fromEntries(Object.entries(installs).map(([slug, n]) => [slug, { installs: n, last_30_days: n }]));
-      res.writeHead(200).end(JSON.stringify({ schema: 1, since: '2026-12-01', marketplaces: { 'open-artifacts': { templates } } }));
+      res.writeHead(200).end(JSON.stringify({ schema: 1, since: '2026-12-01', marketplaces: { 'open-handoff': { templates } } }));
     });
   });
   return {
@@ -79,7 +79,7 @@ function fakeStatistics() {
 
 function writeTemplate(dir, slug, title, summary) {
   fs.mkdirSync(dir, { recursive: true });
-  const manifest = { slug, uid: randomUUID(), name: title, title, description: summary, summary, version: '1.0.0', skill: 'SKILL.md', base: 'docs', intents: [slug], when: `The person asks for a ${title}.`, engines: { openArtifacts: '>=1' } };
+  const manifest = { slug, uid: randomUUID(), name: title, title, description: summary, summary, version: '1.0.0', skill: 'SKILL.md', base: 'docs', intents: [slug], when: `The person asks for a ${title}.`, engines: { openHandoff: '>=1' } };
   fs.writeFileSync(path.join(dir, 'artifact-type.json'), `${JSON.stringify(manifest, null, 2)}\n`);
   fs.writeFileSync(path.join(dir, 'SKILL.md'), `---\nname: ${slug}\ndescription: >-\n  ${summary}\n---\n\n# ${title}\n\nA template on docs.\n`);
 }
@@ -89,7 +89,7 @@ describe('the anonymous statistics on the home page', { skip: skip() }, () => {
   const stats = fakeStatistics();
   const statisticsDir = () => path.join(ctx.home, 'statistics');
   const file = (name) => JSON.parse(fs.readFileSync(path.join(statisticsDir(), name), 'utf8'));
-  const state = async () => (await fetch(`${ctx.daemon.origin}/api/open-artifacts.statistics`, { headers: { authorization: `Bearer ${ctx.daemon.token}` } })).json();
+  const state = async () => (await fetch(`${ctx.daemon.origin}/api/open-handoff.statistics`, { headers: { authorization: `Bearer ${ctx.daemon.token}` } })).json();
   const text = (page, selector) => page.evaluate(`document.querySelector(${JSON.stringify(selector)})?.textContent ?? null`);
   const texts = (page, selector) => page.evaluate(`[...document.querySelectorAll(${JSON.stringify(selector)})].map(e => e.textContent)`);
   const has = (page, selector) => page.evaluate(`!!document.querySelector(${JSON.stringify(selector)})`);
@@ -157,7 +157,7 @@ describe('the anonymous statistics on the home page', { skip: skip() }, () => {
   };
   const start = async () => {
     const { startDaemon } = await import('../packages/daemon/src/daemon.ts');
-    ctx.daemon = await startDaemon({ port: Number(process.env.OPEN_ARTIFACTS_PORT), idleMs: 0, quiet: true, browse: null, harnessCli: async () => [] });
+    ctx.daemon = await startDaemon({ port: Number(process.env.OPEN_HANDOFF_PORT), idleMs: 0, quiet: true, browse: null, harnessCli: async () => [] });
   };
 
   before(async () => {
@@ -168,7 +168,7 @@ describe('the anonymous statistics on the home page', { skip: skip() }, () => {
       for (const [slug, own, line] of entries) writeTemplate(path.join(dir, 'types', slug), slug, own, line);
       fs.writeFileSync(path.join(dir, 'marketplace.json'), JSON.stringify({ schema: 1, name, title, description: `${title}, for the test.`, owner: { name: title }, entries: entries.map(([slug]) => ({ source: `./types/${slug}` })) }, null, 2));
     };
-    market(ctx.official, 'open-artifacts', 'Open Artifacts', [
+    market(ctx.official, 'open-handoff', 'Open Handoff', [
       ['one-pager', 'One-pager', 'One page, said plainly.'],
       ['weekly-note', 'Weekly note', 'What was done, what is next.'],
       ['talk-brief', 'Talk brief', 'From an idea to an outline.'],
@@ -177,26 +177,26 @@ describe('the anonymous statistics on the home page', { skip: skip() }, () => {
     market(ctx.team, 'team', 'Team shelf', [['secret-memo', 'Secret memo', 'Ours alone.']]);
     ctx.settings = JSON.stringify({
       homeWorkspace: path.join(tmp, 'home-workspace'),
-      marketplaces: { 'open-artifacts': { source: { source: 'github', repo: OFFICIAL_REPO, ref: 'main' } }, team: { source: { source: 'directory', path: ctx.team } } },
+      marketplaces: { 'open-handoff': { source: { source: 'github', repo: OFFICIAL_REPO, ref: 'main' } }, team: { source: { source: 'directory', path: ctx.team } } },
     });
     fs.writeFileSync(path.join(ctx.home, 'settings.json'), ctx.settings);
-    for (const name of ['OPEN_ARTIFACTS_EXTRA_TYPES', 'OPEN_ARTIFACTS_SHELL_DIR', 'OPEN_ARTIFACTS_HOME_DIR', 'OPEN_ARTIFACTS_REMOTE', 'OPEN_ARTIFACTS_REMOTE_TOKEN', 'OPEN_ARTIFACTS_HARNESS', 'OPEN_ARTIFACTS_SESSION', 'OPEN_ARTIFACTS_TRUST_PROJECTS', 'CLAUDECODE']) delete process.env[name];
+    for (const name of ['OPEN_HANDOFF_EXTRA_TYPES', 'OPEN_HANDOFF_SHELL_DIR', 'OPEN_HANDOFF_HOME_DIR', 'OPEN_HANDOFF_REMOTE', 'OPEN_HANDOFF_REMOTE_TOKEN', 'OPEN_HANDOFF_HARNESS', 'OPEN_HANDOFF_SESSION', 'OPEN_HANDOFF_TRUST_PROJECTS', 'CLAUDECODE']) delete process.env[name];
     // The suites' environment turns the statistics off; this one sends them, to its own server only.
-    for (const name of ['OPEN_ARTIFACTS_STATISTICS', 'DO_NOT_TRACK', 'CI']) delete process.env[name];
+    for (const name of ['OPEN_HANDOFF_STATISTICS', 'DO_NOT_TRACK', 'CI']) delete process.env[name];
     ctx.github = fakeGitHub();
     const github = await ctx.github.listen();
     ctx.service = await stats.listen();
     Object.assign(process.env, {
-      OPEN_ARTIFACTS_HOME: ctx.home,
-      OPEN_ARTIFACTS_USER_TYPES: path.join(tmp, 'types'),
-      OPEN_ARTIFACTS_INSTALLED_TYPES: path.join(tmp, 'installed-types'),
-      OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmp, 'servers'),
-      OPEN_ARTIFACTS_PORT: String(await freePort()),
-      OPEN_ARTIFACTS_OFFICIAL_SITE_URL: `http://127.0.0.1:${await freePort()}`,
-      OPEN_ARTIFACTS_GITHUB_API: `${github}/api`,
-      OPEN_ARTIFACTS_GITHUB_RAW: `${github}/raw`,
-      OPEN_ARTIFACTS_STATISTICS_ENDPOINT: ctx.service,
-      OPEN_ARTIFACTS_STATISTICS_DELAY_MS: '100',
+      OPEN_HANDOFF_HOME: ctx.home,
+      OPEN_HANDOFF_USER_TYPES: path.join(tmp, 'types'),
+      OPEN_HANDOFF_INSTALLED_TYPES: path.join(tmp, 'installed-types'),
+      OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmp, 'servers'),
+      OPEN_HANDOFF_PORT: String(await freePort()),
+      OPEN_HANDOFF_OFFICIAL_SITE_URL: `http://127.0.0.1:${await freePort()}`,
+      OPEN_HANDOFF_GITHUB_API: `${github}/api`,
+      OPEN_HANDOFF_GITHUB_RAW: `${github}/raw`,
+      OPEN_HANDOFF_STATISTICS_ENDPOINT: ctx.service,
+      OPEN_HANDOFF_STATISTICS_DELAY_MS: '100',
     });
     ctx.env = { ...process.env };
     for (const name of ['NODE_TEST_CONTEXT', 'NODE_OPTIONS']) delete ctx.env[name];
@@ -236,7 +236,7 @@ describe('the anonymous statistics on the home page', { skip: skip() }, () => {
     // The rest is a computer that starts anew.
     await ctx.daemon.close();
     fs.rmSync(statisticsDir(), { recursive: true, force: true });
-    fs.rmSync(path.join(ctx.home, 'marketplaces', 'open-artifacts', 'installs.json'), { force: true });
+    fs.rmSync(path.join(ctx.home, 'marketplaces', 'open-handoff', 'installs.json'), { force: true });
     fs.writeFileSync(path.join(ctx.home, 'settings.json'), ctx.settings);
     stats.requests.length = 0;
     await start();
@@ -294,7 +294,7 @@ describe('the anonymous statistics on the home page', { skip: skip() }, () => {
     await again.close();
     // Only the counts were asked for, with nothing of this computer's.
     assert.deepEqual(stats.requests.map((r) => [r.method, r.path, r.body]), [['GET', '/api/v1/stats/templates', '']]);
-    assert.deepEqual([stats.requests[0].headers.cookie, stats.requests[0].headers.origin, stats.requests[0].headers['user-agent']], [undefined, undefined, 'open-artifacts']);
+    assert.deepEqual([stats.requests[0].headers.cookie, stats.requests[0].headers.origin, stats.requests[0].headers['user-agent']], [undefined, undefined, 'open-handoff']);
   });
 
   it('Install and start says that it is counted, and the service gets exactly that; the card has one more', T, async () => {
@@ -311,7 +311,7 @@ describe('the anonymous statistics on the home page', { skip: skip() }, () => {
       assert.ok(await until(() => stats.posts().length === 1, 10000), 'the install was not sent');
       const [sent] = stats.posts();
       assert.equal(sent.path, '/api/v1/stats/installs');
-      assert.equal(sent.body, '{"schema":1,"marketplace":"open-artifacts","template":"one-pager","version":"1.0.0"}');
+      assert.equal(sent.body, '{"schema":1,"marketplace":"open-handoff","template":"one-pager","version":"1.0.0"}');
       for (const name of ['cookie', 'authorization', 'origin', 'referer']) assert.equal(sent.headers[name], undefined, name);
     } finally {
       await page.close();
@@ -323,7 +323,7 @@ describe('the anonymous statistics on the home page', { skip: skip() }, () => {
   });
 
   it('the details have the count, and the line only while an install would be counted; a third party’s has neither', T, async () => {
-    const page = await load('#templates/talk-brief%40open-artifacts', "!!document.querySelector('[data-testid=gallery-detail] [data-step=info]')");
+    const page = await load('#templates/talk-brief%40open-handoff', "!!document.querySelector('[data-testid=gallery-detail] [data-step=info]')");
     try {
       assert.equal(await text(page, `${testid('gallery-detail')} ${testid('template-installs')}`), '1 install');
       assert.ok(await page.waitFor(`!!document.querySelector('${testid('gallery-detail')} ${testid('template-counted')}')`, 10000), 'the details do not say that Install is counted');
@@ -331,7 +331,7 @@ describe('the anonymous statistics on the home page', { skip: skip() }, () => {
     } finally {
       await page.close();
     }
-    const installed = await load('#templates/one-pager%40open-artifacts', "!!document.querySelector('[data-testid=gallery-detail] [data-step=info]')");
+    const installed = await load('#templates/one-pager%40open-handoff', "!!document.querySelector('[data-testid=gallery-detail] [data-step=info]')");
     assert.equal(await text(installed, `${testid('gallery-detail')} ${testid('template-installs')}`), '1,234 installs');
     await quiet();
     assert.equal(await has(installed, testid('template-counted')), false, 'it is installed already');

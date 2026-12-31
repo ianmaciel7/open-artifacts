@@ -1,7 +1,7 @@
 /**
  * Find in the design (⌘F; Enter or F3 next, ⇧Enter or ⇧F3 previous; ⌘G
  * stays Group): the pure matching is lib/find.ts, the store and the
- * highlighting are `@openartifactsai/editor-kit`. Each match shows its page,
+ * highlighting are `@openhandoff/editor-kit`. Each match shows its page,
  * selects its element or note and brings it into view; the matched words
  * are highlighted in live artboards and in note text with the CSS Custom
  * Highlight API where the browser has it. Replacements across files share one history step.
@@ -9,8 +9,8 @@
 
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { create } from 'zustand';
-import { clearFindHighlights, createFind } from '@openartifactsai/editor-kit';
-import { parseDcDocument, type PropsSpec, type TemplateModel } from '@openartifactsai/dc';
+import { clearFindHighlights, createFind } from '@openhandoff/editor-kit';
+import { parseDcDocument, type PropsSpec, type TemplateModel } from '@openhandoff/dc';
 import { useDocument, type HistoryEntry } from '../state/document.ts';
 import { useView } from '../state/view.ts';
 import { changeLabels, changeWords, FIND_LIMIT, findMatches, firstMatchFrom, type FindMatch } from '../lib/find.ts';
@@ -22,7 +22,7 @@ import { outlineMatch } from './find-outline.ts';
 import { frameOf } from './frames.ts';
 import { boardTitleRect, fitRect, revealRect, visibleRect, zoomToBoards } from './viewport.ts';
 import { noteBounds } from '../lib/notes.ts';
-import { intersects, isLockedObject } from '@openartifactsai/design-core';
+import { intersects, isLockedObject } from '@openhandoff/design-core';
 import { announce } from './announce.ts';
 import { openScreen } from './prototype.ts';
 
@@ -138,7 +138,7 @@ function reveal(match: FindMatch, index: number, count: number): void {
   }
 }
 
-/** The find bar's state (`createFind`, `@openartifactsai/editor-kit`). */
+/** The find bar's state (`createFind`, `@openhandoff/editor-kit`). */
 export const useFind = createFind<FindMatch>({
   search,
   start(matches) {
@@ -240,7 +240,7 @@ export function highlightMatches(query: string, current: FindMatch | undefined):
 export function openFind(replace = false): void {
   if (replace && !useDocument.getState().readOnly) useFindOptions.setState({ expanded: true });
   useView.getState().setFindOpen(true);
-  window.dispatchEvent(new Event('open-artifacts-design:focus-find'));
+  window.dispatchEvent(new Event('open-handoff-design:focus-find'));
 }
 
 // A frame can still display the old text after the transaction. Move once

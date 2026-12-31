@@ -1,4 +1,4 @@
-import { cn } from '@openartifactsai/ui';
+import { cn } from '@openhandoff/ui';
 
 /** The look of a selected list row. Forced colors drop its tint, so there it is filled with the system's highlight. */
 export const SELECTED_ROW = cn(

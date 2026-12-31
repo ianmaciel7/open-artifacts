@@ -5,7 +5,7 @@
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { AUTHORING_GUIDE_URL, LIBRARY_ROUTES } from '@openartifactsai/protocol';
+import { AUTHORING_GUIDE_URL, LIBRARY_ROUTES } from '@openhandoff/protocol';
 import { makeTemplatePrompt } from '../src/gallery/make-template.ts';
 import { cardTypeUrl, changePromptLanguage, entryOfInstall, templatePrompt, tileTypeUrl } from '../src/gallery/template-prompt.ts';
 import { typeTiles } from '../src/library/shape.ts';
@@ -24,10 +24,10 @@ describe('Make a template', () => {
       const prompt = makeTemplatePrompt(translate(words as Record<Key, string>), '  A weekly report deck from my notes.  \n');
       assert.ok(prompt.includes('A weekly report deck from my notes.'), prompt);
       assert.ok(!prompt.includes('notes.  '), 'the sentence is trimmed');
-      assert.ok(prompt.includes('/open-artifacts new-template'));
+      assert.ok(prompt.includes('/open-handoff new-template'));
       assert.ok(prompt.includes('reference/new-template.md'));
       assert.ok(prompt.includes(AUTHORING_GUIDE_URL['new-template']));
-      assert.ok(prompt.includes('open-artifacts types check <id> --for-share'));
+      assert.ok(prompt.includes('open-handoff types check <id> --for-share'));
       // Nothing left for the person to fill in.
       assert.doesNotMatch(prompt, /\{\w+\}/);
       assert.ok(prompt.includes('\n\n'), 'the sentence stands on its own line');
@@ -35,44 +35,44 @@ describe('Make a template', () => {
   }
 
   it('links the guide in the page’s language', () => {
-    assert.equal(en['makeTemplate.guideUrl'], 'https://open-artifacts.ai/docs/templates/');
-    assert.equal(zh['makeTemplate.guideUrl'], 'https://open-artifacts.ai/zh/docs/templates/');
+    assert.equal(en['makeTemplate.guideUrl'], 'https://github.com/ianmaciel7/open-handoff/blob/main/docs/templates.md');
+    assert.equal(zh['makeTemplate.guideUrl'], 'https://github.com/ianmaciel7/open-handoff/blob/main/docs/templates.zh-CN.md');
   });
 });
 
 describe('Copy prompt', () => {
-  const official = { kind: 'marketplace', name: 'open-artifacts', official: true } as const;
+  const official = { kind: 'marketplace', name: 'open-handoff', official: true } as const;
 
   it('names a marketplace template by its entry, installed or not, and any other by its id here', () => {
-    assert.equal(cardTypeUrl({ key: 'xhs-book-cards@open-artifacts', source: official, local: null }), 'open-artifacts://type/xhs-book-cards@open-artifacts');
+    assert.equal(cardTypeUrl({ key: 'xhs-book-cards@open-handoff', source: official, local: null }), 'open-handoff://type/xhs-book-cards@open-handoff');
     // Installed under another id: still its entry, which the daemon finds whatever the id.
     assert.equal(
-      cardTypeUrl({ key: 'translate@baoyu', source: { kind: 'marketplace', name: 'baoyu', official: false }, local: { id: 'translate-2', version: '1.0.0', scope: 'installed' } }),
-      'open-artifacts://type/translate@baoyu',
+      cardTypeUrl({ key: 'translate@sample', source: { kind: 'marketplace', name: 'sample', official: false }, local: { id: 'translate-2', version: '1.0.0', scope: 'installed' } }),
+      'open-handoff://type/translate@sample',
     );
     // A type of this computer: the entry it was installed from, else its id.
     const local = { kind: 'local' } as const;
-    assert.equal(cardTypeUrl({ key: 'local:digest', source: local, local: { id: 'digest', version: null, scope: 'user' } }), 'open-artifacts://type/digest');
+    assert.equal(cardTypeUrl({ key: 'local:digest', source: local, local: { id: 'digest', version: null, scope: 'user' } }), 'open-handoff://type/digest');
     assert.equal(
-      cardTypeUrl({ key: 'local:translate', source: local, local: { id: 'translate', version: '1.0.0', scope: 'installed', installedFrom: 'baoyu:translate@0123abcd' } }),
-      'open-artifacts://type/translate@baoyu',
+      cardTypeUrl({ key: 'local:translate', source: local, local: { id: 'translate', version: '1.0.0', scope: 'installed', installedFrom: 'sample:translate@0123abcd' } }),
+      'open-handoff://type/translate@sample',
     );
-    assert.equal(cardTypeUrl({ key: 'local:kit', source: local, local: { id: 'kit', version: '1.0.0', scope: 'installed', installedFrom: '/Users/me/kit-1.0.0.zip' } }), 'open-artifacts://type/kit');
+    assert.equal(cardTypeUrl({ key: 'local:kit', source: local, local: { id: 'kit', version: '1.0.0', scope: 'installed', installedFrom: '/Users/me/kit-1.0.0.zip' } }), 'open-handoff://type/kit');
     // A site's type not installed here: nothing names it.
     assert.equal(cardTypeUrl({ key: 'site:team/kit', source: { kind: 'site', remote: 'team', host: 'https://team.example' }, local: null }), null);
-    assert.equal(entryOfInstall('open-artifacts:podcast-digest@9f8e7d6c5b4a'), 'podcast-digest@open-artifacts');
+    assert.equal(entryOfInstall('open-handoff:podcast-digest@9f8e7d6c5b4a'), 'podcast-digest@open-handoff');
     assert.equal(entryOfInstall('https://example.com/kit.zip'), null);
   });
 
   it('an installed tile carries the entry it came from', () => {
     const [fromMarket, own] = typeTiles([
-      { id: 'translate', title: 'Translate', installedFrom: 'baoyu:translate@0123abcd' },
+      { id: 'translate', title: 'Translate', installedFrom: 'sample:translate@0123abcd' },
       { id: 'notes', title: 'Notes' },
     ]);
-    assert.equal(fromMarket!.entry, 'translate@baoyu');
-    assert.equal(tileTypeUrl(fromMarket!), 'open-artifacts://type/translate@baoyu');
+    assert.equal(fromMarket!.entry, 'translate@sample');
+    assert.equal(tileTypeUrl(fromMarket!), 'open-handoff://type/translate@sample');
     assert.equal(own!.entry, undefined);
-    assert.equal(tileTypeUrl(own!), 'open-artifacts://type/notes');
+    assert.equal(tileTypeUrl(own!), 'open-handoff://type/notes');
   });
 
   for (const [lang, words, preference, source] of [
@@ -81,10 +81,10 @@ describe('Copy prompt', () => {
     ['pt-BR', ptBR, /idioma de minha preferência/, /prompt.*material/],
   ] as const) {
     it(`keeps the template's name and address and asks for the person's language, in ${lang}`, () => {
-      const prompt = templatePrompt(translate(words as Record<Key, string>), ' Book cards\n for  Xiaohongshu ', 'open-artifacts://type/xhs-book-cards@open-artifacts');
+      const prompt = templatePrompt(translate(words as Record<Key, string>), ' Book cards\n for  Xiaohongshu ', 'open-handoff://type/xhs-book-cards@open-handoff');
       assert.ok(prompt.includes('Book cards for Xiaohongshu'), prompt);
-      assert.ok(prompt.includes('(open-artifacts://type/xhs-book-cards@open-artifacts)') || prompt.includes('（open-artifacts://type/xhs-book-cards@open-artifacts）'), prompt);
-      assert.ok(prompt.includes('Open Artifacts'));
+      assert.ok(prompt.includes('(open-handoff://type/xhs-book-cards@open-handoff)') || prompt.includes('（open-handoff://type/xhs-book-cards@open-handoff）'), prompt);
+      assert.ok(prompt.includes('Open Handoff'));
       assert.doesNotMatch(prompt, /\{\w+\}/);
       assert.match(prompt, preference);
       assert.match(prompt, source);
@@ -96,7 +96,7 @@ describe('Copy prompt', () => {
   it('an English page and a video URL give no language signal, but a saved choice is explicit', () => {
     const t = translate(en);
     const name = 'Podcast digest & structured transcript';
-    const url = 'open-artifacts://type/podcast-digest@open-artifacts';
+    const url = 'open-handoff://type/podcast-digest@open-handoff';
     const auto = templatePrompt(t, name, url);
     assert.match(auto, /entire artifact and your reply/);
     assert.match(auto, /preferences.*conversation/);
@@ -112,7 +112,7 @@ describe('Copy prompt', () => {
 
   it('switches language without losing links, newlines or edits to the generated prompt', () => {
     const t = translate(en);
-    const card = { name: 'Podcast digest', url: 'open-artifacts://type/podcast-digest@open-artifacts' };
+    const card = { name: 'Podcast digest', url: 'open-handoff://type/podcast-digest@open-handoff' };
     const auto = templatePrompt(t, card.name, card.url);
     const chinese = templatePrompt(t, card.name, card.url, 'zh-CN');
     const material = '\nhttps://example.org/watch?v=talk\n请保留原文引语。';

@@ -1,7 +1,7 @@
 /** When a scene card on the strip names its scene, and what it says. Pure. */
 
 import { uiText } from '../i18n/labels.ts';
-import type { SceneState } from '@openartifactsai/motion-stage';
+import type { SceneState } from '@openhandoff/motion-stage';
 import { spokenSeconds } from '../transport/time-format.ts';
 import { formatSceneSeconds, spanAt, type PartSpan } from './timeline-math.ts';
 import { sceneName } from './words.ts';

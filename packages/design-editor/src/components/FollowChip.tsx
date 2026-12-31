@@ -11,8 +11,8 @@ import { useAgent } from '../services/agent.ts';
 import { dismissAgentWork, showAgentWork, stopFollowingAgent, useFollow } from '../services/follow.ts';
 import { FOLLOW_WORDS, followPeer, stopFollowingPeer, usePeerFollow } from '../services/peer-follow.ts';
 import type { DesignPeer } from '../services/presence.ts';
-import type { FollowState, Heading } from '@openartifactsai/editor-kit';
-import { Card, ChromeButton, ChromeDivider, Tip } from '@openartifactsai/editor-kit/react';
+import type { FollowState, Heading } from '@openhandoff/editor-kit';
+import { Card, ChromeButton, ChromeDivider, Tip } from '@openhandoff/editor-kit/react';
 
 const ARROWS: Record<Heading, typeof ArrowUp> = { n: ArrowUp, e: ArrowRight, s: ArrowDown, w: ArrowLeft };
 const WHERE: Record<Heading, string> = { n: uiText('above'), e: uiText('to the right'), s: uiText('below'), w: uiText('to the left') };

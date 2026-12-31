@@ -6,7 +6,7 @@
  */
 
 import { useCallback, useEffect, useState } from 'react';
-import type { ArtifactCapability, SystemCopyAction, SystemCopyStatus } from '@openartifactsai/runtime';
+import type { ArtifactCapability, SystemCopyAction, SystemCopyStatus } from '@openhandoff/runtime';
 
 export interface SystemCopy {
   /** Null while the first answer is on its way. */

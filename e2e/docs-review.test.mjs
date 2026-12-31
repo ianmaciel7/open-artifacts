@@ -21,7 +21,7 @@ const built = fs.existsSync(path.join(typePath('docs'), 'scripts/editors/docs/in
 
 /** What a case does with the editor in `page`. Expressions are read in the editor's own frame. */
 function hands(page) {
-  const inDoc = expression => page.evaluate(`((document, window) => (${expression}))(...(frame => [frame.contentDocument, frame.contentWindow])(document.querySelector('iframe[name="open-artifacts-shell"]')))`);
+  const inDoc = expression => page.evaluate(`((document, window) => (${expression}))(...(frame => [frame.contentDocument, frame.contentWindow])(document.querySelector('iframe[name="open-handoff-shell"]')))`);
   const shows = async (expression, message, ms = 6000) => assert.ok(await until(async () => await inDoc(expression).catch(() => null), ms), `${message}\n${await inDoc('document.body.innerText').catch(String)}`);
   /** The middle of `element`, once it holds still there. */
   const place = async element => {
@@ -85,7 +85,7 @@ describe('docs in Chrome: going over a doc', { skip: chromeSkip() || (!built && 
 
   before(async () => {
     const { dir } = install(typePath('docs'), 'docs');
-    docs = cli(dir, { OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmpDir('docs-review-state'), 'state'), HOME: tmpDir('docs-review-home'), OPEN_ARTIFACTS_USER: 'Ann Lee' });
+    docs = cli(dir, { OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmpDir('docs-review-state'), 'state'), HOME: tmpDir('docs-review-home'), OPEN_HANDOFF_USER: 'Ann Lee' });
     browser = await launch({ width: 1360, height: 860 });
     await browser.downloadsTo(tmpDir('docs-review-downloads'));
   });
@@ -397,13 +397,13 @@ it('the agent’s check of a tab lists what it finds, and its edits can take a l
   const tmp = tmpDir('docs-review-agent');
   const workspace = path.join(tmp, 'workspace');
   fs.mkdirSync(workspace);
-  for (const name of ['EXTRA_TYPES', 'REMOTE', 'REMOTE_TOKEN', 'HARNESS', 'SESSION', 'SHELL_DIR', 'HOME_DIR']) delete process.env['OPEN_ARTIFACTS_' + name];
+  for (const name of ['EXTRA_TYPES', 'REMOTE', 'REMOTE_TOKEN', 'HARNESS', 'SESSION', 'SHELL_DIR', 'HOME_DIR']) delete process.env['OPEN_HANDOFF_' + name];
   Object.assign(process.env, {
     HOME: path.join(tmp, 'user'),
-    OPEN_ARTIFACTS_HOME: path.join(tmp, 'home'),
-    OPEN_ARTIFACTS_USER_TYPES: path.join(tmp, 'types'),
-    OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmp, 'servers'),
-    OPEN_ARTIFACTS_BROWSER: 'none',
+    OPEN_HANDOFF_HOME: path.join(tmp, 'home'),
+    OPEN_HANDOFF_USER_TYPES: path.join(tmp, 'types'),
+    OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmp, 'servers'),
+    OPEN_HANDOFF_BROWSER: 'none',
   });
   const { startFakeModel } = await import('../packages/model-gateway/testing/fake-model.ts');
   const fake = await startFakeModel();
@@ -419,7 +419,7 @@ it('the agent’s check of a tab lists what it finds, and its edits can take a l
   const { startDaemon } = await import('../packages/daemon/src/daemon.ts');
   daemon = await startDaemon({ port: await availablePort(), idleMs: 0, quiet: true, browse: null, builtinTypesDir: path.dirname(typePath('docs')), harnessCli: async () => [] });
   const call = args => daemon.tools.call('Artifact', args, { harness: 'dsh', session: 'docs-review', workspace });
-  const { url } = await call({ action: 'publish', type_url: 'open-artifacts://type/docs', title: 'Notes', open: 'never' });
+  const { url } = await call({ action: 'publish', type_url: 'open-handoff://type/docs', title: 'Notes', open: 'never' });
   const created = await call({ action: 'call', url, name: 'create', args: { call: { name: 'Notes', batch: [], doc: { markdown: '# Notes\n\nThe team have went home.\n\nPlease send teh report.\n\nKeep this line.\n\nDrop this line.' } } } });
   assert.equal(created.ok, true, JSON.stringify(created));
 
@@ -435,11 +435,11 @@ it('the agent’s check of a tab lists what it finds, and its edits can take a l
     assert.ok(await until(async () => {
       const was = at;
       const local = await read(`(() => { const box = (${element})?.getBoundingClientRect(); return box?.width ? [box.x + box.width / 2, box.y + box.height / 2] : null; })()`);
-      const outer = await page.evaluate(`(box => box && [box.x, box.y])(document.querySelector('iframe[name="open-artifacts-shell"]')?.getBoundingClientRect())`);
+      const outer = await page.evaluate(`(box => box && [box.x, box.y])(document.querySelector('iframe[name="open-handoff-shell"]')?.getBoundingClientRect())`);
       at = local && outer && [outer[0] + local[0], outer[1] + local[1]];
       if (!at || !was || at[0] !== was[0] || at[1] !== was[1]) return false;
       // A dialog of the Shell that is closing still takes the click.
-      return page.evaluate(`document.elementFromPoint(${at.join()})?.name === 'open-artifacts-shell'`);
+      return page.evaluate(`document.elementFromPoint(${at.join()})?.name === 'open-handoff-shell'`);
     }, 8000, 60), `not there to press: ${element}\n${await read('document.body.innerText')}`);
     await page.click(...at);
     await focusTaken(page);

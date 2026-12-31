@@ -50,7 +50,7 @@ describe(`${TYPE} take face and export shape`, { skip: skip() }, () => {
 
   before(async () => {
     const { dir } = install(typePath(TYPE), TYPE);
-    run = cli(dir, { HOME: tmpDir('motion-face-home'), OPEN_ARTIFACTS_TYPE_SERVER_HOME: tmpDir('motion-face-state'), OPEN_ARTIFACTS_USER: 'E2E' });
+    run = cli(dir, { HOME: tmpDir('motion-face-home'), OPEN_HANDOFF_TYPE_SERVER_HOME: tmpDir('motion-face-state'), OPEN_HANDOFF_USER: 'E2E' });
     root = path.join(tmpDir('motion-face-film'), 'film');
     fs.cpSync(FIXTURE, root, { recursive: true, filter: (from) => !/[\\/](history|_agent)$/.test(from) });
     const db = path.join(root, 'db');

@@ -48,7 +48,7 @@ import {
   type LaidRecord,
   type TitlePart,
   type VideoSceneFilm,
-} from '@openartifactsai/motion-core';
+} from '@openhandoff/motion-core';
 
 /** A card dragged this far (px) past the strip's bottom edge goes to its own row when let go. */
 export const OWN_ROW_DROP_SLACK_PX = 14;

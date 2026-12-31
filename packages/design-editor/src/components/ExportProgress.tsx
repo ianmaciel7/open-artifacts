@@ -1,8 +1,8 @@
 import { uiText } from '../i18n/locale.ts';
 import { useRef } from 'react';
 import { Loader2 } from 'lucide-react';
-import { ChromeButton } from '@openartifactsai/editor-kit/react';
-import { Button, DialogPanel } from '@openartifactsai/ui';
+import { ChromeButton } from '@openhandoff/editor-kit/react';
+import { Button, DialogPanel } from '@openhandoff/ui';
 import { cancelExport, useExportProgress } from '../state/export-progress.ts';
 
 /** Every page's export: the editor waits behind it, and Cancel (or Escape) is the one way out. */

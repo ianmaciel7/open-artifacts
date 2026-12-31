@@ -7,7 +7,7 @@
 
 import type { ReactNode } from 'react';
 import { EyeOff, Layers } from 'lucide-react';
-import type { ScreenPart } from '@openartifactsai/whiteboard-core';
+import type { ScreenPart } from '@openhandoff/whiteboard-core';
 import { drawnImagePen, drawnImageSrcForPen } from '../export/drawn-svg.ts';
 import { LAYER_MESSAGES, layerLabel, layerNameLabel } from '../lib/layer-picking.ts';
 import { SCREEN_LAYER_MESSAGES, screenPartDepth, screenPartName, screenPartRowName } from '../lib/screen-parts.ts';

@@ -7,8 +7,8 @@
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { VideoTime } from './VideoTime.tsx';
 import { Pause, Play, RotateCcw } from 'lucide-react';
-import { SwitchInput } from '@openartifactsai/ui';
-import { videoOptions, type CanvasNote } from '@openartifactsai/design-core';
+import { SwitchInput } from '@openhandoff/ui';
+import { videoOptions, type CanvasNote } from '@openhandoff/design-core';
 import { useVideo } from '../state/video.ts';
 import { toggleVideoNote } from '../services/video-play.ts';
 import { fitNotes, patchNote, pickFile, replaceVideo, resetCoverImage, setCoverImage, setNoteCssKeys, setVideoSetting } from '../services/video-note.ts';

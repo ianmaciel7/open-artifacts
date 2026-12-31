@@ -13,7 +13,7 @@ import { fillArg, liveEnvFile, liveEnvFiles, nudgeProgram, nudgeReady, nudgeSess
 
 /** A home folder with Antigravity's hub files. */
 function home(hubs: Record<string, object | string>): string {
-  const dir = tempDir('open-artifacts-nudge-');
+  const dir = tempDir('open-handoff-nudge-');
   const daemon = join(dir, '.gemini', 'antigravity', 'daemon');
   mkdirSync(daemon, { recursive: true });
   for (const [name, hub] of Object.entries(hubs)) writeFileSync(join(daemon, name), typeof hub === 'string' ? hub : JSON.stringify(hub));
@@ -32,7 +32,7 @@ test('liveEnvFile: the live hub with every field needed, skipping dead and unrea
   });
   assert.deepEqual(liveEnvFile(HUB, ['httpPort', 'csrfToken'], dir, (pid) => pid === 33), { pid: 33, httpPort: 3, csrfToken: 'live' });
   assert.equal(liveEnvFile(HUB, ['httpPort', 'csrfToken'], dir, () => false), null);
-  assert.equal(liveEnvFile(HUB, ['httpPort'], tempDir('open-artifacts-nudge-none-')), null);
+  assert.equal(liveEnvFile(HUB, ['httpPort'], tempDir('open-handoff-nudge-none-')), null);
 });
 
 test('liveEnvFiles and nudgeSession: newest hub wins over stale recycled-PID hub, and failed hubs fall through', async () => {
@@ -56,12 +56,12 @@ test('liveEnvFiles and nudgeSession: newest hub wins over stale recycled-PID hub
     tried.push(String(env.ANTIGRAVITY_LS_ADDRESS));
     return env.ANTIGRAVITY_LS_ADDRESS === '127.0.0.1:2000' ? new Error('connection refused') : null;
   };
-  process.env.OPEN_ARTIFACTS_ANTIGRAVITY_AGENTAPI = '/bin/agentapi-test';
+  process.env.OPEN_HANDOFF_ANTIGRAVITY_AGENTAPI = '/bin/agentapi-test';
   try {
-    assert.equal(await nudgeSession({ harness: 'antigravity', session: 'conv-1', workspace: null }, 'open-artifacts://artifact/art_1', { home: dir, alive: () => true, run }), true);
+    assert.equal(await nudgeSession({ harness: 'antigravity', session: 'conv-1', workspace: null }, 'open-handoff://artifact/art_1', { home: dir, alive: () => true, run }), true);
     assert.deepEqual(tried, ['127.0.0.1:2000', '127.0.0.1:1000']);
   } finally {
-    delete process.env.OPEN_ARTIFACTS_ANTIGRAVITY_AGENTAPI;
+    delete process.env.OPEN_HANDOFF_ANTIGRAVITY_AGENTAPI;
   }
 });
 
@@ -73,17 +73,17 @@ test('fillArg: ${session} and ${text} become one argument each, filled in once',
 });
 
 test('nudgeProgram: a set variable, an existing path, a name on PATH, in that order', () => {
-  const dir = tempDir('open-artifacts-nudge-bin-');
+  const dir = tempDir('open-handoff-nudge-bin-');
   const tool = join(dir, 'mytool');
   writeFileSync(tool, '#!/bin/sh\n');
   chmodSync(tool, 0o755);
-  delete process.env.OPEN_ARTIFACTS_TEST_BIN;
-  assert.deepEqual(nudgeProgram(['${env:OPEN_ARTIFACTS_TEST_BIN}', '/no/such/program', [tool, 'sub']], dir), { command: tool, args: ['sub'] });
+  delete process.env.OPEN_HANDOFF_TEST_BIN;
+  assert.deepEqual(nudgeProgram(['${env:OPEN_HANDOFF_TEST_BIN}', '/no/such/program', [tool, 'sub']], dir), { command: tool, args: ['sub'] });
   assert.deepEqual(nudgeProgram(['~/mytool'], dir), { command: tool, args: [] });
-  process.env.OPEN_ARTIFACTS_TEST_BIN = '/named/bin';
+  process.env.OPEN_HANDOFF_TEST_BIN = '/named/bin';
   const path = process.env.PATH;
   try {
-    assert.deepEqual(nudgeProgram(['${env:OPEN_ARTIFACTS_TEST_BIN}', tool], dir), { command: '/named/bin', args: [] });
+    assert.deepEqual(nudgeProgram(['${env:OPEN_HANDOFF_TEST_BIN}', tool], dir), { command: '/named/bin', args: [] });
     // On Windows a name on PATH is found as its .exe.
     const onPathTool = process.platform === 'win32' ? `${tool}.exe` : tool;
     if (onPathTool !== tool) writeFileSync(onPathTool, 'MZ');
@@ -91,14 +91,14 @@ test('nudgeProgram: a set variable, an existing path, a name on PATH, in that or
     assert.deepEqual(nudgeProgram('mytool', '/nowhere'), { command: onPathTool, args: [] });
     assert.equal(nudgeProgram(['nothere', '/no/such'], '/nowhere'), null);
   } finally {
-    delete process.env.OPEN_ARTIFACTS_TEST_BIN;
+    delete process.env.OPEN_HANDOFF_TEST_BIN;
     process.env.PATH = path;
   }
 });
 
 test('Windows: an .exe is looked for first; a .cmd or .bat is never run (Node needs a shell for it), and the log says why', () => {
-  const early = tempDir('open-artifacts-nudge-win-a-');
-  const late = tempDir('open-artifacts-nudge-win-b-');
+  const early = tempDir('open-handoff-nudge-win-a-');
+  const late = tempDir('open-handoff-nudge-win-b-');
   writeFileSync(join(early, 'codex.cmd'), '@echo off\r\n');
   writeFileSync(join(late, 'codex.exe'), 'MZ');
   writeFileSync(join(early, 'only.bat'), '@echo off\r\n');
@@ -128,9 +128,9 @@ test('nudgeSession: Antigravity sends the message to the conversation through ag
     calls.push({ command, args, env });
     return null;
   };
-  process.env.OPEN_ARTIFACTS_ANTIGRAVITY_AGENTAPI = '/bin/agentapi-test';
+  process.env.OPEN_HANDOFF_ANTIGRAVITY_AGENTAPI = '/bin/agentapi-test';
   try {
-    const url = 'open-artifacts://artifact/art_1';
+    const url = 'open-handoff://artifact/art_1';
     assert.equal(await nudgeSession({ harness: 'antigravity', session: 'conv-1', workspace: null }, url, { home: dir, alive: () => true, run }), true);
     assert.equal(calls.length, 1);
     assert.equal(calls[0]!.command, '/bin/agentapi-test');
@@ -148,7 +148,7 @@ test('nudgeSession: Antigravity sends the message to the conversation through ag
     const failing: NudgeRun = async () => new Error('exit 1');
     assert.equal(await nudgeSession({ harness: 'antigravity', session: 'conv-1', workspace: null }, url, { home: dir, alive: () => true, run: failing }), false);
   } finally {
-    delete process.env.OPEN_ARTIFACTS_ANTIGRAVITY_AGENTAPI;
+    delete process.env.OPEN_HANDOFF_ANTIGRAVITY_AGENTAPI;
   }
 });
 
@@ -162,26 +162,26 @@ test('Antigravity on Windows: agentapi is a .bat there, so its nudge and its sta
   writeFileSync(program, 'MZ');
   const nudge = nudgeOf('antigravity')!;
   const start = startOf('antigravity')!;
-  const named = process.env.OPEN_ARTIFACTS_ANTIGRAVITY_AGENTAPI;
+  const named = process.env.OPEN_HANDOFF_ANTIGRAVITY_AGENTAPI;
   try {
     // Not named, or named as the .bat (never run, since that takes a shell): the program the .bat runs, with its `agentapi`.
     for (const value of [undefined, join(bin, 'agentapi.bat')]) {
-      if (value === undefined) delete process.env.OPEN_ARTIFACTS_ANTIGRAVITY_AGENTAPI;
-      else process.env.OPEN_ARTIFACTS_ANTIGRAVITY_AGENTAPI = value;
+      if (value === undefined) delete process.env.OPEN_HANDOFF_ANTIGRAVITY_AGENTAPI;
+      else process.env.OPEN_HANDOFF_ANTIGRAVITY_AGENTAPI = value;
       assert.deepEqual(nudgeProgram(nudge.command, dir, { platform: 'win32' }), { command: program, args: ['agentapi'] });
       assert.deepEqual(nudgeProgram(start.command, dir, { platform: 'win32' }), { command: program, args: ['agentapi'] });
     }
-    delete process.env.OPEN_ARTIFACTS_ANTIGRAVITY_AGENTAPI;
+    delete process.env.OPEN_HANDOFF_ANTIGRAVITY_AGENTAPI;
     // The session shows as one that can be woken, and is: `agentapi` comes before the nudge's own arguments.
     assert.equal(nudgeReady('antigravity', { home: dir, alive: () => true }), true);
     const calls: Array<{ command: string; args: string[] }> = [];
     const run: NudgeRun = async (command, args) => (calls.push({ command, args }), null);
-    const url = 'open-artifacts://artifact/art_1';
+    const url = 'open-handoff://artifact/art_1';
     assert.equal(await nudgeSession({ harness: 'antigravity', session: 'conv-1', workspace: null }, url, { home: dir, alive: () => true, run }), true);
     assert.deepEqual(calls, [{ command: program, args: ['agentapi', 'send-message', 'conv-1', nudgeText(url)] }]);
   } finally {
-    if (named === undefined) delete process.env.OPEN_ARTIFACTS_ANTIGRAVITY_AGENTAPI;
-    else process.env.OPEN_ARTIFACTS_ANTIGRAVITY_AGENTAPI = named;
+    if (named === undefined) delete process.env.OPEN_HANDOFF_ANTIGRAVITY_AGENTAPI;
+    else process.env.OPEN_HANDOFF_ANTIGRAVITY_AGENTAPI = named;
   }
 });
 
@@ -191,16 +191,16 @@ test('nudgeSession: Codex queues the message for a thread, as before', async () 
     calls.push({ command, args });
     return null;
   };
-  process.env.OPEN_ARTIFACTS_CODEX_BIN = '/bin/codex-test';
+  process.env.OPEN_HANDOFF_CODEX_BIN = '/bin/codex-test';
   try {
-    const url = 'open-artifacts://artifact/art_2';
+    const url = 'open-handoff://artifact/art_2';
     assert.equal(await nudgeSession({ harness: 'codex', session: 'thread-1', workspace: '/w' }, url, { run }), true);
     assert.deepEqual(calls, [{ command: '/bin/codex-test', args: ['queue', '--thread', 'thread-1', '--message', nudgeText(url)] }]);
     assert.equal(await nudgeSession({ harness: 'codex', session: null, workspace: '/w' }, url, { run }), false);
     assert.equal(await nudgeSession({ harness: 'codex', session: 'thread-1', workspace: null }, url, { run: async () => new Error('exit 2') }), false);
     assert.equal(calls.length, 1);
   } finally {
-    delete process.env.OPEN_ARTIFACTS_CODEX_BIN;
+    delete process.env.OPEN_HANDOFF_CODEX_BIN;
   }
 });
 

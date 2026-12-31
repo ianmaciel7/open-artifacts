@@ -13,9 +13,9 @@
  */
 
 import { uiFormat, uiText } from '../i18n/locale.ts';
-import { assertMayExport, mayExportHere, type HostSaveAnswer } from '@openartifactsai/editor-kit';
-import { displayTitle, withoutStarterWords } from '@openartifactsai/slides-core';
-import { ArtifactError } from '@openartifactsai/runtime';
+import { assertMayExport, mayExportHere, type HostSaveAnswer } from '@openhandoff/editor-kit';
+import { displayTitle, withoutStarterWords } from '@openhandoff/slides-core';
+import { ArtifactError } from '@openhandoff/runtime';
 import { deckTitle } from '../lib/deck-title.ts';
 import { onWebKit } from '../lib/typed-steps.ts';
 import { deckOrder, useDeck } from '../state/deck.ts';

@@ -3,7 +3,7 @@
  * it answers, when the job is cancelled, or when it goes quiet for too long.
  */
 
-import { looksLikeVideoFile, type RecordingEncoding } from '@openartifactsai/motion-core';
+import { looksLikeVideoFile, type RecordingEncoding } from '@openhandoff/motion-core';
 import type { VideoJob, VideoJobAnswer } from './jobs.ts';
 import { VIDEO_PART_PROBLEMS, VideoPartError, VideoWorkerError, type VideoFileFacts, type VideoPart } from './problem.ts';
 
@@ -28,7 +28,7 @@ export interface StartVideoWorker {
   external?: boolean;
 }
 
-const startBundledWorker: StartVideoWorker = () => new Worker(new URL('./worker.ts', import.meta.url), { type: 'module', name: 'open-artifacts-video' });
+const startBundledWorker: StartVideoWorker = () => new Worker(new URL('./worker.ts', import.meta.url), { type: 'module', name: 'open-handoff-video' });
 
 export const isWorkerAsset = (script: string): boolean => script.startsWith('artifact-type/');
 

@@ -7,7 +7,7 @@
  * a template (or a built-in type to build a template on) and where it goes; then its folder and a prompt to give an
  * agent. The gallery's details show the same {@link Preview} before an install or an update.
  */
-import { BUILTIN_TYPE_IDS, type AuthoringScope, type TypePackagePreview, type TypesNewRequest, type TypesNewResponse, type TypeTemplate, type TypeUpdateChanges } from '@openartifactsai/protocol';
+import { BUILTIN_TYPE_IDS, type AuthoringScope, type TypePackagePreview, type TypesNewRequest, type TypesNewResponse, type TypeTemplate, type TypeUpdateChanges } from '@openhandoff/protocol';
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Dialog } from '../components/Dialog.tsx';
 import { isKey, type Key, type Translate } from '../i18n.ts';

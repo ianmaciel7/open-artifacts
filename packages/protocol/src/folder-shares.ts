@@ -29,7 +29,7 @@
  * Platform neutral: no Node or DOM APIs.
  */
 
-import type { OpenArtifactsErrorCode } from './errors.ts';
+import type { OpenHandoffErrorCode } from './errors.ts';
 import { compareFolders, type FolderNode, type FolderView } from './folders.ts';
 import type { FolderShareView, FolderGeneralAccess, FolderShareRequest } from './folders.ts';
 import type { WebShareErrorDetail } from './share.ts';
@@ -531,7 +531,7 @@ export interface FolderSuggestionsDismissRequest {
  * service's or the site's refusal, `quota_exceeded`, `unsupported_type`, `too_large`, `connect_failed`…). A client
  * shows its own sentence for the codes it knows and the English `message` for the others.
  */
-export type FolderLeftOutCode = 'excluded' | 'missing' | 'conflict' | OpenArtifactsErrorCode;
+export type FolderLeftOutCode = 'excluded' | 'missing' | 'conflict' | OpenHandoffErrorCode;
 
 /** `GET folders.share.facts?id=&site=[&sync=]`: what the confirmation before sharing a folder says. */
 export interface FolderShareFacts {
@@ -636,7 +636,7 @@ export interface FolderShareProgress {
   current: string | null;
   /** The first failure (an artifact's, or the tree's when it could not be sent), one English sentence. */
   error: string | null;
-  /** {@link error}'s code (`OpenArtifactsErrorCode`). */
+  /** {@link error}'s code (`OpenHandoffErrorCode`). */
   code: string | null;
   /** Every artifact that did not go, in order; empty when none. */
   failures: FolderShareFailure[];

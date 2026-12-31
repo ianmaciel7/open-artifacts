@@ -14,7 +14,7 @@ import type { TestProfile } from './lib/env.ts';
  * new-artifact dialog. Test mode shows no dialog: the folder or file is the
  * test's.
  */
-import { BUILTIN_START } from '@openartifactsai/protocol';
+import { BUILTIN_START } from '@openhandoff/protocol';
 import assert from 'node:assert/strict';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -80,9 +80,9 @@ describe('the menu bar', () => {
     if (MAC) {
       assert.deepEqual(
         present(menu).map((m) => m.label),
-        ['Open Artifacts', 'File', 'Edit', 'View', 'Window', 'Help'],
+        ['Open Handoff', 'File', 'Edit', 'View', 'Window', 'Help'],
       );
-      assert.deepEqual(ids('Open Artifacts'), ['about', 'check-updates', 'settings', 'agents', 'services', 'hide', 'hideothers', 'unhide', 'quit']);
+      assert.deepEqual(ids('Open Handoff'), ['about', 'check-updates', 'settings', 'agents', 'services', 'hide', 'hideothers', 'unhide', 'quit']);
       assert.deepEqual(ids('File'), ['new', 'new-dialog', 'open-folder', 'import', 'import-link', 'add-site', 'reveal', 'move', 'install-app', 'close-tab']);
       assert.deepEqual(ids('Edit'), edits);
       assert.deepEqual(ids('View'), views);
@@ -91,7 +91,7 @@ describe('the menu bar', () => {
       assert.equal(present(by('close-tab')).accelerator, 'CmdOrCtrl+W');
       assert.equal(present(by('settings')).accelerator, 'CmdOrCtrl+,');
       assert.equal(present(by('reload')).accelerator, 'CmdOrCtrl+R');
-      assert.equal(present(all.find((i) => i.role === 'quit')).label, 'Quit Open Artifacts');
+      assert.equal(present(all.find((i) => i.role === 'quit')).label, 'Quit Open Handoff');
     } else {
       // Windows and Linux: no app menu, access keys, Settings and Agent plugins in File, About last in Help.
       assert.deepEqual(
@@ -365,7 +365,7 @@ describe('the menu bar', () => {
     assert.equal(rec.owner, null);
     // A zip of the doc, from the daemon's archive.
     const state = daemonState(profile);
-    const zip = await fetch(`${present(state).url}/api/open-artifacts.artifact.archive?id=${doc}`, {
+    const zip = await fetch(`${present(state).url}/api/open-handoff.artifact.archive?id=${doc}`, {
       headers: { Authorization: `Bearer ${present(state).token}` },
     });
     assert.equal(zip.status, 200);

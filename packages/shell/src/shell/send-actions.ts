@@ -3,9 +3,9 @@
  * store (`send`) by the steps of `send.ts`. The daemon's own Shell only (`maySend`). Setting a target up is Settings'.
  */
 
-import type { SendError, SendRun } from '@openartifactsai/protocol';
-import { sendSignInRefusal, sendTargetTitle, sendText } from '@openartifactsai/library-page/settings';
-import { toast } from '@openartifactsai/ui';
+import type { SendError, SendRun } from '@openhandoff/protocol';
+import { sendSignInRefusal, sendTargetTitle, sendText } from '@openhandoff/library-page/settings';
+import { toast } from '@openhandoff/ui';
 import { ApiError, api } from '../lib/api.ts';
 import { t } from '../lib/i18n.ts';
 import { openExternal } from './bridge.ts';

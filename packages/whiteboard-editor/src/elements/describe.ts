@@ -51,7 +51,7 @@ import {
   type ElementId,
   type ElementMeasures,
   type ElementsById,
-} from '@openartifactsai/whiteboard-core';
+} from '@openhandoff/whiteboard-core';
 
 /** Name of the list of board items. */
 export const BOARD_ITEMS_LIST_LABEL = uiText('Board items');

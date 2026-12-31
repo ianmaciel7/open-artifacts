@@ -14,8 +14,8 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { adoptLegacyManifest, digestListing, networkOrigins, readStaticDeclaration, templateBases, type ArtifactTypeManifest, type TypeUpdateChanges } from '@openartifactsai/protocol';
-import { unpackZipFile, type CheckedZipFile } from '@openartifactsai/server-sdk/zip';
+import { digestListing, networkOrigins, readStaticDeclaration, templateBases, type ArtifactTypeManifest, type TypeUpdateChanges } from '@openhandoff/protocol';
+import { unpackZipFile, type CheckedZipFile } from '@openhandoff/server-sdk/zip';
 
 /** At most this many changed lines of a `SKILL.md` in a preview: enough to read, not a whole new file twice. */
 export const SKILL_CHANGE_LINES = 300;
@@ -51,7 +51,7 @@ export function folderFacts(dir: string): TypeFacts {
   let manifest: (ArtifactTypeManifest & Record<string, unknown>) | null = null;
   try {
     const parsed = JSON.parse(readFileSync(join(dir, 'artifact-type.json'), 'utf8')) as unknown;
-    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) manifest = adoptLegacyManifest(parsed as ArtifactTypeManifest & Record<string, unknown>);
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) manifest = parsed as ArtifactTypeManifest & Record<string, unknown>;
   } catch {
     manifest = null;
   }

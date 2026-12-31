@@ -1,23 +1,23 @@
 {
   "mcpServers": {
-    "open-artifacts": {
+    "open-handoff": {
       "type": "stdio",
       "command": "node",
       "args": [
-        "${CURSOR_PLUGIN_ROOT}/skills/open-artifacts/scripts/open-artifacts.mjs",
+        "${CURSOR_PLUGIN_ROOT}/skills/open-handoff/scripts/open-handoff.mjs",
         "mcp",
         "--harness",
         "cursor"
       ],
       "env": {
-        "OPEN_ARTIFACTS_PLUGIN": "${env:OPEN_ARTIFACTS_PLUGIN}",
-        "OPEN_ARTIFACTS_LOADING": "${env:OPEN_ARTIFACTS_LOADING}",
-        "OPEN_ARTIFACTS_PLUGIN_REMOTE": "${OPEN_ARTIFACTS_SERVER}",
-        "OPEN_ARTIFACTS_REMOTE": "${env:OPEN_ARTIFACTS_REMOTE}",
-        "OPEN_ARTIFACTS_REMOTE_NAME": "${env:OPEN_ARTIFACTS_REMOTE_NAME}",
-        "OPEN_ARTIFACTS_REMOTE_TOKEN": "${env:OPEN_ARTIFACTS_REMOTE_TOKEN}",
-        "OPEN_ARTIFACTS_PUBLISH": "${env:OPEN_ARTIFACTS_PUBLISH}",
-        "OPEN_ARTIFACTS_REMOTE_INSECURE_HTTP": "${env:OPEN_ARTIFACTS_REMOTE_INSECURE_HTTP}"
+        "OPEN_HANDOFF_PLUGIN": "${env:OPEN_HANDOFF_PLUGIN}",
+        "OPEN_HANDOFF_LOADING": "${env:OPEN_HANDOFF_LOADING}",
+        "OPEN_HANDOFF_PLUGIN_REMOTE": "${OPEN_HANDOFF_SERVER}",
+        "OPEN_HANDOFF_REMOTE": "${env:OPEN_HANDOFF_REMOTE}",
+        "OPEN_HANDOFF_REMOTE_NAME": "${env:OPEN_HANDOFF_REMOTE_NAME}",
+        "OPEN_HANDOFF_REMOTE_TOKEN": "${env:OPEN_HANDOFF_REMOTE_TOKEN}",
+        "OPEN_HANDOFF_PUBLISH": "${env:OPEN_HANDOFF_PUBLISH}",
+        "OPEN_HANDOFF_REMOTE_INSECURE_HTTP": "${env:OPEN_HANDOFF_REMOTE_INSECURE_HTTP}"
       }
     }
   }

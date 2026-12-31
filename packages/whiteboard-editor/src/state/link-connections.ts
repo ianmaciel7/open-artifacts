@@ -6,7 +6,7 @@
  * is saved with the board.
  */
 
-import type { ElementId } from '@openartifactsai/whiteboard-core';
+import type { ElementId } from '@openhandoff/whiteboard-core';
 import { create } from 'zustand';
 
 interface LinkConnectionsState {

@@ -1,6 +1,6 @@
 /** Jumps between slides that are copied together follow the copies. */
 
-import type { Slide, SlideNode } from '@openartifactsai/slides-core';
+import type { Slide, SlideNode } from '@openhandoff/slides-core';
 
 function withLinks(node: SlideNode, copies: ReadonlyMap<string, string>): SlideNode {
   const copy = node.link?.startsWith('#') ? copies.get(node.link.slice(1)) : undefined;

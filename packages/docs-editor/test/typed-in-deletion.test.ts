@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { applyOps, blockText, type DocState, parseMarkdown, proposalIds, walk } from '@openartifactsai/docs-core';
+import { applyOps, blockText, type DocState, parseMarkdown, proposalIds, walk } from '@openhandoff/docs-core';
 import { EditorState, TextSelection, type Transaction } from 'prosemirror-state';
 import { deleteRow } from 'prosemirror-tables';
 import { pmDocOf } from '../src/editor/binding.ts';

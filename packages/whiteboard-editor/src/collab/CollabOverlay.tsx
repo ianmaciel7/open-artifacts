@@ -9,12 +9,12 @@
  * (each carries `data-wb-chrome`, so the board starts no gesture on them).
  */
 
-import { CLAIM_FADE_MS } from '@openartifactsai/whiteboard-core';
+import { CLAIM_FADE_MS } from '@openhandoff/whiteboard-core';
 import { boardToScreen } from '../lib/camera.ts';
 import { useTurn } from '../services/agent-turn.ts';
 import { useCamera } from '../state/camera.ts';
 import { AreaGrips } from './AreaGrip.tsx';
-import { AnnotateLayer } from '@openartifactsai/editor-kit/react';
+import { AnnotateLayer } from '@openhandoff/editor-kit/react';
 import { useTool } from '../state/tool.ts';
 import { boardComments } from './comments.ts';
 import { CommentPins } from './CommentPins.tsx';

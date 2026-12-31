@@ -1,9 +1,9 @@
 /** What the picture tools do to the picture they were opened on: size, alt text, copy, delete, resize and crop. */
-import { blobRef, hostedVideoOf } from '@openartifactsai/docs-core';
-import { announce } from '@openartifactsai/editor-kit';
+import { blobRef, hostedVideoOf } from '@openhandoff/docs-core';
+import { announce } from '@openhandoff/editor-kit';
 import { closeHistory, redoDepth } from 'prosemirror-history';
-import { toast } from '@openartifactsai/ui';
-import { uiFormat, uiText } from '@openartifactsai/ui/language';
+import { toast } from '@openhandoff/ui';
+import { uiFormat, uiText } from '@openhandoff/ui/language';
 import type { Attrs, Node as PMNode } from 'prosemirror-model';
 import { type Command, NodeSelection, Selection } from 'prosemirror-state';
 import type { EditorView } from 'prosemirror-view';

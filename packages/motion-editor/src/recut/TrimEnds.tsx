@@ -1,7 +1,7 @@
 import { sliderText, useSpokenTips } from '../timeline/slider-words.ts';
 import type { KeyboardEvent, PointerEvent, ReactElement } from 'react';
 import { create } from 'zustand';
-import { cn } from '@openartifactsai/ui';
+import { cn } from '@openhandoff/ui';
 import { sliderKey } from '../clips/slider-keys.ts';
 import { seekTo } from '../engine/actions.ts';
 import { usePlayback } from '../stores/playback.ts';

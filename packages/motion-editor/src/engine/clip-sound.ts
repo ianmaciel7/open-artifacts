@@ -6,8 +6,8 @@
 import { updateClipSound } from '../stores/clip-sound.ts';
 import { videoFlags } from '../host/flags.ts';
 import { previewFor, playbackRef, originalFile } from '../footage/files.ts';
-import { MOST_FOOTAGE_FILE_BYTES, loadFootage, type FilmSoundInput, type Footage } from '@openartifactsai/motion-audio';
-import { alignClipAudio, localAudio, opusSoundAsWebm } from '@openartifactsai/motion-export';
+import { MOST_FOOTAGE_FILE_BYTES, loadFootage, type FilmSoundInput, type Footage } from '@openhandoff/motion-audio';
+import { alignClipAudio, localAudio, opusSoundAsWebm } from '@openhandoff/motion-export';
 import type { ReadyMessage } from './stage-controller.ts';
 import type { SoundLoad } from './sound.ts';
 

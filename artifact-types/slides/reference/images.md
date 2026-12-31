@@ -5,7 +5,7 @@ How pictures and clips get into a deck, how to show them, and the rules for draw
 
 ## How pictures travel
 
-Every picture FILE is uploaded: `open-artifacts upload <root> <file>…` (with the Artifact tool, `call` `upload`
+Every picture FILE is uploaded: `open-handoff upload <root> <file>…` (with the Artifact tool, `call` `upload`
 with `{file: "<absolute path>"}`) prints one line per file, the url first:
 
 ```
@@ -82,7 +82,7 @@ leave a sized empty frame (above) and ask for the file.
   (above) with its `provenance` (`{kind: "image", source: "<the tool>", request: {prompt}}`), so the editor's
   **Regenerate image…** comes back to you.
 - **Neither:** no picture; type and shapes carry the slide. Say in one line that an image source can be set up in
-  Settings → Models on the Open Artifacts home page.
+  Settings → Models on the Open Handoff home page.
 
 A refusal is `{error: {code, message, fix?}}`: say why in a few plain words, with its `fix`, and go on without that
 picture (`session_expired` and `rate_limited` are the person's to fix in Settings → Models). A slow call answers

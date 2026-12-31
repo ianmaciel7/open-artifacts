@@ -14,7 +14,7 @@
  * - an answer, a plugin route's too, carries the session cookie when authenticating the request renewed the session or
  *   started one (`withSessionCookie`), unless the route set that cookie itself.
  *
- * `GET /.well-known/open-artifacts` (the site's discovery document, `discovery.ts`) and `GET /favicon.ico` (the site's
+ * `GET /.well-known/open-handoff` (the site's discovery document, `discovery.ts`) and `GET /favicon.ico` (the site's
  * icon, `site-identity.ts`) are answered before all of this: public, no cookie read or set.
  *
  * A site's plugins answer `/plugins/<id>/…` ({@link answerPluginRoute}) before any of this: their routes take a
@@ -22,7 +22,7 @@
  * origin; the security headers and a body cap ({@link PLUGIN_ROUTE_MAX_BYTES}) apply to them too.
  */
 
-import { LINK_API_PREFIX } from '@openartifactsai/protocol';
+import { LINK_API_PREFIX } from '@openhandoff/protocol';
 import { DESKTOP_REDEEM_PATH, assertRedeemOrigin } from '../auth/desktop.ts';
 import { authRoutes, signInRefusedAnswer } from '../auth/routes.ts';
 import { signInMethodsProblem } from '../config.ts';
@@ -93,17 +93,17 @@ function withSessionCookie(response: Response, request: Request, ctx: BaseCtx): 
 }
 
 /** The site's plugins as the list has them (`{plugins: PluginDescription[]}`; settings by name, never values). */
-export const ADMIN_PLUGINS_PATH = '/api/open-artifacts.admin.plugins';
+export const ADMIN_PLUGINS_PATH = '/api/open-handoff.admin.plugins';
 
 /**
  * Why a person has the role they have on an artifact (`?artifact=<id>&email=<address>`): the host's own rule and each
  * permission plugin's answer, as {@link explainAccess} gives them. Someone who never signed in is answered as they
  * would be once they do.
  */
-export const ADMIN_ACCESS_PATH = '/api/open-artifacts.admin.access';
+export const ADMIN_ACCESS_PATH = '/api/open-handoff.admin.access';
 
-const ADMIN_USERS_LOOKUP_PATH = '/api/open-artifacts.admin.users.lookup';
-const ADMIN_SESSIONS_REVOKE_PATH = '/api/open-artifacts.admin.sessions.revoke';
+const ADMIN_USERS_LOOKUP_PATH = '/api/open-handoff.admin.users.lookup';
+const ADMIN_SESSIONS_REVOKE_PATH = '/api/open-handoff.admin.sessions.revoke';
 
 /** Check the target again at confirmation. An address may have moved, or the member may now be an admin. */
 async function sessionTarget(request: Request, ctx: AppCtx, field: 'user' | 'userId'): Promise<{ adminId: string; member: UserRecord }> {
@@ -128,7 +128,7 @@ async function sessionTarget(request: Request, ctx: AppCtx, field: 'user' | 'use
 }
 
 /** Where the built Shell and home page are served (as the daemon serves them). */
-export const UI_PATHS = { shell: '/_open-artifacts/shell/', home: '/_open-artifacts/home/' } as const;
+export const UI_PATHS = { shell: '/_open-handoff/shell/', home: '/_open-handoff/home/' } as const;
 
 /**
  * Site administration on both hosts: plugins, access checks, audit log and member sessions.
@@ -184,12 +184,12 @@ export function appRouter(options: { providers?: ProviderDeps } = {}): Router<Ap
   eventRoutes(router);
   adminPluginRoutes(router);
   siteMediaRoutes(router);
-  router.get('/_open-artifacts/*', uiFileAnswer);
+  router.get('/_open-handoff/*', uiFileAnswer);
   return router;
 }
 
 /**
- * A file of the Shell or the home page (`/_open-artifacts/*`), 404 when there is none. The events worker's script gets
+ * A file of the Shell or the home page (`/_open-handoff/*`), 404 when there is none. The events worker's script gets
  * its own CSP ({@link EVENTS_WORKER_CSP}): a worker takes its CSP from its own answer.
  */
 export async function uiFileAnswer(request: Request, ctx: Pick<AppCtx, 'uiFile'>): Promise<Response> {
@@ -213,7 +213,7 @@ export function takesAgentToken(pathname: string): boolean {
 
 /**
  * The 401 for an agent token sent to a route that is the browser's. It says which kind of token came (looked up by its
- * hash) and where that kind works: a Link token (a computer linked with `open-artifacts remote add`) only on the Link
+ * hash) and where that kind works: a Link token (a computer linked with `open-handoff remote add`) only on the Link
  * API, an MCP token (an MCP client's OAuth sign-in) only on `/mcp`; a token the site does not know, neither.
  */
 export async function agentTokenRefused(request: Request, ctx: Pick<BaseCtx, 'catalog'>): Promise<Response> {
@@ -229,11 +229,11 @@ export async function agentTokenRefused(request: Request, ctx: Pick<BaseCtx, 'ca
     message = `The Bearer token sent is an agent token for the Link API (${LINK_API_PREFIX}*) and /mcp: it works only there. ${browser}`;
     fix = 'Send no Authorization header here: sign in in a browser, or use the Link API or /mcp with this token.';
   } else if (link) {
-    message = `The Bearer token sent is a Link token (a computer linked with \`open-artifacts remote add\`): it works only on the Link API (${LINK_API_PREFIX}*), not here and not on /mcp. ${browser}`;
+    message = `The Bearer token sent is a Link token (a computer linked with \`open-handoff remote add\`): it works only on the Link API (${LINK_API_PREFIX}*), not here and not on /mcp. ${browser}`;
     fix = 'Use it on the Link API only (the daemon does); for /mcp, connect the MCP client to /mcp so it signs in with OAuth and gets an MCP token.';
   } else if (mcp) {
     message = `The Bearer token sent is an MCP token (from an MCP client's OAuth sign-in): it works only on /mcp, not here and not on the Link API. ${browser}`;
-    fix = 'Use it on /mcp only; to publish from a computer, link it with `open-artifacts remote add`.';
+    fix = 'Use it on /mcp only; to publish from a computer, link it with `open-handoff remote add`.';
   } else {
     message = `The Bearer token sent is not one this site knows now (revoked, expired, or from another site). ${browser}`;
     fix = 'Send no Authorization header here: sign in in a browser. Link tokens work on the Link API only, MCP tokens on /mcp only.';
@@ -274,7 +274,7 @@ export function createAppHandler(options: { providers?: ProviderDeps; router?: R
     // `OA_AUTH=[]` and no plugin that signs anyone in: a site nobody could enter says so on every request (the Node
     // host refuses to start on it; this is where a Worker, which starts per request, reports it).
     const problem = signInMethodsProblem(ctx.config, ctx.plugins);
-    if (problem) return new Response(`Open Artifacts is not configured: OA_AUTH: ${problem}\n`, { status: 500, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' } });
+    if (problem) return new Response(`Open Handoff is not configured: OA_AUTH: ${problem}\n`, { status: 500, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' } });
     if (isDiscoveryPath(new URL(request.url).pathname)) return answerSiteDiscovery(request, ctx.config);
     const favicon = answerFavicon(request, ctx.config);
     if (favicon) return withAppHeaders(favicon, ctx.config);

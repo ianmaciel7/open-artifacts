@@ -4,19 +4,19 @@
  *
  * | Variable (and `preset.json` key) | What it presets |
  * |---|---|
- * | `OPEN_ARTIFACTS_REMOTE` | the site's address: a remote with it is added at start (once) and made the default |
- * | `OPEN_ARTIFACTS_REMOTE_NAME` | that remote's name (default: from the host name, `oa.example.com` -> `oa`) |
- * | `OPEN_ARTIFACTS_REMOTE_TOKEN` | a Link refresh token (`open-artifacts-host link-token`): signs in with no browser approval |
- * | `OPEN_ARTIFACTS_PUBLISH` | `auto` or `manual`: `settings.cloud.publish` when `settings.json` does not set it |
- * | `OPEN_ARTIFACTS_REMOTE_INSECURE_HTTP` | `1`: allow plain http for a host name that is not on a private network |
- * | `OPEN_ARTIFACTS_DEFAULT_SITE` | the default site's name (`official`, or a site's name): `sharing.defaultSite` when `settings.json` does not set it |
- * | `OPEN_ARTIFACTS_OFFICIAL_SITE` | `0` / `false` / `off`: this computer does not offer the official site at all (it is turned off and cannot be turned on) |
+ * | `OPEN_HANDOFF_REMOTE` | the site's address: a remote with it is added at start (once) and made the default |
+ * | `OPEN_HANDOFF_REMOTE_NAME` | that remote's name (default: from the host name, `oa.example.com` -> `oa`) |
+ * | `OPEN_HANDOFF_REMOTE_TOKEN` | a Link refresh token (`open-handoff-host link-token`): signs in with no browser approval |
+ * | `OPEN_HANDOFF_PUBLISH` | `auto` or `manual`: `settings.cloud.publish` when `settings.json` does not set it |
+ * | `OPEN_HANDOFF_REMOTE_INSECURE_HTTP` | `1`: allow plain http for a host name that is not on a private network |
+ * | `OPEN_HANDOFF_DEFAULT_SITE` | the default site's name (`official`, or a site's name): `sharing.defaultSite` when `settings.json` does not set it |
+ * | `OPEN_HANDOFF_OFFICIAL_SITE` | `0` / `false` / `off`: this computer does not offer the official site at all (it is turned off and cannot be turned on) |
  *
- * A plugin's own setting arrives as `OPEN_ARTIFACTS_PLUGIN_REMOTE` (the Claude Code plugin maps its `remote` setting to
- * it, the Cursor plugin its `OPEN_ARTIFACTS_SERVER` variable, so it never hides an `OPEN_ARTIFACTS_REMOTE` the shell
- * exports): used when `OPEN_ARTIFACTS_REMOTE` is unset. A value that is still a `${…}` placeholder counts as unset.
+ * A plugin's own setting arrives as `OPEN_HANDOFF_PLUGIN_REMOTE` (the Claude Code plugin maps its `remote` setting to
+ * it, the Cursor plugin its `OPEN_HANDOFF_SERVER` variable, so it never hides an `OPEN_HANDOFF_REMOTE` the shell
+ * exports): used when `OPEN_HANDOFF_REMOTE` is unset. A value that is still a `${…}` placeholder counts as unset.
  *
- * `<OPEN_ARTIFACTS_HOME>/preset.json` takes the same keys, for installs that cannot set the environment; it is read once,
+ * `<OPEN_HANDOFF_HOME>/preset.json` takes the same keys, for installs that cannot set the environment; it is read once,
  * when the daemon starts. Precedence, highest first: what a person set (`settings.json`, `remotes.json`), then the
  * environment, then `preset.json`, then the defaults. A preset never undoes a person's change: a preset remote the person
  * removed is not added again (the remotes file remembers which addresses presets added), a token that was used once
@@ -25,13 +25,13 @@
  * Secrets: a token in the environment can be read by other processes of the same user (and by whatever starts the
  * daemon), so `preset.json` with mode 0600 (owner only) is the better home for one; a `preset.json` holding a token
  * that group or others can read is still used, but the daemon says so in its log ({@link CloudPreset.warning}).
- * `OPEN_ARTIFACTS_REMOTE_INSECURE_HTTP` belongs to the address it came with: a `preset.json` flag does not relax the
+ * `OPEN_HANDOFF_REMOTE_INSECURE_HTTP` belongs to the address it came with: a `preset.json` flag does not relax the
  * check for an address the environment gives.
  */
 
 import { createHash } from 'node:crypto';
 import { statSync } from 'node:fs';
-import type { CloudPublishMode } from '@openartifactsai/protocol';
+import type { CloudPublishMode } from '@openhandoff/protocol';
 import { files, readJson } from './paths.ts';
 
 /** The presets in effect (environment over `preset.json`). Never logged whole: `token` is a secret. */
@@ -52,13 +52,13 @@ export interface CloudPreset {
 
 /** The preset keys, as environment variables and `preset.json` keys. */
 export const PRESET_KEYS = {
-  remote: 'OPEN_ARTIFACTS_REMOTE',
-  name: 'OPEN_ARTIFACTS_REMOTE_NAME',
-  token: 'OPEN_ARTIFACTS_REMOTE_TOKEN',
-  publish: 'OPEN_ARTIFACTS_PUBLISH',
-  insecureHttp: 'OPEN_ARTIFACTS_REMOTE_INSECURE_HTTP',
-  defaultSite: 'OPEN_ARTIFACTS_DEFAULT_SITE',
-  officialSite: 'OPEN_ARTIFACTS_OFFICIAL_SITE',
+  remote: 'OPEN_HANDOFF_REMOTE',
+  name: 'OPEN_HANDOFF_REMOTE_NAME',
+  token: 'OPEN_HANDOFF_REMOTE_TOKEN',
+  publish: 'OPEN_HANDOFF_PUBLISH',
+  insecureHttp: 'OPEN_HANDOFF_REMOTE_INSECURE_HTTP',
+  defaultSite: 'OPEN_HANDOFF_DEFAULT_SITE',
+  officialSite: 'OPEN_HANDOFF_OFFICIAL_SITE',
 } as const;
 
 /**
@@ -75,7 +75,7 @@ const yes = (value: string | undefined): boolean | undefined => (value === undef
 const mode = (value: string | undefined): CloudPublishMode | undefined => (value === 'auto' || value === 'manual' ? value : undefined);
 
 /** A plugin setting's address, below {@link PRESET_KEYS}`.remote` (the environment only). */
-export const PLUGIN_REMOTE_KEY = 'OPEN_ARTIFACTS_PLUGIN_REMOTE';
+export const PLUGIN_REMOTE_KEY = 'OPEN_HANDOFF_PLUGIN_REMOTE';
 
 /** One source's presets (the environment, or `preset.json`'s object). Empty values count as unset. */
 function presetFrom(source: Record<string, unknown>, plugin = false): CloudPreset {

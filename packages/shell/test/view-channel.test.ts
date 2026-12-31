@@ -93,14 +93,14 @@ describe('view channel', () => {
     const stop = startViewChannel('art_x', { onCommand: (c) => commands.push(c), onOpen: () => opened++ });
     assert.ok(stop, 'the channel starts from the ticket');
     const socket = FakeWebSocket.last!;
-    assert.equal(socket.url, 'ws://127.0.0.1:1/api/open-artifacts.view?view=ticket-1&id=art_x');
+    assert.equal(socket.url, 'ws://127.0.0.1:1/api/open-handoff.view?view=ticket-1&id=art_x');
     assert.equal(FakeEventSource.last, null, 'no event stream');
     socket.fire('open');
     socket.fire('message', { type: 'view', view: 'v1', key: 'k1' });
     assert.equal(opened, 1);
-    assert.deepEqual(JSON.parse(saved['open-artifacts.view.art_x'] as string), { view: 'v1', key: 'k1' }, 'the key is kept for a reload');
-    socket.fire('message', { type: 'command', command: { openArtifacts: 'goto', hash: '#s2' } });
-    assert.deepEqual(commands, [{ openArtifacts: 'goto', hash: '#s2' }]);
+    assert.deepEqual(JSON.parse(saved['open-handoff.view.art_x'] as string), { view: 'v1', key: 'k1' }, 'the key is kept for a reload');
+    socket.fire('message', { type: 'command', command: { openHandoff: 'goto', hash: '#s2' } });
+    assert.deepEqual(commands, [{ openHandoff: 'goto', hash: '#s2' }]);
     stop!();
     assert.equal(socket.closed, true);
   });
@@ -115,8 +115,8 @@ describe('view channel', () => {
     FakeWebSocket.last!.fire('open');
     FakeWebSocket.last!.fire('message', { type: 'view', view: 'v1', key: 'k1' });
 
-    viewSend({ openArtifacts: 'saved', state: 'saving', leaveLosesWork: false });
-    viewSend({ openArtifacts: 'saved', state: 'saved', leaveLosesWork: false });
+    viewSend({ openHandoff: 'saved', state: 'saving', leaveLosesWork: false });
+    viewSend({ openHandoff: 'saved', state: 'saved', leaveLosesWork: false });
     await new Promise((done) => setTimeout(done, 0));
     // The second POST would otherwise be taken first (a socket of its own, read sooner).
     for (const post of [...posts].reverse()) post.answer();
@@ -163,7 +163,7 @@ describe('view channel', () => {
       // It is back; the adapter is not connected to it yet.
       answer = 404;
       await pass(60_000);
-      assert.ok(saved['open-artifacts.view.art_z']);
+      assert.ok(saved['open-handoff.view.art_z']);
       answer = 400;
       await pass(5000);
       const again = FakeWebSocket.last!;
@@ -177,7 +177,7 @@ describe('view channel', () => {
       again.fire('close');
       answer = 404;
       await pass(120_000);
-      assert.equal(saved['open-artifacts.view.art_z'], undefined, 'given up');
+      assert.equal(saved['open-handoff.view.art_z'], undefined, 'given up');
       const until = asked.length;
       await pass(60_000);
       assert.equal(asked.length, until);
@@ -198,7 +198,7 @@ describe('view channel', () => {
     FakeWebSocket.last!.fire('close');
     const source = FakeEventSource.last!;
     assert.ok(source, 'no event stream after the socket failed');
-    assert.equal(source.url, '/api/open-artifacts.view?view=ticket-2&id=art_y');
+    assert.equal(source.url, '/api/open-handoff.view?view=ticket-2&id=art_y');
     source.fire('view', { view: 'v2', key: 'k2' });
     assert.equal(opened, 1);
     stop!();

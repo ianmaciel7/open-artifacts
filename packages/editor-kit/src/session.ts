@@ -1,13 +1,13 @@
 /**
- * An editor's connection to its host: installs `window.openartifacts` (unless
+ * An editor's connection to its host: installs `window.openhandoff` (unless
  * a host already did), resolves the capabilities the editor names, reads the
- * viewer and their role, and connects to the Open Artifacts Shell framing the
+ * viewer and their role, and connects to the Open Handoff Shell framing the
  * page. Each editor keeps its own `Session` shape (which capabilities it
  * needs, which one it cannot work without) and builds it from
  * {@link connectHost}. Pure (no DOM until called).
  */
 
-import { ArtifactError, connectShell, createPageProvider, installRuntime, type CapabilityMap, type CapabilityName, type ShellConnection, type Viewer } from '@openartifactsai/runtime';
+import { ArtifactError, connectShell, createPageProvider, installRuntime, type CapabilityMap, type CapabilityName, type ShellConnection, type Viewer } from '@openhandoff/runtime';
 import { followAgentTarget } from './collab/agent-target.ts';
 import { roleAbilities, type RoleAbilities } from './roles.ts';
 
@@ -31,7 +31,7 @@ export interface HostConnection<N extends CapabilityName> {
   viewer: Viewer;
   /** What the viewer's role allows. */
   abilities: RoleAbilities;
-  /** The Open Artifacts Shell framing this page, if any. */
+  /** The Open Handoff Shell framing this page, if any. */
   shell: ShellConnection | null;
 }
 
@@ -79,7 +79,7 @@ export function mayExportHere(role: Viewer['role'], downloads: Pick<CapabilityMa
  * only reduce the editor's abilities. The host still authorizes every write.
  */
 export function viewerInCard(viewer: Viewer, framed: boolean, search: string): Viewer {
-  return framed && new URLSearchParams(search).get('open_artifacts_card') === 'read' ? { ...viewer, role: 'viewer' } : viewer;
+  return framed && new URLSearchParams(search).get('open_handoff_card') === 'read' ? { ...viewer, role: 'viewer' } : viewer;
 }
 
 /** Holds an editor's session once it started. */

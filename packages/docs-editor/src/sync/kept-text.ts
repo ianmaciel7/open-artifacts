@@ -2,7 +2,7 @@
  * Words the person typed that an agent's write took out: found by comparing the blocks the write named before and
  * after it, and put back where they stood.
  */
-import { type Block, type DocState, isAtom, isText, walk } from '@openartifactsai/docs-core';
+import { type Block, type DocState, isAtom, isText, walk } from '@openhandoff/docs-core';
 
 type Json = Record<string, unknown>;
 

@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { PREVIEW_CHANNEL, escapeAttribute, type PreviewInput, type PreviewStatus } from '@openartifactsai/dc';
+import { PREVIEW_CHANNEL, escapeAttribute, type PreviewInput, type PreviewStatus } from '@openhandoff/dc';
 
 import { useView } from '../state/view.ts';
 

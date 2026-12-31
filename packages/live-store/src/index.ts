@@ -1,5 +1,5 @@
 /**
- * `@openartifactsai/live-store`: the live document engine shared by the
+ * `@openhandoff/live-store`: the live document engine shared by the
  * document-store types (Whiteboard, Data). Pure TypeScript; the store is
  * any {@link SyncTransport} (the runtime's `db` capability satisfies it).
  */

@@ -389,7 +389,7 @@ export interface SiteMediaKeepRequest {
  * artifact: `POST` {@link SiteMediaMakeRequest} answers {@link SiteMediaMakeResponse} (or `{error}`); `GET
  * ?artifact=<id>` answers {@link SiteMediaHourResponse}.
  */
-export const SITE_MEDIA_ROUTE = '/api/open-artifacts.media.site';
+export const SITE_MEDIA_ROUTE = '/api/open-handoff.media.site';
 
 const BASE64_CHUNK = 0x8000;
 

@@ -5,8 +5,8 @@
  */
 
 import { uiText } from '../i18n/locale.ts';
-import { isApplePlatform } from '@openartifactsai/editor-kit';
-import { SHAPE_KIND_LABELS, type ShapeKind } from '@openartifactsai/whiteboard-core';
+import { isApplePlatform } from '@openhandoff/editor-kit';
+import { SHAPE_KIND_LABELS, type ShapeKind } from '@openhandoff/whiteboard-core';
 import { SLOT_NAMES, type PenSlot } from './pen-kit.ts';
 
 /** Every tool. `shape` carries a kind in {@link ToolPick}. */
@@ -163,8 +163,8 @@ export function zoomShortcutOf(event: Pick<KeyboardEvent, 'code' | 'altKey' | 'c
   return event.code === 'Digit0' ? 'actual' : event.code === 'Digit1' ? 'board' : event.code === 'Digit2' ? 'selection' : undefined;
 }
 
-/** Platform key labels (`@openartifactsai/editor-kit`). */
-export { isApplePlatform, modKey } from '@openartifactsai/editor-kit';
+/** Platform key labels (`@openhandoff/editor-kit`). */
+export { isApplePlatform, modKey } from '@openhandoff/editor-kit';
 
 /** Pick the nearest row, then the closest leading edge within that row. */
 export function verticalChoice(boxes: readonly { start: number; top: number }[], at: number, key: 'ArrowUp' | 'ArrowDown'): number | undefined {

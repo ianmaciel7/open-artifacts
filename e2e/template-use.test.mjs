@@ -1,7 +1,7 @@
 // End-to-end test of a template's Use on the daemon's home page, in Chrome: a real daemon (in this process, from
 // source, in a temporary home) with two marketplaces, and nothing asked of the network.
 //
-// - `open-artifacts`, the official marketplace, on a stand-in for GitHub (lib/fake-github.mjs) at the official
+// - `open-handoff`, the official marketplace, on a stand-in for GitHub (lib/fake-github.mjs) at the official
 //   repository: two templates on Docs, one with a start form (the talk brief of e2e/fixtures/template-start, a picture
 //   added, no site to reach) and one without.
 // - `team`, a folder marketplace with its lock: a template on Slides with a start form, reaching one site.
@@ -17,7 +17,7 @@
 //
 // The prompt: a start form, and an official template's install dialog, end in the prompt they make of what is filled in,
 // which Copy copies and Start sends as the artifact's first request. It names the template by its marketplace entry
-// (`open-artifacts://type/talk-brief@open-artifacts`) and says the language, the person's usual one unless they pick
+// (`open-handoff://type/talk-brief@open-handoff`) and says the language, the person's usual one unless they pick
 // one, which is remembered across templates. A template's details have a box with a prompt the person adds their request
 // to. An agent given a prompt makes an artifact with exactly that template. One not installed here answers the agent
 // `type_missing` with the link that opens its details, and its install dialog's Install and copy installs it and copies
@@ -41,9 +41,9 @@ import { until } from './lib/http.mjs';
 import { browserOff, removeTmp, repoRoot, tmpDir } from './lib/target.mjs';
 
 const T = { timeout: 120000 };
-const BIN = path.join(repoRoot, 'packages', 'daemon', 'src', 'bin', 'open-artifacts.ts');
+const BIN = path.join(repoRoot, 'packages', 'daemon', 'src', 'bin', 'open-handoff.ts');
 const FIXTURE = path.join(repoRoot, 'e2e', 'fixtures', 'template-start', 'talk-brief');
-const OFFICIAL_REPO = 'openartifactsai/open-artifacts-templates';
+const OFFICIAL_REPO = 'ianmaciel7/open-handoff';
 /** A 2×2 PNG: the official template's picture. */
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAFklEQVR42mP8z8DAwMDAxMDAwMDAAAAOGAEFbB8mXgAAAABJRU5ErkJggg==', 'base64');
 const IGNORE = [/favicon\.ico/];
@@ -131,7 +131,7 @@ describe("the daemon's home page: a template's Use", { skip: skip() }, () => {
   };
   /** A daemon route, as the page calls it. */
   const api = async (route, body) => {
-    const r = await fetch(`${ctx.daemon.origin}/api/open-artifacts.${route}`, { method: 'POST', headers: { authorization: `Bearer ${ctx.daemon.token}`, 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    const r = await fetch(`${ctx.daemon.origin}/api/open-handoff.${route}`, { method: 'POST', headers: { authorization: `Bearer ${ctx.daemon.token}`, 'content-type': 'application/json' }, body: JSON.stringify(body) });
     const json = await r.json();
     assert.ok(r.ok, `${route}: ${JSON.stringify(json)}`);
     return json;
@@ -150,18 +150,18 @@ describe("the daemon's home page: a template's Use", { skip: skip() }, () => {
     // The official marketplace: the talk brief on Docs (its start form, a picture, no site), and a template with no form,
     // adapted from somebody's design whose license is still being confirmed.
     const brief = JSON.parse(fs.readFileSync(path.join(FIXTURE, 'artifact-type.json'), 'utf8'));
-    delete brief.openArtifacts;
+    delete brief.openHandoff;
     writeTemplate(
       path.join(ctx.official, 'types', 'talk-brief'),
-      { ...brief, base: 'docs', license: 'MIT', author: { name: 'Open Artifacts', url: 'https://open-artifacts.example' }, gallery: { category: 'writing', preview: ['preview/1.png'] } },
+      { ...brief, base: 'docs', license: 'MIT', author: { name: 'Open Handoff', url: 'https://open-handoff.example' }, gallery: { category: 'writing', preview: ['preview/1.png'] } },
       fs.readFileSync(path.join(FIXTURE, 'SKILL.md'), 'utf8'),
     );
     writeTemplate(
       path.join(ctx.official, 'types', 'one-pager'),
-      { slug: 'one-pager', uid: randomUUID(), name: 'One-pager', title: 'One-pager', description: 'A one-page summary.', summary: 'One page, said plainly.', version: '1.0.0', license: 'CC-BY-4.0 per its author; confirmation pending', author: { name: 'Studio Example, adapted by Open Artifacts', url: 'https://designs.example.com/one-pager' }, homepage: 'https://code.example.com/one-pager', skill: 'SKILL.md', base: 'docs', intents: ['one-pager'], when: 'The person asks for a one-pager.', engines: { openArtifacts: '>=1' } },
+      { slug: 'one-pager', uid: randomUUID(), name: 'One-pager', title: 'One-pager', description: 'A one-page summary.', summary: 'One page, said plainly.', version: '1.0.0', license: 'CC-BY-4.0 per its author; confirmation pending', author: { name: 'Studio Example, adapted by Open Handoff', url: 'https://designs.example.com/one-pager' }, homepage: 'https://code.example.com/one-pager', skill: 'SKILL.md', base: 'docs', intents: ['one-pager'], when: 'The person asks for a one-pager.', engines: { openHandoff: '>=1' } },
       '---\nname: one-pager\ndescription: >-\n  A one-page summary.\n---\n\n# One-pager\n\nA template on docs.\n',
     );
-    writeMarketplace(ctx.official, { name: 'open-artifacts', title: 'Open Artifacts', entries: ['talk-brief', 'one-pager'] });
+    writeMarketplace(ctx.official, { name: 'open-handoff', title: 'Open Handoff', entries: ['talk-brief', 'one-pager'] });
     // A third party's: a memo on Slides with a start form, reaching one site.
     ctx.memoSkill = '---\nname: memo\ndescription: >-\n  A memo, as five slides.\n---\n\n# Memo\n\nA template on slides: five slides from a memo.\n';
     writeTemplate(
@@ -178,8 +178,8 @@ describe("the daemon's home page: a template's Use", { skip: skip() }, () => {
         base: 'slides',
         intents: ['memo'],
         when: 'The person asks for a memo deck.',
-        engines: { openArtifacts: '>=1' },
-        openArtifacts: { network: ['https://api.example.com'] },
+        engines: { openHandoff: '>=1' },
+        openHandoff: { network: ['https://api.example.com'] },
         inputs: [{ id: 'topic', label: 'Topic', type: 'text', required: true }],
       },
       ctx.memoSkill,
@@ -189,22 +189,22 @@ describe("the daemon's home page: a template's Use", { skip: skip() }, () => {
       path.join(ctx.home, 'settings.json'),
       JSON.stringify({
         homeWorkspace: path.join(tmp, 'home-workspace'),
-        marketplaces: { 'open-artifacts': { source: { source: 'github', repo: OFFICIAL_REPO, ref: 'main' } }, team: { source: { source: 'directory', path: ctx.team } } },
+        marketplaces: { 'open-handoff': { source: { source: 'github', repo: OFFICIAL_REPO, ref: 'main' } }, team: { source: { source: 'directory', path: ctx.team } } },
       }),
     );
-    for (const name of ['OPEN_ARTIFACTS_EXTRA_TYPES', 'OPEN_ARTIFACTS_SHELL_DIR', 'OPEN_ARTIFACTS_HOME_DIR', 'OPEN_ARTIFACTS_REMOTE', 'OPEN_ARTIFACTS_REMOTE_TOKEN', 'OPEN_ARTIFACTS_HARNESS', 'OPEN_ARTIFACTS_SESSION', 'OPEN_ARTIFACTS_TRUST_PROJECTS', 'CLAUDECODE']) delete process.env[name];
+    for (const name of ['OPEN_HANDOFF_EXTRA_TYPES', 'OPEN_HANDOFF_SHELL_DIR', 'OPEN_HANDOFF_HOME_DIR', 'OPEN_HANDOFF_REMOTE', 'OPEN_HANDOFF_REMOTE_TOKEN', 'OPEN_HANDOFF_HARNESS', 'OPEN_HANDOFF_SESSION', 'OPEN_HANDOFF_TRUST_PROJECTS', 'CLAUDECODE']) delete process.env[name];
     ctx.github = fakeGitHub();
     const github = await ctx.github.listen();
     const port = await freePort();
     Object.assign(process.env, {
-      OPEN_ARTIFACTS_HOME: ctx.home,
-      OPEN_ARTIFACTS_USER_TYPES: path.join(tmp, 'types'),
-      OPEN_ARTIFACTS_INSTALLED_TYPES: ctx.installed,
-      OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmp, 'servers'),
-      OPEN_ARTIFACTS_PORT: String(port),
-      OPEN_ARTIFACTS_OFFICIAL_SITE_URL: `http://127.0.0.1:${await freePort()}`,
-      OPEN_ARTIFACTS_GITHUB_API: `${github}/api`,
-      OPEN_ARTIFACTS_GITHUB_RAW: `${github}/raw`,
+      OPEN_HANDOFF_HOME: ctx.home,
+      OPEN_HANDOFF_USER_TYPES: path.join(tmp, 'types'),
+      OPEN_HANDOFF_INSTALLED_TYPES: ctx.installed,
+      OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmp, 'servers'),
+      OPEN_HANDOFF_PORT: String(port),
+      OPEN_HANDOFF_OFFICIAL_SITE_URL: `http://127.0.0.1:${await freePort()}`,
+      OPEN_HANDOFF_GITHUB_API: `${github}/api`,
+      OPEN_HANDOFF_GITHUB_RAW: `${github}/raw`,
     });
     ctx.env = { ...process.env };
     for (const name of ['NODE_TEST_CONTEXT', 'NODE_OPTIONS']) delete ctx.env[name];
@@ -228,7 +228,7 @@ describe("the daemon's home page: a template's Use", { skip: skip() }, () => {
     try {
       assert.equal(await text(page, '#oa-home-templates-title'), 'Templates');
       assert.deepEqual(await texts(page, '[data-testid=home-templates] .oa-shelf-name'), ['Talk brief', 'One-pager']);
-      const brief = `[data-testid=home-templates] ${card('talk-brief@open-artifacts')}`;
+      const brief = `[data-testid=home-templates] ${card('talk-brief@open-handoff')}`;
       assert.equal(await page.evaluate(`document.querySelector('${brief}').dataset.shelf`), 'official');
       // Its tooltip: Official, and (not installed) what it is built on.
       assert.match(await page.evaluate(`document.querySelector('${brief} .oa-shelf-open').title`), /^Talk brief\nOfficial · Based on Docs\n/);
@@ -250,7 +250,7 @@ describe("the daemon's home page: a template's Use", { skip: skip() }, () => {
   });
 
   it('the details say what the start form asks, and how big it is while not installed', T, async () => {
-    const page = await ctx.browser.load(`${ctx.daemon.origin}/#templates/talk-brief%40open-artifacts`, { ready: "!!document.querySelector('[data-testid=gallery-detail] [data-step=info]')", ignore: IGNORE, timeout: 40000 });
+    const page = await ctx.browser.load(`${ctx.daemon.origin}/#templates/talk-brief%40open-handoff`, { ready: "!!document.querySelector('[data-testid=gallery-detail] [data-step=info]')", ignore: IGNORE, timeout: 40000 });
     try {
       // What it asks for, one by one: what is required, which kind of answer, the choices and the one it starts with.
       const asks = await page.evaluate(`[...document.querySelectorAll('[data-testid=template-detail-inputs] li')].map(li => [li.querySelector('b').textContent, li.querySelector('.oa-gask-required')?.textContent ?? '', li.querySelector('.oa-gask-kind').textContent, [...li.querySelectorAll('.oa-gask-options > span')].map(o => o.textContent).join(' ')])`);
@@ -264,10 +264,10 @@ describe("the daemon's home page: a template's Use", { skip: skip() }, () => {
       assert.equal(await text(page, '[data-testid=gallery-detail] [data-testid=template-official]'), 'Official');
       assert.equal(await text(page, '[data-testid=gallery-detail-network]'), 'No network access, no extra capabilities');
       assert.equal(await text(page, '[data-testid=gallery-detail-base]'), 'Docs');
-      assert.deepEqual(await facts(page), [['Category', 'Writing and translation'], ['Version', '1.0.0'], ['License', 'MIT'], ['Author', 'Open Artifacts'], ['Source', 'Open Artifacts']]);
+      assert.deepEqual(await facts(page), [['Category', 'Writing and translation'], ['Version', '1.0.0'], ['License', 'MIT'], ['Author', 'Open Handoff'], ['Source', 'Open Handoff']]);
       assert.deepEqual(await page.evaluate("[...document.querySelectorAll('[data-testid=gallery-detail-facts] a')].map(a => [a.href, a.target, a.rel])"), [
         ['https://opensource.org/license/mit', '_blank', 'noopener noreferrer'],
-        ['https://open-artifacts.example/', '_blank', 'noopener noreferrer'],
+        ['https://open-handoff.example/', '_blank', 'noopener noreferrer'],
       ]);
       // The prompt is what comes first: over what it does, and with its button on screen as the details open.
       const seen = await page.evaluate(`(() => {
@@ -297,7 +297,7 @@ describe("the daemon's home page: a template's Use", { skip: skip() }, () => {
     const page = await ctx.browser.load(`${ctx.daemon.origin}/`, { ready: HOME, ignore: IGNORE, timeout: 40000 });
     try {
       const before = ctx.daemon.store.list().length;
-      await clickOn(page, homeTemplate('talk-brief@open-artifacts'));
+      await clickOn(page, homeTemplate('talk-brief@open-handoff'));
       assert.ok(await page.waitFor("!!document.querySelector('[data-testid=template-start-install] form')", 10000), 'the dialog did not open');
       assert.equal(await text(page, '[data-testid=template-start-install] h2'), 'Talk brief');
       assert.equal(await text(page, '[data-testid=template-start-install] [data-testid=template-official]'), 'Official');
@@ -307,7 +307,7 @@ describe("the daemon's home page: a template's Use", { skip: skip() }, () => {
       assert.deepEqual(await texts(page, '[data-testid=template-start-install] .oa-start-field .oa-field-label'), ['What the talk is about (required)', 'What to make', 'Language', 'Anything else', 'Time slot', 'Audience', 'More files']);
       assert.equal(await page.evaluate("document.querySelector('[data-testid=template-start-install] [data-testid=start-more]').open"), false);
       // The line for any conversation names it by its marketplace entry, as the prompt does.
-      assert.match(await text(page, '[data-testid=template-start-install] [data-testid=start-command-text]'), /^\/open-artifacts talk-brief@open-artifacts /);
+      assert.match(await text(page, '[data-testid=template-start-install] [data-testid=start-command-text]'), /^\/open-handoff talk-brief@open-handoff /);
       // Nothing filled in: it says so, and nothing is installed.
       await clickOn(page, '[data-testid=template-start-submit]');
       assert.ok(await page.waitFor("!!document.querySelector('[data-testid=template-start-install] [data-field=material] .oa-field-error')", 5000), 'the empty required field is not said');
@@ -333,7 +333,7 @@ describe("the daemon's home page: a template's Use", { skip: skip() }, () => {
       assert.ok(await until(() => ctx.daemon.inbox.peek('unowned').some((m) => m.artifactId === id), 10000), 'no first request waiting');
       const request = ctx.daemon.inbox.peek('unowned').find((m) => m.artifactId === id).source.requests[0].text;
       assert.equal(request, shown, 'the first request is the prompt the dialog showed');
-      assert.match(request, /^Use the Open Artifacts template “Talk brief” \(open-artifacts:\/\/type\/talk-brief@open-artifacts\)\.\n\n- What to make: Just the outline \[outline\]\n- Language: /);
+      assert.match(request, /^Use the Open Handoff template “Talk brief” \(open-handoff:\/\/type\/talk-brief@open-handoff\)\.\n\n- What to make: Just the outline \[outline\]\n- Language: /);
       assert.match(request, /\n- Time slot: 45\n- Audience: platform engineers\n\n<material label="What the talk is about">\nMoving our builds to a shared cache\n<\/material>$/);
     } finally {
       await page.close();
@@ -341,16 +341,16 @@ describe("the daemon's home page: a template's Use", { skip: skip() }, () => {
   });
 
   it('Templates: a card says what it takes and gives, and starts it; one used here is offered again with its choices', T, async () => {
-    const page = await ctx.browser.load(`${ctx.daemon.origin}/#templates`, { ready: `!!document.querySelector('${card('talk-brief@open-artifacts')}')`, ignore: IGNORE, timeout: 40000 });
+    const page = await ctx.browser.load(`${ctx.daemon.origin}/#templates`, { ready: `!!document.querySelector('${card('talk-brief@open-handoff')}')`, ignore: IGNORE, timeout: 40000 });
     try {
-      const brief = card('talk-brief@open-artifacts');
+      const brief = card('talk-brief@open-handoff');
       assert.equal(await text(page, `${brief} [data-testid=template-card-takes]`), 'What the talk is about');
       assert.equal(await text(page, `${brief} .oa-gcard-line`), 'Give your material, get a one-page brief for the talk.');
       // The one the last case made something with leads the page: with what it was started with, but nothing written.
       assert.ok(await page.waitFor("!!document.querySelector('[data-testid=gallery-recent]')", 10000), 'nothing is used recently');
       assert.deepEqual(await page.evaluate("[...document.querySelectorAll('[data-testid=recent-template]')].map(e => e.dataset.template)"), ['talk-brief']);
       assert.match(await text(page, '[data-testid=recent-line]'), /^Last .* · Just the outline · 45$/);
-      assert.equal(await page.evaluate("localStorage.getItem('open-artifacts.last-start').includes('shared cache')"), false, 'what was written is kept');
+      assert.equal(await page.evaluate("localStorage.getItem('open-handoff.last-start').includes('shared cache')"), false, 'what was written is kept');
       await shots(page, 'template-use-recent.png');
       const dialog = '[data-testid=start-dialog]';
       const filled = () =>
@@ -362,7 +362,7 @@ describe("the daemon's home page: a template's Use", { skip: skip() }, () => {
       assert.ok(await page.waitFor(`!!document.querySelector('${dialog} form.oa-start')`, 10000), 'its form did not open');
       assert.deepEqual(await filled(), ['outline', '45', '', '']);
       // Installed now, its line still names it the same way: it works on another computer too.
-      assert.match(await text(page, `${dialog} [data-testid=start-command-text]`), /^\/open-artifacts talk-brief@open-artifacts /);
+      assert.match(await text(page, `${dialog} [data-testid=start-command-text]`), /^\/open-handoff talk-brief@open-handoff /);
       await page.press('Escape');
       assert.ok(await page.waitFor(`!document.querySelector('${dialog}')`, 5000));
       // The card itself starts anew, and the form has a link to the details.
@@ -370,7 +370,7 @@ describe("the daemon's home page: a template's Use", { skip: skip() }, () => {
       assert.ok(await page.waitFor(`!!document.querySelector('${dialog} form.oa-start')`, 10000), 'the card did not start it');
       assert.deepEqual(await filled(), ['', '20', '', '']);
       await clickOn(page, `${dialog} [data-testid=start-details]`);
-      assert.ok(await page.waitFor(`!document.querySelector('${dialog}') && document.querySelector('[data-testid=gallery-detail] [data-gallery-detail]')?.dataset.galleryDetail === 'talk-brief@open-artifacts'`, 10000), 'the details did not open');
+      assert.ok(await page.waitFor(`!document.querySelector('${dialog}') && document.querySelector('[data-testid=gallery-detail] [data-gallery-detail]')?.dataset.galleryDetail === 'talk-brief@open-handoff'`, 10000), 'the details did not open');
       await clickOn(page, '[data-testid=gallery-detail-close]');
       // Looking for something, the ones used recently are out of the way.
       await clickOn(page, '[data-testid=gallery-search]');
@@ -386,9 +386,9 @@ describe("the daemon's home page: a template's Use", { skip: skip() }, () => {
     const page = await ctx.browser.load(`${ctx.daemon.origin}/`, { ready: HOME, ignore: IGNORE, timeout: 40000 });
     try {
       // The official one installed by the last case says so.
-      assert.ok(await page.waitFor(`document.querySelector('${homeTemplate('talk-brief@open-artifacts')}')?.title.includes('Official · Installed')`, 10000), 'it does not say Installed');
+      assert.ok(await page.waitFor(`document.querySelector('${homeTemplate('talk-brief@open-handoff')}')?.title.includes('Official · Installed')`, 10000), 'it does not say Installed');
       // Installed, it leads the line, ahead of the official one not installed.
-      assert.deepEqual(await page.evaluate("[...document.querySelectorAll('[data-testid=home-templates] [data-testid=template-card]')].map(c => c.dataset.galleryCard + ':' + c.dataset.shelf)"), ['talk-brief@open-artifacts:installed', 'one-pager@open-artifacts:official']);
+      assert.deepEqual(await page.evaluate("[...document.querySelectorAll('[data-testid=home-templates] [data-testid=template-card]')].map(c => c.dataset.galleryCard + ':' + c.dataset.shelf)"), ['talk-brief@open-handoff:installed', 'one-pager@open-handoff:official']);
       await clickOn(page, '[data-testid=home-templates-all]');
       assert.ok(await page.waitFor(`!!document.querySelector('${card('memo@team')}')`, 20000), 'no card for the team’s template');
       assert.equal(await text(page, `${card('memo@team')} [data-testid=template-card-from]`), 'Team shelf');
@@ -397,7 +397,7 @@ describe("the daemon's home page: a template's Use", { skip: skip() }, () => {
       assert.ok(await page.waitFor("document.querySelector('[data-testid=template-confirm]')?.dataset.state === 'ready'", 20000), `its files were not read: ${await text(page, '[data-testid=template-confirm-dialog]')}`);
       assert.equal(await text(page, '[data-testid=template-confirm] h2'), 'Install Memo?');
       assert.match(await text(page, '[data-testid=template-confirm-source]'), /^From the third-party marketplace Team shelf \(.*team-market, at [0-9a-f]{12}\) · 2\.1\.0$/);
-      assert.match(await text(page, '[data-testid=template-confirm-unreviewed]'), /^Open Artifacts hasn’t reviewed this template\./);
+      assert.match(await text(page, '[data-testid=template-confirm-unreviewed]'), /^Open Handoff hasn’t reviewed this template\./);
       assert.equal(await text(page, '[data-testid=template-confirm-makes]'), 'a slide deck (on the built-in Slides type)');
       assert.equal(await text(page, '[data-testid=template-confirm-network]'), 'https://api.example.com');
       assert.equal(await text(page, '[data-testid=template-confirm-capabilities]'), 'None');
@@ -453,10 +453,10 @@ describe("the daemon's home page: a template's Use", { skip: skip() }, () => {
       const menu = await app.commands();
       const at = menu.findIndex((entry) => entry.base);
       assert.ok(at > 0, JSON.stringify(menu.map((entry) => entry.text)));
-      assert.ok(menu.slice(0, at).some((entry) => entry.text === '/open-artifacts slides '), 'the built-in types come first');
+      assert.ok(menu.slice(0, at).some((entry) => entry.text === '/open-handoff slides '), 'the built-in types come first');
       assert.deepEqual(menu.slice(at).map((entry) => [entry.text, entry.type, entry.base]), [
-        ['/open-artifacts memo@team ', 'memo', ['slides']],
-        ['/open-artifacts talk-brief@open-artifacts ', 'talk-brief', ['docs']],
+        ['/open-handoff memo@team ', 'memo', ['slides']],
+        ['/open-handoff talk-brief@open-handoff ', 'talk-brief', ['docs']],
       ]);
     } finally {
       await app.close();
@@ -482,13 +482,13 @@ describe("the daemon's home page: a template's Use", { skip: skip() }, () => {
       page.evaluate(pickIn(`document.querySelector('${scope} [data-testid=start-language]')`, language));
     const RULE = 'the one I usually use with you, for the entire artifact and your reply, whatever the language of this prompt or the source; ask me if unsure';
     const brief = (given, language) =>
-      ['Use the Open Artifacts template “Talk brief” (open-artifacts://type/talk-brief@open-artifacts).', '', `- Language: ${language}`, '- Time slot: 20', ...(given ? ['', '<material label="What the talk is about">', given, '</material>'] : ['- Not given yet, ask me first: What the talk is about'])].join('\n');
+      ['Use the Open Handoff template “Talk brief” (open-handoff://type/talk-brief@open-handoff).', '', `- Language: ${language}`, '- Time slot: 20', ...(given ? ['', '<material label="What the talk is about">', given, '</material>'] : ['- Not given yet, ask me first: What the talk is about'])].join('\n');
     const video = 'https://example.org/watch?v=talk';
-    const page = await ctx.browser.load(`${ctx.daemon.origin}/#templates`, { ready: `!!document.querySelector('${card('talk-brief@open-artifacts')}')`, ignore: IGNORE, timeout: 40000 });
+    const page = await ctx.browser.load(`${ctx.daemon.origin}/#templates`, { ready: `!!document.querySelector('${card('talk-brief@open-handoff')}')`, ignore: IGNORE, timeout: 40000 });
     try {
       await catchCopies(page);
       // Its start form: the keyboard in the first field, the prompt closed under the fields, and one button (no agent to pick: it copies the prompt).
-      await clickOn(page, `${card('talk-brief@open-artifacts')} [data-testid=template-use]`);
+      await clickOn(page, `${card('talk-brief@open-handoff')} [data-testid=template-use]`);
       const dialog = '[data-testid=start-dialog]';
       assert.ok(await page.waitFor(`!!document.querySelector('${dialog} [data-testid=start-prompt-text]')`, 10000), 'no prompt in the start form');
       assert.equal(await prompt(page, dialog), brief('', RULE));
@@ -526,27 +526,27 @@ describe("the daemon's home page: a template's Use", { skip: skip() }, () => {
     }
 
     // A card has it at its picture, and so has the quick look, with nothing to fill in: the person says it to the agent.
-    const cards = await ctx.browser.load(`${ctx.daemon.origin}/#templates`, { ready: `!!document.querySelector('${card('one-pager@open-artifacts')}')`, ignore: IGNORE, timeout: 40000 });
+    const cards = await ctx.browser.load(`${ctx.daemon.origin}/#templates`, { ready: `!!document.querySelector('${card('one-pager@open-handoff')}')`, ignore: IGNORE, timeout: 40000 });
     try {
       await catchCopies(cards);
-      const short = (name, id) => `请用 Open Artifacts 模板「${name}」（open-artifacts://type/${id}）。\n除非我另有指定，整份作品和回复都用简体中文。\n我的需求：`;
+      const short = (name, id) => `请用 Open Handoff 模板「${name}」（open-handoff://type/${id}）。\n除非我另有指定，整份作品和回复都用简体中文。\n我的需求：`;
       const hover = async (selector) => cards.hover(...(await cards.evaluate(`(() => { const e = document.querySelector('${selector}'); e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()`)));
-      assert.deepEqual(await texts(cards, `${card('one-pager@open-artifacts')} .oa-gtype`), ['Docs']);
-      assert.equal(await text(cards, `${card('one-pager@open-artifacts')} [data-testid=template-license]`), 'License pending');
-      assert.equal(await cards.evaluate(`!!document.querySelector('${card('talk-brief@open-artifacts')} [data-testid=template-license]')`), false, 'MIT, which most templates are, is not said on the card');
-      await hover(`${card('one-pager@open-artifacts')} .oa-gcard-pic`);
+      assert.deepEqual(await texts(cards, `${card('one-pager@open-handoff')} .oa-gtype`), ['Docs']);
+      assert.equal(await text(cards, `${card('one-pager@open-handoff')} [data-testid=template-license]`), 'License pending');
+      assert.equal(await cards.evaluate(`!!document.querySelector('${card('talk-brief@open-handoff')} [data-testid=template-license]')`), false, 'MIT, which most templates are, is not said on the card');
+      await hover(`${card('one-pager@open-handoff')} .oa-gcard-pic`);
       await shots(cards, 'template-use-card-copy.png');
-      await clickOn(cards, `${card('one-pager@open-artifacts')} [data-testid=template-copy]`);
+      await clickOn(cards, `${card('one-pager@open-handoff')} [data-testid=template-copy]`);
       assert.ok(await cards.waitFor('window.copied.length === 1', 5000), 'nothing was copied from the card');
       assert.equal(await cards.evaluate("!!document.querySelector('.oa-dialog')"), false, 'it opened the template too');
       assert.ok(await cards.waitFor("document.querySelector('.oa-toast-text')?.textContent === 'Prompt copied: paste it to your agent.'", 5000), `an official one is installed by the agent: ${await text(cards, '.oa-toast-text')}`);
-      await hover(`${card('talk-brief@open-artifacts')} .oa-gcard-pic`);
-      await clickOn(cards, `${card('talk-brief@open-artifacts')} [data-testid=template-look]`);
+      await hover(`${card('talk-brief@open-handoff')} .oa-gcard-pic`);
+      await clickOn(cards, `${card('talk-brief@open-handoff')} [data-testid=template-look]`);
       assert.ok(await cards.waitFor("!!document.querySelector('.oa-glook [data-testid=template-copy]')", 5000), 'no Copy prompt in the quick look');
       assert.deepEqual(await texts(cards, '.oa-glook-title .oa-gtype'), ['Docs']);
       await clickOn(cards, '.oa-glook [data-testid=template-copy]');
       assert.ok(await cards.waitFor('window.copied.length === 2', 5000), 'nothing was copied from the quick look');
-      assert.deepEqual(await copied(cards), [short('One-pager', 'one-pager@open-artifacts'), short('Talk brief', 'talk-brief@open-artifacts')]);
+      assert.deepEqual(await copied(cards), [short('One-pager', 'one-pager@open-handoff'), short('Talk brief', 'talk-brief@open-handoff')]);
       assert.equal(installedVersion('one-pager'), null, 'copying installs nothing');
       assert.deepEqual(cards.problems, []);
     } finally {
@@ -554,7 +554,7 @@ describe("the daemon's home page: a template's Use", { skip: skip() }, () => {
     }
 
     // The agent, given the prompt: its address makes the artifact with exactly that template.
-    const url = /\((open-artifacts:\/\/type\/[^)]+)\)/.exec(brief('', RULE))[1];
+    const url = /\((open-handoff:\/\/type\/[^)]+)\)/.exec(brief('', RULE))[1];
     const made = await tool({ action: 'publish', type_url: url, title: 'Cache talk', open: 'never' });
     assert.equal(made.error, undefined, JSON.stringify(made));
     const record = ctx.daemon.store.require(made.url);
@@ -564,23 +564,23 @@ describe("the daemon's home page: a template's Use", { skip: skip() }, () => {
     // A third-party template not installed: the agent is told only the person installs it, with the link that opens its details.
     await api('types.uninstall', { id: 'memo' });
     assert.equal(installedVersion('memo'), null);
-    const thirdPartyMissing = await tool({ action: 'publish', type_url: 'open-artifacts://type/memo@team', title: 'Team memo' });
+    const thirdPartyMissing = await tool({ action: 'publish', type_url: 'open-handoff://type/memo@team', title: 'Team memo' });
     assert.equal(thirdPartyMissing.error?.code, 'type_missing', JSON.stringify(thirdPartyMissing));
     assert.match(thirdPartyMissing.error.message, /memo@team of the marketplace team is not installed on this computer\. Only the person installs templates\./);
     assert.ok(thirdPartyMissing.current.install_url.endsWith('#templates/memo%40team'), thirdPartyMissing.current.install_url);
     assert.equal(installedVersion('memo'), null);
 
     // An uninstalled official template: read stays read-only and still gives the details link (used below for the UI install test).
-    const readMissing = await tool({ action: 'read', type_url: 'open-artifacts://type/one-pager@open-artifacts' });
+    const readMissing = await tool({ action: 'read', type_url: 'open-handoff://type/one-pager@open-handoff' });
     assert.equal(readMissing.error?.code, 'type_missing', JSON.stringify(readMissing));
     const link = readMissing.current.install_url;
-    assert.ok(link.startsWith(ctx.daemon.origin) && link.endsWith('#templates/one-pager%40open-artifacts'), link);
-    assert.equal(readMissing.current.available[0].entry, 'one-pager@open-artifacts');
+    assert.ok(link.startsWith(ctx.daemon.origin) && link.endsWith('#templates/one-pager%40open-handoff'), link);
+    assert.equal(readMissing.current.available[0].entry, 'one-pager@open-handoff');
     assert.equal(installedVersion('one-pager'), null);
 
     // The link opens its details, with the box (in the language picked last) and Install; its Use dialog
     // copies the prompt of its form without installing, and its button installs it.
-    const ONE = '请用 Open Artifacts 模板「One-pager」（open-artifacts://type/one-pager@open-artifacts）。\n除非我另有指定，整份作品和回复都用简体中文。\n我的需求：';
+    const ONE = '请用 Open Handoff 模板「One-pager」（open-handoff://type/one-pager@open-handoff）。\n除非我另有指定，整份作品和回复都用简体中文。\n我的需求：';
     const details = await ctx.browser.load(link, { ready: "!!document.querySelector('[data-testid=gallery-detail] [data-testid=template-prompt]')", ignore: IGNORE, timeout: 40000 });
     try {
       await catchCopies(details);
@@ -590,8 +590,8 @@ describe("the daemon's home page: a template's Use", { skip: skip() }, () => {
         ['Version', '1.0.0'],
         ['License', 'CC BY 4.0, to be confirmedThe license of the original design is still being confirmed. Get permission from its author before you use this template.'],
         ['Original', 'designs.example.com'],
-        ['Author', 'Studio Example · adapted by Open Artifacts'],
-        ['Source', 'Open Artifacts'],
+        ['Author', 'Studio Example · adapted by Open Handoff'],
+        ['Source', 'Open Handoff'],
         ['Homepage', 'code.example.com'],
       ]);
       assert.deepEqual(await details.evaluate("[...document.querySelectorAll('[data-testid=gallery-detail-facts] a')].map(a => a.href)"), ['https://designs.example.com/one-pager', 'https://code.example.com/one-pager'], 'a license not settled is not linked');
@@ -604,7 +604,7 @@ describe("the daemon's home page: a template's Use", { skip: skip() }, () => {
       const install = '[data-testid=template-start-install]';
       assert.ok(await details.waitFor(`!!document.querySelector('${install} [data-testid=start-prompt-text]')`, 10000), 'no prompt in the install dialog');
       // It asks for nothing of its own: what to make, in the person's words, and the language.
-      const one = (...lines) => ['Use the Open Artifacts template “One-pager” (open-artifacts://type/one-pager@open-artifacts).', '', ...lines].join('\n');
+      const one = (...lines) => ['Use the Open Handoff template “One-pager” (open-handoff://type/one-pager@open-handoff).', '', ...lines].join('\n');
       assert.deepEqual(await texts(details, `${install} .oa-start-field .oa-field-label`), ['What to make', 'Language']);
       assert.equal(await prompt(details, install), one('- Language: 简体中文, for the entire artifact and your reply', '- Not given yet, ask me first: What to make'));
       assert.deepEqual(await details.evaluate(`[...document.querySelectorAll('${install} .oa-start-go > .oa-btn')].map(b => b.dataset.testid)`), ['template-start-submit']);
@@ -613,7 +613,7 @@ describe("the daemon's home page: a template's Use", { skip: skip() }, () => {
       await chooseLanguage(details, install, '');
       const automatic = one('- What to make: Our hiring plan', `- Language: ${RULE}`);
       assert.equal(await prompt(details, install), automatic);
-      assert.equal(await details.evaluate("localStorage.getItem('open-artifacts.template-prompt.language')"), null);
+      assert.equal(await details.evaluate("localStorage.getItem('open-handoff.template-prompt.language')"), null);
       await shots(details, 'template-use-prompt-install.png');
       await clickOn(details, `${install} [data-testid=start-prompt] > summary`);
       await clickOn(details, `${install} [data-testid=template-prompt-copy]`);
@@ -627,17 +627,17 @@ describe("the daemon's home page: a template's Use", { skip: skip() }, () => {
     } finally {
       await details.close();
     }
-    const now = await tool({ action: 'publish', type_url: 'open-artifacts://type/one-pager@open-artifacts', title: 'One page', open: 'never' });
+    const now = await tool({ action: 'publish', type_url: 'open-handoff://type/one-pager@open-handoff', title: 'One page', open: 'never' });
     assert.equal(now.error, undefined, JSON.stringify(now));
     assert.equal(ctx.daemon.store.require(now.url).template.slug, 'one-pager');
 
     // Uninstall the official template and verify an agent requesting it by bare id auto-searches, installs and uses it.
     await api('types.uninstall', { id: 'one-pager' });
     assert.equal(installedVersion('one-pager'), null);
-    const autoMade = await tool({ action: 'publish', type_url: 'open-artifacts://type/one-pager', title: 'Auto installed one page', open: 'never' });
+    const autoMade = await tool({ action: 'publish', type_url: 'open-handoff://type/one-pager', title: 'Auto installed one page', open: 'never' });
     assert.equal(autoMade.error, undefined, JSON.stringify(autoMade));
     assert.equal(installedVersion('one-pager'), '1.0.0');
-    assert.equal(autoMade.installed_template?.entry, 'one-pager@open-artifacts');
+    assert.equal(autoMade.installed_template?.entry, 'one-pager@open-handoff');
     assert.equal(ctx.daemon.store.require(autoMade.url).template.slug, 'one-pager');
   });
 });

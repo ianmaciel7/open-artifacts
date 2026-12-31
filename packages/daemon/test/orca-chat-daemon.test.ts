@@ -1,6 +1,6 @@
 /**
  * Agents in Orca's chats (its own chat window, not a terminal), on an Orca server with a screen of its own. Orca gives
- * such an agent no pane (`ORCA_PANE_KEY`) but the chat's id (`ORCA_AGENT_SESSION_ID`), which `open-artifacts hook` sends
+ * such an agent no pane (`ORCA_PANE_KEY`) but the chat's id (`ORCA_AGENT_SESSION_ID`), which `open-handoff hook` sends
  * and the daemon keeps with the session: messages from a page and a finished background task wake the idle chat
  * (`orca agent send`), and its pages open in Orca, as for an agent in one of Orca's terminals. In the Orca app on the
  * person's own computer the chat is woken too: the Orca plugin there types into terminals only.
@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, before, beforeEach, test } from 'node:test';
-import { artifactIdOf, artifactUrl, LIBRARY_ROUTES, taskMessage, type DaemonState, type SessionRef } from '@openartifactsai/protocol';
+import { artifactIdOf, artifactUrl, LIBRARY_ROUTES, taskMessage, type DaemonState, type SessionRef } from '@openhandoff/protocol';
 import { api, readDaemon } from '../src/client.ts';
 import { startDaemon, type Daemon } from '../src/daemon.ts';
 import type { HostRunResult } from '../src/host-starters.ts';
@@ -21,7 +21,7 @@ import { files } from '../src/paths.ts';
 
 let daemon: Daemon;
 let state: DaemonState;
-const workspace = tempDir('open-artifacts-orca-chat-ws-');
+const workspace = tempDir('open-handoff-orca-chat-ws-');
 const CHAT = '3540ecf3-47c3-4876-b825-81bf5d6b3595';
 const PANE = 'tab-3:6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c2d';
 const runs: string[][] = [];
@@ -38,7 +38,7 @@ let skew = 0;
 const ok = (result: unknown): HostRunResult => ({ ok: true, stdout: JSON.stringify({ ok: true, result }) });
 
 before(async () => {
-  const shellDir = tempDir('open-artifacts-shell-');
+  const shellDir = tempDir('open-handoff-shell-');
   writeFileSync(join(shellDir, 'index.html'), '<!doctype html><title>shell</title>');
   daemon = await startDaemon({
     port: 0,
@@ -99,7 +99,7 @@ const hook = async (session: string, event: string, env: Record<string, string |
   return ran.stdout;
 };
 const agent = (session: string): SessionRef => ({ harness: 'antigravity', session, workspace });
-const publish = async (title: string, caller: SessionRef) => artifactIdOf(String(((await daemon.tools.call('Artifact', { action: 'publish', type_url: 'open-artifacts://type/whiteboard', title, open: 'never' }, caller)) as Record<string, unknown>).url))!;
+const publish = async (title: string, caller: SessionRef) => artifactIdOf(String(((await daemon.tools.call('Artifact', { action: 'publish', type_url: 'open-handoff://type/whiteboard', title, open: 'never' }, caller)) as Record<string, unknown>).url))!;
 const ask = (id: string, text: string) => api<{ via: string }>(state, LIBRARY_ROUTES.ask, { id, text });
 const messages = () => runs.filter((args) => args[0] !== 'status' && args[0] !== 'worktree');
 const log = () => readFileSync(join(files.logs(), 'daemon.log'), 'utf8');
@@ -138,7 +138,7 @@ test('orca chat: a finished background task wakes the idle agent too, once its t
 test('orca chat: an agent page opens in Orca, not in the browser of a server that has a screen', async () => {
   await hook('chat-page', 'SessionStart');
   const id = await publish('Page board', agent('chat-page'));
-  const opened = (await daemon.tools.call('Artifact', { action: 'open', url: `open-artifacts://artifact/${id}` }, agent('chat-page'))) as Record<string, unknown>;
+  const opened = (await daemon.tools.call('Artifact', { action: 'open', url: `open-handoff://artifact/${id}` }, agent('chat-page'))) as Record<string, unknown>;
   assert.equal(opened.opened_in, 'orca');
   assert.deepEqual(shown, [{ workspace, url: opened.view_url }]);
   assert.deepEqual(browsed, []);

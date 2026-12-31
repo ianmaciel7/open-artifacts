@@ -1,4 +1,4 @@
-import { renderVisual, type RenderedVisual } from '@openartifactsai/docs-core';
+import { renderVisual, type RenderedVisual } from '@openhandoff/docs-core';
 import type { DocStore } from './store.ts';
 
 /** Resolve only a published figure, once per file. The doc on disk may have changed outside the editor. */

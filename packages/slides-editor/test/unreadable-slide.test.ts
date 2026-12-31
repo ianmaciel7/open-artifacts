@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
-import { parseDeckIndex } from '@openartifactsai/slides-core';
+import { parseDeckIndex } from '@openhandoff/slides-core';
 import { configureDeck, readSlide, saveBatch, useDeck } from '../src/state/deck.ts';
 
 /* A file the editor fails on holds its own slide, not the deck. */

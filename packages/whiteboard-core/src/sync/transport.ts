@@ -1,1 +1,1 @@
-export * from '@openartifactsai/live-store/transport';
+export * from '@openhandoff/live-store/transport';

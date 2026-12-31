@@ -23,8 +23,8 @@ import {
   type FontStoreUpdate,
   type PreparedFilmFonts,
   type RenderFontFace,
-} from '@openartifactsai/motion-core';
-import type { StageFace, StageFaces } from '@openartifactsai/motion-stage';
+} from '@openhandoff/motion-core';
+import type { StageFace, StageFaces } from '@openhandoff/motion-stage';
 
 /** What the engine needs to put typefaces on a film; the page supplies it (`host/fonts.ts`). */
 export interface FilmFontsIo {

@@ -40,7 +40,7 @@ import {
   type TableEditor,
   type TableElement,
   type TextAlign,
-} from '@openartifactsai/whiteboard-core';
+} from '@openhandoff/whiteboard-core';
 import { hintKeyNames } from '../lib/item-hints.ts';
 import { TABLE_TINT_MESSAGES, heatChangeMessage, heatColorFor } from '../lib/table-heat.ts';
 import { TABLE_LINE_WORDS, lineMoves, pickedLinesTint, tableMoveTarget, type PickedLines, type TableMoveCommand } from '../lib/table-lines.ts';

@@ -1,11 +1,11 @@
 /**
  * Waiting for a long job a tool started (a video, say): the mapping's `wait` names the tool asked how the job is going
- * (`MediaToolWait` in `@openartifactsai/protocol`'s media-tools.ts). It is data only: the first answer gives the job's
+ * (`MediaToolWait` in `@openhandoff/protocol`'s media-tools.ts). It is data only: the first answer gives the job's
  * id, then that one tool is asked, `every` seconds (never less than 5), until an answer no longer says the job still
  * runs. The asking stops at the kind's time limit, when the call is cancelled, and when the daemon stops (its signal).
  */
 
-import { MEDIA_TOOL_WAIT_MIN_SECONDS, mediaToolArgs, mediaToolPending, mediaToolTaskOf, mediaToolTexts, type MediaToolResultLike, type MediaToolWait } from '@openartifactsai/protocol';
+import { MEDIA_TOOL_WAIT_MIN_SECONDS, mediaToolArgs, mediaToolPending, mediaToolTaskOf, mediaToolTexts, type MediaToolResultLike, type MediaToolWait } from '@openhandoff/protocol';
 import { MediaFailure } from './command.ts';
 
 /** How often a job is asked after when the mapping does not say, seconds. */

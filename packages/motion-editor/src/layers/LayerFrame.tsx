@@ -4,9 +4,9 @@
  */
 
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactElement } from 'react';
-import { cn, toast } from '@openartifactsai/ui';
-import type { RetouchProperty } from '@openartifactsai/motion-core';
-import type { LayerRow } from '@openartifactsai/motion-stage/protocol';
+import { cn, toast } from '@openhandoff/ui';
+import type { RetouchProperty } from '@openhandoff/motion-core';
+import type { LayerRow } from '@openhandoff/motion-stage/protocol';
 import { snapHandle, snapRect, type Rect as SnapRect } from '../snap/geometry.ts';
 import { hideGuides, pictureGuides, showGuides, snapOff } from '../snap/guides.ts';
 import { showLockedToast } from '../objects/locked.ts';

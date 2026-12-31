@@ -9,11 +9,11 @@
  * Platform neutral.
  */
 
-import type { ArtifactRef, GuardDetails, PluginEventMap, PluginEventName } from '@openartifactsai/host-plugin';
-import type { CloudSiteUi, TypeApiWakeRequest } from '@openartifactsai/protocol';
+import type { ArtifactRef, GuardDetails, PluginEventMap, PluginEventName } from '@openhandoff/host-plugin';
+import type { CloudSiteUi, TypeApiWakeRequest } from '@openhandoff/protocol';
 import type { AuditRecord, ArtifactRow, Principal, UserRecord } from '../types.ts';
 import type { BaseCtx } from '../http.ts';
-import { OpenArtifactsError } from '@openartifactsai/protocol';
+import { OpenHandoffError } from '@openhandoff/protocol';
 import { actorOf, artifactRef, userInfo, type Plugins } from './registry.ts';
 
 /** What a guard helper needs: the context's plugins (absent: no plugin runs). */
@@ -24,31 +24,31 @@ type GuardCtx = Pick<BaseCtx, 'plugins'>;
  * A path added for an action must call that action's helper below.
  */
 export const GUARD_PATHS: Readonly<Record<keyof GuardDetails, readonly string[]>> = {
-  'artifact.create': ['POST /api/open-artifacts.artifacts.import (after unpacking)', 'POST /api/open-artifacts.link.import (a new id)', 'MCP Artifact publish (create)'],
-  'artifact.import': ['POST /api/open-artifacts.artifacts.import'],
-  'artifact.delete': ['POST /api/open-artifacts.artifacts.delete', 'POST /api/open-artifacts.artifacts.purge', 'POST /api/open-artifacts.link.unpublish', 'MCP Artifact delete'],
-  'artifact.export': ['GET /api/open-artifacts.artifact.archive', 'GET /api/open-artifacts.link.export'],
+  'artifact.create': ['POST /api/open-handoff.artifacts.import (after unpacking)', 'POST /api/open-handoff.link.import (a new id)', 'MCP Artifact publish (create)'],
+  'artifact.import': ['POST /api/open-handoff.artifacts.import'],
+  'artifact.delete': ['POST /api/open-handoff.artifacts.delete', 'POST /api/open-handoff.artifacts.purge', 'POST /api/open-handoff.link.unpublish', 'MCP Artifact delete'],
+  'artifact.export': ['GET /api/open-handoff.artifact.archive', 'GET /api/open-handoff.link.export'],
   'share.change': [
-    'POST /api/open-artifacts.artifact.share',
-    'POST /api/open-artifacts.link.share',
+    'POST /api/open-handoff.artifact.share',
+    'POST /api/open-handoff.link.share',
   ],
   'link.connect': ['POST /link/device (approve)'],
-  'link.publish': ['POST /api/open-artifacts.link.import'],
-  'type.publish': ['POST /api/open-artifacts.link.types.import'],
+  'link.publish': ['POST /api/open-handoff.link.import'],
+  'type.publish': ['POST /api/open-handoff.link.types.import'],
   'mcp.connect': ['POST /oauth/authorize (approve)'],
-  'agent.ask': ['POST /api/open-artifacts.artifacts.ask'],
+  'agent.ask': ['POST /api/open-handoff.artifacts.ask'],
   'folder.share': [
-    'POST /api/open-artifacts.folder.share',
-    'POST /api/open-artifacts.link.folder.share',
-    'POST /api/open-artifacts.link.folders (access, when it makes the folder)',
-    'POST /api/open-artifacts.link.folders.stop',
+    'POST /api/open-handoff.folder.share',
+    'POST /api/open-handoff.link.folder.share',
+    'POST /api/open-handoff.link.folders (access, when it makes the folder)',
+    'POST /api/open-handoff.link.folders.stop',
   ],
   'folder.move': [
-    'POST /api/open-artifacts.folders.move (a move that changes who can open it, once confirmed)',
-    'POST /api/open-artifacts.link.folders (a move that changes who can open it)',
+    'POST /api/open-handoff.folders.move (a move that changes who can open it, once confirmed)',
+    'POST /api/open-handoff.link.folders (a move that changes who can open it)',
     'Default filing after a site upload, individual Link import or MCP create (a move that changes who can open it)',
   ],
-  'folder.publish': ['POST /api/open-artifacts.link.folders'],
+  'folder.publish': ['POST /api/open-handoff.link.folders'],
 };
 
 async function ask<A extends keyof GuardDetails>(ctx: GuardCtx, action: A, principal: Principal, artifact: ArtifactRow | undefined, detail: GuardDetails[A]): Promise<void> {
@@ -83,7 +83,7 @@ export async function guardSentence(check: () => Promise<void>): Promise<string 
     await check();
     return null;
   } catch (error) {
-    if (error instanceof OpenArtifactsError && error.code === 'not_granted') return error.message;
+    if (error instanceof OpenHandoffError && error.code === 'not_granted') return error.message;
     throw error;
   }
 }

@@ -1,6 +1,6 @@
 import { it } from 'node:test';
 import assert from 'node:assert/strict';
-import { emptyCanvas } from '@openartifactsai/design-core';
+import { emptyCanvas } from '@openhandoff/design-core';
 import { firstCover, topRows, captionPlacement, titleShows, titleSpace } from '../src/lib/board-chrome.ts';
 
 it('chooses an automatic cover by distance, skips pieces, and uses whole available rows', () => {

@@ -1,5 +1,5 @@
-import { buildGifPalette, createGifEncoder } from '@openartifactsai/wasm-motion';
-import type { RgbaPixels } from '@openartifactsai/wasm-motion';
+import { buildGifPalette, createGifEncoder } from '@openhandoff/wasm-motion';
+import type { RgbaPixels } from '@openhandoff/wasm-motion';
 import type { GifPlan } from '../plan.ts';
 import type { ExportDimensions } from '../types.ts';
 import { createOpaqueSurface } from './surface.ts';

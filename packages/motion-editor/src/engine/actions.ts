@@ -4,7 +4,7 @@
  * audio to start only then).
  */
 
-import type { LoopSpan } from '@openartifactsai/motion-core';
+import type { LoopSpan } from '@openhandoff/motion-core';
 import { selectParts, useFilm } from '../stores/film.ts';
 import { usePlayback } from '../stores/playback.ts';
 import { writePreferences } from '../stores/preferences.ts';

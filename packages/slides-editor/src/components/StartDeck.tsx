@@ -7,8 +7,8 @@
 
 import { uiText } from '../i18n/locale.ts';
 import { useEffect, useId, useRef, type ReactNode } from 'react';
-import { LAYOUT_NAMES, type LayoutId } from '@openartifactsai/slides-core';
-import { cn } from '@openartifactsai/ui';
+import { LAYOUT_NAMES, type LayoutId } from '@openhandoff/slides-core';
+import { cn } from '@openhandoff/ui';
 import { addSlide } from '../services/commands.ts';
 import { useDesignSystems, type InstalledSystem } from '../services/design-systems.ts';
 import { lookId } from '../services/theme/look-plan.ts';
@@ -86,7 +86,7 @@ export function StartDeck({ agent }: { agent: string | null }): ReactNode {
   }, []);
 
   return (
-    <div data-open-artifacts-empty-deck="" className="flex min-w-0 flex-1 flex-col overflow-y-auto">
+    <div data-open-handoff-empty-deck="" className="flex min-w-0 flex-1 flex-col overflow-y-auto">
       <div className="m-auto flex w-full max-w-3xl flex-col gap-4 p-6">
         <div className="flex flex-col gap-1 text-center">
           <h2 className="text-lg font-medium text-chrome-fg">{startDeckHeading(agent)}</h2>

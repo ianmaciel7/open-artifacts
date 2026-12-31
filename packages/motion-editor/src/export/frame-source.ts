@@ -3,8 +3,8 @@
  * and the stage lent for the length of an export (playback paused, no new film loaded until it is given back).
  */
 
-import { DEFAULT_VIDEO_TITLE, EXPORT_SETTINGS, playSeconds } from '@openartifactsai/motion-core';
-import type { FilmFacts, FrameSource, StageFrame } from '@openartifactsai/motion-export';
+import { DEFAULT_VIDEO_TITLE, EXPORT_SETTINGS, playSeconds } from '@openhandoff/motion-core';
+import type { FilmFacts, FrameSource, StageFrame } from '@openhandoff/motion-export';
 import { titleForView } from '../versions/page-names.ts';
 import { useVersions } from '../versions/store.ts';
 import { pause } from '../engine/actions.ts';

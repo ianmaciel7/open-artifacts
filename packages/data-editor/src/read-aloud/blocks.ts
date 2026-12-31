@@ -5,7 +5,7 @@
  * says so.
  */
 
-import { PAGE_LANGUAGE_PATTERN } from '@openartifactsai/data-core';
+import { PAGE_LANGUAGE_PATTERN } from '@openhandoff/data-core';
 
 export const READ_ATTRIBUTE = 'data-read';
 export const READ_STEP_ATTRIBUTE = 'data-read-step';

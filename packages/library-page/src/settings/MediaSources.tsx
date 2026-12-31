@@ -10,7 +10,7 @@
  * The bodies and checks are logic/media-sources.ts; a key leaves only in a `media.set`, `media.test` or
  * `media.describe` body, and none comes back.
  */
-import { MEDIA_KINDS, type MediaKind, type MediaListResponse, type MediaPrefer, type MediaProviderInfo, type MediaSourceView, type MediaSuggestion, type MediaTestResult, type MediaVoice } from '@openartifactsai/protocol';
+import { MEDIA_KINDS, type MediaKind, type MediaListResponse, type MediaPrefer, type MediaProviderInfo, type MediaSourceView, type MediaSuggestion, type MediaTestResult, type MediaVoice } from '@openhandoff/protocol';
 import { Fragment, useEffect, useId, useRef, useState } from 'react';
 import { Dialog } from '../components/Dialog.tsx';
 import { Icon, ICON } from '../look.tsx';

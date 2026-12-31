@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { DeckFace } from '@openartifactsai/slides-core';
+import type { DeckFace } from '@openhandoff/slides-core';
 import { faceWithFiles, regularFirst } from '../src/lib/added-faces.ts';
 import { currentOption, fontOptions, optionStack, typedOption, type FontMenuContext, type FontOption } from '../src/lib/font-options.ts';
 import { FACE_LIMIT_REASON, fontRefusal, fontsAdded, refusalOf } from '../src/lib/font-words.ts';

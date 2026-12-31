@@ -5,10 +5,10 @@ import { useLocalVideos } from '../clips/local-videos.ts';
 import { ClipMusic, useHasClipMusic } from '../music/ClipMusic.tsx';
 import { useRef, useState, type KeyboardEvent, type MouseEvent, type ReactElement, type WheelEvent } from 'react';
 import { Grid2x2, LoaderCircle, Plus, RectangleHorizontal } from 'lucide-react';
-import { announce } from '@openartifactsai/editor-kit';
-import { ToolButton } from '@openartifactsai/editor-kit/react';
-import { Menu, MenuItem, MenuSeparator, Tooltip, cn } from '@openartifactsai/ui';
-import { MOST_CUSTOM_RATIOS, filmViewKey, sameFilmView, sameShape, type FilmShapeId, type FilmViewTile, type RatioShape } from '@openartifactsai/motion-core';
+import { announce } from '@openhandoff/editor-kit';
+import { ToolButton } from '@openhandoff/editor-kit/react';
+import { Menu, MenuItem, MenuSeparator, Tooltip, cn } from '@openhandoff/ui';
+import { MOST_CUSTOM_RATIOS, filmViewKey, sameFilmView, sameShape, type FilmShapeId, type FilmViewTile, type RatioShape } from '@openhandoff/motion-core';
 import { coolView, warmView } from '../ratios/warm.ts';
 import {
   addBlocked,

@@ -1,8 +1,8 @@
 import { uiText } from '../i18n/locale.ts';
 import type { ReactElement } from 'react';
 import { ChevronDown } from 'lucide-react';
-import { ChromeMenu, ChromeMenuItem } from '@openartifactsai/editor-kit/react';
-import { fontSizeChoices } from '@openartifactsai/ui';
+import { ChromeMenu, ChromeMenuItem } from '@openhandoff/editor-kit/react';
+import { fontSizeChoices } from '@openhandoff/ui';
 
 const LABEL = uiText('Common sizes');
 

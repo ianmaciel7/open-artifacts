@@ -1,7 +1,7 @@
 /** The rules of the version list: its order, titles, author names, names people give, and moving between rows. Pure. */
 
 import { uiFormat } from '../i18n/locale.ts';
-import type { UnknownRecord } from '@openartifactsai/data-core';
+import type { UnknownRecord } from '@openhandoff/data-core';
 import {
   AGENT_VERSION_LABEL,
   IS_NOW_MESSAGE,

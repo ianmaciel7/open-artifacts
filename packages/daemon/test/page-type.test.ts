@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
-import { artifactIdOf, type DaemonState, type ToolCallResult } from '@openartifactsai/protocol';
+import { artifactIdOf, type DaemonState, type ToolCallResult } from '@openhandoff/protocol';
 import { api, readDaemon } from '../src/client.ts';
 import { startDaemon, type Daemon } from '../src/daemon.ts';
 import { capabilitiesOf, capabilityNotes } from '../src/tools.ts';
@@ -18,11 +18,11 @@ const PAGE_DIR = join(import.meta.dirname, '..', '..', '..', 'artifact-types', '
 
 let daemon: Daemon;
 let state: DaemonState;
-const workspace = tempDir('open-artifacts-ws-');
+const workspace = tempDir('open-handoff-ws-');
 const caller = { harness: 'dsh', session: 'page-1', workspace };
 
 before(async () => {
-  daemon = await startDaemon({ port: 0, quiet: true, shellDir: tempDir('open-artifacts-shell-'), homeDir: tempDir('open-artifacts-no-home-') });
+  daemon = await startDaemon({ port: 0, quiet: true, shellDir: tempDir('open-handoff-shell-'), homeDir: tempDir('open-handoff-no-home-') });
   state = (await readDaemon())!;
 });
 
@@ -32,7 +32,7 @@ const tool = (name: string, args: Record<string, unknown>): Promise<ToolCallResu
 const marker = (root: string): Record<string, unknown> => JSON.parse(readFileSync(join(root, '.artifact.json'), 'utf8'));
 
 async function createPage(title: string, extra: Record<string, unknown> = {}): Promise<{ url: string; root: string; made: ToolCallResult }> {
-  const made = await tool('Artifact', { action: 'publish', type_url: 'open-artifacts://type/page', title, open: 'never', ...extra });
+  const made = await tool('Artifact', { action: 'publish', type_url: 'open-handoff://type/page', title, open: 'never', ...extra });
   assert.equal(made.error, undefined, JSON.stringify(made.error));
   return { url: String(made.url), root: String(made.root), made };
 }
@@ -92,13 +92,13 @@ test('on a write, capabilities left out are kept, {} clears, and an object repla
 });
 
 test('capabilities are refused for another type and for a bad shape', async () => {
-  const other = await tool('Artifact', { action: 'publish', type_url: 'open-artifacts://type/docs', title: 'Notes', capabilities: { db: true } });
+  const other = await tool('Artifact', { action: 'publish', type_url: 'open-handoff://type/docs', title: 'Notes', capabilities: { db: true } });
   assert.equal((other.error as { code: string }).code, 'invalid_argument');
   assert.match((other.error as { message: string }).message, /page artifacts only/);
   const listed = await tool('Artifact', { action: 'list', query: 'Notes' });
   assert.deepEqual(listed.artifacts, [], 'nothing was created');
 
-  const docs = await tool('Artifact', { action: 'publish', type_url: 'open-artifacts://type/docs', title: 'Plain doc' });
+  const docs = await tool('Artifact', { action: 'publish', type_url: 'open-handoff://type/docs', title: 'Plain doc' });
   assert.equal(docs.error, undefined, JSON.stringify(docs.error));
   const write = await tool('Artifact', { action: 'publish', url: docs.url, capabilities: {} });
   assert.equal((write.error as { code: string }).code, 'invalid_argument');
@@ -108,8 +108,8 @@ test('capabilities are refused for another type and for a bad shape', async () =
     const r = await tool('Artifact', { action: 'publish', url, capabilities: bad });
     assert.equal((r.error as { code: string } | undefined)?.code, 'invalid_argument', JSON.stringify(bad));
   }
-  assert.throws(() => capabilitiesOf({ db: true }, { id: 'slides', openArtifacts: {} } as never), /page artifacts only/);
-  assert.deepEqual(capabilitiesOf({ db: true, comments: false }, { id: 'page', openArtifacts: { style: 'page' } } as never), { db: true, comments: false });
+  assert.throws(() => capabilitiesOf({ db: true }, { id: 'slides', openHandoff: {} } as never), /page artifacts only/);
+  assert.deepEqual(capabilitiesOf({ db: true, comments: false }, { id: 'page', openHandoff: { style: 'page' } } as never), { db: true, comments: false });
   assert.deepEqual(capabilityNotes({ db: true, comments: false, tts: true }), ['tts: declared, but on this computer it answers only with an error (tts: capability_disabled); the page should handle that.']);
   // Every page has `embed` without declaring it: a declared one is no unknown capability.
   assert.deepEqual(capabilityNotes({ embed: true }), ['embed: needs no declaration; every page has it on this computer.']);
@@ -164,7 +164,7 @@ test('a page that names its thumbnail: served (light and dark) in place of a cap
   assert.deepEqual(Buffer.from(daemon['thumbnails'].sharePreview(record)!), png, 'a share carries it too');
 
   const chosen = Buffer.from([0xff, 0xd8, 0x07, 0xff, 0xd9]);
-  const pick = await fetch(`${state.url}/api/open-artifacts.artifacts.thumbnail.pick`, {
+  const pick = await fetch(`${state.url}/api/open-handoff.artifacts.thumbnail.pick`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${state.token}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ id: record.id, picture: `data:image/jpeg;base64,${chosen.toString('base64')}` }),
@@ -189,7 +189,7 @@ test('adopting a page folder keeps the capabilities its marker declares', async 
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, 'index.html'), '<!doctype html><title>Old poll</title>');
   writeFileSync(join(dir, '.artifact.json'), JSON.stringify({ capabilities: { db: true } }));
-  const adopted = await tool('Artifact', { action: 'adopt', folder: 'old-page', type_url: 'open-artifacts://type/page' });
+  const adopted = await tool('Artifact', { action: 'adopt', folder: 'old-page', type_url: 'open-handoff://type/page' });
   assert.equal(adopted.error, undefined, JSON.stringify(adopted.error));
   const record = daemon.store.require(adopted.url);
   assert.deepEqual(record.capabilities, { db: true });
@@ -214,23 +214,23 @@ test('quickstart: "other" and the plain words for a page name the page type; a s
 test('a page is not refused before the site is asked; a custom page-style type is', () => {
   assert.equal(siteRefusal(daemon.types.get('page', undefined)), null, 'the built-in page goes to a site that runs pages');
   assert.equal(isBuiltinPage(daemon.types.get('page', undefined)), true);
-  assert.equal(siteRefusal({ id: 'mine', scope: 'user', runtime: 'frame', openArtifacts: { style: 'page' } } as never), CUSTOM_NO_SITE);
+  assert.equal(siteRefusal({ id: 'mine', scope: 'user', runtime: 'frame', openHandoff: { style: 'page' } } as never), CUSTOM_NO_SITE);
   assert.equal(siteRefusal(daemon.types.get('docs', undefined)), null);
   // A custom type whose own index.html frame-host runs goes to a site that has it; a static one stays.
-  assert.equal(siteRefusal({ id: 'poll', scope: 'user', runtime: 'frame', openArtifacts: {} } as never), null);
-  assert.equal(isSiteKindType({ id: 'poll', scope: 'user', runtime: 'frame', openArtifacts: {} } as never), true);
-  assert.equal(siteRefusal({ id: 'flat', scope: 'user', runtime: 'static', openArtifacts: {} } as never), CUSTOM_NO_SITE);
+  assert.equal(siteRefusal({ id: 'poll', scope: 'user', runtime: 'frame', openHandoff: {} } as never), null);
+  assert.equal(isSiteKindType({ id: 'poll', scope: 'user', runtime: 'frame', openHandoff: {} } as never), true);
+  assert.equal(siteRefusal({ id: 'flat', scope: 'user', runtime: 'static', openHandoff: {} } as never), CUSTOM_NO_SITE);
 });
 
 test('which types go to a site\'s catalog: the person\'s own page-kind types with a uid', () => {
-  const base = { id: 'poll', scope: 'user', trusted: true, runtime: 'frame', openArtifacts: {}, uid: 'u-1', root: '/r' };
+  const base = { id: 'poll', scope: 'user', trusted: true, runtime: 'frame', openHandoff: {}, uid: 'u-1', root: '/r' };
   assert.equal(typePublishRefusal(base as never), null);
   assert.equal(typePublishRefusal({ ...base, scope: 'extra' } as never), null);
   assert.equal(typePublishRefusal({ ...base, scope: 'project', trusted: true } as never), null);
   assert.match(typePublishRefusal({ ...base, scope: 'project', trusted: false } as never) ?? '', /does not trust/);
   assert.match(typePublishRefusal({ ...base, scope: 'installed' } as never) ?? '', /only its author publishes it/);
   assert.match(typePublishRefusal({ ...base, scope: 'builtin' } as never) ?? '', /built in/);
-  assert.match(typePublishRefusal({ ...base, openArtifacts: { style: 'page' } } as never) ?? '', /served as they are/);
+  assert.match(typePublishRefusal({ ...base, openHandoff: { style: 'page' } } as never) ?? '', /served as they are/);
   assert.match(typePublishRefusal({ ...base, runtime: 'server' } as never) ?? '', /served as they are/);
   assert.match(typePublishRefusal({ ...base, uid: null } as never) ?? '', /no uid/);
 });
@@ -270,14 +270,14 @@ test('a page refuses a snapshot at a version, and any argument snapshot does not
 });
 
 test('the page type lists its reference files in publish instructions and serves them via Artifact read', async () => {
-  const created = await tool('Artifact', { action: 'publish', type_url: 'open-artifacts://type/page', title: 'Carried page' });
+  const created = await tool('Artifact', { action: 'publish', type_url: 'open-handoff://type/page', title: 'Carried page' });
   assert.equal(created.error, undefined, JSON.stringify(created.error));
-  assert.match(String(created.instructions), /A reference\/<file> they name is in .*reference: read one when you reach the work it is for, with your file tool or Artifact \{action: "read", type_url: "open-artifacts:\/\/type\/page", path: "reference\/<file>"\}/);
-  const fromPage = await tool('Artifact', { action: 'read', type_url: 'open-artifacts://type/page', path: 'reference/from-a-page.md' });
+  assert.match(String(created.instructions), /A reference\/<file> they name is in .*reference: read one when you reach the work it is for, with your file tool or Artifact \{action: "read", type_url: "open-handoff:\/\/type\/page", path: "reference\/<file>"\}/);
+  const fromPage = await tool('Artifact', { action: 'read', type_url: 'open-handoff://type/page', path: 'reference/from-a-page.md' });
   assert.equal(fromPage.error, undefined, JSON.stringify(fromPage.error));
   assert.equal(fromPage.path, 'reference/from-a-page.md');
   assert.match(String(fromPage.content), /^# From an existing web page/);
-  const decl = await tool('Artifact', { action: 'read', type_url: 'open-artifacts://type/page', path: 'reference/capabilities.d.ts' });
+  const decl = await tool('Artifact', { action: 'read', type_url: 'open-handoff://type/page', path: 'reference/capabilities.d.ts' });
   assert.equal(decl.error, undefined, JSON.stringify(decl.error));
   assert.equal(decl.path, 'reference/capabilities.d.ts');
 });

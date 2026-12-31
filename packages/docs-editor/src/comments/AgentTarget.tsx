@@ -3,9 +3,9 @@
  * menu, a line under it says what sending does beyond that, the card's header has the same menu, and a comment no
  * session has taken yet says what it waits for (`agent-target.ts` of the editor kit).
  */
-import { chooseAgentTarget, openAgentAgain, openFreshAgent, renameMention } from '@openartifactsai/editor-kit';
-import { type AgentTargetControl, ChromeButton, Tip, useAgentTarget } from '@openartifactsai/editor-kit/react';
-import { cn } from '@openartifactsai/ui';
+import { chooseAgentTarget, openAgentAgain, openFreshAgent, renameMention } from '@openhandoff/editor-kit';
+import { type AgentTargetControl, ChromeButton, Tip, useAgentTarget } from '@openhandoff/editor-kit/react';
+import { cn } from '@openhandoff/ui';
 import { ChevronDown, MessagesSquare } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 import { agentName, docComments } from './store.ts';

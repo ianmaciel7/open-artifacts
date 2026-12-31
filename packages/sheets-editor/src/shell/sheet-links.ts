@@ -1,5 +1,5 @@
-import type { SheetFrame, SheetWalkthrough, ShellConnection } from '@openartifactsai/runtime';
-import { hashForPage, pageFromHash, pageLink } from '@openartifactsai/editor-kit';
+import type { SheetFrame, SheetWalkthrough, ShellConnection } from '@openhandoff/runtime';
+import { hashForPage, pageFromHash, pageLink } from '@openhandoff/editor-kit';
 import { isNonNullObject } from '../utils/objects.ts';
 
 export type CopyLinkOutcome = null | 'refused' | 'noAnswer';

@@ -1,4 +1,4 @@
-import { draftTextHash } from '@openartifactsai/data-core';
+import { draftTextHash } from '@openhandoff/data-core';
 import { getScrollContainer, getViewportBounds } from '../edit/pieces.ts';
 
 export interface Marks<T> {

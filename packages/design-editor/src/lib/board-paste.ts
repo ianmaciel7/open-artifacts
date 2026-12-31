@@ -1,5 +1,5 @@
-import { parseDcDocument } from '@openartifactsai/dc';
-import { cleanNoteCss } from '@openartifactsai/design-core';
+import { parseDcDocument } from '@openhandoff/dc';
+import { cleanNoteCss } from '@openhandoff/design-core';
 import { type ClipboardPayload, payloadFromHtml } from './clipboard-data.ts';
 import { newBoardSource } from './frame.ts';
 import { sanitizeHtml } from './sanitize.ts';

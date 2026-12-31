@@ -1,6 +1,6 @@
 /** The top bar's words that need no page: the doc's name as typed, the default paper, and an export's notes. Pure. */
-import type { DocExportFormat, DocPaper } from '@openartifactsai/runtime/doc-api';
-import { uiText, uiFormat } from '@openartifactsai/ui/language';
+import type { DocExportFormat, DocPaper } from '@openhandoff/runtime/doc-api';
+import { uiText, uiFormat } from '@openhandoff/ui/language';
 
 /** The name as typed, ready to save: trimmed, one line. Empty when there is nothing to save. */
 export function cleanDocName(text: string): string {

@@ -6,7 +6,7 @@
 
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
-import type { ShellBoot } from '@openartifactsai/protocol';
+import type { ShellBoot } from '@openhandoff/protocol';
 import { bootOf, makeApp, type TestApp } from './app-fixture.ts';
 
 describe('the boot says which kinds of people can be named', () => {

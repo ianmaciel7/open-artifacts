@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
-import type { ChromeSaved } from '@openartifactsai/protocol';
+import type { ChromeSaved } from '@openhandoff/protocol';
 import { untilSaved } from '../src/shell/saved.ts';
 import { useShell } from '../src/shell/store.ts';
 

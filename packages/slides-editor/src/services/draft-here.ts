@@ -4,8 +4,8 @@
  * draft waits on this slide.
  */
 
-import { slideTitle } from '@openartifactsai/slides-core';
-import { announce } from '@openartifactsai/editor-kit';
+import { slideTitle } from '@openhandoff/slides-core';
+import { announce } from '@openhandoff/editor-kit';
 import { draftHereAnnouncement } from '../lib/draft-here.ts';
 import { deckOrder, useDeck } from '../state/deck.ts';
 import { useView } from '../state/view.ts';

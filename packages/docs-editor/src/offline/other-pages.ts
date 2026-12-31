@@ -2,7 +2,7 @@
  * Edits that other pages of this browser keep for the doc. What a page closed since left goes out from here, whichever
  * tab it is for; while an open page's edits can't be shown here, or don't arrive, a note says so.
  */
-import { toast } from '@openartifactsai/ui';
+import { toast } from '@openhandoff/ui';
 import { docClient } from '../app/doc-client.ts';
 import { getDocs, useDocs } from '../app/store.ts';
 import { isNetworkError } from '../comments/outbox.ts';

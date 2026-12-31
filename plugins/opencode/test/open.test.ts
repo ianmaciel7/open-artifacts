@@ -8,10 +8,10 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, it } from 'node:test';
-import { startFakeDaemon } from '@openartifactsai/harness-kit/testing';
+import { startFakeDaemon } from '@openhandoff/harness-kit/testing';
 import { OPEN_RPC, type OpenEvent } from '../src/gui-rpc.ts';
 import { daemonPages, OPEN_WAIT_ENV, OPEN_WAIT_MS, openWaitFromEnv, PageOpens, registerOpenRpc } from '../src/open.ts';
-import { openArtifacts, type OpenArtifactsOpenCodeOptions } from '../src/plugin.ts';
+import { openHandoff, type OpenHandoffOpenCodeOptions } from '../src/plugin.ts';
 import type { OpenCodeCleanup, OpenCodeContext, OpenCodeEvent, OpenCodeRpcDefinition, OpenCodeRpcHandler } from '../src/opencode.ts';
 
 let cleanup: Array<() => unknown> = [];
@@ -220,7 +220,7 @@ describe('pages in OpenCode Desktop: the RPC', () => {
     );
     assert.ok(registered);
     assert.deepEqual(rpc.definition, OPEN_RPC);
-    assert.equal(rpc.definition?.id, 'open-artifacts');
+    assert.equal(rpc.definition?.id, 'open-handoff');
     assert.deepEqual(await rpc.call('state', {}), { origin: 'http://127.0.0.1:9', libraryUrl: 'http://127.0.0.1:9/' });
     await rpc.call('state', { start: true });
     assert.deepEqual(await rpc.call('opened', { id: 'r1' }), { ok: true });
@@ -248,8 +248,8 @@ describe('pages in OpenCode Desktop: host.open through the plugin', () => {
     const daemon = await startFakeDaemon();
     cleanup.push(() => daemon.close());
     const location = fakeLocation(tempDir('oa-oc-loc-'), onEvent);
-    const options: OpenArtifactsOpenCodeOptions = { home: daemon.home, runtime: null, key: Symbol('test hub'), openWaitMs };
-    const done = (await openArtifacts(options).setup(location.ctx)) as OpenCodeCleanup;
+    const options: OpenHandoffOpenCodeOptions = { home: daemon.home, runtime: null, key: Symbol('test hub'), openWaitMs };
+    const done = (await openHandoff(options).setup(location.ctx)) as OpenCodeCleanup;
     cleanup.push(() => done());
     await until(() => daemon.connected, 'the connection');
     return { daemon, ...location, done };
@@ -259,7 +259,7 @@ describe('pages in OpenCode Desktop: host.open through the plugin', () => {
     const { daemon, rpc } = await loaded();
     assert.equal(daemon.hellos.at(-1)?.caps?.open, true);
     const started = Date.now();
-    assert.deepEqual(await daemon.open({ url: 'open-artifacts://artifact/a1', session: 'ses_a', title: 'Deck' }), { opened: false });
+    assert.deepEqual(await daemon.open({ url: 'open-handoff://artifact/a1', session: 'ses_a', title: 'Deck' }), { opened: false });
     assert.ok(Date.now() - started < 2_000);
     assert.deepEqual(rpc.events, []);
   });
@@ -269,13 +269,13 @@ describe('pages in OpenCode Desktop: host.open through the plugin', () => {
     const origin = new URL(daemon.url).origin;
     // A window's hello: the daemon's address.
     assert.deepEqual(await rpc.call('state', {}), { origin, libraryUrl: `${origin}/` });
-    assert.deepEqual(await daemon.open({ url: 'open-artifacts://artifact/a1', session: 'ses_a', title: 'Deck' }), { opened: true });
+    assert.deepEqual(await daemon.open({ url: 'open-handoff://artifact/a1', session: 'ses_a', title: 'Deck' }), { opened: true });
     assert.equal(rpc.events.length, 1);
     const { name, data } = rpc.events[0]!;
     assert.equal(name, 'open');
     assert.deepEqual({ ...data, id: undefined }, { id: undefined, session: 'ses_a', url: `${daemon.url}/a/a1`, title: 'Deck' });
     // No session: nothing to show it in.
-    assert.deepEqual(await daemon.open({ url: 'open-artifacts://artifact/a1', title: 'Deck' }), { opened: false });
+    assert.deepEqual(await daemon.open({ url: 'open-handoff://artifact/a1', title: 'Deck' }), { opened: false });
     assert.equal(rpc.events.length, 1);
   });
 
@@ -283,10 +283,10 @@ describe('pages in OpenCode Desktop: host.open through the plugin', () => {
     let answer: boolean | null = false;
     const { daemon, rpc } = await loaded((fake, _name, data) => (answer === null ? undefined : void fake.call('opened', { id: data.id, opened: answer })), 200);
     await rpc.call('state', {});
-    assert.deepEqual(await daemon.open({ url: 'open-artifacts://artifact/a1', session: 'ses_a' }), { opened: false });
+    assert.deepEqual(await daemon.open({ url: 'open-handoff://artifact/a1', session: 'ses_a' }), { opened: false });
     answer = null;
     const started = Date.now();
-    assert.deepEqual(await daemon.open({ url: 'open-artifacts://artifact/a1', session: 'ses_a' }), { opened: false });
+    assert.deepEqual(await daemon.open({ url: 'open-handoff://artifact/a1', session: 'ses_a' }), { opened: false });
     assert.ok(Date.now() - started >= 150, 'after the wait');
     assert.equal(rpc.events.length, 2);
   });

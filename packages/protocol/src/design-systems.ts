@@ -53,7 +53,7 @@ export interface ArtifactDesignDefault {
 }
 
 /**
- * `POST /api/open-artifacts.design-systems.default`: makes a design system the person's own default (`level: "you"`)
+ * `POST /api/open-handoff.design-systems.default`: makes a design system the person's own default (`level: "you"`)
  * or the site's (`level: "site"`, a site admin's, of a system everyone on the site can open), or stops it being one
  * (`on: false`; nothing happens when it was not). Answers {@link DesignSystemDefaultResponse}.
  */

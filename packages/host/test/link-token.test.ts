@@ -1,5 +1,5 @@
 /**
- * `open-artifacts-host link-token`: mints a Link refresh token for a person (printed once, audited without the token),
+ * `open-handoff-host link-token`: mints a Link refresh token for a person (printed once, audited without the token),
  * which refreshes like a device sign-in's (rotating on use), and `--revoke <id>` revokes it.
  */
 
@@ -30,15 +30,15 @@ async function run(argv: string[], env: Record<string, string>): Promise<string>
 }
 
 test('link-token mints a refresh token, prints it once, audits it; it refreshes, and --revoke ends it', async () => {
-  const dataDir = await mkdtemp(join(tmpdir(), 'open-artifacts-host-link-token-'));
+  const dataDir = await mkdtemp(join(tmpdir(), 'open-handoff-host-link-token-'));
   const env = { OA_DATA_DIR: dataDir, OA_SIGNING_KEYS: KEY, OA_APP_ORIGIN: 'http://oa.lan:4900', OA_CONTENT_ORIGIN: 'http://{id}.oa-content.lan:4900' };
 
   const printed = await run(['link-token', '--user', 'Ada@Example.com', '--label', 'Ada laptop'], env);
-  const token = /OPEN_ARTIFACTS_REMOTE_TOKEN=(\S+)/.exec(printed)?.[1];
+  const token = /OPEN_HANDOFF_REMOTE_TOKEN=(\S+)/.exec(printed)?.[1];
   const id = /--revoke (\S+)/.exec(printed)?.[1];
   assert.ok(token?.startsWith('oa_rt_'), printed);
   assert.ok(id, printed);
-  assert.match(printed, /OPEN_ARTIFACTS_REMOTE=http:\/\/oa\.lan:4900/);
+  assert.match(printed, /OPEN_HANDOFF_REMOTE=http:\/\/oa\.lan:4900/);
   assert.doesNotMatch(printed, /only the default address/, 'OA_APP_ORIGIN is set: no warning');
 
   const config = parseConfig(env);
@@ -76,7 +76,7 @@ test('link-token mints a refresh token, prints it once, audits it; it refreshes,
 
 for (const command of ['link-token', 'import']) {
   test(`${command} keeps an unverified address holder separate and refuses disabled accounts`, async () => {
-    const dataDir = await mkdtemp(join(tmpdir(), 'open-artifacts-host-provision-'));
+    const dataDir = await mkdtemp(join(tmpdir(), 'open-handoff-host-provision-'));
     const env = { OA_DATA_DIR: dataDir, OA_SIGNING_KEYS: KEY };
     const { catalog, driver } = await openCatalog(dataDir, parseConfig(env));
     try {
@@ -104,15 +104,15 @@ for (const command of ['link-token', 'import']) {
 }
 
 test('link-token without OA_APP_ORIGIN says the address it prints is only the default', async () => {
-  const dataDir = await mkdtemp(join(tmpdir(), 'open-artifacts-host-link-token-'));
+  const dataDir = await mkdtemp(join(tmpdir(), 'open-handoff-host-link-token-'));
   const printed = await run(['link-token', '--user', 'bo@example.com'], { OA_DATA_DIR: dataDir, OA_SIGNING_KEYS: KEY });
-  assert.match(printed, /OPEN_ARTIFACTS_REMOTE=http:\/\/localhost:4900/);
+  assert.match(printed, /OPEN_HANDOFF_REMOTE=http:\/\/localhost:4900/);
   assert.match(printed, /OA_APP_ORIGIN is not set here, so http:\/\/localhost:4900 is only the default address/);
   assert.match(printed, /same environment as the server \(with Docker: `docker compose exec host/);
 });
 
 test('link-token refuses missing or mixed arguments and an unknown token', async () => {
-  const dataDir = await mkdtemp(join(tmpdir(), 'open-artifacts-host-link-token-'));
+  const dataDir = await mkdtemp(join(tmpdir(), 'open-handoff-host-link-token-'));
   const env = { OA_DATA_DIR: dataDir, OA_SIGNING_KEYS: KEY };
   for (const argv of [['link-token'], ['link-token', '--user'], ['link-token', '--user', 'a@b.c', '--revoke', 'x'], ['link-token', '--bogus', '1'], ['link-token', '--user', 'not-an-email']]) {
     await assert.rejects(main(argv, env), ConfigError, argv.join(' '));

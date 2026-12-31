@@ -5,9 +5,9 @@
 
 import { settle } from './sync.ts';
 import { uiFormat, uiText } from '../i18n/locale.ts';
-import { attributeValue, elementPath, type HtmlElement } from '@openartifactsai/dc';
+import { attributeValue, elementPath, type HtmlElement } from '@openhandoff/dc';
 import { imageFile } from './image-file.ts';
-import { toast } from '@openartifactsai/ui';
+import { toast } from '@openhandoff/ui';
 import { useDocument } from '../state/document.ts';
 import { useView } from '../state/view.ts';
 import { fillableSlotOf, isFillableSlot, slotPictureHtml, type SlotBox, type SlotLook } from '../lib/picture-slot.ts';

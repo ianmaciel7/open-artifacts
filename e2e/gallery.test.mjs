@@ -40,7 +40,7 @@ import { browserOff, removeTmp, repoRoot, tmpDir } from './lib/target.mjs';
 
 const T = { timeout: 120000 };
 const IGNORE = [/favicon\.ico/];
-const BIN = path.join(repoRoot, 'packages', 'daemon', 'src', 'bin', 'open-artifacts.ts');
+const BIN = path.join(repoRoot, 'packages', 'daemon', 'src', 'bin', 'open-handoff.ts');
 /** A 2×2 PNG: the cards' and the carousel's pictures. */
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAFklEQVR42mP8z8DAwMDAxMDAwMDAAAAOGAEFbB8mXgAAAABJRU5ErkJggg==', 'base64');
 const GALLERY = "!!document.querySelector('[data-testid=gallery]')";
@@ -78,7 +78,7 @@ function writeTemplate(dir, { slug, uid, base, name, version = '1.0.0', extra = 
   fs.rmSync(dir, { recursive: true, force: true });
   fs.mkdirSync(dir, { recursive: true });
   const description = `${name}: a template for ${base} artifacts.`;
-  const manifest = { slug, uid, name, title: name, description, version, skill: 'SKILL.md', base, intents: [slug], when: `The person asks for a ${name.toLowerCase()}.`, engines: { openArtifacts: '>=1' }, ...extra };
+  const manifest = { slug, uid, name, title: name, description, version, skill: 'SKILL.md', base, intents: [slug], when: `The person asks for a ${name.toLowerCase()}.`, engines: { openHandoff: '>=1' }, ...extra };
   fs.writeFileSync(path.join(dir, 'artifact-type.json'), `${JSON.stringify(manifest, null, 2)}\n`);
   fs.writeFileSync(path.join(dir, 'SKILL.md'), `---\nname: ${slug}\ndescription: >-\n  ${description}\n---\n\n# ${name}\n\nA template on ${base}: only what it adds.\n\n## Flow\n\n1. Ask what it is for.\n${more}`);
   if (extra.icon?.file) fs.writeFileSync(path.join(dir, extra.icon.file), ICON_SVG);
@@ -107,7 +107,7 @@ function writeMarketplace(dir, { name, title, entries }) {
 
 describe("the daemon's home page: Templates", { skip: skip() }, () => {
   const ctx = {};
-  /** `open-artifacts …` from source, with the daemon's environment. */
+  /** `open-handoff …` from source, with the daemon's environment. */
   const cli = async args => {
     try {
       const { stdout, stderr } = await promisify(execFile)(process.execPath, [BIN, ...args], { cwd: ctx.workspace, env: ctx.env, timeout: 60000 });
@@ -158,7 +158,7 @@ describe("the daemon's home page: Templates", { skip: skip() }, () => {
   const address = page => page.evaluate('location.pathname + location.hash');
   /** The daemon's API, as the person's CLI calls it (with its token). */
   const api = async (route, body) => {
-    const r = await fetch(`${ctx.daemon.origin}/api/open-artifacts.${route}`, {
+    const r = await fetch(`${ctx.daemon.origin}/api/open-handoff.${route}`, {
       method: body ? 'POST' : 'GET',
       headers: { authorization: `Bearer ${ctx.daemon.token}`, ...(body ? { 'content-type': 'application/json' } : {}) },
       ...(body ? { body: JSON.stringify(body) } : {}),
@@ -207,18 +207,18 @@ describe("the daemon's home page: Templates", { skip: skip() }, () => {
       path.join(ctx.home, 'settings.json'),
       JSON.stringify({ homeWorkspace: path.join(tmp, 'home-workspace'), marketplaces: { team: { source: { source: 'directory', path: ctx.team } }, broken: { source: { source: 'directory', path: ctx.broken } } } }),
     );
-    for (const name of ['OPEN_ARTIFACTS_EXTRA_TYPES', 'OPEN_ARTIFACTS_SHELL_DIR', 'OPEN_ARTIFACTS_HOME_DIR', 'OPEN_ARTIFACTS_REMOTE', 'OPEN_ARTIFACTS_REMOTE_TOKEN', 'OPEN_ARTIFACTS_HARNESS', 'OPEN_ARTIFACTS_SESSION', 'OPEN_ARTIFACTS_TRUST_PROJECTS', 'CLAUDECODE']) delete process.env[name];
+    for (const name of ['OPEN_HANDOFF_EXTRA_TYPES', 'OPEN_HANDOFF_SHELL_DIR', 'OPEN_HANDOFF_HOME_DIR', 'OPEN_HANDOFF_REMOTE', 'OPEN_HANDOFF_REMOTE_TOKEN', 'OPEN_HANDOFF_HARNESS', 'OPEN_HANDOFF_SESSION', 'OPEN_HANDOFF_TRUST_PROJECTS', 'CLAUDECODE']) delete process.env[name];
     const port = await freePort();
     const nobody = `http://127.0.0.1:${await freePort()}`;
     Object.assign(process.env, {
-      OPEN_ARTIFACTS_HOME: ctx.home,
-      OPEN_ARTIFACTS_USER_TYPES: path.join(tmp, 'types'),
-      OPEN_ARTIFACTS_INSTALLED_TYPES: ctx.installed,
-      OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmp, 'servers'),
-      OPEN_ARTIFACTS_PORT: String(port),
-      OPEN_ARTIFACTS_OFFICIAL_SITE_URL: nobody,
-      OPEN_ARTIFACTS_GITHUB_API: `${nobody}/api`,
-      OPEN_ARTIFACTS_GITHUB_RAW: `${nobody}/raw`,
+      OPEN_HANDOFF_HOME: ctx.home,
+      OPEN_HANDOFF_USER_TYPES: path.join(tmp, 'types'),
+      OPEN_HANDOFF_INSTALLED_TYPES: ctx.installed,
+      OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmp, 'servers'),
+      OPEN_HANDOFF_PORT: String(port),
+      OPEN_HANDOFF_OFFICIAL_SITE_URL: nobody,
+      OPEN_HANDOFF_GITHUB_API: `${nobody}/api`,
+      OPEN_HANDOFF_GITHUB_RAW: `${nobody}/raw`,
     });
     ctx.env = { ...process.env };
     for (const name of ['NODE_TEST_CONTEXT', 'NODE_OPTIONS']) delete ctx.env[name];
@@ -261,7 +261,7 @@ describe("the daemon's home page: Templates", { skip: skip() }, () => {
       assert.equal(await page.evaluate(`document.querySelector('${deck} [data-testid=template-official]')`), null, 'no Official mark on a marketplace that is not the official one');
       // Its first picture comes through the daemon, never from the marketplace's own address.
       assert.ok(await page.waitFor(`document.querySelector('${deck} img')?.naturalWidth > 0`, 10000), 'the picture did not load');
-      assert.equal(await page.evaluate(`document.querySelector('${deck} img').getAttribute('src')`), '/api/open-artifacts.marketplaces.image?name=team&slug=memo-deck&path=preview%2F1.png');
+      assert.equal(await page.evaluate(`document.querySelector('${deck} img').getAttribute('src')`), '/api/open-handoff.marketplaces.image?name=team&slug=memo-deck&path=preview%2F1.png');
       // The broken marketplace: the others show; the sources' button is marked, and so is it in their menu, whose pick says why with Retry.
       assert.ok(await page.waitFor(`document.querySelector('${SOURCE}')?.dataset.state === 'error'`, 20000), 'the broken marketplace is not marked');
       assert.match(await text(page, '[data-testid=gallery-unread]'), /^One source couldn’t be read\. Pick the one marked in red in the source menu above/);
@@ -431,7 +431,7 @@ describe("the daemon's home page: Templates", { skip: skip() }, () => {
   });
 
   it('an install or an uninstall that fails says why under the name, and its button turns to Retry', T, async () => {
-    const page = await ctx.browser.load(`${ctx.daemon.origin}/#templates/weekly%40team`, { ready: "!!document.querySelector('[data-testid=gallery-skill]')", ignore: [...IGNORE, /open-artifacts\.types\.(install|uninstall)/, /404|Failed to load resource/] });
+    const page = await ctx.browser.load(`${ctx.daemon.origin}/#templates/weekly%40team`, { ready: "!!document.querySelector('[data-testid=gallery-skill]')", ignore: [...IGNORE, /open-handoff\.types\.(install|uninstall)/, /404|Failed to load resource/] });
     const state = selector => page.evaluate(`document.querySelector(${JSON.stringify(selector)})?.dataset.state ?? null`);
     try {
       assert.equal(await state('[data-testid=gallery-install]'), 'idle');
@@ -477,7 +477,7 @@ describe("the daemon's home page: Templates", { skip: skip() }, () => {
       slug: 'poll',
       uid: ctx.pollUid,
       version: '1.1.0',
-      extra: { summary: 'A quick team poll.', gallery: { category: 'teams' }, openArtifacts: { network: ['https://api.example.com'] } },
+      extra: { summary: 'A quick team poll.', gallery: { category: 'teams' }, openHandoff: { network: ['https://api.example.com'] } },
       more: '\nKeep it to one question.\n',
     });
     await build(ctx.team);
@@ -558,7 +558,7 @@ describe("the daemon's home page: Templates", { skip: skip() }, () => {
     writeMarketplace(mine, { name: 'mine', title: 'Mine', entries: ['notebook'] });
     await build(mine);
     await api('marketplaces.add', { source: mine });
-    const own = path.join(process.env.OPEN_ARTIFACTS_USER_TYPES, 'notebook');
+    const own = path.join(process.env.OPEN_HANDOFF_USER_TYPES, 'notebook');
     fs.cpSync(path.join(mine, 'types', 'notebook'), own, { recursive: true });
     const trashed = () => {
       const dir = path.join(ctx.home, 'trash', 'types');
@@ -679,7 +679,7 @@ describe("the daemon's home page: Templates", { skip: skip() }, () => {
       // Its own icon (the daemon's type.icon).
       const icon = `${deck} img.oa-shelf-img`;
       assert.ok(await page.waitFor(`document.querySelector('${icon}')?.naturalWidth > 0`, 10000), "the template shows no icon of its own");
-      assert.equal(await page.evaluate(`document.querySelector('${icon}').getAttribute('src')`), '/api/open-artifacts.type.icon?id=memo-deck');
+      assert.equal(await page.evaluate(`document.querySelector('${icon}').getAttribute('src')`), '/api/open-handoff.type.icon?id=memo-deck');
       await shots(page, 'templates-line.png');
       // It asks for nothing to start with, so it opens its details: the team marketplace's entry it was installed from.
       await clickOn(page, `${deck} .oa-shelf-open`);

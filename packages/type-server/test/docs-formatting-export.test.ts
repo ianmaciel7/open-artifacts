@@ -11,7 +11,7 @@ import { after, describe, it } from 'node:test';
 import { putDocBlob } from '../src/docs/blobs.ts';
 import { ImportImages, ImportNotes } from '../src/docs/import.ts';
 import { readDocx } from '../src/docs/import-docx.ts';
-import { isAtom, shapeProblems } from '@openartifactsai/docs-core';
+import { isAtom, shapeProblems } from '@openhandoff/docs-core';
 import { birth, type DocPerson, runCall } from '../src/docs/calls.ts';
 import { DocStore, docDirOf } from '../src/docs/store.ts';
 import { exportDocFile } from '../src/docs/transfer.ts';
@@ -58,7 +58,7 @@ function entryOf(bytes: Buffer, wanted: string): string {
 describe('formatting in exported files', () => {
   const roots: string[] = [];
   const formatted = () => {
-    const root = mkdtempSync(join(tmpdir(), 'open-artifacts-docs-formatting-'));
+    const root = mkdtempSync(join(tmpdir(), 'open-handoff-docs-formatting-'));
     roots.push(root);
     assert.equal(birth(docDirOf(root), { name: 'Styled', doc: { markdown: '' } }, person).status, 200);
     const store = DocStore.open(docDirOf(root));

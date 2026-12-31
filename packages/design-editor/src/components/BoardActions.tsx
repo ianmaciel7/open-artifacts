@@ -11,10 +11,10 @@
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { Download, Fullscreen, Maximize2, Play, RotateCcw, SlidersHorizontal } from 'lucide-react';
 import { Fragment, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import type { BoardEntry } from '@openartifactsai/design-core';
-import { cn, toast } from '@openartifactsai/ui';
-import { mayExportHere } from '@openartifactsai/editor-kit';
-import { useExportAllowed, ChromeMenu, ChromeMenuItem, ChromeMenuSeparator, Tip } from '@openartifactsai/editor-kit/react';
+import type { BoardEntry } from '@openhandoff/design-core';
+import { cn, toast } from '@openhandoff/ui';
+import { mayExportHere } from '@openhandoff/editor-kit';
+import { useExportAllowed, ChromeMenu, ChromeMenuItem, ChromeMenuSeparator, Tip } from '@openhandoff/editor-kit/react';
 import { useDocument } from '../state/document.ts';
 import { useView } from '../state/view.ts';
 import { openBoardAlone } from '../services/full-screen.ts';

@@ -7,7 +7,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ARROW_TEXT_TRANSFORM, TEXT_PROFILES, pastedFormattedText, type TextProfile } from '@openartifactsai/whiteboard-core';
+import { ARROW_TEXT_TRANSFORM, TEXT_PROFILES, pastedFormattedText, type TextProfile } from '@openhandoff/whiteboard-core';
 import {
   buildEditorNodes,
   editorBlocks,

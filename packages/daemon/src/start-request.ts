@@ -24,7 +24,7 @@ import { lstatSync, mkdirSync, realpathSync, rmSync, writeFileSync } from 'node:
 import { join, sep } from 'node:path';
 import {
   artifactUrl,
-  OpenArtifactsError,
+  OpenHandoffError,
   START_FILE_LIMITS,
   START_FILES_DIR,
   START_REQUEST_PREFIX,
@@ -37,7 +37,7 @@ import {
   type InboxMessage,
   type StartFileResult,
   type WakeRequestItem,
-} from '@openartifactsai/protocol';
+} from '@openhandoff/protocol';
 import type { Inbox } from './inbox.ts';
 import { oursOnly, productName } from './person-step.ts';
 import { UNOWNED_KEY } from './wake.ts';
@@ -61,9 +61,9 @@ export const START_REQUEST_LABEL = 'Start form';
 export function startFilesOf(start: unknown): string[] {
   const raw = start && typeof start === 'object' && !Array.isArray(start) ? (start as { files?: unknown }).files : undefined;
   if (raw === undefined || raw === null) return [];
-  if (!Array.isArray(raw) || !raw.every((name) => typeof name === 'string')) throw new OpenArtifactsError('invalid_argument', 'start.files is the list of the names of the files added on the start form.', { fix: 'Send each file\'s name as a string, then its bytes to artifacts.source.' });
+  if (!Array.isArray(raw) || !raw.every((name) => typeof name === 'string')) throw new OpenHandoffError('invalid_argument', 'start.files is the list of the names of the files added on the start form.', { fix: 'Send each file\'s name as a string, then its bytes to artifacts.source.' });
   if (raw.length > START_FILE_LIMITS.files) {
-    throw new OpenArtifactsError('invalid_argument', `A start form takes at most ${START_FILE_LIMITS.files} files.`, { fix: 'Add fewer files, or put the rest in the artifact\'s sources/ folder later.' });
+    throw new OpenHandoffError('invalid_argument', `A start form takes at most ${START_FILE_LIMITS.files} files.`, { fix: 'Add fewer files, or put the rest in the artifact\'s sources/ folder later.' });
   }
   return startFileNames(raw);
 }
@@ -80,7 +80,7 @@ export function startRequestMessage(record: Pick<ArtifactRecord, 'id' | 'title' 
   if (note) source.requests[0]!.note = note;
   const url = artifactUrl(record.id);
   const message = [
-    `The first request for the artifact ${url} ("${record.title}"), which the person made on its type's start form${oursOnly(' on the Open Artifacts home page') ?? ` in ${productName()}`}:`,
+    `The first request for the artifact ${url} ("${record.title}"), which the person made on its type's start form${oursOnly(' on the Open Handoff home page') ?? ` in ${productName()}`}:`,
     '',
     text,
     '',
@@ -138,11 +138,11 @@ function within(root: string, path: string): boolean {
  * refused, and so is a `sources` that leads out of the folder. At most {@link START_FILE_LIMITS.bytes}.
  */
 export function saveStartFile(root: string, name: unknown, bytes: Uint8Array): StartFileResult {
-  if (bytes.byteLength > START_FILE_LIMITS.bytes) throw new OpenArtifactsError('too_large', `A file is at most ${START_FILE_LIMITS.bytes / 1024 / 1024} MB.`, { status: 413, fix: 'Add a smaller file, or copy it into the artifact\'s sources/ folder yourself.' });
+  if (bytes.byteLength > START_FILE_LIMITS.bytes) throw new OpenHandoffError('too_large', `A file is at most ${START_FILE_LIMITS.bytes / 1024 / 1024} MB.`, { status: 413, fix: 'Add a smaller file, or copy it into the artifact\'s sources/ folder yourself.' });
   const kept = startFileName(name);
   const folder = join(root, START_FILES_DIR);
   mkdirSync(folder, { recursive: true });
-  if (!within(root, folder)) throw new OpenArtifactsError('bad_path', `${START_FILES_DIR}/ leaves the artifact folder.`, { fix: `Make ${START_FILES_DIR}/ a folder inside the artifact's folder, not a link out of it.` });
+  if (!within(root, folder)) throw new OpenHandoffError('bad_path', `${START_FILES_DIR}/ leaves the artifact folder.`, { fix: `Make ${START_FILES_DIR}/ a folder inside the artifact's folder, not a link out of it.` });
   const target = join(folder, kept);
   let existing: ReturnType<typeof lstatSync> | null = null;
   try {
@@ -150,7 +150,7 @@ export function saveStartFile(root: string, name: unknown, bytes: Uint8Array): S
   } catch {
     existing = null;
   }
-  if (existing && !existing.isFile()) throw new OpenArtifactsError('conflict', `${startFilePath(kept)} is there already and is not a file.`, { status: 409, fix: 'Rename or remove it, or add the file under another name.' });
+  if (existing && !existing.isFile()) throw new OpenHandoffError('conflict', `${startFilePath(kept)} is there already and is not a file.`, { status: 409, fix: 'Rename or remove it, or add the file under another name.' });
   if (existing) rmSync(target, { force: true });
   writeFileSync(target, bytes, { flag: 'wx' });
   return { path: startFilePath(kept), size: bytes.byteLength };

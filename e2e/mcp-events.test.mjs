@@ -1,6 +1,6 @@
 // Feedback from a page as MCP events (revision 2026-07-28, the Events extension), through the real stdio bridge
-// (`open-artifacts mcp --events`, from source) to a real daemon (`open-artifacts daemon run`, a temporary
-// OPEN_ARTIFACTS_HOME on a free port) with the built Slides type, the comment written on slide 3 in Chrome.
+// (`open-handoff mcp --events`, from source) to a real daemon (`open-handoff daemon run`, a temporary
+// OPEN_HANDOFF_HOME on a free port) with the built Slides type, the comment written on slide 3 in Chrome.
 //
 //  (a) Session A makes a three-slide deck with a tool call, then goes away (its bridge exits).
 //  (b) Session B opens an event stream; the person comments on slide 3 and sends it to the agent: B gets nothing, and
@@ -19,7 +19,7 @@ import { findChrome, launch } from './lib/browser.mjs';
 import { until } from './lib/http.mjs';
 import { browserOff, removeTmp, repoRoot, skipFor, tmpDir, typePath } from './lib/target.mjs';
 
-const CLI = path.join(repoRoot, 'packages', 'daemon', 'src', 'bin', 'open-artifacts.ts');
+const CLI = path.join(repoRoot, 'packages', 'daemon', 'src', 'bin', 'open-handoff.ts');
 const VERSION = '2026-07-28';
 const EVENTS = 'io.modelcontextprotocol/events';
 const WORDS = 'Make this heading say Next steps';
@@ -53,7 +53,7 @@ const meta = (events = true) => ({
 /** An MCP client on the bridge's stdin and stdout, as a session named `session` in `workspace`. */
 function bridge(ctx, session, args = ['--events']) {
   const child = spawn(process.execPath, [CLI, 'mcp', ...args], {
-    env: { ...ctx.env, OPEN_ARTIFACTS_SESSION: session, OPEN_ARTIFACTS_HARNESS: 'e2e-events' },
+    env: { ...ctx.env, OPEN_HANDOFF_SESSION: session, OPEN_HANDOFF_HARNESS: 'e2e-events' },
     cwd: ctx.workspace,
     stdio: ['pipe', 'pipe', 'pipe'],
   });
@@ -131,13 +131,13 @@ describe('feedback from a page as MCP events through the stdio bridge', { skip: 
       ...process.env,
       HOME: userHome,
       USERPROFILE: userHome,
-      OPEN_ARTIFACTS_HOME: ctx.home,
-      OPEN_ARTIFACTS_USER_TYPES: user,
-      OPEN_ARTIFACTS_BUILTIN_TYPES: builtin,
-      OPEN_ARTIFACTS_BROWSER: 'none',
-      OPEN_ARTIFACTS_IDLE_MS: '0',
+      OPEN_HANDOFF_HOME: ctx.home,
+      OPEN_HANDOFF_USER_TYPES: user,
+      OPEN_HANDOFF_BUILTIN_TYPES: builtin,
+      OPEN_HANDOFF_BROWSER: 'none',
+      OPEN_HANDOFF_IDLE_MS: '0',
     };
-    for (const name of ['OPEN_ARTIFACTS_EXTRA_TYPES', 'OPEN_ARTIFACTS_SHELL_DIR', 'OPEN_ARTIFACTS_HOME_DIR', 'OPEN_ARTIFACTS_REMOTE', 'OPEN_ARTIFACTS_REMOTE_TOKEN', 'OPEN_ARTIFACTS_HARNESS', 'OPEN_ARTIFACTS_SESSION', 'OPEN_ARTIFACTS_DAEMON_BIN', 'OPEN_ARTIFACTS_EVENTS', 'OPEN_ARTIFACTS_CHANNEL']) delete ctx.env[name];
+    for (const name of ['OPEN_HANDOFF_EXTRA_TYPES', 'OPEN_HANDOFF_SHELL_DIR', 'OPEN_HANDOFF_HOME_DIR', 'OPEN_HANDOFF_REMOTE', 'OPEN_HANDOFF_REMOTE_TOKEN', 'OPEN_HANDOFF_HARNESS', 'OPEN_HANDOFF_SESSION', 'OPEN_HANDOFF_DAEMON_BIN', 'OPEN_HANDOFF_EVENTS', 'OPEN_HANDOFF_CHANNEL']) delete ctx.env[name];
     const port = await freePort();
     assert.notEqual(port, 4800);
     ctx.daemonOut = '';
@@ -186,7 +186,7 @@ describe('feedback from a page as MCP events through the stdio bridge', { skip: 
     assert.ok(discover.result.capabilities.extensions?.[EVENTS], JSON.stringify(discover.result.capabilities));
     const list = await a.request('events/list');
     assert.deepEqual(list.result.events.map(e => e.name), ['artifact.feedback']);
-    const made = await call(a, { action: 'publish', type_url: 'open-artifacts://type/slides', title: 'Events deck', open: 'never' });
+    const made = await call(a, { action: 'publish', type_url: 'open-handoff://type/slides', title: 'Events deck', open: 'never' });
     const url = made.body.url;
     await call(a, { action: 'publish', url, files: DECK });
     const opened = await call(a, { action: 'open', url });
@@ -261,7 +261,7 @@ describe('feedback from a page as MCP events through the stdio bridge', { skip: 
 async function commentOnSlide3(page) {
   const inDeck = async expression =>
     (await page.evaluateAll(`location.pathname.startsWith('/slides/') ? (${expression}) : undefined`).catch(() => [])).find(v => v !== undefined && v !== null);
-  const heading = `document.querySelector('[data-open-artifacts-mode="edit"][data-open-artifacts-slide="end"] h1')`;
+  const heading = `document.querySelector('[data-open-handoff-mode="edit"][data-open-handoff-slide="end"] h1')`;
   assert.ok(await until(async () => (await inDeck(`Boolean(${heading}?.getBoundingClientRect().width)`)) === true, 30000), 'slide 3 is not on the stage');
   await page.evaluate(`document.querySelector('[data-comments-button] button[aria-pressed]').click()`);
   assert.ok(await until(async () => (await inDeck(`Boolean(document.querySelector('[data-comment-capture]'))`)) === true, 10000), 'comment mode did not start');

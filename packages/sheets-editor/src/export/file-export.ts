@@ -1,8 +1,8 @@
-import type { DownloadsCapability } from '@openartifactsai/runtime';
-import { assertMayExport, saveFile } from '@openartifactsai/editor-kit';
+import type { DownloadsCapability } from '@openhandoff/runtime';
+import { assertMayExport, saveFile } from '@openhandoff/editor-kit';
 import type { ExportFormat, FrameChrome } from '../shell/frame-chrome.ts';
 import { isNonNullObject } from '../utils/objects.ts';
-import { uiText } from '@openartifactsai/ui/language';
+import { uiText } from '@openhandoff/ui/language';
 
 export interface MadeFile {
   filename: string;

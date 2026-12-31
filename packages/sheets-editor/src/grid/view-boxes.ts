@@ -1,4 +1,4 @@
-import type { ShownColor } from '@openartifactsai/sheets-core';
+import type { ShownColor } from '@openhandoff/sheets-core';
 import { endFillDrag } from '../selection/fill-handle.ts';
 import { areasOverlap } from '../model/workbook.ts';
 import { isCommentMarkedOnGrid } from '../comments/comment-state.ts';

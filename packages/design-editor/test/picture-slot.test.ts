@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { parseDcDocument, parseTemplate, type HtmlElement, type TemplateModel } from '@openartifactsai/dc';
+import { parseDcDocument, parseTemplate, type HtmlElement, type TemplateModel } from '@openhandoff/dc';
 import { fillableSlotOf, isFillableSlot, showsItsSrc, slotPictureHtml, type SlotLook } from '../src/lib/picture-slot.ts';
 import { applyOp } from '../src/lib/ops.ts';
 

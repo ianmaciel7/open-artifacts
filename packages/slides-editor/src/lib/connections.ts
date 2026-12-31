@@ -1,7 +1,7 @@
 import {
   SLIDE_HEIGHT, SLIDE_WIDTH, boxPaints, connectorBounds, isAncestorPath, isLocked, isPinned, memberRect, nodeAt, pathKey, pinnedRectOf, rotationOf, round2, samePath, slideElementIds, updateNodeAt, walkNodes,
   type ConnectorNode, type NodePath, type Rect, type Slide, type SlideNode,
-} from '@openartifactsai/slides-core';
+} from '@openhandoff/slides-core';
 import { attachEnd } from '../components/stage/links.ts';
 import { drawnConnector } from '../render/anchors.ts';
 import { rotate } from '../components/stage/geometry.ts';
@@ -24,9 +24,9 @@ export function edgePosition(box: Rect, degrees: number, point: Point): Point | 
 
 export function visibleEdge(slide: Slide, path: NodePath, node: ConnectorNode): ConnectorNode {
   if (typeof document === 'undefined' || !(node.startTarget || node.endTarget)) return node;
-  const root = document.querySelector('[data-open-artifacts-stage] [data-open-artifacts-slide]');
-  if (root?.getAttribute('data-open-artifacts-slide') !== slide.id) return node;
-  return drawnConnector(root.querySelector(`[data-open-artifacts-path="${pathKey(path)}"]`), node);
+  const root = document.querySelector('[data-open-handoff-stage] [data-open-handoff-slide]');
+  if (root?.getAttribute('data-open-handoff-slide') !== slide.id) return node;
+  return drawnConnector(root.querySelector(`[data-open-handoff-path="${pathKey(path)}"]`), node);
 }
 
 interface MovedBox {

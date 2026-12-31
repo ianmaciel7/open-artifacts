@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { writtenHref } from '@openartifactsai/ui/svg-motion';
+import { writtenHref } from '@openhandoff/ui/svg-motion';
 import { frameDocument } from '../src/lib/frame.ts';
 import { sanitizeHtml } from '../src/lib/sanitize.ts';
 import { writtenDrawingHrefs } from '../src/lib/still-drawings.ts';

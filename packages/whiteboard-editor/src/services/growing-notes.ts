@@ -6,7 +6,7 @@
  */
 
 import { uiText } from '../i18n/locale.ts';
-import { elementBounds, type Box, type NoteElement } from '@openartifactsai/whiteboard-core';
+import { elementBounds, type Box, type NoteElement } from '@openhandoff/whiteboard-core';
 import { editCoalesceKey } from '../elements/TextEditor.tsx';
 import { setRisingElements } from '../elements/view-state.ts';
 import { growingNoteRise, withGrowingNoteRisen } from '../lib/rising-notes.ts';

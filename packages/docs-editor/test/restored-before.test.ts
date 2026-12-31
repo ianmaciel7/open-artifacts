@@ -1,7 +1,7 @@
 /** An edit made just before an earlier version was restored, which had no place in it. */
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
-import type { DocHistoryResponse, DocVersion } from '@openartifactsai/runtime/doc-api';
+import type { DocHistoryResponse, DocVersion } from '@openhandoff/runtime/doc-api';
 import { droppedNotice, restoredBy } from '../src/saving/words.ts';
 import { docToPage } from '../src/sync/page.ts';
 import { onUnsavedWords } from '../src/sync/tab-sync.ts';

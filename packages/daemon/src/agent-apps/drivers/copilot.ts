@@ -17,7 +17,7 @@
 import { join } from 'node:path';
 import type { AgentsContext } from '../context.ts';
 import { nothingFound, type AgentDriver, type Detection, type FoundPlugin } from '../driver.ts';
-import { LEGACY_NAME, PLUGIN_NAME, readJsonFile, readPluginFolder, record, text } from '../files.ts';
+import { PLUGIN_NAME, readJsonFile, readPluginFolder, record, text } from '../files.ts';
 import { ensureMarketplace, folderSource, manualSteps, managedRoot, pluginAt } from './shared.ts';
 
 const configDir = (ctx: AgentsContext): string => join(ctx.userHome, '.copilot');
@@ -60,12 +60,11 @@ function detect(ctx: AgentsContext): Detection {
   const detection = nothingFound();
   const current = found(ctx, PLUGIN_NAME);
   detection.current = current?.leftover ? null : current;
-  detection.legacy = found(ctx, LEGACY_NAME);
   const market = marketplaceOf(ctx, PLUGIN_NAME);
   if (market && !(market.kind === 'directory' && folderSource(ctx, market.path) === 'managed')) {
     detection.conflict = { path: market.path, source: market.kind === 'directory' ? 'directory' : market.kind };
   }
-  for (const name of [PLUGIN_NAME, LEGACY_NAME]) {
+  for (const name of [PLUGIN_NAME]) {
     const m = marketplaceOf(ctx, name);
     if (m?.kind === 'directory' && m.path) detection.folders.push(join(m.path, 'copilot'));
   }
@@ -73,7 +72,6 @@ function detect(ctx: AgentsContext): Detection {
 }
 
 const PLUGIN = `${PLUGIN_NAME}@${PLUGIN_NAME}`;
-const LEGACY = `${LEGACY_NAME}@${LEGACY_NAME}`;
 
 /**
  * Removes marketplace `name` with what is installed from it, which Copilot refuses without `--force`. When a plugin
@@ -81,7 +79,7 @@ const LEGACY = `${LEGACY_NAME}@${LEGACY_NAME}`;
  * names the plugin.
  */
 function marketplaceRemove(ctx: AgentsContext, name: string): string[] {
-  const ours = [`${PLUGIN_NAME}@${name}`, `${LEGACY_NAME}@${name}`];
+  const ours = [`${PLUGIN_NAME}@${name}`];
   const others = Object.keys(record(settings(ctx)?.enabledPlugins) ?? {}).some((key) => key.endsWith(`@${name}`) && !ours.includes(key));
   return ['plugin', 'marketplace', 'remove', name, ...(others ? [] : ['--force'])];
 }
@@ -126,11 +124,7 @@ export const copilot: AgentDriver = {
         await io.run('step-marketplace-remove', marketplaceRemove(io.ctx, PLUGIN_NAME), { tolerate: true });
       }
     },
-    async removeLegacy(io) {
-      if (enabledOf(io.ctx, LEGACY_NAME) === true) await io.run('step-legacy-uninstall', ['plugin', 'uninstall', LEGACY], { tolerate: true });
-      if (marketplaceOf(io.ctx, LEGACY_NAME)) await io.run('step-legacy-marketplace-remove', marketplaceRemove(io.ctx, LEGACY_NAME), { tolerate: true });
-    },
   },
-  next: { install: ['copilot-new-session'], uninstall: ['copilot-new-session'], 'remove-legacy': ['copilot-new-session'] },
+  next: { install: ['copilot-new-session'], uninstall: ['copilot-new-session'] },
   guide: (ctx) => manualSteps('copilot', [`copilot plugin marketplace add ${managedRoot(ctx)}`, `copilot plugin install ${PLUGIN}`]),
 };

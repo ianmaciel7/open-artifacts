@@ -6,11 +6,11 @@
  * in hand and how the eraser erases are kept per tab instead.
  */
 
-import { HEX_COLOR_PATTERN, MAX_ARROW_WEIGHT, type HexColor, type InkColor } from '@openartifactsai/whiteboard-core';
+import { HEX_COLOR_PATTERN, MAX_ARROW_WEIGHT, type HexColor, type InkColor } from '@openhandoff/whiteboard-core';
 import { DEFAULT_PEN_KIT, readInk, readMarkers, readSlotColors, readSlotSizes, type InkSlot, type MarkerInk, type PenSlot, type SizeStep } from './pen-kit.ts';
 
 /** The browser storage key. */
-export const PEN_PREFS_KEY = 'open-artifacts-whiteboard-pens';
+export const PEN_PREFS_KEY = 'open-handoff-whiteboard-pens';
 
 /** How many colors of one's own are kept. */
 export const OWN_INKS_KEPT = 3;

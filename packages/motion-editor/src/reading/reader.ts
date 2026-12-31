@@ -6,8 +6,8 @@
  */
 
 import { uiText } from '../i18n/labels.ts';
-import type { LayersReport } from '@openartifactsai/motion-stage/protocol';
-import { playSeconds, type RetypedLine } from '@openartifactsai/motion-core';
+import type { LayersReport } from '@openhandoff/motion-stage/protocol';
+import { playSeconds, type RetypedLine } from '@openhandoff/motion-core';
 import { create } from 'zustand';
 import { filmEngine } from '../engine/engine-context.ts';
 import { exportDialogVisible, useExport } from '../export/store.ts';

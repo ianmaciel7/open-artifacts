@@ -927,7 +927,7 @@ class InlineParser {
             continue;
           }
         }
-        const auto = /^<((?:https?|mailto|open-artifacts?):[^\s>]+)>/.exec(rest);
+        const auto = /^<((?:https?|mailto|open-handoff):[^\s>]+)>/.exec(rest);
         if (auto) {
           flush();
           this.text(auto[1]!, { ...(marks ?? {}), link: auto[1]! });

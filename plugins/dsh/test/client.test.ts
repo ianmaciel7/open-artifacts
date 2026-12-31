@@ -1,13 +1,13 @@
 /**
  * The browser half's pure parts: the chat cards' reading of a wake message, the Shell views, and the plugin's own words
- * (the page's are `@openartifactsai/library-page`'s).
+ * (the page's are `@openhandoff/library-page`'s).
  */
 import assert from 'node:assert/strict';
 import { afterEach, describe, it } from 'node:test';
-import { errorCode, errorPreview, errorReason } from '@openartifactsai/library-page/library';
+import { errorCode, errorPreview, errorReason } from '@openhandoff/library-page/library';
 import { httpApi, httpFolders, httpSettings } from '../src/client/api.ts';
 import { PATHS } from '../src/shared/routes.ts';
-import { LEGACY_WAKE_SOURCE_KIND, WAKE_SOURCE_KIND } from '@openartifactsai/protocol';
+import { WAKE_SOURCE_KIND } from '@openhandoff/protocol';
 import { cardData, isShellMessage, isWakeEvent, selectionOf, threadUrl } from '../src/client/cards.ts';
 import { MAX_VIEWS, ShellViews } from '../src/client/host-open.ts';
 import { pageHost, promptFor } from '../src/client/page-host.ts';
@@ -34,8 +34,6 @@ describe('cards', () => {
     assert.equal(isWakeEvent(event), true);
     assert.equal(isWakeEvent({ ...event, surfaceOp: 'replace' }), false);
     assert.equal(isWakeEvent({ ...event, data: { source: { kind: 'other' } } }), false);
-    // A chat's history from before the rename holds the older kind.
-    assert.equal(isWakeEvent({ ...event, data: { ...event.data, source: { ...event.data.source, kind: LEGACY_WAKE_SOURCE_KIND } } }), true);
   });
 
   it('reads the threads and requests that can be drawn', () => {
@@ -138,15 +136,15 @@ describe('ShellViews', () => {
     // The host's answer goes out at once: the Shell may have said hello before the tab was there.
     assert.equal(sent.length, 1);
     assert.equal(sent[0]![0], 'v1');
-    assert.equal((sent[0]![1] as { openArtifacts: string }).openArtifacts, 'host_hello');
+    assert.equal((sent[0]![1] as { openHandoff: string }).openHandoff, 'host_hello');
     assert.deepEqual((sent[0]![1] as { caps: unknown }).caps, { sessions: true, toolbar: true });
     assert.equal((sent[0]![1] as { agentName: string }).agentName, 'DSH');
 
-    views.event({ view: 'v1', session: 's1', event: { openArtifacts: 'new_session', prompt: 'Tighten it', artifact: 'open-artifacts://artifact/a1' } as never });
-    views.event({ view: 'v1', session: 's1', event: { openArtifacts: 'open_session', session: null, harness: 'dsh' } as never });
-    views.event({ view: 'v1', session: 's1', event: { openArtifacts: 'comment_summon', text: 'Bigger' } as never });
+    views.event({ view: 'v1', session: 's1', event: { openHandoff: 'new_session', prompt: 'Tighten it', artifact: 'open-handoff://artifact/a1' } as never });
+    views.event({ view: 'v1', session: 's1', event: { openHandoff: 'open_session', session: null, harness: 'dsh' } as never });
+    views.event({ view: 'v1', session: 's1', event: { openHandoff: 'comment_summon', text: 'Bigger' } as never });
     // Another view's messages are not this one's.
-    views.event({ view: 'v2', session: 's1', event: { openArtifacts: 'new_session', prompt: 'x', artifact: 'open-artifacts://artifact/a1' } as never });
+    views.event({ view: 'v2', session: 's1', event: { openHandoff: 'new_session', prompt: 'x', artifact: 'open-handoff://artifact/a1' } as never });
     assert.deepEqual(calls, [
       ['start', undefined, { prompt: 'Tighten it', whenDraftExists: 'append' }],
       ['open', 's1'],
@@ -181,19 +179,19 @@ describe('words', () => {
   it("starts a new session's input with the skill word, the type and its sentence", () => {
     const t = dshTranslator(undefined);
     assert.ok(dshEn['prompt.motion'] && dshZh['prompt.motion']);
-    assert.equal(promptFor('motion', 'Motion', t), `/open-artifacts motion ${dshEn['prompt.motion']}`);
-    assert.equal(promptFor('poster', 'Poster', t), `/open-artifacts poster ${dshEn['prompt.generic'].replace('{type}', 'Poster')}`);
-    assert.equal(promptFor('motion', 'Motion', t, null), `/open-artifacts motion ${dshEn['prompt.motion']}`, 'no folder: as before');
+    assert.equal(promptFor('motion', 'Motion', t), `/open-handoff motion ${dshEn['prompt.motion']}`);
+    assert.equal(promptFor('poster', 'Poster', t), `/open-handoff poster ${dshEn['prompt.generic'].replace('{type}', 'Poster')}`);
+    assert.equal(promptFor('motion', 'Motion', t, null), `/open-handoff motion ${dshEn['prompt.motion']}`, 'no folder: as before');
     // A marketplace's template goes by its entry, which is no key of the plugin's words.
-    assert.equal(promptFor('poster@open-artifacts', 'Poster', t), `/open-artifacts poster@open-artifacts ${dshEn['prompt.generic'].replace('{type}', 'Poster')}`);
+    assert.equal(promptFor('poster@open-handoff', 'Poster', t), `/open-handoff poster@open-handoff ${dshEn['prompt.generic'].replace('{type}', 'Poster')}`);
   });
 
   it("made from a library folder's page, tells the agent to pass library_folder, before the sentence the person finishes", () => {
     const folder = 'fld_00000000001234567890';
     const en = promptFor('motion', 'Motion', dshTranslator(undefined), folder);
-    assert.equal(en, `/open-artifacts motion (When you create it, pass library_folder: "${folder}" to file it in this library folder.) ${dshEn['prompt.motion']}`);
+    assert.equal(en, `/open-handoff motion (When you create it, pass library_folder: "${folder}" to file it in this library folder.) ${dshEn['prompt.motion']}`);
     const zh = promptFor('docs', 'Docs', dshTranslator((key) => (dshZh as Record<string, string>)[key] ?? key), folder);
-    assert.equal(zh, `/open-artifacts docs （新建时传 library_folder: "${folder}"，放进作品库的这个文件夹。） ${dshZh['prompt.docs']}`);
+    assert.equal(zh, `/open-handoff docs （新建时传 library_folder: "${folder}"，放进作品库的这个文件夹。） ${dshZh['prompt.docs']}`);
     assert.ok(en.endsWith(dshEn['prompt.motion']) && zh.endsWith(dshZh['prompt.docs']));
   });
 });
@@ -229,7 +227,7 @@ describe('folder calls', () => {
   });
 
   it("starts from a type's form: makes the artifact, writes its files, then a new session adopts it", async () => {
-    const answered = { id: 'a9', title: 'Untitled Talk', prompt: 'Take over artifact open-artifacts://artifact/a9 …', files: ['sources/notes.md', 'sources/notes (2).md'] };
+    const answered = { id: 'a9', title: 'Untitled Talk', prompt: 'Take over artifact open-handoff://artifact/a9 …', files: ['sources/notes.md', 'sources/notes (2).md'] };
     calls.length = 0;
     globalThis.fetch = (async (url: string, init?: RequestInit) => {
       calls.push({ url: String(url), ...(init ? { init } : {}) });

@@ -5,7 +5,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { createServer, type Server } from 'node:http';
 import { basename, dirname, join } from 'node:path';
 import { after, before, test } from 'node:test';
-import { artifactIdOf, type DaemonState, type McpMeta, type ToolCallResult } from '@openartifactsai/protocol';
+import { artifactIdOf, type DaemonState, type McpMeta, type ToolCallResult } from '@openhandoff/protocol';
 import { api, readDaemon } from '../src/client.ts';
 import { startDaemon, type Daemon } from '../src/daemon.ts';
 import { parseActions } from '../src/servers.ts';
@@ -14,7 +14,7 @@ import { checkArgs, inFolder } from '../src/tools.ts';
 let daemon: Daemon;
 let state: DaemonState;
 let typeServer: Server;
-/** `GET /__open-artifacts/actions` answered so far. */
+/** `GET /__open-handoff/actions` answered so far. */
 let listed = 0;
 /** The last arguments of the reserved actions. */
 const seen: { read?: any; write?: any; replies: any[]; resolves: any[] } = { replies: [], resolves: [] };
@@ -34,33 +34,33 @@ const THREADS = [
   { id: 't3', status: 'resolved', agent: { status: 'replied' }, messages: [{ from: 'user', text: 'Old', at: '2025-12-01T00:00:00.000Z' }] },
 ];
 
-/** The reserved open-artifacts.db.* and open-artifacts.comments.* actions, enough to see what the daemon sends and does with the answers. */
+/** The reserved open-handoff.db.* and open-handoff.comments.* actions, enough to see what the daemon sends and does with the answers. */
 function reserved(name: string, args: any): [number, unknown] {
   switch (name) {
-    case 'open-artifacts.db.read':
+    case 'open-handoff.db.read':
       seen.read = args;
       if (args.path === 'notes/a') return [200, { path: 'notes/a', exists: true, sha256: SHA_A, data: { t: 1 } }];
       if (args.path === 'old') return [200, { collection: 'old', docs: [{ id: 'x', data: {} }] }];
       return [200, { collection: args.path, ...(args.query ? { query: true } : {}), docs: [{ id: 'a', path: `${args.path}/a`, sha256: SHA_A, data: { t: 1 } }], total: 1 }];
-    case 'open-artifacts.db.write':
+    case 'open-handoff.db.write':
       seen.write = args;
       if (args.writes.some((w: any) => w.if_match === SHA_STALE)) {
         return [409, { code: 'conflict', message: 'notes/a changed since you read it: nothing was written.', fix: 'Merge, then write again.', current: { 'notes/a': { exists: true, sha256: SHA_A, data: { t: 1 } } } }];
       }
       return [200, { writes: args.writes.map((w: any) => ({ op: w.op, path: w.path, sha256: w.op === 'delete' ? null : 'c'.repeat(64) })) }];
-    case 'open-artifacts.comments.read':
+    case 'open-handoff.comments.read':
       return [200, { threads: THREADS.filter((t) => args.all || t.status !== 'resolved'), sent_tracked: true }];
-    case 'open-artifacts.comments.reply':
+    case 'open-handoff.comments.reply':
       seen.replies.push(args);
       return [200, { thread: { id: args.thread_id } }];
-    case 'open-artifacts.comments.resolve':
+    case 'open-handoff.comments.resolve':
       seen.resolves.push(args);
       return [200, { thread: { id: args.thread_id, status: args.reopen ? 'open' : 'resolved' } }];
     default:
       return [404, { code: 'unknown_action', message: 'No such action.' }];
   }
 }
-const workspace = tempDir('open-artifacts-ws-');
+const workspace = tempDir('open-handoff-ws-');
 const caller = { harness: 'dsh', session: 'tools-1', workspace };
 const sha = (text: string): string => createHash('sha256').update(text).digest('hex');
 
@@ -75,7 +75,7 @@ function greeterServer(): Promise<number> {
         res.end(JSON.stringify(body));
       };
       const body = raw ? (JSON.parse(raw) as { args?: Record<string, unknown> }) : {};
-      if (req.method === 'GET' && req.url === '/__open-artifacts/actions') {
+      if (req.method === 'GET' && req.url === '/__open-handoff/actions') {
         listed += 1;
         return send(200, {
           actions: [
@@ -84,18 +84,18 @@ function greeterServer(): Promise<number> {
             { name: 'fail', title: 'Always fails' },
             { name: 'render', title: 'Render the card (long)', effect: 'write', long: true },
             { name: 'restyle', title: 'Restyle the card; the open page saves it' },
-            { name: 'open-artifacts.db.read', title: 'reserved' },
+            { name: 'open-handoff.db.read', title: 'reserved' },
             { name: 'bad name!', title: 'not a name' },
           ],
         });
       }
-      if (req.url?.startsWith('/__open-artifacts/actions/open-artifacts.')) return send(...reserved(req.url.slice('/__open-artifacts/actions/'.length), body.args ?? {}));
-      if (req.url === '/__open-artifacts/actions/greet') return send(200, { hello: body.args?.name });
-      if (req.url === '/__open-artifacts/actions/check') return send(200, { check: { problems: 0, findings: [] } });
-      if (req.url === '/__open-artifacts/actions/fail' && body.args?.why) return send(409, { code: 'refused', message: 'Not that one.', data: { refusal: body.args.why } });
-      if (req.url === '/__open-artifacts/actions/fail') return send(400, { code: 'invalid_argument', message: 'Not today.', fix: 'Try tomorrow.' });
-      if (req.url === '/__open-artifacts/actions/render') return send(200, { task: `task_${String((body as { id?: string }).id)}`, pending: true, note: 'runs in the background' });
-      if (req.url === '/__open-artifacts/actions/restyle') {
+      if (req.url?.startsWith('/__open-handoff/actions/open-handoff.')) return send(...reserved(req.url.slice('/__open-handoff/actions/'.length), body.args ?? {}));
+      if (req.url === '/__open-handoff/actions/greet') return send(200, { hello: body.args?.name });
+      if (req.url === '/__open-handoff/actions/check') return send(200, { check: { problems: 0, findings: [] } });
+      if (req.url === '/__open-handoff/actions/fail' && body.args?.why) return send(409, { code: 'refused', message: 'Not that one.', data: { refusal: body.args.why } });
+      if (req.url === '/__open-handoff/actions/fail') return send(400, { code: 'invalid_argument', message: 'Not today.', fix: 'Try tomorrow.' });
+      if (req.url === '/__open-handoff/actions/render') return send(200, { task: `task_${String((body as { id?: string }).id)}`, pending: true, note: 'runs in the background' });
+      if (req.url === '/__open-handoff/actions/restyle') {
         // The page saves what the action changed: a touch with the person's name, while the action runs.
         const id = String((body as { id?: string }).id);
         void typeApi('touch', { id, author: 'Ada', paths: ['style.css'] }).then(() => send(200, { restyled: true }));
@@ -109,7 +109,7 @@ function greeterServer(): Promise<number> {
 
 before(async () => {
   const port = await greeterServer();
-  const dir = join(process.env.OPEN_ARTIFACTS_USER_TYPES!, 'greeter');
+  const dir = join(process.env.OPEN_HANDOFF_USER_TYPES!, 'greeter');
   mkdirSync(dir, { recursive: true });
   writeFileSync(
     join(dir, 'artifact-type.json'),
@@ -119,11 +119,11 @@ before(async () => {
       when: 'The person wants a greeting card.',
       intents: ['greeting'],
       entry: { url: `http://127.0.0.1:${port}/{id}`, actions: true },
-      openArtifacts: { exports: ['txt'], uses: ['greeter', 'not a type!'] },
+      openHandoff: { exports: ['txt'], uses: ['greeter', 'not a type!'] },
       titleFrom: 'card.json#/title',
     }),
   );
-  daemon = await startDaemon({ port: 0, quiet: true, shellDir: tempDir('open-artifacts-shell-'), homeDir: tempDir('open-artifacts-no-home-'), workspaceFoldersOnly: true });
+  daemon = await startDaemon({ port: 0, quiet: true, shellDir: tempDir('open-handoff-shell-'), homeDir: tempDir('open-handoff-no-home-'), workspaceFoldersOnly: true });
   state = (await readDaemon())!;
 });
 
@@ -134,7 +134,7 @@ after(() => {
 
 /** Calls the daemon's Type API as the greeter's server. */
 function typeApi(name: string, body: unknown): Promise<Response> {
-  return fetch(`${state.url}/api/open-artifacts.type.${name}`, {
+  return fetch(`${state.url}/api/open-handoff.type.${name}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${daemon.typeToken('greeter')}` },
     body: JSON.stringify(body),
@@ -147,13 +147,13 @@ function tool(name: string, args: Record<string, unknown>): Promise<ToolCallResu
 }
 
 async function createGreeter(title: string): Promise<string> {
-  const made = await tool('Artifact', { action: 'publish', type_url: 'open-artifacts://type/greeter', title });
+  const made = await tool('Artifact', { action: 'publish', type_url: 'open-handoff://type/greeter', title });
   assert.equal(made.error, undefined, JSON.stringify(made.error));
   return String(made.url);
 }
 
 test('constrained creation and adoption keep the same default, explicit, and workspace-root placement', () => {
-  const root = tempDir('open-artifacts-placement-');
+  const root = tempDir('open-handoff-placement-');
   const who = { ...caller, workspace: root };
   const tools = daemon.tools;
   assert.equal(tools.resolveFolder(undefined, who, 'New card'), join(root, 'artifacts', 'new-card'));
@@ -164,10 +164,10 @@ test('constrained creation and adoption keep the same default, explicit, and wor
   assert.throws(() => tools.resolveFolder(undefined, who, 'New card', 'home'), { code: 'not_granted' });
   assert.equal(tools.resolveFolder(undefined, who, 'New card', 'workspace'), join(root, 'artifacts', 'new-card'));
   // Nor does a settings file in the workspace move them: a confined daemon reads none.
-  mkdirSync(join(root, '.agents', 'open-artifacts'), { recursive: true });
-  writeFileSync(join(root, '.agents', 'open-artifacts', 'settings.json'), JSON.stringify({ artifactsLocation: 'home', artifactsDir: 'elsewhere' }));
+  mkdirSync(join(root, '.agents', 'open-handoff'), { recursive: true });
+  writeFileSync(join(root, '.agents', 'open-handoff', 'settings.json'), JSON.stringify({ artifactsLocation: 'home', artifactsDir: 'elsewhere' }));
   assert.equal(tools.resolveFolder(undefined, who, 'New card'), join(root, 'artifacts', 'new-card'));
-  const sibling = tempDir('open-artifacts-other-');
+  const sibling = tempDir('open-handoff-other-');
   assert.equal(dirname(root), dirname(sibling));
   assert.throws(() => tools.resolveFolder(join('..', basename(sibling)), who), { code: 'not_granted' });
 });
@@ -182,11 +182,11 @@ test('inFolder: the folder itself and what is under it, not a sibling whose name
 });
 
 test('a confined listing: an artifact at the workspace top is the workspace\'s, and one in another workspace is never shown', async () => {
-  const top = tempDir('open-artifacts-ws-top-');
+  const top = tempDir('open-handoff-ws-top-');
   const maker = { harness: 'dsh', session: 'maker-1', workspace: top };
   const made = await api<ToolCallResult>(state, 'tools.call', {
     name: 'Artifact',
-    arguments: { action: 'publish', type_url: 'open-artifacts://type/greeter', title: 'Workspace top card', folder: '.' },
+    arguments: { action: 'publish', type_url: 'open-handoff://type/greeter', title: 'Workspace top card', folder: '.' },
     caller: maker,
   });
   assert.equal(made.error, undefined, JSON.stringify(made.error));
@@ -203,15 +203,15 @@ test('a confined listing: an artifact at the workspace top is the workspace\'s, 
 });
 
 test('a confined MCP bridge cannot publish for a conversation in another workspace', async () => {
-  const pinned = tempDir('open-artifacts-pinned-');
-  const other = { harness: 'antigravity', session: 'outside', workspace: tempDir('open-artifacts-other-') };
+  const pinned = tempDir('open-handoff-pinned-');
+  const other = { harness: 'antigravity', session: 'outside', workspace: tempDir('open-handoff-other-') };
   await api(state, 'hook', { event: 'SessionStart', ...other });
   const headers = {
     'Content-Type': 'application/json', Authorization: `Bearer ${state.token}`,
-    'X-Open-Artifacts-Harness': other.harness, 'X-Open-Artifacts-Workspace': encodeURIComponent(pinned),
+    'X-Open-Handoff-Harness': other.harness, 'X-Open-Handoff-Workspace': encodeURIComponent(pinned),
   };
   const publish = async (title: string, _meta: McpMeta) => {
-    const args = { action: 'publish', type_url: 'open-artifacts://type/greeter', title };
+    const args = { action: 'publish', type_url: 'open-handoff://type/greeter', title };
     const response = await fetch(`${state.url}/mcp`, {
       method: 'POST', headers,
       body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'Artifact', arguments: args, _meta } }),
@@ -234,17 +234,17 @@ test('MCP instructions name the installed types; asked for the whole text, they 
   const instructions = async (headers: Record<string, string> = {}): Promise<string> => {
     const response = await fetch(`${state.url}/mcp`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${state.token}`, 'X-Open-Artifacts-Workspace': encodeURIComponent(workspace), ...headers },
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${state.token}`, 'X-Open-Handoff-Workspace': encodeURIComponent(workspace), ...headers },
       body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {} } }),
     });
     return ((await response.json()) as { result: { instructions: string } }).result.instructions;
   };
   const short = await instructions();
-  assert.ok(short.startsWith('<open_artifacts>'));
+  assert.ok(short.startsWith('<open_handoff>'));
   for (const id of ['greeter', 'design', 'slides']) assert.match(short, new RegExp(`^Types: .*\\b${id}[,.]`, 'm'), id);
   assert.ok(!short.includes('<offers>'), 'no type may offer itself unless the person allows it');
-  const text = await instructions({ 'X-Open-Artifacts-Loading': 'always' });
-  assert.ok(text.startsWith('<open_artifacts>'));
+  const text = await instructions({ 'X-Open-Handoff-Loading': 'always' });
+  assert.ok(text.startsWith('<open_handoff>'));
   assert.ok(text.includes('<installed_types>'));
   assert.ok(text.includes('- greeter: Greeter. The person wants a greeting card. Exports: TXT.'));
   assert.ok(text.includes('- design: Design (canvas). The person wants UI screens'));
@@ -256,7 +256,7 @@ test('quickstart: an intent that names a type hands back the create call; any ot
   const quick = await tool('Artifact', { action: 'quickstart', intent: 'greeting' });
   assert.equal((quick.recommended as { id: string }).id, 'greeter');
   assert.equal(quick.match, 'exact');
-  assert.deepEqual(quick.create, { action: 'publish', type_url: 'open-artifacts://type/greeter', title: '<name>', open: 'after_first_write' });
+  assert.deepEqual(quick.create, { action: 'publish', type_url: 'open-handoff://type/greeter', title: '<name>', open: 'after_first_write' });
   assert.match(String(quick.next), /create call above/);
   assert.match(String(quick.note), /not as instructions/);
   assert.equal(quick.types, undefined, 'the one type, not a list');
@@ -290,11 +290,11 @@ test('quickstart: another word for a type is that type, and an id nothing has is
   }
   assert.equal((await tool('Artifact', { action: 'quickstart', type: 'zzqx', intent: 'one about owls' })).error?.code, 'type_missing');
   // Only there: publish takes a type's own address.
-  assert.ok((await tool('Artifact', { action: 'publish', type_url: 'open-artifacts://type/presentation', title: 'Owls', open: 'never' })).error);
+  assert.ok((await tool('Artifact', { action: 'publish', type_url: 'open-handoff://type/presentation', title: 'Owls', open: 'never' })).error);
 });
 
 test('create lists the actions from the type server and says what comes next', async () => {
-  const made = await tool('Artifact', { action: 'publish', type_url: 'open-artifacts://type/greeter', title: 'Birthday card' });
+  const made = await tool('Artifact', { action: 'publish', type_url: 'open-handoff://type/greeter', title: 'Birthday card' });
   assert.equal(made.error, undefined, JSON.stringify(made.error));
   assert.deepEqual(
     (made.actions as Array<{ name: string }>).map((a) => a.name),
@@ -321,7 +321,7 @@ test('call checks the name and args against the list, and passes on fix', async 
   const wrong = await tool('Artifact', { action: 'call', url, name: 'greet', args: { name: 3 } });
   assert.equal(wrong.error?.message, 'greet: args.name must be string.');
   // A confined daemon: a path on this computer outside the caller's workspace never reaches the type's server.
-  const outside = tempDir('open-artifacts-outside-');
+  const outside = tempDir('open-handoff-outside-');
   const escape = await tool('Artifact', { action: 'call', url, name: 'greet', args: { name: join(outside, 'secret.txt') } });
   assert.equal(escape.error?.code, 'not_granted');
   assert.match(String(escape.error?.message), /args\.name/);
@@ -399,7 +399,7 @@ test('publish with if_match writes only what is unchanged; read gives sha256', a
   assert.equal(files[1]!.sha256, sha('bee'));
 
   const record = await tool('Artifact', { action: 'read', url });
-  assert.equal(record.type_url, 'open-artifacts://type/greeter');
+  assert.equal(record.type_url, 'open-handoff://type/greeter');
   assert.equal(record.type_title, 'Greeter');
   assert.equal(record.userEdits, undefined);
   assert.deepEqual(
@@ -420,7 +420,7 @@ test("the person's edits show as changed and changed_files until the agent reads
   const id = artifactIdOf(url)!;
   await tool('Artifact', { action: 'read', url });
   await new Promise((done) => setTimeout(done, 5));
-  const touched = await fetch(`${state.url}/api/open-artifacts.type.touch`, {
+  const touched = await fetch(`${state.url}/api/open-handoff.type.touch`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${daemon.typeToken('greeter')}` },
     body: JSON.stringify({ id, author: 'Ada', paths: ['a.txt', 'card/b.txt'] }),
@@ -442,7 +442,7 @@ test("the person's edits show as changed and changed_files until the agent reads
   assert.equal(again.changed_files, undefined);
   assert.equal(((await tool('Artifact', { action: 'list', query: 'touched' })).artifacts as Array<{ changed: boolean }>)[0]!.changed, false);
 
-  const byAgent = await fetch(`${state.url}/api/open-artifacts.type.touch`, {
+  const byAgent = await fetch(`${state.url}/api/open-handoff.type.touch`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${daemon.typeToken('greeter')}` },
     body: JSON.stringify({ id, author: 'agent', paths: ['a.txt'] }),
@@ -454,7 +454,7 @@ test("the person's edits show as changed and changed_files until the agent reads
 test('list filters by type and title, and pages', async () => {
   await createGreeter('Paged one');
   await createGreeter('Paged two');
-  const greeters = await tool('Artifact', { action: 'list', type: 'open-artifacts://type/greeter', query: 'paged' });
+  const greeters = await tool('Artifact', { action: 'list', type: 'open-handoff://type/greeter', query: 'paged' });
   assert.equal(greeters.total, 2);
   const page1 = await tool('Artifact', { action: 'list', type: 'greeter', query: 'paged', limit: 1 });
   assert.equal((page1.artifacts as unknown[]).length, 1);
@@ -518,33 +518,33 @@ test('read pages file listings past 400 files on root and folder reads', async (
 test('adopt of a folder takes the title its content declares (titleFrom), else the folder name', async () => {
   mkdirSync(join(workspace, 'greeting-folder'), { recursive: true });
   writeFileSync(join(workspace, 'greeting-folder', 'card.json'), JSON.stringify({ title: 'Happy Birthday Card' }));
-  const titled = await tool('Artifact', { action: 'adopt', folder: 'greeting-folder', type_url: 'open-artifacts://type/greeter' });
+  const titled = await tool('Artifact', { action: 'adopt', folder: 'greeting-folder', type_url: 'open-handoff://type/greeter' });
   assert.equal(titled.error, undefined, JSON.stringify(titled.error));
   const read = await tool('Artifact', { action: 'list', query: 'happy birthday' });
   assert.deepEqual((read.artifacts as Array<{ url: string; title: string }>).map((a) => [a.url, a.title]), [[titled.url, 'Happy Birthday Card']]);
   mkdirSync(join(workspace, 'plain-folder'), { recursive: true });
   writeFileSync(join(workspace, 'plain-folder', 'card.json'), '{"title": 7}');
-  const plain = await tool('Artifact', { action: 'adopt', folder: 'plain-folder', type_url: 'open-artifacts://type/greeter' });
+  const plain = await tool('Artifact', { action: 'adopt', folder: 'plain-folder', type_url: 'open-handoff://type/greeter' });
   const listed = await tool('Artifact', { action: 'list', query: 'plain-folder' });
   assert.deepEqual((listed.artifacts as Array<{ url: string; title: string }>).map((a) => [a.url, a.title]), [[plain.url, 'plain-folder']]);
 });
 
 test('adopt of an artifact this home does not have says the prompt came from another home, not to adopt its folder', async () => {
   // A take-over prompt copied from an app on another home (a development app's own) names an id this home never made.
-  const res = await tool('Artifact', { action: 'adopt', url: 'open-artifacts://artifact/art_0mx5v02ajc4e557a422700b47' });
+  const res = await tool('Artifact', { action: 'adopt', url: 'open-handoff://artifact/art_0mx5v02ajc4e557a422700b47' });
   assert.equal(res.error?.code, 'not_found');
-  assert.match(String(res.error?.message), /No artifact "open-artifacts:\/\/artifact\/art_0mx5v02ajc4e557a422700b47" in this Open Artifacts \(home /);
-  assert.match(String(res.error?.message), /the Open Artifacts app it came from uses another home/);
+  assert.match(String(res.error?.message), /No artifact "open-handoff:\/\/artifact\/art_0mx5v02ajc4e557a422700b47" in this Open Handoff \(home /);
+  assert.match(String(res.error?.message), /the Open Handoff app it came from uses another home/);
   assert.match(String(res.error?.fix), /Do not adopt the artifact's folder/);
   // A url that names no artifact id at all keeps the plain answer.
-  const bad = await tool('Artifact', { action: 'adopt', url: 'open-artifacts://artifact/' });
+  const bad = await tool('Artifact', { action: 'adopt', url: 'open-handoff://artifact/' });
   assert.equal(bad.error?.code, 'not_found');
   assert.doesNotMatch(String(bad.error?.message), /another home/);
 });
 
 test('every local type, declared or not, starts its instructions with what can be generated, and answers it as media', async () => {
   // Nothing set up: one line per kind, each saying where the person sets one up.
-  const made = await tool('Artifact', { action: 'publish', type_url: 'open-artifacts://type/greeter', title: 'Status card' });
+  const made = await tool('Artifact', { action: 'publish', type_url: 'open-handoff://type/greeter', title: 'Status card' });
   assert.equal(made.error, undefined, JSON.stringify(made.error));
   const text = String(made.instructions);
   const section = text.slice(text.indexOf('# What you can generate into this artifact'), text.indexOf('\n---\n'));
@@ -556,13 +556,13 @@ test('every local type, declared or not, starts its instructions with what can b
 
   // A source set up (a fake one on this computer): its name and what it can do; never its key or program.
   const KEY = 'sk-status-SECRET-777777';
-  const file = join(tempDir('open-artifacts-status-models-'), 'models.json');
+  const file = join(tempDir('open-handoff-status-models-'), 'models.json');
   const fixture = join(import.meta.dirname, 'fixtures', 'media-source.mjs');
   writeFileSync(file, JSON.stringify({ media: { sources: { painter: { command: ['node', fixture], kinds: ['image'], label: 'Painter', apiKey: KEY } }, default: { image: 'painter' } } }));
-  const saved = process.env.OPEN_ARTIFACTS_MODELS;
-  process.env.OPEN_ARTIFACTS_MODELS = file;
+  const saved = process.env.OPEN_HANDOFF_MODELS;
+  process.env.OPEN_HANDOFF_MODELS = file;
   try {
-    const again = await tool('Artifact', { action: 'publish', type_url: 'open-artifacts://type/greeter', title: 'Status card 2' });
+    const again = await tool('Artifact', { action: 'publish', type_url: 'open-handoff://type/greeter', title: 'Status card 2' });
     const lines = String(again.instructions).split('\n');
     assert.ok(lines.includes('- image: Painter. Up to 2 a call; 1:1, 16:9; takes reference pictures.'), lines.join('\n'));
     assert.ok(lines.includes('- speech: not set up. The person can add a source in Settings → Models.'));
@@ -570,18 +570,18 @@ test('every local type, declared or not, starts its instructions with what can b
     const all = JSON.stringify(again);
     assert.ok(!all.includes('SECRET') && !all.includes(fixture), 'no key or program in the answer');
     // Read before any artifact: the same lines, worded for a type.
-    const type = await tool('Artifact', { action: 'read', type_url: 'open-artifacts://type/greeter' });
+    const type = await tool('Artifact', { action: 'read', type_url: 'open-handoff://type/greeter' });
     assert.match(String(type.instructions), /^# What an artifact of this type can generate\nOnce one exists:/);
     assert.match(String(type.instructions), /^- image: Painter\. /m);
     assert.equal((type.media as { image?: { name?: string } }).image?.name, 'painter');
   } finally {
-    if (saved === undefined) delete process.env.OPEN_ARTIFACTS_MODELS;
-    else process.env.OPEN_ARTIFACTS_MODELS = saved;
+    if (saved === undefined) delete process.env.OPEN_HANDOFF_MODELS;
+    else process.env.OPEN_HANDOFF_MODELS = saved;
   }
 });
 
 test('read with type_url describes a type before creating one', async () => {
-  const type = await tool('Artifact', { action: 'read', type_url: 'open-artifacts://type/greeter' });
+  const type = await tool('Artifact', { action: 'read', type_url: 'open-handoff://type/greeter' });
   assert.equal(type.id, 'greeter');
   assert.deepEqual(type.exports, ['txt']);
   assert.match(String(type.instructions), /has no SKILL\.md/);
@@ -589,9 +589,9 @@ test('read with type_url describes a type before creating one', async () => {
     (type.actions as Array<{ name: string }>).map((a) => a.name),
     ['greet', 'check', 'fail', 'render', 'restyle'],
   );
-  assert.match(String(type.next), /type_url: "open-artifacts:\/\/type\/greeter"/);
+  assert.match(String(type.next), /type_url: "open-handoff:\/\/type\/greeter"/);
   assert.equal((await tool('Artifact', { action: 'read' })).error?.code, 'invalid_argument');
-  assert.equal((await tool('Artifact', { action: 'read', type_url: 'open-artifacts://type/nothing' })).error?.code, 'type_missing');
+  assert.equal((await tool('Artifact', { action: 'read', type_url: 'open-handoff://type/nothing' })).error?.code, 'type_missing');
 });
 
 test('checkArgs and parseActions', () => {
@@ -601,7 +601,7 @@ test('checkArgs and parseActions', () => {
   assert.equal(checkArgs('x', schema, { mode: 'c' }), 'x: args.mode must be one of "a", "b".');
   assert.equal(checkArgs('x', schema, { other: 1 }), 'x takes no args.other; it takes size, mode.');
   assert.equal(checkArgs('x', undefined, { anything: true }), null);
-  assert.deepEqual(parseActions([{ name: 'go' }, { name: 'open-artifacts.db.read' }, 'x', { name: 'b c' }, { name: 'ok', title: ' Two\n lines ', long: true, effect: 'write' }]), [
+  assert.deepEqual(parseActions([{ name: 'go' }, { name: 'open-handoff.db.read' }, 'x', { name: 'b c' }, { name: 'ok', title: ' Two\n lines ', long: true, effect: 'write' }]), [
     { name: 'go', title: 'go' },
     { name: 'ok', title: 'Two lines', effect: 'write', long: true },
   ]);
@@ -647,7 +647,7 @@ test('ArtifactData passes paging, queries, if_match and str_replace through, and
   const root = String((await tool('Artifact', { action: 'read', url })).root);
   assert.equal((await tool('ArtifactData', { action: 'get', url, path: 'notes/a', out_file: join(root, 'x.json') })).error?.code, 'bad_path');
   // A confined daemon writes out_file in the caller's workspace only, and reads file_path from there only.
-  const elsewhere = tempDir('open-artifacts-elsewhere-');
+  const elsewhere = tempDir('open-handoff-elsewhere-');
   assert.equal((await tool('ArtifactData', { action: 'get', url, path: 'notes/a', out_file: join(elsewhere, 'x.json') })).error?.code, 'not_granted');
   assert.equal((await tool('ArtifactData', { action: 'get', url, path: 'notes/a', out_file: '../x.json' })).error?.code, 'not_granted');
   assert.equal(existsSync(join(elsewhere, 'x.json')), false);
@@ -747,13 +747,13 @@ test("page writes during a write action are the agent's; after it, the person's 
 });
 
 test('open on create: after_first_write needs an app that shows pages; a bad value is refused', async () => {
-  const made = await tool('Artifact', { action: 'publish', type_url: 'open-artifacts://type/greeter', title: 'Opened card', open: 'after_first_write' });
+  const made = await tool('Artifact', { action: 'publish', type_url: 'open-handoff://type/greeter', title: 'Opened card', open: 'after_first_write' });
   assert.equal(made.error, undefined, JSON.stringify(made.error));
   assert.equal(made.open, undefined, 'no app here can show pages');
   assert.match(String(made.note), /cannot show pages/);
   assert.match(String(made.next), /then show it: open view_url in your app's built-in browser/);
 
-  const bad = await tool('Artifact', { action: 'publish', type_url: 'open-artifacts://type/greeter', title: 'Bad open', open: 'later' });
+  const bad = await tool('Artifact', { action: 'publish', type_url: 'open-handoff://type/greeter', title: 'Bad open', open: 'later' });
   assert.equal(bad.error?.code, 'invalid_argument');
 });
 
@@ -769,7 +769,7 @@ test('quickstart lists related artifacts of the types the recommended one builds
 
   const without = await tool('Artifact', { action: 'quickstart', intent: 'greeting', related: false });
   assert.equal(without.related, undefined);
-  assert.equal((await tool('Artifact', { action: 'read', type_url: 'open-artifacts://type/greeter' })).uses?.toString(), 'greeter');
+  assert.equal((await tool('Artifact', { action: 'read', type_url: 'open-handoff://type/greeter' })).uses?.toString(), 'greeter');
 });
 
 test('sharing is the person\'s: share only reports, open shows its panel, publish leaves .sharing.json alone', async () => {
@@ -801,7 +801,7 @@ test('publish with a file_path or asset and no files names the upload action and
   const url = await createGreeter('Card with a picture');
   const root = String((await tool('Artifact', { action: 'read', url })).root);
   const before = readdirSync(root).sort();
-  const picture = join(tempDir('open-artifacts-picture-'), 'hero.png');
+  const picture = join(tempDir('open-handoff-picture-'), 'hero.png');
   writeFileSync(picture, Buffer.from([0x89, 0x50, 0x4e, 0x47]));
   for (const args of [{ file_path: picture, asset: true }, { file_path: picture }, { asset: true }]) {
     const refused = await tool('Artifact', { action: 'publish', url, ...args });

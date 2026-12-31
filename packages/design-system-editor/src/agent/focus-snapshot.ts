@@ -1,7 +1,7 @@
 /** What a design system request is about, as its `selectionSnapshot` (pure). */
 
-import type { SelectionSnapshot } from '@openartifactsai/runtime';
-import { selectionSnapshotOf } from '@openartifactsai/editor-kit';
+import type { SelectionSnapshot } from '@openhandoff/runtime';
+import { selectionSnapshotOf } from '@openhandoff/editor-kit';
 import type { Focus } from '../app/view.ts';
 
 /** What the viewer focused, as a request's `selectionSnapshot`: one token, style, component, asset… */

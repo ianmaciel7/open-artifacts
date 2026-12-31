@@ -1,10 +1,10 @@
 /** Changes the steps and the type of the diagram on stage, one undo step each, and says what became of them. */
 
-import { announce } from '@openartifactsai/editor-kit';
+import { announce } from '@openhandoff/editor-kit';
 import {
   editDiagram, isAncestorPath, isLocked, readSteps, samePath, updateNodeAt,
   type BoxNode, type DiagramEdit, type DiagramKind, type EditedDiagram, type NodePath, type Slide, type StepPlace,
-} from '@openartifactsai/slides-core';
+} from '@openhandoff/slides-core';
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { diagramAt } from '../lib/diagram-steps.ts';
 import { lockedReason, LOCKED_REFUSAL } from '../lib/locks.ts';

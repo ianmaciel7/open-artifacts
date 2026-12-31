@@ -6,7 +6,7 @@
  * bar keys (F6) reach. In a version preview, one the version dropped is drawn as a card that says so, without its links.
  */
 import { FROM_BLOCK_MENU } from '../suggest/whole-blocks.ts';
-import { announce, modKey } from '@openartifactsai/editor-kit';
+import { announce, modKey } from '@openhandoff/editor-kit';
 import type { Node as PMNode } from 'prosemirror-model';
 import { NodeSelection, Plugin } from 'prosemirror-state';
 import type { Decoration, EditorView, NodeView, ViewMutationRecord } from 'prosemirror-view';

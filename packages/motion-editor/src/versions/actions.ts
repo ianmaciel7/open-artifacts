@@ -6,9 +6,9 @@ import { afterViewFocus } from './view-notices.ts';
 
 import { uiText } from '../i18n/labels.ts';
 import { namedPages } from './page-names.ts';
-import { announce, agentResultMessage, sendFailure } from '@openartifactsai/editor-kit';
-import type { AgentSendResult } from '@openartifactsai/runtime';
-import { toast } from '@openartifactsai/ui';
+import { announce, agentResultMessage, sendFailure } from '@openhandoff/editor-kit';
+import type { AgentSendResult } from '@openhandoff/runtime';
+import { toast } from '@openhandoff/ui';
 import {
   DIFFERENT_VERSION_START,
   MAIN_FILM_VIEW,
@@ -46,7 +46,7 @@ import {
   moreVersionsRequest,
   sameShape,
   type RatioShape,
-} from '@openartifactsai/motion-core';
+} from '@openhandoff/motion-core';
 import { sendAgentRequest, type RequestOutcome } from '../agent/send.ts';
 import { offerUndo, pushUndo } from '../engine/undo.ts';
 import { REQUEST_SUBJECT } from '../agent/words.ts';

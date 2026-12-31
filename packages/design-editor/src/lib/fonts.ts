@@ -4,9 +4,9 @@
  * leaves it out of "All fonts".
  */
 
-import { createFontProbe as createProbe, fontRenders as renders, GENERIC_FAMILIES, isFontAvailable as isInstalled, type Measurer } from '@openartifactsai/ui/font-probe';
+import { createFontProbe as createProbe, fontRenders as renders, GENERIC_FAMILIES, isFontAvailable as isInstalled, type Measurer } from '@openhandoff/ui/font-probe';
 
-export { substituteFont } from '@openartifactsai/editor-kit';
+export { substituteFont } from '@openhandoff/editor-kit';
 
 /** Family names a design can hold: up to 40 Latin letters (accented too), digits, spaces, dashes. */
 const NAME = /^[\d\p{Script=Latin}][\d\p{Script=Latin}\p{Mark} _-]{0,39}$/u;

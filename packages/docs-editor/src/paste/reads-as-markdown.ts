@@ -3,7 +3,7 @@
  * and `1.` too, so lines right under each other have to go on as a list or a quote does. What is no more than a
  * maybe comes in as the words it is, and the page asks (offer.ts).
  */
-import { numberedRuns, type NumberedLine, startsOver } from '@openartifactsai/docs-core';
+import { numberedRuns, type NumberedLine, startsOver } from '@openhandoff/docs-core';
 
 // ---- one line --------------------------------------------------------------------------------------------------
 

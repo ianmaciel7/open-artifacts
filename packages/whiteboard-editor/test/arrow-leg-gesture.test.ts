@@ -4,7 +4,7 @@
 
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { arrowGeometry, detouredArrow, layoutBoxResolver, type ArrowElement, type Board, type BoardElement, type ShapeElement } from '@openartifactsai/whiteboard-core';
+import { arrowGeometry, detouredArrow, layoutBoxResolver, type ArrowElement, type Board, type BoardElement, type ShapeElement } from '@openhandoff/whiteboard-core';
 import { arrowLegGesture } from '../src/selection/transform.ts';
 import { setBoardSnapshot, useBoard } from '../src/state/board.ts';
 import type { PointerSample } from '../src/tools/gesture.ts';

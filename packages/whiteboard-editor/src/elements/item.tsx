@@ -5,7 +5,7 @@
  * (`data-wb-id`, `data-wb-type`, `data-wb-locked`).
  */
 
-import type { BoardElement, ElementId } from '@openartifactsai/whiteboard-core';
+import type { BoardElement, ElementId } from '@openhandoff/whiteboard-core';
 import { itemDetails } from '../lib/color-key.ts';
 import { boardListItemProps, describeElement, type BoardListItemProps } from './describe.ts';
 import { embedItemName } from './embed.ts';

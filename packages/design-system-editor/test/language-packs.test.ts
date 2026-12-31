@@ -3,7 +3,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { it } from 'node:test';
 import * as ts from 'typescript';
-import { ANNOTATE_WORDS } from '@openartifactsai/editor-kit';
+import { ANNOTATE_WORDS } from '@openhandoff/editor-kit';
 import { languages, formatLabel } from '../src/i18n/locale.ts';
 
 function messages(): Set<string> {

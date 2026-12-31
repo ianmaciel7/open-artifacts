@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { emptyCanvas, normalizeCanvas, serializeCanvas } from '@openartifactsai/design-core';
-import { parseTemplate } from '@openartifactsai/dc';
+import { emptyCanvas, normalizeCanvas, serializeCanvas } from '@openhandoff/design-core';
+import { parseTemplate } from '@openhandoff/dc';
 import { lineElement } from '../src/lib/line-element.ts';
 import { gripPoint, moveGrip, readShaft, shaftData, shaftTouches } from '../src/lib/line-route.ts';
 import { noteBounds, noteTouches } from '../src/lib/notes.ts';

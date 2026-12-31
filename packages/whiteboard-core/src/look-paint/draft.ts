@@ -1,5 +1,5 @@
 /** Shape direction, ink and brush spacing for the two passes of a painted draft. */
-import { wbGeom } from '@openartifactsai/wasm-wb-geom';
+import { wbGeom } from '@openhandoff/wasm-wb-geom';
 import { DRAFT_LOOK } from '../drawn-svg/look-vector.ts';
 import { brushOf, brushRun, strokeRuns } from './brush.ts';
 import { paintRgb, saturate } from './colour.ts';

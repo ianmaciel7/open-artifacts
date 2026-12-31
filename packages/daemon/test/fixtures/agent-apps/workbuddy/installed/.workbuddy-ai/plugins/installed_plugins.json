@@ -1,10 +1,10 @@
 {
   "version": 2,
   "plugins": {
-    "open-artifacts@open-artifacts": [
+    "open-handoff@open-handoff": [
       {
         "scope": "user",
-        "installPath": "<HOME>/.workbuddy-ai/plugins/cache/open-artifacts/open-artifacts/0.25.0",
+        "installPath": "<HOME>/.workbuddy-ai/plugins/cache/open-handoff/open-handoff/0.25.0",
         "version": "0.25.0",
         "installedAt": "2026-12-08T02:14:07.215Z",
         "lastUpdated": "2026-12-08T02:14:07.215Z"

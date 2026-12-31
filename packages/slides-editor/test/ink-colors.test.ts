@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { compileSlide, type Slide } from '@openartifactsai/slides-core';
+import { compileSlide, type Slide } from '@openhandoff/slides-core';
 import { newObjectColor, newTextColor, pageInk, withReadableWords } from '../src/lib/ink-colors.ts';
 
 const slide = (body: string, background?: string): Slide => compileSlide(`<section id="a"${background ? ` style="background:${background}"` : ''}>${body}</section>`, { id: 'a', lints: false }).slide;

@@ -1,4 +1,4 @@
-import type { ParagraphList } from '@openartifactsai/sheets-core';
+import type { ParagraphList } from '@openhandoff/sheets-core';
 import type { InteractiveDefaultsSavedOffer } from '../state/initial-state.ts';
 import type { DuplicateRefusedNotice } from '../state/sheet-tabs.ts';
 import { translateMessage } from '../i18n/messages.ts';

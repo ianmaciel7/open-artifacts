@@ -32,7 +32,7 @@ import {
   type FontRowKind,
   type FontSlot,
   type MissingFont,
-} from '@openartifactsai/motion-core';
+} from '@openhandoff/motion-core';
 import { lacksLetters } from './words.ts';
 
 export interface FontOption {

@@ -1,6 +1,6 @@
 /** What an address typed into the link card becomes on a slide. */
 
-import { isSafeHref } from '@openartifactsai/slides-core';
+import { isSafeHref } from '@openhandoff/slides-core';
 
 const EMAIL = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/;
 

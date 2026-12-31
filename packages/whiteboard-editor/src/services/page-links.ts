@@ -23,7 +23,7 @@ import {
   type LinkElement,
   type PageId,
   type PageLinkLook,
-} from '@openartifactsai/whiteboard-core';
+} from '@openhandoff/whiteboard-core';
 import { focusBoardHome } from '../elements/embed-control.ts';
 import { screenToBoard } from '../lib/camera.ts';
 import { updateElements, useBoard } from '../state/board.ts';

@@ -53,7 +53,7 @@ import {
   type ImageElement,
   type XmlAttribute,
   type XmlElement,
-} from '@openartifactsai/whiteboard-core';
+} from '@openhandoff/whiteboard-core';
 
 /**
  * The pen a drawing is drawn with: `ink` on light paper, `chalk` on dark,

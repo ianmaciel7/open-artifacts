@@ -3,8 +3,8 @@
  * other plain text as the lists, rows and groups of lines it shows, and nothing over 1 MB is pasted at all, with a word
  * saying why.
  */
-import { type Block, parseMarkdown, type PastedInto } from '@openartifactsai/docs-core';
-import { uiFormat, uiText } from '@openartifactsai/ui/language';
+import { type Block, parseMarkdown, type PastedInto } from '@openhandoff/docs-core';
+import { uiFormat, uiText } from '@openhandoff/ui/language';
 import { closeHistory } from 'prosemirror-history';
 import { Fragment, type NodeType, type ResolvedPos, Slice } from 'prosemirror-model';
 import { Plugin, type Selection } from 'prosemirror-state';

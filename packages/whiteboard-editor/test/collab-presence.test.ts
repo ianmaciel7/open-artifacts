@@ -5,10 +5,10 @@
 
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { Peer } from '@openartifactsai/runtime';
+import type { Peer } from '@openhandoff/runtime';
 import { allowAutoFollow, askingPeer, AUTO_FOLLOW_WINDOW_MS, FOLLOW_LOOP_GRACE_MS, FOLLOW_STOP_WORDS, followerCount, followsBack, MAX_AUTO_FOLLOWS, peerViewArea } from '../src/collab/follow-rules.ts';
 import { cleanPeerText, MAX_PEER_NAME, parseIds, parsePeer, parsePeers, parseSharedAsk, peersOnPage, toBoardPeer } from '../src/collab/peers.ts';
-import { createPresenceSender, type PresencePatch, type SenderTimers } from '@openartifactsai/editor-kit';
+import { createPresenceSender, type PresencePatch, type SenderTimers } from '@openhandoff/editor-kit';
 
 /** Manual timers: `advance` runs what is due. */
 function fakeTimers(): SenderTimers & { advance(ms: number): void; pending(): number } {

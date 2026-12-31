@@ -1,6 +1,6 @@
 /** Small pieces the providers share. */
 
-import type { ImageRequest, MediaKind, MediaSecondsRange, MediaSourceSettings } from '@openartifactsai/protocol';
+import type { ImageRequest, MediaKind, MediaSecondsRange, MediaSourceSettings } from '@openhandoff/protocol';
 
 /** A non-empty trimmed string, or undefined. */
 export function text(value: unknown): string | undefined {

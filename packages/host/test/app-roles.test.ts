@@ -5,7 +5,7 @@
 
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
-import { MAX_ASK_BYTES, utf8Bytes, type ArtifactView, type HomeBoot, type ShellBoot } from '@openartifactsai/protocol';
+import { MAX_ASK_BYTES, utf8Bytes, type ArtifactView, type HomeBoot, type ShellBoot } from '@openhandoff/protocol';
 import { guestCookie } from '../src/core/auth/session.ts';
 import { MCP_HARNESS } from '../src/core/mcp/oauth.ts';
 import type { ArtifactRow, UserRecord } from '../src/core/types.ts';
@@ -51,18 +51,18 @@ describe('app roles', () => {
 
   it('reads: everyone with a role may; a stranger gets 404 and an anonymous visitor 401, the same as for no artifact', async () => {
     for (const as of [ada.cookie, eve.cookie, cam.cookie, vic.cookie, guestCookieHeader]) {
-      assert.equal(await status(`/api/open-artifacts.artifact?id=${board.id}`, as), 200);
-      assert.equal(await status(`/api/open-artifacts.artifact.share?id=${board.id}`, as), 200);
-      assert.equal(await status(`/api/open-artifacts.artifacts.boot?id=${board.id}`, as), 200);
+      assert.equal(await status(`/api/open-handoff.artifact?id=${board.id}`, as), 200);
+      assert.equal(await status(`/api/open-handoff.artifact.share?id=${board.id}`, as), 200);
+      assert.equal(await status(`/api/open-handoff.artifacts.boot?id=${board.id}`, as), 200);
     }
-    assert.equal(await status(`/api/open-artifacts.artifact?id=${board.id}`, sam.cookie), 404);
-    assert.equal(await status(`/api/open-artifacts.artifact?id=art_0nosuchthing00`, sam.cookie), 404);
-    assert.equal(await status(`/api/open-artifacts.artifact?id=${board.id}`, undefined), 401);
-    assert.equal(await status(`/api/open-artifacts.artifact?id=${open.id}`, undefined), 200);
-    assert.equal(await status(`/api/open-artifacts.artifact?id=${open.id}`, sam.cookie), 200);
-    assert.equal(await status(`/api/open-artifacts.artifact?id=${shut.id}`, eve.cookie), 404);
+    assert.equal(await status(`/api/open-handoff.artifact?id=${board.id}`, sam.cookie), 404);
+    assert.equal(await status(`/api/open-handoff.artifact?id=art_0nosuchthing00`, sam.cookie), 404);
+    assert.equal(await status(`/api/open-handoff.artifact?id=${board.id}`, undefined), 401);
+    assert.equal(await status(`/api/open-handoff.artifact?id=${open.id}`, undefined), 200);
+    assert.equal(await status(`/api/open-handoff.artifact?id=${open.id}`, sam.cookie), 200);
+    assert.equal(await status(`/api/open-handoff.artifact?id=${shut.id}`, eve.cookie), 404);
     // The guest cookie of one artifact opens nothing else.
-    assert.equal(await status(`/api/open-artifacts.artifact?id=${shut.id}`, guestCookieHeader), 401);
+    assert.equal(await status(`/api/open-handoff.artifact?id=${shut.id}`, guestCookieHeader), 401);
   });
 
   it('each role sees its own role in the detail and the boot', async () => {
@@ -74,37 +74,37 @@ describe('app roles', () => {
       [guestCookieHeader, 'commenter'],
     ];
     for (const [as, role] of expected) {
-      const view = (await (await app.fetch(`/api/open-artifacts.artifact?id=${board.id}`, { cookie: as })).json()) as ArtifactView & { bytes: number };
+      const view = (await (await app.fetch(`/api/open-handoff.artifact?id=${board.id}`, { cookie: as })).json()) as ArtifactView & { bytes: number };
       assert.equal(view.role, role);
       assert.equal(view.bytes, 0);
       assert.deepEqual((view as { permissions?: unknown }).permissions, { ask: role === 'owner', export: true });
-      const boot = (await (await app.fetch(`/api/open-artifacts.artifacts.boot?id=${board.id}`, { cookie: as })).json()) as ShellBoot;
+      const boot = (await (await app.fetch(`/api/open-handoff.artifacts.boot?id=${board.id}`, { cookie: as })).json()) as ShellBoot;
       assert.equal(boot.cloud?.role, role);
     }
-    const anon = (await (await app.fetch(`/api/open-artifacts.artifact?id=${open.id}`)).json()) as ArtifactView;
+    const anon = (await (await app.fetch(`/api/open-handoff.artifact?id=${open.id}`)).json()) as ArtifactView;
     assert.equal(anon.role, 'viewer');
   });
 
   it('rename: owner and editors only', async () => {
-    const rename = (as: string, title: string): Promise<number> => status('/api/open-artifacts.artifacts.update', as, { id: board.id, title });
+    const rename = (as: string, title: string): Promise<number> => status('/api/open-handoff.artifacts.update', as, { id: board.id, title });
     assert.equal(await rename(ada.cookie, 'Retro 2'), 200);
     assert.equal(await rename(eve.cookie, 'Retro 3'), 200);
     for (const as of [cam.cookie, vic.cookie, guestCookieHeader]) assert.equal(await rename(as, 'Mine now'), 403);
     assert.equal(await rename(sam.cookie, 'Mine now'), 404);
     assert.equal((await app.catalog.getArtifact(board.id))?.title, 'Retro 3');
     assert.equal(await rename(ada.cookie, '   '), 400);
-    assert.equal(await status('/api/open-artifacts.artifacts.update', ada.cookie, { id: board.id, title: 7 }), 400);
-    assert.equal(await status('/api/open-artifacts.artifacts.update', ada.cookie, { title: 'no id' }), 400);
+    assert.equal(await status('/api/open-handoff.artifacts.update', ada.cookie, { id: board.id, title: 7 }), 400);
+    assert.equal(await status('/api/open-handoff.artifacts.update', ada.cookie, { title: 'no id' }), 400);
     assert.ok(app.heard['artifact-changed'].some((e) => e.id === board.id));
   });
 
   it('pins are per person: any signed-in role may pin, a guest may not, and nobody sees another person\'s pin', async () => {
-    const pin = (as: string, pinned: unknown): Promise<Response> => app.fetch('/api/open-artifacts.artifacts.update', { cookie: as, body: { id: board.id, pinned } });
+    const pin = (as: string, pinned: unknown): Promise<Response> => app.fetch('/api/open-handoff.artifacts.update', { cookie: as, body: { id: board.id, pinned } });
     assert.equal((await pin(vic.cookie, true)).status, 200);
     assert.equal(((await (await pin(cam.cookie, false)).json()) as ArtifactView).pinned, false);
     assert.equal((await pin(guestCookieHeader, true)).status, 403);
     assert.equal((await pin(vic.cookie, 'yes')).status, 400);
-    const listOf = async (as: string): Promise<ArtifactView[]> => ((await (await app.fetch('/api/open-artifacts.artifacts', { cookie: as })).json()) as { artifacts: ArtifactView[] }).artifacts;
+    const listOf = async (as: string): Promise<ArtifactView[]> => ((await (await app.fetch('/api/open-handoff.artifacts', { cookie: as })).json()) as { artifacts: ArtifactView[] }).artifacts;
     assert.equal((await listOf(vic.cookie)).find((a) => a.id === board.id)?.pinned, true);
     assert.equal((await listOf(ada.cookie)).find((a) => a.id === board.id)?.pinned, false);
     assert.equal((await listOf(eve.cookie)).find((a) => a.id === board.id)?.pinned, false);
@@ -114,32 +114,32 @@ describe('app roles', () => {
 
   it('lists each person\'s artifacts with their role; a guest or anonymous visitor has no list', async () => {
     const listOf = async (as: string): Promise<Map<string, string | undefined>> =>
-      new Map(((await (await app.fetch('/api/open-artifacts.artifacts', { cookie: as })).json()) as { artifacts: ArtifactView[] }).artifacts.map((a) => [a.id, a.role]));
+      new Map(((await (await app.fetch('/api/open-handoff.artifacts', { cookie: as })).json()) as { artifacts: ArtifactView[] }).artifacts.map((a) => [a.id, a.role]));
     assert.deepEqual(await listOf(ada.cookie), new Map([[board.id, 'owner'], [open.id, 'owner'], [shut.id, 'owner']]));
     assert.deepEqual(await listOf(eve.cookie), new Map([[board.id, 'editor']]));
     assert.deepEqual(await listOf(cam.cookie), new Map([[board.id, 'commenter']]));
     assert.deepEqual(await listOf(sam.cookie), new Map());
-    assert.equal(await status('/api/open-artifacts.artifacts', guestCookieHeader), 401);
-    assert.equal(await status('/api/open-artifacts.artifacts', undefined), 401);
+    assert.equal(await status('/api/open-handoff.artifacts', guestCookieHeader), 401);
+    assert.equal(await status('/api/open-handoff.artifacts', undefined), 401);
   });
 
   it('download: everyone but a viewer, and a viewer when the owner allows it (the default)', async () => {
-    assert.equal(await status(`/api/open-artifacts.artifact.archive?id=${board.id}`, vic.cookie), 200);
+    assert.equal(await status(`/api/open-handoff.artifact.archive?id=${board.id}`, vic.cookie), 200);
     await app.catalog.setArtifactSettings(board.id, { viewersCanExport: false });
     await app.catalog.setArtifactSettings(open.id, { viewersCanExport: false });
     app.ctx.access.invalidate();
-    const detail = await app.fetch(`/api/open-artifacts.artifact?id=${board.id}`, { cookie: vic.cookie });
+    const detail = await app.fetch(`/api/open-handoff.artifact?id=${board.id}`, { cookie: vic.cookie });
     assert.deepEqual(((await detail.json()) as { permissions: unknown }).permissions, { ask: false, export: false });
-    for (const as of [ada.cookie, eve.cookie, cam.cookie, guestCookieHeader]) assert.equal(await status(`/api/open-artifacts.artifact.archive?id=${board.id}`, as), 200);
-    assert.equal(await status(`/api/open-artifacts.artifact.archive?id=${board.id}`, vic.cookie), 403);
-    assert.equal(await status(`/api/open-artifacts.artifact.archive?id=${open.id}`, undefined), 403);
+    for (const as of [ada.cookie, eve.cookie, cam.cookie, guestCookieHeader]) assert.equal(await status(`/api/open-handoff.artifact.archive?id=${board.id}`, as), 200);
+    assert.equal(await status(`/api/open-handoff.artifact.archive?id=${board.id}`, vic.cookie), 403);
+    assert.equal(await status(`/api/open-handoff.artifact.archive?id=${open.id}`, undefined), 403);
     await app.catalog.setArtifactSettings(board.id, { viewersCanExport: true });
     app.ctx.access.invalidate(board.id);
-    const zip = await app.fetch(`/api/open-artifacts.artifact.archive?id=${board.id}`, { cookie: vic.cookie });
+    const zip = await app.fetch(`/api/open-handoff.artifact.archive?id=${board.id}`, { cookie: vic.cookie });
     assert.equal(zip.status, 200);
     assert.equal(zip.headers.get('content-type'), 'application/zip');
     assert.equal(await zip.text(), 'PK-fake');
-    const head = await app.fetch(`/api/open-artifacts.artifact.archive?id=${board.id}`, { cookie: vic.cookie, method: 'HEAD' });
+    const head = await app.fetch(`/api/open-handoff.artifact.archive?id=${board.id}`, { cookie: vic.cookie, method: 'HEAD' });
     assert.equal(head.status, 200);
     assert.equal(await head.text(), '');
     await app.catalog.setArtifactSettings(board.id, { viewersCanExport: false });
@@ -147,7 +147,7 @@ describe('app roles', () => {
   });
 
   it('ask: the owner, an editor when allowed; it lands in the owner\'s outbox', async () => {
-    const ask = (as: string, text = 'Tidy it'): Promise<number> => status('/api/open-artifacts.artifacts.ask', as, { id: board.id, text });
+    const ask = (as: string, text = 'Tidy it'): Promise<number> => status('/api/open-handoff.artifacts.ask', as, { id: board.id, text });
     assert.equal(await ask(ada.cookie), 200);
     assert.equal(await ask(eve.cookie), 403);
     for (const as of [cam.cookie, vic.cookie, guestCookieHeader]) assert.equal(await ask(as), 403);
@@ -172,14 +172,14 @@ describe('app roles', () => {
 
   it("says what becomes of a request: the owner's computer online or away, else a recent MCP client, else none", async () => {
     const agentOf = async (id: string, as: string): Promise<{ boot: unknown; detail: unknown }> => {
-      const boot = (await (await app.fetch(`/api/open-artifacts.artifacts.boot?id=${id}`, { cookie: as })).json()) as ShellBoot;
-      const detail = (await (await app.fetch(`/api/open-artifacts.artifact?id=${id}`, { cookie: as })).json()) as ArtifactView;
+      const boot = (await (await app.fetch(`/api/open-handoff.artifacts.boot?id=${id}`, { cookie: as })).json()) as ShellBoot;
+      const detail = (await (await app.fetch(`/api/open-handoff.artifact?id=${id}`, { cookie: as })).json()) as ArtifactView;
       return { boot: boot.cloud?.agent, detail: detail.agent };
     };
     const sentIds: string[] = [];
     /** The answer without the request's id (random), which is kept in `sentIds`. */
     const asked = async (): Promise<unknown> => {
-      const { id, ...rest } = (await (await app.fetch('/api/open-artifacts.artifacts.ask', { cookie: ada.cookie, body: { id: board.id, text: 'Tidy it' } })).json()) as { id?: string };
+      const { id, ...rest } = (await (await app.fetch('/api/open-handoff.artifacts.ask', { cookie: ada.cookie, body: { id: board.id, text: 'Tidy it' } })).json()) as { id?: string };
       sentIds.push(id ?? '');
       return rest;
     };
@@ -197,7 +197,7 @@ describe('app roles', () => {
     // Each answer named its request, and the artifact says by that name where it stands: to those who may ask, only.
     assert.equal(new Set(sentIds).size, 3);
     assert.ok(sentIds.every((id) => /^ask_[\w-]{8,}$/.test(id)), sentIds.join(' '));
-    const requestsOf = async (as: string): Promise<ArtifactView['requests']> => ((await (await app.fetch(`/api/open-artifacts.artifact?id=${board.id}`, { cookie: as })).json()) as ArtifactView).requests?.filter((r) => sentIds.includes(r.id));
+    const requestsOf = async (as: string): Promise<ArtifactView['requests']> => ((await (await app.fetch(`/api/open-handoff.artifact?id=${board.id}`, { cookie: as })).json()) as ArtifactView).requests?.filter((r) => sentIds.includes(r.id));
     assert.deepEqual((await requestsOf(ada.cookie))?.map((r) => `${r.id} ${r.state}`).sort(), sentIds.map((id) => `${id} waiting`).sort());
     assert.equal(await requestsOf(cam.cookie), undefined, 'a commenter sends none and reads none');
     // What was typed (and answered, #228) is the owner's to read: not an editor's, nor a site admin's, whose role is owner everywhere.
@@ -218,44 +218,44 @@ describe('app roles', () => {
     const recent = { state: 'mcp', name: 'ChatGPT' };
     assert.deepEqual(await agentOf(solo.id, sam.cookie), { boot: recent, detail: recent });
     // The list does not ask (one presence lookup per artifact would grow with the list).
-    const listed = ((await (await app.fetch('/api/open-artifacts.artifacts', { cookie: sam.cookie })).json()) as { artifacts: ArtifactView[] }).artifacts;
+    const listed = ((await (await app.fetch('/api/open-handoff.artifacts', { cookie: sam.cookie })).json()) as { artifacts: ArtifactView[] }).artifacts;
     assert.ok(listed.every((a) => a.agent === undefined));
   });
 
   it('sharing changes: only the owner signed in as a person (not their agent, not an editor)', async () => {
     const change = { id: board.id, settings: { viewersCanExport: false } };
-    assert.equal(await status('/api/open-artifacts.artifact.share', ada.cookie, change), 200);
-    for (const as of [eve.cookie, cam.cookie, vic.cookie, guestCookieHeader]) assert.equal(await status('/api/open-artifacts.artifact.share', as, change), 403);
+    assert.equal(await status('/api/open-handoff.artifact.share', ada.cookie, change), 200);
+    for (const as of [eve.cookie, cam.cookie, vic.cookie, guestCookieHeader]) assert.equal(await status('/api/open-handoff.artifact.share', as, change), 403);
     // An agent token is not a browser's credential: refused before any role is looked at (see app-bearer.test.ts).
-    const agent = await app.fetch('/api/open-artifacts.artifact.share', { body: change, origin: null, headers: { authorization: `Bearer ${agentBearer}` } });
+    const agent = await app.fetch('/api/open-handoff.artifact.share', { body: change, origin: null, headers: { authorization: `Bearer ${agentBearer}` } });
     assert.equal(agent.status, 401);
-    const read = await app.fetch(`/api/open-artifacts.artifact?id=${board.id}`, { headers: { authorization: `Bearer ${agentBearer}` } });
+    const read = await app.fetch(`/api/open-handoff.artifact?id=${board.id}`, { headers: { authorization: `Bearer ${agentBearer}` } });
     assert.equal(read.status, 401);
-    const bad = await app.fetch(`/api/open-artifacts.artifact?id=${board.id}`, { headers: { authorization: 'Bearer nope' }, cookie: ada.cookie });
+    const bad = await app.fetch(`/api/open-handoff.artifact?id=${board.id}`, { headers: { authorization: 'Bearer nope' }, cookie: ada.cookie });
     assert.equal(bad.status, 401);
   });
 
   it('trash and restore: the owner only; a trashed artifact is gone for everyone else', async () => {
     const victim = await app.artifact(ada.user, { title: 'Victim', generalAccess: 'link' });
     await app.catalog.upsertGrant({ artifactId: victim.id, subjectKind: 'user', subject: eve.user.id, role: 'editor', createdBy: ada.user.id });
-    assert.equal(await status('/api/open-artifacts.artifacts.delete', eve.cookie, { id: victim.id }), 403);
-    const done = await app.fetch('/api/open-artifacts.artifacts.delete', { cookie: ada.cookie, body: { id: victim.id } });
+    assert.equal(await status('/api/open-handoff.artifacts.delete', eve.cookie, { id: victim.id }), 403);
+    const done = await app.fetch('/api/open-handoff.artifacts.delete', { cookie: ada.cookie, body: { id: victim.id } });
     assert.deepEqual(await done.json(), { deleted: victim.id, folderKept: '' });
     assert.ok(app.refreshed.includes(victim.id));
     assert.ok(app.heard['access-changed'].some((e) => e.id === victim.id));
-    assert.equal(await status(`/api/open-artifacts.artifact?id=${victim.id}`, eve.cookie), 404);
-    assert.equal(await status(`/api/open-artifacts.artifact?id=${victim.id}`, ada.cookie), 404);
-    const trash = ((await (await app.fetch('/api/open-artifacts.artifacts?trashed=1', { cookie: ada.cookie })).json()) as { artifacts: ArtifactView[] }).artifacts;
+    assert.equal(await status(`/api/open-handoff.artifact?id=${victim.id}`, eve.cookie), 404);
+    assert.equal(await status(`/api/open-handoff.artifact?id=${victim.id}`, ada.cookie), 404);
+    const trash = ((await (await app.fetch('/api/open-handoff.artifacts?trashed=1', { cookie: ada.cookie })).json()) as { artifacts: ArtifactView[] }).artifacts;
     const trashedView = trash.find((a) => a.id === victim.id);
     assert.ok(trashedView);
     // The trash list says when each one went (the page counts the days left from it).
     assert.equal(typeof trashedView.trashedAt, 'string');
     assert.equal(trashedView.trashedAt, (await app.catalog.getArtifact(victim.id))?.trashedAt);
-    assert.ok(!((await (await app.fetch('/api/open-artifacts.artifacts', { cookie: ada.cookie })).json()) as { artifacts: ArtifactView[] }).artifacts.some((a) => a.id === victim.id));
-    assert.ok(!((await (await app.fetch('/api/open-artifacts.artifacts', { cookie: ada.cookie })).json()) as { artifacts: ArtifactView[] }).artifacts.some((a) => 'trashedAt' in a));
-    assert.equal(await status('/api/open-artifacts.artifacts.restore', eve.cookie, { id: victim.id }), 404);
-    assert.equal(await status('/api/open-artifacts.artifacts.restore', ada.cookie, { id: victim.id }), 200);
-    assert.equal(await status(`/api/open-artifacts.artifact?id=${victim.id}`, eve.cookie), 200);
+    assert.ok(!((await (await app.fetch('/api/open-handoff.artifacts', { cookie: ada.cookie })).json()) as { artifacts: ArtifactView[] }).artifacts.some((a) => a.id === victim.id));
+    assert.ok(!((await (await app.fetch('/api/open-handoff.artifacts', { cookie: ada.cookie })).json()) as { artifacts: ArtifactView[] }).artifacts.some((a) => 'trashedAt' in a));
+    assert.equal(await status('/api/open-handoff.artifacts.restore', eve.cookie, { id: victim.id }), 404);
+    assert.equal(await status('/api/open-handoff.artifacts.restore', ada.cookie, { id: victim.id }), 200);
+    assert.equal(await status(`/api/open-handoff.artifact?id=${victim.id}`, eve.cookie), 200);
   });
 
   describe('boots', () => {
@@ -276,7 +276,7 @@ describe('app roles', () => {
       assert.equal(boot.userName, 'Ada');
       assert.equal(boot.typeServer, undefined);
       assert.ok(boot.page?.startsWith(`http://${board.id.replace('_', '-')}.content.localhost:4900/whiteboard/`), boot.page ?? '');
-      assert.ok(boot.page?.endsWith(`?open_artifacts_shell=${encodeURIComponent(app.config.appOrigin)}`));
+      assert.ok(boot.page?.endsWith(`?open_handoff_shell=${encodeURIComponent(app.config.appOrigin)}`));
       // How the platform serves the events is checked by each platform's tests.
       const { eventSocket: _, ...cloud } = boot.cloud!;
       assert.deepEqual(cloud, {
@@ -322,10 +322,10 @@ describe('app roles', () => {
       assert.equal(anon.status, 303);
       assert.equal(anon.headers.get('location'), `/auth/sign-in?return_to=%2Fa%2F${shut.id}`);
       // The way back to the person's computer, which its daemon put on the address, is still there after the sign-in.
-      const back = 'open_artifacts_here=http%3A%2F%2F127.0.0.1%3A4800&open_artifacts_here_key=abc';
+      const back = 'open_handoff_here=http%3A%2F%2F127.0.0.1%3A4800&open_handoff_here_key=abc';
       const from = await app.fetch(`/a/${shut.id}?${back}&other=1`);
       assert.equal(new URL(from.headers.get('location')!, app.config.appOrigin).searchParams.get('return_to'), `/a/${shut.id}?${back}`);
-      const elsewhere = await app.fetch(`/a/${shut.id}?open_artifacts_here=https%3A%2F%2Fevil.example`);
+      const elsewhere = await app.fetch(`/a/${shut.id}?open_handoff_here=https%3A%2F%2Fevil.example`);
       assert.equal(elsewhere.headers.get('location'), `/auth/sign-in?return_to=%2Fa%2F${shut.id}`);
       const real = await app.fetch(`/a/${shut.id}`, { cookie: sam.cookie });
       const fake = await app.fetch('/a/art_0nosuchthing00', { cookie: sam.cookie });
@@ -347,14 +347,14 @@ describe('app roles', () => {
       const odd = await app.artifact(ada.user, { type: 'sheets', title: 'Sheet' });
       const { boot } = await shell(odd.id, ada.cookie);
       assert.equal(boot.problem, 'The sheets type is not installed on this host.');
-      const view = (await (await app.fetch(`/api/open-artifacts.artifact?id=${odd.id}`, { cookie: ada.cookie })).json()) as ArtifactView;
+      const view = (await (await app.fetch(`/api/open-handoff.artifact?id=${odd.id}`, { cookie: ada.cookie })).json()) as ArtifactView;
       assert.equal(view.typeMissing, true);
     });
 
     it('home: the account part only; anonymous and guests go to sign-in', async () => {
       const home = await app.fetch('/', { cookie: eve.cookie });
       assert.equal(home.status, 200);
-      const boot = bootOf(await home.text(), '__OPEN_ARTIFACTS_HOME__') as HomeBoot;
+      const boot = bootOf(await home.text(), '__OPEN_HANDOFF_HOME__') as HomeBoot;
       // What is the platform's own (the Node host's, the Worker's) is checked by each platform's tests.
       const { trashDays, limits, eventSocket: _, ...account } = boot.cloud ?? {};
       assert.deepEqual(account, {
@@ -381,7 +381,7 @@ it('on one domain only an admin gets the built-in editors, without a published t
     env: { OA_APP_ORIGIN: 'http://app.oa.localhost:4900', OA_CONTENT_ORIGIN: 'http://{id}.oa.localhost:4900', OA_CONTENT_SAME_SITE: 'true', OA_TYPES_PUBLISH: 'admins' },
   });
   try {
-    const home = async (cookie: string) => (bootOf(await (await app.fetch('/', { cookie })).text(), '__OPEN_ARTIFACTS_HOME__') as HomeBoot).cloud!;
+    const home = async (cookie: string) => (bootOf(await (await app.fetch('/', { cookie })).text(), '__OPEN_HANDOFF_HOME__') as HomeBoot).cloud!;
     const admin = await app.person('Admin', 'admin@example.com', { siteRole: 'admin' });
     const member = await app.person('Member');
     const cloud = await home(admin.cookie);
@@ -415,9 +415,9 @@ describe('the lists read the person again', () => {
       const folder = await app.catalog.createFolder({ name: 'Plans', createdBy: bob.user.id });
       await app.catalog.upsertFolderGrant({ folderId: folder.id, subjectKind: 'user', subject: root.user.id, role: 'viewer', createdBy: bob.user.id });
 
-      const artifacts = (await (await app.fetch('/api/open-artifacts.artifacts', { cookie: root.cookie })).json()) as { artifacts: ArtifactView[] };
+      const artifacts = (await (await app.fetch('/api/open-handoff.artifacts', { cookie: root.cookie })).json()) as { artifacts: ArtifactView[] };
       assert.deepEqual(artifacts.artifacts.map((view) => [view.title, view.role]), [['Shared', 'owner']]);
-      const folders = (await (await app.fetch('/api/open-artifacts.folders', { cookie: root.cookie })).json()) as { folders: Array<{ id: string; role: string }> };
+      const folders = (await (await app.fetch('/api/open-handoff.folders', { cookie: root.cookie })).json()) as { folders: Array<{ id: string; role: string }> };
       assert.deepEqual(folders.folders.map((view) => [view.id, view.role]), [[folder.id, 'owner']]);
     } finally {
       await app.close();
@@ -471,10 +471,10 @@ describe("the boot's agent", () => {
       const ed = await app.person('Ed');
       const board = await app.artifact(ada.user, { title: 'Board' });
       await app.catalog.upsertGrant({ artifactId: board.id, subjectKind: 'user', subject: ed.user.id, role: 'editor', createdBy: ada.user.id });
-      await app.catalog.issueAgentToken({ userId: ada.user.id, label: 'Laptop', harness: 'open-artifacts', scopes: ['link'], accessTtlMs: 3600_000 });
+      await app.catalog.issueAgentToken({ userId: ada.user.id, label: 'Laptop', harness: 'open-handoff', scopes: ['link'], accessTtlMs: 3600_000 });
       const seen = async (cookie: string) => {
         const { agentName, cloud } = bootOf(await (await app.fetch(`/a/${board.id}`, { cookie })).text()) as ShellBoot;
-        const { agent } = (await (await app.fetch(`/api/open-artifacts.artifact?id=${board.id}`, { cookie })).json()) as { agent: unknown };
+        const { agent } = (await (await app.fetch(`/api/open-handoff.artifact?id=${board.id}`, { cookie })).json()) as { agent: unknown };
         assert.deepEqual(agent, cloud?.agent, 'asked again, it is the same');
         return { agentName, agent };
       };
@@ -504,7 +504,7 @@ describe("the boot's agent", () => {
       const ed = await app.person('Ed');
       const board = await app.artifact(ada.user, { title: 'Board' });
       await app.catalog.upsertGrant({ artifactId: board.id, subjectKind: 'user', subject: ed.user.id, role: 'editor', createdBy: ada.user.id });
-      const open = (cookie: string | undefined, body: Record<string, unknown> = {}) => app.fetch('/api/open-artifacts.artifacts.open_session', { ...(cookie ? { cookie } : {}), body: { id: board.id, ...body } });
+      const open = (cookie: string | undefined, body: Record<string, unknown> = {}) => app.fetch('/api/open-handoff.artifacts.open_session', { ...(cookie ? { cookie } : {}), body: { id: board.id, ...body } });
       const queued = async () => (await app.catalog.listOutbox(ada.user.id)).map((row) => [row.kind, row.payload]);
       await app.catalog.reportAgents(ada.user.id, [{ artifactId: board.id, name: 'Claude', wakesIdle: false, unowned: false, opens: true, newIn: 'Claude Desktop' }]);
       assert.equal((await open(ada.cookie)).status, 409, 'not connected');

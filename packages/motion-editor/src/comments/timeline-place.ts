@@ -4,7 +4,7 @@
  */
 
 import { create } from 'zustand';
-import { PIN_SIZE, type PinBox } from '@openartifactsai/editor-kit';
+import { PIN_SIZE, type PinBox } from '@openhandoff/editor-kit';
 import type { VideoAnchor } from './anchor-place.ts';
 
 /** The scene cards are on the page. */

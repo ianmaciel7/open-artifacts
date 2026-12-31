@@ -19,7 +19,7 @@ export function samplePage(name) {
 }
 
 /**
- * Writes a static user type `note` into the types folder `types` (OPEN_ARTIFACTS_USER_TYPES), whose artifacts start as
+ * Writes a static user type `note` into the types folder `types` (OPEN_HANDOFF_USER_TYPES), whose artifacts start as
  * the page `name`: an artifact that needs no type server and no built type. Returns the type's folder.
  */
 export function writeNoteType(types, name) {

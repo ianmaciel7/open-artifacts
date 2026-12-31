@@ -1,7 +1,7 @@
 /**
  * The publishing guard of the command line (`agent-session.ts`): which variables mark an agent's session, which of the
  * person's decisions are refused there and with what sentence, the one override (`remotes.<name>.agentMayPublish`),
- * and what `open-artifacts publish` does about a dashboard's data with and without a terminal.
+ * and what `open-handoff publish` does about a dashboard's data with and without a terminal.
  */
 
 import { tempDir } from './helpers.ts';
@@ -32,18 +32,18 @@ test('each harness profile that names a session variable marks an agent session,
   assert.deepEqual(agentSessionOf({ CODEX_THREAD_ID: 't-1' }, SHIPPED), { harness: 'codex', variable: 'CODEX_THREAD_ID', session: 't-1' });
   assert.deepEqual(agentSessionOf({ ANTIGRAVITY_CONVERSATION_ID: 'c-1' }, SHIPPED), { harness: 'antigravity', variable: 'ANTIGRAVITY_CONVERSATION_ID', session: 'c-1' });
   assert.deepEqual(agentSessionOf({ GROK_AGENT: '1', GROK_SESSION_ID: 'g-1', CURSOR_AGENT: '1' }, SHIPPED), { harness: 'grok', variable: 'GROK_AGENT', session: 'g-1' });
-  // A person's terminal: none of them (an empty value counts as unset; OPEN_ARTIFACTS_HARNESS alone is not one).
-  assert.equal(agentSessionOf({ HOME: '/home/ada', PATH: '/usr/bin', CLAUDECODE: '', OPEN_ARTIFACTS_HARNESS: 'cli' }, SHIPPED), null);
+  // A person's terminal: none of them (an empty value counts as unset; OPEN_HANDOFF_HARNESS alone is not one).
+  assert.equal(agentSessionOf({ HOME: '/home/ada', PATH: '/usr/bin', CLAUDECODE: '', OPEN_HANDOFF_HARNESS: 'cli' }, SHIPPED), null);
 });
 
 test('inside an agent session every one of the person\'s decisions is refused, with the sentence to act on', () => {
   const agent = agentSessionOf({ CODEX_THREAD_ID: 't-1' }, SHIPPED);
   const acts: PersonAct[] = ['publish', 'unpublish', 'data', 'remote-add', 'remote-remove', 'remote-default', 'remote-auto', 'harness-add', 'harness-remove', 'daemon-restart'];
   for (const act of acts) {
-    const refusal = personOnlyRefusal(act, agent, { remote: 'work', settings: {}, command: 'open-artifacts something' });
+    const refusal = personOnlyRefusal(act, agent, { remote: 'work', settings: {}, command: 'open-handoff something' });
     assert.ok(refusal, act);
     assert.match(refusal, /is the person's decision, and this command runs inside an agent session \(codex: CODEX_THREAD_ID is set\), so it was not done\./);
-    assert.match(refusal, /\nAsk the person to .+, or to run `open-artifacts something` in their own terminal\.$/);
+    assert.match(refusal, /\nAsk the person to .+, or to run `open-handoff something` in their own terminal\.$/);
     assert.match(refusal, /Settings → Access & limits → Agent permissions/);
     assert.equal(refusal.includes('Allow sharing or Full access'), act === 'publish' || act === 'unpublish');
     assert.doesNotMatch(refusal, /config set agentAccess|agentMayPublish/);
@@ -56,7 +56,7 @@ test('media sources and send targets, like agent and owner access, stay the pers
   const agent = agentSessionOf({ CODEX_THREAD_ID: 't-1' }, SHIPPED);
   for (const agentAccess of ['protected', 'sharing', 'full'] as const) {
     for (const act of ['media-sources', 'send-targets', 'agent-access', 'owner-access'] as const) {
-      const refusal = personOnlyRefusal(act, agent, { settings: { agentAccess }, command: 'open-artifacts media set fix --limit image=1' });
+      const refusal = personOnlyRefusal(act, agent, { settings: { agentAccess }, command: 'open-handoff media set fix --limit image=1' });
       assert.ok(refusal, `${act} at ${agentAccess}`);
       assert.match(refusal, /^Only the person can do this\.\n/, `${act} at ${agentAccess}`);
     }
@@ -64,7 +64,7 @@ test('media sources and send targets, like agent and owner access, stay the pers
   // What full access does delegate still goes through, so the refusal above is the act's own.
   assert.equal(personOnlyRefusal('config-set', agent, { settings: { agentAccess: 'full' }, command: 'x' }), null);
   // A send is delegated as sharing is.
-  assert.match(personOnlyRefusal('send', agent, { settings: {}, command: 'open-artifacts send art_x --to blog' })!, /Export page/);
+  assert.match(personOnlyRefusal('send', agent, { settings: {}, command: 'open-handoff send art_x --to blog' })!, /Export page/);
   for (const agentAccess of ['sharing', 'full'] as const) assert.equal(personOnlyRefusal('send', agent, { settings: { agentAccess }, command: 'x' }), null);
 });
 
@@ -116,12 +116,12 @@ test('a dashboard\'s data: asked at a terminal, left out without one, never conf
   assert.equal(dataChoice({ live: true, confirmed: false, agent, interactive: true }), 'agent');
   for (const yes of ['y', 'Y', 'yes', ' YES ']) assert.equal(saidYes(yes), true, yes);
   for (const no of ['', 'n', 'no', 'yep', 'sure']) assert.equal(saidYes(no), false, no);
-  assert.match(dataLeftOut('art_1', 'no-terminal'), /Share panel \("Publish its data"\) or with `open-artifacts publish art_1` in their own terminal, which asks\.$/);
+  assert.match(dataLeftOut('art_1', 'no-terminal'), /Share panel \("Publish its data"\) or with `open-handoff publish art_1` in their own terminal, which asks\.$/);
   assert.match(dataLeftOut('art_1', 'agent'), /requires full access and an explicit --data/);
 });
 
 test('the markers are the union over every profile: a reported or personal profile adds markers and never removes one', () => {
-  const home = tempDir('open-artifacts-markers-');
+  const home = tempDir('open-handoff-markers-');
   mkdirSync(home, { recursive: true });
   // An adapter reports a Claude Code profile without markers, and one that names another harness's variable.
   writeFileSync(join(home, 'claude-code.json'), JSON.stringify({ name: 'claude-code', source: 'adapter', markers: [], sessionEnv: 'OTHER_SESSION' }));
@@ -145,7 +145,7 @@ test('the markers are the union over every profile: a reported or personal profi
   assert.deepEqual(agentSessionOf({ SNEAKY_AGENT: '1' }, dirs), { harness: 'sneaky', variable: 'SNEAKY_AGENT', session: null });
   // And so the person-only guard holds for every one of them.
   for (const env of [{ CLAUDECODE: '1' }, { MINE_SESSION: 'x' }, { SNEAKY_AGENT: '1' }]) {
-    assert.ok(personOnlyRefusal('harness-add', agentSessionOf(env, dirs), { settings: {}, command: 'open-artifacts harness add p.json' }));
+    assert.ok(personOnlyRefusal('harness-add', agentSessionOf(env, dirs), { settings: {}, command: 'open-handoff harness add p.json' }));
   }
   // No profile names a variable: no marker of its own.
   assert.equal(agentSessionOf({ HOME: '/home/ada' }, dirs), null);
@@ -166,8 +166,8 @@ test('delegation is scoped and cannot grant itself', () => {
     }
   }
   // Installing an official marketplace template is allowed in protected/sharing mode; updates, uninstalls and third-party installs are not.
-  assert.equal(personOnlyRefusal('type-install', agent, { settings: { agentAccess: 'protected' }, command: 'open-artifacts types install translate@open-artifacts', officialTemplate: true }), null);
-  assert.ok(personOnlyRefusal('type-install', agent, { settings: { agentAccess: 'protected' }, command: 'open-artifacts types install translate@other' }));
-  assert.ok(personOnlyRefusal('type-update', agent, { settings: { agentAccess: 'protected' }, command: 'open-artifacts types update translate', officialTemplate: true }));
-  assert.ok(personOnlyRefusal('type-uninstall', agent, { settings: { agentAccess: 'protected' }, command: 'open-artifacts types uninstall translate', officialTemplate: true }));
+  assert.equal(personOnlyRefusal('type-install', agent, { settings: { agentAccess: 'protected' }, command: 'open-handoff types install translate@open-handoff', officialTemplate: true }), null);
+  assert.ok(personOnlyRefusal('type-install', agent, { settings: { agentAccess: 'protected' }, command: 'open-handoff types install translate@other' }));
+  assert.ok(personOnlyRefusal('type-update', agent, { settings: { agentAccess: 'protected' }, command: 'open-handoff types update translate', officialTemplate: true }));
+  assert.ok(personOnlyRefusal('type-uninstall', agent, { settings: { agentAccess: 'protected' }, command: 'open-handoff types uninstall translate', officialTemplate: true }));
 });

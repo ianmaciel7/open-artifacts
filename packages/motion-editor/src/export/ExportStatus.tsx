@@ -1,6 +1,6 @@
 /** The export dialog past its picks: the progress, what was saved, a file kept after its save failed, and what went wrong. */
 
-import { announce } from '@openartifactsai/editor-kit';
+import { announce } from '@openhandoff/editor-kit';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { formatPlaybackTime } from '../transport/time-format.ts';
 import { useWorking } from '../stores/working.ts';

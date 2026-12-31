@@ -1,11 +1,11 @@
 {
-  "name": "open-artifacts",
+  "name": "open-handoff",
   "interface": {
-    "displayName": "Open Artifacts"
+    "displayName": "Open Handoff"
   },
   "plugins": [
     {
-      "name": "open-artifacts",
+      "name": "open-handoff",
       "source": {
         "source": "local",
         "path": "./codex"

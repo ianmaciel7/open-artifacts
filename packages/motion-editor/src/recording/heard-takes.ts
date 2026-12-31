@@ -3,7 +3,7 @@
  * words they keep are timed to it. Listening gives up after a while; then the words share the take evenly.
  */
 
-import type { SpeechSpan } from '@openartifactsai/motion-core';
+import type { SpeechSpan } from '@openhandoff/motion-core';
 import { hearSpeech } from '../clips/speech.ts';
 
 const heard = new Map<string, Promise<SpeechSpan[]>>();

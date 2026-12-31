@@ -54,7 +54,7 @@ describe('editing text through a Motion reload', { skip: browserOff || !findChro
     const { dir } = install(typePath('motion'), 'motion');
     root = path.join(tmpDir('resume-work'), 'terminal');
     run = cli(dir, {
-      HOME: tmpDir('resume-home'), OPEN_ARTIFACTS_TYPE_SERVER_HOME: tmpDir('resume-state'), OPEN_ARTIFACTS_USER: 'Tester',
+      HOME: tmpDir('resume-home'), OPEN_HANDOFF_TYPE_SERVER_HOME: tmpDir('resume-state'), OPEN_HANDOFF_USER: 'Tester',
     });
     const film = {
       v: 1, stage: 'final', prompt: '2', width: 960, height: 540, fps: 30, background: '#23334a',
@@ -80,7 +80,7 @@ describe('editing text through a Motion reload', { skip: browserOff || !findChro
     }
     const open = await run.json(['open', root, '--type', 'motion', '--title', 'Terminal', '--json']);
     const flags = { smoothRestart: true, titles: true, layers: true };
-    browser = await launch({ initialStorage: { 'open-artifacts.video.flags': JSON.stringify(flags) } });
+    browser = await launch({ initialStorage: { 'open-handoff.video.flags': JSON.stringify(flags) } });
     page = await browser.load(new URL('index.html', open.url).href, { ready });
   });
 

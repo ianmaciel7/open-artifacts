@@ -4,7 +4,7 @@
  */
 
 import { uiText } from '../i18n/locale.ts';
-import { boardsOnPage, type Canvas, type Rect } from '@openartifactsai/design-core';
+import { boardsOnPage, type Canvas, type Rect } from '@openhandoff/design-core';
 import { readingOrder } from './prototype-screens.ts';
 
 /** The framed artboards of a page in reading order: the ones a step goes through. */

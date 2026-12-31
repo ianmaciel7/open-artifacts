@@ -1,7 +1,7 @@
 /** The dialog that adds a YouTube video by its link, or changes the link of one in the doc. */
-import { youtubeLinkOf } from '@openartifactsai/docs-core';
-import { Button, cn, Dialog, isComposingKey, TextInput } from '@openartifactsai/ui';
-import { uiText } from '@openartifactsai/ui/language';
+import { youtubeLinkOf } from '@openhandoff/docs-core';
+import { Button, cn, Dialog, isComposingKey, TextInput } from '@openhandoff/ui';
+import { uiText } from '@openhandoff/ui/language';
 import { type KeyboardEvent, type ReactNode, useEffect, useRef, useState } from 'react';
 import { currentView } from '../editor/format.ts';
 import { getImages, setImages, useImages } from './store.ts';

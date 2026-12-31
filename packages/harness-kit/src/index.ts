@@ -1,5 +1,5 @@
 /**
- * `@openartifactsai/harness-kit`: how an agent app connects to Open Artifacts.
+ * `@openhandoff/harness-kit`: how an agent app connects to Open Handoff.
  *
  * `createHarness` is the whole adapter for most apps: it finds or starts the daemon, keeps the Harness API
  * connection, hands messages to sessions and pages to the app's UI. `HarnessClient` is the connection under it, for an
@@ -10,11 +10,9 @@
  * names before 0.23 that are still read: `adoptLegacyEnv`, `resolveHome`; also exported here).
  */
 
-export { APP_PID_VARIABLE, api, daemonHealth, daemonStartPlan, defaultDaemonBin, ensureDaemon, findDaemon, isOlderVersion, macLaunchdSession, openArtifactsHome, readDaemon, restartDaemon, startDaemonProcess, stopDaemon, usableDaemonSession, type ApiOptions, type DaemonExitSource, type DaemonSpawn, type DaemonStart, type DaemonStartPlan, type EnsureDaemonOptions, type RestartDaemonOptions, type RestartDaemonResult, type StopDaemonOptions } from './daemon.ts';
+export { APP_PID_VARIABLE, api, daemonHealth, daemonStartPlan, defaultDaemonBin, ensureDaemon, findDaemon, isOlderVersion, macLaunchdSession, openHandoffHome, readDaemon, restartDaemon, startDaemonProcess, stopDaemon, usableDaemonSession, type ApiOptions, type DaemonExitSource, type DaemonSpawn, type DaemonStart, type DaemonStartPlan, type EnsureDaemonOptions, type RestartDaemonOptions, type RestartDaemonResult, type StopDaemonOptions } from './daemon.ts';
 export {
   LEGACY_PROTOCOLS,
-  LEGACY_RUNTIME,
-  LEGACY_RUNTIME_VARIABLES,
   RUNTIME_ENTRY,
   compareVersions,
   coversTypes,
@@ -49,33 +47,27 @@ export {
   DEFAULT_HOME,
   DEFAULT_HOME_WORKSPACE,
   ENV_PREFIX,
-  LEGACY_ENV_PREFIX,
-  LEGACY_HOME,
-  LEGACY_HOME_WORKSPACE,
-  adoptLegacyEnv,
   defaultHomeWorkspace,
   envValue,
   expandUserHome,
   homeFromEnv,
-  legacyEnvName,
   resolveHome,
   resolveHomeDetail,
-  withLegacyEnv,
   type HomeChoice,
   type HomeResolution,
   type ResolveHomeOptions,
 } from './legacy.ts';
-/** `OPEN_ARTIFACTS_PLUGIN=off`: for a session of another agent app you start, whose own Open Artifacts plugin must stay out. */
+/** `OPEN_HANDOFF_PLUGIN=off`: for a session of another agent app you start, whose own Open Handoff plugin must stay out. */
 export { PLUGIN_SWITCH, pluginOff } from './plugin-switch.ts';
-/** `OPEN_ARTIFACTS_LOADING`: whether sessions have the artifact tools from their start or when they first need them. */
+/** `OPEN_HANDOFF_LOADING`: whether sessions have the artifact tools from their start or when they first need them. */
 export { DEFAULT_LOADING, LOADING_VARIABLE, toolLoading, type ToolLoadingOptions } from './tool-loading.ts';
 export { declareHost, hostDigest, type HostDeclaration } from './host.ts';
 export type { HarnessTemplates, TemplateCreate, TemplateCreated, TemplateFile, TemplateForm, TemplateInstalled } from './templates.ts';
 /** A template's start form, for an app that draws it: what is on screen, what is missing, the prompt it makes. */
-export { fileSizeText, initialStartForm, selectStartPrompt, startFormLayout, startFormProblems, startFormView, startPromptText, startPromptWords } from '@openartifactsai/protocol';
+export { fileSizeText, initialStartForm, selectStartPrompt, startFormLayout, startFormProblems, startFormView, startPromptText, startPromptWords } from '@openhandoff/protocol';
 /** What to call the template an artifact was made with, in the language your app shows. */
-export { templateNameIn } from '@openartifactsai/protocol';
-export type { EmbeddingHost, GalleryEntry, HostMarketplace, HostPlace, InstallAnswer, InstallAnswered, InstallRequest, MarketplaceView, StartField, StartFormLayout, StartFormState, StartFormView, StartProblem, ThirdPartyLevel, TypePackagePreview, TypeView } from '@openartifactsai/protocol';
+export { templateNameIn } from '@openhandoff/protocol';
+export type { EmbeddingHost, GalleryEntry, HostMarketplace, HostPlace, InstallAnswer, InstallAnswered, InstallRequest, MarketplaceView, StartField, StartFormLayout, StartFormState, StartFormView, StartProblem, ThirdPartyLevel, TypePackagePreview, TypeView } from '@openhandoff/protocol';
 export { HarnessClient, NO_REPLY, type ClientCallHandlers, type HarnessClientOptions, type HarnessConnectionState, type HelloExtras } from './client.ts';
 export {
   KIT,
@@ -100,15 +92,15 @@ export {
   type WakeAnswer,
 } from './harness.ts';
 /** The shapes of `sample.create` (a page's model round answered by the app's own model). */
-export type { AdapterSampleCaps, HarnessSampleCancel, HarnessSampleCreateParams, HarnessSampleCreateResult, HarnessSampleDelta, SampleRoundStop, SampleTokenUsage, SampleToolCall, SampleToolSpec, SampleTurn } from '@openartifactsai/protocol';
-export type { RuntimeStatus, RuntimeUpdateResult } from '@openartifactsai/protocol';
+export type { AdapterSampleCaps, HarnessSampleCancel, HarnessSampleCreateParams, HarnessSampleCreateResult, HarnessSampleDelta, SampleRoundStop, SampleTokenUsage, SampleToolCall, SampleToolSpec, SampleTurn } from '@openhandoff/protocol';
+export type { RuntimeStatus, RuntimeUpdateResult } from '@openhandoff/protocol';
 export { MCP_REFUSAL_CODES, type McpCallContext, type McpOptions } from './mcp.ts';
 export { mediaCapsOf, type MediaKindOptions, type MediaOptions, type MediaRunContext, type MediaRunInput, type MediaRunResult } from './media.ts';
-export { MEDIA_REFUSAL_CODES } from '@openartifactsai/protocol';
-export type { AdapterMediaCaps, HarnessMediaCancel, HarnessMediaCreateParams, HarnessMediaCreateResult, HarnessMediaInput, HarnessMediaProgress, HarnessMediaPut, ImageRequest, MediaCommandFile, MediaImageCaps, MediaKind, MediaSpeechCaps, MediaTranscriptCaps, MediaVoice, SpeechRequest, TranscriptRequest } from '@openartifactsai/protocol';
-export type { HarnessMcpCallToolParams, HarnessMcpListToolsParams, HarnessMcpListToolsResult, HarnessMcpServer, PageMcpToolResult } from '@openartifactsai/protocol';
+export { MEDIA_REFUSAL_CODES } from '@openhandoff/protocol';
+export type { AdapterMediaCaps, HarnessMediaCancel, HarnessMediaCreateParams, HarnessMediaCreateResult, HarnessMediaInput, HarnessMediaProgress, HarnessMediaPut, ImageRequest, MediaCommandFile, MediaImageCaps, MediaKind, MediaSpeechCaps, MediaTranscriptCaps, MediaVoice, SpeechRequest, TranscriptRequest } from '@openhandoff/protocol';
+export type { HarnessMcpCallToolParams, HarnessMcpListToolsParams, HarnessMcpListToolsResult, HarnessMcpServer, PageMcpToolResult } from '@openhandoff/protocol';
 /** The shapes of `session.start` and `session.models` (a new session of the app, and the models it can run on). */
-export type { SessionModelChoice, SessionModelEffort, SessionModelsResult, SessionStartParams, SessionStartResult } from '@openartifactsai/protocol';
+export type { SessionModelChoice, SessionModelEffort, SessionModelsResult, SessionStartParams, SessionStartResult } from '@openhandoff/protocol';
 /**
  * A wake's structured copy: `source.requests[]` carry `userText` and `selectionSnapshot` (`wake.request.parts`);
  * `source.threads[]` and `source.requests[]` of a comment carry its number `n`, its `target` and `space`, its newest
@@ -125,7 +117,7 @@ export type {
   WakeSourceComment,
   WakeSourceRequest,
   WakeSourceThread,
-} from '@openartifactsai/protocol';
+} from '@openhandoff/protocol';
 export { remoteGate, remotePolicyOf, type AllowRemote, type RemotePage, type RemotePagePolicy, type RemotePageRequest } from './embed/remote.ts';
 export { CONTEXT_HEADER, MAX_CONTEXT_CHARS, contextBlock, readContext, type ArtifactContext } from './context.ts';
 export { commands, installSkill, keepSkillInstalled, localSkill, renderSkill, type InstallSkillOptions, type InstallSkillResult } from './skill.ts';

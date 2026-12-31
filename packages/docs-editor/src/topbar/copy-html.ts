@@ -8,11 +8,11 @@
  * nothing); a snapshot carries them already. Otherwise they are left out, or there as source when they are code, and the
  * person is told.
  */
-import { assertMayExport, writeClipboard } from '@openartifactsai/editor-kit';
-import { useExportAllowed } from '@openartifactsai/editor-kit/react';
-import { type ArticlePicture, committed, drawnScale, type ExportSource, isAtom, isVideoMime, languageOf, linkAnchors, MADE_PICTURE_MAX, type RenderedVisual, renderVisual, walk } from '@openartifactsai/docs-core';
-import { toast } from '@openartifactsai/ui';
-import { uiText } from '@openartifactsai/ui/language';
+import { assertMayExport, writeClipboard } from '@openhandoff/editor-kit';
+import { useExportAllowed } from '@openhandoff/editor-kit/react';
+import { type ArticlePicture, committed, drawnScale, type ExportSource, isAtom, isVideoMime, languageOf, linkAnchors, MADE_PICTURE_MAX, type RenderedVisual, renderVisual, walk } from '@openhandoff/docs-core';
+import { toast } from '@openhandoff/ui';
+import { uiText } from '@openhandoff/ui/language';
 import { create } from 'zustand';
 import { docClient } from '../app/doc-client.ts';
 import { usePeopleNames } from '../app/people.ts';
@@ -103,14 +103,14 @@ async function sourceOf(tabId: string): Promise<ExportSource> {
   };
 }
 
-type ExportKit = typeof import('@openartifactsai/export-kit');
+type ExportKit = typeof import('@openhandoff/export-kit');
 let kit: Promise<ExportKit> | null = null;
 
 async function pngOf({ source, crop, w, h }: ArticlePicture): Promise<Blob> {
   if (source.kind === 'blob') return partOf(mediaSrc({ blob: source.ref }), crop ?? null, 'image/png', MADE_PICTURE_MAX);
   if (source.kind !== 'svg') throw new Error('Not a drawing.');
   if (crop) return partOf(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(source.svg)}`, crop, 'image/png', Infinity, drawnScale(w, h));
-  const { rasterize } = await (kit ??= import('@openartifactsai/export-kit'));
+  const { rasterize } = await (kit ??= import('@openhandoff/export-kit'));
   return rasterize(source.svg, w, h, { background: '#ffffff', scale: drawnScale(w, h) });
 }
 

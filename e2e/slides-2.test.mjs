@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { after, before, describe, it } from 'node:test';
-import { packZip } from '@openartifactsai/wasm-export';
+import { packZip } from '@openhandoff/wasm-export';
 import { crashes, findChrome, launch } from './lib/browser.mjs';
 import { cli } from './lib/cli.mjs';
 import { png, until } from './lib/http.mjs';
@@ -60,7 +60,7 @@ async function presentation(label = 'Budget', count = 2, configure) {
 }
 
 const picker = 'input[type="file"][accept*=".pptx"]';
-const thumbnails = '[data-open-artifacts-thumbs] [data-slide-index]';
+const thumbnails = '[data-open-handoff-thumbs] [data-slide-index]';
 const choose = (page, bytes, name = 'update.pptx') => page.evaluate(`(() => {
   const input = document.querySelector('${picker}');
   const transfer = new DataTransfer();
@@ -74,7 +74,7 @@ describe('slides file import', { skip: skipFor('slides') || browserOff || !findC
   let browser, run, home;
   before(async () => {
     home = tmpDir('slides-import-home');
-    run = cli(install(typePath('slides')).dir, { HOME: home, OPEN_ARTIFACTS_TYPE_SERVER_HOME: tmpDir('slides-import-state') });
+    run = cli(install(typePath('slides')).dir, { HOME: home, OPEN_HANDOFF_TYPE_SERVER_HOME: tmpDir('slides-import-state') });
     browser = await launch();
   });
   after(async () => {
@@ -159,7 +159,7 @@ describe('slides file import', { skip: skipFor('slides') || browserOff || !findC
     assert.match(html, /<img[^>]+_blob/);
     assert.match(html, /Import PowerPoint or PDF/);
     const reopened = await open(loaded(1));
-    assert.ok(await reopened.waitFor(`document.querySelector('[data-open-artifacts-mode="edit"] img')?.naturalWidth > 0`));
+    assert.ok(await reopened.waitFor(`document.querySelector('[data-open-handoff-mode="edit"] img')?.naturalWidth > 0`));
     assert.deepEqual(await crashes(reopened), []);
   });
 
@@ -327,7 +327,7 @@ describe('slides file import', { skip: skipFor('slides') || browserOff || !findC
     const deck = index();
     assert.ok(read('slides/' + deck.order[0] + '.html').includes('data-href="#' + deck.order[2] + '"'));
     await showHere(page);
-    const paragraph = text => `[...document.querySelectorAll('[data-open-artifacts-mode="present"] p')].find(p => p.textContent === '${text}')`;
+    const paragraph = text => `[...document.querySelectorAll('[data-open-handoff-mode="present"] p')].find(p => p.textContent === '${text}')`;
     assert.ok(await page.waitFor(`!!${paragraph('Review 1')}`));
     await page.evaluate(`(${paragraph('Review 1')}).click()`);
     assert.ok(await page.waitFor(`!!${paragraph('Review 3')}`));
@@ -349,15 +349,15 @@ describe('slides file import', { skip: skipFor('slides') || browserOff || !findC
     await page.press('Escape');
     assert.ok(await page.waitFor(`!document.querySelector('[role="dialog"]')`));
     await showHere(page);
-    const forecast = `[...document.querySelectorAll('[data-open-artifacts-mode="present"] p')].find(p => p.textContent === 'Forecast')`;
+    const forecast = `[...document.querySelectorAll('[data-open-handoff-mode="present"] p')].find(p => p.textContent === 'Forecast')`;
     assert.ok(await page.waitFor(`!!${forecast}`));
     await page.evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))))');
     assert.equal(await page.evaluate(`getComputedStyle(${forecast}).visibility`), 'hidden', 'the first click group ran by itself');
     await page.press('ArrowRight');
-    assert.ok(await page.waitFor(`(${forecast}).classList.contains('open-artifacts-build-in')`));
+    assert.ok(await page.waitFor(`(${forecast}).classList.contains('open-handoff-build-in')`));
     assert.deepEqual(await page.evaluate(`[getComputedStyle(${forecast}).animationDuration, getComputedStyle(${forecast}).animationDelay]`), ['0.6s', '0.15s']);
     await page.press('ArrowRight');
-    assert.ok(await page.waitFor(`(${forecast}).classList.contains('open-artifacts-build-out')`));
+    assert.ok(await page.waitFor(`(${forecast}).classList.contains('open-handoff-build-out')`));
     assert.deepEqual(await crashes(page), []);
   });
 
@@ -773,7 +773,7 @@ describe('slides file import', { skip: skipFor('slides') || browserOff || !findC
     assert.ok(html.includes('<table data-cells'));
     assert.ok(html.includes('<tr height="100">'));
     const tab = await open(loaded(1));
-    const table = `document.querySelector('[data-open-artifacts-mode="edit"] table[data-cells]')`;
+    const table = `document.querySelector('[data-open-handoff-mode="edit"] table[data-cells]')`;
     assert.ok(await tab.waitFor(`!!${table}?.querySelector('td[rowspan="2"]')`, 3000));
     const facts = await tab.evaluate(`(() => {
       const el = ${table}, cell = el.querySelector('td[rowspan="2"]');
@@ -794,7 +794,7 @@ describe('slides file import', { skip: skipFor('slides') || browserOff || !findC
   };
   /** The room in px of the slide between some words and each side of what paints them, and its size. */
   const seat = (tab, words, box) => tab.evaluate(`(() => {
-    const stage = document.querySelector('[data-open-artifacts-mode="edit"]');
+    const stage = document.querySelector('[data-open-handoff-mode="edit"]');
     const text = [...stage.querySelectorAll('p,h1,h2,h3,li,td,th')].find(el => el.textContent === ${JSON.stringify(words)});
     const range = document.createRange();
     range.selectNodeContents(text);
@@ -822,7 +822,7 @@ describe('slides file import', { skip: skipFor('slides') || browserOff || !findC
     assert.equal(checked.code, 0, checked.stdout);
     // From the files, as anyone who opens the deck later sees it.
     const tab = await open(loaded(1));
-    assert.ok(await tab.waitFor(`document.querySelector('[data-open-artifacts-mode="edit"]')?.textContent.includes('Both ways')`));
+    assert.ok(await tab.waitFor(`document.querySelector('[data-open-handoff-mode="edit"]')?.textContent.includes('Both ways')`));
     // 24 pt words make a line of about 58 px; the box is 200 px high, with PowerPoint's own margins of 14 and 7 px.
     for (const name of ['filled', 'plain', 'rounded']) {
       for (const [place] of places) {
@@ -836,7 +836,7 @@ describe('slides file import', { skip: skipFor('slides') || browserOff || !findC
       }
     }
     // An ellipse holds its words in the rectangle that fits inside it.
-    const [top, middle, bottom] = await Promise.all(places.map(([place]) => seat(tab, `${place} round`, '[data-open-artifacts-path]')));
+    const [top, middle, bottom] = await Promise.all(places.map(([place]) => seat(tab, `${place} round`, '[data-open-handoff-path]')));
     for (const at of [top, middle, bottom]) near(at.left, 530 * 0.1465 + 14, 'the words in an ellipse from the left');
     near(top.top, 200 * 0.1465 + 8, 'the words at the top of an ellipse');
     near(middle.top, middle.bottom, 'the words in the middle of an ellipse');
@@ -869,7 +869,7 @@ describe('slides file import', { skip: skipFor('slides') || browserOff || !findC
     }));
     assert.ok(await page.waitFor(loaded(1)));
     const tab = await open(loaded(1));
-    assert.ok(await tab.waitFor(`document.querySelector('[data-open-artifacts-mode="edit"]')?.textContent.includes('Halfway')`));
+    assert.ok(await tab.waitFor(`document.querySelector('[data-open-handoff-mode="edit"]')?.textContent.includes('Halfway')`));
     const words = await seat(tab, 'Inherited 1');
     near(words.bottom, 8, 'the title from the bottom');
     near(words.left, 100, 'the title from the left');
@@ -893,8 +893,8 @@ describe('slides file import', { skip: skipFor('slides') || browserOff || !findC
     }));
     assert.ok(await page.waitFor(loaded(1)));
     const tab = await open(loaded(1));
-    assert.ok(await tab.waitFor(`document.querySelector('[data-open-artifacts-mode="edit"]')?.textContent.includes('Bold figure')`));
-    const weight = words => tab.evaluate(`Number(getComputedStyle([...document.querySelectorAll('[data-open-artifacts-mode="edit"] *')]
+    assert.ok(await tab.waitFor(`document.querySelector('[data-open-handoff-mode="edit"]')?.textContent.includes('Bold figure')`));
+    const weight = words => tab.evaluate(`Number(getComputedStyle([...document.querySelectorAll('[data-open-handoff-mode="edit"] *')]
       .filter(el => el.textContent === ${JSON.stringify(words)}).at(-1)).fontWeight)`);
     assert.equal(await weight('Light figure'), 400);
     assert.ok(await weight('Bold figure') >= 700);
@@ -908,18 +908,18 @@ describe('slides file import', { skip: skipFor('slides') || browserOff || !findC
     ])));
     assert.ok(await page.waitFor(loaded(1)));
     const tab = await open(loaded(1));
-    assert.ok(await tab.waitFor(`document.querySelector('[data-open-artifacts-mode="edit"]')?.textContent.includes('In a circle')`));
-    assert.match(await tab.evaluate(`getComputedStyle([...document.querySelectorAll('[data-open-artifacts-mode="edit"] p')].find(el => el.textContent === 'In a circle')).fontFamily`), /Georgia/);
+    assert.ok(await tab.waitFor(`document.querySelector('[data-open-handoff-mode="edit"]')?.textContent.includes('In a circle')`));
+    assert.match(await tab.evaluate(`getComputedStyle([...document.querySelectorAll('[data-open-handoff-mode="edit"] p')].find(el => el.textContent === 'In a circle')).fontFamily`), /Georgia/);
     const checked = await run.run(['check', root]);
     assert.doesNotMatch(checked.stdout, /dropped|does not apply/);
   });
 
   /** How some words are set, and how the box they stand in is painted. */
   const looks = (tab, words) => tab.evaluate(`(() => {
-    const walk = document.createTreeWalker(document.querySelector('[data-open-artifacts-mode="edit"]'), NodeFilter.SHOW_TEXT);
+    const walk = document.createTreeWalker(document.querySelector('[data-open-handoff-mode="edit"]'), NodeFilter.SHOW_TEXT);
     while (walk.nextNode()) if (walk.currentNode.data === ${JSON.stringify(words)}) break;
     const text = walk.currentNode.parentElement;
-    const { fontSize: size, color } = getComputedStyle(text), box = getComputedStyle(text.closest('[data-open-artifacts-path]'));
+    const { fontSize: size, color } = getComputedStyle(text), box = getComputedStyle(text.closest('[data-open-handoff-path]'));
     return { size, color, fill: box.backgroundColor, line: box.borderTopWidth === '0px' ? '' : box.borderTopWidth + ' ' + box.borderTopColor };
   })()`);
   const CLEAR = 'rgba(0, 0, 0, 0)', BLUE = 'rgb(68, 114, 196)', ORANGE = 'rgb(237, 125, 49)';
@@ -954,7 +954,7 @@ describe('slides file import', { skip: skipFor('slides') || browserOff || !findC
     }));
     assert.ok(await page.waitFor(loaded(1)));
     const tab = await open(loaded(1));
-    assert.ok(await tab.waitFor(`document.querySelector('[data-open-artifacts-mode="edit"]')?.textContent.includes('then large')`));
+    assert.ok(await tab.waitFor(`document.querySelector('[data-open-handoff-mode="edit"]')?.textContent.includes('then large')`));
     const size = async words => (await looks(tab, words)).size;
     assert.equal(await size('Sizes 1'), '80px', 'the title, from the master');
     assert.equal(await size('First level'), '48px', 'the body, from the master');
@@ -963,7 +963,7 @@ describe('slides file import', { skip: skipFor('slides') || browserOff || !findC
     assert.equal(await size('Plain, '), '32px', 'words before others with a size');
     assert.equal(await size('then large'), '56px', 'words with a size');
     // The size of a title does not make a heading of the body.
-    assert.deepEqual(await tab.evaluate(`[...document.querySelectorAll('[data-open-artifacts-mode="edit"] h2')].map(el => el.textContent)`), ['Sizes 1']);
+    assert.deepEqual(await tab.evaluate(`[...document.querySelectorAll('[data-open-handoff-mode="edit"] h2')].map(el => el.textContent)`), ['Sizes 1']);
     assert.match(read('layouts/' + index().layouts[0].id + '.html'), /<h2[^>]*font-size:80px/);
     assert.deepEqual(await crashes(tab), []);
   });
@@ -977,7 +977,7 @@ describe('slides file import', { skip: skipFor('slides') || browserOff || !findC
     }));
     assert.ok(await page.waitFor(loaded(1)));
     const tab = await open(loaded(1));
-    assert.ok(await tab.waitFor(`document.querySelector('[data-open-artifacts-mode="edit"]')?.textContent.includes('Clear circle')`));
+    assert.ok(await tab.waitFor(`document.querySelector('[data-open-handoff-mode="edit"]')?.textContent.includes('Clear circle')`));
     assert.equal((await looks(tab, 'Clear box')).fill, CLEAR);
     assert.equal((await looks(tab, 'Clear circle')).fill, CLEAR);
   });
@@ -1007,7 +1007,7 @@ describe('slides file import', { skip: skipFor('slides') || browserOff || !findC
     }));
     assert.ok(await page.waitFor(loaded(1)));
     const tab = await open(loaded(1));
-    assert.ok(await tab.waitFor(`document.querySelector('[data-open-artifacts-mode="edit"]')?.textContent.includes('See-through')`));
+    assert.ok(await tab.waitFor(`document.querySelector('[data-open-handoff-mode="edit"]')?.textContent.includes('See-through')`));
     for (const [name, , want] of shades) {
       const got = await looks(tab, name);
       assert.equal(got.fill, want, `the fill of ${name}`);
@@ -1037,7 +1037,7 @@ describe('slides file import', { skip: skipFor('slides') || browserOff || !findC
     }));
     assert.ok(await page.waitFor(loaded(1)));
     const tab = await open(loaded(1));
-    assert.ok(await tab.waitFor(`document.querySelector('[data-open-artifacts-mode="edit"]')?.textContent.includes('From the layout')`));
+    assert.ok(await tab.waitFor(`document.querySelector('[data-open-handoff-mode="edit"]')?.textContent.includes('From the layout')`));
     const paint = async words => { const { fill, line } = await looks(tab, words); return [fill, line]; };
     assert.deepEqual(await paint('Neither'), [CLEAR, '']);
     assert.deepEqual(await paint('Both'), [BLUE, `2px ${ORANGE}`]);
@@ -1078,7 +1078,7 @@ describe('slides file import', { skip: skipFor('slides') || browserOff || !findC
     }));
     assert.ok(await page.waitFor(loaded(1)));
     const tab = await open(loaded(1));
-    assert.ok(await tab.waitFor(`document.querySelector('[data-open-artifacts-mode="edit"]')?.textContent.includes('red cell')`));
+    assert.ok(await tab.waitFor(`document.querySelector('[data-open-handoff-mode="edit"]')?.textContent.includes('red cell')`));
     const wanted = [
       ['Plain, ', BLACK], ['then red', RED], ['Red first', RED], [', then plain', BLACK], ['White, ', WHITE], ['red on blue', RED],
       ['Oval, ', WHITE], ['red inside', RED], ['First, ', BLACK], ['red level', RED], ['Second level', GREEN], ['Cell, ', BLACK], ['red cell', RED],
@@ -1121,7 +1121,7 @@ describe('slides file import', { skip: skipFor('slides') || browserOff || !findC
     const bar = id => read(`slides/${id}.html`).match(/<p [^>]*background:(#\w+)[^>]*>Finance team/)?.[1];
     assert.deepEqual(order.map(bar), ['#ffffff', '#000000', '#000000']);
     const tab = await open(loaded(3));
-    assert.ok(await tab.waitFor(`document.querySelector('[data-open-artifacts-mode="edit"]')?.textContent.includes('On the dark one')`));
+    assert.ok(await tab.waitFor(`document.querySelector('[data-open-handoff-mode="edit"]')?.textContent.includes('On the dark one')`));
     assert.equal((await looks(tab, 'Night 1')).color, 'rgb(255, 255, 255)', 'the title');
     assert.equal((await looks(tab, 'Forecast')).color, 'rgb(255, 255, 255)', 'a text box');
     assert.equal((await looks(tab, 'On the text color')).fill, 'rgb(255, 255, 255)');
@@ -1142,7 +1142,7 @@ describe('slides file import', { skip: skipFor('slides') || browserOff || !findC
     const checked = await run.run(['check', root]);
     assert.equal(checked.code, 0, checked.stdout);
     const tab = await open(loaded(1));
-    assert.ok(await tab.waitFor(`document.querySelector('[data-open-artifacts-mode="edit"]')?.textContent.includes('Tight')`));
+    assert.ok(await tab.waitFor(`document.querySelector('[data-open-handoff-mode="edit"]')?.textContent.includes('Tight')`));
     const [usual, inset, tight] = await Promise.all(['Usual', 'Set in', 'Tight'].map(words => seat(tab, words)));
     near(usual.left, 14, 'the usual margin from the left');
     near(usual.top, 8, 'the usual margin from the top');

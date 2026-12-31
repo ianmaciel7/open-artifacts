@@ -26,7 +26,7 @@ import {
   pivotTableMessages,
   pivotTotalLabel,
 } from './pivot-table-messages.tsx';
-import type { ColumnId, PivotAxis, PivotOrder, PivotPeriod } from '@openartifactsai/sheets-core';
+import type { ColumnId, PivotAxis, PivotOrder, PivotPeriod } from '@openhandoff/sheets-core';
 import type {
   DrawnPivotTablePane,
   PivotColumnOfTable,

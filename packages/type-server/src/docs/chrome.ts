@@ -1,15 +1,15 @@
 /**
  * Headless Chrome over the DevTools protocol, with Node's own WebSocket: what a doc's PDF export prints in. No Puppeteer
- * or Playwright, nothing to install; the Chrome is the user's own (`$OPEN_ARTIFACTS_CHROME`, else the usual places,
+ * or Playwright, nothing to install; the Chrome is the user's own (`$OPEN_HANDOFF_CHROME`, else the usual places,
  * `findChrome` in ../snapshot.ts).
  */
 import { spawn, type ChildProcess } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { ExportRefusal } from '@openartifactsai/docs-core';
-import { stopChild } from '@openartifactsai/server-sdk/child';
-import { closeBrowserAt, isMacBootstrapAbort, removeProfile, spawnChromeAsMacUser, waitForDevTools } from '@openartifactsai/server-sdk/chrome';
+import { ExportRefusal } from '@openhandoff/docs-core';
+import { stopChild } from '@openhandoff/server-sdk/child';
+import { closeBrowserAt, isMacBootstrapAbort, removeProfile, spawnChromeAsMacUser, waitForDevTools } from '@openhandoff/server-sdk/chrome';
 
 export { findChrome } from '../snapshot.ts';
 
@@ -63,7 +63,7 @@ const sleep = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
 const exceptionText = (details: ExceptionDetails) => String(details.exception?.description ?? details.text);
 
 export async function launchChrome(chrome: string, args: string[] = [], viaAsUser = false): Promise<Browser> {
-  const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'open-artifacts-docs-chrome-'));
+  const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'open-handoff-docs-chrome-'));
   const chromeArgs = [
     '--headless=new',
     '--remote-debugging-port=0',

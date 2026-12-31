@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 describe('the video limit', () => {
   it('takes videos up to 32 MB where the host names no limit', async () => {
     const { MAX_VIDEO_UPLOAD_BYTES, mediaRefusalMessage } = await import('../src/lib/media.ts');
-    const { setVideoLimit, shrinkFailureMessage } = await import('@openartifactsai/editor-kit/video-shrink');
+    const { setVideoLimit, shrinkFailureMessage } = await import('@openhandoff/editor-kit/video-shrink');
     setVideoLimit(MAX_VIDEO_UPLOAD_BYTES);
     assert.equal(MAX_VIDEO_UPLOAD_BYTES, 32 * 1024 * 1024);
     assert.equal(mediaRefusalMessage('too_large', true), 'Videos over 32 MB can’t be added. Trim or compress this one first.');

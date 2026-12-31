@@ -9,15 +9,15 @@
  * An input method composes in the text as usual; once it is done, what it wrote is taken back and written as a
  * suggestion. Undo takes back the person's last suggestion still open (it is withdrawn); Redo brings it back.
  */
-import { uiText } from '@openartifactsai/ui/language';
+import { uiText } from '@openhandoff/ui/language';
 import { planBlockSettings } from './block-settings.ts';
 import { planTableShape } from './table-shape.ts';
 import { planFill } from './fill-cells.ts';
 import { planPaste } from './paste-blocks.ts';
 import { FROM_BLOCK_MENU, planBlockDelete } from './whole-blocks.ts';
-import { type DocState, Refusal, proposalIds, walk } from '@openartifactsai/docs-core';
-import { isComposingKey } from '@openartifactsai/ui/keys';
-import { announce, isApplePlatform as isApple } from '@openartifactsai/editor-kit';
+import { type DocState, Refusal, proposalIds, walk } from '@openhandoff/docs-core';
+import { isComposingKey } from '@openhandoff/ui/keys';
+import { announce, isApplePlatform as isApple } from '@openhandoff/editor-kit';
 import { NodeSelection, Plugin, Selection, TextSelection, type EditorState, type Transaction } from 'prosemirror-state';
 import { CellSelection } from 'prosemirror-tables';
 import type { EditorView } from 'prosemirror-view';

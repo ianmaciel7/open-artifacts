@@ -1,4 +1,4 @@
-import { cleanHandTitleText, isPlainObject, normalizeRetypedText } from '@openartifactsai/motion-core';
+import { cleanHandTitleText, isPlainObject, normalizeRetypedText } from '@openhandoff/motion-core';
 
 export const EDIT_LIFETIME = 10_000;
 const short = (value: unknown): value is string => typeof value === 'string' && value.length <= 2000;

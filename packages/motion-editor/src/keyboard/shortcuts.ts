@@ -3,7 +3,7 @@
  * its own keys on top (`comments/keys.ts`).
  */
 
-import { floorToFrame } from '@openartifactsai/motion-core';
+import { floorToFrame } from '@openhandoff/motion-core';
 import { goTo, pause, play, seekTo, stepFrames, togglePlay, toggleMuted } from '../engine/actions.ts';
 import { playFaster } from '../transport/speed.ts';
 import { pressPanelKey } from './panel-press.ts';

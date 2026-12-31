@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { type DocState, applyOps } from '@openartifactsai/docs-core';
+import { type DocState, applyOps } from '@openhandoff/docs-core';
 import type { Node as PMNode } from 'prosemirror-model';
 import { schema } from '../src/editor/schema.ts';
 import { docToPage } from '../src/sync/page.ts';

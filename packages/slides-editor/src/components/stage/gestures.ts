@@ -45,8 +45,8 @@ import {
   type Slide,
   type SlideNode,
   type StylePatch,
-} from '@openartifactsai/slides-core';
-import { SLIDE_HEIGHT, TEXT_DEFAULTS } from '@openartifactsai/slides-core';
+} from '@openhandoff/slides-core';
+import { SLIDE_HEIGHT, TEXT_DEFAULTS } from '@openhandoff/slides-core';
 import { flushSync } from 'react-dom';
 import { FLOW_ROOT_KEY } from '../../render/SlideView.tsx';
 import { drawnConnector } from '../../render/anchors.ts';
@@ -100,7 +100,7 @@ import { uncoveredStage } from '../StageChrome.tsx';
 
 /** What a gesture needs to know about the stage. */
 export interface StageContext {
-  /** The rendered slide (`[data-open-artifacts-slide]`). */
+  /** The rendered slide (`[data-open-handoff-slide]`). */
   root: HTMLElement;
   /** Screen pixels per slide pixel. */
   scale: number;
@@ -129,9 +129,9 @@ export function stageEditable(ctx: StageContext): boolean {
 /** The node path under an event target, or null for the background / flow layer. */
 export function hitPath(target: EventTarget | null, root: HTMLElement): NodePath | null {
   if (!(target instanceof Element) || !root.contains(target)) return null;
-  const el = target.closest('[data-open-artifacts-path]');
+  const el = target.closest('[data-open-handoff-path]');
   if (!el || !root.contains(el)) return null;
-  const key = el.getAttribute('data-open-artifacts-path') ?? '';
+  const key = el.getAttribute('data-open-handoff-path') ?? '';
   if (key === FLOW_ROOT_KEY || key === '') return null;
   return parsePathKey(key);
 }
@@ -211,7 +211,7 @@ function pointAt(ctx: StageContext, at: Pick<PointerEvent, 'clientX' | 'clientY'
 
 /** The view a gesture goes on in while it is scrolled or zoomed. */
 function dragView(ctx: StageContext): DragView | null {
-  const scroller = ctx.root.closest<HTMLElement>('[data-open-artifacts-stage]');
+  const scroller = ctx.root.closest<HTMLElement>('[data-open-handoff-stage]');
   return scroller && {
     scroller,
     area: () => uncoveredStage(scroller),
@@ -224,7 +224,7 @@ function dragView(ctx: StageContext): DragView | null {
 /** The row and column of the table cell at a client point. */
 export function cellAt(ctx: StageContext, clientX: number, clientY: number): readonly [number, number] | null {
   for (const el of document.elementsFromPoint(clientX, clientY)) {
-    const cell = ctx.root.contains(el) ? el.closest('[data-open-artifacts-cell]')?.getAttribute('data-open-artifacts-cell') : null;
+    const cell = ctx.root.contains(el) ? el.closest('[data-open-handoff-cell]')?.getAttribute('data-open-handoff-cell') : null;
     const [row, column] = cell?.split(':').map(Number) ?? [];
     if (row !== undefined && column !== undefined) return [row, column];
   }

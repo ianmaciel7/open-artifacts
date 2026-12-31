@@ -7,10 +7,10 @@
  * Whether it still waits: the boot says it did when the page opened; the artifact's requests (`ArtifactRequest`, by its
  * `start_` id) say when a session took it, and an owner means one has.
  */
-import { START_REQUEST_PREFIX } from '@openartifactsai/protocol';
+import { START_REQUEST_PREFIX } from '@openhandoff/protocol';
 import { Copy } from 'lucide-react';
 import { useState } from 'react';
-import { Button } from '@openartifactsai/ui';
+import { Button } from '@openhandoff/ui';
 import { copyText } from '../../lib/format.ts';
 import { t } from '../../lib/i18n.ts';
 import { useOwner } from '../hooks.ts';

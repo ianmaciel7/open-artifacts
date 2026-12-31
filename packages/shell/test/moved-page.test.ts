@@ -4,7 +4,7 @@
  */
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, test } from 'node:test';
-import type { ShellBoot } from '@openartifactsai/protocol';
+import type { ShellBoot } from '@openhandoff/protocol';
 import { ApiError } from '../src/lib/api.ts';
 import { lookForPage, type MovedPageEnv } from '../src/shell/moved-page.ts';
 import { useShell } from '../src/shell/store.ts';
@@ -12,7 +12,7 @@ import { useShell } from '../src/shell/store.ts';
 const OLD = 'http://127.0.0.1:4801/slides/before/';
 const NEW = 'http://127.0.0.1:4801/slides/after/';
 const boot: ShellBoot = {
-  id: 'art_1', url: 'open-artifacts://artifact/art_1', title: 'Deck', type: 'slides', typeTitle: 'Slides', root: '/tmp/deck',
+  id: 'art_1', url: 'open-handoff://artifact/art_1', title: 'Deck', type: 'slides', typeTitle: 'Slides', root: '/tmp/deck',
   page: OLD, pageUrl: OLD, pageKind: 'server', problem: null, empty: false, prompt: null, owner: null, agentName: 'Agent', userName: 'me', version: '1',
 };
 const initial = useShell.getState();

@@ -1,4 +1,4 @@
-import { MEETING_INPUT, type BoardContent, type SyncChangeEvent } from '@openartifactsai/whiteboard-core';
+import { MEETING_INPUT, type BoardContent, type SyncChangeEvent } from '@openhandoff/whiteboard-core';
 
 /** A resumed meeting can start speaking again without a new section arriving. */
 export function meetingNotices() {

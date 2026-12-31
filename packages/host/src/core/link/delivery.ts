@@ -6,7 +6,7 @@
  * connection until this computer acknowledged or passed over them, or another one acted on them (`Catalog.ackOutbox`).
  */
 
-import type { LinkEvent } from '@openartifactsai/protocol';
+import type { LinkEvent } from '@openhandoff/protocol';
 import type { Catalog } from '../catalog/catalog.ts';
 import type { OutboxRecord } from '../types.ts';
 import { linkEventOf, outboxRowStale } from './outbox.ts';

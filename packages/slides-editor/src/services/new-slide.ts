@@ -1,6 +1,6 @@
 /** The slide a built-in layout makes in this deck: what the picker shows and what a pick adds. */
 
-import { makeLayout, type LayoutId, type Slide } from '@openartifactsai/slides-core';
+import { makeLayout, type LayoutId, type Slide } from '@openhandoff/slides-core';
 import { uiText } from '../i18n/locale.ts';
 import { repeatedFooters } from '../lib/repeated-boxes.ts';
 import { deckOrder, useDeck } from '../state/deck.ts';

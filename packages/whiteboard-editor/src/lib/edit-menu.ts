@@ -4,7 +4,7 @@
  * board takes them, and Select all picks every item.
  */
 
-import { shortcutLetter } from '@openartifactsai/ui/keys';
+import { shortcutLetter } from '@openhandoff/ui/keys';
 
 /** A clipboard command of the Edit menu. */
 export type EditMenuCommand = 'copy' | 'cut' | 'paste';

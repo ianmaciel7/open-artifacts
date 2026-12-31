@@ -6,7 +6,7 @@
  *  - On A a page type that declares one network origin passes `types check --for-share`, and `types pack` writes the
  *    package. On B `types install <file>` shows what it asks for and installs nothing without a yes; with `--yes` it is
  *    installed, its sha256 and uid recorded. An artifact of it is told apart as another publisher's.
- *  - B's artifact, zipped, comes into A by `open-artifacts import` with A's own type of the same uid. On B, once the type
+ *  - B's artifact, zipped, comes into A by `open-handoff import` with A's own type of the same uid. On B, once the type
  *    is uninstalled, the same zip has no type to open with (`type_missing`) and nothing is left of it.
  *
  * The routes are in type-packages.test.ts and type-authoring.test.ts. What the types' pages do in Chrome, and Settings →
@@ -19,7 +19,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { after, before, describe, it } from 'node:test';
-import { artifactIdOf } from '@openartifactsai/protocol';
+import { artifactIdOf } from '@openhandoff/protocol';
 
 const DECLARED = 'https://declared.invalid';
 const readJson = (file: string): any => JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -39,7 +39,7 @@ describe('types new', () => {
     assert.equal(notes.check.ok, true, JSON.stringify(notes.check.errors));
     assert.deepEqual(notes.check.warnings, []);
     const chores = json(await cli(c, ['types', 'new', 'chores', '--template', 'data']));
-    assert.equal(readJson(path.join(chores.dir, 'artifact-type.json')).openArtifacts.store, 'db');
+    assert.equal(readJson(path.join(chores.dir, 'artifact-type.json')).openHandoff.store, 'db');
     const checked = json(await cli(c, ['types', 'check', 'chores']));
     assert.equal(checked.ok, true);
     assert.deepEqual(checked.capabilities.backed, ['db']);
@@ -62,7 +62,7 @@ describe('a type shared between two computers', () => {
   let packageFile: string;
   let sha256: string;
   /** What one person sends the other: the type's package, then an artifact made with it. */
-  const sent = tempDir('open-artifacts-sent-');
+  const sent = tempDir('open-handoff-sent-');
   const zip = path.join(sent, 'porto.zip');
 
   before(() => {
@@ -79,7 +79,7 @@ describe('a type shared between two computers', () => {
     const made = json(await cli(a, ['types', 'new', 'trip-kit', '--name', 'Trip kit']));
     const manifestFile = path.join(made.dir, 'artifact-type.json');
     const manifest = readJson(manifestFile);
-    manifest.openArtifacts = { ...manifest.openArtifacts, network: [DECLARED] };
+    manifest.openHandoff = { ...manifest.openHandoff, network: [DECLARED] };
     fs.writeFileSync(manifestFile, `${JSON.stringify(manifest, null, 2)}\n`);
     uid = manifest.uid;
     const checked = json(await cli(a, ['types', 'check', 'trip-kit', '--for-share']));
@@ -115,11 +115,11 @@ describe('a type shared between two computers', () => {
 
   it("B: an artifact of it is another publisher's; its folder comes as a zip", async () => {
     await turnOn(b);
-    const made = await artifactCall(b, { action: 'publish', type_url: 'open-artifacts://type/trip-kit', title: 'Porto', open: 'never' });
+    const made = await artifactCall(b, { action: 'publish', type_url: 'open-handoff://type/trip-kit', title: 'Porto', open: 'never' });
     assert.equal(made.source, 'installed');
     assert.match(made.third_party_notice, /written by the type's publisher/);
     await artifactCall(b, { action: 'publish', url: made.url, files: { 'content.json': JSON.stringify({ title: 'Porto', sections: [] }) } });
-    const r = await fetch(`${b.daemon!.origin}/api/open-artifacts.artifact.archive?id=${artifactIdOf(made.url)}`, { headers: { Authorization: `Bearer ${b.daemon!.token}` } });
+    const r = await fetch(`${b.daemon!.origin}/api/open-handoff.artifact.archive?id=${artifactIdOf(made.url)}`, { headers: { Authorization: `Bearer ${b.daemon!.token}` } });
     assert.equal(r.status, 200);
     fs.writeFileSync(zip, Buffer.from(await r.arrayBuffer()));
   });

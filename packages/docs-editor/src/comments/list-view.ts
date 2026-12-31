@@ -1,6 +1,6 @@
 /** Opening and closing the comments list beside the page. */
-import { announce } from '@openartifactsai/editor-kit';
-import { uiText } from '@openartifactsai/ui/language';
+import { announce } from '@openhandoff/editor-kit';
+import { uiText } from '@openhandoff/ui/language';
 import { afterList, listOpening } from '../app/panels.ts';
 import { getDocs, setDocs, useDocs } from '../app/store.ts';
 import { focusTextIfLost } from '../editor/focus-keys.ts';

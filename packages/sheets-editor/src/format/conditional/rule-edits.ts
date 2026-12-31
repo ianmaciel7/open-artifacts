@@ -16,7 +16,7 @@ import type {
   Stop,
   Test,
   TestedCell,
-} from '@openartifactsai/sheets-core';
+} from '@openhandoff/sheets-core';
 import { testedColumnOf, firstColumnOfRule, findColumnStats, defaultConditionForColumn } from './conditions.ts';
 import type { ColumnStats } from './conditions.ts';
 import { NO_COLOR } from '../../model/colors.ts';

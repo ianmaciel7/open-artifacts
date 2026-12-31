@@ -1,5 +1,5 @@
 /** Loads catalogued Google Web Fonts on demand by injecting deduped stylesheet links into document.head. */
-import { type DocFont, type DocTheme, isWebFont, themeWebFonts, webFontCssUrl } from '@openartifactsai/docs-core';
+import { type DocFont, type DocTheme, isWebFont, themeWebFonts, webFontCssUrl } from '@openhandoff/docs-core';
 import { useEffect } from 'react';
 
 const loaded = new Set<string>();

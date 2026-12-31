@@ -2,7 +2,7 @@ import { dateShownAsForOrder, isNumericReading, isSameJson, looksLikeTrueOrFalse
 import { READING_DECIMAL_SIGNS, profileImportFile } from './file-profile.ts';
 import { dayMonthOrderOf, MAX_BROUGHT_DOWN_DECIMAL_PLACES } from './import-basics.ts';
 import type { WorkbookReads } from '../model/workbook.ts';
-import type { ColumnReading, DateOrder, DecimalSign, FitOfAColumnReading } from '@openartifactsai/sheets-core';
+import type { ColumnReading, DateOrder, DecimalSign, FitOfAColumnReading } from '@openhandoff/sheets-core';
 import type { ImportFile, ImportPlan, ImportQuestion, ImportReadingWords } from '../state/initial-state.ts';
 import type { ImportReading } from '../state/event-reducer.ts';
 import type { DifferentText, ImportColumnProfile, ImportFileProfile } from './file-profile.ts';

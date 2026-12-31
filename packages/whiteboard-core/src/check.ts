@@ -294,7 +294,7 @@ export function linkPreviewFindings(link: { href?: unknown; preview?: unknown })
   if (preview === undefined) return [];
   const href = normalizeLinkHref(link.href);
   if (href === undefined) return [];
-  if (!isArtifactLink(href)) return [['error', '"preview" shows an artifact in its card, so it only works with an "href" of open-artifacts://artifact/<id>: the board drops it and shows a plain card.']];
+  if (!isArtifactLink(href)) return [['error', '"preview" shows an artifact in its card, so it only works with an "href" of open-handoff://artifact/<id>: the board drops it and shows a plain card.']];
   if (!isPlainObject(preview)) return [['error', '"preview" is {"w", "h", "editable"?, "page"?}: the board drops this one and shows a plain card.']];
   const findings: Array<[BoardCheckLevel, string]> = [];
   const { min, max } = ARTIFACT_FRAME_RANGE;

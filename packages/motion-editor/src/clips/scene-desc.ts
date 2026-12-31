@@ -4,9 +4,9 @@
  */
 
 import { create } from 'zustand';
-import { announce } from '@openartifactsai/editor-kit';
-import { toast } from '@openartifactsai/ui';
-import { SCENES_MODULE, cleanPhotoDesc, mediaSceneDesc, withMediaSceneDesc } from '@openartifactsai/motion-core';
+import { announce } from '@openhandoff/editor-kit';
+import { toast } from '@openhandoff/ui';
+import { SCENES_MODULE, cleanPhotoDesc, mediaSceneDesc, withMediaSceneDesc } from '@openhandoff/motion-core';
 import { filmSource } from '../host/live-film.ts';
 import { useWorking } from '../stores/working.ts';
 import { moduleDocuments, writeStep } from './edits.ts';

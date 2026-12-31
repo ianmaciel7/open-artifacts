@@ -16,7 +16,7 @@ import {
   type StyledTransition,
   type Transition,
   type TransitionDetails,
-} from '@openartifactsai/slides-core';
+} from '@openhandoff/slides-core';
 import { slideEffect } from '../../services/slide-effect.ts';
 import { TRANSITION_MS } from '../../services/present.ts';
 
@@ -51,7 +51,7 @@ function framesById(layer: TransitionLayer): Map<string, HTMLElement> {
   const out = new Map<string, HTMLElement>();
   layer.slide.children.forEach((child, i) => {
     if (!child.id) return;
-    const el = layer.root.querySelector<HTMLElement>(`[data-open-artifacts-path="${i}"]`);
+    const el = layer.root.querySelector<HTMLElement>(`[data-open-handoff-path="${i}"]`);
     if (el) out.set(child.id, el);
   });
   return out;

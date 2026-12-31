@@ -1,5 +1,5 @@
-@import "@openartifactsai/ui/styles.css";
-@import "@openartifactsai/editor-kit/styles.css";
+@import "@openhandoff/ui/styles.css";
+@import "@openhandoff/editor-kit/styles.css";
 @source "./";
 
 /*
@@ -19,7 +19,7 @@
   --color-chrome-sep: var(--chrome-sep);
   --color-chrome-field: var(--chrome-field);
   --color-chrome-accent: #257de0;
-  /* Focus ring of the shared chrome controls (`@openartifactsai/editor-kit`). */
+  /* Focus ring of the shared chrome controls (`@openhandoff/editor-kit`). */
   --color-chrome-focus: var(--color-chrome-accent);
   --color-stage: var(--chrome-stage);
   --color-tip: var(--chrome-tip);
@@ -109,7 +109,7 @@ body {
 }
 
 /* A slide is the work, not the editor: larger system text leaves it alone. */
-html[data-larger-text] .open-artifacts-slide {
+html[data-larger-text] .open-handoff-slide {
   -webkit-text-size-adjust: 100%;
   --ui-icon-zoom: 1;
 }
@@ -183,39 +183,39 @@ html[data-larger-text] .open-artifacts-slide {
 }
 
 /* Space held over the stage: the hand shows over everything on it, handles included. */
-[data-open-artifacts-pan="ready"],
-[data-open-artifacts-pan="ready"] * {
+[data-open-handoff-pan="ready"],
+[data-open-handoff-pan="ready"] * {
   cursor: grab !important;
 }
-[data-open-artifacts-pan="drag"],
-[data-open-artifacts-pan="drag"] * {
+[data-open-handoff-pan="drag"],
+[data-open-handoff-pan="drag"] * {
   cursor: grabbing !important;
 }
 
 /* Distances on the stage: the format strip clears out of the way unless it has the focus or an open menu. */
-[data-open-artifacts-format-bar][data-measuring]:not(:focus-within):not(:has([aria-expanded="true"])) {
+[data-open-handoff-format-bar][data-measuring]:not(:focus-within):not(:has([aria-expanded="true"])) {
   opacity: 0;
 }
-[data-open-artifacts-format-bar][data-measuring]:not(:focus-within):not(:has([aria-expanded="true"])) * {
+[data-open-handoff-format-bar][data-measuring]:not(:focus-within):not(:has([aria-expanded="true"])) * {
   pointer-events: none !important;
 }
 
 /* An editable card nobody is in shows the slide alone; the bars stay while something is not saved. Hidden with opacity,
    so Tab still finds them and the focus brings them back. */
-:root[data-slide-card="away"]:not([data-slide-unsaved], [data-slide-save-trouble]) :is([data-slide-header], [data-open-artifacts-toolbar]),
-:root[data-slide-card="away"] :is([data-rail-position], [data-slide-edge-lines], [data-open-artifacts-format-bar], [data-open-artifacts-overlay] > :not([data-open-artifacts-comment-ui])) {
+:root[data-slide-card="away"]:not([data-slide-unsaved], [data-slide-save-trouble]) :is([data-slide-header], [data-open-handoff-toolbar]),
+:root[data-slide-card="away"] :is([data-rail-position], [data-slide-edge-lines], [data-open-handoff-format-bar], [data-open-handoff-overlay] > :not([data-open-handoff-comment-ui])) {
   opacity: 0;
 }
-:root[data-slide-card="away"]:not([data-slide-unsaved], [data-slide-save-trouble]) :is([data-slide-header], [data-open-artifacts-toolbar]) *,
-:root[data-slide-card="away"] :is([data-rail-position], [data-slide-edge-lines], [data-open-artifacts-format-bar]) * {
+:root[data-slide-card="away"]:not([data-slide-unsaved], [data-slide-save-trouble]) :is([data-slide-header], [data-open-handoff-toolbar]) *,
+:root[data-slide-card="away"] :is([data-rail-position], [data-slide-edge-lines], [data-open-handoff-format-bar]) * {
   pointer-events: none !important;
 }
 /* A small card does so at any time, until saving goes wrong. */
-:root[data-slide-card-small]:not([data-slide-save-trouble]) :is([data-slide-header], [data-open-artifacts-toolbar]),
-:root[data-slide-card-small] :is([data-open-artifacts-format-bar], [data-open-artifacts-overlay] > :not([data-open-artifacts-comment-ui])) {
+:root[data-slide-card-small]:not([data-slide-save-trouble]) :is([data-slide-header], [data-open-handoff-toolbar]),
+:root[data-slide-card-small] :is([data-open-handoff-format-bar], [data-open-handoff-overlay] > :not([data-open-handoff-comment-ui])) {
   visibility: hidden;
 }
-:root:is([data-slide-card="away"], [data-slide-card-small]) :is([data-slide-frame], [data-slide-frame] [data-open-artifacts-slide]) {
+:root:is([data-slide-card="away"], [data-slide-card-small]) :is([data-slide-frame], [data-slide-frame] [data-open-handoff-slide]) {
   border-radius: 0 !important;
   box-shadow: none;
   outline: none;
@@ -230,22 +230,22 @@ html[data-larger-text] .open-artifacts-slide {
 }
 
 /* Wrapping is measured by StageChrome so a second line always leaves space above the page. */
-[data-slide-header] :is([data-open-artifacts-start-card], [data-open-artifacts-end-row]) {
+[data-slide-header] :is([data-open-handoff-start-card], [data-open-handoff-end-row]) {
   max-width: 100%;
   overflow-x: auto;
   scrollbar-width: none;
 }
-[data-open-artifacts-toolbar] form {
+[data-open-handoff-toolbar] form {
   min-width: 84px;
   flex-shrink: 1;
 }
-[data-open-artifacts-foot-row] {
+[data-open-handoff-foot-row] {
   bottom: max(12px, env(safe-area-inset-bottom));
 }
 [data-slide-workspace][data-compact] {
   flex-direction: column;
 }
-[data-slide-workspace][data-compact] > [data-open-artifacts-properties] {
+[data-slide-workspace][data-compact] > [data-open-handoff-properties] {
   width: 100%;
   height: min(44%, 380px);
   border-left: 0;
@@ -253,7 +253,7 @@ html[data-larger-text] .open-artifacts-slide {
   padding-bottom: env(safe-area-inset-bottom);
 }
 @media (max-height: 540px) {
-  [data-slide-workspace][data-compact] > [data-open-artifacts-properties] {
+  [data-slide-workspace][data-compact] > [data-open-handoff-properties] {
     position: absolute;
     inset: 0 0 0 auto;
     width: min(320px, 94%);
@@ -262,16 +262,16 @@ html[data-larger-text] .open-artifacts-slide {
     box-shadow: var(--shadow-chrome);
   }
 }
-:is([data-slide-header], [data-open-artifacts-toolbar], [data-open-artifacts-format-bar]) :is(button, input):focus-visible {
+:is([data-slide-header], [data-open-handoff-toolbar], [data-open-handoff-format-bar]) :is(button, input):focus-visible {
   outline: 2px solid var(--color-chrome-focus);
   outline-offset: -2px;
 }
 @media (pointer: coarse) {
-  [data-open-artifacts-toolbar] button:not(form button) {
+  [data-open-handoff-toolbar] button:not(form button) {
     min-height: 38px;
     min-width: 36px;
   }
-  [data-open-artifacts-toolbar] form:focus-within {
+  [data-open-handoff-toolbar] form:focus-within {
     flex-shrink: 0;
     width: min(260px, 72vw);
   }
@@ -296,12 +296,12 @@ html[data-larger-text] .open-artifacts-slide {
   border: 1px solid var(--color-chrome-accent);
   background: color-mix(in srgb, var(--color-chrome-accent) 12%, transparent);
 }
-[data-open-artifacts-thumbs] [data-swept] {
+[data-open-handoff-thumbs] [data-swept] {
   outline: 2px solid var(--color-chrome-accent);
   outline-offset: 1px;
   border-radius: 6px;
 }
-[data-open-artifacts-thumbs] [data-slide-index] {
+[data-open-handoff-thumbs] [data-slide-index] {
   scroll-margin-block: 60px 8px;
 }
 

@@ -115,15 +115,15 @@ describe('routes', () => {
   });
 
   it('lists the library in the page shape, with the types a new session can make', async () => {
-    answers['/api/open-artifacts.artifacts'] = () => ({
+    answers['/api/open-handoff.artifacts'] = () => ({
       json: {
         artifacts: [
-          artifact('a1', { owner: { harness: 'dsh', session: 's1', live: true, status: 'running' }, pinned: true, thumbnail: '/api/open-artifacts.artifacts.thumbnail?id=a1&v=7' }),
+          artifact('a1', { owner: { harness: 'dsh', session: 's1', live: true, status: 'running' }, pinned: true, thumbnail: '/api/open-handoff.artifacts.thumbnail?id=a1&v=7' }),
           artifact('a2', { owner: { harness: 'other', session: 'x', live: false }, typeMissing: true }),
         ],
       },
     });
-    answers['/api/open-artifacts.types'] = () => ({
+    answers['/api/open-handoff.types'] = () => ({
       json: {
         types: [
           { id: 'design', title: 'Design', description: 'Canvas' },
@@ -152,8 +152,8 @@ describe('routes', () => {
   });
 
   it('finds a restarted daemon again when the old token is refused', async () => {
-    answers['/api/open-artifacts.artifacts'] = () => ({ json: { artifacts: [] } });
-    answers['/api/open-artifacts.types'] = () => ({ json: { types: [] } });
+    answers['/api/open-handoff.artifacts'] = () => ({ json: { artifacts: [] } });
+    answers['/api/open-handoff.types'] = () => ({ json: { types: [] } });
     const { call, found } = routesWith('stale', TOKEN);
     const response = await call(PATHS.list);
     assert.equal(response.status, 200);
@@ -173,8 +173,8 @@ describe('routes', () => {
   });
 
   it('imports from a link: only the url goes to artifacts.import, and the copy comes back in the page shape', async () => {
-    const link = 'https://openartifacts.net/a/abcdefghij0123456789/copy';
-    answers['/api/open-artifacts.artifacts.import'] = () => ({ status: 201, json: { ...artifact('copy1', { type: 'slides' }), files: 2, bytes: 10, copied_from: link } });
+    const link = 'https://artifacts.example.com/a/abcdefghij0123456789/copy';
+    answers['/api/open-handoff.artifacts.import'] = () => ({ status: 201, json: { ...artifact('copy1', { type: 'slides' }), files: 2, bytes: 10, copied_from: link } });
     const { call } = routesWith(TOKEN);
     const response = await call(PATHS.importLink, { method: 'POST', body: JSON.stringify({ url: link, folder: '/etc', name: 'x' }) });
     assert.equal(response.status, 200);
@@ -192,7 +192,7 @@ describe('routes', () => {
   it("imports a claude.ai canvas: the daemon's notes come back beside the copy", async () => {
     const link = 'https://claude.ai/artifact/Dzm1D2F2hB1Eg4wwGtfua2#page-dcb81aee8d83';
     const note = 'An upload the canvas names is no longer on claude.ai, so the copy shows it missing: /_blob/gone_1.';
-    answers['/api/open-artifacts.artifacts.import'] = () => ({
+    answers['/api/open-handoff.artifacts.import'] = () => ({
       status: 201,
       json: { ...artifact('canvas1', { type: 'design' }), files: 4, bytes: 900, copied_from: 'https://claude.ai/artifact/Dzm1D2F2hB1Eg4wwGtfua2', notes: [note] },
     });
@@ -207,9 +207,9 @@ describe('routes', () => {
   });
 
   it("answers a failed import with the daemon's code and status, and refuses a call with no url", async () => {
-    answers['/api/open-artifacts.artifacts.import'] = () => ({ status: 403, json: { code: 'copy_not_allowed', message: 'No copies.', fix: 'Ask the owner.' } });
+    answers['/api/open-handoff.artifacts.import'] = () => ({ status: 403, json: { code: 'copy_not_allowed', message: 'No copies.', fix: 'Ask the owner.' } });
     const { call } = routesWith(TOKEN);
-    const refused = await call(PATHS.importLink, { method: 'POST', body: JSON.stringify({ url: 'https://openartifacts.net/a/abcdefghij0123456789' }) });
+    const refused = await call(PATHS.importLink, { method: 'POST', body: JSON.stringify({ url: 'https://artifacts.example.com/a/abcdefghij0123456789' }) });
     assert.equal(refused.status, 403);
     assert.deepEqual(await refused.json(), { error: 'No copies.', code: 'copy_not_allowed' });
     seen = [];
@@ -220,18 +220,18 @@ describe('routes', () => {
   });
 
   it('opens without the daemon showing it itself, and answers with the session to show it in', async () => {
-    answers['/api/open-artifacts.artifacts.open'] = () => ({ json: { view_url: 'http://127.0.0.1:4100/a/a1/?t=1' } });
-    answers['/api/open-artifacts.artifact'] = () => ({ json: artifact('a1', { owner: { harness: 'dsh', session: 's1' } }) });
+    answers['/api/open-handoff.artifacts.open'] = () => ({ json: { view_url: 'http://127.0.0.1:4100/a/a1/?t=1' } });
+    answers['/api/open-handoff.artifact'] = () => ({ json: artifact('a1', { owner: { harness: 'dsh', session: 's1' } }) });
     const { call } = routesWith(TOKEN);
     const response = await call(PATHS.open, { method: 'POST', query: { id: 'a1' } });
     assert.deepEqual(await response.json(), { url: 'http://127.0.0.1:4100/a/a1/?t=1', sessionId: 's1', title: 'Artifact a1' });
-    const open = seen.find((s) => s.path === '/api/open-artifacts.artifacts.open')!;
+    const open = seen.find((s) => s.path === '/api/open-handoff.artifacts.open')!;
     assert.deepEqual(JSON.parse(open.body.toString()), { id: 'a1', host: false });
-    assert.deepEqual(seen.find((s) => s.path === '/api/open-artifacts.artifact')!.query, { id: 'a1' });
+    assert.deepEqual(seen.find((s) => s.path === '/api/open-handoff.artifact')!.query, { id: 'a1' });
   });
 
   it('passes only the fields a page may change', async () => {
-    answers['/api/open-artifacts.artifacts.update'] = (s) => ({ json: artifact('a1', JSON.parse(s.body.toString())) });
+    answers['/api/open-handoff.artifacts.update'] = (s) => ({ json: artifact('a1', JSON.parse(s.body.toString())) });
     const { call } = routesWith(TOKEN);
     const response = await call(PATHS.update, { method: 'POST', query: { id: 'a1' }, body: JSON.stringify({ pinned: true, title: 7, root: '/etc' }) });
     assert.equal(((await response.json()) as { pinned: boolean }).pinned, true);
@@ -239,8 +239,8 @@ describe('routes', () => {
   });
 
   it('deletes and restores by the trash entry', async () => {
-    answers['/api/open-artifacts.artifacts.delete'] = () => ({ json: { deleted: 'trash-1', folderKept: '' } });
-    answers['/api/open-artifacts.artifacts.restore'] = (s) => ({ json: artifact('a1', { restoredFrom: JSON.parse(s.body.toString()).id }) });
+    answers['/api/open-handoff.artifacts.delete'] = () => ({ json: { deleted: 'trash-1', folderKept: '' } });
+    answers['/api/open-handoff.artifacts.restore'] = (s) => ({ json: artifact('a1', { restoredFrom: JSON.parse(s.body.toString()).id }) });
     const { call } = routesWith(TOKEN);
     const deleted = await call(PATHS.delete, { method: 'POST', query: { id: 'a1' } });
     assert.deepEqual(await deleted.json(), { trash: 'trash-1', path: '' });
@@ -250,7 +250,7 @@ describe('routes', () => {
   });
 
   it('duplicates an artifact: the copy in the page shape, or the words of what went wrong', async () => {
-    answers['/api/open-artifacts.artifacts.duplicate'] = () => ({ status: 201, json: artifact('a2', { title: 'Copy of Artifact a1' }) });
+    answers['/api/open-handoff.artifacts.duplicate'] = () => ({ status: 201, json: artifact('a2', { title: 'Copy of Artifact a1' }) });
     const { call } = routesWith(TOKEN);
     const copy = (await (await call(PATHS.duplicate, { method: 'POST', query: { id: 'a1' } })).json()) as { id: string; title: string; viewUrl: string };
     assert.deepEqual([copy.id, copy.title, copy.viewUrl], ['a2', 'Copy of Artifact a1', 'http://127.0.0.1:4100/a/a2/']);
@@ -262,8 +262,8 @@ describe('routes', () => {
   });
 
   it('saves a thumbnail as JPEG bytes and answers with its version', async () => {
-    answers['/api/open-artifacts.artifacts.thumbnail'] = (s) =>
-      s.method === 'POST' ? { json: { thumbnail: `/api/open-artifacts.artifacts.thumbnail?id=${s.query.id}&v=${s.query.v}` } } : { status: 404, json: {} };
+    answers['/api/open-handoff.artifacts.thumbnail'] = (s) =>
+      s.method === 'POST' ? { json: { thumbnail: `/api/open-handoff.artifacts.thumbnail?id=${s.query.id}&v=${s.query.v}` } } : { status: 404, json: {} };
     const { call } = routesWith(TOKEN);
     const bytes = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3]);
     const response = await call(PATHS.thumbnail, { method: 'POST', query: { id: 'a1', v: '42' }, body: bytes });
@@ -272,7 +272,7 @@ describe('routes', () => {
     assert.deepEqual([...seen[0]!.body], [...bytes]);
     assert.deepEqual(seen[0]!.query, { id: 'a1', v: '42', drawn: '1' });
     // The library kept none.
-    answers['/api/open-artifacts.artifacts.thumbnail'] = (s) => (s.method === 'POST' ? { json: { thumbnail: null } } : { status: 404, json: {} });
+    answers['/api/open-handoff.artifacts.thumbnail'] = (s) => (s.method === 'POST' ? { json: { thumbnail: null } } : { status: 404, json: {} });
     assert.deepEqual(await (await call(PATHS.thumbnail, { method: 'POST', query: { id: 'a1', v: '43' }, body: bytes })).json(), { thumbnail: null });
     // None taken yet.
     const missing = await call(PATHS.thumbnail, { query: { id: 'a1', v: '42' } });
@@ -280,14 +280,14 @@ describe('routes', () => {
   });
 
   it("makes an artifact from a start form, answering the words its new session starts with, and writes the form's files", async () => {
-    answers['/api/open-artifacts.artifacts.create'] = () => ({
-      json: { ...artifact('a9', { title: 'Untitled Talk' }), prompt: 'Take over artifact open-artifacts://artifact/a9 …', files: ['sources/notes.md'] },
+    answers['/api/open-handoff.artifacts.create'] = () => ({
+      json: { ...artifact('a9', { title: 'Untitled Talk' }), prompt: 'Take over artifact open-handoff://artifact/a9 …', files: ['sources/notes.md'] },
     });
-    answers['/api/open-artifacts.artifacts.source'] = (s) => ({ json: { path: `sources/${s.query.name}`, size: s.body.length } });
+    answers['/api/open-handoff.artifacts.source'] = (s) => ({ json: { path: `sources/${s.query.name}`, size: s.body.length } });
     const { call } = routesWith(TOKEN);
     const start = { prompt: 'talk', values: { topic: 'Rust' }, files: ['notes.md'] };
     const made = await call(PATHS.create, { method: 'POST', body: JSON.stringify({ type: 'talk-kit', title: '', folderId: 'fld_aaaaaaaaaa', base: 'slides', start, owner: 'x' }) });
-    assert.deepEqual(await made.json(), { id: 'a9', title: 'Untitled Talk', prompt: 'Take over artifact open-artifacts://artifact/a9 …', files: ['sources/notes.md'] });
+    assert.deepEqual(await made.json(), { id: 'a9', title: 'Untitled Talk', prompt: 'Take over artifact open-handoff://artifact/a9 …', files: ['sources/notes.md'] });
     // The fields a page may send, nothing else.
     assert.deepEqual(JSON.parse(seen[0]!.body.toString()), { type: 'talk-kit', title: '', folderId: 'fld_aaaaaaaaaa', base: 'slides', start });
     const bytes = new Uint8Array([1, 2, 3, 4]);
@@ -297,14 +297,14 @@ describe('routes', () => {
     assert.deepEqual(seen[1]!.query, { id: 'a9', name: 'notes.md' });
     assert.deepEqual([...seen[1]!.body], [...bytes]);
     // The daemon's refusal goes back with its code.
-    answers['/api/open-artifacts.artifacts.create'] = () => ({ status: 400, json: { code: 'invalid_argument', message: 'Topic: fill this in.' } });
+    answers['/api/open-handoff.artifacts.create'] = () => ({ status: 400, json: { code: 'invalid_argument', message: 'Topic: fill this in.' } });
     const refused = await call(PATHS.create, { method: 'POST', body: JSON.stringify({ type: 'talk-kit', start: { values: {} } }) });
     assert.equal(refused.status, 400);
     assert.equal(((await refused.json()) as { code?: string }).code, 'invalid_argument');
   });
 
   it('serves a thumbnail with its type', async () => {
-    answers['/api/open-artifacts.artifacts.thumbnail'] = () => ({ body: Buffer.from([1, 2, 3]), type: 'image/jpeg' });
+    answers['/api/open-handoff.artifacts.thumbnail'] = () => ({ body: Buffer.from([1, 2, 3]), type: 'image/jpeg' });
     const { call } = routesWith(TOKEN);
     const response = await call(PATHS.thumbnail, { query: { id: 'a1', v: '1' } });
     assert.equal(response.status, 200);
@@ -314,7 +314,7 @@ describe('routes', () => {
 
   it("streams the daemon's library events", async () => {
     const event = `data: ${JSON.stringify({ type: 'artifacts/changed' })}\n\n`;
-    answers['/api/open-artifacts.events'] = () => ({ type: 'text/event-stream', body: event });
+    answers['/api/open-handoff.events'] = () => ({ type: 'text/event-stream', body: event });
     const { call } = routesWith(TOKEN);
     const response = await call(PATHS.events);
     assert.equal(response.headers.get('content-type'), 'text/event-stream');
@@ -339,7 +339,7 @@ describe('folder routes', () => {
   const sent = (path: string) => JSON.parse(seen.find((s) => s.path === path)!.body.toString());
 
   it('lists the folders in the page shape', async () => {
-    answers['/api/open-artifacts.folders'] = () => ({ json: { folders: [folder('fld_aaaaaaaaaa')] } });
+    answers['/api/open-handoff.folders'] = () => ({ json: { folders: [folder('fld_aaaaaaaaaa')] } });
     const { call } = routesWith(TOKEN);
     const response = await call(PATHS.folders);
     assert.equal(response.status, 200);
@@ -350,33 +350,33 @@ describe('folder routes', () => {
   });
 
   it('creates, renames, deletes and moves with only the fields a page may send', async () => {
-    answers['/api/open-artifacts.folders.create'] = () => ({ json: { folder: folder('fld_bbbbbbbbbb', { name: 'New' }) } });
-    answers['/api/open-artifacts.folders.update'] = () => ({ json: { folder: folder('fld_bbbbbbbbbb', { name: 'Renamed', etag: '2' }) } });
-    answers['/api/open-artifacts.folders.delete'] = () => ({ json: { moved: { artifacts: 2, folders: 0 } } });
-    answers['/api/open-artifacts.folders.move'] = () => ({ json: { kind: 'artifact', id: 'a1', folderId: 'fld_bbbbbbbbbb' } });
+    answers['/api/open-handoff.folders.create'] = () => ({ json: { folder: folder('fld_bbbbbbbbbb', { name: 'New' }) } });
+    answers['/api/open-handoff.folders.update'] = () => ({ json: { folder: folder('fld_bbbbbbbbbb', { name: 'Renamed', etag: '2' }) } });
+    answers['/api/open-handoff.folders.delete'] = () => ({ json: { moved: { artifacts: 2, folders: 0 } } });
+    answers['/api/open-handoff.folders.move'] = () => ({ json: { kind: 'artifact', id: 'a1', folderId: 'fld_bbbbbbbbbb' } });
     const { call } = routesWith(TOKEN);
     const post = (path: string, body: unknown) => call(path, { method: 'POST', body: JSON.stringify(body) });
 
     const made = await post(PATHS.foldersCreate, { name: 'New', parentId: null, evil: 1 });
     assert.equal(((await made.json()) as { name: string }).name, 'New');
-    assert.deepEqual(sent('/api/open-artifacts.folders.create'), { name: 'New', parentId: null });
+    assert.deepEqual(sent('/api/open-handoff.folders.create'), { name: 'New', parentId: null });
 
     const renamed = await post(PATHS.foldersUpdate, { id: 'fld_bbbbbbbbbb', name: 'Renamed', etag: '1', root: '/x' });
     assert.equal(((await renamed.json()) as { name: string }).name, 'Renamed');
-    assert.deepEqual(sent('/api/open-artifacts.folders.update'), { id: 'fld_bbbbbbbbbb', name: 'Renamed', etag: '1' });
+    assert.deepEqual(sent('/api/open-handoff.folders.update'), { id: 'fld_bbbbbbbbbb', name: 'Renamed', etag: '1' });
 
     const deleted = await post(PATHS.foldersDelete, { id: 'fld_bbbbbbbbbb', contents: 'up' });
     assert.deepEqual(await deleted.json(), { moved: { artifacts: 2, folders: 0 } });
-    assert.deepEqual(sent('/api/open-artifacts.folders.delete'), { id: 'fld_bbbbbbbbbb', contents: 'up' });
+    assert.deepEqual(sent('/api/open-handoff.folders.delete'), { id: 'fld_bbbbbbbbbb', contents: 'up' });
 
     const moved = await post(PATHS.foldersMove, { kind: 'artifact', id: 'a1', to: 'fld_bbbbbbbbbb', from: null });
     assert.equal(moved.status, 200);
-    assert.deepEqual(sent('/api/open-artifacts.folders.move'), { kind: 'artifact', id: 'a1', to: 'fld_bbbbbbbbbb', from: null });
+    assert.deepEqual(sent('/api/open-handoff.folders.move'), { kind: 'artifact', id: 'a1', to: 'fld_bbbbbbbbbb', from: null });
   });
 
   it("answers a refusal with the daemon's status, code and words", async () => {
-    answers['/api/open-artifacts.folders.create'] = () => ({ status: 409, json: { code: 'folder_limit', message: 'Too many folders.' } });
-    answers['/api/open-artifacts.folders.move'] = () => ({ status: 409, json: { code: 'moved_elsewhere', message: 'It moved.' } });
+    answers['/api/open-handoff.folders.create'] = () => ({ status: 409, json: { code: 'folder_limit', message: 'Too many folders.' } });
+    answers['/api/open-handoff.folders.move'] = () => ({ status: 409, json: { code: 'moved_elsewhere', message: 'It moved.' } });
     const { call } = routesWith(TOKEN);
     const created = await call(PATHS.foldersCreate, { method: 'POST', body: JSON.stringify({ name: 'x' }) });
     assert.equal(created.status, 409);
@@ -390,29 +390,29 @@ describe('folder routes', () => {
 
   it("streams the daemon's folders/changed event as it is", async () => {
     const event = `data: ${JSON.stringify({ type: 'folders/changed' })}\n\n`;
-    answers['/api/open-artifacts.events'] = () => ({ type: 'text/event-stream', body: event });
+    answers['/api/open-handoff.events'] = () => ({ type: 'text/event-stream', body: event });
     const { call } = routesWith(TOKEN);
     assert.equal(await (await call(PATHS.events)).text(), event);
   });
 
   it("sends a folder's description, home page, source and follow, and a move's digest and publish", async () => {
-    answers['/api/open-artifacts.folders.create'] = () => ({ json: { folder: folder('fld_bbbbbbbbbb', { name: 'deck' }) } });
-    answers['/api/open-artifacts.folders.update'] = () => ({ json: { folder: folder('fld_bbbbbbbbbb', { description: 'About', home: 'a1' }) } });
-    answers['/api/open-artifacts.folders.move'] = () => ({ json: {} });
+    answers['/api/open-handoff.folders.create'] = () => ({ json: { folder: folder('fld_bbbbbbbbbb', { name: 'deck' }) } });
+    answers['/api/open-handoff.folders.update'] = () => ({ json: { folder: folder('fld_bbbbbbbbbb', { description: 'About', home: 'a1' }) } });
+    answers['/api/open-handoff.folders.move'] = () => ({ json: {} });
     const { call } = routesWith(TOKEN);
     const post = (path: string, body: unknown) => call(path, { method: 'POST', body: JSON.stringify(body) });
     await post(PATHS.foldersCreate, { name: 'deck', parentId: null, source: { kind: 'project', project: '/p' }, follow: 'suggest', artifacts: ['a1'], description: 'x', root: '/x' });
-    assert.deepEqual(sent('/api/open-artifacts.folders.create'), { name: 'deck', parentId: null, description: 'x', source: { kind: 'project', project: '/p' }, follow: 'suggest', artifacts: ['a1'] });
+    assert.deepEqual(sent('/api/open-handoff.folders.create'), { name: 'deck', parentId: null, description: 'x', source: { kind: 'project', project: '/p' }, follow: 'suggest', artifacts: ['a1'] });
     const updated = await post(PATHS.foldersUpdate, { id: 'fld_bbbbbbbbbb', description: 'About', home: 'a1', follow: 'auto', evil: 1 });
     assert.equal(((await updated.json()) as { home: string }).home, 'a1');
-    assert.deepEqual(sent('/api/open-artifacts.folders.update'), { id: 'fld_bbbbbbbbbb', description: 'About', home: 'a1', follow: 'auto' });
+    assert.deepEqual(sent('/api/open-handoff.folders.update'), { id: 'fld_bbbbbbbbbb', description: 'About', home: 'a1', follow: 'auto' });
     await post(PATHS.foldersMove, { kind: 'artifact', id: 'a1', to: 'fld_bbbbbbbbbb', confirm: 'd1', publish: false });
-    assert.deepEqual(sent('/api/open-artifacts.folders.move'), { kind: 'artifact', id: 'a1', to: 'fld_bbbbbbbbbb', confirm: 'd1', publish: false });
+    assert.deepEqual(sent('/api/open-handoff.folders.move'), { kind: 'artifact', id: 'a1', to: 'fld_bbbbbbbbbb', confirm: 'd1', publish: false });
   });
 
   it("passes a move's preview on with the daemon's code", async () => {
     const preview = { gains: { people: 0, link: false }, loses: { people: 0, link: false }, from: null, to: 'Talks', digest: 'd1', sites: [{ site: 'a', name: 'A', url: '' }] };
-    answers['/api/open-artifacts.folders.move'] = () => ({ status: 409, json: { code: 'move_preview_required', message: 'Confirm.', preview } });
+    answers['/api/open-handoff.folders.move'] = () => ({ status: 409, json: { code: 'move_preview_required', message: 'Confirm.', preview } });
     const { call } = routesWith(TOKEN);
     const moved = await call(PATHS.foldersMove, { method: 'POST', body: JSON.stringify({ kind: 'artifact', id: 'a1', to: 'fld_bbbbbbbbbb' }) });
     assert.equal(moved.status, 409);
@@ -420,8 +420,8 @@ describe('folder routes', () => {
   });
 
   it("forwards a folder's suggestions and sharing routes with their method, and nothing else", async () => {
-    answers['/api/open-artifacts.folders.share.status'] = () => ({ json: { folder: folder('fld_bbbbbbbbbb'), progress: {} } });
-    answers['/api/open-artifacts.folders.share'] = (s) => ({ json: { got: JSON.parse(s.body.toString()) } });
+    answers['/api/open-handoff.folders.share.status'] = () => ({ json: { folder: folder('fld_bbbbbbbbbb'), progress: {} } });
+    answers['/api/open-handoff.folders.share'] = (s) => ({ json: { got: JSON.parse(s.body.toString()) } });
     const { call } = routesWith(TOKEN);
     const ask = (route: string, input: unknown) => call(PATHS.folderCall, { method: 'POST', query: { route }, headers: { 'content-type': 'application/json' }, body: JSON.stringify(input) });
     const status = await ask('folders.share.status', { query: { id: 'fld_bbbbbbbbbb' } });
@@ -453,7 +453,7 @@ describe('settings route', () => {
     });
 
   it('forwards a GET route with its query and the token', async () => {
-    answers['/api/open-artifacts.grants.list'] = () => ({ json: { grants: [] } });
+    answers['/api/open-handoff.grants.list'] = () => ({ json: { grants: [] } });
     const { call } = routesWith(TOKEN);
     const response = await ask(call, 'grants.list', { query: { scope: 'all', n: 3 }, body: { ignored: true } });
     assert.equal(response.status, 200);
@@ -464,7 +464,7 @@ describe('settings route', () => {
   });
 
   it('forwards a POST route with its JSON body, an empty one when none is given', async () => {
-    answers['/api/open-artifacts.models.set'] = (s) => ({ json: { ok: true, got: JSON.parse(s.body.toString()) } });
+    answers['/api/open-handoff.models.set'] = (s) => ({ json: { ok: true, got: JSON.parse(s.body.toString()) } });
     const { call } = routesWith(TOKEN);
     const response = await ask(call, 'models.set', { body: { id: 'm1' } });
     assert.deepEqual(await response.json(), { ok: true, got: { id: 'm1' } });
@@ -475,7 +475,7 @@ describe('settings route', () => {
   });
 
   it("passes a marketplace failure's reason on with the daemon's code", async () => {
-    answers['/api/open-artifacts.marketplaces.add'] = () => ({ status: 404, json: { code: 'not_found', message: 'jim/x has no marketplace.json.', reason: 'no_index' } });
+    answers['/api/open-handoff.marketplaces.add'] = () => ({ status: 404, json: { code: 'not_found', message: 'jim/x has no marketplace.json.', reason: 'no_index' } });
     const { call } = routesWith(TOKEN);
     const response = await ask(call, 'marketplaces.add', { body: { source: 'jim/x', preview: true } });
     assert.equal(response.status, 404);
@@ -484,8 +484,8 @@ describe('settings route', () => {
   });
 
   it('forwards the sites routes of Settings → Sharing: the list (GET) and a change (POST)', async () => {
-    answers['/api/open-artifacts.sites'] = () => ({ json: { enabled: true, sites: [], defaultSite: null, autoShare: 'manual' } });
-    answers['/api/open-artifacts.sites.settings'] = (s) => ({ json: { got: JSON.parse(s.body.toString()) } });
+    answers['/api/open-handoff.sites'] = () => ({ json: { enabled: true, sites: [], defaultSite: null, autoShare: 'manual' } });
+    answers['/api/open-handoff.sites.settings'] = (s) => ({ json: { got: JSON.parse(s.body.toString()) } });
     const { call } = routesWith(TOKEN);
     const list = await ask(call, 'sites', { query: { fresh: '1' } });
     assert.equal(list.status, 200);
@@ -507,8 +507,8 @@ describe('settings route', () => {
   });
 
   it("keeps the daemon's status and words on a failure", async () => {
-    answers['/api/open-artifacts.models.test'] = () => ({ status: 400, json: { code: 'invalid_argument', message: 'No such model.' } });
-    answers['/api/open-artifacts.usage.summary'] = () => ({ status: 503, json: { message: 'Busy.' } });
+    answers['/api/open-handoff.models.test'] = () => ({ status: 400, json: { code: 'invalid_argument', message: 'No such model.' } });
+    answers['/api/open-handoff.usage.summary'] = () => ({ status: 503, json: { message: 'Busy.' } });
     const { call } = routesWith(TOKEN);
     const bad = await ask(call, 'models.test', { body: {} });
     assert.equal(bad.status, 400);

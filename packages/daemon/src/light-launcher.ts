@@ -1,7 +1,7 @@
 /**
  * The launcher of a light plugin: a plugin that carries no runtime of its own, because the app it is for takes only a
  * few files (Doubao Work's personal plugins hold skills alone, in a 16 MB ZIP; MiniMax Code loads no plugin of more than
- * 1024 files, with ASCII names only). Its skill's `scripts/open-artifacts.mjs` is this module and the plugin's own
+ * 1024 files, with ASCII names only). Its skill's `scripts/open-handoff.mjs` is this module and the plugin's own
  * settings ({@link LightPlugin}), which esbuild bundles into one file for Node 22 with no dependencies
  * (`plugins/doubao/src/`, `plugins/minimax/src/`, `scripts/plugin-wrappers.mjs` `LIGHT_SKILL`). It finds a runtime on
  * this computer, or downloads the one it was built with, and runs it.
@@ -10,22 +10,22 @@
  * version is at least {@link RUNTIME_VERSION} (the plugin was built with that version, and an older runtime may not
  * know what its skill, profile or hooks say) and whose protocols meet this build's, within the person's `runtime.pin`.
  *
- * None: it downloads exactly {@link RUNTIME_VERSION} of `@openartifactsai/cli`, never the latest, and never changes the
+ * None: it downloads exactly {@link RUNTIME_VERSION} of `@openhandoff/cli`, never the latest, and never changes the
  * pin. That is the runtime the plugin stands for, fetched late; the person chose it when they installed the plugin, so
- * an agent session may fetch it (unlike `open-artifacts runtime update`). The registry is the one named for Open
- * Artifacts (`$OPEN_ARTIFACTS_REGISTRY`, `settings.json` `runtime.registry`), else npm's own configuration (Doubao Work
+ * an agent session may fetch it (unlike `open-handoff runtime update`). The registry is the one named for Open
+ * Artifacts (`$OPEN_HANDOFF_REGISTRY`, `settings.json` `runtime.registry`), else npm's own configuration (Doubao Work
  * names a mirror through its global npmrc), then `https://registry.npmjs.org/` when that one lacks the version. The
  * download is verified (sha512) and unpacked by `runtime-download.ts`, the daemon's own installer. Refused when the
  * machine turns runtime downloads off, with how to install one by hand. A hook never downloads (`hook …`): the app
  * gives it seconds (MiniMax Code ends one after 10), so with no runtime here it ends at once, saying nothing, and the
  * session it would have registered is registered by the next hook once the runtime is here.
  *
- * Then it runs the runtime's `scripts/open-artifacts.mjs` with the same arguments, as the plugin's harness (unless one
- * is named), with the plugin's folder (`OPEN_ARTIFACTS_PLUGIN_DIR`, never taken for a workspace), and passes its exit
+ * Then it runs the runtime's `scripts/open-handoff.mjs` with the same arguments, as the plugin's harness (unless one
+ * is named), with the plugin's folder (`OPEN_HANDOFF_PLUGIN_DIR`, never taken for a workspace), and passes its exit
  * code on. The environment is this one, less the app's own credentials (the plugin's `secrets`): their values are never
  * read, only their names.
  *
- * With the plugin off in this session (`OPEN_ARTIFACTS_PLUGIN=off`, `plugin-off.ts`) it answers the hooks and the MCP
+ * With the plugin off in this session (`OPEN_HANDOFF_PLUGIN=off`, `plugin-off.ts`) it answers the hooks and the MCP
  * client itself, with nothing, and downloads no runtime.
  *
  * `runtime-path` prints which runtime would run, without downloading or starting anything.
@@ -34,9 +34,9 @@
 import { spawn } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { compareVersions, pluginOff, rankRuntimes, readRuntimePin, runtimeCandidates, runtimeEnv, runtimeInfo, satisfies, type RuntimeCandidate } from '@openartifactsai/harness-kit';
-import { resolveHome } from '@openartifactsai/harness-kit/legacy';
-import { PROTOCOL_MAX, PROTOCOL_MIN, type ProtocolRange } from '@openartifactsai/protocol';
+import { compareVersions, pluginOff, rankRuntimes, readRuntimePin, runtimeCandidates, runtimeEnv, runtimeInfo, satisfies, type RuntimeCandidate } from '@openhandoff/harness-kit';
+import { resolveHome } from '@openhandoff/harness-kit/legacy';
+import { PROTOCOL_MAX, PROTOCOL_MIN, type ProtocolRange } from '@openhandoff/protocol';
 import daemonPackage from '../package.json' with { type: 'json' };
 import { pluginOffRefusal, servePluginOff } from './plugin-off.ts';
 import { DEFAULT_REGISTRY, RUNTIME_PACKAGE, fetchPackument, installVersion, machineOff, npmRegistryUrl, removeStaleStaging, withSlash, type PackageVersion } from './runtime-download.ts';
@@ -67,7 +67,7 @@ export interface LauncherWords {
   failed(host: string, message: string): string;
   /** One registry was passed over (`miss`, one of the two above): the next one is tried. */
   next(miss: string, host: string): string;
-  /** The error when no registry has the version (`spec` is `@openartifactsai/cli@<version>`). */
+  /** The error when no registry has the version (`spec` is `@openhandoff/cli@<version>`). */
   notFound(spec: string, misses: readonly string[]): string;
   /** The download starts (`size` when the registry says it). */
   downloading(version: string, size: string | null, host: string): string;
@@ -93,34 +93,34 @@ export interface LauncherWords {
 export const ENGLISH_WORDS: LauncherWords = {
   lacks: (host, version) => `${host} does not have ${version} yet`,
   failed: (host, message) => `${host}: ${message}`,
-  next: (miss, host) => `open-artifacts: ${miss}; downloading from ${host} instead.`,
+  next: (miss, host) => `open-handoff: ${miss}; downloading from ${host} instead.`,
   notFound: (spec, misses) => `${spec} was not found (${misses.join('; ')})`,
-  downloading: (version, size, host) => `open-artifacts: first use: downloading the Open Artifacts runtime ${version} (${size ? `about ${size}, ` : ''}from ${host})…`,
-  progress: (percent, received, total) => (percent !== null && total ? `open-artifacts: downloaded ${percent}% (${received} of ${total})` : `open-artifacts: downloaded ${received}`),
-  installed: (version, dir) => `open-artifacts: the Open Artifacts runtime ${version} is installed (sha512 checked): ${dir}`,
+  downloading: (version, size, host) => `open-handoff: first use: downloading the Open Handoff runtime ${version} (${size ? `about ${size}, ` : ''}from ${host})…`,
+  progress: (percent, received, total) => (percent !== null && total ? `open-handoff: downloaded ${percent}% (${received} of ${total})` : `open-handoff: downloaded ${received}`),
+  installed: (version, dir) => `open-handoff: the Open Handoff runtime ${version} is installed (sha512 checked): ${dir}`,
   byHand: (version) =>
-    `To install one by hand, the person installs Open Artifacts Desktop (https://github.com/openartifactsai/open-artifacts/releases) ` +
-    `or runs npm install -g ${RUNTIME_PACKAGE}@${version} in a terminal, then open-artifacts daemon restart.`,
+    `To install one by hand, the person installs Open Handoff Desktop (https://github.com/ianmaciel7/open-handoff/releases) ` +
+    `or runs npm install -g ${RUNTIME_PACKAGE}@${version} in a terminal, then open-handoff daemon restart.`,
   pinBlocks: (pin, version) =>
-    `open-artifacts: runtime.pin in settings.json (${pin}) keeps out ${version} and every newer version, and this plugin needs ${version} or newer. ` +
-    `Ask the person to run open-artifacts runtime pin --clear in a terminal (or to pin a range that takes in ${version}).`,
-  off: (version, off, byHand) => `open-artifacts: there is no Open Artifacts runtime ${version} or newer on this computer, and this computer turns runtime downloads off (${off}). ${byHand}`,
+    `open-handoff: runtime.pin in settings.json (${pin}) keeps out ${version} and every newer version, and this plugin needs ${version} or newer. ` +
+    `Ask the person to run open-handoff runtime pin --clear in a terminal (or to pin a range that takes in ${version}).`,
+  off: (version, off, byHand) => `open-handoff: there is no Open Handoff runtime ${version} or newer on this computer, and this computer turns runtime downloads off (${off}). ${byHand}`,
   downloadFailed: (version, message, byHand) =>
-    `open-artifacts: the Open Artifacts runtime ${version} could not be downloaded: ${message}. Nothing half-downloaded is left: the next command downloads it again. ${byHand}`,
+    `open-handoff: the Open Handoff runtime ${version} could not be downloaded: ${message}. Nothing half-downloaded is left: the next command downloads it again. ${byHand}`,
   unusable: (dir, found, byHand) =>
-    `open-artifacts: the downloaded runtime ${dir}${found ? ` (${found.version ?? 'version unknown'})` : ''} cannot run here (its version or protocols do not fit). ${byHand}`,
-  cannotStart: (bin, message) => `open-artifacts: cannot start ${bin}: ${message}`,
+    `open-handoff: the downloaded runtime ${dir}${found ? ` (${found.version ?? 'version unknown'})` : ''} cannot run here (its version or protocols do not fit). ${byHand}`,
+  cannotStart: (bin, message) => `open-handoff: cannot start ${bin}: ${message}`,
 };
 
 /** What makes one light plugin's launcher: everything else is the same for every app. */
 export interface LightPlugin {
-  /** The harness the runtime runs as, unless one is named (`OPEN_ARTIFACTS_HARNESS`). */
+  /** The harness the runtime runs as, unless one is named (`OPEN_HANDOFF_HARNESS`). */
   harness: string;
   /** The names of the app's own credentials: never read, never passed on to the runtime. */
   secrets: readonly RegExp[];
   /** The lines written for the agent. */
   words: LauncherWords;
-  /** The plugin's folder (`OPEN_ARTIFACTS_PLUGIN_DIR`), from its skill's folder (the one holding `scripts/`). */
+  /** The plugin's folder (`OPEN_HANDOFF_PLUGIN_DIR`), from its skill's folder (the one holding `scripts/`). */
   pluginDir(skillDir: string): string;
 }
 
@@ -160,13 +160,13 @@ function readJson(file: string): unknown {
 }
 
 /**
- * The registries to download from, in order: the one named for Open Artifacts (`$OPEN_ARTIFACTS_REGISTRY`, then
+ * The registries to download from, in order: the one named for Open Handoff (`$OPEN_HANDOFF_REGISTRY`, then
  * `settings.json` `runtime.registry`) alone; otherwise npm's configured one, then `https://registry.npmjs.org/` when it
  * is another.
  */
 export function registriesFor(env: NodeJS.ProcessEnv, home: string): string[] {
   const saved = (readJson(join(home, 'settings.json')) as { runtime?: { registry?: unknown } } | null)?.runtime?.registry;
-  const named = env.OPEN_ARTIFACTS_REGISTRY || (typeof saved === 'string' && saved ? saved : '');
+  const named = env.OPEN_HANDOFF_REGISTRY || (typeof saved === 'string' && saved ? saved : '');
   const first = withSlash(npmRegistryUrl(env, named || null));
   return named || first === DEFAULT_REGISTRY ? [first] : [first, DEFAULT_REGISTRY];
 }
@@ -174,7 +174,7 @@ export function registriesFor(env: NodeJS.ProcessEnv, home: string): string[] {
 /** An error's message. */
 const messageOf = (error: unknown): string => (error instanceof Error ? error.message : String(error));
 
-/** An error's code (`OpenArtifactsError`'s), or `''`. */
+/** An error's code (`OpenHandoffError`'s), or `''`. */
 const codeOf = (error: unknown): string => String((error as { code?: unknown } | null)?.code ?? '');
 
 /** Megabytes, rounded. */
@@ -259,8 +259,8 @@ export async function downloadRuntime(options: DownloadOptions): Promise<string>
 export function childEnv(plugin: LightPlugin, env: NodeJS.ProcessEnv, chosen: RuntimeCandidate, candidates: readonly RuntimeCandidate[], skillDir: string): NodeJS.ProcessEnv {
   const out = runtimeEnv(env, chosen, candidates);
   for (const name of Object.keys(out)) if (plugin.secrets.some((secret) => secret.test(name))) delete out[name];
-  out.OPEN_ARTIFACTS_HARNESS ||= env.OPEN_ARTIFACT_HARNESS || plugin.harness;
-  out.OPEN_ARTIFACTS_PLUGIN_DIR = plugin.pluginDir(skillDir);
+  out.OPEN_HANDOFF_HARNESS ||= env.OPEN_HANDOFF_HARNESS || plugin.harness;
+  out.OPEN_HANDOFF_PLUGIN_DIR = plugin.pluginDir(skillDir);
   return out;
 }
 
@@ -357,7 +357,7 @@ export async function launch(plugin: LightPlugin, args: readonly string[], optio
     // Off in this session: what the runtime would answer (plugin-off.ts), with none looked for or downloaded.
     if (args[0] === HOOK_COMMAND || args[0] === 'watch') return 0;
     if (args[0] === 'mcp') return servePluginOff({ version: RUNTIME_VERSION }).then(() => 0);
-    const refused = pluginOffRefusal(args[0], { ...env, OPEN_ARTIFACTS_PLUGIN_DIR: plugin.pluginDir(options.skillDir) });
+    const refused = pluginOffRefusal(args[0], { ...env, OPEN_HANDOFF_PLUGIN_DIR: plugin.pluginDir(options.skillDir) });
     if (refused) {
       out(`${JSON.stringify(refused, null, 2)}\n`);
       return 1;

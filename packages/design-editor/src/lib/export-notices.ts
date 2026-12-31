@@ -1,6 +1,6 @@
-import { uiLocale } from '@openartifactsai/editor-kit/language';
-import { pageOf, type Canvas } from '@openartifactsai/design-core';
-import type { SaveRefusal } from '@openartifactsai/editor-kit';
+import { uiLocale } from '@openhandoff/editor-kit/language';
+import { pageOf, type Canvas } from '@openhandoff/design-core';
+import type { SaveRefusal } from '@openhandoff/editor-kit';
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { noteBounds, rotatedNoteBounds } from './notes.ts';
 /**

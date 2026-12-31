@@ -46,11 +46,11 @@ export const HTTP_LINK_PATTERN = /^https?:\/\/[^\s)[]*$/;
 /**
  * Any link target text may hold: a web address ({@link HTTP_LINK_PATTERN}),
  * an element (`#element=<id>`) or a page (`#page-<id>`) of the same board, or an artifact address,
- * optionally at a place in it (`open-artifacts://artifact/<id>#…`; text from before the rename says
- * `open-artifact://`, the same address).
+ * optionally at a place in it (`open-handoff://artifact/<id>#…`; text from before the rename says
+ * `open-handoff://`, the same address).
  */
 export const TEXT_LINK_PATTERN =
-  /^(?:https?:\/\/[^\s)[]*|#element=[A-Za-z0-9_.~:@+-]{1,40}|#page-[a-z][a-z0-9]{0,23}|open-artifacts?:\/\/artifact\/art_[0-9a-z]{10,40}(?:#[A-Za-z0-9_.~:@+\-=&%/]{1,200})?)$/;
+  /^(?:https?:\/\/[^\s)[]*|#element=[A-Za-z0-9_.~:@+-]{1,40}|#page-[a-z][a-z0-9]{0,23}|open-handoff:\/\/artifact\/art_[0-9a-z]{10,40}(?:#[A-Za-z0-9_.~:@+\-=&%/]{1,200})?)$/;
 
 /** An italic `*`: one that does not stand between spaces (so `2 * 3 * 4` stays as typed). */
 const ITALIC_STAR = String.raw`(?:\*(?!\s)|(?<!\s)\*)`;

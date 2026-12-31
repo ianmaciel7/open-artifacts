@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { closeStep, joinSteps, noteBoard, noteCanvas, openStep, touchesBoard } from '../src/lib/undo-steps.ts';
 import { boardNeedsWrite, isDirty, stepChangesNothing, useDocument } from '../src/state/document.ts';
-import { emptyCanvas } from '@openartifactsai/design-core';
+import { emptyCanvas } from '@openhandoff/design-core';
 
 const state = (source: string) => ({ source, pending: [] });
 

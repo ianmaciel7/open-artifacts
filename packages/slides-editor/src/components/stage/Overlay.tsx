@@ -12,8 +12,8 @@ import { useCardInUse } from '../../services/card-in-use.ts';
 import { uiFormat, uiText } from '../../i18n/locale.ts';
 import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Check, Plus, RotateCcw, RotateCw } from 'lucide-react';
-import { isAncestorPath, isLocked, nodeAt, pathKey, pictureFlipScale, resolveContextId, rotationOf, samePath, type NodePath, type Slide, type TableNode } from '@openartifactsai/slides-core';
-import { Button, SliderInput, Tooltip, cn } from '@openartifactsai/ui';
+import { isAncestorPath, isLocked, nodeAt, pathKey, pictureFlipScale, resolveContextId, rotationOf, samePath, type NodePath, type Slide, type TableNode } from '@openhandoff/slides-core';
+import { Button, SliderInput, Tooltip, cn } from '@openhandoff/ui';
 import { changeCurrent, editTable, tableAddRefusal } from '../../services/commands.ts';
 import { useComments } from '../../services/comments.ts';
 import { resolveSrc } from '../../services/session.ts';
@@ -155,7 +155,7 @@ export function Overlay({ ctx, slide, children }: OverlayProps): ReactNode {
   const linesOn = Boolean(single && singleNode?.kind === 'table' && editable && !cropping && !move && !scaleGrips && !isLocked(slide, single.path) && (!textEdit || typingInTable));
 
   return (
-    <div className="pointer-events-none absolute inset-0 overflow-visible" data-open-artifacts-overlay>
+    <div className="pointer-events-none absolute inset-0 overflow-visible" data-open-handoff-overlay>
       {hoverFrame && !gesturing && !cropping && !commenting ? <FrameBox box={hoverFrame.box} scale={s} className="border border-accent/60" /> : null}
       {hoverFrame && commenting && !commentOpen ? <FrameBox box={hoverFrame.box} scale={s} className="rounded-[2px] border-2 border-warning/80" /> : null}
 
@@ -224,7 +224,7 @@ function DropMark({ drop: { host, slot, upright }, scale }: { drop: DropPlace; s
       <div className="absolute border border-accent/60" style={{ left: host.x * scale, top: host.y * scale, width: host.w * scale, height: host.h * scale }} />
       {slot ? (
         <div
-          data-open-artifacts-drop-mark
+          data-open-handoff-drop-mark
           className="absolute rounded-[1px] bg-accent/55"
           style={
             upright
@@ -251,7 +251,7 @@ function MenuCellFrame({ ctx, slide }: { ctx: StageContext; slide: Slide }): Rea
   }, [ctx, slide, target, current, tick]);
   if (!outline) return null;
   return (
-    <div data-open-artifacts-menu-cell={outline.cell.join(':')}>
+    <div data-open-handoff-menu-cell={outline.cell.join(':')}>
       <FrameBox box={outline.box} scale={ctx.scale} className="border-2 border-accent bg-accent/10" />
     </div>
   );
@@ -368,7 +368,7 @@ function TableAddButtons({ ctx, table, path, typing }: { ctx: StageContext; tabl
             <button
               type="button"
               tabIndex={-1}
-              data-open-artifacts-table-add={what}
+              data-open-handoff-table-add={what}
               aria-label={label}
               aria-disabled={refusal !== null}
               className={cn(
@@ -553,7 +553,7 @@ function CropLayer({ ctx, slide, path }: { ctx: StageContext; slide: Slide; path
 
   useLayoutEffect(() => {
     const el = elementOf(ctx.root, path);
-    const stage = ctx.root.closest('[data-open-artifacts-stage]');
+    const stage = ctx.root.closest('[data-open-handoff-stage]');
     if (!el || !stage || node?.kind !== 'image') return;
     const measure = (): void => {
       const box = measureBox(ctx.root, el, ctx.scale, rotationOf(node));

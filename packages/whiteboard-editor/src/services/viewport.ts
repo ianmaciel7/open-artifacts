@@ -12,7 +12,7 @@ import { setOpenPage, useBoard } from '../state/board.ts';
 import { isTouchScreenPen } from '../tools/pen-input.ts';
 import { announce } from './announce.ts';
 import { penOrPalmDown } from './palm-rejection.ts';
-import { overComments, watchCanvasPinches, wheelZooms } from '@openartifactsai/editor-kit';
+import { overComments, watchCanvasPinches, wheelZooms } from '@openhandoff/editor-kit';
 import { pageZooms } from './page-zoom.ts';
 
 /** ⇧ with a mostly vertical wheel pans sideways (a mouse wheel has no horizontal axis). */

@@ -6,8 +6,8 @@
  * Anything else is left to the agent.
  */
 
-import { FILM_SCRIPT_PATH, MODULES_COLLECTION, NARRATION_MODULE, scanStringLiterals, splitModule, storeBytes, MAX_DOC_BYTES } from '@openartifactsai/motion-core';
-import type { FilmModule, LaidItem } from '@openartifactsai/motion-core';
+import { FILM_SCRIPT_PATH, MODULES_COLLECTION, NARRATION_MODULE, scanStringLiterals, splitModule, storeBytes, MAX_DOC_BYTES } from '@openhandoff/motion-core';
+import type { FilmModule, LaidItem } from '@openhandoff/motion-core';
 
 export interface NarrationFilm {
   script: string;

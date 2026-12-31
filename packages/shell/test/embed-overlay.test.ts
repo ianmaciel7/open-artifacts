@@ -7,7 +7,7 @@
 
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { MAX_EMBEDS, embedEventOf, type EmbedEvent, type EmbedRect } from '@openartifactsai/protocol';
+import { MAX_EMBEDS, embedEventOf, type EmbedEvent, type EmbedRect } from '@openhandoff/protocol';
 import {
   EMBED_MIN_HEIGHT,
   EMBED_MIN_WIDTH,
@@ -44,9 +44,9 @@ describe('embed overlay: addresses and words', () => {
   it('builds the framed Shell’s address from checked parts: no bar, no Ask, the embed channel, view-only unless editable', () => {
     assert.equal(
       embedFrameAddress(APP, B, { part: '#totals' }, false, null),
-      `${APP}/a/${B}?toolbar=0&ask=0&open_artifacts_embed=1&open_artifacts_card=read#totals`,
+      `${APP}/a/${B}?toolbar=0&ask=0&open_handoff_embed=1&open_handoff_card=read#totals`,
     );
-    assert.equal(embedFrameAddress(APP, B, { part: '' }, true, OWN), `${APP}/a/${B}?toolbar=0&ask=0&open_artifacts_embed=1&open_artifacts_host=${OWN}`);
+    assert.equal(embedFrameAddress(APP, B, { part: '' }, true, OWN), `${APP}/a/${B}?toolbar=0&ask=0&open_handoff_embed=1&open_handoff_host=${OWN}`);
     const deep = new URL(embedFrameAddress(APP, B, { part: '#/orders/7', path: 'guide/a b.html?x=1&y=2' }, true, null));
     assert.deepEqual([deep.searchParams.get('path'), deep.searchParams.has('y'), deep.hash], ['guide/a b.html?x=1&y=2', false, '#/orders/7']);
     // The id is a path segment, whatever it holds; the origin is the Shell's own, never another.
@@ -242,12 +242,12 @@ function setup(options: { nested?: boolean; active?: () => boolean } = {}) {
 }
 
 const frameMessage = (over: Record<string, unknown> = {}) => ({
-  openArtifacts: 'embed_frame', key: KEY, id: B, type: 'data', title: 'Q3 revenue', part: '#totals', editable: false, scheme: 'dark', input: { region: 'EU' }, ...over,
+  openHandoff: 'embed_frame', key: KEY, id: B, type: 'data', title: 'Q3 revenue', part: '#totals', editable: false, scheme: 'dark', input: { region: 'EU' }, ...over,
 });
 const placeMessage = (over: Record<string, unknown> = {}) => ({
-  openArtifacts: 'embed_place', key: KEY, rect: rect(40, 100, 600, 400), clip: rect(40, 100, 600, 400), inert: false, ...over,
+  openHandoff: 'embed_place', key: KEY, rect: rect(40, 100, 600, 400), clip: rect(40, 100, 600, 400), inert: false, ...over,
 });
-const hello = (id = B) => ({ openArtifacts: 'shell_hello', version: '0.31.2', protocol: 1, artifact: `${APP}/a/${id}`, id, title: 'Q3 revenue', type: 'data' });
+const hello = (id = B) => ({ openHandoff: 'shell_hello', version: '0.31.2', protocol: 1, artifact: `${APP}/a/${id}`, id, title: 'Q3 revenue', type: 'data' });
 
 describe('embed overlays', () => {
   it('makes the frame on the first place that shows any of it, at an address of its own making, under a shield until it settles', () => {
@@ -257,7 +257,7 @@ describe('embed overlays', () => {
     assert.equal(draws.length, 0, 'nothing shows: no frame yet');
     overlays.fromPage(placeMessage());
     const drawn = last()!;
-    assert.equal(drawn.src, `${APP}/a/${B}?toolbar=0&ask=0&open_artifacts_embed=1&open_artifacts_card=read&open_artifacts_host=${OWN}#totals`);
+    assert.equal(drawn.src, `${APP}/a/${B}?toolbar=0&ask=0&open_handoff_embed=1&open_handoff_card=read&open_handoff_host=${OWN}#totals`);
     assert.equal(drawn.gen, 1);
     assert.deepEqual(drawn.rect, rect(40, 148, 600, 400), 'moved by the page frame’s offset in the layer');
     assert.deepEqual(drawn.clip, rect(40, 148, 600, 400));
@@ -278,7 +278,7 @@ describe('embed overlays', () => {
     const { overlays, last } = setup();
     overlays.fromPage(frameMessage({ editable: true, part: '', title: '' }));
     overlays.fromPage(placeMessage());
-    assert.equal(last()!.src, `${APP}/a/${B}?toolbar=0&ask=0&open_artifacts_embed=1&open_artifacts_host=${OWN}`);
+    assert.equal(last()!.src, `${APP}/a/${B}?toolbar=0&ask=0&open_handoff_embed=1&open_handoff_host=${OWN}`);
     assert.equal(last()!.frameTitle, 'Dashboard', 'no title: the kind');
   });
 
@@ -338,25 +338,25 @@ describe('embed overlays', () => {
   it('refuses the Shell’s own artifact, a thirteenth embed, an embed inside an embed, and one it cannot read', () => {
     const { overlays, page } = setup();
     overlays.fromPage(frameMessage({ id: OWN }));
-    assert.deepEqual(page.at(-1), { openArtifacts: 'embed_event', key: KEY, event: 'refused', reason: 'self' });
+    assert.deepEqual(page.at(-1), { openHandoff: 'embed_event', key: KEY, event: 'refused', reason: 'self' });
     const keys = Array.from({ length: MAX_EMBEDS + 1 }, (_, i) => `key_${String(i).padStart(4, '0')}`);
     for (const key of keys) overlays.fromPage(frameMessage({ key }));
     assert.equal(overlays.keys().length, MAX_EMBEDS);
-    assert.deepEqual(page.at(-1), { openArtifacts: 'embed_event', key: keys.at(-1), event: 'refused', reason: 'too_many' });
+    assert.deepEqual(page.at(-1), { openHandoff: 'embed_event', key: keys.at(-1), event: 'refused', reason: 'too_many' });
     overlays.fromPage(frameMessage({ key: keys[0], scheme: 'light' }));
     assert.equal(page.length, 2, 'a key it holds is no new embed');
-    overlays.fromPage({ openArtifacts: 'embed_drop', key: keys[0] });
+    overlays.fromPage({ openHandoff: 'embed_drop', key: keys[0] });
     overlays.fromPage(frameMessage({ key: keys.at(-1) }));
     assert.equal(overlays.keys().length, MAX_EMBEDS, 'room again after a drop');
     assert.equal(overlays.fromPage(frameMessage({ key: keys[1], part: 'totals' })), false);
-    assert.deepEqual(page.at(-1), { openArtifacts: 'embed_event', key: keys[1], event: 'refused', reason: 'bad_call' });
+    assert.deepEqual(page.at(-1), { openHandoff: 'embed_event', key: keys[1], event: 'refused', reason: 'bad_call' });
     assert.equal(overlays.keys().includes(keys[1]!), false, 'what it showed under that key goes');
-    assert.equal(overlays.fromPage({ openArtifacts: 'embed_frame', key: 'short', id: B }), false);
+    assert.equal(overlays.fromPage({ openHandoff: 'embed_frame', key: 'short', id: B }), false);
     assert.equal(page.at(-1)!.key, keys[1], 'no key: nobody to tell');
 
     const inner = setup({ nested: true });
     inner.overlays.fromPage(frameMessage());
-    assert.deepEqual(inner.page, [{ openArtifacts: 'embed_event', key: KEY, event: 'refused', reason: 'nested' }]);
+    assert.deepEqual(inner.page, [{ openHandoff: 'embed_event', key: KEY, event: 'refused', reason: 'nested' }]);
     assert.deepEqual(inner.overlays.keys(), []);
   });
 
@@ -367,10 +367,10 @@ describe('embed overlays', () => {
     overlays.fromPage(frameMessage());
     overlays.fromPage(frameMessage({ key: 'other_key_1' }));
     overlays.fromPage(placeMessage());
-    overlays.fromPage({ openArtifacts: 'embed_drop', key: KEY });
+    overlays.fromPage({ openHandoff: 'embed_drop', key: KEY });
     assert.deepEqual(overlays.keys(), ['other_key_1']);
     assert.deepEqual(removed, [KEY]);
-    overlays.fromPage({ openArtifacts: 'embed_drop', key: null });
+    overlays.fromPage({ openHandoff: 'embed_drop', key: null });
     assert.deepEqual(overlays.keys(), []);
   });
 
@@ -383,24 +383,24 @@ describe('embed overlays', () => {
     assert.equal(overlays.fromOverlay(null, APP, hello()), false);
     assert.equal(overlays.fromOverlay(framed, 'https://evil.example', hello()), true, 'its window, but not the Shell’s origin');
     assert.deepEqual(framed.posted, []);
-    assert.equal(overlays.fromOverlay(framed, APP, { openArtifacts: 'embed_size', height: 300 }), true);
+    assert.equal(overlays.fromOverlay(framed, APP, { openHandoff: 'embed_size', height: 300 }), true);
     assert.deepEqual(page, [], 'nothing heard before its hello');
 
     assert.equal(overlays.fromOverlay(framed, APP, hello()), true);
     assert.deepEqual(framed.posted, [
-      { message: { openArtifacts: 'host_hello', protocol: 1, caps: {}, theme: { scheme: 'dark' } }, origin: APP },
-      { message: { openArtifacts: 'embed_input', input: { region: 'EU' } }, origin: APP },
+      { message: { openHandoff: 'host_hello', protocol: 1, caps: {}, theme: { scheme: 'dark' } }, origin: APP },
+      { message: { openHandoff: 'embed_input', input: { region: 'EU' } }, origin: APP },
     ]);
-    assert.deepEqual(page, [{ openArtifacts: 'embed_event', key: KEY, event: 'hello' }]);
+    assert.deepEqual(page, [{ openHandoff: 'embed_event', key: KEY, event: 'hello' }]);
 
-    overlays.fromOverlay(framed, APP, { openArtifacts: 'embed_size', height: 640 });
-    overlays.fromOverlay(framed, APP, { openArtifact: 'embed_emit', data: { picked: 'EU' } });
-    overlays.fromOverlay(framed, APP, { openArtifacts: 'embed_size', height: -1 });
-    overlays.fromOverlay(framed, APP, { openArtifacts: 'embed_emit', data: () => 1 });
-    overlays.fromOverlay(framed, APP, { openArtifacts: 'close' });
+    overlays.fromOverlay(framed, APP, { openHandoff: 'embed_size', height: 640 });
+    overlays.fromOverlay(framed, APP, { openHandoff: 'embed_emit', data: { picked: 'EU' } });
+    overlays.fromOverlay(framed, APP, { openHandoff: 'embed_size', height: -1 });
+    overlays.fromOverlay(framed, APP, { openHandoff: 'embed_emit', data: () => 1 });
+    overlays.fromOverlay(framed, APP, { openHandoff: 'close' });
     assert.deepEqual(page.slice(1), [
-      { openArtifacts: 'embed_event', key: KEY, event: 'size', height: 640 },
-      { openArtifacts: 'embed_event', key: KEY, event: 'emit', data: { picked: 'EU' } },
+      { openHandoff: 'embed_event', key: KEY, event: 'size', height: 640 },
+      { openHandoff: 'embed_event', key: KEY, event: 'emit', data: { picked: 'EU' } },
     ]);
   });
 
@@ -409,11 +409,11 @@ describe('embed overlays', () => {
     overlays.fromPage(frameMessage());
     overlays.fromPage(placeMessage());
     overlays.fromOverlay(win()!, APP, hello());
-    for (const found of [false, true]) overlays.fromOverlay(win()!, APP, { openArtifacts: 'embed_part', found });
-    overlays.fromOverlay(win()!, APP, { openArtifacts: 'embed_part', found: 'no' });
+    for (const found of [false, true]) overlays.fromOverlay(win()!, APP, { openHandoff: 'embed_part', found });
+    overlays.fromOverlay(win()!, APP, { openHandoff: 'embed_part', found: 'no' });
     assert.deepEqual(page.slice(1), [
-      { openArtifacts: 'embed_event', key: KEY, event: 'part', found: false },
-      { openArtifacts: 'embed_event', key: KEY, event: 'part', found: true },
+      { openHandoff: 'embed_event', key: KEY, event: 'part', found: false },
+      { openHandoff: 'embed_event', key: KEY, event: 'part', found: true },
     ]);
   });
 
@@ -423,7 +423,7 @@ describe('embed overlays', () => {
     overlays.fromPage(placeMessage());
     const framed = win()!;
     overlays.fromOverlay(framed, APP, hello(C));
-    overlays.fromOverlay(framed, APP, { openArtifacts: 'embed_emit', data: 1 });
+    overlays.fromOverlay(framed, APP, { openHandoff: 'embed_emit', data: 1 });
     assert.deepEqual(page, []);
     assert.deepEqual(framed.posted, [], 'the page’s input is not for it');
   });
@@ -440,8 +440,8 @@ describe('embed overlays', () => {
     assert.equal(last()!.title, 'Q4 revenue');
     overlays.fromPage(frameMessage({ scheme: 'light', input: { region: 'US' } }));
     assert.deepEqual(framed.posted, [
-      { message: { openArtifacts: 'host_hello', protocol: 1, caps: {}, theme: { scheme: 'light' } }, origin: APP },
-      { message: { openArtifacts: 'embed_input', input: { region: 'US' } }, origin: APP },
+      { message: { openHandoff: 'host_hello', protocol: 1, caps: {}, theme: { scheme: 'light' } }, origin: APP },
+      { message: { openHandoff: 'embed_input', input: { region: 'US' } }, origin: APP },
     ]);
     assert.equal(last()!.scheme, 'light');
 
@@ -454,10 +454,10 @@ describe('embed overlays', () => {
     assert.equal(last()!.pointer, 'shield', 'the new frame settles anew');
     const next = win()!;
     assert.notEqual(next, framed);
-    overlays.fromOverlay(framed, APP, { openArtifacts: 'embed_size', height: 10 });
+    overlays.fromOverlay(framed, APP, { openHandoff: 'embed_size', height: 10 });
     assert.equal(page.length, 1, 'the old frame is no longer heard');
     overlays.fromOverlay(next, APP, hello());
-    assert.deepEqual(page.at(-1), { openArtifacts: 'embed_event', key: KEY, event: 'hello' });
+    assert.deepEqual(page.at(-1), { openHandoff: 'embed_event', key: KEY, event: 'hello' });
 
     // Another right, while none of it shows: the frame goes and comes back only once it shows.
     overlays.fromPage(placeMessage({ clip: null }));
@@ -465,7 +465,7 @@ describe('embed overlays', () => {
     assert.deepEqual(removed, [KEY, KEY]);
     overlays.fromPage(placeMessage());
     assert.equal(last()!.gen, 3);
-    assert.equal(new URL(last()!.src).searchParams.has('open_artifacts_card'), false);
+    assert.equal(new URL(last()!.src).searchParams.has('open_handoff_card'), false);
   });
 
   it('passes a scroll over an embed to the page, for an embed it holds', () => {
@@ -474,7 +474,7 @@ describe('embed overlays', () => {
     overlays.scrolled(KEY, 0, 120);
     overlays.scrolled('unknown_key', 0, 120);
     overlays.scrolled(KEY, Number.NaN, 1);
-    assert.deepEqual(page, [{ openArtifacts: 'embed_event', key: KEY, event: 'scroll', dx: 0, dy: 120 }]);
+    assert.deepEqual(page, [{ openHandoff: 'embed_event', key: KEY, event: 'scroll', dx: 0, dy: 120 }]);
   });
 
   it('lays every embed out again when the layer changes, and drops them all with the page or the view', () => {
@@ -606,7 +606,7 @@ function fakeDocument() {
 }
 
 const drawing = (over: Partial<EmbedDrawing> = {}): EmbedDrawing => ({
-  src: `${APP}/a/${B}?toolbar=0&ask=0&open_artifacts_embed=1&open_artifacts_card=read#totals`,
+  src: `${APP}/a/${B}?toolbar=0&ask=0&open_handoff_embed=1&open_handoff_card=read#totals`,
   gen: 1,
   frameTitle: 'Q3 revenue',
   kind: 'Dashboard',
@@ -652,7 +652,7 @@ describe('embed overlay view', () => {
     view.draw(KEY, drawing({ pointer: 'live', clip: null }));
     assert.equal(clip.dataset.shown, 'false', 'hidden, its frame kept');
     assert.equal(layer.findTag('iframe'), frame);
-    view.draw(KEY, drawing({ gen: 2, src: `${APP}/a/${C}?toolbar=0&ask=0&open_artifacts_embed=1` }));
+    view.draw(KEY, drawing({ gen: 2, src: `${APP}/a/${C}?toolbar=0&ask=0&open_handoff_embed=1` }));
     assert.notEqual(layer.findTag('iframe'), frame, 'a new frame for a new generation');
     view.remove(KEY);
     assert.equal(layer.find('oa-embed-clip'), undefined);

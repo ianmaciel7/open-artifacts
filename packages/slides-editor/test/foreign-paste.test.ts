@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { BoxNode, ImageNode, TextNode } from '@openartifactsai/slides-core';
+import type { BoxNode, ImageNode, TextNode } from '@openhandoff/slides-core';
 import { cleanForeign, holdsUploadedClip } from '../src/lib/foreign-paste.ts';
 
 const long = 'data:image/png;base64,'.padEnd(71_681, 'A');

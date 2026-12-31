@@ -4,7 +4,7 @@ import { Layers, useLayerFocusContext } from '../repeated-key-guards.tsx';
 import { Tooltip, TooltipGroup } from '../../kit/tooltip.tsx';
 import { Button } from '../../kit/button.tsx';
 import * as React from 'react';
-import type { SheetId } from '@openartifactsai/sheets-core';
+import type { SheetId } from '@openhandoff/sheets-core';
 import type { ListedSheet, ViewOnlyBecause } from '../../view/page-view.ts';
 import type { SheetController } from '../../state/controller.ts';
 import { moreOptionsForSheetLabel, sheetMessages } from '../../i18n/sheet-messages.ts';

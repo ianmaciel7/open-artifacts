@@ -1,5 +1,5 @@
 /** Keeps carets out of closed sources, carries the keys around them, marks what is wrong in open ones. */
-import { nextItem } from '@openartifactsai/docs-core';
+import { nextItem } from '@openhandoff/docs-core';
 import { type EditorState, NodeSelection, Plugin, type Selection, TextSelection, type Transaction } from 'prosemirror-state';
 import { Decoration, DecorationSet, type EditorView } from 'prosemirror-view';
 import { commentsKey, isDraft } from '../comments/plugin.ts';

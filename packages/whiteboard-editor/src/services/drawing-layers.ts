@@ -42,7 +42,7 @@ import {
   type LayerEditRefusal,
   type LayerRef,
   type LayerShapes,
-} from '@openartifactsai/whiteboard-core';
+} from '@openhandoff/whiteboard-core';
 import { focusBoardHome, isInSelectionBar } from '../elements/embed-control.ts';
 import { drawingLayerSeats, pagePoint, pictureCutAt, visibleStrokes } from '../lib/drawing-paint.ts';
 import type { Point } from '../lib/camera.ts';

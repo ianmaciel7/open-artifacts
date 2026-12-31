@@ -1,6 +1,6 @@
 import { useContext, useLayoutEffect, useRef, type ReactElement, type ReactNode, type RefObject } from 'react';
 import { ArrowUpRight, Maximize2, Minimize2, Pause, Play, Repeat, RotateCcw } from 'lucide-react';
-import { ChromeDivider, ToolButton } from '@openartifactsai/editor-kit/react';
+import { ChromeDivider, ToolButton } from '@openhandoff/editor-kit/react';
 import { useEmbedAccess } from '../host/embed-controls.ts';
 import { isEmbeddedFrame } from '../host/display-mode.ts';
 import { restart, seekTo, togglePlay } from '../engine/actions.ts';

@@ -56,7 +56,7 @@ describe(`${TYPE} looks first`, { skip: skip() }, () => {
 
   before(async () => {
     const { dir } = install(typePath(TYPE), TYPE);
-    run = cli(dir, { HOME: tmpDir('motion-looks-home'), OPEN_ARTIFACTS_TYPE_SERVER_HOME: tmpDir('motion-looks-state'), OPEN_ARTIFACTS_USER: 'E2E' });
+    run = cli(dir, { HOME: tmpDir('motion-looks-home'), OPEN_HANDOFF_TYPE_SERVER_HOME: tmpDir('motion-looks-state'), OPEN_HANDOFF_USER: 'E2E' });
     root = path.join(tmpDir('motion-looks-film'), 'film');
     const opened = await run.json(['open', root, '--type', TYPE, '--title', 'Looks film', '--json']);
     url = new URL('index.html', opened.url).href;
@@ -99,7 +99,7 @@ describe(`${TYPE} looks first`, { skip: skip() }, () => {
   });
 
   it('lays the looks over the empty stage, drawing each frame or saying why it can\u2019t', { ...T, skip: browserSkip }, async () => {
-    browser = await launch({ initialStorage: { 'open-artifacts.video.flags': JSON.stringify({ firstLooks: true }) } });
+    browser = await launch({ initialStorage: { 'open-handoff.video.flags': JSON.stringify({ firstLooks: true }) } });
     page = await browser.load(url, { ready: `document.querySelector('[data-video-transport] button')` });
     assert.ok(await page.waitFor(looksShown, 30_000), 'the looks show');
     const looks = await page.evaluate(`[...document.querySelectorAll('[data-first-look]')].map((li) => ({

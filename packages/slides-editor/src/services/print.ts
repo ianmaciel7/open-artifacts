@@ -9,9 +9,9 @@ import { uiText } from '../i18n/locale.ts';
 import { createElement } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
-import { SLIDE_HEIGHT, SLIDE_WIDTH, withoutStarterWords, type Slide } from '@openartifactsai/slides-core';
+import { SLIDE_HEIGHT, SLIDE_WIDTH, withoutStarterWords, type Slide } from '@openhandoff/slides-core';
 import { deckOrder, useDeck } from '../state/deck.ts';
-import { assertMayExport, mayExportHere } from '@openartifactsai/editor-kit';
+import { assertMayExport, mayExportHere } from '@openhandoff/editor-kit';
 import { holdsLiveArtifact, takeForPrint, withKeptPictures } from './live-pictures.ts';
 import { maybeSession, resolveSrc } from './session.ts';
 import { fontsReady } from '../render/fonts.ts';
@@ -25,7 +25,7 @@ import { PrintDeck } from '../components/PrintDeck.tsx';
 export const PRINT_LOADING = uiText('This is still loading. You can print when it\u2019s done.');
 export const PRINT_NOTHING = uiText('This can\u2019t be printed as it is. You may be able to export a PDF instead.');
 
-const ROOT_ID = 'open-artifacts-print';
+const ROOT_ID = 'open-handoff-print';
 /** How long after the person asked the dialog opens at the latest, with what has loaded: browsers refuse one asked for much earlier. */
 const DIALOG_WAIT_MS = 3500;
 const DIALOG_WAIT_LIVE_MS = 4200;

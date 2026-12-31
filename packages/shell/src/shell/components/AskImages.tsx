@@ -7,8 +7,8 @@
 
 import { ImageIcon, ImagePlus, LoaderCircle, X } from 'lucide-react';
 import { useEffect, useRef, useState, type RefObject } from 'react';
-import { ASK_ATTACHMENT_MAX, ASK_ATTACHMENT_TYPES } from '@openartifactsai/protocol';
-import { IconButton, PictureViewer } from '@openartifactsai/ui';
+import { ASK_ATTACHMENT_MAX, ASK_ATTACHMENT_TYPES } from '@openhandoff/protocol';
+import { IconButton, PictureViewer } from '@openhandoff/ui';
 import { api, errorText } from '../../lib/api.ts';
 import { t } from '../../lib/i18n.ts';
 import type { SentImages } from '../actions.ts';

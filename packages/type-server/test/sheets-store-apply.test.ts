@@ -8,10 +8,10 @@ import { appendFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, beforeEach, test } from 'node:test';
-import { type ConflictAnswer, linkSynced, STORE_ACTIONS, type StoreApplyRequest, type StoreFileMap, type StoreMergeResult, type StoreWrite } from '@openartifactsai/protocol';
-import { a1, engineOf, type Json, type JsonObject, type SheetFrame, type SyncState } from '@openartifactsai/sheets-core';
-import { STOCK_CHART_PROGRAMS } from '@openartifactsai/sheets-core/stock-charts';
-import { sheetsEngine } from '@openartifactsai/wasm-sheets/node';
+import { type ConflictAnswer, linkSynced, STORE_ACTIONS, type StoreApplyRequest, type StoreFileMap, type StoreMergeResult, type StoreWrite } from '@openhandoff/protocol';
+import { a1, engineOf, type Json, type JsonObject, type SheetFrame, type SyncState } from '@openhandoff/sheets-core';
+import { STOCK_CHART_PROGRAMS } from '@openhandoff/sheets-core/stock-charts';
+import { sheetsEngine } from '@openhandoff/wasm-sheets/node';
 import type { HttpError } from '../src/http.ts';
 import { isOwnFile } from '../src/sheets/merge.ts';
 import { EDITS_FILE, readEdits, SHEET_DIR, SheetStore, type StoredEdit, type Viewer, WRITE_LOCK_FILE } from '../src/sheets/store.ts';
@@ -24,7 +24,7 @@ after(() => {
   for (const close of closing.reverse()) close();
 });
 const folder = (): string => {
-  const dir = mkdtempSync(join(tmpdir(), 'open-artifacts-sheet-apply-'));
+  const dir = mkdtempSync(join(tmpdir(), 'open-handoff-sheet-apply-'));
   closing.push(() => rmSync(dir, { recursive: true, force: true }));
   return dir;
 };

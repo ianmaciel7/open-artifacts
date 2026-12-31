@@ -10,12 +10,12 @@ import { validByteLimit, type ArtifactCapability, type AssetsCapability, type Hi
 import { createRuntime, type CapabilityProvider } from '../src/client.ts';
 
 function withFakeWindow<T>(fn: (env: {
-  posted: { openArtifacts: string; id?: string; cap?: string; method?: string; args?: unknown[]; gen?: number }[];
+  posted: { openHandoff: string; id?: string; cap?: string; method?: string; args?: unknown[]; gen?: number }[];
   answer: (data: unknown) => void;
   provider: CapabilityProvider;
   fallbacks: string[];
 }) => Promise<T>, wantTimeoutMs?: number): Promise<T> {
-  const posted: { openArtifacts: string; id?: string; cap?: string; method?: string; args?: unknown[]; gen?: number }[] = [];
+  const posted: { openHandoff: string; id?: string; cap?: string; method?: string; args?: unknown[]; gen?: number }[] = [];
   const handlers: ((event: MessageEvent) => void)[] = [];
   const parent = { postMessage: (message: (typeof posted)[number]) => posted.push(message) } as unknown as Window;
   const realWindow = Object.getOwnPropertyDescriptor(globalThis, 'window');
@@ -60,8 +60,8 @@ test('a long task does not use up the wait for the first grant', async (t) => {
     t.mock.timers.tick(4400);
     // Then the Shell reads the requests, and asks its server before it grants.
     pass(t, 900);
-    answer({ openArtifacts: 'cap_grant', cap: 'artifact', ok: true, gen: 0, config: { id: 'art_deck000001' } });
-    answer({ openArtifacts: 'cap_grant', cap: 'room', ok: true, gen: 0 });
+    answer({ openHandoff: 'cap_grant', cap: 'artifact', ok: true, gen: 0, config: { id: 'art_deck000001' } });
+    answer({ openHandoff: 'cap_grant', cap: 'room', ok: true, gen: 0 });
     assert.equal((await artifact)?.id, 'art_deck000001');
     assert.ok(await room);
     assert.deepEqual(fallbacks, []);
@@ -88,10 +88,10 @@ test('the editor can use an artifact granted after another capability found the 
     const room = runtime.use('room');
     const artifact = runtime.use('artifact');
     await Promise.resolve();
-    answer({ openArtifacts: 'cap_grant', cap: 'room', ok: true, gen: 0 });
+    answer({ openHandoff: 'cap_grant', cap: 'room', ok: true, gen: 0 });
     assert.ok(await room);
     t.mock.timers.tick(1501);
-    answer({ openArtifacts: 'cap_grant', cap: 'artifact', ok: true, gen: 0, config: { id: 'art_deck000001' } });
+    answer({ openHandoff: 'cap_grant', cap: 'artifact', ok: true, gen: 0, config: { id: 'art_deck000001' } });
     assert.equal((await artifact)?.id, 'art_deck000001');
     assert.equal(await runtime.use('artifact'), await artifact);
     assert.deepEqual(fallbacks, []);
@@ -104,13 +104,13 @@ test('a Shell refusal confirms the broker and a later refusal never falls back',
     const runtime = createRuntime(provider);
     const room = runtime.use('room');
     await Promise.resolve();
-    answer({ openArtifacts: 'cap_grant', cap: 'room', ok: false, gen: 0 });
+    answer({ openHandoff: 'cap_grant', cap: 'room', ok: false, gen: 0 });
     assert.equal(await room, null);
     const artifact = runtime.use('artifact');
     await Promise.resolve();
     t.mock.timers.tick(1501);
     assert.equal(await Promise.race([artifact, nextTurn('pending')]), 'pending');
-    answer({ openArtifacts: 'cap_grant', cap: 'artifact', ok: false, gen: 0 });
+    answer({ openHandoff: 'cap_grant', cap: 'artifact', ok: false, gen: 0 });
     assert.equal(await artifact, null);
     assert.deepEqual(fallbacks, []);
   });
@@ -123,13 +123,13 @@ test('an unanswered capability still expires ten seconds after use even when the
     const room = runtime.use('room');
     const artifact = runtime.use('artifact');
     await Promise.resolve();
-    answer({ openArtifacts: 'cap_grant', cap: 'room', ok: true, gen: 0 });
+    answer({ openHandoff: 'cap_grant', cap: 'room', ok: true, gen: 0 });
     assert.ok(await room);
     t.mock.timers.tick(9999);
     assert.equal(await Promise.race([artifact, nextTurn('pending')]), 'pending');
     t.mock.timers.tick(1);
     assert.equal(await artifact, null);
-    answer({ openArtifacts: 'cap_grant', cap: 'artifact', ok: true, gen: 0 });
+    answer({ openHandoff: 'cap_grant', cap: 'artifact', ok: true, gen: 0 });
     assert.equal(await runtime.use('artifact'), null);
     assert.deepEqual(fallbacks, []);
   });
@@ -168,7 +168,7 @@ test('want clears its timeout once cap_grant arrives', async () => {
     await withFakeWindow(async ({ answer, provider }) => {
       const pending = provider.get('room');
       assert.equal(active.size, 1);
-      answer({ openArtifacts: 'cap_grant', cap: 'room', ok: true, gen: 0 });
+      answer({ openHandoff: 'cap_grant', cap: 'room', ok: true, gen: 0 });
       const room = await pending;
       assert.ok(room);
       assert.equal(active.size, 0);
@@ -183,7 +183,7 @@ test('want clears its timeout once cap_grant arrives', async () => {
 test('broker removes AbortSignal listeners when calls resolve or are rewired', async () => {
   await withFakeWindow(async ({ posted, answer, provider }) => {
     const pending = provider.get('mcp') as Promise<McpCapability | null>;
-    answer({ openArtifacts: 'cap_grant', cap: 'mcp', ok: true, gen: 1 });
+    answer({ openHandoff: 'cap_grant', cap: 'mcp', ok: true, gen: 1 });
     const mcp = (await pending)!;
 
     const controller = new AbortController();
@@ -203,15 +203,15 @@ test('broker removes AbortSignal listeners when calls resolve or are rewired', a
 
     // 1. Settled via cap_r
     const first = mcp.callTool('files', 'read', {}, { signal });
-    const firstMsg = posted.filter((m) => m.openArtifacts === 'cap')[0]!;
-    answer({ openArtifacts: 'cap_r', id: firstMsg.id, result: { content: [] } });
+    const firstMsg = posted.filter((m) => m.openHandoff === 'cap')[0]!;
+    answer({ openHandoff: 'cap_r', id: firstMsg.id, result: { content: [] } });
     await first;
     assert.equal(added, 1);
     assert.equal(removed, 1);
 
     // 2. Cut via cap_rewired
     const second = mcp.callTool('files', 'read', {}, { signal });
-    answer({ openArtifacts: 'cap_rewired', gen: 2 });
+    answer({ openHandoff: 'cap_rewired', gen: 2 });
     await assert.rejects(second);
     assert.equal(added, 2);
     assert.equal(removed, 2);
@@ -221,35 +221,35 @@ test('broker removes AbortSignal listeners when calls resolve or are rewired', a
 test('room.self retries after a failed attempt and caches once resolved', async () => {
   await withFakeWindow(async ({ posted, answer, provider }) => {
     const pending = provider.get('room') as Promise<RoomCapability | null>;
-    answer({ openArtifacts: 'cap_grant', cap: 'room', ok: true, gen: 1 });
+    answer({ openHandoff: 'cap_grant', cap: 'room', ok: true, gen: 1 });
     const room = (await pending)!;
 
     // First call cut by cap_rewired.
     const failed = room.self();
-    answer({ openArtifacts: 'cap_rewired', gen: 2 });
+    answer({ openHandoff: 'cap_rewired', gen: 2 });
     await assert.rejects(failed);
 
     // Subsequent call retries on the new generation and caches its resolved id.
     const retried = room.self();
-    const calls = posted.filter((m) => m.openArtifacts === 'cap' && m.method === 'self');
+    const calls = posted.filter((m) => m.openHandoff === 'cap' && m.method === 'self');
     assert.equal(calls.length, 2);
     assert.equal(calls[1]!.gen, 2);
-    answer({ openArtifacts: 'cap_r', id: calls[1]!.id, result: 'peer-42' });
+    answer({ openHandoff: 'cap_r', id: calls[1]!.id, result: 'peer-42' });
     assert.equal(await retried, 'peer-42');
     assert.equal(await room.self(), 'peer-42');
-    assert.equal(posted.filter((m) => m.openArtifacts === 'cap' && m.method === 'self').length, 2);
+    assert.equal(posted.filter((m) => m.openHandoff === 'cap' && m.method === 'self').length, 2);
   });
 });
 
 test('assets carries the upload limit the Shell grants with it', async () => {
   await withFakeWindow(async ({ answer, provider }) => {
     const pending = provider.get('assets') as Promise<AssetsCapability | null>;
-    answer({ openArtifacts: 'cap_grant', cap: 'assets', ok: true, gen: 0, config: { maxBytes: 200 * 1024 * 1024 } });
+    answer({ openHandoff: 'cap_grant', cap: 'assets', ok: true, gen: 0, config: { maxBytes: 200 * 1024 * 1024 } });
     assert.equal((await pending)?.maxBytes, 200 * 1024 * 1024);
   });
   await withFakeWindow(async ({ answer, provider }) => {
     const pending = provider.get('assets') as Promise<AssetsCapability | null>;
-    answer({ openArtifacts: 'cap_grant', cap: 'assets', ok: true, gen: 0, config: { maxBytes: -1 } });
+    answer({ openHandoff: 'cap_grant', cap: 'assets', ok: true, gen: 0, config: { maxBytes: -1 } });
     assert.equal((await pending)?.maxBytes, undefined, 'a limit that is no positive whole number is left out');
   });
 });
@@ -257,17 +257,17 @@ test('assets carries the upload limit the Shell grants with it', async () => {
 test('artifact has info only when the Shell grants it with it, and carries it as a call', async () => {
   await withFakeWindow(async ({ posted, answer, provider }) => {
     const pending = provider.get('artifact') as Promise<ArtifactCapability | null>;
-    answer({ openArtifacts: 'cap_grant', cap: 'artifact', ok: true, gen: 0, config: { id: 'art_canvas0001', info: true } });
+    answer({ openHandoff: 'cap_grant', cap: 'artifact', ok: true, gen: 0, config: { id: 'art_canvas0001', info: true } });
     const artifact = (await pending)!;
-    const asked = artifact.info!(['open-artifacts://artifact/art_deck000001']);
-    const call = posted.find((m) => m.openArtifacts === 'cap' && m.method === 'info')!;
-    assert.deepEqual(call.args, [['open-artifacts://artifact/art_deck000001']]);
-    answer({ openArtifacts: 'cap_r', id: call.id, result: { 'open-artifacts://artifact/art_deck000001': { title: 'Deck', type: 'slides' } } });
-    assert.equal((await asked)['open-artifacts://artifact/art_deck000001']?.title, 'Deck');
+    const asked = artifact.info!(['open-handoff://artifact/art_deck000001']);
+    const call = posted.find((m) => m.openHandoff === 'cap' && m.method === 'info')!;
+    assert.deepEqual(call.args, [['open-handoff://artifact/art_deck000001']]);
+    answer({ openHandoff: 'cap_r', id: call.id, result: { 'open-handoff://artifact/art_deck000001': { title: 'Deck', type: 'slides' } } });
+    assert.equal((await asked)['open-handoff://artifact/art_deck000001']?.title, 'Deck');
   });
   await withFakeWindow(async ({ answer, provider }) => {
     const pending = provider.get('artifact') as Promise<ArtifactCapability | null>;
-    answer({ openArtifacts: 'cap_grant', cap: 'artifact', ok: true, gen: 0, config: { id: 'art_canvas0001' } });
+    answer({ openHandoff: 'cap_grant', cap: 'artifact', ok: true, gen: 0, config: { id: 'art_canvas0001' } });
     assert.equal((await pending)?.info, undefined);
   });
 });
@@ -275,16 +275,16 @@ test('artifact has info only when the Shell grants it with it, and carries it as
 test('artifact has search only when the Shell grants it with it, and carries it as a call', async () => {
   await withFakeWindow(async ({ posted, answer, provider }) => {
     const pending = provider.get('artifact') as Promise<ArtifactCapability | null>;
-    answer({ openArtifacts: 'cap_grant', cap: 'artifact', ok: true, gen: 0, config: { id: 'art_canvas0001', search: true } });
+    answer({ openHandoff: 'cap_grant', cap: 'artifact', ok: true, gen: 0, config: { id: 'art_canvas0001', search: true } });
     const asked = (await pending)!.search!('menu', { cursor: '10' });
-    const call = posted.find((m) => m.openArtifacts === 'cap' && m.method === 'search')!;
+    const call = posted.find((m) => m.openHandoff === 'cap' && m.method === 'search')!;
     assert.deepEqual(call.args, ['menu', { cursor: '10' }]);
-    answer({ openArtifacts: 'cap_r', id: call.id, result: { results: [] } });
+    answer({ openHandoff: 'cap_r', id: call.id, result: { results: [] } });
     assert.deepEqual(await asked, { results: [] });
   });
   await withFakeWindow(async ({ answer, provider }) => {
     const pending = provider.get('artifact') as Promise<ArtifactCapability | null>;
-    answer({ openArtifacts: 'cap_grant', cap: 'artifact', ok: true, gen: 0, config: { id: 'art_canvas0001', info: true } });
+    answer({ openHandoff: 'cap_grant', cap: 'artifact', ok: true, gen: 0, config: { id: 'art_canvas0001', info: true } });
     assert.equal((await pending)?.search, undefined);
   });
 });
@@ -292,14 +292,14 @@ test('artifact has search only when the Shell grants it with it, and carries it 
 test('artifact takes pictures only when the Shell grants it, leaves the signal behind and stops the call with it', async () => {
   await withFakeWindow(async ({ posted, answer, provider }) => {
     const pending = provider.get('artifact') as Promise<ArtifactCapability | null>;
-    answer({ openArtifacts: 'cap_grant', cap: 'artifact', ok: true, gen: 0, config: { id: 'art_canvas0001', picture: true } });
+    answer({ openHandoff: 'cap_grant', cap: 'artifact', ok: true, gen: 0, config: { id: 'art_canvas0001', picture: true } });
     const artifact = (await pending)!;
-    const link = 'open-artifacts://artifact/art_board00001';
+    const link = 'open-handoff://artifact/art_board00001';
     const taken = artifact.picture!(link, { width: 960, height: 540, scale: 1.5, timeoutMs: 9000, signal: new AbortController().signal });
-    const call = posted.find((m) => m.openArtifacts === 'cap' && m.method === 'picture')!;
+    const call = posted.find((m) => m.openHandoff === 'cap' && m.method === 'picture')!;
     assert.deepEqual(call.args, [link, { width: 960, height: 540, scale: 1.5, timeoutMs: 9000 }]);
     const png = new Blob(['png'], { type: 'image/png' });
-    answer({ openArtifacts: 'cap_r', id: call.id, result: png });
+    answer({ openHandoff: 'cap_r', id: call.id, result: png });
     assert.equal(await taken, png);
 
     const leaving = new AbortController();
@@ -309,7 +309,7 @@ test('artifact takes pictures only when the Shell grants it, leaves the signal b
   });
   await withFakeWindow(async ({ answer, provider }) => {
     const pending = provider.get('artifact') as Promise<ArtifactCapability | null>;
-    answer({ openArtifacts: 'cap_grant', cap: 'artifact', ok: true, gen: 0, config: { id: 'art_canvas0001', search: true } });
+    answer({ openHandoff: 'cap_grant', cap: 'artifact', ok: true, gen: 0, config: { id: 'art_canvas0001', search: true } });
     assert.equal((await pending)?.picture, undefined);
   });
 });
@@ -317,22 +317,22 @@ test('artifact takes pictures only when the Shell grants it, leaves the signal b
 test('artifact tells whether people from outside are on it only when the Shell grants it, and hears it change', async () => {
   await withFakeWindow(async ({ posted, answer, provider }) => {
     const pending = provider.get('artifact') as Promise<ArtifactCapability | null>;
-    answer({ openArtifacts: 'cap_grant', cap: 'artifact', ok: true, gen: 0, config: { id: 'art_board00001', outsiders: true } });
+    answer({ openHandoff: 'cap_grant', cap: 'artifact', ok: true, gen: 0, config: { id: 'art_board00001', outsiders: true } });
     const artifact = (await pending)!;
     const asked = artifact.outsiders!();
-    const call = posted.find((m) => m.openArtifacts === 'cap' && m.method === 'outsiders')!;
-    answer({ openArtifacts: 'cap_r', id: call.id, result: false });
+    const call = posted.find((m) => m.openHandoff === 'cap' && m.method === 'outsiders')!;
+    answer({ openHandoff: 'cap_r', id: call.id, result: false });
     assert.equal(await asked, false);
     const heard: boolean[] = [];
     const stop = artifact.onOutsiders!((outsiders) => heard.push(outsiders));
-    answer({ openArtifacts: 'cap_ev', cap: 'artifact', event: 'outsiders', data: true });
+    answer({ openHandoff: 'cap_ev', cap: 'artifact', event: 'outsiders', data: true });
     stop();
-    answer({ openArtifacts: 'cap_ev', cap: 'artifact', event: 'outsiders', data: false });
+    answer({ openHandoff: 'cap_ev', cap: 'artifact', event: 'outsiders', data: false });
     assert.deepEqual(heard, [true]);
   });
   await withFakeWindow(async ({ answer, provider }) => {
     const pending = provider.get('artifact') as Promise<ArtifactCapability | null>;
-    answer({ openArtifacts: 'cap_grant', cap: 'artifact', ok: true, gen: 0, config: { id: 'art_board00001' } });
+    answer({ openHandoff: 'cap_grant', cap: 'artifact', ok: true, gen: 0, config: { id: 'art_board00001' } });
     const artifact = await pending;
     assert.equal(artifact?.outsiders, undefined);
     assert.equal(artifact?.onOutsiders, undefined);
@@ -343,22 +343,22 @@ test('artifact tells whether people from outside are on it only when the Shell g
 test('artifact compares a design system copy when the Shell grants it, as a call', async () => {
   await withFakeWindow(async ({ posted, answer, provider }) => {
     const pending = provider.get('artifact') as Promise<ArtifactCapability | null>;
-    answer({ openArtifacts: 'cap_grant', cap: 'artifact', ok: true, gen: 0, config: { id: 'art_canvas0001', systemCopy: true } });
+    answer({ openHandoff: 'cap_grant', cap: 'artifact', ok: true, gen: 0, config: { id: 'art_canvas0001', systemCopy: true } });
     const artifact = (await pending)!;
     const asked = artifact.systemCopy!('acme', 'status');
-    const call = posted.find((m) => m.openArtifacts === 'cap' && m.method === 'systemCopy')!;
+    const call = posted.find((m) => m.openHandoff === 'cap' && m.method === 'systemCopy')!;
     assert.deepEqual(call.args, ['acme', 'status']);
-    answer({ openArtifacts: 'cap_r', id: call.id, result: { state: 'behind', changed: 1, removed: 0 } });
+    answer({ openHandoff: 'cap_r', id: call.id, result: { state: 'behind', changed: 1, removed: 0 } });
     assert.equal((await asked).state, 'behind');
     const turned = artifact.systemCopy!('acme', 'auto-on');
-    const on = posted.filter((m) => m.openArtifacts === 'cap' && m.method === 'systemCopy').at(-1)!;
+    const on = posted.filter((m) => m.openHandoff === 'cap' && m.method === 'systemCopy').at(-1)!;
     assert.deepEqual(on.args, ['acme', 'auto-on']);
-    answer({ openArtifacts: 'cap_r', id: on.id, result: { state: 'current', changed: 0, removed: 0, auto: { on: true, may: true } } });
+    answer({ openHandoff: 'cap_r', id: on.id, result: { state: 'current', changed: 0, removed: 0, auto: { on: true, may: true } } });
     assert.equal((await turned).auto?.on, true);
   });
   await withFakeWindow(async ({ answer, provider }) => {
     const pending = provider.get('artifact') as Promise<ArtifactCapability | null>;
-    answer({ openArtifacts: 'cap_grant', cap: 'artifact', ok: true, gen: 0, config: { id: 'art_canvas0001' } });
+    answer({ openHandoff: 'cap_grant', cap: 'artifact', ok: true, gen: 0, config: { id: 'art_canvas0001' } });
     assert.equal((await pending)?.systemCopy, undefined);
   });
 });
@@ -366,12 +366,12 @@ test('artifact compares a design system copy when the Shell grants it, as a call
 test('history carries a version\u2019s name and note to the Shell', async () => {
   await withFakeWindow(async ({ posted, answer, provider }) => {
     const pending = provider.get('history') as Promise<HistoryCapability | null>;
-    answer({ openArtifacts: 'cap_grant', cap: 'history', ok: true, gen: 0 });
+    answer({ openHandoff: 'cap_grant', cap: 'history', ok: true, gen: 0 });
     const history = (await pending)!;
     const done = [history.rename(3, 'Board review'), history.note(3, 'Shown on Monday')];
-    const calls = posted.filter((m) => m.openArtifacts === 'cap');
+    const calls = posted.filter((m) => m.openHandoff === 'cap');
     assert.deepEqual(calls.map(({ method, args }) => [method, args]), [['rename', [3, 'Board review']], ['note', [3, 'Shown on Monday']]]);
-    for (const { id } of calls) answer({ openArtifacts: 'cap_r', id, result: undefined });
+    for (const { id } of calls) answer({ openHandoff: 'cap_r', id, result: undefined });
     await Promise.all(done);
   });
 });

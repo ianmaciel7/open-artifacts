@@ -1,6 +1,6 @@
 /**
  * The artifact library: one record per artifact in
- * `<open-artifacts home>/artifacts/<id>.json` (protocol `ArtifactRecord`), and a
+ * `<open-handoff home>/artifacts/<id>.json` (protocol `ArtifactRecord`), and a
  * `.artifact.json` marker in each artifact folder.
  */
 
@@ -10,16 +10,16 @@ import { existsSync, readdirSync, renameSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import {
   ARTIFACT_ID,
-  OpenArtifactsError,
+  OpenHandoffError,
   artifactIdOf,
   sessionKey,
   type ArtifactMarker,
   type ArtifactRecord,
   type SessionRef,
-} from '@openartifactsai/protocol';
+} from '@openhandoff/protocol';
 import { onceAPass } from './one-pass.ts';
 import { ensureDir, files, homeRootProblem, readJson, writeJson } from './paths.ts';
-import { WorkspaceDirectory, type WorkspaceDirectoryIdentity } from '@openartifactsai/protocol/workspace-files';
+import { WorkspaceDirectory, type WorkspaceDirectoryIdentity } from '@openhandoff/protocol/workspace-files';
 
 /** The part of a new id after its prefix: base36 time + 16 random hex digits. */
 export function newIdSuffix(): string {
@@ -142,15 +142,15 @@ export class ArtifactStore extends EventEmitter<{ changed: [StoreChange]; owner:
   /** The record of a url or id; throws `not_found`. */
   require(urlOrId: unknown): ArtifactRecord {
     if (urlOrId === undefined || urlOrId === null || urlOrId === '') {
-      throw new OpenArtifactsError('not_found', 'url is missing: which artifact.', {
-        fix: 'Give the url Artifact returned when it was made (open-artifacts://artifact/<id>). Artifact {action: "list"} finds it.',
+      throw new OpenHandoffError('not_found', 'url is missing: which artifact.', {
+        fix: 'Give the url Artifact returned when it was made (open-handoff://artifact/<id>). Artifact {action: "list"} finds it.',
       });
     }
     const id = artifactIdOf(urlOrId);
     const record = id ? this.get(id) : null;
     if (!record) {
-      throw new OpenArtifactsError('not_found', `No artifact ${JSON.stringify(urlOrId)}.`, {
-        fix: 'Use the url Artifact returned when it was made (open-artifacts://artifact/<id>).',
+      throw new OpenHandoffError('not_found', `No artifact ${JSON.stringify(urlOrId)}.`, {
+        fix: 'Use the url Artifact returned when it was made (open-handoff://artifact/<id>).',
       });
     }
     return record;
@@ -193,10 +193,10 @@ export class ArtifactStore extends EventEmitter<{ changed: [StoreChange]; owner:
     const now = new Date().toISOString();
     const owner = fields.owner ?? null;
     const identity = fields.workspaceDirectory;
-    if (this.enforceWorkspaceDirectories && !identity) throw new OpenArtifactsError('not_granted', 'An authorized workspace is required.');
+    if (this.enforceWorkspaceDirectories && !identity) throw new OpenHandoffError('not_granted', 'An authorized workspace is required.');
     const workspace = identity ? new WorkspaceDirectory(identity.root, identity) : undefined;
     const homeProblem = homeRootProblem(workspace?.resolve(fields.root) ?? resolve(fields.root));
-    if (homeProblem) throw new OpenArtifactsError('invalid_argument', homeProblem);
+    if (homeProblem) throw new OpenHandoffError('invalid_argument', homeProblem);
     const record: ArtifactRecord = {
       id: fields.id ?? newArtifactId(),
       root: workspace?.resolve(fields.root) ?? resolve(fields.root),
@@ -243,7 +243,7 @@ export class ArtifactStore extends EventEmitter<{ changed: [StoreChange]; owner:
    */
   setCapabilities(id: string, capabilities: Record<string, unknown> | null): ArtifactRecord {
     const record = this.get(id);
-    if (!record) throw new OpenArtifactsError('not_found', `No artifact ${id}.`);
+    if (!record) throw new OpenHandoffError('not_found', `No artifact ${id}.`);
     const folder = new WorkspaceDirectory(this.authorizedRoot(record));
     const marker = folder.readJson<Record<string, unknown> | null>('.artifact.json', null) ?? { type: record.type, id: record.id, release: record.typeRelease };
     const { capabilities: _old, ...rest } = marker;
@@ -260,7 +260,7 @@ export class ArtifactStore extends EventEmitter<{ changed: [StoreChange]; owner:
   authorizedRoot(record: ArtifactRecord): string {
     const identity = record.workspaceDirectory;
     if (!identity) {
-      if (this.enforceWorkspaceDirectories) throw new OpenArtifactsError('not_granted', 'This artifact needs an authorized workspace.');
+      if (this.enforceWorkspaceDirectories) throw new OpenHandoffError('not_granted', 'This artifact needs an authorized workspace.');
       return record.root;
     }
     return new WorkspaceDirectory(identity.root, identity).resolve(record.root);
@@ -269,10 +269,10 @@ export class ArtifactStore extends EventEmitter<{ changed: [StoreChange]; owner:
   /** Merges `patch` into a record; `updatedAt` moves unless the patch sets it. */
   update(id: string, patch: Partial<ArtifactRecord>): ArtifactRecord {
     const record = this.get(id);
-    if (!record) throw new OpenArtifactsError('not_found', `No artifact ${id}.`);
+    if (!record) throw new OpenHandoffError('not_found', `No artifact ${id}.`);
     if (patch.root && patch.root !== record.root) {
       const homeProblem = homeRootProblem(patch.root);
-      if (homeProblem) throw new OpenArtifactsError('invalid_argument', homeProblem);
+      if (homeProblem) throw new OpenHandoffError('invalid_argument', homeProblem);
     }
     const merged: ArtifactRecord = { ...record, ...patch, updatedAt: patch.updatedAt ?? new Date().toISOString() };
     // A session has it: the app the person was waiting for (`handedTo`) is no longer waited for.

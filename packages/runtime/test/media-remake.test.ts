@@ -7,7 +7,7 @@
  */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { MediaKindOffer, MediaOffers, MediaProvenance } from '@openartifactsai/protocol';
+import type { MediaKindOffer, MediaOffers, MediaProvenance } from '@openhandoff/protocol';
 import { createMediaLookup, mediaKindAvailable, remakeRoute, remakeSource, transcriptTimed } from '../src/media.ts';
 
 const offer = (extra: Partial<MediaKindOffer> = {}): MediaKindOffer => ({ source: 'Fixture', name: 'fix', remote: false, available: true, hour: { calls: 0, limit: 0 }, ...extra });

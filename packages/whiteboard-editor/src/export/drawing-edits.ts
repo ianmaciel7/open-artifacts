@@ -17,7 +17,7 @@ import {
   type DrawingStroke,
   type HexColor,
   type ImageElement,
-} from '@openartifactsai/whiteboard-core';
+} from '@openhandoff/whiteboard-core';
 import { pencilGrainTile } from '../lib/pencil-grain.ts';
 import { drawingLayerSeats, drawingStrokePoints, layerUnders, erasedDrawing, drawingPaintPasses, strokePlacement, visibleStrokes, type LayerSeat } from '../lib/drawing-paint.ts';
 import type { WetStrokePictures } from './wet-strokes.ts';

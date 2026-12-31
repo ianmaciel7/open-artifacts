@@ -1,7 +1,7 @@
 /** Moving the view of the stage: a zoom about a point, and a glide from one place to another. */
 
 import { flushSync } from 'react-dom';
-import type { ScreenPoint } from '@openartifactsai/editor-kit';
+import type { ScreenPoint } from '@openhandoff/editor-kit';
 import type { Zoom } from '../../lib/stage-zoom.ts';
 import { stageScale, useView } from '../../state/view.ts';
 import { prefersReducedMotion } from '../present/transitions.ts';

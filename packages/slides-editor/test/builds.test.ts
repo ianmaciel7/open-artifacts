@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { compileSlide, createSourceDeck, readSourceSlide, type Slide } from '@openartifactsai/slides-core';
+import { compileSlide, createSourceDeck, readSourceSlide, type Slide } from '@openhandoff/slides-core';
 import { buildPieces, keepsOwnLayer, leavesByItself, objectBuilds, ownAnimations, ownMotionSteps } from '../src/services/builds.ts';
 import { deckMotionRules } from '../src/services/deck-motion.ts';
 import { readMotionRules } from '../src/services/motion.ts';

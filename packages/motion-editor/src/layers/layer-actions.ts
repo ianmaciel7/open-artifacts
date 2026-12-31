@@ -3,9 +3,9 @@
  * duplicate), from the keys, the menu on the picture and the menu of its row.
  */
 
-import { setRetouchProperty, type RetouchChange, type RetouchedRecord, type RetouchTarget } from '@openartifactsai/motion-core';
-import type { LayerRow } from '@openartifactsai/motion-stage/protocol';
-import { onApplePlatform, toast, isComposingKey } from '@openartifactsai/ui';
+import { setRetouchProperty, type RetouchChange, type RetouchedRecord, type RetouchTarget } from '@openhandoff/motion-core';
+import type { LayerRow } from '@openhandoff/motion-stage/protocol';
+import { onApplePlatform, toast, isComposingKey } from '@openhandoff/ui';
 import { showToolbarNote } from '../edit-tools/notes.ts';
 import { LOCK, LOCKED, LOCKED_WHY, UNLOCK, UNLOCKED } from '../objects/words.ts';
 import { UNDO } from '../recut/words.ts';

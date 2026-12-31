@@ -13,7 +13,7 @@
  * the process's (the hub's), so an answer through any location counts.
  */
 import { randomUUID } from 'node:crypto';
-import { readDaemon } from '@openartifactsai/harness-kit';
+import { readDaemon } from '@openhandoff/harness-kit';
 import { OPEN_RPC, type OpenedInput, type OpenedOutput, type OpenEvent, type OpenState, type OpenStateInput } from './gui-rpc.ts';
 import type { OpenCodeContext, OpenCodeRpcRegistration } from './opencode.ts';
 
@@ -22,7 +22,7 @@ export const OPEN_WAIT_MS = 8_000;
 /** How long a window's hello counts: windows say one every minute (`gui/init.js`). */
 export const WINDOW_SEEN_MS = 3 * 60_000;
 /** Sets {@link OPEN_WAIT_MS} (milliseconds), for tests. */
-export const OPEN_WAIT_ENV = 'OPENCODE_OPEN_ARTIFACTS_OPEN_WAIT_MS';
+export const OPEN_WAIT_ENV = 'OPENCODE_OPEN_HANDOFF_OPEN_WAIT_MS';
 
 /** The wait {@link OPEN_WAIT_ENV} sets, or `undefined`. */
 export function openWaitFromEnv(env: NodeJS.ProcessEnv = process.env): number | undefined {
@@ -164,7 +164,7 @@ export async function registerOpenRpc(ctx: OpenCodeContext, handlers: OpenRpcHan
       },
     });
   } catch (error) {
-    log(`open-artifacts rpc: ${error instanceof Error ? error.message : String(error)}`);
+    log(`open-handoff rpc: ${error instanceof Error ? error.message : String(error)}`);
     return null;
   }
   return {

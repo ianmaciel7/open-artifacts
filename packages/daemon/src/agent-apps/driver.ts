@@ -44,10 +44,8 @@ export interface FoundPlugin {
 
 /** What a driver found. */
 export interface Detection {
-  /** The plugin under its name, `open-artifacts`. */
+  /** The plugin under its name, `open-handoff`. */
   current: FoundPlugin | null;
-  /** The plugin under its name before 0.23, `open-artifact`. */
-  legacy: FoundPlugin | null;
   /** A registration of the name that points at a folder other than the managed one (an install replaces it). */
   conflict: { path: string; source: AgentPluginSource } | null;
   /** More folders the app may run the plugin from (its caches): the daemon may run from one. */
@@ -58,7 +56,7 @@ export interface Detection {
 }
 
 /** An empty detection. */
-export const nothingFound = (): Detection => ({ current: null, legacy: null, conflict: null, folders: [], notes: [] });
+export const nothingFound = (): Detection => ({ current: null, conflict: null, folders: [], notes: [] });
 
 /** How a step's command is judged. */
 export interface RunOptions {
@@ -129,20 +127,14 @@ export interface CliSteps {
    * without its own steps.
    */
   uninstall?(io: StepIo): Promise<void>;
-  /** Uninstalls the plugin under its old name and its old marketplace (tolerated: best effort); left out: not offered. */
-  removeLegacy?(io: StepIo): Promise<void>;
   /** Puts the plugin back as carried here (default: `uninstall`, then `install`). */
   repair?(io: StepIo): Promise<void>;
-  /** Moves from the old name (default: `removeLegacy`, best effort, then `install`). */
-  migrate?(io: StepIo): Promise<void>;
 }
 
 /** Where a `copy` driver's plugin goes. */
 export interface CopyTarget {
-  /** The plugin folder (`…/open-artifacts`). */
+  /** The plugin folder (`…/open-handoff`). */
   target(ctx: AgentsContext): string;
-  /** The folder under the old name (`…/open-artifact`). */
-  legacyTarget(ctx: AgentsContext): string;
   /** The manifest inside a plugin folder (`.cursor-plugin/plugin.json`). */
   manifest: string;
   /**
@@ -185,7 +177,7 @@ export interface AgentDriver {
   programPlaces?(ctx: AgentsContext): string[];
   /**
    * Only the command line in its own places is its own (one of the same name on PATH is another program, or one that
-   * cannot do this): PATH is not looked at. `OPEN_ARTIFACTS_<PROGRAM>_BIN` still names one.
+   * cannot do this): PATH is not looked at. `OPEN_HANDOFF_<PROGRAM>_BIN` still names one.
    */
   programInPlacesOnly?: boolean;
   /**
@@ -221,7 +213,7 @@ export interface AgentDriver {
   /** Its plugin's wrapper in `vendor/agent-plugins/` (methods `cli` and `copy`, and a `guide` app that needs a folder). */
   wrapper?: string;
   /**
-   * Where its plugin carries the skill, inside the plugin folder: `skills/open-artifacts` when left out (`PLUGIN_SKILL`),
+   * Where its plugin carries the skill, inside the plugin folder: `skills/open-handoff` when left out (`PLUGIN_SKILL`),
    * or `.`, the plugin's root (WorkBuddy, which would take the type skills in a `skills/` folder's `vendor/` for skills
    * of the plugin too).
    */

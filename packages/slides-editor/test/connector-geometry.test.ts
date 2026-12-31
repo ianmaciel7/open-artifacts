@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { compileSlide, nearestPorts, patchNodeStyle, removeNodes, serializeSlide, type ConnectorNode } from '@openartifactsai/slides-core';
+import { compileSlide, nearestPorts, patchNodeStyle, removeNodes, serializeSlide, type ConnectorNode } from '@openhandoff/slides-core';
 import { edgePosition, linesLeftOver, reconcileConnections } from '../src/lib/connections.ts';
 import { bendAt, bendHandle, connectorData, connectorGeometry, diamondHeadPath, dotHead, headWings, routeConnector, shaftPoints, type Point } from '../src/render/geometry.ts';
 import { geometryXml } from '../src/services/export/ooxml.ts';

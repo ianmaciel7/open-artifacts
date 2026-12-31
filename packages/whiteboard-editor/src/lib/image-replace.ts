@@ -5,7 +5,7 @@
  * text that was only its file name.
  */
 
-import { IMAGE_FRAME_PADDING, isSvgBase64DataUrl, type ImageElement } from '@openartifactsai/whiteboard-core';
+import { IMAGE_FRAME_PADDING, isSvgBase64DataUrl, type ImageElement } from '@openhandoff/whiteboard-core';
 import { isAutomaticPictureName } from './picture-names.ts';
 
 /** What goes in place of a picture: where it is stored, and its own size (`null` when unknown). */

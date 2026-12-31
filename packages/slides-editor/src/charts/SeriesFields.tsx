@@ -10,7 +10,7 @@ import {
   type ChartComboKind,
   type ChartSeriesSpec,
   type ChartSpec,
-} from '@openartifactsai/slides-core';
+} from '@openhandoff/slides-core';
 import { Row, SelectInput, SwitchInput } from '../components/properties/kit.tsx';
 import { uiText } from '../i18n/locale.ts';
 import { canGoRight, drawnAsLine, seriesCombine } from '../lib/chart-edits.ts';

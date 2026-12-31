@@ -9,7 +9,7 @@
  * can open it ({@link openToEveryone}).
  */
 
-import { DESIGN_SYSTEM_TYPE, inheritedDesignSystem, type DesignSystemDefault, type FolderDesignSystem, type FolderView } from '@openartifactsai/protocol';
+import { DESIGN_SYSTEM_TYPE, inheritedDesignSystem, type DesignSystemDefault, type FolderDesignSystem, type FolderView } from '@openhandoff/protocol';
 import type { Catalog } from './catalog/catalog.ts';
 import type { FolderRow } from './catalog/folders.ts';
 import type { ArtifactRow, HostConfig } from './types.ts';

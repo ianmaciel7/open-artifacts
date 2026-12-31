@@ -26,7 +26,7 @@ const withEffects = new Set([
   'tokens/token-actions.ts',
   'typography/fonts.ts',
 ]);
-const pageOnly = new Set(['react', 'react-dom', 'react-dom/client', 'zustand', '@openartifactsai/ui']);
+const pageOnly = new Set(['react', 'react-dom', 'react-dom/client', 'zustand', '@openhandoff/ui']);
 
 /** What a module loads when it runs; `import type` loads nothing. */
 function loads(file: string): string[] {

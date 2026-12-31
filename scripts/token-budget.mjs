@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * What Open Artifacts puts in an agent's context, and when: the size of each text in characters and estimated tokens
+ * What Open Handoff puts in an agent's context, and when: the size of each text in characters and estimated tokens
  * (characters / 4), beside its limit.
  *
  *   node scripts/token-budget.mjs     exits 1 when a text is over its limit
@@ -45,8 +45,8 @@ const toolsSize = (tools) => tools.reduce((sum, { name, description, inputSchema
  * settings and profiles: they get one that does not exist, so the numbers are the same on every computer.
  */
 export async function measure() {
-  for (const key of Object.keys(process.env)) if (key.startsWith('OPEN_ARTIFACT')) delete process.env[key];
-  process.env.OPEN_ARTIFACTS_HOME = join(tmpdir(), 'open-artifacts-token-budget-has-no-home');
+  for (const key of Object.keys(process.env)) if (key.startsWith('OPEN_HANDOFF')) delete process.env[key];
+  process.env.OPEN_HANDOFF_HOME = join(tmpdir(), 'open-handoff-token-budget-has-no-home');
   const p = await source('packages/protocol/src/index.ts');
   const { MCP_APP_NOTE, SHOW_TOOL } = await source('packages/daemon/src/mcp-app.ts');
   const { PREVIEW_NOTE } = await source('packages/daemon/src/mcp-preview.ts');

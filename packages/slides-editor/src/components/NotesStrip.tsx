@@ -4,8 +4,8 @@ import { useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode, 
 import { createPortal } from 'react-dom';
 import { Menu } from '@base-ui/react/menu';
 import { Bold, ChevronDown, Italic, List, ListOrdered } from 'lucide-react';
-import { noteMarks, pickedNoteList, type NoteListKind, type NoteMark, type NotesState } from '@openartifactsai/slides-core';
-import { Card, ChromeButton, ChromeMenuItem, POPUP } from '@openartifactsai/editor-kit/react';
+import { noteMarks, pickedNoteList, type NoteListKind, type NoteMark, type NotesState } from '@openhandoff/slides-core';
+import { Card, ChromeButton, ChromeMenuItem, POPUP } from '@openhandoff/editor-kit/react';
 import { uiText } from '../i18n/locale.ts';
 import { clearAndroidMenu } from '../lib/floating.ts';
 import { placeNoteStrip } from '../lib/notes-field.ts';

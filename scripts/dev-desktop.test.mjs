@@ -15,7 +15,7 @@ test('Desktop launcher supplies isolated defaults and accepts explicit profile o
   assert.equal(custom.port, 14901);
   assert.deepEqual(custom.open, ['my-artifact']);
   assert.throws(() => developmentProfile(['--port', '4800']), /does not use port 4800/);
-  assert.throws(() => developmentProfile(['--home', '~/.agents/open-artifacts']), /does not use the default home/);
+  assert.throws(() => developmentProfile(['--home', '~/.agents/open-handoff']), /does not use the default home/);
   assert.throws(() => developmentProfile(['--port', 'invalid']), /not a port number/);
   assert.throws(() => developmentProfile(['--home']), /needs a value/);
 });
@@ -23,12 +23,12 @@ test('Desktop launcher supplies isolated defaults and accepts explicit profile o
 test('Desktop launcher --shared-home names the default home and no port of its own', () => {
   // The person's own home is found where it is now (the home before 0.23 may be moved): never on this machine here.
   const asked = [];
-  const findHome = (userHome) => (asked.push(userHome), join(userHome, '.agents/open-artifacts'));
+  const findHome = (userHome) => (asked.push(userHome), join(userHome, '.agents/open-handoff'));
   const shared = developmentProfile(['--shared-home'], { findHome });
   assert.deepEqual(asked, [homedir()]);
   assert.deepEqual(shared.problems, []);
   assert.equal(shared.sharedHome, true);
-  assert.equal(shared.home, join(homedir(), '.agents/open-artifacts'));
+  assert.equal(shared.home, join(homedir(), '.agents/open-handoff'));
   assert.equal(shared.port, null);
   assert.deepEqual(shared.args.slice(0, 2), ['--home', shared.home]);
   assert.ok(!shared.args.includes('4890'));
@@ -40,7 +40,7 @@ test('with --shared-home, runtime changes after the first build rebuild nothing,
   assert.equal(sharedRuntimeChange({ sharedHome: true, runtimeBuilt: true }), false);
   // Desktop runs the command line it carries (Agent plugins, runtime status): a change to its source rebuilds it.
   assert.equal(sharedRuntimeChange({ sharedHome: true, runtimeBuilt: true, commandLine: true }), true);
-  for (const path of ['packages/daemon/src/agent-apps/engine.ts', 'packages/daemon/src/bin/open-artifacts.ts', join('packages', 'daemon', 'src', 'server.ts')])
+  for (const path of ['packages/daemon/src/agent-apps/engine.ts', 'packages/daemon/src/bin/open-handoff.ts', join('packages', 'daemon', 'src', 'server.ts')])
     assert.equal(desktopRunsChange(path), true, path);
   for (const path of ['packages/harness-kit/src/daemon.ts', 'packages/docs-editor/src/App.tsx', 'artifact-types/slides/artifact-type.json', 'apps/desktop/src/agent-apps.ts'])
     assert.equal(desktopRunsChange(path), false, path);

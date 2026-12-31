@@ -13,7 +13,7 @@ import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { after, before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { MEDIA_PROVENANCE_FILE, type DaemonState, type HarnessProfile, type MediaListResponse, type MediaOffers, type MediaProvenance, type SessionRef } from '@openartifactsai/protocol';
+import { MEDIA_PROVENANCE_FILE, type DaemonState, type HarnessProfile, type MediaListResponse, type MediaOffers, type MediaProvenance, type SessionRef } from '@openhandoff/protocol';
 import { readDaemon } from '../src/client.ts';
 import { startDaemon, type Daemon } from '../src/daemon.ts';
 import { addUserProfile, agentMediaOf, harnessProfile, sanitizeAdapterProfile, shippedProfilesDir, validAgentMedia } from '../src/harness-profiles.ts';
@@ -26,7 +26,7 @@ const PNG = Buffer.from('89504e470d0a1a0a0000000d4948445200000001000000010806000
 
 let daemon: Daemon;
 let state: DaemonState;
-const workspace = tempDir('open-artifacts-media-own-ws-');
+const workspace = tempDir('open-handoff-media-own-ws-');
 let n = 0;
 
 /** The shipped profiles whose agent makes pictures itself: from the files, so a new one needs no change here. */
@@ -36,7 +36,7 @@ const pictureApps: HarnessProfile[] = readdirSync(shippedProfilesDir())
   .filter((profile) => profile.agentMedia?.includes('image'));
 
 before(async () => {
-  daemon = await startDaemon({ port: 0, quiet: true, shellDir: tempDir('open-artifacts-shell-'), homeDir: tempDir('open-artifacts-no-home-') });
+  daemon = await startDaemon({ port: 0, quiet: true, shellDir: tempDir('open-handoff-shell-'), homeDir: tempDir('open-handoff-no-home-') });
   state = (await readDaemon())!;
   writeModels(
     { providers: {}, media: { sources: { fix: { command: ['node', FIXTURE], kinds: ['speech', 'transcript', 'image'], label: 'Fixture' } }, default: { speech: 'fix', transcript: 'fix', image: 'fix' } } },
@@ -104,7 +104,7 @@ test('an app that makes pictures itself: a type read, a new artifact and one tak
   for (const profile of pictureApps) {
     const caller = as(profile.name);
     // A type read before any artifact.
-    const read = await call(caller, { action: 'read', type_url: 'open-artifacts://type/page' });
+    const read = await call(caller, { action: 'read', type_url: 'open-handoff://type/page' });
     assert.equal(read.error, undefined, JSON.stringify(read.error));
     let found = section(read);
     assert.match(found.lines.find((l) => l.startsWith('- image:'))!, ownLine(profile.title), profile.name);
@@ -113,7 +113,7 @@ test('an app that makes pictures itself: a type read, a new artifact and one tak
     assert.deepEqual([media.first?.image, media.app?.name, media.app?.title], ['app', profile.name, profile.title]);
 
     // A new artifact.
-    const made = await call(caller, { action: 'publish', type_url: 'open-artifacts://type/page', title: `${profile.title} page`, folder: join(workspace, `made-${n}`), open: 'never' });
+    const made = await call(caller, { action: 'publish', type_url: 'open-handoff://type/page', title: `${profile.title} page`, folder: join(workspace, `made-${n}`), open: 'never' });
     assert.equal(made.error, undefined, JSON.stringify(made.error));
     found = section(made);
     assert.match(found.lines.find((l) => l.startsWith('- image:'))!, ownLine(profile.title), profile.name);
@@ -128,7 +128,7 @@ test('an app that makes pictures itself: a type read, a new artifact and one tak
     const root = join(workspace, `taken-${++n}`);
     mkdirSync(root, { recursive: true });
     const id = daemon.store.create({ root, type: 'page', owner: as('somebody'), title: 'Taken' }).id;
-    const adopted = await call(caller, { action: 'adopt', url: `open-artifacts://artifact/${id}` });
+    const adopted = await call(caller, { action: 'adopt', url: `open-handoff://artifact/${id}` });
     assert.equal(adopted.error, undefined, JSON.stringify(adopted.error));
     assert.match(section(adopted).lines.find((l) => l.startsWith('- image:'))!, ownLine(profile.title), profile.name);
   }
@@ -136,7 +136,7 @@ test('an app that makes pictures itself: a type read, a new artifact and one tak
 
 test('an app that says nothing, or none known: the general advice for every kind, the sources\' lines', async () => {
   for (const harness of ['claude-code', 'cli']) {
-    const read = await call(as(harness), { action: 'read', type_url: 'open-artifacts://type/page' });
+    const read = await call(as(harness), { action: 'read', type_url: 'open-handoff://type/page' });
     const found = section(read);
     assert.match(found.own!, /^If your app has its own tool for image, speech, transcript, music, sfx or video \(built into the app, not an API billed per call\), use it first and store the file with upload, adding provenance: \{kind, app: true, request: \{prompt\} or \{text\}\}; else call media\.$/);
     assert.match(found.lines.find((l) => l.startsWith('- image:'))!, /^- image: Fixture\. /);
@@ -148,21 +148,21 @@ test('an app that says nothing, or none known: the general advice for every kind
 
 test('the person pins pictures to their source: refused from an agent\'s session, audited, and every app uses the source', async () => {
   const set = (body: unknown, extra: Record<string, string> = {}) =>
-    fetch(`${state.url}/api/open-artifacts.media.set`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${state.token}`, ...extra }, body: JSON.stringify(body) });
-  const agent = await set({ prefer: { image: 'source' } }, { 'x-open-artifacts-agent': 'codex session codex-1' });
+    fetch(`${state.url}/api/open-handoff.media.set`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${state.token}`, ...extra }, body: JSON.stringify(body) });
+  const agent = await set({ prefer: { image: 'source' } }, { 'x-open-handoff-agent': 'codex session codex-1' });
   assert.equal(agent.status, 403);
   assert.match(((await agent.json()) as { message: string }).message, /for the person to decide/);
   assert.equal(readModels(modelsFile()).media?.prefer, undefined, 'nothing changed');
   // Full agent access, the person's own choice, still leaves media sources and their tools to the person.
   const access = (value: string | null) =>
-    fetch(`${state.url}/api/open-artifacts.config.set`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${state.token}` }, body: JSON.stringify({ key: 'agentAccess', value }) });
+    fetch(`${state.url}/api/open-handoff.config.set`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${state.token}` }, body: JSON.stringify({ key: 'agentAccess', value }) });
   const full = await access('full');
   assert.equal(full.status, 200, await full.clone().text());
   try {
     for (const [route, body] of [['media.set', { prefer: { image: 'source' } }], ['media.remove', { name: 'fix' }], ['media.tools', {}], ['media.test', { name: 'fix', kind: 'image' }]] as const) {
-      const refused = await fetch(`${state.url}/api/open-artifacts.${route}`, {
+      const refused = await fetch(`${state.url}/api/open-handoff.${route}`, {
         method: 'POST',
-        headers: { 'content-type': 'application/json', authorization: `Bearer ${state.token}`, 'x-open-artifacts-agent': 'codex session codex-1' },
+        headers: { 'content-type': 'application/json', authorization: `Bearer ${state.token}`, 'x-open-handoff-agent': 'codex session codex-1' },
         body: JSON.stringify(body),
       });
       assert.equal(refused.status, 403, `${route} with full access`);
@@ -178,7 +178,7 @@ test('the person pins pictures to their source: refused from an agent\'s session
   assert.match(readFileSync(join(TEST_HOME, 'logs', 'daemon.log'), 'utf8'), /audit: made image always come from the person's source, asked by /);
   try {
     for (const harness of [...pictureApps.map((p) => p.name), 'claude-code']) {
-      const read = await call(as(harness), { action: 'read', type_url: 'open-artifacts://type/page' });
+      const read = await call(as(harness), { action: 'read', type_url: 'open-handoff://type/page' });
       const found = section(read);
       assert.equal(found.lines.find((l) => l.startsWith('- image:')), '- image: always Fixture (the person wants every picture from it, not from your own tool). Up to 2 a call; 1:1, 16:9; takes reference pictures.', harness);
       assert.equal((read.media as MediaOffers).first?.image, 'source');
@@ -195,7 +195,7 @@ test('a file made with the app\'s own tool is kept as that app\'s (maker: app), 
   const root = join(workspace, `deck-${++n}`);
   mkdirSync(root, { recursive: true });
   const id = daemon.store.create({ root, type: 'slides', owner: caller, title: 'Deck' }).id;
-  const url = `open-artifacts://artifact/${id}`;
+  const url = `open-handoff://artifact/${id}`;
   const upload = async (provenance: unknown, name: string): Promise<MediaProvenance | null> => {
     const file = join(workspace, `${name}-${n}.png`);
     // Each file its own bytes, so each is its own upload.

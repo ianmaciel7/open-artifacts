@@ -1,5 +1,5 @@
 /** A dropdown chip that redraws when its list changes (an option renamed, recoloured or retired), not only when it does. */
-import { uiText } from '@openartifactsai/ui/language';
+import { uiText } from '@openhandoff/ui/language';
 import type { Node as PMNode } from 'prosemirror-model';
 import type { NodeView } from 'prosemirror-view';
 import { useDocs } from '../app/store.ts';

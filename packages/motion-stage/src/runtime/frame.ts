@@ -1,4 +1,4 @@
-import type { FilmSeconds } from '@openartifactsai/motion-core';
+import type { FilmSeconds } from '@openhandoff/motion-core';
 import type { HostToStage, LayerSolo, StageToHost } from '../protocol.ts';
 import { filmTime, realNow } from './determinism.ts';
 import { fxPaintAt, paintedAlone } from './fx/index.ts';

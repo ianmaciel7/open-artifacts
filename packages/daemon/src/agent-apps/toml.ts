@@ -7,7 +7,7 @@
 /** A table's keys and values. */
 export type TomlTable = Record<string, string | boolean | string[]>;
 
-/** One `[header]`'s parts: `marketplaces.open-artifacts` → [marketplaces, open-artifacts]; quotes kept apart. */
+/** One `[header]`'s parts: `marketplaces.open-handoff` → [marketplaces, open-handoff]; quotes kept apart. */
 function headerParts(header: string): string[] {
   const parts: string[] = [];
   for (const match of header.matchAll(/\s*(?:"((?:[^"\\]|\\.)*)"|'([^']*)'|([A-Za-z0-9_-]+))\s*(?:\.|$)/g)) {

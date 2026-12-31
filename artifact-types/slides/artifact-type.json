@@ -19,6 +19,6 @@
     "share": true,
     "actions": true
   },
-  "engines": { "openArtifacts": ">=1" },
-  "openArtifacts": { "style": "project", "projectDir": "project", "store": null, "comments": true, "exports": ["pdf", "pptx", "html", "png"], "uses": ["design-system"] }
+  "engines": { "openHandoff": ">=1" },
+  "openHandoff": { "style": "project", "projectDir": "project", "store": null, "comments": true, "exports": ["pdf", "pptx", "html", "png"], "uses": ["design-system"] }
 }

@@ -1,6 +1,6 @@
 /** Row commands for colors, lengths, shadows and text styles. */
 import { rowMenu } from '../sections/row-menu.ts';
-import { Button, Dialog, IconButton, Menu, MenuItem, TextInput, isComposingKey, toast } from '@openartifactsai/ui';
+import { Button, Dialog, IconButton, Menu, MenuItem, TextInput, isComposingKey, toast } from '@openhandoff/ui';
 import { ArrowRight, Copy, MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { uiFormat, uiText } from '../i18n/locale.ts';

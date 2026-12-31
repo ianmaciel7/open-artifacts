@@ -1,5 +1,5 @@
-import type { Table } from '@openartifactsai/data-core';
-import { FIELD_ATTRIBUTE, SOURCE_ATTRIBUTE, WHERE_ATTRIBUTE, decodeWhereComponent } from '@openartifactsai/data-core';
+import type { Table } from '@openhandoff/data-core';
+import { FIELD_ATTRIBUTE, SOURCE_ATTRIBUTE, WHERE_ATTRIBUTE, decodeWhereComponent } from '@openhandoff/data-core';
 import { DRAW_ATTRIBUTE, findTopDrawings } from './draw.ts';
 import { EMPTY_VALUE_PATTERN } from './numbers.ts';
 import { isOneWriterAttr } from './parse.ts';

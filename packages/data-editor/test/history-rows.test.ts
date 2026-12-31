@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { UnknownRecord } from '@openartifactsai/data-core';
+import type { UnknownRecord } from '@openhandoff/data-core';
 import { autoPublishChoice } from '../src/drafts/auto-publish.ts';
 import { formatVersionDay, formatVersionTime, restoredVersionMessage, viewingVersionMessage } from '../src/history/describe.ts';
 import { authorNames, nameMaxLength, nameToSave, orderRows, rowTime, rowTitle, rowTooltip, sameDashboard, stepRow } from '../src/history/rows.ts';

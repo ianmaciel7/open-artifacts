@@ -1,6 +1,6 @@
 import { uiText } from '../i18n/labels.ts';
 import { useEffect, type ReactElement } from 'react';
-import { Button, Dialog } from '@openartifactsai/ui';
+import { Button, Dialog } from '@openhandoff/ui';
 import { useLocalVideos } from '../clips/local-videos.ts';
 import { useWorking, editingShown } from '../stores/working.ts';
 import { allowCopies, cancelOffer, offerCopies, stopCopies, useCopies } from './copies.ts';

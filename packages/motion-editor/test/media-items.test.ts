@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { filmSeconds, playSeconds, type ClockPart, type FilmAsset, type FilmModule, type LaidItem, type LaidPart } from '@openartifactsai/motion-core';
-import { namesFile } from '@openartifactsai/motion-core';
+import { filmSeconds, playSeconds, type ClockPart, type FilmAsset, type FilmModule, type LaidItem, type LaidPart } from '@openhandoff/motion-core';
+import { namesFile } from '@openhandoff/motion-core';
 import { mediaItems, nextUseAfter, useTime } from '../src/media/items.ts';
 import { pictureBox } from '../src/media/box.ts';
 

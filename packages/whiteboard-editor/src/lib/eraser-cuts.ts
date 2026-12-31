@@ -1,4 +1,4 @@
-import { invertMatrix, matrixAreaScale, type LayerBox, type SvgMatrix } from '@openartifactsai/whiteboard-core';
+import { invertMatrix, matrixAreaScale, type LayerBox, type SvgMatrix } from '@openhandoff/whiteboard-core';
 
 export interface CutPath {
   layer: string;

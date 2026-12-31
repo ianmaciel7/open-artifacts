@@ -4,7 +4,7 @@
  * longer apply are dropped from the record (not an undo step).
  */
 
-import { toast } from '@openartifactsai/ui';
+import { toast } from '@openhandoff/ui';
 import {
   alignSceneOrder,
   serializeRecutRecord,
@@ -19,7 +19,7 @@ import {
   recordVersion,
   recutMatchesScenes,
   splitScenes,
-} from '@openartifactsai/motion-core';
+} from '@openhandoff/motion-core';
 import { writeFilmDocument } from '../host/live-film.ts';
 import { maybeSession } from '../host/session.ts';
 import { useFilm } from '../stores/film.ts';

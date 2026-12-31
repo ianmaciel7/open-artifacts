@@ -6,9 +6,9 @@
 import { videoFlags } from '../host/flags.ts';
 import { uiText } from '../i18n/labels.ts';
 import { useRecord, type RecordPhase } from './state.ts';
-import { announce } from '@openartifactsai/editor-kit';
-import type { DocumentValue } from '@openartifactsai/live-store';
-import { toast } from '@openartifactsai/ui';
+import { announce } from '@openhandoff/editor-kit';
+import type { DocumentValue } from '@openhandoff/live-store';
+import { toast } from '@openhandoff/ui';
 import {
   FILM_SCRIPT_PATH,
   MAX_ASSETS,
@@ -25,8 +25,8 @@ import {
   filmFrame,
   placedFace,
   sceneModuleName,
-} from '@openartifactsai/motion-core';
-import { VideoPartError } from '@openartifactsai/motion-export';
+} from '@openhandoff/motion-core';
+import { VideoPartError } from '@openhandoff/motion-export';
 import { encodeTake, type MadeFile, type Made } from './prepare.ts';
 import { sendAgentRequest } from '../agent/send.ts';
 import { filmSource } from '../host/live-film.ts';

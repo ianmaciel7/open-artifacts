@@ -1,4 +1,4 @@
-"""JSON-RPC 2.0 over `open-artifacts harness --stdio`: one JSON object per line, both ways.
+"""JSON-RPC 2.0 over `open-handoff harness --stdio`: one JSON object per line, both ways.
 
 The host (this plugin) sends requests with ids "h1", "h2", ... and waits for their answers. The bridge sends its own
 requests (`wake.deliver`, ids "d1", "d2", ...), answered here on a thread each, and notifications (`bridge.state`,
@@ -19,7 +19,7 @@ import subprocess
 import threading
 from typing import Any, Callable, Optional
 
-logger = logging.getLogger("open_artifacts.bridge")
+logger = logging.getLogger("open_handoff.bridge")
 
 
 def split_command(line: str) -> list[str]:
@@ -62,15 +62,10 @@ def _is_junction(path: str) -> bool:
 
 
 def _daemon_pid(env: dict) -> Optional[int]:
-    """The daemon's process id from ``<home>/daemon.json``: the home is ``$OPEN_ARTIFACTS_HOME`` (or its name before
-    0.23, ``$OPEN_ARTIFACT_HOME``), else ``~/.agents/open-artifacts``, or the home before 0.23,
-    ``~/.agents/open-artifact``, while that is a folder and not the link the daemon leaves once it has moved it (a
-    leading ``~`` is the home folder). ``None`` when the file cannot be read."""
-    path = env.get("OPEN_ARTIFACTS_HOME") or env.get("OPEN_ARTIFACT_HOME")
+    """The daemon's process id from ``<home>/daemon.json``: the home is ``$OPEN_HANDOFF_HOME``, else
+    ``~/.agents/open-handoff`` (a leading ``~`` is the home folder). ``None`` when the file cannot be read."""
+    path = env.get("OPEN_HANDOFF_HOME") or "~/.agents/open-handoff"
     folder = env.get("USERPROFILE" if os.name == "nt" else "HOME") or os.path.expanduser("~")
-    if not path:
-        legacy = os.path.join(folder, ".agents", "open-artifact")
-        path = legacy if os.path.isdir(legacy) and not os.path.islink(legacy) and not _is_junction(legacy) else "~/.agents/open-artifacts"
     if path == "~":
         path = folder
     elif path.startswith("~/"):
@@ -170,7 +165,7 @@ def _end_windows_tree(proc: subprocess.Popen, spare: Optional[int]) -> None:
 
 
 class RpcError(Exception):
-    """An error answer. ``code`` is Open Artifacts' word for it (``not_granted``, ``invalid_argument``, ...)."""
+    """An error answer. ``code`` is Open Handoff' word for it (``not_granted``, ``invalid_argument``, ...)."""
 
     def __init__(self, error: dict):
         data = error.get("data") or {}
@@ -193,7 +188,7 @@ class HostRefusal(Exception):
 
 
 class Bridge:
-    """One `open-artifacts harness --stdio` child and the conversation over its stdin/stdout.
+    """One `open-handoff harness --stdio` child and the conversation over its stdin/stdout.
 
     ``handlers`` answer the bridge's requests (method -> fn(params) -> result); ``on_notify(method, params)`` gets its
     notifications. ``hello`` is sent by :meth:`start`; a second start after the child ended sends it again.
@@ -221,14 +216,14 @@ class Bridge:
 
     def command(self) -> list[str]:
         if isinstance(self._cli, str):
-            base = split_command(self._cli)  # OPEN_ARTIFACTS_CLI: a command line
+            base = split_command(self._cli)  # OPEN_HANDOFF_CLI: a command line
             if base and os.name == "nt":
                 # Windows starts only a program it is given the file of: `npx` is found as npx.cmd by the PATH search.
                 base[0] = shutil.which(base[0]) or base[0]
         elif self._cli:
             base = list(self._cli)  # the runtime the plugin folder carries: [node, script]
         else:
-            base = [shutil.which("open-artifacts") or "open-artifacts"]
+            base = [shutil.which("open-handoff") or "open-handoff"]
         return base + ["harness", "--stdio", "--harness", self.harness]
 
     @property
@@ -246,14 +241,14 @@ class Bridge:
                 text=True, encoding="utf-8", bufsize=1, env=self._env,
             )
             self._proc = proc
-            threading.Thread(target=self._read, args=(proc,), name="open-artifacts-bridge-read", daemon=True).start()
-            threading.Thread(target=self._drain_stderr, args=(proc,), name="open-artifacts-bridge-log", daemon=True).start()
+            threading.Thread(target=self._read, args=(proc,), name="open-handoff-bridge-read", daemon=True).start()
+            threading.Thread(target=self._drain_stderr, args=(proc,), name="open-handoff-bridge-log", daemon=True).start()
             try:
                 self.hello_result = self._request_on(proc, "hello", self._hello, timeout)
             except Exception:
                 self._kill(proc)
                 raise
-            logger.info("open-artifacts: bridge up (daemon %s, pid %s)", self.hello_result.get("daemon"), proc.pid)
+            logger.info("open-handoff: bridge up (daemon %s, pid %s)", self.hello_result.get("daemon"), proc.pid)
             return self.hello_result
 
     def close(self) -> None:
@@ -293,8 +288,8 @@ class Bridge:
             try:
                 self.request(method, params, timeout)
             except Exception as exc:  # noqa: BLE001
-                logger.debug("open-artifacts: %s failed: %s", method, exc)
-        threading.Thread(target=run, name="open-artifacts-async", daemon=True).start()
+                logger.debug("open-handoff: %s failed: %s", method, exc)
+        threading.Thread(target=run, name="open-handoff-async", daemon=True).start()
 
     def _request_on(self, proc: subprocess.Popen, method: str, params: dict, timeout: float) -> Any:
         rid = "h%d" % next(self._ids)
@@ -339,7 +334,7 @@ class Bridge:
         for line in proc.stderr:
             line = line.rstrip()
             if line:
-                logger.debug("open-artifacts bridge: %s", line[:500])
+                logger.debug("open-handoff bridge: %s", line[:500])
 
     def _read(self, proc: subprocess.Popen) -> None:
         for line in proc.stdout:
@@ -349,11 +344,11 @@ class Bridge:
             try:
                 message = json.loads(line)
             except ValueError:
-                logger.warning("open-artifacts: not JSON from the bridge: %s", line[:200])
+                logger.warning("open-handoff: not JSON from the bridge: %s", line[:200])
                 continue
             if "method" in message:
                 if message.get("id") is not None:
-                    threading.Thread(target=self._answer, args=(proc, message), name="open-artifacts-answer",
+                    threading.Thread(target=self._answer, args=(proc, message), name="open-handoff-answer",
                                      daemon=True).start()
                 else:
                     method, params = message["method"], message.get("params") or {}
@@ -362,7 +357,7 @@ class Bridge:
                     try:
                         self._on_notify(method, params)
                     except Exception:  # noqa: BLE001
-                        logger.exception("open-artifacts: notification %s failed", method)
+                        logger.exception("open-handoff: notification %s failed", method)
                 continue
             with self._lock:
                 waiter = self._pending.pop(str(message.get("id")), None)
@@ -385,13 +380,13 @@ class Bridge:
                 waiter["error"] = {"code": -32000, "message": "the bridge ended", "data": {"code": "disconnected"}}
                 waiter["done"].set()
                 del self._pending[rid]
-        logger.info("open-artifacts: bridge process ended (exit %s)", proc.poll())
+        logger.info("open-handoff: bridge process ended (exit %s)", proc.poll())
         if self._proc is not proc:
             return  # an old process: the new one's sessions are attached and stay so
         try:
             self._on_notify("bridge.exited", {"code": proc.poll()})
         except Exception:  # noqa: BLE001
-            logger.exception("open-artifacts: bridge.exited handler failed")
+            logger.exception("open-handoff: bridge.exited handler failed")
 
     def _answer(self, proc: subprocess.Popen, message: dict) -> None:
         method = message["method"]
@@ -404,7 +399,7 @@ class Bridge:
         except Exception as error:  # noqa: BLE001 — the bridge gets an error answer instead
             code = error.code if isinstance(error, HostRefusal) else "error"
             (logger.info if isinstance(error, HostRefusal) else logger.warning)(
-                "open-artifacts: answering %s failed (%s): %s", method, code, error)
+                "open-handoff: answering %s failed (%s): %s", method, code, error)
             try:
                 self._send(proc, {"id": message["id"], "error": {
                     "code": -32000, "message": str(error), "data": {"code": code, "message": str(error)}}})

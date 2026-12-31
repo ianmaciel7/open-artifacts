@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { compileSlide, FONT_SIZE_RANGE, nodeAt, pinnedRectOf, scaleChart, type ChartNode, type ConnectorNode, type ListNode, type NodePath, type Slide, type SlideNode, type TableNode, type TextNode } from '@openartifactsai/slides-core';
+import { compileSlide, FONT_SIZE_RANGE, nodeAt, pinnedRectOf, scaleChart, type ChartNode, type ConnectorNode, type ListNode, type NodePath, type Slide, type SlideNode, type TableNode, type TextNode } from '@openhandoff/slides-core';
 import { scaleFontSize, scaleLength } from '../src/lib/scale-content.ts';
 import {
   anchorShift,

@@ -3,7 +3,7 @@
 [中文](embedding.zh-CN.md)
 
 After reading this you can show an artifact's page inside your app, in a frame or in a top-level view, let in only the
-addresses that belong to Open Artifacts, answer the Shell's requests, and keep thumbnails and places.
+addresses that belong to Open Handoff, answer the Shell's requests, and keep thumbnails and places.
 
 ## How a page reaches your UI
 
@@ -13,7 +13,7 @@ daemon calls `host.open` on an adapter of the owner's harness that declared `cap
 | Field | What |
 | --- | --- |
 | `session` | the session that asked, or `null` |
-| `url` | `open-artifacts://artifact/<id>`: keep this as the key |
+| `url` | `open-handoff://artifact/<id>`: keep this as the key |
 | `viewUrl` | the Shell page, `http://127.0.0.1:<port>/a/<id>` |
 | `embedUrl` | what a top-level view loads: `viewUrl` with a one-time ticket (`?oa_view=<ticket>`), or `viewUrl` for a frame host |
 | `view` | the ticket, for a top-level view |
@@ -22,20 +22,20 @@ daemon calls `host.open` on an adapter of the owner's harness that declared `cap
 
 Return `false` when you did not show it. The daemon then falls back: the computer's browser when the profile says
 `"open": "browser"`, else the agent gives the person the link. When the person has turned on "Open agents' artifacts
-in this app" in Open Artifacts Desktop (`settings.json`'s `openInDesktop`, off by default), that browser step goes to the
+in this app" in Open Handoff Desktop (`settings.json`'s `openInDesktop`, off by default), that browser step goes to the
 app instead, and the tool result says `opened_in: "desktop"`. When the browser does not open (no screen, as on a
-server, or `OPEN_ARTIFACTS_BROWSER=orca`) and Orca's command line is there, the page becomes a tab in the Orca workspace
+server, or `OPEN_HANDOFF_BROWSER=orca`) and Orca's command line is there, the page becomes a tab in the Orca workspace
 that holds the session's folder, and the result says `opened_in: "orca"`. A host that shows the page itself is never
 passed over.
 
 When the person opens an artifact from your app (a recent list, a pasted link) and no agent asked, call
 `oa.view(url)` (feature `view.open`). It answers the same fields, `session` `null`, and shows nothing: put the page in
-your pane yourself. Only this daemon's artifacts are taken: `open-artifacts://artifact/<id>` or its own
+your pane yourself. Only this daemon's artifacts are taken: `open-handoff://artifact/<id>` or its own
 `http://127.0.0.1:<port>/a/<id>`; anything else is `invalid_argument`, an unknown id `not_found`. With `mode: 'view'`
 it carries a fresh ticket. A remote type's page goes through `allowRemote` as in `open`; a refusal is `not_granted`.
 
 ```js
-if (oa.features.includes('view.open')) pane.show(await oa.view('open-artifacts://artifact/a1b2c3'));
+if (oa.features.includes('view.open')) pane.show(await oa.view('open-handoff://artifact/a1b2c3'));
 ```
 
 ## Two ways to embed
@@ -56,11 +56,11 @@ const oa = await createHarness({
 For an artifact on this computer, load the local daemon's `viewUrl` in an `<iframe>`. For a published artifact's
 site address, see [Portals](#portals).
 
-Use `embedArtifact` from `@openartifactsai/harness-kit/embed` to talk to the Shell over `postMessage`.
+Use `embedArtifact` from `@openhandoff/harness-kit/embed` to talk to the Shell over `postMessage`.
 It runs in the renderer without Node imports.
 
 ```js
-import { embedArtifact } from '@openartifactsai/harness-kit/embed';
+import { embedArtifact } from '@openhandoff/harness-kit/embed';
 
 const view = embedArtifact(iframe, { url: viewUrl, agentName: 'My Agent', onNewSession: ({ prompt }) => draft(prompt) });
 ```
@@ -69,7 +69,7 @@ The kit answers the Shell's `shell_hello` with `host_hello`, sent to the Shell's
 from that iframe's window and that origin.
 
 **Your page's origin must be declared** in `embed.origins` (said in `hello` as `caps.open.origins`). The Shell reads the
-origins connected adapters declared (`GET /api/open-artifacts.embed`, field `hosts`) and judges the host that says hello:
+origins connected adapters declared (`GET /api/open-handoff.embed`, field `hosts`) and judges the host that says hello:
 
 | Verdict | When | The host gets |
 | --- | --- | --- |
@@ -194,14 +194,14 @@ has the fields.
 earlier one set, on the Shell and on the page.
 
 `language: 'zh-Hans'` (a BCP 47 tag) shows the page in your app's language: the toolbar, the editor and the notices, over
-the person's Open Artifacts setting and the browser's. Where a part has no words in it, that part is in English. Call
+the person's Open Handoff setting and the browser's. Where a part has no words in it, that part is in English. Call
 `setLanguage(language)` when the person switches; the kit sends `host_hello` again, and the page loads again in the new
 language at the same place, once nothing in it is unsaved and it does not fill the screen. In a frame the kit also puts
 `lang` on the address, so the first load is in that language. A view of its own (Electron's `WebContentsView`) loads the
 address you give it, so put it there yourself:
 
 ```js
-import { embedArtifact, withLanguage } from '@openartifactsai/harness-kit/embed';
+import { embedArtifact, withLanguage } from '@openhandoff/harness-kit/embed';
 view.webContents.loadURL(withLanguage(embedUrl, app.getLocale()));
 ```
 
@@ -255,7 +255,7 @@ A page artifact's places are its `#name` views and, in a page that finds its way
 `path` to the Shell's address: `/a/<id>?path=guide/setup.html#install`. A path that is not in the folder opens the first
 page. A link in this form works wherever an artifact is embedded: in your iframe, on a board and in another page.
 
-Framed as a card (`open_artifacts_card`) or an embed (`open_artifacts_embed=1`), the page shows only the element that
+Framed as a card (`open_handoff_card`) or an embed (`open_handoff_embed=1`), the page shows only the element that
 `#name` names, or the section under it when it names a heading.
 
 ## Live pages on a whiteboard
@@ -323,19 +323,19 @@ A person can choose the thumbnail themselves (Edit thumbnail in the Share panel)
 
 ## The library page
 
-`embedLibrary(iframe, { url, harness, workspace, onOpenArtifact, … })` embeds the daemon's home page, listing only your
+`embedLibrary(iframe, { url, harness, workspace, onOpenHandoff, … })` embeds the daemon's home page, listing only your
 harness's artifacts or one workspace's (those made for the workspace's project too, wherever their folders are: see
-[where artifacts go](../settings.md)). With `onOpenArtifact`, a click sends you `open_artifact` instead of navigating,
+[where artifacts go](../settings.md)). With `onOpenHandoff`, a click sends you `open_handoff` instead of navigating,
 so you show the artifact in your own pane.
 
 When the page is beside a conversation, pass `onMessage(message, artifact)` as well. The form that starts a template
-then has one button, **Start in this conversation**: the page makes the artifact, calls `onOpenArtifact`, then
+then has one button, **Start in this conversation**: the page makes the artifact, calls `onOpenHandoff`, then
 `onMessage` with the words that have an agent take the artifact over. Send them into that conversation as the person's.
 Leave `onMessage` out where there is no conversation beside the page: the form then lets the person pick an agent.
 
 `view: 'templates'` shows only the Templates view (browse, install, the start form), without the home page's title, tabs
 and library, and `template: '<slug>@<marketplace>'` opens it on one template
-([carry Open Artifacts as part of your app](host-app.md#our-templates-view-in-a-frame)). A runtime too old to know it shows
+([carry Open Handoff as part of your app](host-app.md#our-templates-view-in-a-frame)). A runtime too old to know it shows
 the whole home page at its Templates view. Options of `embedLibrary` are only ever added.
 
 `language` and `setLanguage(language)` work as in [`embedArtifact`](#theme-language-and-destinations). While your app says
@@ -345,7 +345,7 @@ a language, the page's Settings have no **Language** of their own: the person sw
 
 A page that shows a snapshot of an artifact to the public (no account, nothing can be written, no agent, no history,
 no peers) does not frame a daemon's Shell: it bundles the Shell's sources from `packages/shell`, mounts its `App` with
-a boot of its own (`window.__OPEN_ARTIFACTS_BOOT__`, then `loadBoot()`), and points the capability broker at the
+a boot of its own (`window.__OPEN_HANDOFF_BOOT__`, then `loadBoot()`), and points the capability broker at the
 snapshot (`resetBroker(() => provider)`); `e2e/fixtures/snapshot-shell/` is a small page that does this. Give the boot
 a `snapshot` and the Shell's own bar becomes a snapshot view, so you do not hide it (`?toolbar=0`) and draw a second
 bar of your own:
@@ -370,9 +370,9 @@ yours, already translated; the Shell translates its own words.
 import { Copy, Flag, Printer } from 'lucide-react';
 import { setSnapshotActions } from '<shell>/src/shell/snapshot.ts';
 
-window.__OPEN_ARTIFACTS_BOOT__ = {
+window.__OPEN_HANDOFF_BOOT__ = {
   ...boot, // id, title, type, page, … as for any Shell
-  snapshot: { brand: { label: 'Open Artifacts', href: '/' }, updatedAt: '2026-12-04T09:30:00Z' },
+  snapshot: { brand: { label: 'Open Handoff', href: '/' }, updatedAt: '2026-12-04T09:30:00Z' },
 };
 setSnapshotActions({
   main: {

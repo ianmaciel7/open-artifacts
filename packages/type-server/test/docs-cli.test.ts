@@ -8,7 +8,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
-import { readZip } from '@openartifactsai/server-sdk/zip';
+import { readZip } from '@openhandoff/server-sdk/zip';
 import type { TypeServer } from '../src/index.ts';
 import { zipXlsxParts } from '../src/sheets/files.ts';
 import { cliJson, runCli, serveCli, useOwnState } from './cli-fixture.ts';
@@ -18,7 +18,7 @@ describe('docs commands', () => {
   let server: TypeServer;
 
   before(async () => {
-    dir = await mkdtemp(join(tmpdir(), 'open-artifacts-docs-cli-'));
+    dir = await mkdtemp(join(tmpdir(), 'open-handoff-docs-cli-'));
     useOwnState(dir);
     ({ server } = await serveCli(dir, ['docs']));
   });

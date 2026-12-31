@@ -9,7 +9,7 @@ import {
   filmSeconds as s,
   playSeconds,
   type ClockPartInput,
-} from '@openartifactsai/motion-core';
+} from '@openhandoff/motion-core';
 import { KeyAxis, dragTime, markerX, nextMarker, snapScrub } from '../src/controls/key-time.ts';
 
 function piece(from: number, length = 2): ClockPartInput {

@@ -9,7 +9,7 @@
  */
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import type { StickerElement } from '@openartifactsai/whiteboard-core';
+import type { StickerElement } from '@openhandoff/whiteboard-core';
 import { loadEyeParts, type EyeParts, type StickerEyes } from '../lib/sticker-eyes.ts';
 import { createGazer, gazeStill, watchGaze, type Gazer } from '../services/sticker-gaze.ts';
 import { StickerGlyph } from '../ui/StickerGlyph.tsx';

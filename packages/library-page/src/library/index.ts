@@ -1,5 +1,5 @@
 /**
- * `@openartifactsai/library-page/library`: what a host's server and the library page share, with no DOM or React in it.
+ * `@openhandoff/library-page/library`: what a host's server and the library page share, with no DOM or React in it.
  * The shapes the page reads and the error a host's route throws (routes.ts), the Library API's answers made into them
  * (shape.ts), the release notes read out of CHANGELOG.md (changelog.ts), how each type's thumbnail is taken
  * (capture.ts), the routes the settings view may call (settings-routes.ts), and those a folder of this computer's library

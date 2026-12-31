@@ -6,7 +6,7 @@
  * the board's strokes draw vector paint, and so does a crayon being drawn.
  */
 
-import { BRUSH_REVISION, drawingStrokeDigest, isWetBrush, paintDigest, replaySampleExtent, strokeInside, type StrokeReplay, type ColorScheme, type StrokeBrush, type WetStroke } from '@openartifactsai/whiteboard-core';
+import { BRUSH_REVISION, drawingStrokeDigest, isWetBrush, paintDigest, replaySampleExtent, strokeInside, type StrokeReplay, type ColorScheme, type StrokeBrush, type WetStroke } from '@openhandoff/whiteboard-core';
 
 /** Where a stroke is drawn: on the board, as it is being drawn, or in a picture of the board. */
 export type WetPlace = 'board' | 'drawing' | 'picture';

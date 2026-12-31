@@ -21,7 +21,7 @@ import {
   type SendErrorCode,
   type SendField,
   type SendSiteDescription,
-} from '@openartifactsai/protocol';
+} from '@openhandoff/protocol';
 import { placeName } from '../../person-step.ts';
 import { atLeastOne, fieldPart, FIELDS_MOST, labelPart, pictureLimitsOf, videoLimitsOf, type WrongPart } from '../command.ts';
 import { SendFailure, type SendContext, type SendDescription } from '../provider.ts';

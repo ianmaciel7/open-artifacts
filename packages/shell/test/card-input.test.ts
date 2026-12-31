@@ -14,12 +14,12 @@ describe('a live card between its page and its board', () => {
 
   it('says it listens, and passes what the board takes to each document of the page', () => {
     card.ready();
-    assert.deepEqual(up, [{ openArtifacts: 'card_ready' }]);
+    assert.deepEqual(up, [{ openHandoff: 'card_ready' }]);
     card.pageLoaded();
     assert.deepEqual(down, [], 'the board said nothing yet');
     card.fromBoard({ wheel: true });
     card.pageLoaded();
-    const said = { openArtifacts: 'card_takes', takes: { keys: false, wheel: true, zoom: false, drag: false } };
+    const said = { openHandoff: 'card_takes', takes: { keys: false, wheel: true, zoom: false, drag: false } };
     assert.deepEqual(down, [said, said]);
   });
 
@@ -35,8 +35,8 @@ describe('a live card between its page and its board', () => {
     card.fromBoard({ keys: true, zoom: true });
     page();
     assert.deepEqual(up, [
-      { openArtifacts: 'card_key', key: 'ArrowRight' },
-      { openArtifacts: 'card_gesture', gesture: { kind: 'zoom', x: 0, y: 0, dy: 1 } },
+      { openHandoff: 'card_key', key: 'ArrowRight' },
+      { openHandoff: 'card_gesture', gesture: { kind: 'zoom', x: 0, y: 0, dy: 1 } },
     ]);
     card.fromPage({ key: 'Enter' });
     card.fromPage({ gesture: { kind: 'zoom' } });
@@ -48,6 +48,6 @@ describe('a live card between its page and its board', () => {
     card.fromBoard({});
     card.fromPage({ gesture: { kind: 'drag-move', screenX: 1, screenY: 1 } });
     card.fromPage({ gesture: { kind: 'drag-cancel', screenX: 1, screenY: 1 } });
-    assert.deepEqual(up, [{ openArtifacts: 'card_gesture', gesture: { kind: 'drag-cancel', screenX: 1, screenY: 1 } }]);
+    assert.deepEqual(up, [{ openHandoff: 'card_gesture', gesture: { kind: 'drag-cancel', screenX: 1, screenY: 1 } }]);
   });
 });

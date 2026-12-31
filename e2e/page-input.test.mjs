@@ -28,7 +28,7 @@ const IN_PAGE = "location.hostname.endsWith('.frame.localhost') && !document.get
 const IN_SHELL = "!!document.getElementById('stage') && !!document.querySelector('#stage iframe')";
 const MAC = process.platform === 'darwin';
 const COMMAND = MAC ? { meta: true } : { ctrl: true };
-const IGNORE = [/favicon\.ico/, /open-artifacts\.artifact\.share/, /[Pp]ermissions policy/, /Blocked autofocusing/];
+const IGNORE = [/favicon\.ico/, /open-handoff\.artifact\.share/, /[Pp]ermissions policy/, /Blocked autofocusing/];
 
 function skip() {
   if (browserOff || !findChrome()) return 'no browser (E2E_BROWSER=0 or no Chrome)';
@@ -127,16 +127,16 @@ describe('the keyboard and the focus between a page and the Shell', { skip: skip
     const tmp = tmpDir('page-input');
     const workspace = path.join(tmp, 'workspace');
     fs.mkdirSync(workspace, { recursive: true });
-    for (const name of ['OPEN_ARTIFACTS_EXTRA_TYPES', 'OPEN_ARTIFACTS_SHELL_DIR', 'OPEN_ARTIFACTS_HOME_DIR', 'OPEN_ARTIFACTS_REMOTE', 'OPEN_ARTIFACTS_REMOTE_TOKEN', 'OPEN_ARTIFACTS_HARNESS', 'OPEN_ARTIFACTS_SESSION']) delete process.env[name];
+    for (const name of ['OPEN_HANDOFF_EXTRA_TYPES', 'OPEN_HANDOFF_SHELL_DIR', 'OPEN_HANDOFF_HOME_DIR', 'OPEN_HANDOFF_REMOTE', 'OPEN_HANDOFF_REMOTE_TOKEN', 'OPEN_HANDOFF_HARNESS', 'OPEN_HANDOFF_SESSION']) delete process.env[name];
     Object.assign(process.env, {
-      OPEN_ARTIFACTS_HOME: path.join(tmp, 'home'),
-      OPEN_ARTIFACTS_USER_TYPES: path.join(tmp, 'types'),
-      OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmp, 'servers'),
+      OPEN_HANDOFF_HOME: path.join(tmp, 'home'),
+      OPEN_HANDOFF_USER_TYPES: path.join(tmp, 'types'),
+      OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmp, 'servers'),
     });
     const { startDaemon } = await import('../packages/daemon/src/daemon.ts');
     ctx.daemon = await startDaemon({ port: await freePort(), idleMs: 0, quiet: true, browse: null });
     ctx.caller = { harness: 'dsh', session: 'e2e-page-input', workspace };
-    const made = await tool({ action: 'publish', type_url: 'open-artifacts://type/page', title: 'Input', open: 'never', capabilities: { camera: true } });
+    const made = await tool({ action: 'publish', type_url: 'open-handoff://type/page', title: 'Input', open: 'never', capabilities: { camera: true } });
     ctx.url = made.url;
     ctx.id = ctx.daemon.store.require(made.url).id;
     await write('<p>First</p>');

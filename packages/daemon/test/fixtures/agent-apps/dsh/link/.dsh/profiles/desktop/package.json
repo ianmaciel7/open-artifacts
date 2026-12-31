@@ -1,11 +1,11 @@
 {
   "name": "dsh-profile-desktop",
   "dependencies": {
-    "dsh-open-artifacts": "link:<OTHER>/dsh"
+    "dsh-open-handoff": "link:<OTHER>/dsh"
   },
   "dsh": {
     "profile": {
-      "bundles": ["dsh-open-artifacts"]
+      "bundles": ["dsh-open-handoff"]
     }
   }
 }

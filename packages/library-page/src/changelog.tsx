@@ -1,5 +1,5 @@
 /**
- * The release notes on the Open Artifacts page (changelog-state.ts holds them; the host's {@link PageEnv.changelog} reads them):
+ * The release notes on the Open Handoff page (changelog-state.ts holds them; the host's {@link PageEnv.changelog} reads them):
  *
  *   - {@link VersionBadge}: the version installed, beside the page's title, with a dot when an update is on offer or
  *     this version's notes were not opened yet (nothing else on the page announces a version once it is installed);
@@ -184,7 +184,7 @@ export function VersionBadge() {
       data-pending={hasPending}
       data-news={news}
       onClick={openChangelog}
-      data-testid="open-artifacts-version"
+      data-testid="open-handoff-version"
     >
       v{version}
       {(highlight || news) && <span className="oa-version-dot" aria-hidden="true" />}
@@ -201,7 +201,7 @@ export function ChangelogFooter() {
     <footer className="oa-foot">
       <span>{t('changelog.version', { version })}</span>
       <span aria-hidden="true">·</span>
-      <button type="button" className="oau-show" onClick={openChangelog} data-testid="open-artifacts-changelog">
+      <button type="button" className="oau-show" onClick={openChangelog} data-testid="open-handoff-changelog">
         {t('changelog.title')}
       </button>
     </footer>
@@ -310,13 +310,13 @@ function VersionUpdatePanel({ version }: { version: string }) {
   const showPolicyControl = Boolean(policy && policy.editable && offer.setPolicy && policy.mode !== 'off');
 
   return (
-    <section className="oa-ver-panel" data-testid="open-artifacts-version-panel" aria-label={t('versionHeading')}>
+    <section className="oa-ver-panel" data-testid="open-handoff-version-panel" aria-label={t('versionHeading')}>
       <div className="oa-ver-head">
         <div className="oa-ver-info">
           <div className="oa-ver-title">
             <span>{t('changelog.version', { version })}</span>
           </div>
-          <div className="oa-ver-status" role={statusTone === 'danger' ? 'alert' : 'status'} data-tone={statusTone} data-testid="open-artifacts-version-status">
+          <div className="oa-ver-status" role={statusTone === 'danger' ? 'alert' : 'status'} data-tone={statusTone} data-testid="open-handoff-version-status">
             {statusLine}
           </div>
           {checkedAt && !checking && !restarting && (
@@ -328,7 +328,7 @@ function VersionUpdatePanel({ version }: { version: string }) {
             <SettingsButton
               variant="primary"
               disabled={Boolean(restarting)}
-              data-testid="open-artifacts-changelog-restart"
+              data-testid="open-handoff-changelog-restart"
               onClick={() => void run(() => offer.restart?.())}
             >
               {restarting && <span className="oa-spinner" aria-hidden="true" />}
@@ -337,7 +337,7 @@ function VersionUpdatePanel({ version }: { version: string }) {
           ) : update && phase !== 'running' ? (
             <SettingsButton
               variant="primary"
-              data-testid="open-artifacts-changelog-update"
+              data-testid="open-handoff-changelog-update"
               aria-label={offer.t('update.one', { version: latest })}
               onClick={() => {
                 if (offer.quiet) closeChangelog();
@@ -350,7 +350,7 @@ function VersionUpdatePanel({ version }: { version: string }) {
             <SettingsButton onClick={() => void run(() => offer.start())}>{offer.t('retry')}</SettingsButton>
           ) : null}
           {offer.check && (
-            <SettingsButton disabled={checkDisabled} data-testid="open-artifacts-changelog-check" onClick={() => void run(() => offer.check?.())}>
+            <SettingsButton disabled={checkDisabled} data-testid="open-handoff-changelog-check" onClick={() => void run(() => offer.check?.())}>
               {checking ? <span className="oa-spinner" aria-hidden="true" /> : <Icon d={ICON.refresh} size={12} />}
               {t(checking ? 'versionChecking' : 'versionCheck')}
             </SettingsButton>
@@ -367,7 +367,7 @@ function VersionUpdatePanel({ version }: { version: string }) {
           </div>
           <SettingsSegmented<'auto' | 'prompt' | 'bundled'>
             aria-labelledby="oa-ver-policy-label"
-            data-testid="open-artifacts-update-policy"
+            data-testid="open-handoff-update-policy"
             value={policy.mode}
             disabled={Boolean(policy.saving || policyBusy || restarting)}
             options={[
@@ -419,7 +419,7 @@ export function ChangelogView() {
         {upcoming.length + releases.length === 0 ? <p>{t('changelog.none')}</p> : <ReleaseNotesList releases={[...upcoming, ...releases]} headings tag={tag} />}
       </div>
       <div className="oa-dialog-actions">
-        <a className="oa-btn oa-btn-link" href="https://github.com/openartifactsai/open-artifacts/releases" target="_blank" rel="noopener noreferrer">
+        <a className="oa-btn oa-btn-link" href="https://github.com/ianmaciel7/open-handoff/releases" target="_blank" rel="noopener noreferrer">
           {t('changelog.releases')}
         </a>
         <button type="button" className="oa-btn" data-primary={!footerUpdate} autoFocus onClick={closeChangelog}>
@@ -430,7 +430,7 @@ export function ChangelogView() {
             type="button"
             className="oa-btn"
             data-primary="true"
-            data-testid="open-artifacts-changelog-update"
+            data-testid="open-handoff-changelog-update"
             aria-label={offer.t('update.one', { version: latest })}
             onClick={() => {
               closeChangelog();

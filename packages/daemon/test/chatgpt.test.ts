@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { after, before, test } from 'node:test';
-import { CARD_URI, type DaemonState } from '@openartifactsai/protocol';
+import { CARD_URI, type DaemonState } from '@openhandoff/protocol';
 import { chatgptSecret, serveChatGpt } from '../src/chatgpt.ts';
 import { readDaemon } from '../src/client.ts';
 import { startDaemon, type Daemon } from '../src/daemon.ts';
@@ -13,10 +13,10 @@ let daemon: Daemon;
 let server: Server;
 let base: string;
 const browsed: string[] = [];
-const workspace = tempDir('open-artifacts-chatgpt-ws-');
+const workspace = tempDir('open-handoff-chatgpt-ws-');
 
 before(async () => {
-  const shellDir = tempDir('open-artifacts-shell-');
+  const shellDir = tempDir('open-handoff-shell-');
   daemon = await startDaemon({ port: 0, quiet: true, shellDir, homeDir: shellDir, browse: (url) => (browsed.push(url), true) });
   const state = (await readDaemon()) as DaemonState;
   const secret = chatgptSecret();
@@ -61,16 +61,16 @@ test('chatgpt: initialize, the tools with ShowArtifact, and the card resource', 
   assert.equal(card.mimeType, 'text/html;profile=mcp-app');
   assert.match(card.text, /sendFollowUpMessage/);
   // ChatGPT may still hold the tool metadata of a connector added before the rename: its card's older address.
-  const older = 'ui://open-artifact/card.html';
+  const older = 'ui://open-handoff/card.html';
   const oldCard = (await rpc('resources/read', { uri: older })).body?.result?.contents[0];
   assert.equal(oldCard.uri, older);
   assert.equal(oldCard.text, card.text);
-  assert.match(String((await rpc('resources/read', { uri: 'ui://open-artifacts/other.html' })).body?.error?.message), /./);
+  assert.match(String((await rpc('resources/read', { uri: 'ui://open-handoff/other.html' })).body?.error?.message), /./);
 });
 
 test('chatgpt: publish with files, read, and ShowArtifact as harness chatgpt in the workspace', async () => {
   const call = async (name: string, args: Record<string, unknown>) => (await rpc('tools/call', { name, arguments: args })).body?.result as { content: Array<{ text: string }>; structuredContent?: Record<string, unknown> };
-  const made = JSON.parse((await call('Artifact', { action: 'publish', type_url: 'open-artifacts://type/design', title: 'Web deck' })).content[0]!.text);
+  const made = JSON.parse((await call('Artifact', { action: 'publish', type_url: 'open-handoff://type/design', title: 'Web deck' })).content[0]!.text);
   const record = daemon.store.require(String(made.url).split('/').pop()!);
   assert.deepEqual(record.owner, { harness: 'chatgpt', session: null, workspace });
   await call('Artifact', { action: 'publish', url: made.url, files: { 'notes.txt': 'hi' } });
@@ -80,7 +80,7 @@ test('chatgpt: publish with files, read, and ShowArtifact as harness chatgpt in 
   assert.equal(shown.structuredContent?.type, 'design');
   assert.match(String(shown.structuredContent?.view_url), /\/a\/art_/);
   // The card's own call reaches the daemon's preview, with its answer for the card alone.
-  const missing = (await call('ArtifactPreview', { url: 'open-artifacts://artifact/art_missing' })) as { isError?: boolean; content: Array<{ text: string }> };
+  const missing = (await call('ArtifactPreview', { url: 'open-handoff://artifact/art_missing' })) as { isError?: boolean; content: Array<{ text: string }> };
   assert.equal(missing.isError, true);
   assert.equal(JSON.parse(missing.content[0]!.text).error.code, 'not_found');
   // Its person may be at another device: a card's Open in browser opens nothing on this computer.

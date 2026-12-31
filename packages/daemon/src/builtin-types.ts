@@ -1,6 +1,6 @@
 /**
- * The built-in types this copy of Open Artifacts has: where their folders are, and which of them an app left out when
- * it packaged the runtime (`open-artifacts runtime pack`, `types` in `vendor/runtime.json`).
+ * The built-in types this copy of Open Handoff has: where their folders are, and which of them an app left out when
+ * it packaged the runtime (`open-handoff runtime pack`, `types` in `vendor/runtime.json`).
  *
  * A type that was left out keeps its `artifact-type.json`, so it is still known by name: what is asked of it is refused
  * with that reason (`hostRefusal`, code `package`) and not as a type nobody has heard of.
@@ -11,11 +11,11 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 /**
- * The built-in type root: `$OPEN_ARTIFACTS_BUILTIN_TYPES`, else the repository's
+ * The built-in type root: `$OPEN_HANDOFF_BUILTIN_TYPES`, else the repository's
  * `artifact-types/` folder resolved from this module's location.
  */
 export function defaultBuiltinTypesDir(): string {
-  return process.env.OPEN_ARTIFACTS_BUILTIN_TYPES || resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'artifact-types');
+  return process.env.OPEN_HANDOFF_BUILTIN_TYPES || resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'artifact-types');
 }
 
 const read = new Map<string, string[] | undefined>();

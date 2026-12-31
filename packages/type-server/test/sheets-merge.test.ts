@@ -4,9 +4,9 @@
  */
 import assert from 'node:assert/strict';
 import { after, describe, test } from 'node:test';
-import { a1, type EngineSession, type EngineSheetContents, type EngineWorkbookContents, engineOf, type Input, type Op } from '@openartifactsai/sheets-core';
-import { sheetsEngine } from '@openartifactsai/wasm-sheets/node';
-import type { ConflictAnswer, ConflictChoice, StoreConflict } from '@openartifactsai/protocol';
+import { a1, type EngineSession, type EngineSheetContents, type EngineWorkbookContents, engineOf, type Input, type Op } from '@openhandoff/sheets-core';
+import { sheetsEngine } from '@openhandoff/wasm-sheets/node';
+import type { ConflictAnswer, ConflictChoice, StoreConflict } from '@openhandoff/protocol';
 import { isOwnFile, mergeSheetFiles } from '../src/sheets/merge.ts';
 import { Axis } from '../src/sheets/merge-ops.ts';
 import { identityOf, versionOf } from '../src/sheets/merge-log.ts';

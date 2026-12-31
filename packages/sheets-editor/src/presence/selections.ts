@@ -1,8 +1,8 @@
 import { ownRowOrderOfSheet, wholeRowSpanIn, type RowOrderSide } from '../model/line-ids.ts';
 import { selectedArea, isSameCell } from '../selection/model.ts';
 import { peerColorOf } from './colors.ts';
-import { inkOnPeerColor } from '@openartifactsai/editor-kit';
-import type { SheetId } from '@openartifactsai/sheets-core';
+import { inkOnPeerColor } from '@openhandoff/editor-kit';
+import type { SheetId } from '@openhandoff/sheets-core';
 import type { WorkbookReads } from '../model/workbook.ts';
 import type { PageState } from '../state/initial-state.ts';
 import type { PageTransition } from '../state/transitions.ts';

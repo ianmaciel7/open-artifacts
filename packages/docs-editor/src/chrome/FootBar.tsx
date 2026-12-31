@@ -1,7 +1,7 @@
 /** The toolbar at the foot of the page, for someone who may edit: fonts, inserts, More, and asking the agent. Not on a phone, nor inside another artifact. */
-import { getToolbarKeyTarget, isTextField } from '@openartifactsai/editor-kit';
-import { Card } from '@openartifactsai/editor-kit/react';
-import { isComposingKey } from '@openartifactsai/ui';
+import { getToolbarKeyTarget, isTextField } from '@openhandoff/editor-kit';
+import { Card } from '@openhandoff/editor-kit/react';
+import { isComposingKey } from '@openhandoff/ui';
 import { type KeyboardEvent, type ReactNode } from 'react';
 import { PHONE_QUERY, useMedia } from '../app/media.ts';
 import { slotViews } from '../app/slots.ts';
@@ -10,7 +10,7 @@ import { useDocs } from '../app/store.ts';
 import { docComments } from '../comments/store.ts';
 import { useSelbarSignals } from '../selbar/watch.ts';
 import { Slot } from './Slot.tsx';
-import { uiText } from '@openartifactsai/ui/language';
+import { uiText } from '@openhandoff/ui/language';
 
 /** Room the toolbar takes at the foot of the page, which what else sits there keeps clear of. */
 export const FOOT_ROOM = '56px';

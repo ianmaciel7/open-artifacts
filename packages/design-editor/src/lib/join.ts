@@ -4,7 +4,7 @@
  */
 
 import { uiFormat, uiText } from '../i18n/locale.ts';
-import { isLockedObject, type Canvas, type Rect } from '@openartifactsai/design-core';
+import { isLockedObject, type Canvas, type Rect } from '@openhandoff/design-core';
 
 /** What a loose object is called in messages. */
 export type JoinNoun = 'image' | 'note' | 'piece';

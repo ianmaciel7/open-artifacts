@@ -6,7 +6,7 @@
  *
  * The folder of the version can have any name, but has to be there (a plugin right in `<plugin>/` is not loaded), and of
  * several the one whose manifest says the newest version wins. So the plugin always goes in `current/`: its path stays
- * the same from version to version, and an older copy beside it is a note (`trae-other-copy`), as is Open Artifacts in
+ * the same from version to version, and an older copy beside it is a note (`trae-other-copy`), as is Open Handoff in
  * another marketplace's folder. The folders an install builds and sets aside go in the data folder (`aside`), since
  * Trae would load them there.
  *
@@ -55,7 +55,7 @@ function foldersIn(dir: string): string[] {
   }
 }
 
-/** The other plugin folders Trae would load as Open Artifacts: another version beside ours, or in another marketplace. */
+/** The other plugin folders Trae would load as Open Handoff: another version beside ours, or in another marketplace. */
 function otherCopies(ctx: AgentsContext, ours: string): string[] {
   return foldersIn(pluginsOf(ctx))
     .flatMap(foldersIn)
@@ -69,7 +69,7 @@ type Hooks = Record<string, Array<Record<string, unknown>>>;
 
 /** The command of one of our hooks, with the plugin's own launcher (its path does not change with the version). */
 const commandOf = (ctx: AgentsContext, target: string, event: string): string => {
-  const script = join(target, PLUGIN_SKILL, 'scripts', 'open-artifacts.mjs');
+  const script = join(target, PLUGIN_SKILL, 'scripts', 'open-handoff.mjs');
   // Always quoted: Trae runs it in a shell (PowerShell on Windows).
   const quoted = ctx.platform === 'win32' ? `"${script}"` : `"${script.replace(/(["$`\\])/g, '\\$1')}"`;
   return `node ${quoted} hook ${event} --harness trae`;
@@ -81,10 +81,10 @@ const entryOf = (ctx: AgentsContext, target: string, event: string): Record<stri
   hooks: [{ type: 'command', command: commandOf(ctx, target, event), timeout: HOOK_TIMEOUT_S }],
 });
 
-/** Whether a hook of the file is one of ours: Open Artifacts' launcher, run for Trae. */
+/** Whether a hook of the file is one of ours: Open Handoff' launcher, run for Trae. */
 function isOurs(hook: unknown): boolean {
   const command = text(record(hook)?.command);
-  return !!command && /open-artifacts\.mjs["']?\s+hook\s/.test(command) && /--harness[ =]trae\b/.test(command);
+  return !!command && /open-handoff\.mjs["']?\s+hook\s/.test(command) && /--harness[ =]trae\b/.test(command);
 }
 
 /** The hooks file as Trae reads it: `null` when there is none, an error when it is something else. */
@@ -184,7 +184,7 @@ function prepareRegistration(ctx: AgentsContext, action: AgentAction): () => Pro
       commit() {
         swap?.commit();
         try {
-          // `open-artifacts/`, which held only `current/`.
+          // `open-handoff/`, which held only `current/`.
           rmdirSync(dirname(target));
         } catch {
           // another version is in it

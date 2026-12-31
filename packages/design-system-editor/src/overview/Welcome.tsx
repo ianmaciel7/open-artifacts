@@ -1,7 +1,7 @@
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { Code2, FolderUp, Layers, PenLine, Upload, X } from 'lucide-react';
 import { useEffect, useRef, useState, type RefObject } from 'react';
-import { Button, IconButton, cn, toast } from '@openartifactsai/ui';
+import { Button, IconButton, cn, toast } from '@openhandoff/ui';
 import { isDirty, useFiles } from '../sync/files.ts';
 import { useModel } from '../model/model.ts';
 import { useView } from '../app/view.ts';

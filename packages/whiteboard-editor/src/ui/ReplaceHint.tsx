@@ -4,7 +4,7 @@
  * Neither catches the pointer, and screen readers skip both.
  */
 
-import { isApplePlatform } from '@openartifactsai/editor-kit';
+import { isApplePlatform } from '@openhandoff/editor-kit';
 import { placeReplaceHint, replaceHintText } from '../lib/replace-drop.ts';
 import { useReplaceHint } from '../state/replace-hint.ts';
 

@@ -7,8 +7,8 @@
  * so every key shares one throttled sender.
  */
 
-import { FIRST_PAGE_ID, followViewArea } from '@openartifactsai/whiteboard-core';
-import type { Peer } from '@openartifactsai/runtime';
+import { FIRST_PAGE_ID, followViewArea } from '@openhandoff/whiteboard-core';
+import type { Peer } from '@openhandoff/runtime';
 import { screenToBoard, type Point } from '../lib/camera.ts';
 import { maybeSession } from '../services/session.ts';
 import { useBoard } from '../state/board.ts';
@@ -16,7 +16,7 @@ import { useCamera } from '../state/camera.ts';
 import { usePresence } from '../state/presence.ts';
 import { useSelection } from '../state/selection.ts';
 import { MAX_PEER_SELECTION, parsePeers, toBoardPeer, useCollabPeers } from './peers.ts';
-import { createPresenceSender, type PresencePatch, type PresenceSender } from '@openartifactsai/editor-kit';
+import { createPresenceSender, type PresencePatch, type PresenceSender } from '@openhandoff/editor-kit';
 
 let sender: PresenceSender | null = null;
 

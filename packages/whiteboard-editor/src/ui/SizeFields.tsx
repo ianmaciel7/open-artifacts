@@ -26,9 +26,9 @@ import {
   widenColumnToFit,
   type BoardElement,
   type ElementId,
-} from '@openartifactsai/whiteboard-core';
-import { ScrubNumberField, SwitchInput, isComposingKey, minusIgnoredMessage, type NumberLimit } from '@openartifactsai/ui';
-import { COMMITTED_FIELD_ATTRIBUTE } from '@openartifactsai/ui/number-entry';
+} from '@openhandoff/whiteboard-core';
+import { ScrubNumberField, SwitchInput, isComposingKey, minusIgnoredMessage, type NumberLimit } from '@openhandoff/ui';
+import { COMMITTED_FIELD_ATTRIBUTE } from '@openhandoff/ui/number-entry';
 import { SIZE_FIELD_WORDS as WORDS, shownAngle, sizeFieldsName, unchangedMessage } from '../lib/size-fields.ts';
 import { MoveHorizontal } from 'lucide-react';
 import { gestureKey } from '../tools/gesture.ts';

@@ -6,7 +6,7 @@
  */
 
 import { useEffect, useRef, type RefObject } from 'react';
-import { SLIDE_HEIGHT, SLIDE_WIDTH, pathKey, readPx, walkNodes, type EmbedNode, type Slide } from '@openartifactsai/slides-core';
+import { SLIDE_HEIGHT, SLIDE_WIDTH, pathKey, readPx, walkNodes, type EmbedNode, type Slide } from '@openhandoff/slides-core';
 import { embedState } from '../../render/embed-state.ts';
 import { embedPicture } from '../../render/embed-still.ts';
 
@@ -28,7 +28,7 @@ const HELD = ['opacity', 'transform', 'color', 'filter', 'clip-path'];
 const SETTLE_MS = 300;
 
 const drawn = (root: HTMLElement, key: string): HTMLElement | null =>
-  key === '' ? root.closest<HTMLElement>('[data-open-artifacts-slide]') ?? root : root.querySelector<HTMLElement>(`[data-open-artifacts-path="${key}"]`);
+  key === '' ? root.closest<HTMLElement>('[data-open-handoff-slide]') ?? root : root.querySelector<HTMLElement>(`[data-open-handoff-path="${key}"]`);
 
 const embedsOf = (slide: Slide): Array<[string, EmbedNode]> => {
   const out: Array<[string, EmbedNode]> = [];
@@ -54,7 +54,7 @@ export function leavingLook(root: HTMLElement, slide: Slide, embeds: ReadonlyMap
       const target = effect && 'target' in effect ? (effect.target as HTMLElement | null) : null;
       // Builds are classes; only the slide's own animations are set on the element.
       if (!target?.style?.animationName) continue;
-      const key = target.dataset.openArtifactsPath ?? '';
+      const key = target.dataset.openHandoffPath ?? '';
       if (held.has(key)) continue;
       const now = getComputedStyle(target);
       held.set(key, HELD.map((property) => `${property}:${now.getPropertyValue(property)}`).join(';'));

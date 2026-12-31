@@ -1,6 +1,6 @@
 /**
- * Packaging a runtime for an app that offers some of the built-in types only: a copy of an `@openartifactsai/cli` folder
- * with the types the app lists (`open-artifacts runtime pack`). A step of the app's own build; nothing of it runs where
+ * Packaging a runtime for an app that offers some of the built-in types only: a copy of an `@openhandoff/cli` folder
+ * with the types the app lists (`open-handoff runtime pack`). A step of the app's own build; nothing of it runs where
  * the app is installed.
  *
  * Most of a runtime is the types' pages: each has an editor, and some an engine. What belongs to a type that is not
@@ -13,13 +13,13 @@
 import { randomBytes } from 'node:crypto';
 import { copyFileSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, readlinkSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, posix, resolve } from 'node:path';
-import { BUILTIN_TYPE_IDS, OpenArtifactsError } from '@openartifactsai/protocol';
+import { BUILTIN_TYPE_IDS, OpenHandoffError } from '@openhandoff/protocol';
 import { copiedFromRuntime, isWholeRuntime } from './runtime-copy.ts';
 import { realOrResolved, runtimeInfo, within } from './runtimes.ts';
 
 /** Options of {@link packRuntime}. */
 export interface PackRuntimeOptions {
-  /** The runtime to take from: the folder of `@openartifactsai/cli`, or what an earlier call made of it. */
+  /** The runtime to take from: the folder of `@openhandoff/cli`, or what an earlier call made of it. */
   from: string;
   /** Where the copy goes: a folder that is not there yet, is empty, or holds an earlier copy, which is replaced. */
   to: string;
@@ -52,7 +52,7 @@ const MANIFEST = 'artifact-type.json';
 const PAGE_FILES = 'files.json';
 const ABOUT = 'vendor/runtime.json';
 
-const invalid = (message: string, fix?: string): OpenArtifactsError => new OpenArtifactsError('invalid_argument', `runtime pack: ${message}`, fix ? { fix } : {});
+const invalid = (message: string, fix?: string): OpenHandoffError => new OpenHandoffError('invalid_argument', `runtime pack: ${message}`, fix ? { fix } : {});
 
 function readJson<T>(file: string): T | null {
   try {
@@ -82,11 +82,11 @@ function typesIn(dir: string): string[] {
   return inOrder(readdirSync(join(dir, TYPES)).filter((id) => existsSync(join(dir, TYPES, id, MANIFEST)) && (!packed || packed.includes(id))));
 }
 
-/** The listed types with the ones they use (`openArtifacts.uses` of their manifests), and those one uses in turn. */
+/** The listed types with the ones they use (`openHandoff.uses` of their manifests), and those one uses in turn. */
 function withUsed(from: string, listed: readonly string[], there: readonly string[]): string[] {
   const types = new Set(listed);
   for (const id of types) {
-    const uses = readJson<{ openArtifacts?: { uses?: unknown } }>(join(from, TYPES, id, MANIFEST))?.openArtifacts?.uses;
+    const uses = readJson<{ openHandoff?: { uses?: unknown } }>(join(from, TYPES, id, MANIFEST))?.openHandoff?.uses;
     for (const used of Array.isArray(uses) ? uses : []) if (there.includes(used)) types.add(used);
   }
   return inOrder(types);
@@ -96,7 +96,7 @@ function withUsed(from: string, listed: readonly string[], there: readonly strin
 function pagesFor(from: string, types: ReadonlySet<string>): { list: { moved: Record<string, string>; types: Record<string, string[]> }; keeps: (place: string) => boolean } {
   const list = readJson<{ moved?: Record<string, string>; types?: Record<string, string[]> }>(join(from, PAGES, PAGE_FILES));
   if (!list?.moved || !list.types) {
-    throw new OpenArtifactsError('unsupported', `runtime pack: ${from} does not say which of its files belong to which type (${PAGES}/${PAGE_FILES}).`, { fix: 'Take the runtime from a newer @openartifactsai/cli.' });
+    throw new OpenHandoffError('unsupported', `runtime pack: ${from} does not say which of its files belong to which type (${PAGES}/${PAGE_FILES}).`, { fix: 'Take the runtime from a newer @openhandoff/cli.' });
   }
   const owners = (place: string): readonly string[] | null => {
     const [top = '', second = ''] = place.split('/');
@@ -137,7 +137,7 @@ export function packRuntime(options: PackRuntimeOptions): PackedRuntime {
   const to = resolve(options.to);
   const info = runtimeInfo(from);
   if (!info?.version || !isWholeRuntime(from) || !existsSync(join(from, ABOUT)) || !existsSync(join(from, TYPES))) {
-    throw invalid(`${from} is not the folder of an @openartifactsai/cli.`, 'Name one: npm install @openartifactsai/cli, then node_modules/@openartifactsai/cli.');
+    throw invalid(`${from} is not the folder of an @openhandoff/cli.`, 'Name one: npm install @openhandoff/cli, then node_modules/@openhandoff/cli.');
   }
   checkTarget(from, to);
   if (options.add && !packedAt(to)) throw invalid(`${to} holds no runtime that runtime pack made, to add types to.`, 'List every type the app needs (--types).');
@@ -149,7 +149,7 @@ export function packRuntime(options: PackRuntimeOptions): PackedRuntime {
   if (!listed.length) throw invalid('no type is listed.', `List the ones the app offers, of ${there.join(', ')}.`);
   const before = options.add ? typesIn(to) : [];
   const gone = before.filter((id) => !there.includes(id));
-  if (gone.length) throw invalid(`${to} has ${gone.join(', ')}, which ${from} has not.`, 'Take the runtime from the whole @openartifactsai/cli.');
+  if (gone.length) throw invalid(`${to} has ${gone.join(', ')}, which ${from} has not.`, 'Take the runtime from the whole @openhandoff/cli.');
   const asked = inOrder([...before, ...listed]);
   const types = withUsed(from, asked, there);
   const kept = new Set(types);

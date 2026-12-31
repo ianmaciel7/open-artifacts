@@ -23,7 +23,7 @@ import {
   type MediaUsageTotals,
   type SampleUsageRecord,
   type SampleUsageTotals,
-} from '@openartifactsai/protocol';
+} from '@openhandoff/protocol';
 import { startOfDay, type CallCounter } from './limiter.ts';
 
 const HOUR_MS = 3_600_000;

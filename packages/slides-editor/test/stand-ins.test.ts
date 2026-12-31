@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { compileSlide, type DeckFace, type Slide } from '@openartifactsai/slides-core';
+import { compileSlide, type DeckFace, type Slide } from '@openhandoff/slides-core';
 import { AssetCache } from '../src/services/export/assets.ts';
 import { deckFontCss } from '../src/services/export/fonts.ts';
 import { idleStandIns } from '../src/services/export/stand-ins.ts';

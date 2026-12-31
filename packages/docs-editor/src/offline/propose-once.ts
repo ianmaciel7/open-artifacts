@@ -1,5 +1,5 @@
 /** What a person was proposing in a tab that is gone, proposed in a new tab. */
-import { type Block, docToJson } from '@openartifactsai/docs-core';
+import { type Block, docToJson } from '@openhandoff/docs-core';
 import { newSuggestionId } from '../suggest/mode.ts';
 import type { TabSync } from '../sync/tab-sync.ts';
 

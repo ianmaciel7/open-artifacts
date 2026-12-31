@@ -1,8 +1,8 @@
 import { MotionSlider } from '../controls/MotionSlider.tsx';
 import type { ReactElement } from 'react';
 import { Volume2, VolumeOff } from 'lucide-react';
-import { type SliderLook } from '@openartifactsai/ui';
-import { ToolButton } from '@openartifactsai/editor-kit/react';
+import { type SliderLook } from '@openhandoff/ui';
+import { ToolButton } from '@openhandoff/editor-kit/react';
 import { setVolume, toggleMuted } from '../engine/actions.ts';
 import { usePlayback } from '../stores/playback.ts';
 import { usePopupSide } from './placement.ts';

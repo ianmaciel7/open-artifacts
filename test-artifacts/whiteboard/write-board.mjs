@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
-import { composeBoard, decomposeBoard, parseBoardContent } from '@openartifactsai/whiteboard-core';
+import { composeBoard, decomposeBoard, parseBoardContent } from '@openhandoff/whiteboard-core';
 
 export function writeBoard(folder, title, elements, steps = []) {
   assert.ok(folder === 'people' || folder === 'meeting');

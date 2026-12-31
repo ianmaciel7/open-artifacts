@@ -6,8 +6,8 @@ import { history, undo } from 'prosemirror-history';
 import { linkParagraphs, showAsLink, showInPage, sizeInPage } from '../src/embeds/live-paragraph.ts';
 import { schema } from '../src/editor/schema.ts';
 
-const A = `open-artifacts://artifact/art_${'a'.repeat(12)}`;
-const B = `open-artifacts://artifact/art_${'b'.repeat(12)}`;
+const A = `open-handoff://artifact/art_${'a'.repeat(12)}`;
+const B = `open-handoff://artifact/art_${'b'.repeat(12)}`;
 const ORIGIN = 'http://127.0.0.1:4310';
 
 const link = (href: string) => schema.marks.link!.create({ href });

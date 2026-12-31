@@ -3,7 +3,7 @@
  * the tile above or below another, and what each tile is called.
  */
 
-import { slideTitle, type Slide } from '@openartifactsai/slides-core';
+import { slideTitle, type Slide } from '@openhandoff/slides-core';
 import type { BuildPhase, BuildPhases } from '../render/SlideView.tsx';
 import { pagerText } from './inline-view.ts';
 

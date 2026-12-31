@@ -19,7 +19,7 @@
  *
  * Electron only through what the caller passes: the tests check it without it.
  */
-import { ARTIFACT_ID, type DeviceConsentUnit, type DeviceGrants } from '@openartifactsai/protocol';
+import { ARTIFACT_ID, type DeviceConsentUnit, type DeviceGrants } from '@openhandoff/protocol';
 import { shellArtifactId } from './navigation.ts';
 import type { Log } from './types.ts';
 

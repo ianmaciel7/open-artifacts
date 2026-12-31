@@ -9,7 +9,7 @@ import type {
   StreamedEdit,
   TableOfASheet,
   XlsxFileAnswer,
-} from '@openartifactsai/sheets-core';
+} from '@openhandoff/sheets-core';
 import { rememberLatestCausesOfError } from './cause-of-error-cache.ts';
 import { createLocaleReaders, applyCoreReadout } from './core-reads.ts';
 import {

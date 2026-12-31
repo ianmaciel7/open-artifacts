@@ -31,24 +31,24 @@ afterEach(() => {
 
 describe('the height a framed page asks for', () => {
   it('goes to the Shell alone, or takes the wish back', () => {
-    openAt(`http://127.0.0.1:4200/p/index.html?open_artifacts_shell=${encodeURIComponent(SHELL)}&open_artifacts_embed=1`);
+    openAt(`http://127.0.0.1:4200/p/index.html?open_handoff_shell=${encodeURIComponent(SHELL)}&open_handoff_embed=1`);
     const shell = connectShell();
     assert.ok(shell);
     shell.embedSize?.(492);
     shell.embedSize?.(null);
-    const asked = sent.filter(({ message }) => message.openArtifacts === 'embed_size');
+    const asked = sent.filter(({ message }) => message.openHandoff === 'embed_size');
     assert.deepEqual(asked.map(({ message, origin }) => [message.height, origin]), [[492, SHELL], [null, SHELL]]);
     shell.dispose();
   });
 
   it('only includes the optional ratios when the card reports them', () => {
-    openAt(`http://127.0.0.1:4200/p/index.html?open_artifacts_shell=${encodeURIComponent(SHELL)}&open_artifacts_card=read`);
+    openAt(`http://127.0.0.1:4200/p/index.html?open_handoff_shell=${encodeURIComponent(SHELL)}&open_handoff_card=read`);
     const shell = connectShell();
     assert.ok(shell);
     const tall = { shape: 1.2, across: 0.1, room: 0.6 };
     shell.embedSize?.(560, tall);
     shell.embedSize?.(400);
-    const asked = sent.filter(({ message }) => message.openArtifacts === 'embed_size');
+    const asked = sent.filter(({ message }) => message.openHandoff === 'embed_size');
     assert.deepEqual(asked.map(({ message, origin }) => [message.height, message.tall, origin]), [[560, tall, SHELL], [400, undefined, SHELL]]);
     shell.dispose();
   });

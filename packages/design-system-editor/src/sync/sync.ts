@@ -24,10 +24,10 @@
  */
 
 import { uiFormat, uiText } from '../i18n/locale.ts';
-import { hasMarker, fileRole, generateSystemFiles } from '@openartifactsai/design-system-core';
-import { isArtifactError, type ConflictPath, type PublishBatch } from '@openartifactsai/runtime';
-import { isServerFailure } from '@openartifactsai/editor-kit';
-import { toast } from '@openartifactsai/ui';
+import { hasMarker, fileRole, generateSystemFiles } from '@openhandoff/design-system-core';
+import { isArtifactError, type ConflictPath, type PublishBatch } from '@openhandoff/runtime';
+import { isServerFailure } from '@openhandoff/editor-kit';
+import { toast } from '@openhandoff/ui';
 import { dirtyPaths, fromDisk, isDirty, toDisk, useFiles, type AckFile, type FilesState, type ListedFile } from './files.ts';
 import { deriveModel } from '../model/model.ts';
 import { noteAgentEdit } from '../agent/activity.ts';

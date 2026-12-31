@@ -27,8 +27,8 @@ import {
   type ElementId,
   type PageId,
   type PageLinkLook,
-} from '@openartifactsai/whiteboard-core';
-import { isComposingKey, Segmented } from '@openartifactsai/ui';
+} from '@openhandoff/whiteboard-core';
+import { isComposingKey, Segmented } from '@openhandoff/ui';
 import { STORED_WORDS_EVENT } from '../elements/rich-dom.ts';
 import { canEditBoard } from '../services/actions.ts';
 import { announce } from '../services/announce.ts';

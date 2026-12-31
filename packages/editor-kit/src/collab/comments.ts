@@ -13,7 +13,7 @@ import { uiText } from './language.ts';
 import { unownedText } from '../agent.ts';
 import { syncedNote, syncedNotice } from '../synced.ts';
 import { agentTargetOf, applyAgentTarget, dropAgentTarget, useAgentTargets, type AppliedTarget } from './agent-target.ts';
-import { useCapability, type CommentAuthor, type CommentSendOptions, type CommentsCapability, type CommentThread, type JsonRecord, type Peer } from '@openartifactsai/runtime';
+import { useCapability, type CommentAuthor, type CommentSendOptions, type CommentsCapability, type CommentThread, type JsonRecord, type Peer } from '@openhandoff/runtime';
 import { create, type StoreApi, type UseBoundStore } from 'zustand';
 import { AGENT_KEY, foldName, MENTION_PEOPLE_LIMIT, mentionLimitText, peopleNamed, type MentionPerson } from './mentions.ts';
 import { plainLabels, type MessageLabels } from '../messages.ts';

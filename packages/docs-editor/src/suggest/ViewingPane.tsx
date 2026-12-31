@@ -1,7 +1,7 @@
 /** Viewing: the open tab as its text stands, read-only, with no suggestion or comment over it; it follows new writes. */
-import { committed, type DocState } from '@openartifactsai/docs-core';
-import { toast } from '@openartifactsai/ui';
-import { uiFormat } from '@openartifactsai/ui/language';
+import { committed, type DocState } from '@openhandoff/docs-core';
+import { toast } from '@openhandoff/ui';
+import { uiFormat } from '@openhandoff/ui/language';
 import { type ReactNode, useLayoutEffect, useState } from 'react';
 import { docClient } from '../app/doc-client.ts';
 import { VersionText } from '../history/VersionText.tsx';

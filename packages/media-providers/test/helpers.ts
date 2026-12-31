@@ -10,7 +10,7 @@ import type { AddressInfo, Socket } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { MediaCommandInput, MediaKind, MediaSourceSettings } from '@openartifactsai/protocol';
+import type { MediaCommandInput, MediaKind, MediaSourceSettings } from '@openhandoff/protocol';
 import { pcmToWav } from '../src/index.ts';
 
 /** A made-up key: tests look for it, and for pieces of it, in everything the command writes. */
@@ -228,7 +228,7 @@ export function startBin(command: string, stdin: string | undefined, env: Record
     HOME: home,
     USERPROFILE: home,
     XDG_CACHE_HOME: join(home, 'cache'),
-    OPEN_ARTIFACTS_MEDIA_KEY: KEY,
+    OPEN_HANDOFF_MEDIA_KEY: KEY,
     ...(process.platform === 'win32' ? { SystemRoot: process.env.SystemRoot, TEMP: process.env.TEMP, TMP: process.env.TMP } : {}),
   };
   const merged = { ...base, ...env };
@@ -301,7 +301,7 @@ export const MP3_ID3 = new Uint8Array([...Buffer.from('ID3'), 4, 0, 0, 0, 0, 0, 
 export const MP3_FRAME = new Uint8Array([0xff, 0xfb, 0x90, 0x64, 1, 2, 3, 4]);
 
 /** Settings that make long runs quick: polls every 20 ms, a heartbeat every 50 ms. */
-export const QUICK = { OPEN_ARTIFACTS_MEDIA_POLL_MS: '20', OPEN_ARTIFACTS_MEDIA_HEARTBEAT_MS: '50' };
+export const QUICK = { OPEN_HANDOFF_MEDIA_POLL_MS: '20', OPEN_HANDOFF_MEDIA_HEARTBEAT_MS: '50' };
 
 /** Waits `ms`. */
 export const sleep = (ms: number): Promise<void> => new Promise((done) => setTimeout(done, ms));

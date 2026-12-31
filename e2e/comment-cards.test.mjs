@@ -22,7 +22,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { after, afterEach, before, describe, it } from 'node:test';
-import { createHarness } from '@openartifactsai/harness-kit';
+import { createHarness } from '@openhandoff/harness-kit';
 import { findChrome, launch, screenshots } from './lib/browser.mjs';
 import { freePort } from './lib/docs-rig.mjs';
 import { until } from './lib/http.mjs';
@@ -73,7 +73,7 @@ describe('comment cards', { skip: skip() }, () => {
       return r ? [r.left, r.top, r.width, r.height] : null;
     })()`);
     if (!at) return null;
-    const [x, y] = await page.evaluate(`(() => { const r = document.querySelector('iframe[name="open-artifacts-shell"]').getBoundingClientRect(); return [r.x, r.y]; })()`);
+    const [x, y] = await page.evaluate(`(() => { const r = document.querySelector('iframe[name="open-handoff-shell"]').getBoundingClientRect(); return [r.x, r.y]; })()`);
     const [left, top, width, height] = at;
     return { left: left + x, top: top + y, width, height, right: left + x + width, bottom: top + y + height };
   };
@@ -149,14 +149,14 @@ describe('comment cards', { skip: skip() }, () => {
     ctx.home = path.join(tmp, 'home');
     ctx.work = path.join(tmp, 'work');
     for (const dir of [ctx.home, ctx.work]) fs.mkdirSync(dir, { recursive: true });
-    for (const name of ['OPEN_ARTIFACTS_EXTRA_TYPES', 'OPEN_ARTIFACTS_SHELL_DIR', 'OPEN_ARTIFACTS_HOME_DIR', 'OPEN_ARTIFACTS_REMOTE', 'OPEN_ARTIFACTS_REMOTE_TOKEN', 'OPEN_ARTIFACTS_HARNESS', 'OPEN_ARTIFACTS_SESSION', 'OPEN_ARTIFACTS_TRUST_PROJECTS']) delete process.env[name];
+    for (const name of ['OPEN_HANDOFF_EXTRA_TYPES', 'OPEN_HANDOFF_SHELL_DIR', 'OPEN_HANDOFF_HOME_DIR', 'OPEN_HANDOFF_REMOTE', 'OPEN_HANDOFF_REMOTE_TOKEN', 'OPEN_HANDOFF_HARNESS', 'OPEN_HANDOFF_SESSION', 'OPEN_HANDOFF_TRUST_PROJECTS']) delete process.env[name];
     const port = await freePort();
     Object.assign(process.env, {
-      OPEN_ARTIFACTS_HOME: ctx.home,
-      OPEN_ARTIFACTS_USER_TYPES: path.join(tmp, 'types'),
-      OPEN_ARTIFACTS_INSTALLED_TYPES: path.join(tmp, 'installed-types'),
-      OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmp, 'servers'),
-      OPEN_ARTIFACTS_PORT: String(port),
+      OPEN_HANDOFF_HOME: ctx.home,
+      OPEN_HANDOFF_USER_TYPES: path.join(tmp, 'types'),
+      OPEN_HANDOFF_INSTALLED_TYPES: path.join(tmp, 'installed-types'),
+      OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmp, 'servers'),
+      OPEN_HANDOFF_PORT: String(port),
     });
     const { startDaemon } = await import('../packages/daemon/src/daemon.ts');
     ctx.daemon = await startDaemon({ port, idleMs: 0, quiet: true, browse: null });
@@ -197,7 +197,7 @@ describe('comment cards', { skip: skip() }, () => {
     const folder = path.join(ctx.work, `${type}-${++made}`);
     fs.mkdirSync(folder, { recursive: true });
     write(folder);
-    return idIn(await call({ action: 'adopt', folder, type_url: `open-artifacts://type/${type}`, title: `${type} ${made}` }));
+    return idIn(await call({ action: 'adopt', folder, type_url: `open-handoff://type/${type}`, title: `${type} ${made}` }));
   };
   const rootOf = id => ctx.daemon.store.require(id).root;
   const threads = id => {
@@ -217,7 +217,7 @@ describe('comment cards', { skip: skip() }, () => {
       fs.writeFileSync(path.join(folder, 'project', 'slides', `${name}.html`), `<section id="${name}" style="background:#fff"><h1 style="position:absolute;left:200px;top:200px;width:500px;font-size:80px;color:#111">${words}</h1><p style="position:absolute;left:200px;top:700px;width:500px;font-size:48px;color:#333">From the north shore</p></section>`);
     }
   });
-  const STAGE = '[data-open-artifacts-mode="edit"]';
+  const STAGE = '[data-open-handoff-mode="edit"]';
   const site = () => adopt('page', folder => {
     fs.writeFileSync(path.join(folder, 'index.html'), '<!doctype html><meta charset="utf-8"><title>Ferry</title><body style="margin:80px;font:24px sans-serif"><h1 style="width:400px">The ferry leaves at nine</h1><p>The last boat back is at six.</p></body>');
   });
@@ -417,9 +417,9 @@ describe('comment cards', { skip: skip() }, () => {
   it('a sheet: a comment low on the screen shows whole and stays as it is resized; the "Send to" choice is its own', T, async () => {
     await fresh();
     const sheet = async () => {
-      const id = idIn(await call({ action: 'publish', type_url: 'open-artifacts://type/sheets', title: `Sheet ${++made}`, open: 'never' }));
+      const id = idIn(await call({ action: 'publish', type_url: 'open-handoff://type/sheets', title: `Sheet ${++made}`, open: 'never' }));
       const rows = [['Quarter', 'Revenue'], ['Q1', 100], ['Q2', 120]];
-      await call({ action: 'call', url: `open-artifacts://artifact/${id}`, name: 'update', args: { payload: { kind: 'applyEdits', base: 1, edits: [{ kind: 'writeCells', sheet: 'Sheet1', topLeft: 'A1', rows }] } } });
+      await call({ action: 'call', url: `open-handoff://artifact/${id}`, name: 'update', args: { payload: { kind: 'applyEdits', base: 1, edits: [{ kind: 'writeCells', sheet: 'Sheet1', topLeft: 'A1', rows }] } } });
       return id;
     };
     const cell = '[role=gridcell]';
@@ -442,7 +442,7 @@ describe('comment cards', { skip: skip() }, () => {
     const low = await lastRow();
     await on('B', low);
     const card = await settled(CARD);
-    const frame = await page.evaluate(`document.querySelector('iframe[name="open-artifacts-shell"]').getBoundingClientRect().bottom`);
+    const frame = await page.evaluate(`document.querySelector('iframe[name="open-handoff-shell"]').getBoundingClientRect().bottom`);
     assert.ok(card.bottom <= frame - 7, `the card runs off the screen: ${card.bottom}, ${frame}`);
     assert.equal(await framed(`(() => { const body = ${deep(CARD)}[0]?.querySelector('textarea'); return body ? body.scrollHeight <= body.clientHeight + 1 : null; })()`), true, 'the comment field is cut');
     await shot(page, 'sheet-1-low.png');
@@ -518,10 +518,10 @@ describe('comment cards', { skip: skip() }, () => {
   // comments keep every wheel inside their shadow root (Docs draws its own), so no editor saw the pinch and no one took it.
   const PINCHED = {
     design: { sample: 'design/sections', at: [0.4, 0.45], list: 'zooms' },
-    whiteboard: { sample: 'whiteboard/elements', at: [0.4, 0.45], list: 'zooms', leave: ['open-artifacts-whiteboard-page-zoom', '1'] },
+    whiteboard: { sample: 'whiteboard/elements', at: [0.4, 0.45], list: 'zooms', leave: ['open-handoff-whiteboard-page-zoom', '1'] },
     slides: { sample: 'slides/ferry', at: [0.4, 0.4], list: 'stays' },
     sheets: { sample: 'sheets/sales', at: [0.4, 0.45], list: 'zooms', leave: ['sheets-zoom-left-to-page', 'true'] },
-    docs: { sample: 'docs/review', list: 'stays', leave: ['open-artifacts.docs.zoom-keys-left', '1'] },
+    docs: { sample: 'docs/review', list: 'stays', leave: ['open-handoff.docs.zoom-keys-left', '1'] },
     motion: { sample: 'motion/bakery', at: [0.4, 0.4], card: 'stays', list: 'stays' },
   };
   const COMMENTS = `${PANEL}, [data-comments-list]`;
@@ -548,7 +548,7 @@ describe('comment cards', { skip: skip() }, () => {
   const oneProcess = () => fresh({ args: ['--disable-site-isolation-trials', '--disable-features=IsolateOrigins,site-per-process'] });
   /** Presses at a share of the artifact's frame. */
   const pressAt = async ([across, down]) => {
-    const [x, y, width, height] = await page.evaluate(`(() => { const r = document.querySelector('iframe[name="open-artifacts-shell"]').getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; })()`);
+    const [x, y, width, height] = await page.evaluate(`(() => { const r = document.querySelector('iframe[name="open-handoff-shell"]').getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; })()`);
     await page.click(x + width * across, y + height * down);
   };
   /** Pinches out by a fifth over what `selector` finds, with Chrome's own trackpad gesture: one nobody takes zooms the
@@ -630,7 +630,7 @@ describe('comment cards', { skip: skip() }, () => {
   // Over the slides' thumbnails, a film's picture, the panels and the menus (2026-12-31): no view was under the pinch, so the
   // browser enlarged the whole page.
   const BESIDE = {
-    slides: [['the thumbnails', '[data-thumb-box]'], ['Properties', '[data-open-artifacts-properties]', 'Properties'], ['a menu', '[role=menu]', 'View']],
+    slides: [['the thumbnails', '[data-thumb-box]'], ['Properties', '[data-open-handoff-properties]', 'Properties'], ['a menu', '[role=menu]', 'View']],
     motion: [['the picture', '[data-video-player-area]'], ['the play controls', '[data-video-transport]'], ['a menu', '[role=menu]', 'More']],
     design: [['Properties', '[data-properties-panel]', 'Show the properties panel'], ['a menu', '[role=menu]', 'Play an artboard']],
     whiteboard: [['a menu', '[role=menu]', 'Zoom']],
@@ -683,7 +683,7 @@ describe('comment cards', { skip: skip() }, () => {
     await open(id, '[data-thumb-box]');
     assert.equal(await safari('[data-thumb-box]'), true, 'the editor');
     await pressNamed('Present');
-    const show = '[data-open-artifacts-mode="present"]';
+    const show = '[data-open-handoff-mode="present"]';
     assert.ok(await shows(show), 'the show did not start');
     await sleep(500);
     const [x, y] = middle(await settled(show));

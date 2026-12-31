@@ -1,48 +1,17 @@
 /**
- * Page side of the Open Artifacts Shell ("chrome") protocol.
+ * Page side of the Open Handoff Shell ("chrome") protocol.
  *
- * When a page runs inside the Shell (an iframe named `open-artifacts-shell` whose URL
- * carries `open_artifacts_shell=<shell origin>`), the Shell draws the shared top bar
+ * When a page runs inside the Shell (an iframe named `open-handoff-shell` whose URL
+ * carries `open_handoff_shell=<shell origin>`), the Shell draws the shared top bar
  * (title, comments, share, export…). The page reports what it can do with
  * `chrome_report` and answers the Shell's commands. Outside the Shell the
  * page draws its own controls; {@link connectShell} then returns `null`.
  *
  * Messages only go to, and are only accepted from, the origin named by
- * `open_artifacts_shell`.
+ * `open_handoff_shell`.
  */
 
-import {
-  CHROME_PEER_KEY,
-  CHROME_PROTOCOL,
-  LEGACY_SHELL_PARAMS,
-  MAX_CHROME_PEERS,
-  MAX_TOAST_PLACE,
-  SHELL_PARAMS,
-  TAKES_NOTHING,
-  adoptLegacyEnvelope,
-  cardGestureOf,
-  cardKeyOf,
-  cardTakesOf,
-  withLegacyEnvelope,
-  pinHostTheme,
-  type AgentTarget,
-  type AgentTargetOffer,
-  type AgentWaiting,
-  type AgentTargetResult,
-  type CardGesture,
-  type CardKey,
-  type CardTakes,
-  type ChromeCommand,
-  type ChromeDraw,
-  type ChromeExportItem,
-  type ChromeExportState,
-  type ChromePeer,
-  type ChromeRenameState,
-  type ChromeReport,
-  type ChromeToastPlace,
-  type EmbedAspect,
-  type EmbedRect,
-} from '@openartifactsai/protocol';
+import { CHROME_PEER_KEY, CHROME_PROTOCOL, MAX_CHROME_PEERS, MAX_TOAST_PLACE, SHELL_PARAMS, TAKES_NOTHING, cardGestureOf, cardKeyOf, cardTakesOf, pinHostTheme, type AgentTarget, type AgentTargetOffer, type AgentWaiting, type AgentTargetResult, type CardGesture, type CardKey, type CardTakes, type ChromeCommand, type ChromeDraw, type ChromeExportItem, type ChromeExportState, type ChromePeer, type ChromeRenameState, type ChromeReport, type ChromeToastPlace, type EmbedAspect, type EmbedRect } from '@openhandoff/protocol';
 import { createAgentTarget, type ShellAgentTarget } from './agent-target.ts';
 import { unusedGestures } from './unused-gestures.ts';
 import { watchUnusedKeys } from './unused-keys.ts';
@@ -158,7 +127,7 @@ export const SHELL_PROTOCOL = CHROME_PROTOCOL;
 export function shellOrigin(href: string = location.href): string | null {
   if (typeof window === 'undefined' || window.parent === window) return null;
   const params = new URL(href).searchParams;
-  const value = params.get(SHELL_PARAMS.shell) ?? params.get(LEGACY_SHELL_PARAMS.shell);
+  const value = params.get(SHELL_PARAMS.shell);
   if (!value) return null;
   try {
     return new URL(value).origin;
@@ -168,22 +137,22 @@ export function shellOrigin(href: string = location.href): string | null {
 }
 
 /**
- * The artifact id the Shell put on the page URL (`open_artifacts_id`), or `null` when not inside a Shell or it gave none.
+ * The artifact id the Shell put on the page URL (`open_handoff_id`), or `null` when not inside a Shell or it gave none.
  * Unlike the page's path, it stays the same across reloads on a cloud host, whose path carries a new token each time.
  */
 export function shellArtifactId(href: string = location.href): string | null {
   if (!shellOrigin(href)) return null;
   const params = new URL(href).searchParams;
-  return (params.get(SHELL_PARAMS.id) ?? params.get(LEGACY_SHELL_PARAMS.id))?.trim() || null;
+  return (params.get(SHELL_PARAMS.id))?.trim() || null;
 }
 
-type ShellWord = { openArtifacts: string; [field: string]: unknown };
+type ShellWord = { openHandoff: string; [field: string]: unknown };
 
 /** What the Shell at `origin` said in a window message, or `null` for anyone else's. */
 function shellSaid(event: MessageEvent, origin: string): ShellWord | null {
   if (event.origin !== origin || event.source !== window.parent) return null;
-  const data = adoptLegacyEnvelope(event.data) as { openArtifacts?: unknown } | null;
-  return data && typeof data === 'object' && typeof data.openArtifacts === 'string' ? (data as ShellWord) : null;
+  const data = event.data as { openHandoff?: unknown } | null;
+  return data && typeof data === 'object' && typeof data.openHandoff === 'string' ? (data as ShellWord) : null;
 }
 
 let earlyInput: { heard: { input: unknown } | null; stop(): void } | null = null;
@@ -197,7 +166,7 @@ export function keepEmbedInput(): void {
   if (!origin || earlyInput) return;
   const onMessage = (event: MessageEvent): void => {
     const data = shellSaid(event, origin);
-    if (data?.openArtifacts === 'embed_input' && earlyInput) earlyInput.heard = { input: data.input };
+    if (data?.openHandoff === 'embed_input' && earlyInput) earlyInput.heard = { input: data.input };
   };
   window.addEventListener('message', onMessage);
   earlyInput = { heard: null, stop: () => window.removeEventListener('message', onMessage) };
@@ -227,19 +196,19 @@ export function connectShell(): ShellConnection | null {
 
   /** Shown as a live card: what the board takes of the input this page has no use for. */
   let boardTakes = TAKES_NOTHING;
-  const gestures = unusedGestures((gesture) => post({ openArtifacts: 'card_gesture', gesture }), false);
+  const gestures = unusedGestures((gesture) => post({ openHandoff: 'card_gesture', gesture }), false);
 
   const post = (message: Record<string, unknown>): void => {
-    // Both envelope keys: a Shell from before the rename reads `openArtifact`.
-    window.parent.postMessage(withLegacyEnvelope({ ...message, openArtifacts: String(message.openArtifacts) }), origin);
+    // Both envelope keys: a Shell from before the rename reads `openHandoff`.
+    window.parent.postMessage({ ...message, openHandoff: String(message.openHandoff) }, origin);
   };
-  const sendReport = () => post({ openArtifacts: 'chrome_report', protocol: SHELL_PROTOCOL, report: lastReport });
+  const sendReport = () => post({ openHandoff: 'chrome_report', protocol: SHELL_PROTOCOL, report: lastReport });
 
   const onMessage = (event: MessageEvent): void => {
     const data = shellSaid(event, origin);
     if (!data) return;
 
-    switch (data.openArtifacts) {
+    switch (data.openHandoff) {
       case 'chrome_hello': {
         const said = (data as { draws?: unknown }).draws;
         draws = new Set(Array.isArray(said) ? (said.filter((d) => typeof d === 'string') as ChromeDraw[]) : []);
@@ -259,11 +228,11 @@ export function connectShell(): ShellConnection | null {
         agentTarget.hear(data);
         break;
       case 'chrome_cmd': {
-        const command = data as unknown as ChromeCommand & { openArtifacts: string };
+        const command = data as unknown as ChromeCommand & { openHandoff: string };
         for (const handler of commandHandlers) {
           const items = handler(command);
           if (command.cmd === 'exports' && items) {
-            post({ openArtifacts: 'chrome_exports', id: command.id, items });
+            post({ openHandoff: 'chrome_exports', id: command.id, items });
           }
         }
         break;
@@ -281,7 +250,7 @@ export function connectShell(): ShellConnection | null {
         const paths = Array.isArray(data.paths) ? (data.paths as string[]) : [];
         let handled = false;
         for (const handler of filesHandlers) handled = handler(paths) || handled;
-        if (handled) post({ openArtifacts: 'files_changed_ok' });
+        if (handled) post({ openHandoff: 'files_changed_ok' });
         break;
       }
       case 'embed_input': {
@@ -299,8 +268,8 @@ export function connectShell(): ShellConnection | null {
   };
   window.addEventListener('message', onMessage);
   watchUnusedKeys({
-    escape: () => post({ openArtifacts: 'embed_escape' }),
-    key: (key) => post({ openArtifacts: 'card_key', key }),
+    escape: () => post({ openHandoff: 'embed_escape' }),
+    key: (key) => post({ openHandoff: 'card_key', key }),
     wanted: () => boardTakes.keys,
   });
 
@@ -321,14 +290,14 @@ export function connectShell(): ShellConnection | null {
       return hostSidebar;
     },
     showHostSidebar(show) {
-      if (hostSidebar !== null) post({ openArtifacts: 'host_sidebar', show });
+      if (hostSidebar !== null) post({ openHandoff: 'host_sidebar', show });
     },
     writeClipboard(items) {
       if (!writesClipboard) return Promise.reject(new Error('The Shell does not write the clipboard.'));
       const id = `c${++clipboardSeq}`;
       const types = Object.keys(items);
       // Sent before anything is awaited: the Shell starts its write while the press still counts.
-      post({ openArtifacts: 'clipboard_write', id, types });
+      post({ openHandoff: 'clipboard_write', id, types });
       const done = new Promise<void>((resolve, reject) => {
         // A Shell that went away never answers.
         const timer = setTimeout(() => {
@@ -340,59 +309,59 @@ export function connectShell(): ShellConnection | null {
         });
       });
       void Promise.all(types.map((type) => Promise.resolve(items[type]!))).then(
-        (blobs) => post({ openArtifacts: 'clipboard_data', id, items: Object.fromEntries(types.map((type, i) => [type, blobs[i]!])) }),
-        (error: unknown) => post({ openArtifacts: 'clipboard_data', id, error: error instanceof Error ? error.message : String(error) }),
+        (blobs) => post({ openHandoff: 'clipboard_data', id, items: Object.fromEntries(types.map((type, i) => [type, blobs[i]!])) }),
+        (error: unknown) => post({ openHandoff: 'clipboard_data', id, error: error instanceof Error ? error.message : String(error) }),
       );
       return done;
     },
     agentTarget: agentTarget.target,
     exportState(request, state, reason) {
-      post({ openArtifacts: 'chrome_export', request, state, ...(reason ? { reason } : {}) });
+      post({ openHandoff: 'chrome_export', request, state, ...(reason ? { reason } : {}) });
     },
     renameState(request, state) {
-      post({ openArtifacts: 'chrome_rename', request, state });
+      post({ openHandoff: 'chrome_rename', request, state });
     },
     requestCommentMode(on, anchor) {
-      post({ openArtifacts: 'request_comment_mode', on, ...(anchor ? { anchor } : {}) });
+      post({ openHandoff: 'request_comment_mode', on, ...(anchor ? { anchor } : {}) });
     },
     copySlideLink(hash) {
-      post({ openArtifacts: 'copy_slide_link', hash });
+      post({ openHandoff: 'copy_slide_link', hash });
     },
     copyElementLink(id) {
-      post({ openArtifacts: 'copy_element_link', id });
+      post({ openHandoff: 'copy_element_link', id });
     },
     copyGroupLink(group) {
-      post({ openArtifacts: 'copy_group_link', group });
+      post({ openHandoff: 'copy_group_link', group });
     },
     copyBoardPageLink(page) {
-      post({ openArtifacts: 'copy_board_page_link', page });
+      post({ openHandoff: 'copy_board_page_link', page });
     },
     copyDesignPlaceLink(hash) {
-      post({ openArtifacts: 'copy_design_place_link', hash });
+      post({ openHandoff: 'copy_design_place_link', hash });
     },
     currentAnchor(hash) {
-      post({ openArtifacts: 'page_anchor', hash });
+      post({ openHandoff: 'page_anchor', hash });
     },
     copyDashboardLink(hash) {
-      post({ openArtifacts: 'copy_dashboard_link', hash });
+      post({ openHandoff: 'copy_dashboard_link', hash });
     },
     copyMomentLink(hash) {
-      post({ openArtifacts: 'copy_moment_link', hash });
+      post({ openHandoff: 'copy_moment_link', hash });
     },
     currentFilmPlace(hash) {
-      post({ openArtifacts: 'film_place', hash });
+      post({ openHandoff: 'film_place', hash });
     },
-    currentSheetPage(page) { post({ openArtifacts: 'sheet_page', page }); },
-    copySheetLink(page) { post({ openArtifacts: 'copy_sheet_link', page }); },
+    currentSheetPage(page) { post({ openHandoff: 'sheet_page', page }); },
+    copySheetLink(page) { post({ openHandoff: 'copy_sheet_link', page }); },
     currentDesignPage(page, hash) {
-      post({ openArtifacts: 'design_page', page, ...(hash ? { hash } : {}) });
+      post({ openHandoff: 'design_page', page, ...(hash ? { hash } : {}) });
     },
-    currentDocPlace(hash) { post({ openArtifacts: 'doc_place', hash }); },
+    currentDocPlace(hash) { post({ openHandoff: 'doc_place', hash }); },
     embedPart(found) {
-      post({ openArtifacts: 'embed_part', found });
+      post({ openHandoff: 'embed_part', found });
     },
     embedSize(height, tall) {
-      post({ openArtifacts: 'embed_size', height, ...(tall && height !== null ? { tall } : {}) });
+      post({ openHandoff: 'embed_size', height, ...(tall && height !== null ? { tall } : {}) });
     },
     onEmbedInput(handler) {
       inputHandlers.add(handler);
@@ -400,10 +369,10 @@ export function connectShell(): ShellConnection | null {
       return () => inputHandlers.delete(handler);
     },
     embedEmit(data) {
-      post({ openArtifacts: 'embed_emit', data });
+      post({ openHandoff: 'embed_emit', data });
     },
     currentSlide(hash) {
-      post({ openArtifacts: 'current_slide', hash });
+      post({ openHandoff: 'current_slide', hash });
     },
     report(report) {
       lastReport = report;

@@ -1,6 +1,6 @@
 import {
   LIMITS, LIST_LEVELS, countMarks, normalizeRuns, runsLength, type ListItem, type ListNode, type Marks, type Run, type TextBlock, type TextNode,
-} from '@openartifactsai/slides-core';
+} from '@openhandoff/slides-core';
 
 /**
  * The lines a paste holds, whatever it was written in, and what they become: the blocks of a text box, one list, or

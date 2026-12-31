@@ -2,8 +2,8 @@
 // daemon's `GET sites` (the same answer as Settings → Sharing). There is no "current site": the library is always this
 // computer's. Switching is choosing the default site, where a share goes when no site is named. No DOM, so it runs
 // under `node --test`.
-import { LOCAL_SITE, type SitesView, type SiteView } from '@openartifactsai/protocol';
-import { canShareTo, siteHost } from '@openartifactsai/library-page/settings';
+import { LOCAL_SITE, type SitesView, type SiteView } from '@openhandoff/protocol';
+import { canShareTo, siteHost } from '@openhandoff/library-page/settings';
 
 /** A site that is not ready, as the small dot beside it says: signed out, not reachable, or of no use here. */
 export type SiteDot = 'signed_out' | 'offline' | 'unsupported' | null;

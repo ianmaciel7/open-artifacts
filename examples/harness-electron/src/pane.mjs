@@ -16,10 +16,10 @@
  * - With the Shell bar hidden, a page's model use comes as `onModelUse` / `onModelNotice` (logged here).
  */
 import { WebContentsView, nativeTheme, session as electronSession, shell } from 'electron';
-import { embedArtifact } from '@openartifactsai/harness-kit/embed';
+import { embedArtifact } from '@openhandoff/harness-kit/embed';
 
 /** The views' own storage: nothing the chat window keeps (or a page sets) is shared with it. */
-export const PARTITION = 'persist:open-artifacts-pages';
+export const PARTITION = 'persist:open-handoff-pages';
 
 /** Permissions a page may have: copying to the clipboard. */
 const PERMISSIONS = new Set(['clipboard-sanitized-write']);

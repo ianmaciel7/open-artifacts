@@ -1,8 +1,8 @@
 import type { ReactElement } from 'react';
 import { Scissors } from 'lucide-react';
-import { ChromeButton, Tip } from '@openartifactsai/editor-kit/react';
-import { ScrubNumberField } from '@openartifactsai/ui';
-import { CLIP_TRIM_STEP, clipTrimRange, isPhotoSceneId } from '@openartifactsai/motion-core';
+import { ChromeButton, Tip } from '@openhandoff/editor-kit/react';
+import { ScrubNumberField } from '@openhandoff/ui';
+import { CLIP_TRIM_STEP, clipTrimRange, isPhotoSceneId } from '@openhandoff/motion-core';
 import { useFilm } from '../stores/film.ts';
 import { usePlayback } from '../stores/playback.ts';
 import { PanelRow } from '../tweaks/PanelSection.tsx';

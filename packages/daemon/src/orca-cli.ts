@@ -2,7 +2,7 @@
  * Orca's command line, as the daemon runs it: showing an agent's page (`orca-open.ts`) and waking an idle agent in an
  * Orca terminal or chat (`orca-wake.ts`).
  *
- * - Where it is: {@link hostProgram} (`OPEN_ARTIFACTS_ORCA`, a path or `off`, which turns every Orca call off; else
+ * - Where it is: {@link hostProgram} (`OPEN_HANDOFF_ORCA`, a path or `off`, which turns every Orca call off; else
  *   `PATH` and where Orca installs it; `orca-ide` first on Linux, never GNOME's screen reader).
  * - What it runs with: this process's environment less {@link ORCA_CONTEXT_ENV}, the variables that point the command
  *   line at one terminal, pane, workspace or machine, or have it speak as one chat. The daemon may have them from
@@ -37,7 +37,7 @@ export const ORCA_CONTEXT_ENV = [
   'ORCA_MCP_TOKEN',
 ] as const;
 
-/** Orca's command line on this computer, or `null` (`OPEN_ARTIFACTS_ORCA` is `off`, or none was found). */
+/** Orca's command line on this computer, or `null` (`OPEN_HANDOFF_ORCA` is `off`, or none was found). */
 export function orcaProgram(env: NodeJS.ProcessEnv = process.env): string | null {
   return hostProgram('orca', { env });
 }

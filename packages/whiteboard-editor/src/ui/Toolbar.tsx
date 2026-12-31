@@ -54,7 +54,7 @@ import { focusTrayOnOpen } from './Tray.tsx';
 import { JumpBack } from './JumpChrome.tsx';
 import { ShapesButton, ShapesTray } from './ShapesChoices.tsx';
 import { StickerPicker } from './StickerPicker.tsx';
-import { AnnotateToolbar, FoldDivider, FoldGroup, FoldToolbar } from '@openartifactsai/editor-kit/react';
+import { AnnotateToolbar, FoldDivider, FoldGroup, FoldToolbar } from '@openhandoff/editor-kit/react';
 import { boardComments } from '../collab/comments.ts';
 import { ChromeButton, ChromeMenu, ChromeMenuItem, ChromePopover, Tip, TipGroup, ToolButton } from './chrome.tsx';
 import { pickWhilePainting } from '../services/drawing-paint.ts';

@@ -3,7 +3,7 @@
 import {
   collapseSides, isPinned, matchTextStyle, paddingSides, pinnedRectOf, pinnedSpan, plainPx, restsOffSlide, SLIDE_HEIGHT, SLIDE_MARGIN,
   SLIDE_WIDTH, TEXT_DEFAULTS, TEXT_STYLES, type Slide, type SlideNode, type StyleMap, type TextNode, type TextStyleId, type TextTag,
-} from '@openartifactsai/slides-core';
+} from '@openhandoff/slides-core';
 import { newTextColor, withReadableWords } from '../../lib/ink-colors.ts';
 import { lookOf, textStyleKey, type TextLook } from '../../lib/text-styles.ts';
 

@@ -1,7 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactElement, type RefObject } from 'react';
-import { cn } from '@openartifactsai/ui';
-import type { ClockPart } from '@openartifactsai/motion-core';
-import type { SceneState } from '@openartifactsai/motion-stage';
+import { cn } from '@openhandoff/ui';
+import type { ClockPart } from '@openhandoff/motion-core';
+import type { SceneState } from '@openhandoff/motion-stage';
 import { readFilmRecords } from '../engine/records.ts';
 import { partIndexAt } from '../layers/stretch.ts';
 import { sceneWords } from '../reading/aloud.ts';

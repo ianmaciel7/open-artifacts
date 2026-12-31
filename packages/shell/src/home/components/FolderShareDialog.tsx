@@ -11,8 +11,8 @@
  * (`FolderShareView.people`), and a member of another kind is shown as having no access.
  */
 
-import type { ShareRequest } from '@openartifactsai/protocol';
-import { ConfirmDialog, Dialog, errorToast } from '@openartifactsai/ui';
+import type { ShareRequest } from '@openhandoff/protocol';
+import { ConfirmDialog, Dialog, errorToast } from '@openhandoff/ui';
 import { Link } from 'lucide-react';
 import { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { AddPeople, Circle, CloudAccess, CloudOwnerRow, CopyFooter, CopyLinkButton, GuestRow, Label, LayersContext, linkItems, MemberRow, ROLE_NAME, RolePick, ROW, TurnOnButton, type AskSpec, type Layers, type ShareActions } from '../../components/CloudShare.tsx';
@@ -21,7 +21,7 @@ import { copyText } from '../../lib/format.ts';
 import { applyFolderShareChange, FOLDER_ACCESS, folderGuests, folderShareAsView, folderShareChange, inheritedAccess, readFolderShare, sendFolderShare } from '../../lib/folder-share.ts';
 import { t } from '../../lib/i18n.ts';
 import { copyPlan, viewChoices } from '../../lib/share-link.ts';
-import type { FolderShareView, ShareRole } from '@openartifactsai/protocol';
+import type { FolderShareView, ShareRole } from '@openhandoff/protocol';
 import { homeBoot } from '../host.ts';
 import { useHome, type SharingFolder } from '../store.ts';
 import { siteStore } from './SiteHome.tsx';

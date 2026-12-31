@@ -6,7 +6,7 @@
 
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { ArrowElement, BoardElement, ContainerElement, ImageElement, ShapeElement, StickerElement, StrokeElement, TextElement } from '@openartifactsai/whiteboard-core';
+import type { ArrowElement, BoardElement, ContainerElement, ImageElement, ShapeElement, StickerElement, StrokeElement, TextElement } from '@openhandoff/whiteboard-core';
 import { COPY_PICTURE_MAX_PX, COPY_PICTURE_PADDING, EXPORT_MAX_PX, copiedItemsFrame, pictureCopyArea } from '../src/export/frame.ts';
 import { copiedPictureAlt, copiedPictureHtml, copyWithPicture, itemsPictureHasPaper, lonePicture, mostlyDrawn, pictureCopyWindowMs } from '../src/lib/copy-picture.ts';
 
@@ -111,8 +111,8 @@ describe('the picture of a copy', () => {
   });
 
   it('writes an <img> that carries the given attributes and escapes its alt', () => {
-    assert.equal(copiedPictureHtml('data-open-artifacts-copy="k1"', 'Say "hi" <now>', 'image/png', 'AAAA'),
-      '<img data-open-artifacts-copy="k1" alt="Say &quot;hi&quot; &lt;now&gt;" src="data:image/png;base64,AAAA">');
+    assert.equal(copiedPictureHtml('data-open-handoff-copy="k1"', 'Say "hi" <now>', 'image/png', 'AAAA'),
+      '<img data-open-handoff-copy="k1" alt="Say &quot;hi&quot; &lt;now&gt;" src="data:image/png;base64,AAAA">');
   });
 
   it('may land late while the page has the focus, unless it goes beside the words', () => {

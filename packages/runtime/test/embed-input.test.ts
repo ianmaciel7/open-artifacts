@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, it } from 'node:test';
 import { connectShell, keepEmbedInput } from '../src/shell.ts';
 
 const SHELL = 'http://127.0.0.1:4100';
-const PAGE = `http://127.0.0.1:4200/p/index.html?open_artifacts_shell=${encodeURIComponent(SHELL)}&open_artifacts_embed=1`;
+const PAGE = `http://127.0.0.1:4200/p/index.html?open_handoff_shell=${encodeURIComponent(SHELL)}&open_handoff_embed=1`;
 const realWindow = Object.getOwnPropertyDescriptor(globalThis, 'window');
 const realLocation = Object.getOwnPropertyDescriptor(globalThis, 'location');
 
@@ -41,18 +41,18 @@ describe('what the page around a framed page gives it', () => {
     const shell = connectShell();
     const heard: unknown[] = [];
     const stop = shell?.onEmbedInput?.((input) => void heard.push(input));
-    shellSays({ openArtifacts: 'embed_input', input: { turns: 1 } });
-    shellSays({ openArtifacts: 'embed_input', input: { turns: 1 } });
+    shellSays({ openHandoff: 'embed_input', input: { turns: 1 } });
+    shellSays({ openHandoff: 'embed_input', input: { turns: 1 } });
     stop?.();
-    shellSays({ openArtifacts: 'embed_input', input: { turns: 2 } });
+    shellSays({ openHandoff: 'embed_input', input: { turns: 2 } });
     assert.deepEqual(heard, [{ turns: 1 }, { turns: 1 }]);
     shell?.dispose();
   });
 
   it('waits for the first that listens, and only the last word of it', () => {
     const shell = connectShell();
-    shellSays({ openArtifacts: 'embed_input', input: 1 });
-    shellSays({ openArtifacts: 'embed_input', input: 2 });
+    shellSays({ openHandoff: 'embed_input', input: 1 });
+    shellSays({ openHandoff: 'embed_input', input: 2 });
     const heard: unknown[] = [];
     shell?.onEmbedInput?.((input) => void heard.push(input));
     assert.deepEqual(heard, [2]);
@@ -61,9 +61,9 @@ describe('what the page around a framed page gives it', () => {
 
   it('is kept while the page is not connected yet', () => {
     keepEmbedInput();
-    shellSays({ openArtifacts: 'embed_input', input: 'early' });
-    shellSays({ openArtifacts: 'embed_input', input: 'not theirs' }, { origin: 'http://127.0.0.1:9' });
-    shellSays({ openArtifacts: 'embed_input', input: 'not theirs' }, { source: {} });
+    shellSays({ openHandoff: 'embed_input', input: 'early' });
+    shellSays({ openHandoff: 'embed_input', input: 'not theirs' }, { origin: 'http://127.0.0.1:9' });
+    shellSays({ openHandoff: 'embed_input', input: 'not theirs' }, { source: {} });
     assert.deepEqual(sent, [], 'keeping it says nothing to the Shell');
     const shell = connectShell();
     const heard: unknown[] = [];
@@ -79,7 +79,7 @@ describe('what the page around a framed page gives it', () => {
     shell?.onEmbedInput?.((input) => void heard.push(input));
     shell?.embedEmit?.({ range: { taken: 0, least: 0, most: 4 } });
     assert.deepEqual(heard, []);
-    assert.deepEqual(sent.map(({ openArtifacts, data }) => [openArtifacts, data]), [['embed_emit', { range: { taken: 0, least: 0, most: 4 } }]]);
+    assert.deepEqual(sent.map(({ openHandoff, data }) => [openHandoff, data]), [['embed_emit', { range: { taken: 0, least: 0, most: 4 } }]]);
     shell?.dispose();
   });
 });

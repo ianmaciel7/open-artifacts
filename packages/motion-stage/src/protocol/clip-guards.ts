@@ -1,5 +1,5 @@
-import { MAX_SOUNDING_CLIPS } from '@openartifactsai/motion-core';
-import type { ClipSoundUse } from '@openartifactsai/motion-core';
+import { MAX_SOUNDING_CLIPS } from '@openhandoff/motion-core';
+import type { ClipSoundUse } from '@openhandoff/motion-core';
 
 const isFinite = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
 

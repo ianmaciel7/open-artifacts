@@ -4,11 +4,11 @@
   "agentName": "Claude",
   "level": "L2",
   "entry": "mcp",
-  "plugin": "open-artifacts",
+  "plugin": "open-handoff",
   "mcp": {
     "command": "node",
     "args": [
-      "${CLAUDE_PLUGIN_ROOT}/skills/open-artifacts/scripts/open-artifacts.mjs",
+      "${CLAUDE_PLUGIN_ROOT}/skills/open-handoff/scripts/open-handoff.mjs",
       "mcp",
       "--harness",
       "claude-code"
@@ -43,7 +43,7 @@
   ],
   "generate": {
     "command": [
-      "${env:OPEN_ARTIFACTS_CLAUDE_BIN}",
+      "${env:OPEN_HANDOFF_CLAUDE_BIN}",
       "claude"
     ],
     "args": [
@@ -97,7 +97,7 @@
     "tools": "mcp",
     "commands": {
       "names": [
-        "open-artifacts"
+        "open-handoff"
       ]
     }
   },

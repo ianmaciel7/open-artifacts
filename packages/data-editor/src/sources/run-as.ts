@@ -10,7 +10,7 @@
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { create } from 'zustand';
 import { plural } from './words.ts';
-import type { ConnectorShareMark } from '@openartifactsai/data-core';
+import type { ConnectorShareMark } from '@openhandoff/data-core';
 import { useDocument } from '../state/document.ts';
 
 /* ---- words ------------------------------------------------------------------------------------------------------- */

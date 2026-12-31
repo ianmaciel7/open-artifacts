@@ -22,11 +22,11 @@
  * scrolls or pans, a pointer is down or someone types.
  *
  * Only thumbnails rendered with `virtual` take part (rail, grid, canvas
- * tiles); their view is the nearest element marked `data-open-artifacts-thumbs`. A view
+ * tiles); their view is the nearest element marked `data-open-handoff-thumbs`. A view
  * that draws slides itself (the canvas engine) takes part as a snapshot
  * source: its slides get snapshots too, the ones it shows first.
  *
- * `?open_artifacts_live=all` turns this off: every thumbnail is live, as before (for
+ * `?open_handoff_live=all` turns this off: every thumbnail is live, as before (for
  * comparing in benchmarks, and as a way out).
  *
  * Unlike the Design editor (whose snapshots come from artboard iframes), no
@@ -36,7 +36,7 @@
  */
 
 import { create } from 'zustand';
-import { SLIDE_HEIGHT, SLIDE_WIDTH, walkNodes, type Slide } from '@openartifactsai/slides-core';
+import { SLIDE_HEIGHT, SLIDE_WIDTH, walkNodes, type Slide } from '@openhandoff/slides-core';
 import { FIRST_STILL_MS, NEXT_STILL_MS } from '../lib/still-queue.ts';
 import { onStillAtRest } from '../render/embed-still.ts';
 import { deckOrder, useDeck } from '../state/deck.ts';
@@ -63,10 +63,10 @@ const CONCURRENCY = 2;
 /** Snapshot pixels per slide px (a 1920-wide slide gives a 480-wide image). */
 export const SNAPSHOT_SCALE = 0.25;
 
-/** `?open_artifacts_live=all`: every thumbnail live, no snapshots. */
+/** `?open_handoff_live=all`: every thumbnail live, no snapshots. */
 export const liveAll = (() => {
   try {
-    return new URLSearchParams(location.search).get('open_artifacts_live') === 'all';
+    return new URLSearchParams(location.search).get('open_handoff_live') === 'all';
   } catch {
     return false;
   }
@@ -117,7 +117,7 @@ let dragging: readonly string[] = [];
  * Returns the function that takes it out.
  */
 export function registerThumb(el: HTMLElement, id: string): () => void {
-  thumbs.set(el, { id, view: el.parentElement?.closest<HTMLElement>('[data-open-artifacts-thumbs]') ?? null });
+  thumbs.set(el, { id, view: el.parentElement?.closest<HTMLElement>('[data-open-handoff-thumbs]') ?? null });
   engine().changed();
   return () => {
     thumbs.delete(el);
@@ -444,7 +444,7 @@ function start(): Engine {
 
   const onScroll = (event: Event): void => {
     const target = event.target;
-    if (target instanceof Element && target.hasAttribute('data-open-artifacts-thumbs')) moved();
+    if (target instanceof Element && target.hasAttribute('data-open-handoff-thumbs')) moved();
   };
   document.addEventListener('scroll', onScroll, { capture: true, passive: true });
   window.addEventListener('resize', moved);
@@ -475,7 +475,7 @@ function start(): Engine {
   });
 
   // For benchmarks and debugging (e2e/bench/slides.mjs).
-  (globalThis as { __openArtifactsLive?: unknown }).__openArtifactsLive = () => {
+  (globalThis as { __openHandoffLive?: unknown }).__openHandoffLive = () => {
     const ids = registeredIds();
     const pending = due();
     return {

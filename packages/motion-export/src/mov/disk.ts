@@ -1,4 +1,4 @@
-import type { MovFrames, MovPart } from '@openartifactsai/wasm-motion';
+import type { MovFrames, MovPart } from '@openhandoff/wasm-motion';
 import { releaseFrame } from './buffers.ts';
 
 /**
@@ -10,7 +10,7 @@ import { releaseFrame } from './buffers.ts';
  */
 
 /** The folder of the origin private file system the frames wait in, a folder of its own for each movie. */
-export const DISK_FRAMES_FOLDER = 'open-artifacts-mov-frames';
+export const DISK_FRAMES_FOLDER = 'open-handoff-mov-frames';
 /**
  * Frames go into one file until it holds this many bytes; it is then closed, and only then sure to be kept. Until
  * then the page keeps its frames too, to keep them should the disk fail: what the page holds of a long movie.

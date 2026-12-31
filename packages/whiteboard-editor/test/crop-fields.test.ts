@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { DEFAULT_IMAGE_CROP, imageCropRect } from '@openartifactsai/whiteboard-core';
+import { DEFAULT_IMAGE_CROP, imageCropRect } from '@openhandoff/whiteboard-core';
 import { CROP_KEY_ZOOM, cropFields, cropFieldsHow, cropKeyAction, cropMoves, cropSideTo, cropZoomTo, croppedPercents, croppingKeysMessage } from '../src/lib/crop-fields.ts';
 
 const frame = { w: 200, h: 100 };

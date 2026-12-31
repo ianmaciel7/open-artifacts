@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, type ReactNode } from 'react';
 import { Zap } from 'lucide-react';
-import { ConfirmDialog, MenuSwitchItem } from '@openartifactsai/ui';
+import { ConfirmDialog, MenuSwitchItem } from '@openhandoff/ui';
 import { useDocument } from '../state/document.ts';
 import { askAutoPublish, autoPublishChoice, dropAutoPublishQuestion, useAutoPublishQuestion, type AutoPublishState } from './auto-publish.ts';
 import { savePageEdits, useEditFlow } from './edit-flow.ts';

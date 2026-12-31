@@ -16,8 +16,8 @@
  */
 
 import { useSyncExternalStore } from 'react';
-import { createFollower, IDLE_FOLLOW, type Follower, type FollowState } from '@openartifactsai/editor-kit';
-import type { Box, PageId } from '@openartifactsai/whiteboard-core';
+import { createFollower, IDLE_FOLLOW, type Follower, type FollowState } from '@openhandoff/editor-kit';
+import type { Box, PageId } from '@openhandoff/whiteboard-core';
 import { useComments } from '../collab/comments.ts';
 import { describeElement } from '../elements/describe.ts';
 import { agentViewDescription, changedOutOfView, followBoxes, followEndZoom, fromFollowCamera, FOLLOW_AGENT_ANNOUNCEMENTS, followScreen, isArrowKey, isChangedKey, joinedByArrows, toFollowCamera, withChangedBoxes } from '../lib/follow-agent.ts';

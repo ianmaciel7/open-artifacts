@@ -1,6 +1,6 @@
-import type { Harness } from '@openartifactsai/harness-kit';
-import { createHarness } from '@openartifactsai/harness-kit';
-import { REPLICA_ROUTES, type DaemonState, type SitesView } from '@openartifactsai/protocol';
+import type { Harness } from '@openhandoff/harness-kit';
+import { createHarness } from '@openhandoff/harness-kit';
+import { REPLICA_ROUTES, type DaemonState, type SitesView } from '@openhandoff/protocol';
 import type { TabInfo } from '../src/contracts.ts';
 import type { ServersView } from '../src/servers.ts';
 import type { TestApp as DesktopTestApp } from './lib/app.ts';
@@ -8,7 +8,7 @@ import { present, replyValue } from './lib/assertions.ts';
 import type { FrameMatch } from './lib/cdp.ts';
 import type { TestProfile } from './lib/env.ts';
 /**
- * The site switcher and Settings → Sharing, against two real Open Artifacts sites (`packages/host`) on loopback ports
+ * The site switcher and Settings → Sharing, against two real Open Handoff sites (`packages/host`) on loopback ports
  * of this computer: the switcher's rows (the daemon's sites that are on, in its order), adding a site from the
  * switcher's "Add a site…" (its address, what it offers, a name, "Make this the default site", then the site's code and
  * the approval), choosing the default site in the switcher (only the default: automatic publishing as it was, new
@@ -37,8 +37,8 @@ import { startHost } from './lib/host.ts';
 
 const T = { timeout: 240_000 };
 const js = (value: unknown) => JSON.stringify(value);
-const SERVER_PARTITION = 'persist:open-artifacts-servers';
-const LOCAL_PARTITION = 'persist:open-artifacts-pages';
+const SERVER_PARTITION = 'persist:open-handoff-servers';
+const LOCAL_PARTITION = 'persist:open-handoff-pages';
 const inDocs = (url: string) => /\/docs\/[0-9a-f]+\//.test(url);
 
 describe('the site switcher, with two sites on this computer', () => {
@@ -64,12 +64,12 @@ describe('the site switcher, with two sites on this computer', () => {
   const daemonLog = () => readFileSync(join(profile.oaHome, 'logs', 'daemon.log'), 'utf8');
   /** The command line of the runtime the app carries, in the profile (`remote …`), with its JSON answer. */
   const cli = (...args: string[]) => {
-    const run = spawnSync(electronBinary(), [join(RUNTIME, 'scripts', 'open-artifacts.mjs'), ...args], {
+    const run = spawnSync(electronBinary(), [join(RUNTIME, 'scripts', 'open-handoff.mjs'), ...args], {
       env: cleanEnv(profile, port, { ELECTRON_RUN_AS_NODE: '1' }),
       encoding: 'utf8',
       timeout: 60_000,
     });
-    assert.equal(run.status, 0, `open-artifacts ${args.join(' ')}: ${run.stderr}${run.stdout}`);
+    assert.equal(run.status, 0, `open-handoff ${args.join(' ')}: ${run.stderr}${run.stdout}`);
     return run.stdout;
   };
   const status = () => JSON.parse(cli('remote', 'status', '--json')) as import('../src/library.ts').RemotesResponse;
@@ -334,7 +334,7 @@ describe('the site switcher, with two sites on this computer', () => {
     assert.equal(await app.chrome.evaluate(`desktop.workLocal(${js(published)})`), true);
     assert.ok(await until(async () => (await record(published)).remote?.mode === 'local', 30_000), 'it is still live');
     assert.ok(await until(async () => { const now = await tab(published); return now?.kind === 'local' && now.status === 'ready'; }, 30_000), `the tab does not show the local copy: ${js(await tab(published))}`);
-    assert.doesNotMatch(present(await tabInfo(published)).url, /open_artifacts_work/);
+    assert.doesNotMatch(present(await tabInfo(published)).url, /open_handoff_work/);
     assert.equal(await app.chrome.evaluate(`!!document.querySelector('[data-tab=${js(published)}] [data-testid=tab-live]')`), false);
     // Made live from elsewhere while its page here is still saving: it goes to the site once that is done.
     // (Its Shell says first that all is saved, on a slow computer some time after the page is ready: not over the test's word.)
@@ -353,10 +353,10 @@ describe('the site switcher, with two sites on this computer', () => {
     await agent.attach({ session: 'servers-agent', workspace: profile.artifacts });
     const board = await agent.call(
       'Artifact',
-      { action: 'publish', type_url: 'open-artifacts://type/whiteboard', title: 'Agent board' },
+      { action: 'publish', type_url: 'open-handoff://type/whiteboard', title: 'Agent board' },
       { session: 'servers-agent', workspace: profile.artifacts },
     );
-    const boardId = String(board.url).replace('open-artifacts://artifact/', '');
+    const boardId = String(board.url).replace('open-handoff://artifact/', '');
     assert.ok(boardId.startsWith('art_'), js(board));
     assert.ok(await until(async () => (await record(boardId)).remote?.name === 'alpha', 30_000), "the agent's artifact was not published");
 
@@ -366,12 +366,12 @@ describe('the site switcher, with two sites on this computer', () => {
     const local2 = replyValue(await app.command('new:docs')).id;
     const board2 = await agent.call(
       'Artifact',
-      { action: 'publish', type_url: 'open-artifacts://type/whiteboard', title: 'Agent board 2' },
+      { action: 'publish', type_url: 'open-handoff://type/whiteboard', title: 'Agent board 2' },
       { session: 'servers-agent', workspace: profile.artifacts },
     );
     await sleep(2500);
     assert.equal((await record(local2)).remote ?? null, null);
-    assert.equal((await record(String(board2.url).replace('open-artifacts://artifact/', ''))).remote ?? null, null);
+    assert.equal((await record(String(board2.url).replace('open-handoff://artifact/', ''))).remote ?? null, null);
     assert.equal((await tab(local2))?.kind, 'local');
   });
 

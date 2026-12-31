@@ -5,7 +5,7 @@
  */
 
 import { uiFormat, uiText } from '../i18n/locale.ts';
-import { isDrawingStyle, type BoardElement, type DrawingStyle, type ElementId, type ImageElement } from '@openartifactsai/whiteboard-core';
+import { isDrawingStyle, type BoardElement, type DrawingStyle, type ElementId, type ImageElement } from '@openhandoff/whiteboard-core';
 
 /** The styles, as the menu lists them. */
 export const STYLE_MENU_ORDER: readonly DrawingStyle[] = ['draft', 'marker', 'watercolor', 'blueprint', 'comic', 'paper', 'plain'];

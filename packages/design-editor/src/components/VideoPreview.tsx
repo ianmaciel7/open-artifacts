@@ -2,8 +2,8 @@
  * measurements below are relative to the unscaled artboard. */
 import { useEffect, useRef } from 'react';
 import { Pause, Play } from 'lucide-react';
-import { isTextField } from '@openartifactsai/editor-kit';
-import { cn } from '@openartifactsai/ui';
+import { isTextField } from '@openhandoff/editor-kit';
+import { cn } from '@openhandoff/ui';
 import { uiText } from '../i18n/locale.ts';
 import { elementsIn } from '../lib/selection.ts';
 import { frameOf } from '../services/frames.ts';

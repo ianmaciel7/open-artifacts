@@ -2,7 +2,7 @@
 
 [中文](send.zh-CN.md)
 
-A [doc](types/docs.md) can go from Open Artifacts into
+A [doc](types/docs.md) can go from Open Handoff into
 
 - the **drafts of a WeChat Official Account**, text, pictures and cover included, for you to look over and publish there;
 - **Feishu** or **Lark**, as a new doc in your own space or a folder you choose;
@@ -31,10 +31,10 @@ An update **replaces the whole text** there, with whatever was changed in it by 
 From a terminal:
 
 ```bash
-open-artifacts send <artifact> --to <target>
-open-artifacts send <artifact> --to <target> --tab "Part 2" --title "A shorter title" --new
-open-artifacts send <artifact> --to <target> --field author=Lin --field cover=cover.png --field fansOnly=true
-open-artifacts send <artifact> --to my-blog --field tags="notes, writing" --field publish=true
+open-handoff send <artifact> --to <target>
+open-handoff send <artifact> --to <target> --tab "Part 2" --title "A shorter title" --new
+open-handoff send <artifact> --to <target> --field author=Lin --field cover=cover.png --field fansOnly=true
+open-handoff send <artifact> --to my-blog --field tags="notes, writing" --field publish=true
 ```
 
 ### Ask your agent to send it
@@ -55,7 +55,7 @@ itself when you ask it to. It is off for every target until you turn it on, and 
 target to another account or program turns it off too. In a terminal of your own:
 
 ```bash
-open-artifacts send targets set gdocs --agent-may-send on
+open-handoff send targets set gdocs --agent-may-send on
 ```
 
 [Allow sharing or Full access](settings.md#agent-permissions) lets agents send to every target. Without either, the agent
@@ -68,7 +68,7 @@ opens the Export page, and you press the button. No agent can add or change a ta
 1. Sign in to the [WeChat developer platform](https://developers.weixin.qq.com/platform/) and open the account under
    我的业务 → 公众号 (My business → Official Account). Copy its **AppID**. Make an **AppSecret** under 开发密钥
    (Development keys) and copy it: WeChat shows it once.
-2. In Open Artifacts, open **Settings → Send targets → Add a target**, choose **WeChat Official Account**, and paste both.
+2. In Open Handoff, open **Settings → Send targets → Add a target**, choose **WeChat Official Account**, and paste both.
 3. Press **Test**. The first time it usually answers that an IP address is not on the allow-list, and shows the address.
    Add that address to the account's **API IP 白名单** (API IP allow-list) on the developer platform, and test again.
 4. **It works** means that the keys and the address are accepted. The test only asks WeChat for a token. It makes nothing
@@ -127,8 +127,8 @@ Feishu docs belong to whoever makes them, so you sign in, and the docs are yours
 1. In the [Feishu developer console](https://open.feishu.cn/app) (Lark: [open.larksuite.com](https://open.larksuite.com/app)),
    create a custom app. Copy the **App ID** and **App Secret** from its page of credentials.
 2. Under **Permissions**, add `docs:document:import`, `docs:document.media:upload` and `offline_access`.
-3. In Open Artifacts, open **Settings → Send targets → Add a target**, choose **Feishu / Lark** and your region, paste the
-   two, and save. A **callback address** appears, like `http://localhost:4800/api/open-artifacts.send.callback`.
+3. In Open Handoff, open **Settings → Send targets → Add a target**, choose **Feishu / Lark** and your region, paste the
+   two, and save. A **callback address** appears, like `http://localhost:4800/api/open-handoff.send.callback`.
 4. Add exactly that address in the console, under **Security Settings → Redirect URLs**. If there is a switch for
    refreshing `user_access_token` on that page, turn it on.
 5. Publish a version of the app. An administrator of your organization may have to approve it.
@@ -151,10 +151,10 @@ You need an OAuth client of your own at Google, once. It is free.
    client needs no redirect address registered.
 4. Under **Audience**, add yourself as a test user, or publish the app. While it is in testing, Google ends every sign-in
    after 7 days.
-5. In Open Artifacts, open **Settings → Send targets → Add a target**, choose **Google Docs**, paste the two, and save. Then
+5. In Open Handoff, open **Settings → Send targets → Add a target**, choose **Google Docs**, paste the two, and save. Then
    press **Sign in**. Google may warn that it has not verified the app. The app is your own.
 
-The sign-in is only for files that Open Artifacts made. It cannot see the rest of your Drive.
+The sign-in is only for files that Open Handoff made. It cannot see the rest of your Drive.
 
 Google turns a Word file of up to 50 MB into a doc. **An update** replaces the text of the same doc, so its link stays the
 same. If someone edited it since your last send, you are asked first. If it is in the trash or deleted, send a new one.
@@ -171,7 +171,7 @@ no server, can use [a program of your own](integrating/send-program.md) instead.
 
 1. Get two things from the site: the address of its Micropub **endpoint**, and a **token** that may add and change posts and
    upload files.
-2. In Open Artifacts, open **Settings → Send targets → Add a target**, choose **Blog or website**, and paste both. The address
+2. In Open Handoff, open **Settings → Send targets → Add a target**, choose **Blog or website**, and paste both. The address
    has to be `https`; `http` works for this computer only.
 3. Press **Test**. It says the site's name, where pictures and files go, and whether the site keeps drafts. It leaves nothing
    there. Whether the token may post shows only when you send.
@@ -239,7 +239,7 @@ Pictures that were uploaded by then stay on the site.
 ## What stays on this computer
 
 - **Keys** are in this computer's own key store when it has one (the keychain on a Mac), and `send.json` in the Open
-  Artifacts home folder (`~/.agents/open-artifacts`) names them; else they are in that file
+  Artifacts home folder (`~/.agents/open-handoff`) names them; else they are in that file
   ([where your keys are kept](settings.md#where-your-keys-are-kept)). **Sign-ins** are in `send-tokens.json`. Only your
   user account may read these files. Settings shows at most the last four characters of a key.
 - You can write `${NAME}` in place of a key: it is then read from that environment variable and not kept here.
@@ -269,6 +269,6 @@ Pictures that were uploaded by then stay on the site.
 | **The one from last time is gone** | It was published or deleted. Send a new one. |
 | **It was changed there since** (Google, a blog) | Look at it first. Then replace it all the same, or send a new one. |
 | **The folder is not there** (Feishu) | Check the folder in Settings, and that you may add files to it. |
-| **The connection broke, and it may have arrived all the same** | Look at the service before you send again, or you may have it twice. Open Artifacts does not repeat it by itself. |
+| **The connection broke, and it may have arrived all the same** | Look at the service before you send again, or you may have it twice. Open Handoff does not repeat it by itself. |
 | **Too many calls** | Wait a minute. When the day's calls are used up, wait until tomorrow. |
 | Charts or diagrams are missing, or a diagram or formula arrived as its source | Install Chrome on this computer and send again. |

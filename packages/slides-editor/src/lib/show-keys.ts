@@ -1,4 +1,4 @@
-import { shortcutLetter } from '@openartifactsai/ui/keys';
+import { shortcutLetter } from '@openhandoff/ui/keys';
 import { uiText } from '../i18n/locale.ts';
 
 /**

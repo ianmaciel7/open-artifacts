@@ -1,5 +1,5 @@
 /**
- * `open-artifacts folder …`: the library's folders from the command line (`folders.ts`, `folder-shares.ts`).
+ * `open-handoff folder …`: the library's folders from the command line (`folders.ts`, `folder-shares.ts`).
  *
  *   folder list [--json]                                        every folder, as a tree
  *   folder show <id> [--json]                                   one folder: its artifacts, subfolders, where it is shared
@@ -23,7 +23,7 @@ import { resolve } from 'node:path';
 import {
   FOLDER_ERRORS,
   LIBRARY_ROUTES,
-  OpenArtifactsError,
+  OpenHandoffError,
   SHARE_ROLES_WIDEST_FIRST,
   SITES_ROUTES,
   type ShareRole,
@@ -35,7 +35,7 @@ import {
   type FolderView,
   type FoldersResponse,
   type ArtifactView,
-} from '@openartifactsai/protocol';
+} from '@openhandoff/protocol';
 import type { ShareCommandIo } from './cli-share.ts';
 import { projectOf } from './project.ts';
 
@@ -75,9 +75,9 @@ const valuesOf = (args: string[], name: string): string[] | undefined => {
   return values;
 };
 
-const usage = (line: string): OpenArtifactsError => new OpenArtifactsError('invalid_argument', `Usage: open-artifacts ${line}`);
+const usage = (line: string): OpenHandoffError => new OpenHandoffError('invalid_argument', `Usage: open-handoff ${line}`);
 
-const looksLikeArtifact = (value: string): boolean => /^art_|^open-artifacts:\/\//.test(value);
+const looksLikeArtifact = (value: string): boolean => /^art_|^open-handoff:\/\//.test(value);
 const looksLikeFolder = (value: string): boolean => /^fld_/.test(value);
 
 const USAGE =
@@ -109,7 +109,7 @@ export function folderText(view: FolderView, artifacts: Array<{ id: string; titl
   for (const child of children) lines.push(`+ ${child.name}/ (${child.id})`);
   for (const a of artifacts) lines.push(`- ${a.title} (${a.id}, ${a.type})${a.id === view.home ? ' [home page]' : ''}`);
   if (!children.length && !artifacts.length) lines.push('Empty.');
-  if (view.suggested) lines.push(`${view.suggested} artifact(s) of its source suggested: open-artifacts folder suggestions ${view.id}`);
+  if (view.suggested) lines.push(`${view.suggested} artifact(s) of its source suggested: open-handoff folder suggestions ${view.id}`);
   return lines.join('\n');
 }
 
@@ -164,7 +164,7 @@ function shareText(view: FolderShareStatus): string {
   for (const [site, folder] of Object.entries(view.folder.shares ?? {})) {
     if (folder.sync !== 'live') continue;
     const live = view.live?.[site];
-    if (live?.manage === 'reconnect') lines.push(`Who may open it on ${site} is changed on the site, or from here once you connect this computer again: open-artifacts site login ${site}.`);
+    if (live?.manage === 'reconnect') lines.push(`Who may open it on ${site} is changed on the site, or from here once you connect this computer again: open-handoff site login ${site}.`);
     else if (!live?.sharing) lines.push(`Sharing unconfirmed on ${site}. Check access on the site.`);
     else {
       const { cloud, links, signIn } = live.sharing;
@@ -208,14 +208,14 @@ function previewText(preview: FolderMovePreview): string {
   return lines.join('\n');
 }
 
-/** Runs `open-artifacts folder <sub>`. Throws the daemon's error on a failure. */
+/** Runs `open-handoff folder <sub>`. Throws the daemon's error on a failure. */
 export async function folderCommand(sub: string | undefined, io: FolderCommandIo): Promise<void> {
   const { args, out } = io;
   const json = has(args, 'json');
   const all = async (): Promise<FolderView[]> => (await io.call<FoldersResponse>(R.folders)).folders;
   const find = async (id: string): Promise<FolderView> => {
     const folder = (await all()).find((f) => f.id === id);
-    if (!folder) throw new OpenArtifactsError('not_found', `No folder ${JSON.stringify(id)}.`, { fix: 'open-artifacts folder list shows the folders.' });
+    if (!folder) throw new OpenHandoffError('not_found', `No folder ${JSON.stringify(id)}.`, { fix: 'open-handoff folder list shows the folders.' });
     return folder;
   };
   const show = (view: FolderView, said?: string): void => out(json ? { folder: view } : `${said ? `${said}\n` : ''}${folderText(view)}`);
@@ -246,7 +246,7 @@ export async function folderCommand(sub: string | undefined, io: FolderCommandIo
       if (!id || args.length > 1) throw usage('folder show <id>');
       const folders = await all();
       const view = folders.find((f) => f.id === id);
-      if (!view) throw new OpenArtifactsError('not_found', `No folder ${JSON.stringify(id)}.`, { fix: 'open-artifacts folder list shows the folders.' });
+      if (!view) throw new OpenHandoffError('not_found', `No folder ${JSON.stringify(id)}.`, { fix: 'open-handoff folder list shows the folders.' });
       if (json) return out({ folder: view });
       const { artifacts } = await io.call<{ artifacts: ArtifactView[] }>(R.artifacts);
       const inside = artifacts.filter((a) => a.folderId === id).map((a) => ({ id: a.id, title: a.title, type: a.type }));
@@ -272,7 +272,7 @@ export async function folderCommand(sub: string | undefined, io: FolderCommandIo
       if (!name) throw usage(line);
       if (follow !== undefined && follow !== 'off' && follow !== 'suggest' && follow !== 'auto') throw usage('--follow off|suggest|auto');
       if (project && session) throw usage('folder create: --project or --session, not both.');
-      if (follow === 'auto') io.personOnly('folder-follow', `open-artifacts folder create ${JSON.stringify(name)} … --follow auto`);
+      if (follow === 'auto') io.personOnly('folder-follow', `open-handoff folder create ${JSON.stringify(name)} … --follow auto`);
       const sessionHarness = harness ?? io.agent?.harness;
       if (session && !sessionHarness) throw usage('folder create --session <id> --harness <app> (the app the session is in).');
       const source = project ? { kind: 'project', project } : session ? { kind: 'session', harness: sessionHarness, session } : undefined;
@@ -300,13 +300,13 @@ export async function folderCommand(sub: string | undefined, io: FolderCommandIo
     case 'home': {
       const [id, artifact] = args;
       if (!id || !artifact || args.length > 2) throw usage('folder home <id> <artifact>|none');
-      const home = artifact === 'none' ? null : artifact.replace(/^open-artifacts:\/\/artifact\//, '');
+      const home = artifact === 'none' ? null : artifact.replace(/^open-handoff:\/\/artifact\//, '');
       return update({ id, home }, home ? `${home} is its home page.` : 'No home page.');
     }
     case 'follow': {
       const [id, follow] = args;
       if (!id || (follow !== 'off' && follow !== 'suggest' && follow !== 'auto') || args.length > 2) throw usage('folder follow <id> off|suggest|auto');
-      if (follow === 'auto') io.personOnly('folder-follow', `open-artifacts folder follow ${id} auto`);
+      if (follow === 'auto') io.personOnly('folder-follow', `open-handoff folder follow ${id} auto`);
       return update({ id, follow }, `It follows its source: ${follow}.`);
     }
     case 'move': {
@@ -328,8 +328,8 @@ export async function folderCommand(sub: string | undefined, io: FolderCommandIo
         const question = previewText(failed.preview);
         if (!yes) {
           if (!io.interactive) {
-            throw new OpenArtifactsError('invalid_argument', `Nothing was moved: there is no terminal to ask at.\n${question}`, {
-              fix: `Read the above, then run open-artifacts folder move ${id} ${where} --yes.`,
+            throw new OpenHandoffError('invalid_argument', `Nothing was moved: there is no terminal to ask at.\n${question}`, {
+              fix: `Read the above, then run open-handoff folder move ${id} ${where} --yes.`,
             });
           }
           io.say(question);
@@ -355,7 +355,7 @@ export async function folderCommand(sub: string | undefined, io: FolderCommandIo
       if (!done.suggestions.length) return out('Nothing suggested.');
       return out(
         [
-          'Suggested (open-artifacts folder move <artifact> <id> files one; folder dismiss passes over it):',
+          'Suggested (open-handoff folder move <artifact> <id> files one; folder dismiss passes over it):',
           ...done.suggestions.map((s) => `- ${s.title} (${s.id}, ${s.type})`),
         ].join('\n'),
       );
@@ -401,7 +401,7 @@ export async function folderCommand(sub: string | undefined, io: FolderCommandIo
       const sites = view.live ? await io.call<SitesView>(SITES_ROUTES.list).catch(() => null) : null;
       const result = commandStatus(view, sites, request);
       if (!status && request?.site && !result.live?.[request.site]?.sharing?.links[request.role]?.url) {
-        throw new OpenArtifactsError('conflict', `The folder was sent to ${request.site}, but no confirmed ${request.role} invitation is available. Check sharing on the site.`);
+        throw new OpenHandoffError('conflict', `The folder was sent to ${request.site}, but no confirmed ${request.role} invitation is available. Check sharing on the site.`);
       }
       out(json ? result : `${said ? `${said}\n` : ''}${shareText(result)}`);
     };
@@ -409,19 +409,19 @@ export async function folderCommand(sub: string | undefined, io: FolderCommandIo
     const current = await find(id);
     const sharedOn = site ?? (Object.keys(current.shares ?? {}).length === 1 ? Object.keys(current.shares ?? {})[0] : undefined);
     if (stop) {
-      io.personOnly('folder-stop', `open-artifacts folder share ${id} --stop${at}`);
+      io.personOnly('folder-stop', `open-handoff folder share ${id} --stop${at}`);
       if (!sharedOn) throw usage(`folder share ${id} --stop --site <site> (it is shared on ${Object.keys(current.shares ?? {}).join(', ') || 'no site'})`);
       const view = await io.call<FolderShareStatus>(R.foldersShareStop, { id, site: sharedOn });
       return shown(view, json ? undefined : `Stopped sharing the folder ${id} on ${sharedOn}.`);
     }
     if (exclude || include) {
-      io.personOnly('folder-share', `open-artifacts folder share ${id} ${exclude ? `--exclude ${exclude.join(' ')}` : `--include ${include!.join(' ')}`}${at}`);
+      io.personOnly('folder-share', `open-handoff folder share ${id} ${exclude ? `--exclude ${exclude.join(' ')}` : `--include ${include!.join(' ')}`}${at}`);
       if (!sharedOn) throw usage(`folder share ${id} --exclude|--include <item>… --site <site>`);
-      const strip = (list: string[]): string[] => list.map((a) => a.replace(/^open-artifacts:\/\/artifact\//, ''));
+      const strip = (list: string[]): string[] => list.map((a) => a.replace(/^open-handoff:\/\/artifact\//, ''));
       const view = await io.call<FolderShareStatus>(R.foldersShareExclude, { id, site: sharedOn, ...(exclude ? { exclude: strip(exclude) } : {}), ...(include ? { include: strip(include) } : {}) });
       return shown(view, json ? undefined : exclude ? 'Left out of the share from the next send.' : 'In the share again from the next send.');
     }
-    const command = `open-artifacts folder share ${id}${at}${sync ? ` --sync ${sync}` : ''}${access ? ` --access ${access}` : ''}${role ? ` --role ${role}` : ''}${update ? ' --update' : ''}${noCopy ? ' --no-copy' : ''}${auto ? ` --auto ${auto}` : ''}`;
+    const command = `open-handoff folder share ${id}${at}${sync ? ` --sync ${sync}` : ''}${access ? ` --access ${access}` : ''}${role ? ` --role ${role}` : ''}${update ? ' --update' : ''}${noCopy ? ' --no-copy' : ''}${auto ? ` --auto ${auto}` : ''}`;
     io.personOnly('folder-share', command);
     // Only the settings: no send.
     if (auto !== undefined && sharedOn && current.shares?.[sharedOn] && !update && !noCopy && !yes && !sync && !access && !role) {
@@ -429,12 +429,12 @@ export async function folderCommand(sub: string | undefined, io: FolderCommandIo
       return shown(view, json ? undefined : `Automatic updates ${auto}.`);
     }
     const facts = await io.call<FolderShareFacts>(R.foldersShareFacts, undefined, { id, ...(sharedOn ? { site: sharedOn } : {}), ...(sync ? { sync } : {}) });
-    if (!facts.signedIn) throw new OpenArtifactsError('unauthorized', `This computer is not signed in to ${facts.site}.`, { fix: `Sign in first: open-artifacts site login ${facts.site}.` });
-    if (!facts.can_share && facts.refusal) throw new OpenArtifactsError(facts.refusal.code as never, facts.refusal.message);
+    if (!facts.signedIn) throw new OpenHandoffError('unauthorized', `This computer is not signed in to ${facts.site}.`, { fix: `Sign in first: open-handoff site login ${facts.site}.` });
+    if (!facts.can_share && facts.refusal) throw new OpenHandoffError(facts.refusal.code as never, facts.refusal.message);
     // A first share, or one that uploads or publishes: the person sees what goes and says yes.
     if (!yes && (!current.shares?.[facts.site] || facts.uploads.length || facts.publishes?.length)) {
       const question = factsText(facts);
-      if (!io.interactive) throw new OpenArtifactsError('invalid_argument', `Nothing was shared: there is no terminal to ask at.\n${question}`, { fix: `Read the above, then run ${command} --yes.` });
+      if (!io.interactive) throw new OpenHandoffError('invalid_argument', `Nothing was shared: there is no terminal to ask at.\n${question}`, { fix: `Read the above, then run ${command} --yes.` });
       io.say(question);
       const answer = (await io.ask('Share it? [y/N] ')).trim().toLowerCase();
       if (answer !== 'y' && answer !== 'yes') return out('Nothing was shared.');

@@ -13,7 +13,7 @@ import {
   googlePreviewFamilyName,
   type BuiltinFont,
   type BuiltinFontFile,
-} from '@openartifactsai/motion-core';
+} from '@openhandoff/motion-core';
 
 /** The weight the names are set in. */
 export const PREVIEW_WEIGHT = 600;

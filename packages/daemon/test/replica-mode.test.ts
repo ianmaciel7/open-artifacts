@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, afterEach, before, beforeEach, test } from 'node:test';
-import { DEFAULT_SETTINGS, type OpenArtifactsError } from '@openartifactsai/protocol';
+import { DEFAULT_SETTINGS, type OpenHandoffError } from '@openhandoff/protocol';
 import { fromContent } from '../src/artifact-titles.ts';
 import { DataRefresher } from '../src/data-refresh.ts';
 import { TypeRegistry } from '../src/types.ts';
@@ -46,7 +46,7 @@ function computer(options: ComputerOptions = {}): Computer {
 }
 
 const refused = (code: string, fix?: RegExp) => (error: unknown): boolean => {
-  const e = error as OpenArtifactsError;
+  const e = error as OpenHandoffError;
   assert.equal(e.code, code, e.message);
   if (fix) assert.match(e.fix ?? '', fix);
   return true;
@@ -125,7 +125,7 @@ test('a copy that cannot sync keeps its mode, and says why', async () => {
   await assert.rejects(pc.copies.setMode(id, 'other' as never), refused('invalid_argument'));
   pc.write(id, 'a.txt', 'here');
   host.edit(id, 'a.txt', 'there');
-  await assert.rejects(pc.copies.setMode(id, 'live'), refused('conflict', /open-artifacts sync /));
+  await assert.rejects(pc.copies.setMode(id, 'live'), refused('conflict', /open-handoff sync /));
   assert.deepEqual([pc.status(id).mode, pc.status(id).state], ['local', 'conflict']);
   await pc.sync(id, { answers: [{ path: 'a.txt', use: 'site' }] });
   host.setOffline(true);
@@ -276,7 +276,7 @@ test('what cannot be brought here says why and what to do, and writes over nothi
   pc.here();
   const url = (id: string): string => `${host.url}/a/${id}`;
   for (const link of ['', 'art_0123456789', `${host.url}/s/abc`, `${host.url}/a/../a`, `ftp://x/a/${newId()}`, null as never]) await assert.rejects(pc.copies.pull(link), refused('invalid_argument', /\/a\/<id>/), String(link));
-  await assert.rejects(pc.copies.pull(`https://elsewhere.example/a/${newId()}`), refused('not_found', /open-artifacts site add https:\/\/elsewhere\.example/));
+  await assert.rejects(pc.copies.pull(`https://elsewhere.example/a/${newId()}`), refused('not_found', /open-handoff site add https:\/\/elsewhere\.example/));
   await assert.rejects(pc.copies.pull(url(newId())), refused('not_found', /copy link/));
 
   // One that is here and not of that site.

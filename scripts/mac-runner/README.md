@@ -4,7 +4,7 @@ For normal operation, see [Desktop releases](../../apps/desktop/RELEASING.md#iso
 This is a release-maintainer setup. Public PRs must stay on GitHub-hosted runners.
 
 1. On a dedicated Apple silicon Mac or in a private user directory, create
-   `~/.open-artifacts-release/runner` (mode 0700). Install a verified, signed
+   `~/.open-handoff-release/runner` (mode 0700). Install a verified, signed
    [Lume](https://cua.ai/docs/lume/quickstart) app in `bin/lume.app`. Copy a reviewed `arm.mjs` here.
    The launcher needs Node, GitHub CLI, SSH and permission to manage this repository's runners and variables.
    Keep the GitHub session on the host. Never run the launcher from a job.

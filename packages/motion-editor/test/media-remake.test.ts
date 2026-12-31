@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import type { FilmModule } from '@openartifactsai/motion-core';
+import type { FilmModule } from '@openhandoff/motion-core';
 import { clipCaptionBlock, linesWithin, transcriptLines } from '../src/captions/transcript-lines.ts';
 import { findNarrationCode, narrationLineWrite } from '../src/voiceover/narration-code.ts';
 import { useWorking } from '../src/stores/working.ts';

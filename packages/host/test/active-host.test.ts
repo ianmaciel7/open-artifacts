@@ -17,7 +17,7 @@ import { lockDataDir } from '../src/node/lease.ts';
 describe('a data folder has one host', () => {
   let dir: string;
   before(async () => {
-    dir = await mkdtemp(join(tmpdir(), 'open-artifacts-lock-'));
+    dir = await mkdtemp(join(tmpdir(), 'open-handoff-lock-'));
   });
   after(() => rm(dir, { recursive: true, force: true }));
 
@@ -106,7 +106,7 @@ describe('the listener of a host that waits', () => {
     assert.equal(waiting.body.standby, true);
     assert.equal(waiting.body.version, '1.2.3');
     f.open(answer);
-    assert.deepEqual((await health(at)).body, { openArtifacts: 1, openArtifact: 1, version: '1.2.3' });
+    assert.deepEqual((await health(at)).body, { openHandoff: 1, version: '1.2.3' });
   });
 
   test('a request that comes early is held, and answered once the host opens', async () => {

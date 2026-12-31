@@ -3,7 +3,7 @@
  * `HomeBoot`.
  */
 
-import { ARTIFACT_ID, DESIGN_SYSTEM_TYPE, shellPath, type ArtifactDesignDefault, type ArtifactView, type CloudAgentView, type HomeBoot, type ShellBoot, type ShellCloud } from '@openartifactsai/protocol';
+import { ARTIFACT_ID, DESIGN_SYSTEM_TYPE, shellPath, type ArtifactDesignDefault, type ArtifactView, type CloudAgentView, type HomeBoot, type ShellBoot, type ShellCloud } from '@openhandoff/protocol';
 import { principalRef, type CachedAccess } from '../authz/access.ts';
 import { folderRoles } from '../authz/folders.ts';
 import { authenticate, type Authentication } from '../auth/session.ts';

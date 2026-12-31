@@ -1,5 +1,5 @@
 /** A tab row's count of open comments, while comments show. */
-import { uiFormat, uiText } from '@openartifactsai/ui/language';
+import { uiFormat, uiText } from '@openhandoff/ui/language';
 import type { ReactNode } from 'react';
 import { useDocs } from '../app/store.ts';
 import { docComments, useThreads } from '../comments/store.ts';

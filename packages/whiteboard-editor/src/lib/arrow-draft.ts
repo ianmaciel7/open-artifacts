@@ -4,7 +4,7 @@
  * it is longer than the head.
  */
 
-import { arrowEndNeighbor, arrowHeadPathData, arrowStrokeLook, bowControl, curvePoints, type ArrowGeometry } from '@openartifactsai/whiteboard-core';
+import { arrowEndNeighbor, arrowHeadPathData, arrowStrokeLook, bowControl, curvePoints, type ArrowGeometry } from '@openhandoff/whiteboard-core';
 
 /** A point, board units. */
 interface Spot {

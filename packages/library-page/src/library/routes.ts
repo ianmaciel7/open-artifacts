@@ -2,7 +2,7 @@
  * The shapes the library page reads: what a host's routes answer with once they have asked the daemon's Library API
  * (shape.ts makes them). No Node or DOM code here, so both a host's server and the page can import it.
  */
-import type { ArtifactDesignDefault, ArtifactRole, FolderLimits, FolderMovePreview, FolderMovePreviewSite, FolderView, ManifestGallery, ManifestI18n, ManifestInput, ManifestTemplate, OwnerStatus, ReplicaMode, TypeScope } from '@openartifactsai/protocol';
+import type { ArtifactDesignDefault, ArtifactRole, FolderLimits, FolderMovePreview, FolderMovePreviewSite, FolderView, ManifestGallery, ManifestI18n, ManifestInput, ManifestTemplate, OwnerStatus, ReplicaMode, TypeScope } from '@openhandoff/protocol';
 
 /** Whether version `a` is later than version `b` (`x.y.z`, a prerelease coming before its release). */
 export function isNewer(a: string, b: string): boolean {
@@ -38,7 +38,7 @@ export interface PageShare {
 
 /** One artifact as the list route answers with it. */
 export interface PageArtifact {
-  /** The artifact's id in the library (`open-artifacts://artifact/<id>`): what the routes take. */
+  /** The artifact's id in the library (`open-handoff://artifact/<id>`): what the routes take. */
   id: string;
   /** The artifact folder. */
   root: string;

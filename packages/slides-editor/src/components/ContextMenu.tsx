@@ -5,7 +5,7 @@
 
 import { ContextMenu as BaseContextMenu } from '@base-ui/react/context-menu';
 import { useEffect, useRef, type HTMLAttributes, type ReactNode } from 'react';
-import { MenuTreeProvider, POPUP_CLASS, useMenuShortcutPopup, watchPopup } from '@openartifactsai/ui';
+import { MenuTreeProvider, POPUP_CLASS, useMenuShortcutPopup, watchPopup } from '@openhandoff/ui';
 import { startsInField } from '../lib/context-click.ts';
 import { menuOpened } from '../lib/open-menu.ts';
 

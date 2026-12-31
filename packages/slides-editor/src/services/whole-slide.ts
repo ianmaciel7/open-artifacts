@@ -1,8 +1,8 @@
 /** "Make it a slide": a linked artifact on a slide becomes a slide of its own. */
 
-import { announce } from '@openartifactsai/editor-kit';
-import { LIMITS, isLocked, newSlideId, type NodePath } from '@openartifactsai/slides-core';
-import { toast } from '@openartifactsai/ui';
+import { announce } from '@openhandoff/editor-kit';
+import { LIMITS, isLocked, newSlideId, type NodePath } from '@openhandoff/slides-core';
+import { toast } from '@openhandoff/ui';
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { cardOffers, type CardOffers } from '../lib/card-offers.ts';
 import { cardAt, previewAllowed, type CardNode } from '../lib/cards.ts';

@@ -9,8 +9,8 @@
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { AlertTriangle, FolderPlus, Plus, Trash2, Upload } from 'lucide-react';
 import { useMemo, useRef, useState, type CSSProperties, type Ref } from 'react';
-import { familyStack, normalizeTokens, compileTokensCss, updateStyle, type NormalizedStyle, type NormalizedTokens, type RawTokens } from '@openartifactsai/design-system-core';
-import { Button, toast, COMMON_SYSTEM_FONTS, CommitInput, Dialog, FontPicker, IconButton, TextInput, type DesignSystemFont, type FontPick, isComposingKey } from '@openartifactsai/ui';
+import { familyStack, normalizeTokens, compileTokensCss, updateStyle, type NormalizedStyle, type NormalizedTokens, type RawTokens } from '@openhandoff/design-system-core';
+import { Button, toast, COMMON_SYSTEM_FONTS, CommitInput, Dialog, FontPicker, IconButton, TextInput, type DesignSystemFont, type FontPick, isComposingKey } from '@openhandoff/ui';
 import { useFiles } from '../sync/files.ts';
 import { deriveModel, useModel } from '../model/model.ts';
 import { anchorId, useView } from '../app/view.ts';

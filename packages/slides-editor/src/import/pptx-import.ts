@@ -44,7 +44,7 @@ import {
   type TableRow,
   type TextNode,
   type TextTabStop,
-} from '@openartifactsai/slides-core';
+} from '@openhandoff/slides-core';
 import type { ImportMessage, ReportLoss } from './import-messages.ts';
 import { DeckImportError, pageNames, type PageNames, type ImportedAsset, type ImportedDeck, type ImportedLayout, type ImportSummaryNote } from './import-model.ts';
 import { allByLocal, firstByLocal, localChildren, parseXml, readRels, type RelEntry } from './presentation-xml.ts';

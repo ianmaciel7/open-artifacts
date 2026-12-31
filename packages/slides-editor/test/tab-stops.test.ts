@@ -34,6 +34,6 @@ describe('tab stops', () => {
   });
 
   it('are drawn in the editable text as spans', () => {
-    assert.equal(runsToHtml([{ text: 'a\tb' }]), 'a<span data-open-artifacts-tab>\t</span>b');
+    assert.equal(runsToHtml([{ text: 'a\tb' }]), 'a<span data-open-handoff-tab>\t</span>b');
   });
 });

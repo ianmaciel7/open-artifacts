@@ -5,8 +5,8 @@
 
 import { uiText } from '../i18n/locale.ts';
 import type { CSSProperties } from 'react';
-import { formatColor, mixedPair, parseColor } from '@openartifactsai/ui/color';
-import { INK_COLOR_NAMES, capitalizeFirstLetter, highlighterPalette, inkColorHex, inkPalette, inkSwatchName, type BoardInk } from '@openartifactsai/whiteboard-core';
+import { formatColor, mixedPair, parseColor } from '@openhandoff/ui/color';
+import { INK_COLOR_NAMES, capitalizeFirstLetter, highlighterPalette, inkColorHex, inkPalette, inkSwatchName, type BoardInk } from '@openhandoff/whiteboard-core';
 import { colorName } from './color-names.ts';
 
 /** One color of a color popover: a swatch, with `code` when its label is only the color's code. */

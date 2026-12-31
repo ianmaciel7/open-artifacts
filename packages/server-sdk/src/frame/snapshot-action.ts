@@ -1,6 +1,6 @@
 /**
  * frame-host's `snapshot` action: a PNG of the page as headless Chrome draws it, for the agent to look at its own
- * work. The same contract as the built-in types' action (`@openartifactsai/type-server`), plus `scheme`, and `clicks`
+ * work. The same contract as the built-in types' action (`@openhandoff/type-server`), plus `scheme`, and `clicks`
  * made in the page with a picture after each. Besides its pictures it answers what the page says of itself through the
  * inner shell (its outline, and the problems a person would see), and what the camera saw of the page's own frame
  * (../snapshot-look.ts): the files that did not load, console errors, what can be clicked.
@@ -8,12 +8,12 @@
  * Local only: frame-host passes {@link localFrameActions}; `frameActions` (core.ts, which a hosted site serves) has no
  * `snapshot`, and nothing here is imported by the core. The camera loads the inner shell under a one-time credential
  * (`FrameSite.beginSnapshot`), a read-only viewer nobody else sees, and waits for the shell to say what it shows is
- * final (`data-open-artifacts-shell`: the page revealed, or the problem card).
+ * final (`data-open-handoff-shell`: the page revealed, or the problem card).
  */
 
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { PREVIEW_ACTION } from '@openartifactsai/protocol';
+import { PREVIEW_ACTION } from '@openhandoff/protocol';
 import type { ServerAction } from '../serve.ts';
 import { findChrome, snapshotPageAndRead, snapshotPreview } from '../snapshot.ts';
 import { describeTrouble, MAX_CLICKS, MAX_SCREENS, visible } from '../snapshot-look.ts';
@@ -37,7 +37,7 @@ const MAX_LOOK_CHARS = 20_000;
 const MAX_PROBLEM_CHARS = 300;
 
 /** What the camera reads from the inner shell after the picture: the page's outline and problems, or null. */
-export const SHELL_LOOK = '(window.__openArtifactsLook ? window.__openArtifactsLook() : null)';
+export const SHELL_LOOK = '(window.__openHandoffLook ? window.__openHandoffLook() : null)';
 
 /** The page's outline and problems as the inner shell gave them; nothing when it gave none. */
 function lookOf(value: unknown): { outline: string; problems: string[] } | null {
@@ -211,7 +211,7 @@ function namer(contentOrigin: string): (url: URL) => string {
 }
 
 /** What the camera waits for on the inner shell: the page revealed after its load, or the problem card. */
-export const SHELL_READY = "['revealed', 'problem'].includes(document.documentElement.dataset.openArtifactsShell || '')";
+export const SHELL_READY = "['revealed', 'problem'].includes(document.documentElement.dataset.openHandoffShell || '')";
 
 /** frame-host's `snapshot`. */
 export const snapshotAction: ServerAction = {
@@ -320,7 +320,7 @@ export const snapshotAction: ServerAction = {
     const chrome = findChrome();
     if (!chrome) {
       throw new FrameError('unsupported', 'snapshot needs Chrome, Chromium or Edge on this computer, and none was found.', 400, {
-        fix: "Install Google Chrome, or set OPEN_ARTIFACTS_CHROME to a Chromium-based browser's path. Until then, ask the person to look at the page.",
+        fix: "Install Google Chrome, or set OPEN_HANDOFF_CHROME to a Chromium-based browser's path. Until then, ask the person to look at the page.",
       });
     }
     const site = artifact.site;

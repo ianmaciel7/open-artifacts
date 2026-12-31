@@ -1,5 +1,5 @@
-import { subtitleSamples, type SubtitleSample } from '@openartifactsai/motion-export';
-import type { StageMeta } from '@openartifactsai/motion-stage';
+import { subtitleSamples, type SubtitleSample } from '@openhandoff/motion-export';
+import type { StageMeta } from '@openhandoff/motion-stage';
 import type { ExportState } from './store.ts';
 import type { FrameSelection } from './frame-source.ts';
 

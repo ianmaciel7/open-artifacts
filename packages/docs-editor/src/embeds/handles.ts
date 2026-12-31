@@ -1,6 +1,6 @@
 /** The edges and the corner of an artifact shown in the page, dragged or moved with the arrow keys to size it. */
-import { isComposingKey } from '@openartifactsai/ui/keys';
-import { uiText } from '@openartifactsai/ui/language';
+import { isComposingKey } from '@openhandoff/ui/keys';
+import { uiText } from '@openhandoff/ui/language';
 import { LEAST_HEIGHT, LEAST_WIDTH, MOST_HEIGHT, resized, type Side, type Size } from './size.ts';
 
 export interface Sized {

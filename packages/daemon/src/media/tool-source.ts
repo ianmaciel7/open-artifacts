@@ -1,6 +1,6 @@
 /**
  * A media source made of one tool of a connector (`tool: {server, name}` in `models.json`; the mapping in
- * `@openartifactsai/protocol`'s media-tools.ts): what it can do, why it cannot answer now, and one call.
+ * `@openhandoff/protocol`'s media-tools.ts): what it can do, why it cannot answer now, and one call.
  *
  * A call goes through the media gateway as any source's does (the limits, the queue, the page's consent, the usage
  * record, the stored uploads and their provenance); this file only turns the request into the tool's arguments, calls
@@ -49,8 +49,8 @@ import {
   type MediaToolServerView,
   type MediaVoice,
   type TranscriptSegment,
-} from '@openartifactsai/protocol';
-import { connectorsFile, parseConnectors } from '@openartifactsai/server-sdk/connectors';
+} from '@openhandoff/protocol';
+import { connectorsFile, parseConnectors } from '@openhandoff/server-sdk/connectors';
 import { MediaFailure } from './command.ts';
 import { fetchToolFile, MediaFetchRefused, type MediaFetchOptions } from './tool-fetch.ts';
 import { waitForJob } from './tool-wait.ts';

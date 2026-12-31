@@ -30,9 +30,9 @@ describe('design editor input and focus', { skip: skipFor('design') || chromeSki
   before(async () => {
     const { dir } = install(typePath('design'), 'design-input');
     commands = cli(dir, {
-      OPEN_ARTIFACTS_TYPE_SERVER_HOME: tmpDir('design-input-server'),
+      OPEN_HANDOFF_TYPE_SERVER_HOME: tmpDir('design-input-server'),
       HOME: tmpDir('design-input-home'),
-      OPEN_ARTIFACTS_USER: 'E2E',
+      OPEN_HANDOFF_USER: 'E2E',
     });
     browser = await launch();
   });

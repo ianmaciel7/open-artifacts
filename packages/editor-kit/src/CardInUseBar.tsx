@@ -5,7 +5,7 @@ import { AppWindow, Clapperboard, FileText, LayoutDashboard, MessageCircle, PenT
 import { announce } from './announce.ts';
 import { ArtifactNameButton } from './ArtifactName.tsx';
 import { ChromeButton, TipButton, TipGroup } from './chrome.tsx';
-import { cn } from '@openartifactsai/ui';
+import { cn } from '@openhandoff/ui';
 
 const ICONS: Record<string, LucideIcon> = {
   data: LayoutDashboard,

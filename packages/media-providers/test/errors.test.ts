@@ -122,13 +122,13 @@ test('a redirect is not followed (the key would go along)', async () => {
 
 test('no key for a vendor that needs one: session_expired before anything is sent', async () => {
   // The vendor's own address (not this computer's): the run stops before any request.
-  const ran = await run(commandRequest('image', { prompt: 'p' }, { provider: 'openai' }), { OPEN_ARTIFACTS_MEDIA_KEY: undefined });
+  const ran = await run(commandRequest('image', { prompt: 'p' }, { provider: 'openai' }), { OPEN_HANDOFF_MEDIA_KEY: undefined });
   assert.equal(ran.code, 1);
   assert.equal(errorOf(ran).code, 'session_expired');
   assert.match(errorOf(ran).message, /no key is set/);
   // A server on this computer needs none.
   vendor.answer(() => ({ body: smallWav() }));
-  const local = await run(commandRequest('speech', speech(), openai()), { OPEN_ARTIFACTS_MEDIA_KEY: undefined });
+  const local = await run(commandRequest('speech', speech(), openai()), { OPEN_HANDOFF_MEDIA_KEY: undefined });
   assert.equal(local.code, 0, local.stderr);
   assert.equal(vendor.seen[0]!.headers.authorization, undefined);
 });

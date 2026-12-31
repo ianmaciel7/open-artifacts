@@ -4,7 +4,7 @@
  */
 
 import { uiFormat } from '../i18n/locale.ts';
-import { FIRST_PAGE_ID, type PageId } from '@openartifactsai/whiteboard-core';
+import { FIRST_PAGE_ID, type PageId } from '@openhandoff/whiteboard-core';
 
 /** Faces drawn on a page row; the rest are counted. */
 export const PAGE_FACES_SHOWN = 3;

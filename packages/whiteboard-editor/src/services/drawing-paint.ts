@@ -46,7 +46,7 @@ import {
   type ElementId,
   type FillShape,
   type ImageElement,
-} from '@openartifactsai/whiteboard-core';
+} from '@openhandoff/whiteboard-core';
 import { drawnImagePenFor } from '../export/drawn-svg.ts';
 import { drawnNibCursor } from '../lib/nib-cursor.ts';
 import { screenToBoard } from '../lib/camera.ts';

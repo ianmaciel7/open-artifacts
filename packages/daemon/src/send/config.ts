@@ -9,7 +9,7 @@ import { existsSync } from 'node:fs';
 import {
   isKeyReference,
   keyHintOf,
-  OpenArtifactsError,
+  OpenHandoffError,
   SEND_TARGET_NAME,
   sendProviderOf,
   sendTargetProblem,
@@ -23,8 +23,8 @@ import {
   type SendSetRequest,
   type SendTargetConfig,
   type SendTargetView,
-} from '@openartifactsai/protocol';
-import { KEY_REFERENCE_MESSAGE } from '@openartifactsai/model-gateway';
+} from '@openhandoff/protocol';
+import { KEY_REFERENCE_MESSAGE } from '@openhandoff/model-gateway';
 import { expandVariables } from '../models/config.ts';
 import { keyVariableOf } from '../media/config.ts';
 import { files, readJson, writeJson } from '../paths.ts';
@@ -57,7 +57,7 @@ export function writeSendTarget(name: string, target: SendTargetConfig | null, f
 export function withSendTarget(name: string, target: SendTargetConfig | null, file = files.send()): { targets: Record<string, unknown> } {
   const kept = rawTargets(file);
   // Edited by hand and broken: writing it anew would lose every target and key in it.
-  if (!kept) throw new OpenArtifactsError('conflict', `${file} cannot be read: it is not JSON.`, { fix: 'Correct it, or move it away, then try again.' });
+  if (!kept) throw new OpenHandoffError('conflict', `${file} cannot be read: it is not JSON.`, { fix: 'Correct it, or move it away, then try again.' });
   // A changed one keeps its place in the list.
   const others = Object.entries(kept).flatMap(([other, value]) => (other !== name ? [[other, value]] : target ? [[name, target]] : []));
   if (target && !Object.hasOwn(kept, name)) others.push([name, target]);
@@ -70,7 +70,7 @@ export const sendTargetOf = (config: SendConfig, name: string): SendTargetConfig
 /** A target's name a request gives, checked. */
 export function sendTargetName(value: unknown): string {
   if (typeof value !== 'string' || !SEND_TARGET_NAME.test(value)) {
-    throw new OpenArtifactsError('invalid_argument', "name: the target's name, letters, digits, dot, dash or underscore (up to 64).");
+    throw new OpenHandoffError('invalid_argument', "name: the target's name, letters, digits, dot, dash or underscore (up to 64).");
   }
   return value;
 }
@@ -81,16 +81,16 @@ const filled = (map: Record<string, string> | undefined): Record<string, string>
 /** A target entry a request gives, checked and cleaned: a setting or a secret left empty counts as left out. */
 export function sendTargetFrom(value: unknown): SendTargetConfig {
   const problem = sendTargetProblem(value);
-  if (problem) throw new OpenArtifactsError('invalid_argument', problem);
+  if (problem) throw new OpenHandoffError('invalid_argument', problem);
   const target = value as SendTargetConfig;
   const settings = filled(target.settings);
   const secrets = filled(target.secrets);
   const bad = Object.keys(settings).find((name) => !/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(name));
-  if (bad !== undefined) throw new OpenArtifactsError('invalid_argument', `target.settings: ${JSON.stringify(bad.slice(0, 80))} is not a name a setting can have.`);
+  if (bad !== undefined) throw new OpenHandoffError('invalid_argument', `target.settings: ${JSON.stringify(bad.slice(0, 80))} is not a name a setting can have.`);
   const broken = /[\u0000-\u001f\u007f]/;
-  if (target.command?.some((word) => word.includes('\0'))) throw new OpenArtifactsError('invalid_argument', 'target.command: the program and its arguments, a list of texts.');
-  if (Object.values(secrets).some(isKeyReference)) throw new OpenArtifactsError('invalid_argument', `target.secrets: ${KEY_REFERENCE_MESSAGE}`);
-  if (Object.values(secrets).some((secret) => broken.test(secret))) throw new OpenArtifactsError('invalid_argument', 'target.secrets: each is one line.');
+  if (target.command?.some((word) => word.includes('\0'))) throw new OpenHandoffError('invalid_argument', 'target.command: the program and its arguments, a list of texts.');
+  if (Object.values(secrets).some(isKeyReference)) throw new OpenHandoffError('invalid_argument', `target.secrets: ${KEY_REFERENCE_MESSAGE}`);
+  if (Object.values(secrets).some((secret) => broken.test(secret))) throw new OpenHandoffError('invalid_argument', 'target.secrets: each is one line.');
   return {
     ...(target.provider ? { provider: target.provider } : { command: [...target.command!] }),
     ...(target.label ? { label: target.label.trim() } : {}),
@@ -155,10 +155,10 @@ export interface SendSetChange {
 export function applySendSet(config: SendConfig, request: Partial<SendSetRequest>): SendSetChange {
   const name = sendTargetName(request.name);
   const before = sendTargetOf(config, name);
-  if (request.add === true && before) throw new OpenArtifactsError('conflict', `There is a target ${name} already.`, { fix: 'Give this one another name, or change that one.' });
+  if (request.add === true && before) throw new OpenHandoffError('conflict', `There is a target ${name} already.`, { fix: 'Give this one another name, or change that one.' });
   const target = withKeptSecrets(sendTargetFrom(request.target), before);
   for (const setting of sendProviderOf(target.provider)?.settings ?? []) {
-    if (setting.required && !setting.secret && !sendSettingsOf(target)[setting.name]) throw new OpenArtifactsError('invalid_argument', `target.settings.${setting.name}: ${setting.label} is needed.`);
+    if (setting.required && !setting.secret && !sendSettingsOf(target)[setting.name]) throw new OpenHandoffError('invalid_argument', `target.settings.${setting.name}: ${setting.label} is needed.`);
   }
   // As the kept secrets: the person let agents send to that account or program, not to whatever the name stands for next.
   const agent = before?.agentMaySend === true;
@@ -189,7 +189,7 @@ export function sendSecretsOf(target: SendTargetConfig, env: NodeJS.ProcessEnv =
     }
     const value = kept === undefined ? '' : variable ? expandVariables(kept, env) : kept;
     if (value) secrets[name] = value;
-    else if (kept !== undefined) missing ??= `The variable ${variable} is not set where Open Artifacts runs.`;
+    else if (kept !== undefined) missing ??= `The variable ${variable} is not set where Open Handoff runs.`;
     else if (required) missing ??= `${label} is missing.`;
   }
   return { secrets, ...(missing ? { missing } : {}) };

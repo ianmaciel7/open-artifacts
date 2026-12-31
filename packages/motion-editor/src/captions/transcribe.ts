@@ -8,9 +8,9 @@
  */
 
 import { create } from 'zustand';
-import { applyTakeWords, spliceClipCaptions, type LaidItem } from '@openartifactsai/motion-core';
-import { announce } from '@openartifactsai/editor-kit';
-import { toast } from '@openartifactsai/ui';
+import { applyTakeWords, spliceClipCaptions, type LaidItem } from '@openhandoff/motion-core';
+import { announce } from '@openhandoff/editor-kit';
+import { toast } from '@openhandoff/ui';
 import { maybeSession } from '../host/session.ts';
 import { agentName } from '../stores/working.ts';
 import { useComments } from '../comments/comments.ts';

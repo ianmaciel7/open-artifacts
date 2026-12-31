@@ -87,7 +87,7 @@ The rest of the song:
   one or two long, quiet colors. Ukulele, glockenspiel, marimba, chip and whistling mark music as stock, and
   acoustic guitar comes out thin and sharp: leave them out unless someone asks (a guitar then at .25, below MIDI 70).
 - **A new score's band is dealt,** because left alone every film ends up as felt over pad. Take the fourth character
-  from the end of the film's id (the `<id>` in its `url`, `open-artifacts://artifact/<id>`; working standalone, the
+  from the end of the film's id (the `<id>` in its `url`, `open-handoff://artifact/<id>`; working standalone, the
   film folder's name), skipping dashes, read a digit as itself and a letter as a = 10 onwards, and take it modulo 8; if
   the mood clearly clashes with the result, step on to the next one that suits. The band decides what the chords sound
   like, what holds under them, and how they move, also beneath a voice and in the simple loop:

@@ -12,7 +12,7 @@ import type { Duplex } from 'node:stream';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
-import { LINK_API_PREFIX, STORE_ACTIONS } from '@openartifactsai/protocol';
+import { LINK_API_PREFIX, STORE_ACTIONS } from '@openhandoff/protocol';
 import { runStoreAction } from '../../type-server/src/store-sync.ts';
 import { AccessCache } from '../src/core/authz/access.ts';
 import { Catalog } from '../src/core/catalog/catalog.ts';
@@ -133,10 +133,10 @@ describe('a joined store pushed to a Node site', () => {
   };
 
   before(async () => {
-    dir = await mkdtemp(join(tmpdir(), 'open-artifacts-link-stores-'));
+    dir = await mkdtemp(join(tmpdir(), 'open-handoff-link-stores-'));
     const assets = join(dir, 'assets');
     await mkdir(join(assets, 'shell'), { recursive: true });
-    await writeFile(join(assets, 'shell', 'index.html'), '<!doctype html><script>window.boot=/*__OPEN_ARTIFACTS_BOOT__*/null;</script>');
+    await writeFile(join(assets, 'shell', 'index.html'), '<!doctype html><script>window.boot=/*__OPEN_HANDOFF_BOOT__*/null;</script>');
     let route: ReturnType<typeof dispatchByHost> | null = null;
     front = createServer((req, res) => (route ? route.request(req, res) : res.writeHead(503).end()));
     front.on('upgrade', (req, socket, head) => {

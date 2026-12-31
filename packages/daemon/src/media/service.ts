@@ -54,7 +54,7 @@ import {
   mediaSettingsOf,
   mediaTypeOf,
   mediaUnsupported,
-  OpenArtifactsError,
+  OpenHandoffError,
   splitOptions,
   speechChars,
   type ImageRequest,
@@ -99,8 +99,8 @@ import {
   type TranscriptRequest,
   type TranscriptResult,
   type TypeApiTask,
-} from '@openartifactsai/protocol';
-import { KEY_STORE_MESSAGE, SampleFailure, SampleLimiter, scrubKey } from '@openartifactsai/model-gateway';
+} from '@openhandoff/protocol';
+import { KEY_STORE_MESSAGE, SampleFailure, SampleLimiter, scrubKey } from '@openhandoff/model-gateway';
 import type { UsageLog } from '../models/usage.ts';
 import { MediaFailure, programOf, runMediaCommand, type MediaProgram } from './command.ts';
 import { applyMediaSet, mediaKeyOf, mediaLabelOf, mediaSourceFrom, mediaSourceName, mediaSourceView, readMedia, remoteOf, removeMediaSource, withMedia } from './config.ts';
@@ -116,7 +116,7 @@ import { clipInputs, clipUnits, degradeClip, finishClips, isClipRequest, namedCl
 
 /** How long what a source says it can do is kept, ms. */
 const DESCRIBE_KEEP_MS = 10 * 60_000;
-/** Where the person sets up a source: ours ({@link MEDIA_SETUP}), or the app's that carries Open Artifacts. */
+/** Where the person sets up a source: ours ({@link MEDIA_SETUP}), or the app's that carries Open Handoff. */
 const mediaSetup = (): string => personStep('settings', 'set up speech, transcription, image, music, sound-effect and video sources', MEDIA_SETUP);
 /** How long `describe` may take, ms. */
 const DESCRIBE_TIMEOUT_MS = 30_000;
@@ -392,7 +392,7 @@ export class MediaService {
         this.#o.log(`media: downloaded the provider package ${found.version} to ${found.entry}`);
       } catch (error) {
         throw new MediaFailure('upstream_error', `The media providers package could not be downloaded: ${(error as Error)?.message ?? error}`, {
-          fix: 'Check this computer reaches the npm registry, or set up a source that runs your own program (open-artifacts media add <name> --command …).',
+          fix: 'Check this computer reaches the npm registry, or set up a source that runs your own program (open-handoff media add <name> --command …).',
         });
       }
     }
@@ -625,7 +625,7 @@ export class MediaService {
       // A tool whose connector is missing or turned off, or that no connected app lends: said without starting anything.
       const toolProblem = source.tool ? toolSourceProblem(source, this.#o.tools) : null;
       if (toolProblem) return { ...named, available: false, reason: toolProblem };
-      const keyProblem = this.#keyProblem(named.source, source, ' where Open Artifacts runs');
+      const keyProblem = this.#keyProblem(named.source, source, ' where Open Handoff runs');
       if (keyProblem) return { ...named, available: false, reason: keyProblem };
       if (source.provider && options.install === false && !findProviders(this.#env)) {
         return { ...named, available: true, reason: 'The providers package is downloaded at the first call.' };
@@ -734,7 +734,7 @@ export class MediaService {
       const names = [...others, ...apps];
       throw new MediaFailure('no_source', `No source makes ${kind} on this computer.`, {
         fix: names.length
-          ? `Ask the person to make one of ${names.join(', ')} the ${kind} source (Settings → Models, or open-artifacts media use ${kind} <name>).`
+          ? `Ask the person to make one of ${names.join(', ')} the ${kind} source (Settings → Models, or open-handoff media use ${kind} <name>).`
           : `Ask the person to set one up. ${mediaSetup()}`,
       });
     }
@@ -852,7 +852,7 @@ export class MediaService {
       record('ok', { ...(result.model ? { model: result.model } : {}), units: this.#units(asked, result, inputs) });
       return result;
     } catch (error) {
-      const failure = error instanceof MediaFailure ? error : error instanceof OpenArtifactsError ? new MediaFailure('upstream_error', error.message) : new MediaFailure('upstream_error', String((error as Error)?.message ?? error));
+      const failure = error instanceof MediaFailure ? error : error instanceof OpenHandoffError ? new MediaFailure('upstream_error', error.message) : new MediaFailure('upstream_error', String((error as Error)?.message ?? error));
       const message = scrubKey(failure.message, key);
       record(failure.code, failure.detail ? { detail: scrubKey(failure.detail, key) } : {});
       if (failure.detail) this.#o.log(`media ${name} ${kind} ${context.artifactId} ${failure.code}: ${scrubKey(failure.detail, key).slice(-1000)}`);
@@ -876,7 +876,7 @@ export class MediaService {
     progress: (raw: unknown) => void,
     name: string,
   ): Promise<MediaResult> {
-    const dir = realpathSync(mkdtempSync(join(this.#o.tmpRoot ?? tmpdir(), 'open-artifacts-media-')));
+    const dir = realpathSync(mkdtempSync(join(this.#o.tmpRoot ?? tmpdir(), 'open-handoff-media-')));
     const link = this.#o.links?.open(dir, inputs.list);
     const signal = context.signal ?? new AbortController().signal;
     try {
@@ -922,7 +922,7 @@ export class MediaService {
     description: MediaSourceDescription,
     progress: (raw: unknown) => void,
   ): Promise<MediaResult> {
-    const dir = realpathSync(mkdtempSync(join(this.#o.tmpRoot ?? tmpdir(), 'open-artifacts-media-')));
+    const dir = realpathSync(mkdtempSync(join(this.#o.tmpRoot ?? tmpdir(), 'open-handoff-media-')));
     try {
       const { request: bare } = splitOptions(request, [name]);
       const owner = this.#o.artifactOf?.(context.artifactId)?.owner?.harness ?? null;
@@ -1198,7 +1198,7 @@ export class MediaService {
 
   /** `media.test` of a source that binds a tool: one short real call of the tool, its answer shown (nothing kept, no usage counted). */
   async #testTool(name: string, source: MediaSourceConfig, kind: MediaKind, request: Partial<MediaTestRequest>, description: MediaSourceDescription): Promise<MediaTestResult> {
-    const dir = realpathSync(mkdtempSync(join(this.#o.tmpRoot ?? tmpdir(), 'open-artifacts-media-')));
+    const dir = realpathSync(mkdtempSync(join(this.#o.tmpRoot ?? tmpdir(), 'open-handoff-media-')));
     try {
       const text = typeof request.text === 'string' && request.text.trim() ? request.text.trim().slice(0, 300) : 'This is a test of the speech source.';
       const asked: MediaRequest =
@@ -1270,7 +1270,7 @@ export class MediaService {
     const name = mediaSourceName(request.name);
     await this.#write((media) => {
       const next = removeMediaSource(media, name);
-      if (!next) throw new OpenArtifactsError('not_found', `No media source ${name}.`);
+      if (!next) throw new OpenHandoffError('not_found', `No media source ${name}.`);
       return { media: next, answer: null };
     });
     return { list: await this.list(), said: [`removed the media source ${name}`] };
@@ -1289,7 +1289,7 @@ export class MediaService {
     }
     const name = mediaSourceName(request.name);
     const source = config.sources[name];
-    if (!source) throw new OpenArtifactsError('not_found', `No media source ${name}.`);
+    if (!source) throw new OpenHandoffError('not_found', `No media source ${name}.`);
     return { name, source };
   }
 
@@ -1306,7 +1306,7 @@ export class MediaService {
   /** `media.test`: one short real call, its answer shown to the person (nothing is kept, no usage is counted). */
   async test(request: Partial<MediaTestRequest>): Promise<MediaTestResult> {
     const kind = request.kind;
-    if (!kind || !MEDIA_KINDS.includes(kind)) throw new OpenArtifactsError('invalid_argument', `kind: one of ${MEDIA_KINDS.join(', ')}.`);
+    if (!kind || !MEDIA_KINDS.includes(kind)) throw new OpenHandoffError('invalid_argument', `kind: one of ${MEDIA_KINDS.join(', ')}.`);
     const { name, source } = this.#sourceFor(request);
     if (!source.kinds.includes(kind)) return { ok: false, message: `${name} is not set to answer ${kind}.` };
     let key: string | undefined;

@@ -8,9 +8,9 @@
 import { uiText } from '../i18n/locale.ts';
 import { useCallback, useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import { Pause, Play } from 'lucide-react';
-import { cropApplies, videoOptions, type CanvasNote } from '@openartifactsai/design-core';
-import { cn } from '@openartifactsai/ui';
-import { useStillPicture } from '@openartifactsai/editor-kit/react';
+import { cropApplies, videoOptions, type CanvasNote } from '@openhandoff/design-core';
+import { cn } from '@openhandoff/ui';
+import { useStillPicture } from '@openhandoff/editor-kit/react';
 import { imageLook, reactStyle, svgPicture } from '../lib/note-look.ts';
 import { cropFrameStyle, cropPictureStyle } from '../lib/note-crop.ts';
 import { pictureSize, rememberPictureSize, usePictureSize } from '../services/picture-sizes.ts';

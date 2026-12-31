@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { RECUT_MODULE, RETYPED_MODULE } from '@openartifactsai/motion-core';
-import type { StageFilm } from '@openartifactsai/motion-stage';
+import { RECUT_MODULE, RETYPED_MODULE } from '@openhandoff/motion-core';
+import type { StageFilm } from '@openhandoff/motion-stage';
 import { escapeHtmlComment, standaloneFile, standaloneFilm, standaloneHtml } from '../src/standalone/html.ts';
 import type { StandaloneInput } from '../src/standalone/html.ts';
 

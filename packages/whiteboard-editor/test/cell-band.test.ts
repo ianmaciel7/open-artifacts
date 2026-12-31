@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { shapeFillForColor, tableFillPaint, type FillColor } from '@openartifactsai/whiteboard-core';
+import { shapeFillForColor, tableFillPaint, type FillColor } from '@openhandoff/whiteboard-core';
 import { cellBandColor } from '../src/elements/cell-band.ts';
 
 describe('the band of a tinted cell in forced colors', () => {

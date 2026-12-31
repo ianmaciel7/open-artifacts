@@ -7,14 +7,14 @@
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { Bot, Copy, Send, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { Button, IconButton, isComposingKey } from '@openartifactsai/ui';
+import { Button, IconButton, isComposingKey } from '@openhandoff/ui';
 import { watchComposerFocus } from '../services/composer-focus.ts';
 import { useView } from '../state/view.ts';
 import { session } from '../services/session.ts';
 import { useDocument } from '../state/document.ts';
 import { noteName } from '../lib/comment-anchors.ts';
 import { copyAgentRequest, selectedElements, sendToAgent, useAgent } from '../services/agent.ts';
-import { MOD } from '@openartifactsai/editor-kit';
+import { MOD } from '@openhandoff/editor-kit';
 import { selectionCounts, selectionSummary } from '../lib/selection.ts';
 
 /** What the request is about, in words. */

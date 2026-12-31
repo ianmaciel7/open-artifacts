@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'node:test';
-import { emptyCanvas } from '@openartifactsai/design-core';
+import { emptyCanvas } from '@openhandoff/design-core';
 import { boardWorkedIn, lockedUnder, menuTarget, type MenuPress } from '../src/lib/menu-press.ts';
 import { NO_SELECTION, selectionFrom, type ElementSelection, type Selection } from '../src/lib/selection.ts';
 import { shiftBoard, shiftElement } from '../src/services/selecting.ts';

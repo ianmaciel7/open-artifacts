@@ -5,7 +5,7 @@
  * its row or column went away.
  */
 
-import { tableColumns, type TableNode } from '@openartifactsai/slides-core';
+import { tableColumns, type TableNode } from '@openhandoff/slides-core';
 
 export type TableChange = 'addRow' | 'addColumn' | 'removeRow' | 'removeColumn';
 

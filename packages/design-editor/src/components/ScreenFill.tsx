@@ -6,7 +6,7 @@
 
 import { uiText } from '../i18n/locale.ts';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { toast } from '@openartifactsai/ui';
+import { toast } from '@openhandoff/ui';
 import { useDocument } from '../state/document.ts';
 import { useView } from '../state/view.ts';
 import { openScreen } from '../services/prototype.ts';

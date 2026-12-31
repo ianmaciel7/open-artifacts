@@ -18,7 +18,7 @@
  * what the page shows: it is read and written there, in its `style`.
  */
 
-import { attributeValue, elementChildren, hasDynamicStyle, parseStyle, serializeStyle, setAttribute, type HtmlElement, type Splice, type StyleDeclaration, type TemplateModel } from '@openartifactsai/dc';
+import { attributeValue, elementChildren, hasDynamicStyle, parseStyle, serializeStyle, setAttribute, type HtmlElement, type Splice, type StyleDeclaration, type TemplateModel } from '@openhandoff/dc';
 
 /** The two declarations a page background is written with. */
 export type PageFillProp = 'background' | 'background-color';

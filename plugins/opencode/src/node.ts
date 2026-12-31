@@ -2,9 +2,9 @@
  * Finding Node.js to start the daemon with. OpenCode is a Bun-compiled program: `process.execPath` is OpenCode itself,
  * which cannot run the daemon's script, so the kit's own start (which runs `process.execPath`) is replaced by
  * {@link spawnDaemon}, given to `createHarness({ daemon: { spawn } })`. It is only called when no daemon runs: one that
- * Open Artifacts Desktop or another app started is used as it is.
+ * Open Handoff Desktop or another app started is used as it is.
  *
- * Where Node is looked for, first found first: `$OPEN_ARTIFACTS_NODE`, this process when it is Node itself, `PATH`,
+ * Where Node is looked for, first found first: `$OPEN_HANDOFF_NODE`, this process when it is Node itself, `PATH`,
  * the person's login shell (an app started from the Dock or a launcher does not have the shell's `PATH`), then the
  * usual places Node is installed in. Each is asked its version: it must be 22.18 or later.
  */
@@ -12,14 +12,14 @@ import { execFileSync, spawn, type ChildProcess } from 'node:child_process';
 import { closeSync, existsSync, mkdirSync, openSync, readdirSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
-import type { DaemonStart } from '@openartifactsai/harness-kit';
+import type { DaemonStart } from '@openhandoff/harness-kit';
 
 /** The oldest Node.js the daemon runs on. */
 export const NODE_MIN = { major: 22, minor: 18, patch: 0 } as const;
 
 /** What {@link spawnDaemon} throws when there is no Node.js to start the daemon with. */
 export const NO_NODE_MESSAGE =
-  'Open Artifacts needs Node.js 22.18 or later to start its daemon, and none was found. Install Node.js, or set OPEN_ARTIFACTS_NODE to it.';
+  'Open Handoff needs Node.js 22.18 or later to start its daemon, and none was found. Install Node.js, or set OPEN_HANDOFF_NODE to it.';
 
 /** How long a candidate (or the login shell) may take to answer, ms. */
 const ASK_TIMEOUT_MS = 3000;
@@ -43,7 +43,7 @@ export interface FindNodeOptions {
   exists?: (path: string) => boolean;
 }
 
-/** The version a `node --version` printed, when it is one Open Artifacts runs on. */
+/** The version a `node --version` printed, when it is one Open Handoff runs on. */
 export function nodeVersionOk(output: string | null | undefined): boolean {
   const match = /^v?(\d+)\.(\d+)\.(\d+)/.exec(String(output ?? '').trim());
   if (!match) return false;
@@ -89,7 +89,7 @@ export function nodeCandidates(options: FindNodeOptions = {}): { first: string[]
   const self = options.self !== undefined ? options.self : process.versions.bun ? null : process.execPath;
 
   const first: string[] = [];
-  if (env.OPEN_ARTIFACTS_NODE) first.push(env.OPEN_ARTIFACTS_NODE);
+  if (env.OPEN_HANDOFF_NODE) first.push(env.OPEN_HANDOFF_NODE);
   if (self) first.push(self);
   const pathVar = env.PATH ?? env.Path ?? '';
   for (const dir of pathVar.split(windows ? ';' : ':')) if (dir) first.push(join(dir, exe));

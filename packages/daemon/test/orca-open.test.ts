@@ -12,7 +12,7 @@ import type { HostRun, HostRunResult } from '../src/host-starters.ts';
 import { ORCA_CONTEXT_ENV, automaticOpening, openPageInOrca, samePage } from '../src/orca-open.ts';
 import { systemBrowse } from '../src/harness.ts';
 
-const workspace = tempDir('open-artifacts-orca-ws-');
+const workspace = tempDir('open-handoff-orca-ws-');
 const VIEW = 'http://127.0.0.1:4801/a/art_board?lang=en';
 const ok = (result: unknown): HostRunResult => ({ ok: true, stdout: JSON.stringify({ ok: true, result }) });
 const refused = (code: string, message: string): HostRunResult => ({ ok: false, stdout: JSON.stringify({ ok: false, error: { code, message } }), stderr: '', message: 'Command failed' });
@@ -58,7 +58,7 @@ test('orca: a tab that shows the same artifact comes to the front; nothing new i
 
 test('orca: with no tab of the artifact, a new one is opened in front, in the agent\'s folder, without the terminal\'s variables', async () => {
   const { run, runs } = fake((args) => (args[1] === 'list' ? ok({ tabs: [] }) : ok({ tab: { browserPageId: 'page-1' } })));
-  const env: NodeJS.ProcessEnv = { ...BASE_ENV, OPEN_ARTIFACTS_BROWSER: 'orca', HOME: '/home/person' };
+  const env: NodeJS.ProcessEnv = { ...BASE_ENV, OPEN_HANDOFF_BROWSER: 'orca', HOME: '/home/person' };
   for (const name of ORCA_CONTEXT_ENV) env[name] = `stale-${name}`;
   assert.equal(await openPageInOrca({ workspace, viewUrl: VIEW }, { program: '/opt/orca', run, env }), true);
   assert.deepEqual(
@@ -131,38 +131,38 @@ test('orca: when Orca cannot list the tabs or open one, the answer is false and 
 test('orca: nothing runs when automatic opening is off, with no command line, for another address or folder', async () => {
   const { run, runs } = fake(() => ok({ tabs: [] }));
   for (const value of ['none', 'OFF', '0', 'false', ' none ']) {
-    assert.equal(await openPageInOrca({ workspace, viewUrl: VIEW }, { program: '/opt/orca', run, env: { ...BASE_ENV, OPEN_ARTIFACTS_BROWSER: value } }), false, value);
+    assert.equal(await openPageInOrca({ workspace, viewUrl: VIEW }, { program: '/opt/orca', run, env: { ...BASE_ENV, OPEN_HANDOFF_BROWSER: value } }), false, value);
   }
   assert.equal(await openPageInOrca({ workspace, viewUrl: VIEW }, { program: null, run, env: BASE_ENV }), false);
-  // The command line looked for: `OPEN_ARTIFACTS_ORCA=off` says not to use Orca.
-  assert.equal(await openPageInOrca({ workspace, viewUrl: VIEW }, { run, env: { ...BASE_ENV, OPEN_ARTIFACTS_ORCA: 'off' } }), false);
-  assert.equal(await openPageInOrca({ workspace, viewUrl: 'open-artifacts://artifact/art_board' }, { program: '/opt/orca', run, env: BASE_ENV }), false);
+  // The command line looked for: `OPEN_HANDOFF_ORCA=off` says not to use Orca.
+  assert.equal(await openPageInOrca({ workspace, viewUrl: VIEW }, { run, env: { ...BASE_ENV, OPEN_HANDOFF_ORCA: 'off' } }), false);
+  assert.equal(await openPageInOrca({ workspace, viewUrl: 'open-handoff://artifact/art_board' }, { program: '/opt/orca', run, env: BASE_ENV }), false);
   assert.equal(await openPageInOrca({ workspace, viewUrl: 'file:///etc/passwd' }, { program: '/opt/orca', run, env: BASE_ENV }), false);
   assert.equal(await openPageInOrca({ workspace: 'relative/folder', viewUrl: VIEW }, { program: '/opt/orca', run, env: BASE_ENV }), false);
   assert.equal(await openPageInOrca({ workspace: join(workspace, 'not-there'), viewUrl: VIEW }, { program: '/opt/orca', run, env: BASE_ENV }), false);
   assert.equal(runs.length, 0);
-  // `OPEN_ARTIFACTS_ORCA` names the command line.
-  assert.equal(await openPageInOrca({ workspace, viewUrl: VIEW }, { run, env: { ...BASE_ENV, OPEN_ARTIFACTS_ORCA: '/srv/bin/orca-ide' } }), true);
+  // `OPEN_HANDOFF_ORCA` names the command line.
+  assert.equal(await openPageInOrca({ workspace, viewUrl: VIEW }, { run, env: { ...BASE_ENV, OPEN_HANDOFF_ORCA: '/srv/bin/orca-ide' } }), true);
   assert.equal(runs[0]?.command, '/srv/bin/orca-ide');
 });
 
-test('orca: OPEN_ARTIFACTS_BROWSER says off, Orca only or the browser; off keeps the browser closed', () => {
+test('orca: OPEN_HANDOFF_BROWSER says off, Orca only or the browser; off keeps the browser closed', () => {
   assert.equal(automaticOpening({}), 'browser');
-  assert.equal(automaticOpening({ OPEN_ARTIFACTS_BROWSER: '' }), 'browser');
-  assert.equal(automaticOpening({ OPEN_ARTIFACTS_BROWSER: 'none' }), 'off');
-  assert.equal(automaticOpening({ OPEN_ARTIFACTS_BROWSER: 'False' }), 'off');
-  assert.equal(automaticOpening({ OPEN_ARTIFACTS_BROWSER: 'orca' }), 'orca');
-  assert.equal(automaticOpening({ OPEN_ARTIFACTS_BROWSER: 'Orca' }), 'orca');
-  assert.equal(automaticOpening({ OPEN_ARTIFACTS_BROWSER: 'firefox' }), 'browser');
-  const was = process.env.OPEN_ARTIFACTS_BROWSER;
-  process.env.OPEN_ARTIFACTS_BROWSER = ' none ';
+  assert.equal(automaticOpening({ OPEN_HANDOFF_BROWSER: '' }), 'browser');
+  assert.equal(automaticOpening({ OPEN_HANDOFF_BROWSER: 'none' }), 'off');
+  assert.equal(automaticOpening({ OPEN_HANDOFF_BROWSER: 'False' }), 'off');
+  assert.equal(automaticOpening({ OPEN_HANDOFF_BROWSER: 'orca' }), 'orca');
+  assert.equal(automaticOpening({ OPEN_HANDOFF_BROWSER: 'Orca' }), 'orca');
+  assert.equal(automaticOpening({ OPEN_HANDOFF_BROWSER: 'firefox' }), 'browser');
+  const was = process.env.OPEN_HANDOFF_BROWSER;
+  process.env.OPEN_HANDOFF_BROWSER = ' none ';
   try {
     // Refused before anything is spawned. (`orca` leaves the browser to other callers, a sign-in link say; agents'
     // pages skip it in `HarnessHub.show`, which `orca-open-daemon.test.ts` covers.)
     assert.equal(systemBrowse(VIEW), false);
   } finally {
-    if (was === undefined) delete process.env.OPEN_ARTIFACTS_BROWSER;
-    else process.env.OPEN_ARTIFACTS_BROWSER = was;
+    if (was === undefined) delete process.env.OPEN_HANDOFF_BROWSER;
+    else process.env.OPEN_HANDOFF_BROWSER = was;
   }
 });
 

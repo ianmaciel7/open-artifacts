@@ -5,7 +5,7 @@
  */
 
 import { uiText } from '../i18n/locale.ts';
-import { capitalizeFirstLetter, highlighterPalette, inkColorHex, inkPalette, isCustomInkColor, type HexColor, type InkColor } from '@openartifactsai/whiteboard-core';
+import { capitalizeFirstLetter, highlighterPalette, inkColorHex, inkPalette, isCustomInkColor, type HexColor, type InkColor } from '@openhandoff/whiteboard-core';
 import { DEFAULT_INK_LABEL } from './color-rows.ts';
 import { isMarkerSlot, readInk, type PenKit, type PenSlot } from './pen-kit.ts';
 import type { ToolName } from './tools.ts';

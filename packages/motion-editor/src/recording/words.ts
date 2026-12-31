@@ -1,4 +1,4 @@
-import { MAX_FILM_SECONDS, type FacePlace, type FrameSize } from '@openartifactsai/motion-core';
+import { MAX_FILM_SECONDS, type FacePlace, type FrameSize } from '@openhandoff/motion-core';
 import { uiText } from '../i18n/labels.ts';
 import { movedTo, resizedTo } from '../laid/words.ts';
 export const RECORD = uiText('Record');

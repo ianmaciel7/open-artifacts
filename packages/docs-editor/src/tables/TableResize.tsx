@@ -1,6 +1,6 @@
 /** A vertical handle midway along the visible right edge scales all columns together. */
-import { Tip } from '@openartifactsai/editor-kit/react';
-import { uiFormat, uiText } from '@openartifactsai/ui/language';
+import { Tip } from '@openhandoff/editor-kit/react';
+import { uiFormat, uiText } from '@openhandoff/ui/language';
 import { TableMap } from 'prosemirror-tables';
 import { type PointerEvent as ReactPointerEvent, type ReactNode, useEffect, useRef, useState } from 'react';
 import { AUTO_COLUMN, scaleColumns, snapWidth, widthAtEdge } from './fit.ts';

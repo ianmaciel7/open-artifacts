@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { Dataset, LoadFailure, LoadResult, PollClock, ToolCall } from '@openartifactsai/data-core';
+import type { Dataset, LoadFailure, LoadResult, PollClock, ToolCall } from '@openhandoff/data-core';
 import { connectorMissing, connectorReauthenticationRequired } from '../src/data/queries.ts';
 import { createLiveDatasetStore } from '../src/data/query-store.ts';
 import { createRereadAllowance } from '../src/data/sheet-rereads.ts';

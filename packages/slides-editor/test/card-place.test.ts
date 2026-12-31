@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { compileSlide, makeLayout, type Rect } from '@openartifactsai/slides-core';
+import { compileSlide, makeLayout, type Rect } from '@openhandoff/slides-core';
 import { awaitsContent, placeFrame, wholeSlide, type SlideObject } from '../src/lib/card-place.ts';
 
 const rect = (x: number, y: number, w: number, h: number): Rect => ({ x, y, w, h });
@@ -14,7 +14,7 @@ describe('where an artifact goes on a slide', () => {
     assert.equal(awaitsContent(makeLayout('blank', 'a')), true);
     assert.equal(awaitsContent(slideOf('<p></p><div><h2> </h2><img alt=""></div><div style="position:absolute;left:10px;top:10px;width:90px;height:90px"></div>')), true);
     assert.equal(awaitsContent(makeLayout('title', 'a')), false);
-    assert.equal(awaitsContent(slideOf('<div data-artifact="open-artifacts://artifact/art_a1234567890"><p></p></div>')), false);
+    assert.equal(awaitsContent(slideOf('<div data-artifact="open-handoff://artifact/art_a1234567890"><p></p></div>')), false);
     assert.equal(awaitsContent(slideOf('<hr>')), false);
   });
 

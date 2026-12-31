@@ -1,7 +1,7 @@
 import { uiText } from '../i18n/labels.ts';
-import type { DocumentValue } from '@openartifactsai/live-store';
+import type { DocumentValue } from '@openhandoff/live-store';
 import { create } from 'zustand';
-import { toast } from '@openartifactsai/ui';
+import { toast } from '@openhandoff/ui';
 import {
   assetDocumentPath,
   CLIP_MUSIC_MODULE,
@@ -17,7 +17,7 @@ import {
   tagPreview,
   type FilmAsset,
   type FileInterval,
-} from '@openartifactsai/motion-core';
+} from '@openhandoff/motion-core';
 import { filmSource, storedFilmDocuments, writeStoredFilmDocuments } from '../host/live-film.ts';
 import { maybeSession } from '../host/session.ts';
 import { useWorking } from '../stores/working.ts';
@@ -214,7 +214,7 @@ async function produce(plan: CopyPlan, signal: AbortSignal): Promise<void> {
   const original = originalFile(plan.ref);
   const assets = maybeSession()?.assets;
   if (!original || !assets) return;
-  const { readVideoFile, convertVideoPart } = await import('@openartifactsai/motion-export');
+  const { readVideoFile, convertVideoPart } = await import('@openhandoff/motion-export');
   const facts = await readVideoFile(original, { signal });
   const ratio = Math.min(1, 720 / Math.min(facts.width, facts.height));
   const from = plan.span.at;

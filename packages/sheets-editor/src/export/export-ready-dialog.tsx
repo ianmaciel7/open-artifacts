@@ -1,4 +1,4 @@
-import type { NotCarriedOver } from '@openartifactsai/sheets-core';
+import type { NotCarriedOver } from '@openhandoff/sheets-core';
 import { Dialog } from '../kit/dialog.tsx';
 import { Icon } from '../kit/icon.tsx';
 import type { IconName } from '../kit/icon.tsx';
@@ -8,7 +8,7 @@ import * as ReactDOM from 'react-dom';
 import { InFormatMenuContext } from '../ui/toolbar-tooltip.tsx';
 import { zoomOfKeyPress } from '../keys/key-press.ts';
 import { useUiWindow } from '../kit/theme.tsx';
-import { isComposingKey } from '@openartifactsai/ui/keys';
+import { isComposingKey } from '@openhandoff/ui/keys';
 import { jsxs } from 'react/jsx-runtime';
 import { ExcelFileIcon } from '../import/file-sources.tsx';
 import { translateMessage } from '../i18n/messages.ts';

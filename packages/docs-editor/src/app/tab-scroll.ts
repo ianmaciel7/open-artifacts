@@ -7,7 +7,7 @@
  * A place is the blocks at the top of the window, by their ids, so it holds when the text above them changes. This
  * browser tab's own place comes first, then the one last read in this browser. An editor inside a card keeps neither.
  */
-import { editorInCard, storedJson } from '@openartifactsai/editor-kit';
+import { editorInCard, storedJson } from '@openhandoff/editor-kit';
 
 /** How long a tab may take to draw its kept place. */
 const SETTLE_MS = 5000;
@@ -106,7 +106,7 @@ export function returnToThisScroll(scroller: HTMLElement, tab: string): void {
 export function keepTabScroll(scroller: HTMLElement, page: HTMLElement, artifactId: string | null | undefined, tab: string): () => void {
   if (asked?.tab !== tab) asked = null;
   const inCard = editorInCard();
-  const placesIn = (storage: () => Storage) => storedJson<Places>(`open-artifacts:tab-scroll:${artifactId}`, readPlaces, storage);
+  const placesIn = (storage: () => Storage) => storedJson<Places>(`open-handoff:tab-scroll:${artifactId}`, readPlaces, storage);
   const stores = artifactId && !inCard ? [placesIn(() => globalThis.sessionStorage), placesIn(() => globalThis.localStorage)] : [];
   const kept = () => stores.map(store => store.read()?.[tab]).find(place => place) ?? [];
   const asking = asked ? asked.place ?? kept() : [];

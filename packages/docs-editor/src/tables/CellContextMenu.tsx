@@ -1,6 +1,6 @@
 /** The cell menu a right-click or the Menu key opens inside a table. */
-import { announce } from '@openartifactsai/editor-kit';
-import { uiFormat } from '@openartifactsai/ui/language';
+import { announce } from '@openhandoff/editor-kit';
+import { uiFormat } from '@openhandoff/ui/language';
 import { type ReactNode, useEffect } from 'react';
 import { focusTextIfLost } from '../editor/focus-keys.ts';
 import { useEditor } from '../editor/format.ts';

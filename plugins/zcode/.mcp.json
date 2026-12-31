@@ -1,8 +1,8 @@
 {
   "mcpServers": {
-    "open-artifacts": {
+    "open-handoff": {
       "command": "node",
-      "args": ["${CLAUDE_PLUGIN_ROOT}/skills/open-artifacts/scripts/open-artifacts.mjs", "mcp", "--harness", "zcode"]
+      "args": ["${CLAUDE_PLUGIN_ROOT}/skills/open-handoff/scripts/open-handoff.mjs", "mcp", "--harness", "zcode"]
     }
   }
 }

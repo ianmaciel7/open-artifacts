@@ -3,7 +3,7 @@
 日常使用见[桌面版发布](../../apps/desktop/RELEASING.zh-CN.md#隔离的签名-mac)。
 以下步骤供发布维护者使用。公开 PR 仍由 GitHub 托管机器执行。
 
-1. 在 Apple 芯片 Mac 上创建私有目录 `~/.open-artifacts-release/runner`，权限为 0700。
+1. 在 Apple 芯片 Mac 上创建私有目录 `~/.open-handoff-release/runner`，权限为 0700。
    把已验证签名的 [Lume](https://cua.ai/docs/lume/quickstart) 放入 `bin/lume.app`，
    将审查过的 `arm.mjs` 复制到私有目录。启动器需要 Node、GitHub CLI、SSH 以及管理本仓库 Runner
    和变量的权限。GitHub 登录仅保留在宿主机，禁止从工作流任务启动此脚本。

@@ -1,5 +1,5 @@
 /**
- * `open-artifacts media …`: the sources that make speech, transcripts, pictures, music, sound effects and video for artifacts (`models.json`'s
+ * `open-handoff media …`: the sources that make speech, transcripts, pictures, music, sound effects and video for artifacts (`models.json`'s
  * `media`), from the command line, the same as Settings → Models on the home page.
  *
  *   media [list] [--json]                                   who answers each kind, the sources, the providers package
@@ -38,7 +38,7 @@ import {
   type MediaListResponse,
   type MediaSourceConfig,
   type MediaTestResult,
-} from '@openartifactsai/protocol';
+} from '@openhandoff/protocol';
 import type { PersonAct } from './agent-session.ts';
 import { placeName } from './person-step.ts';
 import { toolSourceLentLimit } from './media/tool-source.ts';
@@ -59,18 +59,18 @@ export interface MediaCommandIo {
 
 const M = MEDIA_LIBRARY_ROUTES;
 
-export const MEDIA_USAGE = `open-artifacts media [list] [--json]                  who makes speech, transcripts, pictures, music, sound effects and video
-open-artifacts media add <name> --provider <p> [--kinds speech,transcript,image] [--key-env NAME | --key-stdin]
+export const MEDIA_USAGE = `open-handoff media [list] [--json]                  who makes speech, transcripts, pictures, music, sound effects and video
+open-handoff media add <name> --provider <p> [--kinds speech,transcript,image] [--key-env NAME | --key-stdin]
                      [--base-url URL] [--model M] [--voice V] [--label L] [--default]   a source of the providers package
-open-artifacts media add <name> --kinds <kinds> [--key-env NAME | --key-stdin] [--label L] [--default] -- <program> [args…]
+open-handoff media add <name> --kinds <kinds> [--key-env NAME | --key-stdin] [--label L] [--default] -- <program> [args…]
                                                       a source that runs your own program
-open-artifacts media add <name> --server <connector> --tool <tool> [--kinds <kinds>] [--preset P | --map-file F] [--label L] [--default]
+open-handoff media add <name> --server <connector> --tool <tool> [--kinds <kinds>] [--preset P | --map-file F] [--label L] [--default]
                                                       a source that calls one tool of a connector (or host:<name>)
-open-artifacts media tools [<connector>] [--json]     the connectors' tools a source can bind, and the shipped mappings
-open-artifacts media use <kind> <name>|harness:<app>|none   the source of a kind (speech, transcript, image, music, sfx, video)
-open-artifacts media prefer <kind> app|source         the agent app's own tool first (the default), or always your source
-open-artifacts media remove <name> | limit <kind> <n> [--daily] | install
-open-artifacts media test <name> [--kind <kind>] [--text <words>] [--out <file>]   one short real call`;
+open-handoff media tools [<connector>] [--json]     the connectors' tools a source can bind, and the shipped mappings
+open-handoff media use <kind> <name>|harness:<app>|none   the source of a kind (speech, transcript, image, music, sfx, video)
+open-handoff media prefer <kind> app|source         the agent app's own tool first (the default), or always your source
+open-handoff media remove <name> | limit <kind> <n> [--daily] | install
+open-handoff media test <name> [--kind <kind>] [--text <words>] [--out <file>]   one short real call`;
 
 function take(args: string[], name: string): string | undefined {
   const i = args.indexOf(`--${name}`);
@@ -126,9 +126,9 @@ export function mediaListText(list: MediaListResponse): string {
       lines.push(`  ${s.name}: ${s.label}, ${what}, ${s.kinds.join('/')}, ${key}${s.remote ? ', sends to a service' : ', on this computer'}`);
     }
   } else {
-    lines.push(`No media sources yet. Add one: open-artifacts media add <name> --provider <p> --key-env <VAR>, or in ${placeName('settings', 'Settings → Models on the home page')}.`);
+    lines.push(`No media sources yet. Add one: open-handoff media add <name> --provider <p> --key-env <VAR>, or in ${placeName('settings', 'Settings → Models on the home page')}.`);
   }
-  for (const s of list.suggestions) lines.push(`Suggestion: $${s.env} is set; open-artifacts media add ${s.provider} --provider ${s.provider} --key-env ${s.env} would make ${s.label} answer ${s.kind}.`);
+  for (const s of list.suggestions) lines.push(`Suggestion: $${s.env} is set; open-handoff media add ${s.provider} --provider ${s.provider} --key-env ${s.env} would make ${s.label} answer ${s.kind}.`);
   lines.push('');
   lines.push(
     list.package.available
@@ -149,7 +149,7 @@ export function mediaToolsText(answer: MediaToolsResponse): string {
   }
   lines.push('');
   lines.push(`Shipped mappings: ${answer.presets.map((p) => `${p.name} (tool ${p.tool}${p.waits?.length ? `, then asks ${p.waits.join(', ')} until done` : ''}, ${p.kinds.join('/')})`).join(', ')}`);
-  lines.push('Bind one: open-artifacts media add <name> --server <connector> --tool <tool> [--preset <mapping> | --map-file <file.json>]');
+  lines.push('Bind one: open-handoff media add <name> --server <connector> --tool <tool> [--preset <mapping> | --map-file <file.json>]');
   return lines.join('\n');
 }
 
@@ -218,7 +218,7 @@ export async function mediaCommand(sub: string | undefined, io: MediaCommandIo):
     return;
   }
   if (sub === 'help' || sub === '--help' || sub === '-h') return io.out(MEDIA_USAGE);
-  io.personOnly('media-sources', `open-artifacts media ${sub} ${args.join(' ')}`.trim());
+  io.personOnly('media-sources', `open-handoff media ${sub} ${args.join(' ')}`.trim());
   switch (sub) {
     case 'tools': {
       const json = has(args, 'json');

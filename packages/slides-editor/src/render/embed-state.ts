@@ -1,4 +1,4 @@
-import type { EmbedNode, Slide } from '@openartifactsai/slides-core';
+import type { EmbedNode, Slide } from '@openhandoff/slides-core';
 import { playOrder } from '../services/click-triggers.ts';
 
 /** The data of the `message` event an embedded page gets: numbers only. */
@@ -27,15 +27,15 @@ export function embedState(node: EmbedNode, playing: number | undefined, resting
 /** What an exported file marks an embedded page with, for its player to know what to tell it. */
 export function embedMarks(node: EmbedNode): Record<string, string> {
   return {
-    ...(node.origin !== undefined ? { openArtifactsSteps: '' } : {}),
-    ...(node.sceneNumber !== undefined ? { openArtifactsScene: String(node.sceneNumber) } : {}),
+    ...(node.origin !== undefined ? { openHandoffSteps: '' } : {}),
+    ...(node.sceneNumber !== undefined ? { openHandoffScene: String(node.sceneNumber) } : {}),
   };
 }
 
 /** What the player of an exported file tells a page with these marks. This function travels inside the file. */
 export function pageState(marks: Readonly<Partial<Record<string, string>>>, step: number): EmbedState | null {
   const state: EmbedState = {};
-  if (marks.openArtifactsSteps !== undefined) state.step = step;
-  if (marks.openArtifactsScene !== undefined) state.scene = Number(marks.openArtifactsScene);
+  if (marks.openHandoffSteps !== undefined) state.step = step;
+  if (marks.openHandoffScene !== undefined) state.scene = Number(marks.openHandoffScene);
   return Object.keys(state).length ? state : null;
 }

@@ -1,7 +1,7 @@
 import { createElement, useSyncExternalStore, type ReactElement } from 'react';
 import { Undo2 } from 'lucide-react';
-import { ToolButton } from '@openartifactsai/editor-kit/react';
-import { Menu, MenuItem } from '@openartifactsai/ui';
+import { ToolButton } from '@openhandoff/editor-kit/react';
+import { Menu, MenuItem } from '@openhandoff/ui';
 import { redo, undo, useUndo } from '../engine/undo.ts';
 import { NOTHING_TO_REDO, NOTHING_TO_UNDO, REDO, UNDO } from '../engine/words.ts';
 import { editingShown, useWorking } from '../stores/working.ts';

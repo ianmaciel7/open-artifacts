@@ -1,7 +1,7 @@
 /** An empty frame accepts a drop. Replacing an existing picture or clip takes Alt. */
 import { uiText } from '../../i18n/locale.ts';
 import { useEffect, useRef, useState, type DragEvent } from 'react';
-import { isLocked, nodeAt, rotationOf } from '@openartifactsai/slides-core';
+import { isLocked, nodeAt, rotationOf } from '@openhandoff/slides-core';
 import { isPlaceable, isVideoFile, placeFiles, replaceImage } from '../../services/assets.ts';
 import { editableEntry } from '../../services/commands.ts';
 import { isVideoMedia } from '../../lib/media-words.ts';

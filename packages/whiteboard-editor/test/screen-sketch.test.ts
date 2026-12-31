@@ -6,7 +6,7 @@
 
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { BOARD_THEME_COLORS, DRAWING_LOOK_TONES, SCREEN_SKETCH_REASONS, parseBoardContent, type ImageElement } from '@openartifactsai/whiteboard-core';
+import { BOARD_THEME_COLORS, DRAWING_LOOK_TONES, SCREEN_SKETCH_REASONS, parseBoardContent, type ImageElement } from '@openhandoff/whiteboard-core';
 import { describeElement, describeElementKind } from '../src/elements/describe.ts';
 import { elementWords } from '../src/find/page-words.ts';
 import { styleMenuDrawings } from '../src/lib/style-menu.ts';

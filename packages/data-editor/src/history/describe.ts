@@ -15,7 +15,7 @@ import {
   getCollectionPath,
   getDocumentId,
   type UnknownRecord,
-} from '@openartifactsai/data-core';
+} from '@openhandoff/data-core';
 
 export const VERSIONS_LABEL = uiText('Versions');
 export const NO_VERSIONS_MESSAGE = uiText('Versions are saved automatically as the artifact is edited.');

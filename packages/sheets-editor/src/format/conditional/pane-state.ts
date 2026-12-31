@@ -15,7 +15,7 @@ import type {
   RuleInIds,
   SheetId,
   TestedCell,
-} from '@openartifactsai/sheets-core';
+} from '@openhandoff/sheets-core';
 import { withNoEffects } from '../../state/transitions.ts';
 import { conditionalRulesOfPane } from '../../state/queries.ts';
 import { closeSidePane } from '../../chips/dropdowns.ts';

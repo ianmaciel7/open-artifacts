@@ -4,7 +4,7 @@
  * behind it. Boxes are in slide coordinates.
  */
 
-import type { Rect } from '@openartifactsai/slides-core';
+import type { Rect } from '@openhandoff/slides-core';
 import type { Axis, Gap } from './distances.ts';
 
 /** A box that stays where it is. `inside` is the painted container it belongs to. */

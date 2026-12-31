@@ -4,9 +4,9 @@
  * The change is kept in `recolored.json`, as a palette pick is.
  */
 
-import { announce } from '@openartifactsai/editor-kit';
-import { toast } from '@openartifactsai/ui';
-import { MAX_MODULES, RECOLORED_MODULE, collectSourceColors, decodeFilm, filmSources, parseRecoloredRecord, recordVersion, serializeRecoloredRecord, withBaseColor, type RecoloredColor } from '@openartifactsai/motion-core';
+import { announce } from '@openhandoff/editor-kit';
+import { toast } from '@openhandoff/ui';
+import { MAX_MODULES, RECOLORED_MODULE, collectSourceColors, decodeFilm, filmSources, parseRecoloredRecord, recordVersion, serializeRecoloredRecord, withBaseColor, type RecoloredColor } from '@openhandoff/motion-core';
 import { create } from 'zustand';
 import { useCameUp } from '../engine/came-up.ts';
 import { pushUndo } from '../engine/undo.ts';

@@ -1,0 +1,50 @@
+# This fork only. Builds the Cloudflare host of a pull request. This job runs the pull request's code, so it gets no
+# secret; fork-preview.yml publishes what it uploads. Off until the variable PREVIEW_ENABLED=true (.github/fork/PREVIEW.md).
+name: Preview build (fork)
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: preview-build-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    if: >-
+      vars.PREVIEW_ENABLED == 'true' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            deploy/cloudflare/package-lock.json
+      - run: |
+          npm ci
+          npm run build
+          cd deploy/cloudflare
+          npm ci
+          npm run build
+      - uses: actions/upload-artifact@v7
+        with:
+          name: preview-dist
+          path: |
+            deploy/cloudflare/dist/site
+            deploy/cloudflare/dist/assets
+          include-hidden-files: true
+          retention-days: 1
+          if-no-files-found: error

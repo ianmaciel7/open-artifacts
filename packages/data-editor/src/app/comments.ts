@@ -26,9 +26,9 @@
  */
 
 import { uiFormat, uiText } from '../i18n/locale.ts';
-import { toast } from '@openartifactsai/ui';
-import { isComposingKey } from '@openartifactsai/ui/keys';
-import { canSendComment, createComments, openMessageCount, type AnnotatePress } from '@openartifactsai/editor-kit';
+import { toast } from '@openhandoff/ui';
+import { isComposingKey } from '@openhandoff/ui/keys';
+import { canSendComment, createComments, openMessageCount, type AnnotatePress } from '@openhandoff/editor-kit';
 import { maybeSession } from '../services/session.ts';
 import { onShellCommand, setShellReport } from '../services/shell.ts';
 import { opensPanel, showPanelOf } from '../page/tabs.ts';

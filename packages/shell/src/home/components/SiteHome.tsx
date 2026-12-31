@@ -1,5 +1,5 @@
 /**
- * A site's home page: the library page (`@openartifactsai/library-page`'s `ArtifactsPage`, as on the daemon's own home
+ * A site's home page: the library page (`@openhandoff/library-page`'s `ArtifactsPage`, as on the daemon's own home
  * page, DSH and Desktop) on the site's Library API (site-library.ts), under the site's name, with its Artifacts and
  * Settings tabs for a person who is signed in. The site adds, in the heading's tools, Upload (a .zip also drops on the
  * library) and the account (Sign in for a visitor); the upload's progress or refusal at the bottom of the window; its
@@ -17,7 +17,7 @@ import {
   usePage,
   type PageEnv,
   type PageFolder,
-} from '@openartifactsai/library-page';
+} from '@openhandoff/library-page';
 import { ExternalLink, LogIn, TriangleAlert, Upload, X } from 'lucide-react';
 import { useRef, useState, useSyncExternalStore, type DragEvent, type ReactNode } from 'react';
 import { subscribeLibraryEvents } from '../../lib/api.ts';

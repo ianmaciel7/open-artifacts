@@ -3,8 +3,8 @@
  * redraw the film on show. One film at a time: a load replaces the one before.
  */
 
-import type { StageFilm, StageMeta } from '@openartifactsai/motion-stage';
-import { playSeconds } from '@openartifactsai/motion-core';
+import type { StageFilm, StageMeta } from '@openhandoff/motion-stage';
+import { playSeconds } from '@openhandoff/motion-core';
 import { StageController, type FrameMessage } from '../engine/stage-controller.ts';
 import { PREVIEW_STAGE_TITLE } from '../engine/words.ts';
 

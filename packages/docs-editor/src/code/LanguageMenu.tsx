@@ -1,6 +1,6 @@
 /** A code block's language, and the menu it is changed with: detect it, the languages that are drawn, then the rest. */
-import { ChromeMenu, ChromeMenuItem, ChromeMenuSeparator } from '@openartifactsai/editor-kit/react';
-import { uiFormat, uiText } from '@openartifactsai/ui/language';
+import { ChromeMenu, ChromeMenuItem, ChromeMenuSeparator } from '@openhandoff/editor-kit/react';
+import { uiFormat, uiText } from '@openhandoff/ui/language';
 import { Network, Sigma, StickyNote, TableProperties } from 'lucide-react';
 import { Fragment, type ReactNode, useEffect, useRef } from 'react';
 import { CODE_LANGUAGES, type LiveKind, findLanguage, liveKind } from './languages.ts';

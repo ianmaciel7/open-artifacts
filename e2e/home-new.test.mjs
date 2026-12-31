@@ -18,7 +18,7 @@ import http from 'node:http';
 import net from 'node:net';
 import path from 'node:path';
 import { after, before, describe, it } from 'node:test';
-import { createHarness } from '@openartifactsai/harness-kit';
+import { createHarness } from '@openhandoff/harness-kit';
 import { findChrome, launch } from './lib/browser.mjs';
 import { HOME_READY, NEW, newItem } from './lib/home.mjs';
 import { until } from './lib/http.mjs';
@@ -26,9 +26,9 @@ import { browserOff, removeTmp, repoRoot, tmpDir } from './lib/target.mjs';
 
 const T = { timeout: 90000 };
 /** The command line from source, as an agent's app runs it. */
-const CLI = path.join(repoRoot, 'packages', 'daemon', 'src', 'bin', 'open-artifacts.ts');
+const CLI = path.join(repoRoot, 'packages', 'daemon', 'src', 'bin', 'open-handoff.ts');
 /** The Shell framed the artifact's page, and the empty state is not shown. */
-const IN_EDITOR = "location.pathname.startsWith('/a/') && !!document.querySelector('iframe[name=\"open-artifacts-shell\"]:not([inert])') && !document.querySelector('[data-testid=empty-artifact]')";
+const IN_EDITOR = "location.pathname.startsWith('/a/') && !!document.querySelector('iframe[name=\"open-handoff-shell\"]:not([inert])') && !document.querySelector('[data-testid=empty-artifact]')";
 /** The Shell's save indicator: '' once nothing waits to be saved. */
 const SAVE_STATE = "[...document.querySelectorAll('header [data-shell-save-state]')].map(e => e.dataset.shellSaveState).join(',')";
 /** A button (or menu item) by its visible text or its aria-label. */
@@ -141,16 +141,16 @@ describe('making an artifact without an agent', { skip: skip() }, () => {
     ctx.home = path.join(tmp, 'home');
     ctx.workspace = path.join(tmp, 'home-workspace');
     fs.mkdirSync(ctx.home, { recursive: true });
-    // The home page creates in the home workspace: here, not ~/OpenArtifacts.
+    // The home page creates in the home workspace: here, not ~/OpenHandoff.
     fs.writeFileSync(path.join(ctx.home, 'settings.json'), JSON.stringify({ homeWorkspace: ctx.workspace }));
-    for (const name of ['OPEN_ARTIFACTS_EXTRA_TYPES', 'OPEN_ARTIFACTS_SHELL_DIR', 'OPEN_ARTIFACTS_HOME_DIR', 'OPEN_ARTIFACTS_REMOTE', 'OPEN_ARTIFACTS_REMOTE_TOKEN', 'OPEN_ARTIFACTS_HARNESS', 'OPEN_ARTIFACTS_SESSION', 'OPEN_ARTIFACTS_TRUST_PROJECTS']) delete process.env[name];
+    for (const name of ['OPEN_HANDOFF_EXTRA_TYPES', 'OPEN_HANDOFF_SHELL_DIR', 'OPEN_HANDOFF_HOME_DIR', 'OPEN_HANDOFF_REMOTE', 'OPEN_HANDOFF_REMOTE_TOKEN', 'OPEN_HANDOFF_HARNESS', 'OPEN_HANDOFF_SESSION', 'OPEN_HANDOFF_TRUST_PROJECTS']) delete process.env[name];
     const port = await freePort();
     Object.assign(process.env, {
-      OPEN_ARTIFACTS_HOME: ctx.home,
-      OPEN_ARTIFACTS_USER_TYPES: path.join(tmp, 'types'),
-      OPEN_ARTIFACTS_INSTALLED_TYPES: path.join(tmp, 'installed-types'),
-      OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmp, 'servers'),
-      OPEN_ARTIFACTS_PORT: String(port),
+      OPEN_HANDOFF_HOME: ctx.home,
+      OPEN_HANDOFF_USER_TYPES: path.join(tmp, 'types'),
+      OPEN_HANDOFF_INSTALLED_TYPES: path.join(tmp, 'installed-types'),
+      OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmp, 'servers'),
+      OPEN_HANDOFF_PORT: String(port),
     });
     const { startDaemon } = await import('../packages/daemon/src/daemon.ts');
     ctx.daemon = await startDaemon({ port, idleMs: 0, quiet: true, browse: null });
@@ -186,16 +186,16 @@ describe('making an artifact without an agent', { skip: skip() }, () => {
   });
 
   it("the installed version's notes are no panel: a dot on the version beside the title, until the changelog was opened", T, async () => {
-    const DOT = "document.querySelector('[data-testid=open-artifacts-version] .oa-version-dot')";
-    const news = "document.querySelector('[data-testid=open-artifacts-version]')?.dataset.news";
+    const DOT = "document.querySelector('[data-testid=open-handoff-version] .oa-version-dot')";
+    const news = "document.querySelector('[data-testid=open-handoff-version]')?.dataset.news";
     const page = await loadHome();
     try {
       // The browser keeps what was seen per origin: start as a person who never opened the changelog.
-      await page.evaluate("localStorage.removeItem('open-artifacts.changelog.seen')");
+      await page.evaluate("localStorage.removeItem('open-handoff.changelog.seen')");
       await page.reload();
       assert.ok(await page.waitFor(`${news} === 'true' && !!${DOT}`, 20000), `no dot: ${await page.evaluate("document.querySelector('.oa-heading')?.outerHTML")}`);
       assert.equal(await page.evaluate("document.querySelectorAll('.oa-page .oau-panel').length"), 0, 'nothing at the top of the page announces the version');
-      await clickOn(page, '[data-testid=open-artifacts-version]');
+      await clickOn(page, '[data-testid=open-handoff-version]');
       assert.ok(await page.waitFor("!!document.querySelector('.oa-changelog .oa-release')", 10000), 'the changelog opens');
       await clickOn(page, '.oa-dialog-actions button[data-primary=true]');
       assert.ok(await page.waitFor(`!document.querySelector('.oa-changelog') && ${news} === 'false' && !${DOT}`, 10000), 'the dot is gone once the changelog was opened');
@@ -292,16 +292,16 @@ describe('making an artifact without an agent', { skip: skip() }, () => {
     assert.match(waiting[0].text, /^\[Artifact (comment|edit request) sent to agent\]/);
     // Later, a session adopts the doc: its result carries the comment, once.
     const caller = { harness: 'e2e-agent', session: 'takes-the-doc', workspace: ctx.workspace };
-    const adopted = await ctx.daemon.tools.call('Artifact', { action: 'adopt', url: `open-artifacts://artifact/${id}` }, caller);
+    const adopted = await ctx.daemon.tools.call('Artifact', { action: 'adopt', url: `open-handoff://artifact/${id}` }, caller);
     assert.equal(adopted.error, undefined, JSON.stringify(adopted.error));
     assert.equal(adopted.messages?.length, 1, JSON.stringify(adopted.messages));
-    assert.match(adopted.messages[0], /^\[Open Artifacts\] The person made .* it is yours now/);
+    assert.match(adopted.messages[0], /^\[Open Handoff\] The person made .* it is yours now/);
     assert.match(adopted.messages[0], /\n\[Artifact (comment|edit request) sent to agent\]/);
     assert.ok(adopted.messages[0].includes(comment), adopted.messages[0]);
     assert.equal(waitingFor(id).length, 0);
     assert.equal((await ctx.daemon.tools.call('Artifact', { action: 'list' }, caller)).messages, undefined, 'not a second time');
     // What it reads is what the person wrote.
-    const threads = await ctx.daemon.tools.call('ArtifactComments', { action: 'read', url: `open-artifacts://artifact/${id}` }, caller);
+    const threads = await ctx.daemon.tools.call('ArtifactComments', { action: 'read', url: `open-handoff://artifact/${id}` }, caller);
     assert.ok(JSON.stringify(threads).includes(comment), JSON.stringify(threads).slice(0, 400));
   });
 
@@ -338,7 +338,7 @@ describe('making an artifact without an agent', { skip: skip() }, () => {
     try {
       assert.deepEqual(order(), [], 'the blank deck has no slides');
       // The empty deck offers first-slide cards before the rail and Add slide appear.
-      const layout = "document.querySelector('[data-open-artifacts-empty-deck] [data-start-name]')?.closest('button')";
+      const layout = "document.querySelector('[data-open-handoff-empty-deck] [data-start-name]')?.closest('button')";
       await clickInFrame(page, layout);
       assert.ok(await until(() => order().length === 1, 10000), `deck order: ${JSON.stringify(order())}`);
       await saved(page);
@@ -348,7 +348,7 @@ describe('making an artifact without an agent', { skip: skip() }, () => {
     }
     const slideFile = path.join(root, 'project', 'slides', `${order()[0]}.html`);
     assert.ok(fs.existsSync(slideFile), `${slideFile} was written`);
-    const again = await reopen(id, `document.querySelectorAll('[data-open-artifacts-thumbs] [data-slide-index]').length === 1`);
+    const again = await reopen(id, `document.querySelectorAll('[data-open-handoff-thumbs] [data-slide-index]').length === 1`);
     try {
       assert.equal(order().length, 1);
       assert.deepEqual(again.problems, []);
@@ -360,7 +360,7 @@ describe('making an artifact without an agent', { skip: skip() }, () => {
 
   it('an empty whiteboard opens on the empty state; Start blank opens its editor, and a note added there is kept', T, async () => {
     // Made empty, as artifacts.create without blank makes one (what New did before for every type).
-    const made = await fetch(`${ctx.daemon.origin}/api/open-artifacts.artifacts.create`, {
+    const made = await fetch(`${ctx.daemon.origin}/api/open-handoff.artifacts.create`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Origin: ctx.daemon.origin },
       body: JSON.stringify({ type: 'whiteboard', title: 'Retro' }),
@@ -418,7 +418,7 @@ describe('making an artifact without an agent', { skip: skip() }, () => {
   });
 
   it('a blank Design System: its welcome page\'s Start by hand goes to the Colors section', T, async () => {
-    const made = await fetch(`${ctx.daemon.origin}/api/open-artifacts.artifacts.create`, {
+    const made = await fetch(`${ctx.daemon.origin}/api/open-handoff.artifacts.create`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Origin: ctx.daemon.origin },
       body: JSON.stringify({ type: 'design-system', title: 'Brand', blank: true }),
@@ -441,7 +441,7 @@ describe('making an artifact without an agent', { skip: skip() }, () => {
 
   /** A blank doc made the way the home page makes one: owned by nobody. */
   const blankDoc = async (title) => {
-    const made = await fetch(`${ctx.daemon.origin}/api/open-artifacts.artifacts.create`, {
+    const made = await fetch(`${ctx.daemon.origin}/api/open-handoff.artifacts.create`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Origin: ctx.daemon.origin },
       body: JSON.stringify({ type: 'docs', title, blank: true }),
@@ -480,7 +480,7 @@ describe('making an artifact without an agent', { skip: skip() }, () => {
     assert.match(waiting[0].text, /Add a summary at the top/);
     // Later, an agent session adopts it: the adopt's result carries the message, and only it.
     const caller = { harness: 'e2e-agent', session: 'adopts-later', workspace: ctx.workspace };
-    const adopted = await ctx.daemon.tools.call('Artifact', { action: 'adopt', url: `open-artifacts://artifact/${id}` }, caller);
+    const adopted = await ctx.daemon.tools.call('Artifact', { action: 'adopt', url: `open-handoff://artifact/${id}` }, caller);
     assert.equal(adopted.error, undefined, JSON.stringify(adopted.error));
     assert.equal(adopted.messages?.length, 1, JSON.stringify(adopted.messages));
     assert.match(adopted.messages[0], /The person made .* it is yours now/);
@@ -490,7 +490,7 @@ describe('making an artifact without an agent', { skip: skip() }, () => {
   });
 
   it('a blank dashboard with no agent: a picked file is listed by name, Build says it waits, and a session that adopts it gets the request', T, async () => {
-    const made = await fetch(`${ctx.daemon.origin}/api/open-artifacts.artifacts.create`, {
+    const made = await fetch(`${ctx.daemon.origin}/api/open-handoff.artifacts.create`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Origin: ctx.daemon.origin },
       body: JSON.stringify({ type: 'data', title: 'Sales', blank: true }),
@@ -530,7 +530,7 @@ describe('making an artifact without an agent', { skip: skip() }, () => {
     assert.equal(waiting.length, 1, 'Build sent one request, and it waits in the unowned inbox');
     assert.match(waiting[0].text, /Build this dashboard as a Scrollyteller from the file I imported: "sales\.csv" at \/_blob\/[0-9a-f]{32} \(CSV\)/);
     const caller = { harness: 'e2e-agent', session: 'builds-the-dashboard', workspace: ctx.workspace };
-    const adopted = await ctx.daemon.tools.call('Artifact', { action: 'adopt', url: `open-artifacts://artifact/${id}` }, caller);
+    const adopted = await ctx.daemon.tools.call('Artifact', { action: 'adopt', url: `open-handoff://artifact/${id}` }, caller);
     assert.equal(adopted.error, undefined, JSON.stringify(adopted.error));
     assert.equal(adopted.messages?.length, 1, JSON.stringify(adopted.messages));
     assert.match(adopted.messages[0], /Build this dashboard as a Scrollyteller/);
@@ -574,7 +574,7 @@ describe('making an artifact without an agent', { skip: skip() }, () => {
   };
   /** An empty artifact of `type` made the way the home page's "Start with a prompt" makes one: owned by nobody. */
   const emptyOf = async (type, title) => {
-    const made = await fetch(`${ctx.daemon.origin}/api/open-artifacts.artifacts.create`, {
+    const made = await fetch(`${ctx.daemon.origin}/api/open-handoff.artifacts.create`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Origin: ctx.daemon.origin },
       body: JSON.stringify({ type, title }),
@@ -607,7 +607,7 @@ describe('making an artifact without an agent', { skip: skip() }, () => {
       const polled = await ctx.daemon.harnesses.pollWait({ ...ref, timeoutMs: 10000 });
       assert.equal(polled.messages.length, 1, JSON.stringify(polled.messages));
       assert.match(polled.messages[0].text, /The person picked this session/);
-      assert.match(polled.messages[0].text, /Release notes for version 2\n\nTake over artifact open-artifacts:\/\/artifact\//);
+      assert.match(polled.messages[0].text, /Release notes for version 2\n\nTake over artifact open-handoff:\/\/artifact\//);
       assert.deepEqual(ctx.daemon.store.require(id).owner, ref);
       assert.equal(waitingFor(id).length, 0);
       // The page says the session has it; the pane's log shows what the person said, not the whole prompt.
@@ -616,7 +616,7 @@ describe('making an artifact without an agent', { skip: skip() }, () => {
       const logged = "[...document.querySelectorAll('aside ol li')].map(li => li.firstChild.textContent).join('|')";
       assert.equal(await page.evaluate(logged), 'Release notes for version 2');
       // The session writes it (here: the type's starting files): the page takes the empty state's place by itself.
-      const started = await fetch(`${ctx.daemon.origin}/api/open-artifacts.artifacts.blank`, {
+      const started = await fetch(`${ctx.daemon.origin}/api/open-handoff.artifacts.blank`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Origin: ctx.daemon.origin },
         body: JSON.stringify({ id }),
@@ -661,7 +661,7 @@ describe('making an artifact without an agent', { skip: skip() }, () => {
       await page.type('A poster for the spring launch');
       await clickOn(page, '[data-testid=empty-hand-over-button]');
       assert.ok(await until(() => starts.length === 1, 10000), 'the app was not asked to start a session');
-      assert.match(starts[0].text, /^A poster for the spring launch\n\nTake over artifact open-artifacts:\/\/artifact\//);
+      assert.match(starts[0].text, /^A poster for the spring launch\n\nTake over artifact open-handoff:\/\/artifact\//);
       assert.equal(starts[0].artifact.id, id);
       // The new session owns it, and the page says so.
       assert.ok(await until(() => ctx.daemon.store.require(id).owner?.session === 'started-1', 10000), JSON.stringify(ctx.daemon.store.require(id).owner));
@@ -799,7 +799,7 @@ describe('making an artifact without an agent', { skip: skip() }, () => {
       // One argument list, never a shell: the model, the title and, after `--`, what the person said with the prompt.
       const args = app.args();
       assert.deepEqual(args.slice(0, 4), ['new-conversation', '--model=pro', '--title=Launcher poster', '--']);
-      assert.match(args[4], /^- a poster, started from a command\n\nTake over artifact open-artifacts:\/\/artifact\//);
+      assert.match(args[4], /^- a poster, started from a command\n\nTake over artifact open-handoff:\/\/artifact\//);
       assert.ok(await page.waitFor("!!document.querySelector('[data-testid=empty-artifact][data-owned]')", 10000), 'the page does not say a session has it');
       assert.deepEqual(page.problems, []);
     } finally {
@@ -812,8 +812,8 @@ describe('making an artifact without an agent', { skip: skip() }, () => {
     const openedLog = path.join(ctx.home, 'e2e-jump-opened.txt');
     const opener = path.join(ctx.home, 'e2e-jump-opener.mjs');
     fs.writeFileSync(opener, `#!/usr/bin/env node\nimport { writeFileSync } from 'node:fs';\nwriteFileSync(${JSON.stringify(openedLog)}, process.argv[2] ?? '');\n`, { mode: 0o755 });
-    const prevLinks = process.env.OPEN_ARTIFACTS_APP_LINKS;
-    process.env.OPEN_ARTIFACTS_APP_LINKS = opener;
+    const prevLinks = process.env.OPEN_HANDOFF_APP_LINKS;
+    process.env.OPEN_HANDOFF_APP_LINKS = opener;
     const app = launcherApp('e2e-hookjump', 'HookJump', 'hook-1', {}, {
       agentName: 'HookJump',
       hookDialect: 'antigravity',
@@ -840,11 +840,11 @@ describe('making an artifact without an agent', { skip: skip() }, () => {
       assert.ok(await until(() => fs.existsSync(openedLog), 10000), 'opener script did not run');
       assert.equal(fs.readFileSync(openedLog, 'utf8'), 'e2e-jump://c/hook-1');
       // Shared MCP bridge calling adopt without a session id must keep the owner session and working state.
-      await ctx.daemon.tools.call('Artifact', { action: 'adopt', url: `open-artifacts://artifact/${id}` }, { harness: 'e2e-hookjump', session: null, workspace: null });
+      await ctx.daemon.tools.call('Artifact', { action: 'adopt', url: `open-handoff://artifact/${id}` }, { harness: 'e2e-hookjump', session: null, workspace: null });
       assert.equal(ctx.daemon.store.require(id).owner?.session, 'hook-1');
       assert.ok(await page.waitFor("!!document.querySelector('[data-testid=empty-artifact][data-owned][data-working]')", 5000), 'stage dropped working after adopt');
       // Stop hook clears the working state cleanly.
-      const stopRes = await fetch(`${ctx.daemon.origin}/api/open-artifacts.hook`, {
+      const stopRes = await fetch(`${ctx.daemon.origin}/api/open-handoff.hook`, {
         method: 'POST',
         headers: { 'content-type': 'application/json', authorization: `Bearer ${ctx.daemon.token}` },
         body: JSON.stringify({ harness: 'e2e-hookjump', session: 'hook-1', workspace: '', pids: [], event: 'Stop' }),
@@ -853,8 +853,8 @@ describe('making an artifact without an agent', { skip: skip() }, () => {
       assert.ok(await page.waitFor("!!document.querySelector('[data-testid=empty-artifact][data-owned]:not([data-working])')", 10000), 'working state did not clear on Stop');
       assert.deepEqual(page.problems, []);
     } finally {
-      if (prevLinks === undefined) delete process.env.OPEN_ARTIFACTS_APP_LINKS;
-      else process.env.OPEN_ARTIFACTS_APP_LINKS = prevLinks;
+      if (prevLinks === undefined) delete process.env.OPEN_HANDOFF_APP_LINKS;
+      else process.env.OPEN_HANDOFF_APP_LINKS = prevLinks;
       await page.close();
       app.remove();
     }
@@ -929,8 +929,8 @@ describe('making an artifact without an agent', { skip: skip() }, () => {
         `else process.exit(2);\n`,
       { mode: 0o755 },
     );
-    const had = process.env.OPEN_ARTIFACTS_PASEO;
-    process.env.OPEN_ARTIFACTS_PASEO = script;
+    const had = process.env.OPEN_HANDOFF_PASEO;
+    process.env.OPEN_HANDOFF_PASEO = script;
     const id = await emptyOf('design', 'Paseo poster');
     const SESSION = "document.querySelector('[data-testid=empty-hand-over-session]')";
     const MODEL = "document.querySelector('[data-testid=empty-hand-over-model]')";
@@ -956,14 +956,14 @@ describe('making an artifact without an agent', { skip: skip() }, () => {
       const args = JSON.parse(fs.readFileSync(ran, 'utf8'));
       assert.deepEqual(args.slice(0, 7), ['run', '--no-wait', '--json', '--provider=claude', '--model=claude-opus-5-5', '--thinking=high', `--cwd=${ctx.daemon.store.require(id).root}`]);
       assert.deepEqual(args.slice(7, 9), ['--title=Paseo poster', '--']);
-      assert.match(args[9], /^- a poster, started in Paseo\n\nTake over artifact open-artifacts:\/\/artifact\//);
+      assert.match(args[9], /^- a poster, started in Paseo\n\nTake over artifact open-handoff:\/\/artifact\//);
       // Paseo says no session id: the new session takes the artifact over itself.
       assert.equal(ctx.daemon.store.require(id).owner, null);
       assert.deepEqual(page.problems, []);
     } finally {
       await page.close();
-      if (had === undefined) delete process.env.OPEN_ARTIFACTS_PASEO;
-      else process.env.OPEN_ARTIFACTS_PASEO = had;
+      if (had === undefined) delete process.env.OPEN_HANDOFF_PASEO;
+      else process.env.OPEN_HANDOFF_PASEO = had;
     }
   });
 
@@ -1011,7 +1011,7 @@ describe('making an artifact without an agent', { skip: skip() }, () => {
       // the empty artifact's prompt.
       const args = app.args();
       assert.deepEqual(args.slice(0, 3), ['new-conversation', '--title=Pane poster', '--']);
-      assert.match(args[3], /^A poster for the spring sale\n\nTake over artifact open-artifacts:\/\/artifact\//);
+      assert.match(args[3], /^A poster for the spring sale\n\nTake over artifact open-handoff:\/\/artifact\//);
       // The page says the session has it; the pane's picker stays, on that session now (the app can start another).
       assert.ok(await empty.waitFor(`!!document.querySelector('[data-testid=empty-artifact][data-owned]') && ${SESSION}?.value === 'stay'`, 10000), 'the page does not say a session has it');
       assert.equal(await empty.evaluate(`${SESSION}.options[0].textContent`), 'Pane Launcher · current session');
@@ -1050,7 +1050,7 @@ describe('making an artifact without an agent', { skip: skip() }, () => {
       // The app's command line got the session and one message: the artifact is theirs, and how to take it over.
       const args = JSON.parse(fs.readFileSync(ran, 'utf8'));
       assert.deepEqual(args.slice(0, 2), ['send-message', 'conv-earlier']);
-      assert.match(args[2], /^Open Artifacts: the person handed you an artifact from its page\. Take over artifact open-artifacts:\/\/artifact\/.*the messages sent from its page, then read it before you change it\./);
+      assert.match(args[2], /^Open Handoff: the person handed you an artifact from its page\. Take over artifact open-handoff:\/\/artifact\/.*the messages sent from its page, then read it before you change it\./);
       // What the person wrote waits in that session's inbox, for the turn that was started; nothing waits for nobody.
       const waiting = ctx.daemon.inbox.peek('e2e-nudgy:conv-earlier').filter((m) => m.artifactId === id);
       assert.equal(waiting.length, 1, JSON.stringify(waiting));
@@ -1073,7 +1073,7 @@ describe('making an artifact without an agent', { skip: skip() }, () => {
     const takes = { harness: 'e2e-agent', session: 'takes-it', workspace: ctx.workspace };
     const hasKey = ctx.daemon.harnesses.pollAttach(has).key;
     const takesKey = ctx.daemon.harnesses.pollAttach(takes).key;
-    const assigned = await fetch(`${ctx.daemon.origin}/api/open-artifacts.artifacts.assign`, {
+    const assigned = await fetch(`${ctx.daemon.origin}/api/open-handoff.artifacts.assign`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Origin: ctx.daemon.origin },
       body: JSON.stringify({ id, session: hasKey }),
@@ -1116,7 +1116,7 @@ describe('making an artifact without an agent', { skip: skip() }, () => {
       assert.ok(await until(() => ctx.daemon.store.require(id).owner?.session === 'launched-by-move', 15000), JSON.stringify(ctx.daemon.store.require(id).owner));
       const args = app.args();
       assert.deepEqual(args.slice(0, 3), ['new-conversation', '--title=Passed along', '--']);
-      assert.match(args[3], /^Take over artifact open-artifacts:\/\/artifact\/.*then read it before you change it\./);
+      assert.match(args[3], /^Take over artifact open-handoff:\/\/artifact\/.*then read it before you change it\./);
       assert.ok(await page.waitFor(`${SESSION}?.value === 'stay' && ${OPTIONS}.startsWith('Move Launcher · current session')`, 10000), await page.evaluate(OPTIONS));
       assert.deepEqual(page.problems, []);
     } finally {
@@ -1130,7 +1130,7 @@ describe('making an artifact without an agent', { skip: skip() }, () => {
   it('a missing recipient needs a new choice, and reopening Ask keeps the chosen model and a pending hand-over', T, async (t) => {
     const id = await blankDoc('Pending move');
     const owner = { harness: 'e2e-agent', session: 'original-owner', workspace: ctx.workspace };
-    await ctx.daemon.tools.call('Artifact', { action: 'adopt', url: `open-artifacts://artifact/${id}` }, owner);
+    await ctx.daemon.tools.call('Artifact', { action: 'adopt', url: `open-handoff://artifact/${id}` }, owner);
     const gone = { ...owner, session: 'leaving' };
     const { key } = ctx.daemon.harnesses.pollAttach(gone);
     t.after(() => ctx.daemon.harnesses.pollDetach(gone));
@@ -1248,7 +1248,7 @@ describe('making an artifact without an agent', { skip: skip() }, () => {
   it('the owner session is away: the message waits, and shows as delivered once the session takes it', T, async () => {
     const id = await blankDoc('Away');
     const owner = { harness: 'e2e-agent', session: 'away-now', workspace: ctx.workspace };
-    await ctx.daemon.tools.call('Artifact', { action: 'adopt', url: `open-artifacts://artifact/${id}` }, owner);
+    await ctx.daemon.tools.call('Artifact', { action: 'adopt', url: `open-handoff://artifact/${id}` }, owner);
     const page = await ctx.browser.load(`${ctx.daemon.origin}/a/${id}?ask=1`, { ready: "!!document.querySelector('aside form textarea')", ignore: [/favicon\.ico/] });
     try {
       await sendFromPane(page, 'Add a summary at the top');
@@ -1266,7 +1266,7 @@ describe('making an artifact without an agent', { skip: skip() }, () => {
   });
 
   it('an empty design shows no Start blank: an agent builds it from what the person says it should be', T, async () => {
-    const made = await fetch(`${ctx.daemon.origin}/api/open-artifacts.artifacts.create`, {
+    const made = await fetch(`${ctx.daemon.origin}/api/open-handoff.artifacts.create`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Origin: ctx.daemon.origin },
       body: JSON.stringify({ type: 'design', title: 'Landing' }),
@@ -1277,24 +1277,24 @@ describe('making an artifact without an agent', { skip: skip() }, () => {
       // The prompt alone tells the agent to ask what it should be: a pasted one with no subject is not a dead end.
       const PROMPT = "document.querySelector('[data-testid=empty-artifact-prompt]').value";
       const bare = await page.evaluate(PROMPT);
-      assert.match(bare, /^Take over artifact open-artifacts:\/\/artifact\//);
+      assert.match(bare, /^Take over artifact open-handoff:\/\/artifact\//);
       assert.match(bare, /ask the person in one short question what it should be, and build it once they answer\. /);
       // It ends telling an agent on another home (a development app's own) not to adopt the folder.
-      assert.match(bare, /If adopt answers that there is no such artifact, your Open Artifacts uses another home than the app this message came from: do not adopt its folder/);
+      assert.match(bare, /If adopt answers that there is no such artifact, your Open Handoff uses another home than the app this message came from: do not adopt its folder/);
       // Such an agent: the command line on a home of its own, with a daemon of its own, adopts what the prompt names.
       // It is told the artifact is another home's; nothing is made there, and the folder is left as the app made it.
-      const url = /^Take over artifact (open-artifacts:\/\/artifact\/\S+)/.exec(bare)[1];
+      const url = /^Take over artifact (open-handoff:\/\/artifact\/\S+)/.exec(bare)[1];
       const root = ctx.daemon.store.require(made.id).root;
       const marker = fs.readFileSync(path.join(root, '.artifact.json'), 'utf8');
       const other = path.join(tmpDir('home-new-other'), 'home');
       fs.mkdirSync(other, { recursive: true });
-      const otherEnv = { ...process.env, OPEN_ARTIFACTS_HOME: other, OPEN_ARTIFACTS_PORT: String(await freePort()), OPEN_ARTIFACTS_HOME_WORKSPACE: path.join(other, 'workspace') };
+      const otherEnv = { ...process.env, OPEN_HANDOFF_HOME: other, OPEN_HANDOFF_PORT: String(await freePort()), OPEN_HANDOFF_HOME_WORKSPACE: path.join(other, 'workspace') };
       const oa = (...args) => spawnSync(process.execPath, [CLI, ...args], { env: otherEnv, encoding: 'utf8', timeout: 60000 });
       try {
         const adopted = oa('artifact', JSON.stringify({ action: 'adopt', url }), '--session', 'elsewhere');
         const answer = JSON.parse(adopted.stdout || adopted.stderr);
         assert.equal(answer.error?.code, 'not_found', adopted.stdout + adopted.stderr);
-        assert.match(answer.error.message, /the Open Artifacts app it came from uses another home/);
+        assert.match(answer.error.message, /the Open Handoff app it came from uses another home/);
         assert.match(answer.error.fix, /Do not adopt the artifact's folder/);
         assert.deepEqual(JSON.parse(oa('artifact', JSON.stringify({ action: 'list' }), '--session', 'elsewhere').stdout).artifacts ?? [], []);
         assert.equal(fs.readFileSync(path.join(root, '.artifact.json'), 'utf8'), marker, 'the folder keeps the app\'s marker');

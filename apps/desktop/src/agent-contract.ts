@@ -1,5 +1,5 @@
 /**
- * The `agents` engine's contract (`open-artifacts agents … --json`), from the command line's own source: its codes and
+ * The `agents` engine's contract (`open-handoff agents … --json`), from the command line's own source: its codes and
  * their English sentences, and the shapes it prints. One file, imported by path, with no imports of its own: the main
  * process and the window's page take only what they use from it. Beside it, what both sides of this app share about
  * it and that needs no Node: the folders a project's copy of the skill may go under, and reading an error's arguments
@@ -39,7 +39,7 @@ export const MAX_PROJECT_LINKS = 12;
 /**
  * A skills folder of a project as `--subdir` and `--link` take it, or null when it is not one: a relative path inside
  * the project (`/`-separated, at most six names of letters, digits, `.`, `_` and `-`, none of them `.` or `..`). A
- * trailing `/` or `/open-artifacts` is dropped, and `\` is read as `/`.
+ * trailing `/` or `/open-handoff` is dropped, and `\` is read as `/`.
  */
 export function projectDirOf(value: unknown): string | null {
   if (typeof value !== 'string' || value.length > 200) return null;
@@ -47,7 +47,7 @@ export function projectDirOf(value: unknown): string | null {
     .trim()
     .replace(/\\/g, '/')
     .replace(/\/+$/, '')
-    .replace(/\/open-artifacts$/, '');
+    .replace(/\/open-handoff$/, '');
   if (!dir || dir.startsWith('/') || dir.startsWith('~') || /^[a-z]:/i.test(dir)) return null;
   const names = dir.split('/');
   if (names.length > 6 || names.some((name) => !/^[A-Za-z0-9._-]+$/.test(name) || name === '.' || name === '..')) return null;
@@ -66,12 +66,12 @@ const shellWord = (word: string, windows: boolean) =>
 export function mcpText(format: McpFormat, command: string, args: readonly string[], windows = false): string {
   switch (format) {
     case 'json':
-      return JSON.stringify({ mcpServers: { 'open-artifacts': { command, args } } }, null, 2);
+      return JSON.stringify({ mcpServers: { 'open-handoff': { command, args } } }, null, 2);
     case 'vscode':
-      return JSON.stringify({ servers: { 'open-artifacts': { type: 'stdio', command, args } } }, null, 2);
+      return JSON.stringify({ servers: { 'open-handoff': { type: 'stdio', command, args } } }, null, 2);
     case 'toml':
       // A JSON string is a TOML basic string.
-      return `[mcp_servers.open-artifacts]\ncommand = ${JSON.stringify(command)}\nargs = [${args.map((arg) => JSON.stringify(arg)).join(', ')}]`;
+      return `[mcp_servers.open-handoff]\ncommand = ${JSON.stringify(command)}\nargs = [${args.map((arg) => JSON.stringify(arg)).join(', ')}]`;
     case 'command':
       return [command, ...args].map((word) => shellWord(word, windows)).join(' ');
   }

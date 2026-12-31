@@ -1,5 +1,5 @@
-import { MAX_RETOUCHED_LAYERS, RETOUCH_PROPERTIES, TEXT_ALIGNS, isLayerWidth, isRetouchParts, parseRetouchLayer } from '@openartifactsai/motion-core';
-import type { RetouchedRecord } from '@openartifactsai/motion-core';
+import { MAX_RETOUCHED_LAYERS, RETOUCH_PROPERTIES, TEXT_ALIGNS, isLayerWidth, isRetouchParts, parseRetouchLayer } from '@openhandoff/motion-core';
+import type { RetouchedRecord } from '@openhandoff/motion-core';
 import type { AskedLook, LayerBox, LayerLook, LayerMotion, LayerOutline, LayerOutlinePoint, LayerRow, LayersReport, OwnTextStyle } from './layers.ts';
 
 type Fields = Record<string, unknown>;

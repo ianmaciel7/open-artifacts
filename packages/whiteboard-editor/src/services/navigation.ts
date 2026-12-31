@@ -25,7 +25,7 @@ import {
   type ElementMeasures,
   type PageId,
   withoutLockedIdsUnlessAll,
-} from '@openartifactsai/whiteboard-core';
+} from '@openhandoff/whiteboard-core';
 import { boardToScreen, panBy, sameCamera, screenToBoard, type Point } from '../lib/camera.ts';
 import { cameraForComment, widthBesideList } from '../lib/comment-view.ts';
 import { useBoard } from '../state/board.ts';

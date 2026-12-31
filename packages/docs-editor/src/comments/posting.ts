@@ -2,7 +2,7 @@
  * A comment goes out once over a connection that breaks: what an earlier try left on the server though no answer came,
  * what takes that back, and opening a resolved thread again as a step apart from the reply that does.
  */
-import type { CommentMessage, CommentThread } from '@openartifactsai/runtime';
+import type { CommentMessage, CommentThread } from '@openhandoff/runtime';
 import { EARLIER_VERSION } from './earlier-version.ts';
 import { type KeptComment, type KeptReply, type OutboxItem, isNetworkError, outboxText } from './outbox.ts';
 import { isOwn } from './threads.ts';

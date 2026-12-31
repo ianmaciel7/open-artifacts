@@ -18,9 +18,9 @@
  */
 
 import { uiText } from '../i18n/locale.ts';
-import { isElementLocked, type ElementId, type PageId } from '@openartifactsai/whiteboard-core';
-import { writeClipboardText } from '@openartifactsai/editor-kit';
-import { ShellNoAnswerError } from '@openartifactsai/runtime';
+import { isElementLocked, type ElementId, type PageId } from '@openhandoff/whiteboard-core';
+import { writeClipboardText } from '@openhandoff/editor-kit';
+import { ShellNoAnswerError } from '@openhandoff/runtime';
 import { useAreaPick } from '../collab/area-pick.ts';
 import { boardLinkElement, boardLinkPage, boardLinkTarget, boardPageUrl, elementPageUrl, groupPageUrl, openBoardLink } from '../elements/links.ts';
 import { LINK_CHORD_EVENT, caretLinkChip, editableRootOf, placeCaretAfter } from '../elements/rich-dom.ts';

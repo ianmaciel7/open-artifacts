@@ -10,10 +10,10 @@ import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
-import { API } from '@openartifactsai/runtime/http-api';
+import { API } from '@openhandoff/runtime/http-api';
 import { createTypeServer, TYPES, type TypeApiLike, type TypeServer } from '../src/index.ts';
 
-const SYSTEM_URL = 'open-artifacts://artifact/art_system000001';
+const SYSTEM_URL = 'open-handoff://artifact/art_system000001';
 
 async function writeFiles(root: string, files: Record<string, string>): Promise<void> {
   for (const [path, text] of Object.entries(files)) {
@@ -65,7 +65,7 @@ describe('the system copy route', () => {
     await writeFile(index, `${JSON.stringify(data, null, 2)}\n`);
     await writeFiles(content, { 'ds/acme/tokens.json': '{"color":"old"}', 'ds/acme/README.md': 'Acme' });
     const page = await server.open({ root, type, title: name });
-    const share = await fetch(new URL('/__open-artifacts/share', page.url), {
+    const share = await fetch(new URL('/__open-handoff/share', page.url), {
       method: 'POST',
       headers: { authorization: `Bearer ${secret}`, 'content-type': 'application/json' },
       body: JSON.stringify({ id: page.id, lan: true }),
@@ -76,7 +76,7 @@ describe('the system copy route', () => {
   }
 
   before(async () => {
-    dir = await mkdtemp(join(tmpdir(), 'open-artifacts-system-copy-'));
+    dir = await mkdtemp(join(tmpdir(), 'open-handoff-system-copy-'));
     const assets = join(dir, 'assets');
     for (const type of ['design', 'slides']) {
       await mkdir(join(assets, 'editors', type), { recursive: true });
@@ -146,12 +146,12 @@ describe('the system copy route', () => {
   });
 
   it('says Source not found for a system the daemon does not give', async () => {
-    const { page, cookie } = await opened('Elsewhere', 'design', 'open-artifacts://artifact/art_unknown00001');
+    const { page, cookie } = await opened('Elsewhere', 'design', 'open-handoff://artifact/art_unknown00001');
     for (const init of [{}, guest(cookie)]) {
       const res = await post(page, { namespace: 'acme', action: 'status' }, init);
       assert.equal(res.status, 200);
       assert.deepEqual(await res.json(), { state: 'unavailable', changed: 0, removed: 0 });
     }
-    assert.ok(asked.includes('open-artifacts://artifact/art_unknown00001'));
+    assert.ok(asked.includes('open-handoff://artifact/art_unknown00001'));
   });
 });

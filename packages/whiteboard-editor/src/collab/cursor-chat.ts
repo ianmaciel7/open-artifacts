@@ -14,7 +14,7 @@
 
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { create } from 'zustand';
-import { isComposingKey } from '@openartifactsai/ui/keys';
+import { isComposingKey } from '@openhandoff/ui/keys';
 import { describeElement } from '../elements/describe.ts';
 import { lineIdle } from '../lib/line-idle.ts';
 import { useAgent } from '../services/agent.ts';

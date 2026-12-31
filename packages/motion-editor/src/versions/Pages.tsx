@@ -17,8 +17,8 @@ import {
   Trash2,
 } from 'lucide-react';
 import { create } from 'zustand';
-import { Button, Dialog, Menu, MenuItem, MenuSeparator, MenuSubmenu, Popover, cn, isComposingKey } from '@openartifactsai/ui';
-import { filmPages, MAX_CHAPTER_LABEL_CHARS, cleanVersionName, type FilmPage } from '@openartifactsai/motion-core';
+import { Button, Dialog, Menu, MenuItem, MenuSeparator, MenuSubmenu, Popover, cn, isComposingKey } from '@openhandoff/ui';
+import { filmPages, MAX_CHAPTER_LABEL_CHARS, cleanVersionName, type FilmPage } from '@openhandoff/motion-core';
 import { useExport, isRunning } from '../export/store.ts';
 import { collectNameKeys } from './page-typeahead.ts';
 import { namedPages, nextPageName } from './page-names.ts';

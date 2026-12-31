@@ -47,7 +47,7 @@ const eyes = id => `(node => node && [...(node.style.transform || 'translate(0%,
 describe('whiteboard stickers that look at the pointer', { skip: skipFor('whiteboard') || browserOff || !findChrome() }, () => {
   let run, browser;
   before(async () => {
-    run = cli(install(typePath('whiteboard')).dir, { HOME: tmpDir('gaze-home'), OPEN_ARTIFACTS_TYPE_SERVER_HOME: tmpDir('gaze-state') });
+    run = cli(install(typePath('whiteboard')).dir, { HOME: tmpDir('gaze-home'), OPEN_HANDOFF_TYPE_SERVER_HOME: tmpDir('gaze-state') });
     browser = await launch({ width: 1240, height: 840 });
   });
   after(async () => {

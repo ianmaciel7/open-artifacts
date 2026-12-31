@@ -14,26 +14,26 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { after, before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { MEDIA_PROVENANCE_FILE, type DaemonState, type GrantAskEvent, type ImageResult, type MediaProvenance, type MediaStreamEvent, type SampleLibraryEvent, type SpeechResult } from '@openartifactsai/protocol';
+import { MEDIA_PROVENANCE_FILE, type DaemonState, type GrantAskEvent, type ImageResult, type MediaProvenance, type MediaStreamEvent, type SampleLibraryEvent, type SpeechResult } from '@openhandoff/protocol';
 import { readDaemon } from '../src/client.ts';
 import { startDaemon, type Daemon } from '../src/daemon.ts';
 import { modelsFile, writeModels } from '../src/models/config.ts';
 import { readProvenance, recordProvenance } from '../src/media/provenance.ts';
-import { mediaProvenanceOf } from '@openartifactsai/protocol';
+import { mediaProvenanceOf } from '@openhandoff/protocol';
 
 const FIXTURE = join(dirname(fileURLToPath(import.meta.url)), 'fixtures', 'media-source.mjs');
 const KEY = 'sk-media-consent-SECRET-0123456789';
 
 let daemon: Daemon;
 let state: DaemonState;
-const workspace = tempDir('open-artifacts-media-consent-ws-');
+const workspace = tempDir('open-handoff-media-consent-ws-');
 const owner = { harness: 'away-app', session: 'chat-media-consent', workspace };
 const events: SampleLibraryEvent[] = [];
 const stop = new AbortController();
 let n = 0;
 
 before(async () => {
-  daemon = await startDaemon({ port: 0, quiet: true, shellDir: tempDir('open-artifacts-shell-'), homeDir: tempDir('open-artifacts-no-home-') });
+  daemon = await startDaemon({ port: 0, quiet: true, shellDir: tempDir('open-handoff-shell-'), homeDir: tempDir('open-handoff-no-home-') });
   state = (await readDaemon())!;
   // Two sources of every kind: `fix` the default, `alt` the one an artifact may choose. `fix` has a key, which no
   // provenance record may carry.
@@ -50,7 +50,7 @@ before(async () => {
     },
     modelsFile(),
   );
-  const response = await fetch(`${state.url}/api/open-artifacts.events`, { headers: { authorization: `Bearer ${state.token}` }, signal: stop.signal });
+  const response = await fetch(`${state.url}/api/open-handoff.events`, { headers: { authorization: `Bearer ${state.token}` }, signal: stop.signal });
   void (async () => {
     const decoder = new TextDecoder();
     let buffer = '';
@@ -89,7 +89,7 @@ const personHeaders = (extra: Record<string, string> = {}): Record<string, strin
 
 /** One media call of a page (or an editor), its stream's lines. */
 async function mediaCall(id: string, request: unknown, runtime: 'page' | 'editor' = 'page'): Promise<MediaStreamEvent[]> {
-  const response = await fetch(`${state.url}/api/open-artifacts.type.media`, { method: 'POST', headers: typeHeaders(), body: JSON.stringify({ id, view: `view-${runtime}`, runtime, request }) });
+  const response = await fetch(`${state.url}/api/open-handoff.type.media`, { method: 'POST', headers: typeHeaders(), body: JSON.stringify({ id, view: `view-${runtime}`, runtime, request }) });
   assert.equal(response.status, 200);
   return (await response.text())
     .split('\n')
@@ -100,19 +100,19 @@ async function mediaCall(id: string, request: unknown, runtime: 'page' | 'editor
 const asksOf = (id: string): GrantAskEvent[] => events.filter((e): e is GrantAskEvent => e.type === 'grant/ask' && (e as GrantAskEvent).artifactId === id);
 
 async function answer(ask: string, allow: boolean): Promise<void> {
-  const response = await fetch(`${state.url}/api/open-artifacts.grants.answer`, { method: 'POST', headers: personHeaders(), body: JSON.stringify({ ask, allow, ...(allow ? { provider: 'fix' } : {}) }) });
+  const response = await fetch(`${state.url}/api/open-handoff.grants.answer`, { method: 'POST', headers: personHeaders(), body: JSON.stringify({ ask, allow, ...(allow ? { provider: 'fix' } : {}) }) });
   assert.equal(response.status, 200, await response.clone().text());
 }
 
 async function provenance(id: string, ref: string): Promise<MediaProvenance | null> {
-  const response = await fetch(`${state.url}/api/open-artifacts.type.media.provenance?id=${id}&ref=${encodeURIComponent(ref)}`, { headers: typeHeaders() });
+  const response = await fetch(`${state.url}/api/open-handoff.type.media.provenance?id=${id}&ref=${encodeURIComponent(ref)}`, { headers: typeHeaders() });
   assert.equal(response.status, 200);
   return ((await response.json()) as { provenance: MediaProvenance | null }).provenance;
 }
 
 test('limits are read without asking anybody', async () => {
   const { id } = artifact('Limits');
-  const response = await fetch(`${state.url}/api/open-artifacts.type.media.limits?id=${id}`, { headers: typeHeaders() });
+  const response = await fetch(`${state.url}/api/open-handoff.type.media.limits?id=${id}`, { headers: typeHeaders() });
   assert.equal(response.status, 200);
   const offers = (await response.json()) as { image?: { name: string } | null; speech?: { name: string } | null };
   assert.equal(offers.image?.name, 'fix');
@@ -128,7 +128,7 @@ test('a page’s first picture asks; allowed, it is made, stored and recorded; t
   assert.deepEqual(asked.media, { kind: 'image', source: 'fix', label: 'Fixture', remote: false });
   assert.deepEqual(asked.choices, [], 'an older Shell, which shows model asks only, finds nothing to pick');
   // The open question is listed for a Shell that loads now.
-  const listed = (await (await fetch(`${state.url}/api/open-artifacts.grants.list?id=${id}`, { headers: personHeaders() })).json()) as { pending?: GrantAskEvent[] };
+  const listed = (await (await fetch(`${state.url}/api/open-handoff.grants.list?id=${id}`, { headers: personHeaders() })).json()) as { pending?: GrantAskEvent[] };
   assert.ok(listed.pending?.some((p) => p.ask === asked.ask));
   await answer(asked.ask, true);
   const lines = await call;
@@ -197,16 +197,16 @@ test('another source for the artifact asks again; the route is the person’s, n
   await answer((await until(() => asksOf(id)[0])).ask, true);
   assert.equal((await first).at(-1)!.t, 'done');
   // From inside an agent's session: refused.
-  const agent = await fetch(`${state.url}/api/open-artifacts.media.artifact`, {
+  const agent = await fetch(`${state.url}/api/open-handoff.media.artifact`, {
     method: 'POST',
-    headers: personHeaders({ 'x-open-artifacts-agent': 'away-app' }),
+    headers: personHeaders({ 'x-open-handoff-agent': 'away-app' }),
     body: JSON.stringify({ artifactId: id, kind: 'image', source: 'alt' }),
   });
   assert.equal(agent.status, 403);
   // The person: pictures of this artifact come from `alt` now.
-  const person = await fetch(`${state.url}/api/open-artifacts.media.artifact`, { method: 'POST', headers: personHeaders(), body: JSON.stringify({ artifactId: id, kind: 'image', source: 'alt' }) });
+  const person = await fetch(`${state.url}/api/open-handoff.media.artifact`, { method: 'POST', headers: personHeaders(), body: JSON.stringify({ artifactId: id, kind: 'image', source: 'alt' }) });
   assert.equal(person.status, 200, await person.clone().text());
-  const bad = await fetch(`${state.url}/api/open-artifacts.media.artifact`, { method: 'POST', headers: personHeaders(), body: JSON.stringify({ artifactId: id, kind: 'transcript', source: 'alt' }) });
+  const bad = await fetch(`${state.url}/api/open-handoff.media.artifact`, { method: 'POST', headers: personHeaders(), body: JSON.stringify({ artifactId: id, kind: 'transcript', source: 'alt' }) });
   assert.equal(bad.status, 400, 'alt makes no transcripts');
   const second = mediaCall(id, { kind: 'image', prompt: 'Two' });
   const asked = await until(() => asksOf(id)[1]);
@@ -214,7 +214,7 @@ test('another source for the artifact asks again; the route is the person’s, n
   await answer(asked.ask, true);
   assert.equal((await second).at(-1)!.t, 'done');
   // Forgetting asks again with the same source.
-  const forget = await fetch(`${state.url}/api/open-artifacts.media.artifact`, { method: 'POST', headers: personHeaders(), body: JSON.stringify({ artifactId: id, forget: true }) });
+  const forget = await fetch(`${state.url}/api/open-handoff.media.artifact`, { method: 'POST', headers: personHeaders(), body: JSON.stringify({ artifactId: id, forget: true }) });
   assert.equal(forget.status, 200);
   const third = mediaCall(id, { kind: 'image', prompt: 'Three' });
   const asked3 = await until(() => asksOf(id)[2]);
@@ -231,7 +231,7 @@ test('a page names its files by upload only', async () => {
 
 test('the agent’s own call never asks, and its files are recorded as the agent’s', async () => {
   const { id } = artifact('Agent');
-  const result = (await daemon.tools.call('Artifact', { action: 'call', url: `open-artifacts://artifact/${id}`, name: 'media', args: { kind: 'image', prompt: 'An agent picture' } }, owner)) as unknown as ImageResult;
+  const result = (await daemon.tools.call('Artifact', { action: 'call', url: `open-handoff://artifact/${id}`, name: 'media', args: { kind: 'image', prompt: 'An agent picture' } }, owner)) as unknown as ImageResult;
   assert.ok(result.images?.length, JSON.stringify(result));
   assert.equal(asksOf(id).length, 0, 'the agent is never asked about');
   const record = await provenance(id, result.images[0]!.ref);
@@ -243,7 +243,7 @@ test('an upload that says how it was made: checked, stripped before the type see
   const root = join(workspace, `deck-${++n}`);
   mkdirSync(root, { recursive: true });
   const id = daemon.store.create({ root, type: 'slides', owner, title: 'Deck' }).id;
-  const url = `open-artifacts://artifact/${id}`;
+  const url = `open-handoff://artifact/${id}`;
   const png = join(workspace, `made-${n}.png`);
   // A 1×1 PNG.
   writeFileSync(png, Buffer.from('89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000d49444154789c6360000002000154a24f5d0000000049454e44ae426082', 'hex'));
@@ -255,7 +255,7 @@ test('an upload that says how it was made: checked, stripped before the type see
     owner,
   )) as { upload?: { url?: string }; error?: unknown };
   assert.ok(made.upload?.url, JSON.stringify(made));
-  const record = await fetch(`${state.url}/api/open-artifacts.type.media.provenance?id=${id}&ref=${encodeURIComponent(made.upload!.url!)}`, { headers: { authorization: `Bearer ${daemon.typeToken('slides')}` } });
+  const record = await fetch(`${state.url}/api/open-handoff.type.media.provenance?id=${id}&ref=${encodeURIComponent(made.upload!.url!)}`, { headers: { authorization: `Bearer ${daemon.typeToken('slides')}` } });
   const kept = ((await record.json()) as { provenance: MediaProvenance | null }).provenance;
   assert.equal(kept?.by, 'agent');
   assert.equal(kept?.source, 'my-tool');
@@ -274,7 +274,7 @@ test('provenance: checked, bounded, keys dropped, and kept per stored file', () 
   assert.ok(!('problem' in keyed));
   assert.equal(JSON.stringify(keyed).includes(KEY), false, 'a key-looking string is not kept');
   assert.equal((keyed as unknown as Record<string, unknown>).extra, undefined, 'unknown keys are dropped');
-  const root = tempDir('open-artifacts-provenance-');
+  const root = tempDir('open-handoff-provenance-');
   recordProvenance(root, '/_blob/0123456789abcdef0123456789abcdef', keyed as MediaProvenance);
   assert.equal(readProvenance(root).files['/_blob/0123456789abcdef0123456789abcdef']?.source, 'mine');
 });
@@ -294,7 +294,7 @@ test('provenance: who made it, given by the daemon, kept, and read back for reco
   assert.equal((mediaProvenanceOf(old, 'agent', at) as MediaProvenance).maker, 'app');
   assert.equal((mediaProvenanceOf(old, 'page', at) as MediaProvenance).maker, 'source');
   assert.equal((mediaProvenanceOf(old, 'editor', at) as MediaProvenance).maker, 'source');
-  const root = tempDir('open-artifacts-provenance-maker-');
+  const root = tempDir('open-handoff-provenance-maker-');
   recordProvenance(root, '/_blob/00000000000000000000000000000001', upload);
   writeFileSync(join(root, MEDIA_PROVENANCE_FILE), JSON.stringify({ v: 1, files: { ...readProvenance(root).files, '/_blob/00000000000000000000000000000002': { ...old, by: 'page', at } } }));
   const files = readProvenance(root).files;

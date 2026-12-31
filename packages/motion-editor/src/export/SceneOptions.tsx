@@ -1,6 +1,6 @@
 import { videoFlags } from '../host/flags.ts';
 import { uiText } from '../i18n/labels.ts';
-import { Button, Row, Segmented, SelectInput } from '@openartifactsai/ui';
+import { Button, Row, Segmented, SelectInput } from '@openhandoff/ui';
 import type { ReactNode } from 'react';
 import { useFilm, selectDuration } from '../stores/film.ts';
 import { pick, saveSubtitles } from './run.ts';

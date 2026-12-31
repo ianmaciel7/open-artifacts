@@ -2,8 +2,8 @@
 import { create } from 'zustand';
 import {
   DECK_PATH, deckFormatKind, DECK_STYLESHEET_PATH, parseDeckIndex, resolveOrder, slideIdFromPath, slidePath, type Slide,
-} from '@openartifactsai/slides-core';
-import type { FileListing } from '@openartifactsai/runtime';
+} from '@openhandoff/slides-core';
+import type { FileListing } from '@openhandoff/runtime';
 import { configureDeck, deckFaces, readSlide } from '../state/deck.ts';
 import { sheetWithDesignColors, usesDesignColors, type ReadText } from './design-colors.ts';
 import { initialSlide } from './location.ts';

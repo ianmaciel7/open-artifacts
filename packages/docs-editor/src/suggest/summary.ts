@@ -18,8 +18,8 @@ import {
   type MarkName,
   type Marks,
   walk,
-} from '@openartifactsai/docs-core';
-import { uiFormat, uiLocale, uiText } from '@openartifactsai/ui/language';
+} from '@openhandoff/docs-core';
+import { uiFormat, uiLocale, uiText } from '@openhandoff/ui/language';
 import { findLanguage } from '../code/languages.ts';
 import { uiSense } from '../i18n/sense.ts';
 

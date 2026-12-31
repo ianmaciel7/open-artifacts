@@ -6,7 +6,7 @@
  *   bin.ts run         standard input: one MediaCommandRequest → {"progress": …} lines, then {"result": …} or {"error": …}
  *   bin.ts providers   the catalog: a JSON array of MediaProviderInfo (no network)
  *
- * The key is read from OPEN_ARTIFACTS_MEDIA_KEY only. Exit code: 0 answered, 1 an error line, 2 a wrong command.
+ * The key is read from OPEN_HANDOFF_MEDIA_KEY only. Exit code: 0 answered, 1 an error line, 2 a wrong command.
  *
  * SIGTERM or SIGINT stops a run (the daemon's cancel or time limit; it sends SIGKILL 2 s later): a vendor's task it
  * waits for is cancelled, and it answers `cancelled` within 1.5 s whatever is still going.
@@ -15,13 +15,13 @@
 import { describeSource, providerCatalog, runRequest } from './index.ts';
 import { keyOf } from './run.ts';
 import { MediaFailure, scrubDeep, scrubKey, toMediaFailure } from './failure.ts';
-import type { MediaCommandLine } from '@openartifactsai/protocol';
+import type { MediaCommandLine } from '@openhandoff/protocol';
 
-const USAGE = `usage: open-artifacts-media <describe | run | providers>
+const USAGE = `usage: open-handoff-media <describe | run | providers>
   describe    reads {"v": 1, "config": {...}} on standard input (or nothing); prints what the source can do
   run         reads one media command request on standard input; prints progress lines, then a result or an error
   providers   prints the vendors this package knows
-The key is read from the environment variable OPEN_ARTIFACTS_MEDIA_KEY.
+The key is read from the environment variable OPEN_HANDOFF_MEDIA_KEY.
 `;
 
 const key = keyOf(process.env);
@@ -107,7 +107,7 @@ main(process.argv[2]).then(
     process.exitCode = code;
   },
   (error: unknown) => {
-    log(`open-artifacts-media: ${error instanceof Error ? (error.stack ?? error.message) : String(error)}`);
+    log(`open-handoff-media: ${error instanceof Error ? (error.stack ?? error.message) : String(error)}`);
     write({ error: { code: 'upstream_error', message: 'The media source failed unexpectedly.' } });
     process.exitCode = 1;
   },

@@ -3,7 +3,7 @@
  * so each picture is a file under `images/`, named by what is in it: the same one twice in the doc is one file.
  * What can't be such a file (WebP, SVG, a cropped picture, a video) keeps its words in the text and is noted.
  */
-import { type Atom, type Block, embedOf, type ExportContext, type ExportNote, ExportNotes, type ExportSource, hostedVideoOf, imageOf, isAtom, isVideoMime, noteEmbed, type RenderedVisual, walk } from '@openartifactsai/docs-core';
+import { type Atom, type Block, embedOf, type ExportContext, type ExportNote, ExportNotes, type ExportSource, hostedVideoOf, imageOf, isAtom, isVideoMime, noteEmbed, type RenderedVisual, walk } from '@openhandoff/docs-core';
 import { writeZip } from '../archive.ts';
 import { blobIdOf } from './blobs.ts';
 import { wordPreviews } from './visual-png.ts';

@@ -20,7 +20,7 @@ import http from 'node:http';
 import path from 'node:path';
 import { createHmac, randomBytes } from 'node:crypto';
 import { after, before, describe, it } from 'node:test';
-import { SITE_MEDIA_ROUTE } from '@openartifactsai/protocol';
+import { SITE_MEDIA_ROUTE } from '@openhandoff/protocol';
 import { wavOf } from './fixtures/host-plugins/media-house.mjs';
 import { findChrome, launch } from './lib/browser.mjs';
 import { buildSeparateWorkers, DEPLOY, freePort, startWrangler, wranglerMissing, zipFolder } from './lib/cloudflare.mjs';
@@ -51,7 +51,7 @@ function browserSkip() {
 
 /** Builds the Workers with the test plugins into `DIST`; answers the wrangler config to serve them with. */
 function buildWithPlugins() {
-  const { config, stdout } = buildSeparateWorkers({ dist: DIST, name: 'open-artifacts-e2e-plugins', env: { OA_PLUGINS_MODULE: MODULE } });
+  const { config, stdout } = buildSeparateWorkers({ dist: DIST, name: 'open-handoff-e2e-plugins', env: { OA_PLUGINS_MODULE: MODULE } });
   assert.match(stdout, /host plugins from .*cloudflare-plugins\.mjs/);
   return config;
 }
@@ -65,7 +65,7 @@ describe('cloudflare: host plugins bundled into the Worker, under wrangler dev',
     return fetch(`${ctx.app}${route}`, { ...init, redirect: 'manual', headers: { ...(cookies ? { cookie: cookies } : {}), ...(write ? { origin: ctx.app } : {}), ...(init.headers ?? {}) } });
   };
   const signIn = async email => {
-    const me = await as(email, '/api/open-artifacts.auth.me');
+    const me = await as(email, '/api/open-handoff.auth.me');
     assert.equal(me.status, 200);
     const session = (me.headers.getSetCookie?.() ?? []).map(line => line.split(';')[0]).find(pair => pair.startsWith('oa_session='));
     if (session) ctx.sessions[email] = session.slice('oa_session='.length);
@@ -111,10 +111,10 @@ describe('cloudflare: host plugins bundled into the Worker, under wrangler dev',
         AUTHZ_SECRET: SECRET,
         OA_DEBUG_STATS: '1',
       },
-      ready: async origin => (await fetch(`${origin}/__open-artifacts/health`)).status === 200,
+      ready: async origin => (await fetch(`${origin}/__open-handoff/health`)).status === 200,
     });
     await signIn(ANN);
-    const made = await as(ANN, '/api/open-artifacts.artifacts.import', { method: 'POST', headers: { 'content-type': 'application/zip' }, body: await zipFolder(SAMPLE) });
+    const made = await as(ANN, '/api/open-handoff.artifacts.import', { method: 'POST', headers: { 'content-type': 'application/zip' }, body: await zipFolder(SAMPLE) });
     assert.equal(made.status, 201, await made.clone().text());
     ctx.artifact = await made.json();
   });
@@ -135,31 +135,31 @@ describe('cloudflare: host plugins bundled into the Worker, under wrangler dev',
     assert.equal(bob.site?.brand?.name, 'Acme Artifacts');
     // Straight to the Worker, with a guessed secret: nobody.
     // (Under the app's name: fetch would send the listener's, which is not the site's.)
-    const forged = await requestWithHost(`http://127.0.0.1:${ctx.workerPort}/api/open-artifacts.auth.me`, new URL(ctx.app).host, { headers: { 'x-forwarded-email': 'ceo@corp.example', 'x-proxy-secret': 'guess' } });
+    const forged = await requestWithHost(`http://127.0.0.1:${ctx.workerPort}/api/open-handoff.auth.me`, new URL(ctx.app).host, { headers: { 'x-forwarded-email': 'ceo@corp.example', 'x-proxy-secret': 'guess' } });
     assert.equal(forged.status, 200, forged.body);
     assert.equal(JSON.parse(forged.body).principal.kind, 'anonymous');
     // Bob's session with the proxy now saying Ann (someone else at this browser): Ann's. With the proxy saying no one
     // (signed out upstream): nobody, and the session is gone.
-    const other = await fetch(`${ctx.app}/api/open-artifacts.auth.me`, { headers: { cookie: `e2e_who=${encodeURIComponent(ANN)}; oa_session=${ctx.sessions[BOB]}` } });
+    const other = await fetch(`${ctx.app}/api/open-handoff.auth.me`, { headers: { cookie: `e2e_who=${encodeURIComponent(ANN)}; oa_session=${ctx.sessions[BOB]}` } });
     assert.equal((await other.json()).principal.email, ANN);
     await signIn(BOB);
-    const gone = await fetch(`${ctx.app}/api/open-artifacts.auth.me`, { headers: { cookie: `oa_session=${ctx.sessions[BOB]}` } });
+    const gone = await fetch(`${ctx.app}/api/open-handoff.auth.me`, { headers: { cookie: `oa_session=${ctx.sessions[BOB]}` } });
     assert.equal((await gone.json()).principal.kind, 'anonymous');
     delete ctx.sessions[BOB];
     assert.equal((await signIn(BOB)).principal.email, BOB);
-    const plugins = await as(ANN, '/api/open-artifacts.admin.plugins');
+    const plugins = await as(ANN, '/api/open-handoff.admin.plugins');
     assert.equal(plugins.status, 200);
     const text = await plugins.text();
     assert.ok(!text.includes(SECRET));
     assert.deepEqual(JSON.parse(text).plugins.map(p => p.id), ['header-auth', 'static-groups', 'no-export', 'http-authz', 'media-house']);
-    assert.equal((await as(BOB, '/api/open-artifacts.admin.plugins')).status, 403);
+    assert.equal((await as(BOB, '/api/open-handoff.admin.plugins')).status, 403);
   });
 
   it("static-groups makes Bob an editor of Ann's artifact; the guard refuses the archive with its sentence", T, async () => {
-    const view = await as(BOB, `/api/open-artifacts.artifact?id=${ctx.artifact.id}`);
+    const view = await as(BOB, `/api/open-handoff.artifact?id=${ctx.artifact.id}`);
     assert.equal(view.status, 200, await view.clone().text());
     assert.equal((await view.json()).role, 'editor');
-    const archive = await as(ANN, `/api/open-artifacts.artifact.archive?id=${ctx.artifact.id}`);
+    const archive = await as(ANN, `/api/open-handoff.artifact.archive?id=${ctx.artifact.id}`);
     assert.equal(archive.status, 403);
     assert.deepEqual(await archive.json(), { code: 'not_granted', message: REFUSAL });
   });
@@ -186,7 +186,7 @@ describe('cloudflare: host plugins bundled into the Worker, under wrangler dev',
   it('a role the permission service takes back while the site hub is asleep closes the open page', T, async t => {
     ctx.roles.set(CAT, 'editor');
     assert.equal((await signIn(CAT)).principal.email, CAT);
-    const boot = await as(CAT, `/api/open-artifacts.artifacts.boot?id=${ctx.artifact.id}`);
+    const boot = await as(CAT, `/api/open-handoff.artifacts.boot?id=${ctx.artifact.id}`);
     assert.equal(boot.status, 200, await boot.clone().text());
     const ws = new WebSocket(`${(await boot.json()).pageUrl.replace(/^http/, 'ws')}_api/events?client=cat`);
     const closed = new Promise(resolve => ws.addEventListener('close', resolve, { once: true }));
@@ -194,7 +194,7 @@ describe('cloudflare: host plugins bundled into the Worker, under wrangler dev',
       ws.addEventListener('open', resolve, { once: true });
       ws.addEventListener('error', () => reject(new Error('the page did not connect')), { once: true });
     });
-    const hub = async () => (await (await fetch(`${ctx.app}/__open-artifacts/stats`)).json()).hub.instance;
+    const hub = async () => (await (await fetch(`${ctx.app}/__open-handoff/stats`)).json()).hub.instance;
     const before = await hub();
     let slept = false;
     for (let i = 0; i < 4 && !slept; i++) {
@@ -214,7 +214,7 @@ describe('cloudflare: host plugins bundled into the Worker, under wrangler dev',
 
   it("inside the artifact's room, Bob's framed page is an editor's: its session says so and his edit is taken", { ...T, skip: browserSkip() }, async () => {
     ctx.browser = await launch();
-    const first = await ctx.browser.load(`${ctx.app}/__open-artifacts/health`, { ready: 'true', ignore: IGNORE });
+    const first = await ctx.browser.load(`${ctx.app}/__open-handoff/health`, { ready: 'true', ignore: IGNORE });
     await first.cdp('Network.setCookie', { name: 'e2e_who', value: encodeURIComponent(BOB), url: ctx.app, httpOnly: true, sameSite: 'Lax' });
     await first.cdp('Network.setCookie', { name: 'oa_session', value: ctx.sessions[BOB], url: ctx.app, httpOnly: true, sameSite: 'Lax' });
     await first.close();

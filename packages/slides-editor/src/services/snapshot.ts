@@ -32,8 +32,8 @@ import {
   parseUnicodeRange,
   picturesReady,
   rangeCovers,
-} from '@openartifactsai/export-kit';
-import { drawnFontFiles, faceOrigin, fitOf, nodeAt, parsePathKey, SLIDE_HEIGHT, SLIDE_WIDTH, type DeckFace, type Slide } from '@openartifactsai/slides-core';
+} from '@openhandoff/export-kit';
+import { drawnFontFiles, faceOrigin, fitOf, nodeAt, parsePathKey, SLIDE_HEIGHT, SLIDE_WIDTH, type DeckFace, type Slide } from '@openhandoff/slides-core';
 import { SlideView, type RenderOptions } from '../render/SlideView.tsx';
 import { installSlideStyles, slideStylesheet } from '../render/css.ts';
 import { drawingsReady } from '../render/drawn-picture.ts';
@@ -240,7 +240,7 @@ function takeHost(): Host {
   if (reused) return reused;
   const el = document.createElement('div');
   el.setAttribute('aria-hidden', 'true');
-  el.setAttribute('data-open-artifacts-snapshot-host', '');
+  el.setAttribute('data-open-handoff-snapshot-host', '');
   Object.assign(el.style, {
     position: 'fixed',
     left: '-100000px',
@@ -262,8 +262,8 @@ function giveHost(host: Host): void {
 }
 
 function refit(root: HTMLElement, slide: Slide): void {
-  for (const el of Array.from(root.querySelectorAll<HTMLElement>('[data-open-artifacts-kind="text"],[data-open-artifacts-kind="list"],[data-open-artifacts-kind="textbox"],[data-open-artifacts-kind="table"]'))) {
-    const node = nodeAt(slide, parsePathKey(el.getAttribute('data-open-artifacts-path') ?? ''));
+  for (const el of Array.from(root.querySelectorAll<HTMLElement>('[data-open-handoff-kind="text"],[data-open-handoff-kind="list"],[data-open-handoff-kind="textbox"],[data-open-handoff-kind="table"]'))) {
+    const node = nodeAt(slide, parsePathKey(el.getAttribute('data-open-handoff-path') ?? ''));
     if (!node || fitOf(node) === 'none') continue;
     fitElement(el);
   }

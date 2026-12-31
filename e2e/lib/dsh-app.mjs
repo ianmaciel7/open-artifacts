@@ -27,7 +27,7 @@ const plugin = apply(
 const harness = await plugin.harness();
 await harness.ready();
 const call = args => tools.get('Artifact').execute(args, { agent });
-const made = await call({ action: 'publish', type_url: 'open-artifacts://type/data', title: 'Quit with DSH', open: 'never' });
+const made = await call({ action: 'publish', type_url: 'open-handoff://type/data', title: 'Quit with DSH', open: 'never' });
 await call({ action: 'open', url: made.url });
 process.stdout.write(`${JSON.stringify({ daemon: harness.client.state.pid, url: made.url })}\n`);
 setInterval(() => {}, 1000);

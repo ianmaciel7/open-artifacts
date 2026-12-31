@@ -1,5 +1,5 @@
-import { FILM_COLLECTIONS, VERSION_COLLECTIONS, readFilmVersions, versionFilmDocuments } from '@openartifactsai/motion-core';
-import type { DbCapability } from '@openartifactsai/runtime';
+import { FILM_COLLECTIONS, VERSION_COLLECTIONS, readFilmVersions, versionFilmDocuments } from '@openhandoff/motion-core';
+import type { DbCapability } from '@openhandoff/runtime';
 import type { FilmDocuments } from './live-film.ts';
 
 /** A batch can be committed between two listings. Do not splice two revisions together. */

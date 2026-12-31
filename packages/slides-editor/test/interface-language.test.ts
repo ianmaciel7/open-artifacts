@@ -3,12 +3,12 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { it } from 'node:test';
 import * as ts from 'typescript';
-import { SHORTCUT_KEY_NAMES } from '@openartifactsai/ui/key-chord';
-import { dictionaryFor, formatLabel, matchLanguage } from '@openartifactsai/ui/language';
+import { SHORTCUT_KEY_NAMES } from '@openhandoff/ui/key-chord';
+import { dictionaryFor, formatLabel, matchLanguage } from '@openhandoff/ui/language';
 import { SLIDES_LANGUAGES } from '../src/i18n/locale.ts';
-import { SHRINK_WORDS } from '@openartifactsai/editor-kit/video-shrink';
-import { ANNOTATE_WORDS } from '@openartifactsai/editor-kit';
-import { LAYOUT_NAMES, LAYOUT_WORDS, SHAPE_LABELS, TEXT_STYLE_NAMES } from '@openartifactsai/slides-core';
+import { SHRINK_WORDS } from '@openhandoff/editor-kit/video-shrink';
+import { ANNOTATE_WORDS } from '@openhandoff/editor-kit';
+import { LAYOUT_NAMES, LAYOUT_WORDS, SHAPE_LABELS, TEXT_STYLE_NAMES } from '@openhandoff/slides-core';
 
 const here = join(import.meta.dirname, '..');
 

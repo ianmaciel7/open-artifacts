@@ -1,11 +1,11 @@
 /**
- * The benchmark hook (`e2e/bench/whiteboard.mjs`): with `?open_artifacts_bench=1` the
- * page exposes `window.__openArtifactsWhiteboard`, which shows a generated board
+ * The benchmark hook (`e2e/bench/whiteboard.mjs`): with `?open_handoff_bench=1` the
+ * page exposes `window.__openHandoffWhiteboard`, which shows a generated board
  * bigger than a stored board may be (in this page only: nothing is saved
  * unless someone edits it) and reports what the page draws.
  */
 
-import { measuredArrowGeometry, normalizeElement, type BoardElement, type ElementId } from '@openartifactsai/whiteboard-core';
+import { measuredArrowGeometry, normalizeElement, type BoardElement, type ElementId } from '@openhandoff/whiteboard-core';
 import { useBoard, setBoardSnapshot } from '../state/board.ts';
 import type { Camera } from '../lib/camera.ts';
 import { useCamera } from '../state/camera.ts';
@@ -13,7 +13,7 @@ import { currentMeasures } from '../state/measures.ts';
 import { useSelection } from '../state/selection.ts';
 import { renderBoardFile, renderBoardGif, renderBoardMp4, renderBoardPng } from './export.ts';
 
-/** What `window.__openArtifactsWhiteboard` offers. */
+/** What `window.__openHandoffWhiteboard` offers. */
 export interface WhiteboardBench {
   /** Shows these elements (stored element shapes with ids) as the board. Returns how many were kept. */
   show(elements: readonly unknown[]): number;
@@ -33,14 +33,14 @@ export interface WhiteboardBench {
 
 declare global {
   interface Window {
-    __openArtifactsWhiteboard?: WhiteboardBench;
+    __openHandoffWhiteboard?: WhiteboardBench;
   }
 }
 
-/** Installs the hook when the page asks for it (`?open_artifacts_bench=1`); returns a function that removes it. */
+/** Installs the hook when the page asks for it (`?open_handoff_bench=1`); returns a function that removes it. */
 export function installBenchHook(search: string = location.search): () => void {
-  if (new URLSearchParams(search).get('open_artifacts_bench') !== '1') return () => {};
-  window.__openArtifactsWhiteboard = {
+  if (new URLSearchParams(search).get('open_handoff_bench') !== '1') return () => {};
+  window.__openHandoffWhiteboard = {
     show(raw) {
       const taken = new Set<ElementId>();
       const elements: BoardElement[] = [];
@@ -88,6 +88,6 @@ export function installBenchHook(search: string = location.search): () => void {
     },
   };
   return () => {
-    delete window.__openArtifactsWhiteboard;
+    delete window.__openHandoffWhiteboard;
   };
 }

@@ -1,6 +1,6 @@
 /** The pages of a PDF: their size, the words over a thumbnail of a slide, and links from slide to slide. */
 
-import type { PdfLink, PdfPage, PdfTextRun } from '@openartifactsai/wasm-export';
+import type { PdfLink, PdfPage, PdfTextRun } from '@openhandoff/wasm-export';
 
 export interface PageSize {
   width: number;

@@ -1,4 +1,4 @@
-import { isComposingKey } from '@openartifactsai/ui/keys';
+import { isComposingKey } from '@openhandoff/ui/keys';
 
 /** What input is held back on: the page's window, or a stand-in where there is none. */
 export interface HoldBackTarget extends EventTarget {

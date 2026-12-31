@@ -13,7 +13,7 @@ import { EventLog, eventCursor, parseEventCursor } from '../src/mcp-event-log.ts
 const event = (n: number, timestamp = new Date().toISOString()) => ({ eventId: `fb_${n}`, name: 'artifact.feedback', timestamp, data: { n } });
 
 test('appends with growing positions, once per eventId, and reads back what it wrote', () => {
-  const dir = tempDir('open-artifacts-event-log-');
+  const dir = tempDir('open-handoff-event-log-');
   const log = new EventLog({ dir: () => dir });
   const first = log.state('mcp:a');
   assert.equal(first.head, 0);
@@ -31,7 +31,7 @@ test('appends with growing positions, once per eventId, and reads back what it w
 });
 
 test('pruning keeps the newest entries, raises the floor, and never gives a position again, also after a restart', () => {
-  const dir = tempDir('open-artifacts-event-log-');
+  const dir = tempDir('open-handoff-event-log-');
   const limits = { entries: 3, ageMs: 60_000 };
   const log = new EventLog({ dir: () => dir, limits });
   log.append('k', [1, 2, 3, 4, 5].map((n) => event(n)));
@@ -49,7 +49,7 @@ test('pruning keeps the newest entries, raises the floor, and never gives a posi
 });
 
 test('a log made again gets a new epoch; a torn line is skipped and does not swallow the next one', () => {
-  const dir = tempDir('open-artifacts-event-log-');
+  const dir = tempDir('open-handoff-event-log-');
   const log = new EventLog({ dir: () => dir });
   log.append('k', [event(1)]);
   const epoch = log.state('k').epoch;

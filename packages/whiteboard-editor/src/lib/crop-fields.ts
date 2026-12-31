@@ -17,7 +17,7 @@ import {
   type CropRect,
   type ImageCrop,
   type Size,
-} from '@openartifactsai/whiteboard-core';
+} from '@openhandoff/whiteboard-core';
 import { hintKeyNames } from './item-hints.ts';
 
 /** A side of the crop frame. */

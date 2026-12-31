@@ -10,7 +10,7 @@
  */
 
 import { create } from 'zustand';
-import { elementIdOfPath } from '@openartifactsai/whiteboard-core';
+import { elementIdOfPath } from '@openhandoff/whiteboard-core';
 import { useCollabPeers } from '../collab/peers.ts';
 import { createTurn, REST_TURN, TURN_DONE_MS, turnDoneLine, type Turn, type TurnState } from '../lib/agent-turn.ts';
 import { onLocalChange, onRemoteChange, useBoard } from '../state/board.ts';

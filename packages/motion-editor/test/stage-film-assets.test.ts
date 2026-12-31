@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { decodeFilm, type FilmAsset, type JsonObject } from '@openartifactsai/motion-core';
-import type { StageAsset } from '@openartifactsai/motion-stage';
+import { decodeFilm, type FilmAsset, type JsonObject } from '@openhandoff/motion-core';
+import type { StageAsset } from '@openhandoff/motion-stage';
 import { buildStageFilm, readsAsJson, stageKey, withBlankPictures } from '../src/engine/stage-film.ts';
 import { readInPartOrder } from '../src/engine/sandbox-media.ts';
 

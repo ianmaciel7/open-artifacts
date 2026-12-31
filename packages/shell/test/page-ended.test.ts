@@ -4,7 +4,7 @@
  */
 import assert from 'node:assert/strict';
 import { after, afterEach, before, beforeEach, mock, test } from 'node:test';
-import type { CapToPage } from '@openartifactsai/protocol';
+import type { CapToPage } from '@openhandoff/protocol';
 import { resetBroker, setPageEndedListener, setPageNotOpenListener, want } from '../src/shell/broker.ts';
 
 const PAGE = 'https://art-x.site.example';
@@ -55,7 +55,7 @@ after(() => {
 /** The page asks for its artifact, its stream opens, and is cut once the site answers `then`. */
 async function cut(then: () => Response): Promise<void> {
   const grants: CapToPage[] = [];
-  await want({ openArtifacts: 'cap_want', cap: 'artifact', protocol: 1, base: `${PAGE}/docs/token/` }, PAGE, (message) => void grants.push(message));
+  await want({ openHandoff: 'cap_want', cap: 'artifact', protocol: 1, base: `${PAGE}/docs/token/` }, PAGE, (message) => void grants.push(message));
   assert.equal((grants.at(-1) as { ok?: boolean }).ok, true, JSON.stringify(grants));
   assert.equal(sockets.length, 1);
   sockets[0]!.onopen?.();

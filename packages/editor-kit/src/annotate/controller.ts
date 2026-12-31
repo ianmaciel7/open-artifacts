@@ -10,7 +10,7 @@
  * Presses arrive in the layer's pixels (the box `CommentCapture` fills); marks are kept in the surface's space.
  */
 
-import type { CommentThread } from '@openartifactsai/runtime';
+import type { CommentThread } from '@openhandoff/runtime';
 import { create, type StoreApi, type UseBoundStore } from 'zustand';
 import { announce } from '../announce.ts';
 import { isApplePlatform } from '../keys.ts';

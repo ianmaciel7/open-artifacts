@@ -13,7 +13,7 @@ import { uiFormat, uiText } from '../i18n/locale.ts';
 import { memo, useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type PointerEvent as ReactPointerEvent, type ReactElement, type RefObject } from 'react';
 import { flushSync } from 'react-dom';
 import { ArrowUpRight, Play } from 'lucide-react';
-import { FACE_STICKER_ART, IMAGE_FRAME_PADDING, elementTurn, imageAltText, imageCropCss, imageDrawingLook, isSvgBase64DataUrl, rotatedBoundingBox, stickerDrawingOf, stickerLabel, type ColorScheme, type DrawingLook, type ElementId, type ImageElement, type StickerElement } from '@openartifactsai/whiteboard-core';
+import { FACE_STICKER_ART, IMAGE_FRAME_PADDING, elementTurn, imageAltText, imageCropCss, imageDrawingLook, isSvgBase64DataUrl, rotatedBoundingBox, stickerDrawingOf, stickerLabel, type ColorScheme, type DrawingLook, type ElementId, type ImageElement, type StickerElement } from '@openhandoff/whiteboard-core';
 import { drawnImageSrc, drawnPenScheme, type DrawnPen } from '../export/drawn-svg.ts';
 import { isRasterLook } from '../lib/drawing-looks.ts';
 import { distanceFromCenter } from '../lib/paint-queue.ts';

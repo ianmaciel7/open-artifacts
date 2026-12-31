@@ -26,11 +26,11 @@ describe('cloudflare static asset headers', () => {
       writeFileSync(join(dir, 'sheets', 'assets', 'interactive-frame.txt'), '');
 
       const text = cloudflareAssetHeaders(dir);
-      assert.match(text, /\/_open-artifacts\/shell\/assets\/\*\n {2}Cache-Control: public, max-age=31536000, immutable/);
-      assert.match(text, /\/_open-artifacts\/editors\/design\/assets\/\*\n {2}Cache-Control: public, max-age=31536000, immutable/);
-      assert.match(text, /\/_open-artifacts\/editors\/sheets\/assets\/\*\n {2}Cache-Control: public, max-age=31536000, immutable/);
-      assert.match(text, /\/_open-artifacts\/editors\/sheets\/assets\/chart-frame\.txt\n {2}! Cache-Control\n {2}Cache-Control: no-cache/);
-      assert.match(text, /\/_open-artifacts\/editors\/sheets\/assets\/interactive-frame\.txt\n {2}! Cache-Control\n {2}Cache-Control: no-cache/);
+      assert.match(text, /\/_open-handoff\/shell\/assets\/\*\n {2}Cache-Control: public, max-age=31536000, immutable/);
+      assert.match(text, /\/_open-handoff\/editors\/design\/assets\/\*\n {2}Cache-Control: public, max-age=31536000, immutable/);
+      assert.match(text, /\/_open-handoff\/editors\/sheets\/assets\/\*\n {2}Cache-Control: public, max-age=31536000, immutable/);
+      assert.match(text, /\/_open-handoff\/editors\/sheets\/assets\/chart-frame\.txt\n {2}! Cache-Control\n {2}Cache-Control: no-cache/);
+      assert.match(text, /\/_open-handoff\/editors\/sheets\/assets\/interactive-frame\.txt\n {2}! Cache-Control\n {2}Cache-Control: no-cache/);
       assert.doesNotMatch(text, /index-dSbz_NSq\.js/);
     } finally {
       rmSync(dir, { recursive: true, force: true });

@@ -1,4 +1,4 @@
-# Open Artifacts for Grok Bot
+# Open Handoff for Grok Bot
 
 [中文](README.zh-CN.md)
 
@@ -7,8 +7,8 @@ For Grok Bot, xAI's app whose Bots work on a cloud computer. (Grok Build, the `g
 animated films and design systems as folders of files that open in one local page where you view, edit, comment and
 export.
 
-The plugin is one skill. It has the Bot run Open Artifacts **on your own computer**, through Grok Bot's access to it, so
-artifacts stay in your folders and pages open in your browser. `open-artifacts-grok-bot.zip` (about 35 KB) holds the
+The plugin is one skill. It has the Bot run Open Handoff **on your own computer**, through Grok Bot's access to it, so
+artifacts stay in your folders and pages open in your browser. `open-handoff-grok-bot.zip` (about 35 KB) holds the
 skill; the runtime comes from npm the first time a Bot uses it (about 40 MB).
 
 Tried in Grok Bot 1.10.0 on macOS: see [What was checked](#what-was-checked).
@@ -17,61 +17,11 @@ Tried in Grok Bot 1.10.0 on macOS: see [What was checked](#what-was-checked).
 
 - The Grok Bot desktop app on the computer that will keep the artifacts, signed in and running.
 - Node.js 22.18 or newer on that computer, on the `PATH` of your login shell.
-- An Open Artifacts release newer than 0.34.0: the skill's command line uses options that release does not have.
-
-## Install
-
-Grok Bot has no page where you upload a skill, so a Bot takes the plugin's ZIP and saves the skill in it as a private
-skill. All your Bots share your private skills.
-
-### With Open Artifacts Desktop
-
-1. Open **Agent plugins** in the sidebar and press **Install or Update** on Grok Bot's row. Desktop writes the ZIP it
-   carries (nothing is downloaded) and opens Grok Bot with a message for your primary Bot.
-2. In Grok Bot, press **Confirm** when it asks about the message from a link, then send the message.
-3. Approve the copy: the Bot copies the ZIP from your computer, saves the `skills/open-artifacts` folder word for word as
-   a private skill named `open-artifacts`, reads it back and tells you its version.
-4. Allow commands on your computer: when the Bot asks, or in **Settings → Computer → Your computer → Execution on this
-   computer**. With **Ask every time** you approve each command and each file the Bot copies, several for one artifact;
-   **Always allow** lets your Bots run any command on this computer, not only Open Artifacts'.
-
-Desktop hands the message over and cannot see what comes of it. When Grok Bot shows no message, you have no primary Bot,
-or there is a draft in its message box: press **Copy the Message** under the row and send it to any of your Bots.
-
-### With the command line
-
-```bash
-open-artifacts agents prepare grok-bot
-open-artifacts agents guide grok-bot
-```
-
-The first writes the ZIP to `<home>/agent-plugins/grok-bot/open-artifacts-grok-bot.zip`; the second prints the same message,
-with that path in it. Send it to one of your Bots, and go on from step 3.
-
-### With the ZIP attached
-
-A Bot copies files from your home folder only, links followed. When your Open Artifacts home is elsewhere, or the copy does
-not work, give it the ZIP yourself:
-
-1. Get `open-artifacts-grok-bot.zip`: from the **Assets** of a
-   [GitHub Release](https://github.com/openartifactsai/open-artifacts/releases), with `open-artifacts agents prepare
-   grok-bot`, or in Desktop with **Steps** in the row's ⋯ menu, then **Download the ZIP**.
-2. In Grok Bot, open a chat with one of your Bots and attach the ZIP to a message, without extracting it.
-3. Send it with the message for an attached ZIP that `open-artifacts agents guide grok-bot` prints (Desktop: **Copy the
-   Prompt**), and go on from step 4 above.
-
-### After installing
-
-If a Bot does not know the skill, turn it on for that Bot: **Connect apps**, the connected count next to the title,
-**Private skills**.
-
-`open-artifacts agents list` shows whether Grok Bot is on this computer. Private skills are kept with your account, not
-in a file here, so it cannot show whether a Bot has the skill or at which version. `agents install` and
-`agents update --all` do nothing for Grok Bot.
+- An Open Handoff release newer than 0.34.0: the skill's command line uses options that release does not have.
 
 ## Use it
 
-Ask any of your Bots: "Make a 6-slide pitch deck with Open Artifacts." The Bot writes the files on its own computer,
+Ask any of your Bots: "Make a 6-slide pitch deck with Open Handoff." The Bot writes the files on its own computer,
 copies them to yours, checks the artifact and gives you the link. The link (`http://127.0.0.1:…`) opens on your computer
 only, not on your phone.
 
@@ -79,29 +29,23 @@ If the Bot says a command was interrupted or not approved and you saw no questio
 about the same command twice in one turn.
 
 After you comment on a page and press Send, go back to the chat and say "check the comments". Nothing on the page can
-start a Bot's turn, so what you sent waits until then, or until the Bot's next Open Artifacts command in that chat.
-
-## Upgrade
-
-After you update Open Artifacts, do the same again: **Install or Update** in Desktop, or `agents prepare grok-bot` and the
-message. The Bot replaces the skill it has. The skill names one exact version of the
-command line, so a skill you have not replaced keeps running the version it was made for.
+start a Bot's turn, so what you sent waits until then, or until the Bot's next Open Handoff command in that chat.
 
 ## Uninstall
 
-In Grok Bot, open **Connect apps**, the connected count next to the title, then `open-artifacts` under **Private skills**,
+In Grok Bot, open **Connect apps**, the connected count next to the title, then `open-handoff` under **Private skills**,
 and choose **Delete skill**. That removes it for all your Bots. (In Desktop, **How to Uninstall** in the row's ⋯ menu shows
-these steps: Desktop cannot delete the skill for you.) Your artifacts and Open Artifacts itself stay on your
+these steps: Desktop cannot delete the skill for you.) Your artifacts and Open Handoff itself stay on your
 computer.
 
 ## What it adds
 
 | Part | File | Does |
 |---|---|---|
-| Manifest | `plugin.json` | the name `open-artifacts` and the version |
-| Skill `open-artifacts` | `skills/open-artifacts/SKILL.md` | how to pick the type, create, fill, check and show an artifact, rendered for Grok Bot (the command line only), with where to run it and what to do when a command does not run |
-| | `skills/open-artifacts/reference/new-template.md` | the guide to making a template from a sentence |
-| | `skills/open-artifacts/reference/new-type.md` | the guide to making an artifact type of your own |
+| Manifest | `plugin.json` | the name `open-handoff` and the version |
+| Skill `open-handoff` | `skills/open-handoff/SKILL.md` | how to pick the type, create, fill, check and show an artifact, rendered for Grok Bot (the command line only), with where to run it and what to do when a command does not run |
+| | `skills/open-handoff/reference/new-template.md` | the guide to making a template from a sentence |
+| | `skills/open-handoff/reference/new-type.md` | the guide to making an artifact type of your own |
 
 Plus `LICENSE` and `NOTICE`: six files. There is no launcher, hook, MCP server or runtime in it.
 
@@ -110,7 +54,7 @@ Plus `LICENSE` and `NOTICE`: six files. There is no launcher, hook, MCP server o
 The Bot runs one command line in the shell of your computer:
 
 ```bash
-npx -y @openartifactsai/cli@<version> --harness grok-bot --session-env CURSOR_CONVERSATION_ID artifact '{"action":"list","scope":"types"}'
+npx -y @openhandoff/cli@<version> --harness grok-bot --session-env CURSOR_CONVERSATION_ID artifact '{"action":"list","scope":"types"}'
 ```
 
 - `<version>` is the version the skill was made by. npx downloads it once into npm's cache and runs it from there.
@@ -124,8 +68,8 @@ npx -y @openartifactsai/cli@<version> --harness grok-bot --session-env CURSOR_CO
 ## Where artifacts go
 
 Grok Bot starts commands on your computer in your home folder, so new artifacts go to a folder with that one's name in
-your Open Artifacts folder: `~/OpenArtifacts/<your home folder's name>/<slug>`. Ask the Bot to work in a project folder,
-and they go to `~/OpenArtifacts/<project>/<slug>`. See [Settings](../../docs/settings.md).
+your Open Handoff folder: `~/OpenHandoff/<your home folder's name>/<slug>`. Ask the Bot to work in a project folder,
+and they go to `~/OpenHandoff/<project>/<slug>`. See [Settings](../../docs/settings.md).
 
 ## With no computer of your own
 
@@ -154,7 +98,7 @@ repository's build from a local npm registry, since no release had its options y
   for Grok Bot?", with **Cancel** and **Confirm**. **Confirm** put the whole message in the primary Bot's message box, and
   nothing was sent until **Send**. The link was opened from the command line, not with Desktop's button.
 - **Replacing the skill from that message.** The Bot asked once, naming only the ZIP, which was in a hidden folder of the
-  home folder (`~/.agents/open-artifacts/`), then replaced the `open-artifacts` skill there was and answered with its
+  home folder (`~/.agents/open-handoff/`), then replaced the `open-handoff` skill there was and answered with its
   version, in about two minutes. It said that the three files it read back were the ZIP's, byte for byte. Another task of
   the same Bot was waiting for an approval all the while. Just after, Grok Bot's own page of the skill still showed the old text.
 - **Making a deck.** Commands start in the home folder with `node` on the `PATH`, `CURSOR_CONVERSATION_ID` and

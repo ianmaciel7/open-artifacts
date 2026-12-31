@@ -5,9 +5,9 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { request } from 'node:http';
 import { basename, join } from 'node:path';
 import { after, before, describe, test } from 'node:test';
-import { LIBRARY_ROUTES, type DaemonState } from '@openartifactsai/protocol';
-import { MAX_DOC_BYTES, decodeFilm, joinModule, splitModule, storeBytes, type FilmAsset } from '@openartifactsai/motion-core';
-import { readZip } from '@openartifactsai/server-sdk/zip';
+import { LIBRARY_ROUTES, type DaemonState } from '@openhandoff/protocol';
+import { MAX_DOC_BYTES, decodeFilm, joinModule, splitModule, storeBytes, type FilmAsset } from '@openhandoff/motion-core';
+import { readZip } from '@openhandoff/server-sdk/zip';
 import { buildSourceZip } from '../../motion-export/src/source/zip.ts';
 import { rawZip } from '../../server-sdk/test/zip-builder.ts';
 import { readDaemon } from '../src/client.ts';
@@ -24,7 +24,7 @@ import { files as paths } from '../src/paths.ts';
  * route making a `motion` artifact of one.
  */
 
-const workspace = tempDir('open-artifacts-motion-source-ws-');
+const workspace = tempDir('open-handoff-motion-source-ws-');
 
 const sha32 = (bytes: Uint8Array): string => createHash('sha256').update(bytes).digest('hex').slice(0, 32);
 /** A document's file as the store writes it. */
@@ -277,8 +277,8 @@ describe('the import route makes a motion artifact of a source ZIP', () => {
 
   before(async () => {
     writeFileSync(paths.settings(), JSON.stringify({ homeWorkspace: workspace }));
-    const shellDir = tempDir('open-artifacts-shell-');
-    writeFileSync(join(shellDir, 'index.html'), `<!doctype html><title>shell</title><script>window.__OPEN_ARTIFACTS_BOOT__ = ${BOOT_PLACEHOLDER};</script>`);
+    const shellDir = tempDir('open-handoff-shell-');
+    writeFileSync(join(shellDir, 'index.html'), `<!doctype html><title>shell</title><script>window.__OPEN_HANDOFF_BOOT__ = ${BOOT_PLACEHOLDER};</script>`);
     daemon = await startDaemon({ port: 0, quiet: true, shellDir, homeDir: join(shellDir, 'no-home') });
     state = (await readDaemon())!;
   });
@@ -292,7 +292,7 @@ describe('the import route makes a motion artifact of a source ZIP', () => {
         {
           host: '127.0.0.1',
           port: daemon.port,
-          path: `/api/open-artifacts.${LIBRARY_ROUTES.import}${o.query ? `?${o.query}` : ''}`,
+          path: `/api/open-handoff.${LIBRARY_ROUTES.import}${o.query ? `?${o.query}` : ''}`,
           method: 'POST',
           headers: { 'Content-Type': o.bytes ? 'application/zip' : 'application/json', Host: `127.0.0.1:${daemon.port}`, Authorization: `Bearer ${state.token}` },
         },
@@ -317,10 +317,10 @@ describe('the import route makes a motion artifact of a source ZIP', () => {
     assert.equal(r.status, 201, JSON.stringify(r.body));
     assert.equal(r.body.type, 'motion');
     assert.equal(r.body.title, 'Hello film');
-    assert.match(String(r.body.url), /^open-artifacts:\/\/artifact\//);
+    assert.match(String(r.body.url), /^open-handoff:\/\/artifact\//);
     assert.ok(String(r.body.view_url).startsWith('http://'));
     const root = String(r.body.root);
-    assert.ok(root.startsWith(workspace), `${root} is in the person's Open Artifacts folder`);
+    assert.ok(root.startsWith(workspace), `${root} is in the person's Open Handoff folder`);
     assert.equal(basename(root), 'hello-film');
     assert.equal(r.body.files, 11, 'nine documents, one upload and the marker');
     assert.deepEqual(r.body.notes, ['Left out a file of the source ZIP that a Motion film does not keep: extra.txt.']);

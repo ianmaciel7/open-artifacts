@@ -1,10 +1,10 @@
 /** Locking the doc from the page: only an owner may, and while it is locked nobody can edit it. */
-import type { DocMember } from '@openartifactsai/runtime/doc-api';
-import { toast } from '@openartifactsai/ui';
+import type { DocMember } from '@openhandoff/runtime/doc-api';
+import { toast } from '@openhandoff/ui';
 import { docClient } from '../app/doc-client.ts';
 import { maybeSession } from '../app/session.ts';
 import { LOCK_MENU_WORDS } from './words.ts';
-import { uiText } from '@openartifactsai/ui/language';
+import { uiText } from '@openhandoff/ui/language';
 
 /** The call that locks the doc (`true`) or unlocks it: a patch of the project's `locked` record. Pure. */
 export function lockMember(locked: boolean, note?: string): DocMember {

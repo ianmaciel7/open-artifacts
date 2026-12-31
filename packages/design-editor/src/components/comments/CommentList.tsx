@@ -1,11 +1,11 @@
 /**
- * The Design's "All comments" panel: the shared one (`@openartifactsai/editor-kit`, CommentList.tsx), under the corner
+ * The Design's "All comments" panel: the shared one (`@openhandoff/editor-kit`, CommentList.tsx), under the corner
  * cards at the canvas' top right.
  */
 
 import { uiText } from '../../i18n/locale.ts';
 import type { ReactNode } from 'react';
-import { AllComments } from '@openartifactsai/editor-kit/react';
+import { AllComments } from '@openhandoff/editor-kit/react';
 import { useAgent } from '../../services/agent.ts';
 import { designComments } from '../../services/comments.ts';
 import { useDocument } from '../../state/document.ts';

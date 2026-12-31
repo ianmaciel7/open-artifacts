@@ -4,8 +4,8 @@
  */
 
 import { useCallback, useLayoutEffect, useState, type ReactElement } from 'react';
-import { CommentComposer, CommentPopover, CommentsLayer, DraftPin, ThreadCard, type AgentBadge } from '@openartifactsai/editor-kit/react';
-import type { PinBox } from '@openartifactsai/editor-kit';
+import { CommentComposer, CommentPopover, CommentsLayer, DraftPin, ThreadCard, type AgentBadge } from '@openhandoff/editor-kit/react';
+import type { PinBox } from '@openhandoff/editor-kit';
 import { selectDuration, useFilm } from '../stores/film.ts';
 import { timelineMark, type VideoAnchor } from './anchor-place.ts';
 import { filmComments, useComments } from './comments.ts';

@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { parseTemplate } from '@openartifactsai/dc';
-import { renderTemplate } from '@openartifactsai/dc/render';
+import { parseTemplate } from '@openhandoff/dc';
+import { renderTemplate } from '@openhandoff/dc/render';
 import { expressionFields, interactiveLists, layerFields, transferLayer } from '../src/lib/layer-fields.ts';
 import { imageKeys, packImages, unpackImages } from '../src/lib/clipboard-images.ts';
 import { anonymousPaths, projectSuffix } from '../src/lib/project-paths.ts';

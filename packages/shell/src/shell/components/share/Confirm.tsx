@@ -11,7 +11,7 @@
  * ({@link ConvertConfirmBox}).
  */
 
-import type { ShareFacts, ShareStartRequest } from '@openartifactsai/protocol';
+import type { ShareFacts, ShareStartRequest } from '@openhandoff/protocol';
 import { useEffect, useId, useRef, useState } from 'react';
 import { t } from '../../../lib/i18n.ts';
 import { hostLabel } from '../../../lib/publish.ts';

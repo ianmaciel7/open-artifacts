@@ -15,7 +15,7 @@ import { until } from './http.mjs';
 import { repoRoot } from './target.mjs';
 
 const MAIN = path.join(repoRoot, 'packages', 'host', 'src', 'node', 'main.ts');
-const CLI = path.join(repoRoot, 'packages', 'daemon', 'src', 'bin', 'open-artifacts.ts');
+const CLI = path.join(repoRoot, 'packages', 'daemon', 'src', 'bin', 'open-handoff.ts');
 const IGNORE = [/favicon\.ico/, /fonts\.g/];
 
 /**
@@ -50,7 +50,7 @@ async function startRelay(port, target) {
     }
     client.on('data', chunk => {
       for (const [, asked] of chunk.toString('latin1').matchAll(/(?:GET|POST|PUT|DELETE) (\/[^\s?]*)[^\r\n]* HTTP\/1\.1\r\n/g)) paths.push(asked);
-      for (const [, route, sharing = ''] of chunk.toString('latin1').matchAll(/(?:^|\r\n|\n)?(?:GET|POST|PUT|DELETE) \/api\/open-artifacts\.link\.(\w+)(\?sharing=1)?[^\r\n]* HTTP\/1\.1\r\n/g)) {
+      for (const [, route, sharing = ''] of chunk.toString('latin1').matchAll(/(?:^|\r\n|\n)?(?:GET|POST|PUT|DELETE) \/api\/open-handoff\.link\.(\w+)(\?sharing=1)?[^\r\n]* HTTP\/1\.1\r\n/g)) {
         requests.push(route + sharing);
         if (route === 'events') streams.add(client);
         if (losing?.route !== route) continue;
@@ -110,7 +110,7 @@ export async function startWorkerSite({ root, vars = {} }) {
     port: behind,
     state: path.join(root, 'site'),
     vars: { OA_APP_ORIGIN: app, OA_CONTENT_ORIGIN: `http://{id}.content.localhost:${port}`, OA_SIGNING_KEYS: randomBytes(32).toString('hex'), OA_OWNER_KEY: key, ...vars },
-    ready: async origin => (await fetch(`${origin}/__open-artifacts/health`)).status === 200,
+    ready: async origin => (await fetch(`${origin}/__open-handoff/health`)).status === 200,
   });
   return {
     app,
@@ -156,8 +156,8 @@ export async function startComputer({ root, harness = 'cli', session = 'e2e-agen
   const home = path.join(root, 'home');
   const workspace = path.join(root, 'work');
   for (const dir of [home, workspace]) fs.mkdirSync(dir, { recursive: true });
-  const env = { ...process.env, OPEN_ARTIFACTS_HOME: home, OPEN_ARTIFACTS_BROWSER: 'none', OPEN_ARTIFACTS_IDLE_MS: '0', OPEN_ARTIFACTS_HARNESS: harness, OPEN_ARTIFACTS_SESSION: session, ...more };
-  for (const name of ['OPEN_ARTIFACTS_EXTRA_TYPES', 'OPEN_ARTIFACTS_BUILTIN_TYPES', 'OPEN_ARTIFACTS_SHELL_DIR', 'OPEN_ARTIFACTS_HOME_DIR', 'OPEN_ARTIFACTS_REMOTE', 'OPEN_ARTIFACTS_REMOTE_TOKEN']) if (!(name in more)) delete env[name];
+  const env = { ...process.env, OPEN_HANDOFF_HOME: home, OPEN_HANDOFF_BROWSER: 'none', OPEN_HANDOFF_IDLE_MS: '0', OPEN_HANDOFF_HARNESS: harness, OPEN_HANDOFF_SESSION: session, ...more };
+  for (const name of ['OPEN_HANDOFF_EXTRA_TYPES', 'OPEN_HANDOFF_BUILTIN_TYPES', 'OPEN_HANDOFF_SHELL_DIR', 'OPEN_HANDOFF_HOME_DIR', 'OPEN_HANDOFF_REMOTE', 'OPEN_HANDOFF_REMOTE_TOKEN']) if (!(name in more)) delete env[name];
   const port = await freePort();
   let daemon = null;
   const begin = async () => {
@@ -184,7 +184,7 @@ export async function startComputer({ root, harness = 'cli', session = 'e2e-agen
     });
   const ok = async args => {
     const ran = await cli(args);
-    assert.equal(ran.code, 0, `open-artifacts ${args.join(' ')}: ${ran.stdout}${ran.stderr}`);
+    assert.equal(ran.code, 0, `open-handoff ${args.join(' ')}: ${ran.stdout}${ran.stderr}`);
     return ran.stdout;
   };
   return {
@@ -199,7 +199,7 @@ export async function startComputer({ root, harness = 'cli', session = 'e2e-agen
     /** What the daemon says of an artifact: its folder is `root`. */
     async view(id) {
       const { token } = JSON.parse(fs.readFileSync(path.join(home, 'daemon.json'), 'utf8'));
-      return (await fetch(`http://127.0.0.1:${port}/api/open-artifacts.artifact?id=${id}`, { headers: { authorization: `Bearer ${token}` } })).json();
+      return (await fetch(`http://127.0.0.1:${port}/api/open-handoff.artifact?id=${id}`, { headers: { authorization: `Bearer ${token}` } })).json();
     },
     async link(site, browser, name = 'cloud') {
       let approval = null;
@@ -215,7 +215,7 @@ export async function startComputer({ root, harness = 'cli', session = 'e2e-agen
     async adopt(from, type, name) {
       const folder = path.join(workspace, name);
       fs.cpSync(from, folder, { recursive: true, filter: src => !/[\\/](_agent|history)([\\/]|$)/.test(src.slice(from.length)) });
-      const said = await ok(['artifact', JSON.stringify({ action: 'adopt', folder, type_url: `open-artifacts://type/${type}` })]);
+      const said = await ok(['artifact', JSON.stringify({ action: 'adopt', folder, type_url: `open-handoff://type/${type}` })]);
       const id = /art_[0-9a-z]+/.exec(JSON.parse(said).url)?.[0];
       assert.ok(id, said);
       return { id, folder };

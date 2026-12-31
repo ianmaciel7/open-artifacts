@@ -19,7 +19,7 @@ import {
   type ElementId,
   type ShapeElement,
   type TableElement,
-} from '@openartifactsai/whiteboard-core';
+} from '@openhandoff/whiteboard-core';
 import { clearMarksAcross, isLineTextMark, isRichTextItem, markDisabledReason, richTextTargets, toggleMarkAcross, type MarkAcrossResult, type RichTextItem, type TextMark } from '../elements/mark-across.ts';
 import { tableCellShape } from '../export/look.ts';
 import { useSelection } from '../state/selection.ts';

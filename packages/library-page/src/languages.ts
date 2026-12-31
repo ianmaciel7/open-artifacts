@@ -3,13 +3,13 @@
  * this browser remembers of what the person picked.
  */
 
-import { languageCode, PROMPT_LANGUAGES, type PromptLanguage } from '@openartifactsai/protocol';
+import { languageCode, PROMPT_LANGUAGES, type PromptLanguage } from '@openhandoff/protocol';
 
-export { isAutoLanguage, languageCode, PROMPT_LANGUAGES, type PromptLanguage } from '@openartifactsai/protocol';
+export { isAutoLanguage, languageCode, PROMPT_LANGUAGES, type PromptLanguage } from '@openhandoff/protocol';
 
-const LANGUAGE_KEY = 'open-artifacts.template-prompt.language';
+const LANGUAGE_KEY = 'open-handoff.template-prompt.language';
 /** The choice made in a template's own language field, by the template's address: "Translate into" is not a preference for every other one. */
-const OWN_LANGUAGE_KEY = 'open-artifacts.template-prompt.own-language';
+const OWN_LANGUAGE_KEY = 'open-handoff.template-prompt.own-language';
 const OWN_LANGUAGE_MAX = 50;
 
 export function readPromptLanguage(): PromptLanguage {

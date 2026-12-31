@@ -7,7 +7,7 @@
  */
 
 import { uiText } from '../i18n/locale.ts';
-import { anchorTitle, boardPageAnchorId, boardPages, markdownLinkUrls, NOT_ON_THIS_BOARD, type BoardElement } from '@openartifactsai/whiteboard-core';
+import { anchorTitle, boardPageAnchorId, boardPages, markdownLinkUrls, NOT_ON_THIS_BOARD, type BoardElement } from '@openhandoff/whiteboard-core';
 import { boardLinkElement, boardLinkTarget, linkDisplayUrl } from '../elements/links.ts';
 import { useBoard } from '../state/board.ts';
 

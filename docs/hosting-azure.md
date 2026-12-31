@@ -2,7 +2,7 @@
 
 [中文](hosting-azure.zh-CN.md)
 
-**At the end** you will have an Open Artifacts site on [Azure Container Apps](https://learn.microsoft.com/azure/container-apps/),
+**At the end** you will have an Open Handoff site on [Azure Container Apps](https://learn.microsoft.com/azure/container-apps/),
 with nothing to look after but its settings: no virtual machine, and no disk that matters. Accounts, sharing and titles are
 in Azure Database for PostgreSQL, the artifacts in Azure Blob Storage, and both can be taken back to an earlier moment.
 It signs in to both with a managed identity, so no password or key for them exists.
@@ -49,17 +49,17 @@ do not say that it passes them on.
 ### 1. Build the image
 
 ```bash
-az group create --name open-artifacts --location westeurope
+az group create --name open-handoff --location westeurope
 ```
 
 ```bash
-az acr create --resource-group open-artifacts --name <registry> --sku Basic --role-assignment-mode rbac
+az acr create --resource-group open-handoff --name <registry> --sku Basic --role-assignment-mode rbac
 ```
 
 From the clone's root, with the version in the tag:
 
 ```bash
-az acr build --registry <registry> --image open-artifacts-host:0.40.5 --file Dockerfile .
+az acr build --registry <registry> --image open-handoff-host:0.40.5 --file Dockerfile .
 ```
 
 **Not run here.** The registry's name is unique across Azure: letters and digits only. A subscription on free credits
@@ -97,10 +97,10 @@ node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'
 Write `site.bicepparam` beside the clone, not in it, with your values:
 
 ```bicep
-using 'open-artifacts/deploy/azure/open-artifacts-host.bicep'
+using 'open-handoff/deploy/azure/open-handoff-host.bicep'
 
 param registry = '<registry>'
-param image = 'open-artifacts-host:0.40.5'
+param image = 'open-handoff-host:0.40.5'
 param appHost = 'artifacts.example.com'
 param contentHost = '{id}.example.net'
 // Secrets come from the shell, never from this file.
@@ -116,7 +116,7 @@ param settings = [
 Set the three variables in your shell and deploy:
 
 ```bash
-az deployment group create --resource-group open-artifacts --parameters site.bicepparam
+az deployment group create --resource-group open-handoff --parameters site.bicepparam
 ```
 
 **Not run here.** The database takes the longest. If the image cannot be pulled the first time, deploy once more: a new
@@ -129,16 +129,16 @@ any setting of the host that is no secret ([all of them](../packages/host/README
 ### 4. Sign in
 
 ```bash
-curl https://artifacts.example.com/__open-artifacts/health
+curl https://artifacts.example.com/__open-handoff/health
 ```
 
-**Expect:** `{"openArtifacts":1,"version":"…"}`. While it says `"standby":true` as well, the host still waits for another
+**Expect:** `{"openHandoff":1,"version":"…"}`. While it says `"standby":true` as well, the host still waits for another
 one to end. Then open `https://artifacts.example.com/auth/sign-in` and sign in with the owner key.
 
 If it does not answer, read the log:
 
 ```bash
-az containerapp logs show --resource-group open-artifacts --name open-artifacts --container host --tail 50
+az containerapp logs show --resource-group open-handoff --name open-handoff --container host --tail 50
 ```
 
 A line `Active on postgres://…` says that the database let it in. A host that cannot reach its storage says why and
@@ -163,7 +163,7 @@ If your team needs sharing by address, use Google or GitHub, which say that an a
 1. Register the app. The command prints its id, `<appId>`:
 
    ```bash
-   az ad app create --display-name "Open Artifacts" --sign-in-audience AzureADMyOrg --web-redirect-uris https://artifacts.example.com/auth/oidc:entra/callback --query appId --output tsv
+   az ad app create --display-name "Open Handoff" --sign-in-audience AzureADMyOrg --web-redirect-uris https://artifacts.example.com/auth/oidc:entra/callback --query appId --output tsv
    ```
 
 2. To share with groups, let the sign-in name them:
@@ -228,32 +228,32 @@ To take the whole site back to a moment, stop it first, and use **the same momen
 1. Stop the host. The first command shows the name of the revision that runs:
 
    ```bash
-   az containerapp revision list --resource-group open-artifacts --name open-artifacts --output table
+   az containerapp revision list --resource-group open-handoff --name open-handoff --output table
    ```
 
    ```bash
-   az containerapp revision deactivate --resource-group open-artifacts --revision <revision>
+   az containerapp revision deactivate --resource-group open-handoff --revision <revision>
    ```
 
 2. Restore the artifacts, in place:
 
    ```bash
-   az storage blob restore --resource-group open-artifacts --account-name <storageAccount> --time-to-restore 2026-12-24T08:00:00Z --blob-range artifacts artifacts-0
+   az storage blob restore --resource-group open-handoff --account-name <storageAccount> --time-to-restore 2026-12-24T08:00:00Z --blob-range artifacts artifacts-0
    ```
 
 3. Restore the database. Azure makes a new server from it:
 
    ```bash
-   az postgres flexible-server restore --resource-group open-artifacts --name <newServer> --source-server <server> --restore-time 2026-12-24T08:00:00Z
+   az postgres flexible-server restore --resource-group open-handoff --name <newServer> --source-server <server> --restore-time 2026-12-24T08:00:00Z
    ```
 
    The new server has no firewall rules. Add the one that lets Azure in:
 
    ```bash
-   az postgres flexible-server firewall-rule create --resource-group open-artifacts --server-name <newServer> --name azure --start-ip-address 0.0.0.0 --end-ip-address 0.0.0.0
+   az postgres flexible-server firewall-rule create --resource-group open-handoff --server-name <newServer> --name azure --start-ip-address 0.0.0.0 --end-ip-address 0.0.0.0
    ```
 
-   See in the portal, under **Authentication**, that Microsoft Entra sign-in is on and the identity `open-artifacts` is an
+   See in the portal, under **Authentication**, that Microsoft Entra sign-in is on and the identity `open-handoff` is an
    administrator: Microsoft does not say whether a restore keeps that.
 4. Add `param databaseHost = '<newServer>.postgres.database.azure.com'` to `site.bicepparam` and deploy again. That starts
    a new host.
@@ -278,11 +278,11 @@ with the image. **It cannot be undone**, so have a copy of what you want to keep
 the page. Look first at what is in the group:
 
 ```bash
-az resource list --resource-group open-artifacts --output table
+az resource list --resource-group open-handoff --output table
 ```
 
 ```bash
-az group delete --name open-artifacts
+az group delete --name open-handoff
 ```
 
 Then delete what is not in Azure's group: the tunnel and the two DNS records at Cloudflare, and the app registration, if

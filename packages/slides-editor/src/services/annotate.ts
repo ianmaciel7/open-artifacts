@@ -1,5 +1,5 @@
 /**
- * Drawing on a slide in comment mode: the Slides surface of the shared annotation tools (`@openartifactsai/editor-kit`,
+ * Drawing on a slide in comment mode: the Slides surface of the shared annotation tools (`@openhandoff/editor-kit`,
  * annotate/surface.ts), and the place every Slides comment records for the agent.
  *
  * Marks are kept in slide pixels (1920 wide, or the deck's own width), on the slide on stage: the space is
@@ -9,8 +9,8 @@
  * space and the tools wait.
  */
 
-import { commentElementId, nodeAt, nodeLabel, nodeText, SLIDE_HEIGHT, SLIDE_WIDTH, type NodePath, type Slide, type SlideNode } from '@openartifactsai/slides-core';
-import type { AnnotateSurface, AnnotationBox, AnnotationSpace, AnnotationTarget, CommentPlace } from '@openartifactsai/editor-kit';
+import { commentElementId, nodeAt, nodeLabel, nodeText, SLIDE_HEIGHT, SLIDE_WIDTH, type NodePath, type Slide, type SlideNode } from '@openhandoff/slides-core';
+import type { AnnotateSurface, AnnotationBox, AnnotationSpace, AnnotationTarget, CommentPlace } from '@openhandoff/editor-kit';
 import { anchoredPath, makeAnchor, type SlideAnchor } from '../lib/comment-anchor.ts';
 import { deckOrder, useDeck } from '../state/deck.ts';
 import { useView } from '../state/view.ts';
@@ -22,7 +22,7 @@ import { slideAreaPicture } from './snapshot.ts';
 /** The slide on stage as the comment layer shows it. */
 export interface AnnotateStage {
   slideId: string;
-  /** The rendered slide (`[data-open-artifacts-slide]`). */
+  /** The rendered slide (`[data-open-handoff-slide]`). */
   root: HTMLElement;
   /** Screen pixels per slide pixel. */
   scale: number;

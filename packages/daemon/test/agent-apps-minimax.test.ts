@@ -1,7 +1,7 @@
 /**
  * MiniMax Code: where it is (its `.app`, else its data folder: `$MINIMAX_DATA_DIR`, `$MAVIS_DATA_DIR`, the folder its
  * settings moved it to, `~/.minimax`), what the engine finds in its plugins folder (installed here, copied by hand,
- * outdated, newer, a link it skips, another plugin, Open Artifacts under another folder's name), and what an action does
+ * outdated, newer, a link it skips, another plugin, Open Handoff under another folder's name), and what an action does
  * there: the light plugin copied whole with its install mark, built and set aside in the data folder (MiniMax Code
  * loads every folder of `plugins/`, dot folders too), put back when it does not work; and the steps by hand.
  */
@@ -29,8 +29,8 @@ const dataOf = (w: World): string => join(w.userHome, '.minimax');
 const pluginsOf = (w: World): string => join(dataOf(w), 'plugins');
 /** A folder's entries, sorted (`[]`: not there). */
 const entries = (dir: string): string[] => (existsSync(dir) ? readdirSync(dir).sort() : []);
-/** The folders an install builds and sets aside: `.open-artifacts.next-…`, `.open-artifacts.old-…`. */
-const staged = (dir: string): string[] => entries(dir).filter((name) => /^\.open-artifacts\.(?:next|old)-/.test(name));
+/** The folders an install builds and sets aside: `.open-handoff.next-…`, `.open-handoff.old-…`. */
+const staged = (dir: string): string[] => entries(dir).filter((name) => /^\.open-handoff\.(?:next|old)-/.test(name));
 
 /** A context on macOS whose Applications folder holds `MiniMax Code.app`. */
 function onMac(w: World, ctx: AgentsContext = w.ctx): AgentsContext {
@@ -78,7 +78,7 @@ test('minimax: its data folder is $MINIMAX_DATA_DIR, else $MAVIS_DATA_DIR, else 
   const moved = join(w.userHome, 'Data', '.minimax');
   assert.equal(miniMaxDataDir(mac), moved);
   const status = await statusOf(mac);
-  assert.deepEqual([status.app.by, status.plugin.state, status.plugin.path, status.plugin.source], ['config', 'current', join(moved, 'plugins', 'open-artifacts'), 'managed']);
+  assert.deepEqual([status.app.by, status.plugin.state, status.plugin.path, status.plugin.source], ['config', 'current', join(moved, 'plugins', 'open-handoff'), 'managed']);
   assert.equal(miniMaxDataDir({ ...mac, env: { MINIMAX_DATA_DIR: named } }), named, 'a variable wins over the settings');
   assert.equal(miniMaxDataDir({ ...mac, platform: 'linux' }), dataOf(w), 'the store is looked for on macOS and Windows only');
   // The Chinese build's store, and Electron's folder on Windows.
@@ -97,9 +97,9 @@ test('minimax: its data folder is $MINIMAX_DATA_DIR, else $MAVIS_DATA_DIR, else 
 test('minimax: installed here (current, outdated, newer), copied by hand, another plugin in its folder', async () => {
   const w = world();
   w.plant('minimax/installed');
-  const target = join(pluginsOf(w), 'open-artifacts');
+  const target = join(pluginsOf(w), 'open-handoff');
   const current = await statusOf(w.ctx);
-  assert.deepEqual(current.plugin, { state: 'current', version: '0.25.0', path: target, source: 'managed', legacy: null });
+  assert.deepEqual(current.plugin, { state: 'current', version: '0.25.0', path: target, source: 'managed' });
   assert.deepEqual([current.app.by, current.actions, codes(current)], ['config', ['uninstall', 'repair'], []]);
   const older = await statusOf(w.withVersion('0.26.0'));
   assert.deepEqual([older.plugin.state, older.actions], ['outdated', ['update', 'uninstall', 'repair']]);
@@ -108,32 +108,32 @@ test('minimax: installed here (current, outdated, newer), copied by hand, anothe
 
   // Copied by hand (MiniMax Code's import from GitHub, a copy of the build): another source, replaced only when asked.
   const hand = world();
-  manifestAt(join(pluginsOf(hand), 'open-artifacts'), MANIFEST, 'open-artifacts', '0.24.0');
+  manifestAt(join(pluginsOf(hand), 'open-handoff'), MANIFEST, 'open-handoff', '0.24.0');
   const copied = await statusOf(hand.ctx);
   assert.deepEqual([copied.plugin.state, copied.plugin.source, codes(copied)], ['outdated', 'copy', ['replaces-other-source']]);
   assert.equal((await runAgentAction(hand.ctx, 'minimax', 'update')).error?.code, 'needs_replace');
 
   // Another plugin in its folder: left alone.
   const other = world();
-  manifestAt(join(pluginsOf(other), 'open-artifacts'), MANIFEST, 'someone-else', '1.0.0');
+  manifestAt(join(pluginsOf(other), 'open-handoff'), MANIFEST, 'someone-else', '1.0.0');
   const foreign = await statusOf(other.ctx);
   assert.deepEqual([foreign.actions, codes(foreign)], [[], ['foreign-folder']]);
   assert.equal((await runAgentAction(other.ctx, 'minimax', 'install')).error?.code, 'foreign_folder');
-  assert.deepEqual(filesUnder(join(pluginsOf(other), 'open-artifacts')), ['.minimax-plugin/plugin.json']);
+  assert.deepEqual(filesUnder(join(pluginsOf(other), 'open-handoff')), ['.minimax-plugin/plugin.json']);
 });
 
-test('minimax: Open Artifacts in another folder of its plugins folder is a note (MiniMax Code loads one plugin of a name)', async () => {
+test('minimax: Open Handoff in another folder of its plugins folder is a note (MiniMax Code loads one plugin of a name)', async () => {
   const w = world();
   w.plant('minimax/namesake');
   const claudeCopy = join(pluginsOf(w), 'claude-code');
   const status = await statusOf(w.ctx);
   assert.equal(status.plugin.state, 'absent');
   assert.deepEqual(status.notes, [{ code: 'minimax-name-taken', args: { path: claudeCopy } }]);
-  assert.equal(agentText(status.notes[0]!), `${claudeCopy} holds Open Artifacts too, and MiniMax Code loads only one plugin of a name: remove that folder.`);
+  assert.equal(agentText(status.notes[0]!), `${claudeCopy} holds Open Handoff too, and MiniMax Code loads only one plugin of a name: remove that folder.`);
   // The build's folder copied under its own name, in MiniMax Code's format: the same.
   fakeMiniMaxPlugin(join(pluginsOf(w), 'minimax'), '0.25.0');
-  // A manifest MiniMax Code does not read, and another plugin: not Open Artifacts to it.
-  manifestAt(join(pluginsOf(w), 'cursor'), join('.cursor-plugin', 'plugin.json'), 'open-artifacts', '0.25.0');
+  // A manifest MiniMax Code does not read, and another plugin: not Open Handoff to it.
+  manifestAt(join(pluginsOf(w), 'cursor'), join('.cursor-plugin', 'plugin.json'), 'open-handoff', '0.25.0');
   manifestAt(join(pluginsOf(w), 'other'), MANIFEST, 'other', '1.0.0');
   assert.deepEqual((await statusOf(w.ctx)).notes.map((note) => note.args?.path), [claudeCopy, join(pluginsOf(w), 'minimax')]);
   // Still said once installed here.
@@ -147,7 +147,7 @@ test('minimax: a link in its plugins folder is dev, never changed, and said to b
   const checkout = join(w.other, 'minimax');
   fakeMiniMaxPlugin(checkout, '0.26.0');
   mkdirSync(pluginsOf(w), { recursive: true });
-  const link = join(pluginsOf(w), 'open-artifacts');
+  const link = join(pluginsOf(w), 'open-handoff');
   symlinkSync(checkout, link, 'dir');
   const status = await statusOf(w.ctx);
   assert.equal(status.plugin.state, 'dev');
@@ -177,7 +177,7 @@ test('minimax install, update, uninstall: the light plugin whole with its mark; 
       seen.push({ plugins: entries(pluginsOf(w)), data: staged(dataOf(w)) });
     },
   });
-  const target = join(pluginsOf(w), 'open-artifacts');
+  const target = join(pluginsOf(w), 'open-handoff');
   const wrapper = join(w.runtimeDir, 'vendor', 'agent-plugins', 'minimax');
 
   const old = w.withVersion('0.24.0');
@@ -185,23 +185,23 @@ test('minimax install, update, uninstall: the light plugin whole with its mark; 
   assert.equal(installed.ok, true, JSON.stringify(installed.error));
   assert.deepEqual(installed.steps.map((step) => step.label), ['step-swap']);
   assert.deepEqual(installed.next, [{ code: 'minimax-new-session' }]);
-  assert.deepEqual(installed.app?.plugin, { state: 'current', version: '0.24.0', path: target, source: 'managed', legacy: null });
+  assert.deepEqual(installed.app?.plugin, { state: 'current', version: '0.24.0', path: target, source: 'managed' });
   assert.equal(seen.length, 1);
   assert.deepEqual(seen[0]!.plugins, [], 'nothing in plugins/ while it is built');
   assert.equal(seen[0]!.data.length, 1);
-  assert.match(seen[0]!.data[0]!, /^\.open-artifacts\.next-/);
+  assert.match(seen[0]!.data[0]!, /^\.open-handoff\.next-/);
   // The wrapper is the whole plugin (its light skill included): copied as it is, nothing added but the mark.
-  assert.deepEqual(filesUnder(target), [...filesUnder(join(old.runtimeDir!, 'vendor', 'agent-plugins', 'minimax')), '.open-artifacts-install.json'].sort());
-  assert.equal(existsSync(join(target, 'skills', 'open-artifacts', 'vendor')), false, 'no whole skill');
-  assert.equal(JSON.parse(readFileSync(join(target, '.open-artifacts-install.json'), 'utf8')).version, '0.24.0');
+  assert.deepEqual(filesUnder(target), [...filesUnder(join(old.runtimeDir!, 'vendor', 'agent-plugins', 'minimax')), '.open-handoff-install.json'].sort());
+  assert.equal(existsSync(join(target, 'skills', 'open-handoff', 'vendor')), false, 'no whole skill');
+  assert.equal(JSON.parse(readFileSync(join(target, '.open-handoff-install.json'), 'utf8')).version, '0.24.0');
   assert.equal(readLedger(w.ctx).apps.minimax?.method, 'copy');
 
   seen.length = 0;
   const updated = await runAgentAction(watched(w.ctx), 'minimax', 'update');
   assert.equal(updated.ok, true, JSON.stringify(updated.error));
-  assert.deepEqual(seen.map((at) => at.plugins), [['open-artifacts']], 'the old one stays in place while the new one is built');
+  assert.deepEqual(seen.map((at) => at.plugins), [['open-handoff']], 'the old one stays in place while the new one is built');
   assert.deepEqual([updated.app?.plugin.state, updated.app?.plugin.version], ['current', '0.25.0']);
-  assert.deepEqual(filesUnder(target), [...filesUnder(wrapper), '.open-artifacts-install.json'].sort());
+  assert.deepEqual(filesUnder(target), [...filesUnder(wrapper), '.open-handoff-install.json'].sort());
   assert.deepEqual(updated.next, [{ code: 'minimax-new-session' }]);
   assert.equal(agentText(updated.next[0]!), 'Start a new session in MiniMax Code: it picks up the change to its plugins folder by itself, with no restart.');
 
@@ -219,10 +219,10 @@ test('minimax install, update, uninstall: the light plugin whole with its mark; 
 test('minimax: an update that does not work puts the old folder back from the data folder; a copy that fails leaves it alone', async () => {
   const w = world();
   w.plant('minimax/installed');
-  const target = join(pluginsOf(w), 'open-artifacts');
+  const target = join(pluginsOf(w), 'open-handoff');
   const before = filesUnder(target);
   // The engine looks for the .app each time it finds the app: before the action, and again with the new folder in
-  // place and the old one aside, before it commits or puts it back. MiniMax Code would see only `open-artifacts` then.
+  // place and the old one aside, before it commits or puts it back. MiniMax Code would see only `open-handoff` then.
   const seen: Array<{ plugins: string[]; data: string[] }> = [];
   const ctx = onMac(w, w.withVersion('0.26.0'));
   const watching: AgentsContext = { ...ctx, exists: (path) => (seen.push({ plugins: entries(pluginsOf(w)), data: staged(dataOf(w)) }), ctx.exists(path)) };
@@ -230,17 +230,17 @@ test('minimax: an update that does not work puts the old folder back from the da
   const wrong: AgentsContext = { ...watching, runtimeDir: w.runtimeDir };
   const failed = await runAgentAction(wrong, 'minimax', 'update');
   assert.equal(failed.error?.code, 'verify_failed');
-  assert.ok(seen.every((at) => at.plugins.join() === 'open-artifacts'), JSON.stringify(seen));
-  assert.ok(seen.some((at) => at.data.some((name) => /^\.open-artifacts\.old-/.test(name))), 'seen while the old folder was aside');
+  assert.ok(seen.every((at) => at.plugins.join() === 'open-handoff'), JSON.stringify(seen));
+  assert.ok(seen.some((at) => at.data.some((name) => /^\.open-handoff\.old-/.test(name))), 'seen while the old folder was aside');
   assert.deepEqual(filesUnder(target), before);
-  assert.deepEqual(entries(pluginsOf(w)), ['open-artifacts']);
+  assert.deepEqual(entries(pluginsOf(w)), ['open-handoff']);
   assert.deepEqual(staged(dataOf(w)), []);
 
   const broken: AgentsContext = { ...ctx, copyTree: async () => Promise.reject(new Error('disk full')) };
   const copyFailed = await runAgentAction(broken, 'minimax', 'update');
   assert.equal(copyFailed.error?.code, 'copy_failed');
   assert.deepEqual(filesUnder(target), before);
-  assert.deepEqual(entries(pluginsOf(w)), ['open-artifacts']);
+  assert.deepEqual(entries(pluginsOf(w)), ['open-handoff']);
   assert.deepEqual(staged(dataOf(w)), []);
 });
 
@@ -251,20 +251,20 @@ test('minimax: install into the data folder MINIMAX_DATA_DIR names', async () =>
   const ctx: AgentsContext = { ...w.ctx, env: { ...w.ctx.env, MINIMAX_DATA_DIR: data } };
   const result = await runAgentAction(ctx, 'minimax', 'install');
   assert.equal(result.ok, true, JSON.stringify(result.error));
-  assert.equal(result.app?.plugin.path, join(data, 'plugins', 'open-artifacts'));
-  assert.ok(existsSync(join(data, 'plugins', 'open-artifacts', MANIFEST)));
+  assert.equal(result.app?.plugin.path, join(data, 'plugins', 'open-handoff'));
+  assert.ok(existsSync(join(data, 'plugins', 'open-handoff', MANIFEST)));
   assert.equal(existsSync(dataOf(w)), false);
 });
 
 // ---- by hand
 
-test('minimax guide: let Open Artifacts do it, or copy the folder into its plugins folder', async () => {
+test('minimax guide: let Open Handoff do it, or copy the folder into its plugins folder', async () => {
   const w = world();
   mkdirSync(dataOf(w));
   const guide = await guideFor(w.ctx, 'minimax');
   assert.deepEqual(stepCodes(guide), ['guide-use-install', 'guide-copy-folder']);
-  assert.equal(guide.steps[0]!.command, 'open-artifacts agents install minimax');
-  assert.deepEqual(guide.steps[1], { code: 'guide-copy-folder', args: { from: join(w.market, 'minimax'), to: join(pluginsOf(w), 'open-artifacts') }, path: join(pluginsOf(w), 'open-artifacts') });
+  assert.equal(guide.steps[0]!.command, 'open-handoff agents install minimax');
+  assert.deepEqual(guide.steps[1], { code: 'guide-copy-folder', args: { from: join(w.market, 'minimax'), to: join(pluginsOf(w), 'open-handoff') }, path: join(pluginsOf(w), 'open-handoff') });
   const data = join(w.userHome, 'other-data');
-  assert.equal((await guideFor({ ...w.ctx, env: { MINIMAX_DATA_DIR: data } }, 'minimax')).steps[1]!.path, join(data, 'plugins', 'open-artifacts'));
+  assert.equal((await guideFor({ ...w.ctx, env: { MINIMAX_DATA_DIR: data } }, 'minimax')).steps[1]!.path, join(data, 'plugins', 'open-handoff'));
 });

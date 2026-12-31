@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
-import { FOLDER_ID, FOLDER_LIMITS, type FolderRecord } from '@openartifactsai/protocol';
+import { FOLDER_ID, FOLDER_LIMITS, type FolderRecord } from '@openhandoff/protocol';
 import { FolderStore, newFolderId } from '../src/folders.ts';
 import { ArtifactStore } from '../src/store.ts';
 
@@ -16,7 +16,7 @@ const artifacts = new ArtifactStore();
 
 /** A store of its own file, and how many times it said it changed. */
 function fresh(): { folders: FolderStore; file: string; changes: () => number } {
-  const file = join(tempDir('open-artifacts-folders-'), 'folders.json');
+  const file = join(tempDir('open-handoff-folders-'), 'folders.json');
   const folders = new FolderStore(artifacts, file);
   let count = 0;
   folders.on('changed', () => count++);
@@ -24,7 +24,7 @@ function fresh(): { folders: FolderStore; file: string; changes: () => number } 
 }
 
 function artifact(title: string, folderId?: string | null) {
-  return artifacts.create({ root: join(tempDir('open-artifacts-folder-art-'), 'a'), type: 'design', title, ...(folderId ? { folderId } : {}) });
+  return artifacts.create({ root: join(tempDir('open-handoff-folder-art-'), 'a'), type: 'design', title, ...(folderId ? { folderId } : {}) });
 }
 
 /** The limits set to `change` while `run` runs. */
@@ -214,7 +214,7 @@ test('folders: an artifact is filed and moved without its updatedAt changing', a
   assert.equal(filed.artifact.folderId, a.id);
   assert.equal(filed.artifact.updatedAt, made.updatedAt);
   assert.throws(() => folders.moveArtifact(made.id, b.id, null), { code: 'moved_elsewhere' });
-  assert.equal(folders.moveArtifact(`open-artifacts://artifact/${made.id}`, b.id, a.id).artifact.folderId, b.id);
+  assert.equal(folders.moveArtifact(`open-handoff://artifact/${made.id}`, b.id, a.id).artifact.folderId, b.id);
   // Its folder gone (taken out of the file by hand), it is at the top level: a move from there is from null.
   writeFileSync(file, JSON.stringify({ version: 1, folders: folders.list().filter((folder) => folder.id !== b.id) }));
   assert.equal(folders.moveArtifact(made.id, a.id, null).artifact.folderId, a.id);

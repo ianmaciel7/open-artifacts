@@ -1,6 +1,6 @@
 /** The home pages' pure logic: the artifacts an app that frames one asked for, the latest of a list's loads, the app's hello. No DOM. */
 
-import { hostToShellOf, type ArtifactView, type HostLibraryFilter } from '@openartifactsai/protocol';
+import { hostToShellOf, type ArtifactView, type HostLibraryFilter } from '@openhandoff/protocol';
 import type { HomeHost } from './host.ts';
 
 /**
@@ -14,7 +14,7 @@ export function forHost(list: readonly ArtifactView[], filter: HostLibraryFilter
   const inside = (path: string, folder: string): boolean => path === folder || path.startsWith(`${folder}/`) || path.startsWith(`${folder}\\`);
   const workspace = filter.workspace ? trim(filter.workspace) : null;
   const under = (path: string | null | undefined): boolean => !!workspace && !!path && inside(trim(path), workspace);
-  // Kept in the person's Open Artifacts folder, an artifact is its project's still: the workspace may be a folder of it.
+  // Kept in the person's Open Handoff folder, an artifact is its project's still: the workspace may be a folder of it.
   const ofProject = (project: string | null | undefined): boolean => !!workspace && !!project && (inside(trim(project), workspace) || inside(workspace, trim(project)));
   return list.filter(
     (a) => (!filter.harness || a.owner?.harness === filter.harness) && (!workspace || under(a.owner?.workspace) || under(a.root) || ofProject(a.project)),
@@ -56,6 +56,6 @@ export function latestLoads(): LatestLoads {
 /** The host a `host_hello` makes; `null` for anything else (pure, for tests). */
 export function homeHostOf(message: unknown, origin: string, declared: boolean): HomeHost | null {
   const hello = hostToShellOf(message);
-  if (!hello || hello.openArtifacts !== 'host_hello') return null;
+  if (!hello || hello.openHandoff !== 'host_hello') return null;
   return { origin, caps: hello.caps, harness: hello.harness ?? null, agentName: hello.agentName ?? null, declared, library: hello.library ?? null, language: hello.language ?? null };
 }

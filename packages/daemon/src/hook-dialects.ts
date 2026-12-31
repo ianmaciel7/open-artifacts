@@ -1,5 +1,5 @@
 /**
- * Hook dialects: how `open-artifacts hook <event> --harness <name>` reads a harness's hook input and answers in the
+ * Hook dialects: how `open-handoff hook <event> --harness <name>` reads a harness's hook input and answers in the
  * shape that harness gives its model. The harness's profile says which (`hookDialect`): one of the formats known by
  * name below, or a mapping of its own ({@link HookDialect}).
  *
@@ -41,7 +41,7 @@
  * list there gives its first entry).
  */
 
-import type { HarnessProfile, HookDialect, HookDialectName } from '@openartifactsai/protocol';
+import type { HarnessProfile, HookDialect, HookDialectName } from '@openhandoff/protocol';
 
 /** The daemon's hook events. */
 export type HookEvent = 'SessionStart' | 'UserPromptSubmit' | 'Stop';

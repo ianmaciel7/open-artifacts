@@ -31,7 +31,7 @@ import {
   type ShapeKind,
   type TableElement,
   type TextElement,
-} from '@openartifactsai/whiteboard-core';
+} from '@openhandoff/whiteboard-core';
 import type { Point } from '../lib/camera.ts';
 import { BOARD_FULL_MESSAGE, addedMessage, announce, refuse } from '../services/announce.ts';
 import { addElements, ensureEditable, viewerAuthor } from '../services/actions.ts';

@@ -2,7 +2,7 @@
  * Which dropped block became which added one, for blocks no id ties together: a block written whole gets a new id, and
  * still reads as the old one when it says much the same.
  */
-import { type Block, isAtom, isText, noteKeyOf } from '@openartifactsai/docs-core';
+import { type Block, isAtom, isText, noteKeyOf } from '@openhandoff/docs-core';
 import { LONGEST, UNSPACED, diffSequences, tokensOf, wordSegmenter } from './tokens.ts';
 
 /** Kinds of block that are compared inside. Tables stay whole: a row or a column of new cells has no place in the old grid. */

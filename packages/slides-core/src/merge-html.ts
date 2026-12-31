@@ -4,7 +4,7 @@
  * original bytes back together. Ambiguous edits are left for the person
  * editing the slide to resolve.
  */
-import { attributeValue, buildStartTag, escapeAttribute, escapeText, parseHtml, VOID_ELEMENTS, type HtmlElement, type HtmlNode } from '@openartifactsai/dc/html';
+import { attributeValue, buildStartTag, escapeAttribute, escapeText, parseHtml, VOID_ELEMENTS, type HtmlElement, type HtmlNode } from '@openhandoff/dc/html';
 import { parseDeclarationBlock } from './css/sheet.ts';
 import { mintedId } from './ids.ts';
 import { isFlatSlideHtml } from './source.ts';

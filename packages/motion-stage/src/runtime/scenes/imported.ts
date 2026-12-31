@@ -1,4 +1,4 @@
-import { groupOf, isPlainObject, isFilmName, parseJsonRecord, sceneOrigin, sceneModuleName, withinGroup } from '@openartifactsai/motion-core';
+import { groupOf, isPlainObject, isFilmName, parseJsonRecord, sceneOrigin, sceneModuleName, withinGroup } from '@openhandoff/motion-core';
 import { drawingTools } from '../drawings/index.ts';
 import { shiftScriptClock } from '../script-scope.ts';
 import { STACK_NAMES } from '../fonts.ts';

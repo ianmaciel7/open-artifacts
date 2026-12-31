@@ -9,16 +9,16 @@
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { useRef } from 'react';
 import { InspectorSlider } from './InspectorSlider.tsx';
-import { cn, type SliderLook } from '@openartifactsai/ui';
+import { cn, type SliderLook } from '@openhandoff/ui';
 import { ADJUSTMENTS, ADJUST_UNREADABLE, RESET_ADJUSTMENTS, isAdjusted, readAdjustments, writeAdjustments, type Adjustment } from '../lib/photo-adjust.ts';
-import { attributeValue, resolveElement } from '@openartifactsai/dc';
+import { attributeValue, resolveElement } from '@openhandoff/dc';
 import { useDocument } from '../state/document.ts';
 import { showsItsSrc } from '../lib/picture-slot.ts';
 import { templateOf, useAgent } from '../services/agent.ts';
 import { session } from '../services/session.ts';
 import { PICTURE_WORDS, originalOf, type BrushMode } from '../lib/picture-cut.ts';
 import { isEditablePicture, removeBackground, removeNoteBackground, resetNoteToOriginal, resetToOriginal, startBrush, usePictureEdit } from '../services/picture-edit.ts';
-import { isLockedObject } from '@openartifactsai/design-core';
+import { isLockedObject } from '@openhandoff/design-core';
 
 /** How sliders look here (the Properties panel's slider look). */
 const SLIDER: SliderLook = {

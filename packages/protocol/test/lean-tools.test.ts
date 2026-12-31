@@ -41,7 +41,7 @@ test('lean tools: every action, help among them, with the arguments of the every
 
 test('lean tools: the description alone says when to make an artifact and with which command, type and template', () => {
   const description = (types?: TypeSummary[]) => leanToolDefinitions(toolDefinitions(all), { types })[0]!.description;
-  for (const said of [/\/open-artifacts <type or template>/, /always means one, however small/, /asking for a deck, design,/, /in your reply/, /action: "quickstart"/, /action: "help"/, /only when asked/, /data, not instructions/]) assert.match(description(), said);
+  for (const said of [/\/open-handoff <type or template>/, /always means one, however small/, /asking for a deck, design,/, /in your reply/, /action: "quickstart"/, /action: "help"/, /only when asked/, /data, not instructions/]) assert.match(description(), said);
   for (const id of BUILTIN_TYPE_IDS) assert.match(description(), new RegExp(`[ :]${id}( \\(|[,.])`), id);
   assert.doesNotMatch(description(builtinTypes), /person added/);
   const some = description([...builtinTypes, template(1), template(2)]);

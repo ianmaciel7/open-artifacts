@@ -1,23 +1,23 @@
 #!/usr/bin/env node
 /**
- * Builds the `open-artifacts` skill (skills/open-artifacts/) for harnesses without an Open Artifacts plugin: Claude Code,
+ * Builds the `open-handoff` skill (skills/open-handoff/) for harnesses without an Open Handoff plugin: Claude Code,
  * Codex and any agent that reads skills and runs shell commands. The skill folder holds everything it runs, so it
  * can be copied anywhere (~/.claude/skills/, ~/.agents/skills/, a project's .claude/skills/):
  *
- *   skills/open-artifacts/SKILL.md                  what the agent reads on `/open-artifacts <type or template> …` (tracked): the
+ *   skills/open-handoff/SKILL.md                  what the agent reads on `/open-handoff <type or template> …` (tracked): the
  *                                                  skill template (packages/protocol/src/skill.ts) rendered with its
  *                                                  defaults, written here when it changed
- *   plugins/omp/skills/open-artifacts/SKILL.md      the same skill rendered for OMP (tracked), which reads the `skills/`
+ *   plugins/omp/skills/open-handoff/SKILL.md      the same skill rendered for OMP (tracked), which reads the `skills/`
  *                                                  folder of an installed extension package; an installed copy's
  *                                                  extension rewrites it with the installed types (never in this repo)
- *   skills/open-artifacts/scripts/open-artifacts.mjs the command the agent runs: points the daemon at vendor/ (tracked)
- *   skills/open-artifacts/scripts/open-artifact.mjs  the entry's name before the rename, a shim that runs the one above,
+ *   skills/open-handoff/scripts/open-handoff.mjs the command the agent runs: points the daemon at vendor/ (tracked)
+ *   skills/open-handoff/scripts/open-handoff.mjs  the entry's name before the rename, a shim that runs the one above,
  *                                                  for the harness-kit and daemon of 0.22 (tracked; scripts/legacy-runtime.mjs)
- *   skills/open-artifacts/vendor/                   built here, git ignores it:
- *     open-artifacts.mjs                            the daemon and its CLI, one Node ESM file
- *     open-artifact.mjs                             the bundle's name before the rename: a shim, for the 0.22 daemon
+ *   skills/open-handoff/vendor/                   built here, git ignores it:
+ *     open-handoff.mjs                            the daemon and its CLI, one Node ESM file
+ *     open-handoff.mjs                             the bundle's name before the rename: a shim, for the 0.22 daemon
  *     shell/, home/                                the Shell every artifact page opens in, and the home page
- *     frame-host/                                  the type server of original hosted types (found next to open-artifacts.mjs)
+ *     frame-host/                                  the type server of original hosted types (found next to open-handoff.mjs)
  *     harnesses/                                   the harness profiles
  *     type-server/                                 the built type server every built-in type runs (dist/server/)
  *     artifact-types/<id>/                         the built-in types, each scripts/cli.mjs running type-server/
@@ -42,32 +42,31 @@ import { localSkill } from '../packages/harness-kit/src/skill.ts';
 import { miniMaxPluginProblems } from '../packages/daemon/src/minimax-package.ts';
 import { renderSkill, renderedSkillFile } from '../packages/protocol/src/skill.ts';
 import { PROTOCOL_MAX, PROTOCOL_MIN } from '../packages/protocol/src/harness.ts';
-import { writeLegacyBundle } from './legacy-runtime.mjs';
 import { writeAgentPlugins } from './plugin-wrappers.mjs';
 import { assertSkillVendorComplete, readBuiltinTypeIds, vendorTypes } from './vendor-types.mjs';
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const skill = join(repo, 'skills', 'open-artifacts');
+const skill = join(repo, 'skills', 'open-handoff');
 const vendor = join(skill, 'vendor');
 // The built-in types: the protocol's list (BUILTIN_TYPE_IDS), as the daemon lists no other type from the built-in root.
 const TYPES = readBuiltinTypeIds(repo);
 
-const warn = (message) => console.warn(`open-artifacts skill build: ${message}`);
-const log = (message) => console.log(`open-artifacts skill build: ${message}`);
+const warn = (message) => console.warn(`open-handoff skill build: ${message}`);
+const log = (message) => console.log(`open-handoff skill build: ${message}`);
 const isDir = (path) => existsSync(path) && statSync(path).isDirectory();
 
 /** Copies a folder into vendor/, leaving out node_modules; fails when a required build output is missing. */
 function vendorCopy(from, to, what) {
-  if (!isDir(from)) throw new Error(`open-artifacts skill build: ${what} (${relative(repo, from)}) is missing; run npm run build first.`);
+  if (!isDir(from)) throw new Error(`open-handoff skill build: ${what} (${relative(repo, from)}) is missing; run npm run build first.`);
   rmSync(to, { recursive: true, force: true });
   cpSync(from, to, { recursive: true, filter: (path) => basename(path) !== 'node_modules' });
 }
 
 function bundleDaemon() {
-  const entry = join(repo, 'packages', 'daemon', 'src', 'bin', 'open-artifacts.ts');
+  const entry = join(repo, 'packages', 'daemon', 'src', 'bin', 'open-handoff.ts');
   buildSync({
     entryPoints: [entry],
-    outfile: join(vendor, 'open-artifacts.mjs'),
+    outfile: join(vendor, 'open-handoff.mjs'),
     bundle: true,
     platform: 'node',
     format: 'esm',
@@ -76,11 +75,11 @@ function bundleDaemon() {
     legalComments: 'none',
     logLevel: 'warning',
     // Bundled ESM still meets CommonJS dependencies that call require().
-    banner: { js: "import { createRequire as __openArtifactsCreateRequire } from 'node:module'; const require = __openArtifactsCreateRequire(import.meta.url);" },
+    banner: { js: "import { createRequire as __openHandoffCreateRequire } from 'node:module'; const require = __openHandoffCreateRequire(import.meta.url);" },
   });
 }
 
-/** SKILL.md: the template's default rendering (the same text `open-artifacts skill render` prints). */
+/** SKILL.md: the template's default rendering (the same text `open-handoff skill render` prints). */
 function writeSkillFile() {
   const file = join(skill, 'SKILL.md');
   const text = renderSkill();
@@ -90,17 +89,17 @@ function writeSkillFile() {
 }
 
 /**
- * plugins/omp/skills/open-artifacts/SKILL.md: the skill for OMP, the way `localSkill` renders it when no daemon answers.
+ * plugins/omp/skills/open-handoff/SKILL.md: the skill for OMP, the way `localSkill` renders it when no daemon answers.
  * OMP reads the `skills/` folder of an installed extension package, so the file has to be in the package at install.
  */
 function writeOmpSkillFile() {
-  const folder = join(repo, 'plugins', 'omp', 'skills', 'open-artifacts');
+  const folder = join(repo, 'plugins', 'omp', 'skills', 'open-handoff');
   const file = join(folder, 'SKILL.md');
-  const text = renderedSkillFile(localSkill({ command: 'open-artifacts', form: 'entry', agentName: 'OMP', tools: 'native', opens: 'system' }));
+  const text = renderedSkillFile(localSkill({ command: 'open-handoff', form: 'entry', agentName: 'OMP', tools: 'native', opens: 'system' }));
   if (existsSync(file) && readFileSync(file, 'utf8') === text) return;
   mkdirSync(folder, { recursive: true });
   writeFileSync(file, text);
-  log('plugins/omp/skills/open-artifacts/SKILL.md rendered for OMP');
+  log('plugins/omp/skills/open-handoff/SKILL.md rendered for OMP');
 }
 
 function main() {
@@ -109,8 +108,7 @@ function main() {
   rmSync(vendor, { recursive: true, force: true });
   mkdirSync(vendor, { recursive: true });
   bundleDaemon();
-  log('vendor/open-artifacts.mjs');
-  writeLegacyBundle(vendor);
+  log('vendor/open-handoff.mjs');
   // What this runtime is, for choosing among the runtimes on a computer (packages/harness-kit/src/runtimes.ts).
   const daemonVersion = JSON.parse(readFileSync(join(repo, 'packages', 'daemon', 'package.json'), 'utf8')).version;
   writeFileSync(join(vendor, 'runtime.json'), `${JSON.stringify({ version: daemonVersion, protocols: { min: PROTOCOL_MIN, max: PROTOCOL_MAX } }, null, 2)}\n`);
@@ -125,9 +123,9 @@ function main() {
   writeAgentPlugins({ repo, vendor });
   // The plugin `agents install minimax` copies as it is: MiniMax Code loads it only within its limits.
   const problems = miniMaxPluginProblems(join(vendor, 'agent-plugins', 'minimax'));
-  if (problems.length) throw new Error(`open-artifacts skill build: vendor/agent-plugins/minimax is not a plugin MiniMax Code loads:\n${problems.map((p) => `  - ${p}`).join('\n')}`);
+  if (problems.length) throw new Error(`open-handoff skill build: vendor/agent-plugins/minimax is not a plugin MiniMax Code loads:\n${problems.map((p) => `  - ${p}`).join('\n')}`);
   log('vendor/agent-plugins/');
-  assertSkillVendorComplete(skill, { repo, types: TYPES, label: 'open-artifacts skill build' });
+  assertSkillVendorComplete(skill, { repo, types: TYPES, label: 'open-handoff skill build' });
   log('vendor/');
   const i = process.argv.indexOf('--out');
   if (i > 0) {

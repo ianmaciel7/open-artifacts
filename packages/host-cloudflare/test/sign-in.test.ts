@@ -120,7 +120,7 @@ describe('product Worker: OIDC and Cloudflare Access sign-in', () => {
   }
 
   async function principal(session: string) {
-    const res = await app.fetch('/api/open-artifacts.auth.me', { headers: { cookie: `oa_session=${session}` } });
+    const res = await app.fetch('/api/open-handoff.auth.me', { headers: { cookie: `oa_session=${session}` } });
     assert.equal(res.status, 200);
     const body = (await res.json()) as { principal: { kind: string; id?: string; email?: string; siteRole?: string } };
     assert.equal(body.principal.kind, 'user');
@@ -155,7 +155,7 @@ describe('product Worker: OIDC and Cloudflare Access sign-in', () => {
     const now = Math.floor(Date.now() / 1000);
     const assertion = signJwt({ iss: TEAM, aud: [AUD], sub: 'access-sub-bob', email: 'bob@corp.example', iat: now, exp: now + 300 });
     const ask = async () => {
-      const res = await app.fetch('/api/open-artifacts.auth.me', { headers: { 'cf-access-jwt-assertion': assertion } });
+      const res = await app.fetch('/api/open-handoff.auth.me', { headers: { 'cf-access-jwt-assertion': assertion } });
       return ((await res.json()) as { principal: { kind: string } }).principal.kind;
     };
     const lines = () => app.logs.filter((line) => line.includes(ACCESS_LINE));

@@ -1,4 +1,4 @@
-import type { IdRun } from '@openartifactsai/sheets-core';
+import type { IdRun } from '@openhandoff/sheets-core';
 import type { WorkbookReads } from './workbook.ts';
 
 /** Lines (rows or columns) by their positions: the first index and how many. */

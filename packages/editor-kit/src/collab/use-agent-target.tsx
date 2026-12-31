@@ -1,6 +1,6 @@
 /** A draft's choice of who gets it, for the button and the line under it (`agent-target.ts`). */
 
-import type { AgentTarget, AgentTargetOffer, AgentTargetResult, AgentWaiting } from '@openartifactsai/runtime';
+import type { AgentTarget, AgentTargetOffer, AgentTargetResult, AgentWaiting } from '@openhandoff/runtime';
 import { useRef, type RefObject } from 'react';
 import { chooseAgentModel, chooseAgentTarget, renameMention, useAgentTargets } from './agent-target.ts';
 

@@ -1,5 +1,5 @@
 /**
- * The links Open Artifacts copies an artifact from, read without fetching anything: the copy link of an artifact
+ * The links Open Handoff copies an artifact from, read without fetching anything: the copy link of an artifact
  * shared to the web (`share.ts`, {@link parseWebShareCopyLink}) and the link of an artifact shared on claude.ai
  * ({@link parseClaudeArtifactLink}). The daemon copies from either (`artifacts.import` with `{ url }`); the home page
  * reads them here too, so it offers a copy only of a link the daemon takes. No Node or DOM APIs: browsers run it.
@@ -69,7 +69,7 @@ export function parseClaudeArtifactLink(link: string): ClaudeArtifactLink | null
 }
 
 /**
- * Which kind of link Open Artifacts can copy an artifact from `link` is: `'share'`, the copy link of an artifact shared
+ * Which kind of link Open Handoff can copy an artifact from `link` is: `'share'`, the copy link of an artifact shared
  * to the web or its share page ({@link parseWebShareCopyLink}); `'claude'`, the link of an artifact shared on claude.ai
  * ({@link parseClaudeArtifactLink}); `null`, neither. Which links the daemon copies (only a design canvas, a slide
  * deck, a design system or a page of claude.ai's, only a share whose owner allows copies) it says when it reads what

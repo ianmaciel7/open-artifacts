@@ -7,7 +7,7 @@ import { uiFormat, uiText } from '../i18n/locale.ts';
 import { Select as BaseSelect } from '@base-ui/react/select';
 import { Check, ChevronDown, Palette } from 'lucide-react';
 import { forwardRef, useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
-import { watchPopupBack, cn, fontSizeChoices, isComposingKey, SearchSelect, useSelectAnnouncement, type SearchSelectLook, type SearchSelectOption, type SliderLook } from '@openartifactsai/ui';
+import { watchPopupBack, cn, fontSizeChoices, isComposingKey, SearchSelect, useSelectAnnouncement, type SearchSelectLook, type SearchSelectOption, type SliderLook } from '@openhandoff/ui';
 import { historyKeyOf, stepLength } from '../lib/field-keys.ts';
 import { numberToken, stepTypeSize, DESIGN_ENTRY_WORDS, negativeSizeRefusal, refusesKey, settleField, stepField, type NumberFieldRule } from '../lib/number-field.ts';
 import { announce } from '../services/announce.ts';
@@ -15,7 +15,7 @@ import { blurEndsCommitted, COMMITTED_ATTRIBUTE, endsCommitted } from '../lib/in
 import { isSaveKey } from '../lib/physical-keys.ts';
 import { setFromVariable } from '../lib/css-vars.ts';
 import { redo, undo } from '../services/commands.ts';
-import { ChromeMenu, ChromeMenuItem, ChromeMenuLabel, Tip } from '@openartifactsai/editor-kit/react';
+import { ChromeMenu, ChromeMenuItem, ChromeMenuLabel, Tip } from '@openhandoff/editor-kit/react';
 
 /** A design-system color a color field offers (see services/design-systems.ts `useSystemSwatches`). */
 export interface PSwatch {

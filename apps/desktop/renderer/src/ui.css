@@ -6,30 +6,30 @@
    bar's own color, the text in the bar's. Hover is a wash, so it reads on the bar and on a menu alike. */
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities);
-@import "@openartifactsai/ui/theme.css";
+@import "@openhandoff/ui/theme.css";
 @source "../../../../packages/ui/src/{tab-strip,menu}.tsx";
 
 :root {
-  --open-artifacts-canvas: var(--bar-bg);
-  --open-artifacts-surface: var(--tab-active);
-  --open-artifacts-surface-2: var(--oa-page-hover-bg);
-  --open-artifacts-hover: rgb(0 0 0 / 0.05);
-  --open-artifacts-line: var(--oa-page-border-floating);
-  --open-artifacts-line-strong: rgb(0 0 0 / 0.14);
-  --open-artifacts-fg: var(--oa-page-text-primary);
-  --open-artifacts-fg-muted: var(--tab-text);
-  --open-artifacts-fg-subtle: var(--oa-page-text-caption);
-  --open-artifacts-accent: var(--oa-page-accent);
-  --open-artifacts-accent-fg: #ffffff;
-  --open-artifacts-accent-soft: color-mix(in srgb, var(--oa-page-accent) 14%, transparent);
-  --open-artifacts-danger: var(--oa-page-danger);
-  --open-artifacts-warning: #b45309;
-  --open-artifacts-success: #15803d;
-  --open-artifacts-select: var(--oa-page-accent);
+  --open-handoff-canvas: var(--bar-bg);
+  --open-handoff-surface: var(--tab-active);
+  --open-handoff-surface-2: var(--oa-page-hover-bg);
+  --open-handoff-hover: rgb(0 0 0 / 0.05);
+  --open-handoff-line: var(--oa-page-border-floating);
+  --open-handoff-line-strong: rgb(0 0 0 / 0.14);
+  --open-handoff-fg: var(--oa-page-text-primary);
+  --open-handoff-fg-muted: var(--tab-text);
+  --open-handoff-fg-subtle: var(--oa-page-text-caption);
+  --open-handoff-accent: var(--oa-page-accent);
+  --open-handoff-accent-fg: #ffffff;
+  --open-handoff-accent-soft: color-mix(in srgb, var(--oa-page-accent) 14%, transparent);
+  --open-handoff-danger: var(--oa-page-danger);
+  --open-handoff-warning: #b45309;
+  --open-handoff-success: #15803d;
+  --open-handoff-select: var(--oa-page-accent);
 }
 :root[data-theme='dark'] {
-  --open-artifacts-hover: rgb(255 255 255 / 0.07);
-  --open-artifacts-line-strong: rgb(255 255 255 / 0.1);
-  --open-artifacts-warning: #fbbf24;
-  --open-artifacts-success: #4ade80;
+  --open-handoff-hover: rgb(255 255 255 / 0.07);
+  --open-handoff-line-strong: rgb(255 255 255 / 0.1);
+  --open-handoff-warning: #fbbf24;
+  --open-handoff-success: #4ade80;
 }

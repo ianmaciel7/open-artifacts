@@ -7,7 +7,7 @@
  */
 
 import { uiFormat, uiText } from '../i18n/locale.ts';
-import { tableCellFill, tableColumnIds, tableRowIds, type FillColor, type TableAxis, type TableElement } from '@openartifactsai/whiteboard-core';
+import { tableCellFill, tableColumnIds, tableRowIds, type FillColor, type TableAxis, type TableElement } from '@openhandoff/whiteboard-core';
 import { SIDE_DOT_OFFSET_PX } from './side-dots.ts';
 
 /** Sizes of the line handles and the add buttons, screen pixels. */

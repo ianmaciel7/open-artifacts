@@ -13,7 +13,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, statSync, utimesSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { after, test } from 'node:test';
-import { ACCOUNT_LIVE_FEATURE, CLIENT_FEATURES_HEADER, DEFAULT_SETTINGS, type LibraryEvent, type OpenArtifactsSettings, type ShareSettings } from '@openartifactsai/protocol';
+import { ACCOUNT_LIVE_FEATURE, CLIENT_FEATURES_HEADER, DEFAULT_SETTINGS, type LibraryEvent, type OpenHandoffSettings, type ShareSettings } from '@openhandoff/protocol';
 import { files, writeJson } from '../src/paths.ts';
 import { ArtifactStore } from '../src/store.ts';
 import { WebShareHub, type WebShareHubOptions } from '../src/web-share.ts';
@@ -46,7 +46,7 @@ async function rig(fakeOptions: FakeShareOptions = {}, hubOptions: Partial<WebSh
   const share: ShareSettings = { endpoint: fake.origin };
   const logs: string[] = [];
   const events: LibraryEvent[] = [];
-  const settings = (): OpenArtifactsSettings => ({ ...DEFAULT_SETTINGS, share });
+  const settings = (): OpenHandoffSettings => ({ ...DEFAULT_SETTINGS, share });
   const hub = new WebShareHub({ store, settings, version: VERSION, browse: null, log: (line) => logs.push(line), emit: (e) => events.push(e), watch: false, retryMs: 5, autoDelayMs: 60, autoMinIntervalMs: 0, ...hubOptions });
   hubs.push(hub);
   return { fake, hub, share, logs, events, said: () => JSON.stringify({ logs, events }) };
@@ -61,7 +61,7 @@ async function signIn(r: Rig): Promise<void> {
 }
 
 function artifact(filesIn: Record<string, string>, type = 'slides'): string {
-  const root = tempDir('open-artifacts-shared-');
+  const root = tempDir('open-handoff-shared-');
   for (const [path, text] of Object.entries(filesIn)) {
     mkdirSync(dirname(join(root, path)), { recursive: true });
     writeFileSync(join(root, path), text);
@@ -119,7 +119,7 @@ test('GET /me says the client reads the Link address in the account\'s capabilit
   assert.ok(mes.length >= 2, JSON.stringify(r.fake.requests));
   for (const q of mes) assert.equal(q.features, ACCOUNT_LIVE_FEATURE);
   assert.ok(r.fake.requests.filter((q) => q.path !== '/api/v1/me').every((q) => q.features === null), 'only GET /me names it');
-  assert.equal(CLIENT_FEATURES_HEADER.toLowerCase(), 'x-open-artifacts-features');
+  assert.equal(CLIENT_FEATURES_HEADER.toLowerCase(), 'x-open-handoff-features');
 });
 
 test('device sign-in refused in the browser, or run out: thrown as denied and expired', async () => {
@@ -1030,16 +1030,16 @@ const POLL_BLOB = 'feedfacefeedfacefeedfacefeedface';
 
 /** A type with a page of its own (frame-host runs its index.html), as the registry lists it. */
 function pollType(extra: Record<string, string> = {}): FlattenType {
-  const dir = tempDir('open-artifacts-poll-type-');
+  const dir = tempDir('open-handoff-poll-type-');
   for (const [path, text] of Object.entries({ 'artifact-type.json': '{}', 'SKILL.md': 'Make a poll.', 'index.html': POLL_PAGE, 'artifact-type/app.js': 'void 0;\n', ...extra })) {
     mkdirSync(dirname(join(dir, path)), { recursive: true });
     writeFileSync(join(dir, path), text);
   }
-  return { id: 'pollster', uid: POLL_UID, scope: 'user', dir, version: '1.0.0', network: ['https://api.example.com'], title: 'Pollster', runtime: 'frame', openArtifacts: {} };
+  return { id: 'pollster', uid: POLL_UID, scope: 'user', dir, version: '1.0.0', network: ['https://api.example.com'], title: 'Pollster', runtime: 'frame', openHandoff: {} };
 }
 
 function pollArtifact(filesIn: Record<string, string>): string {
-  const root = tempDir('open-artifacts-shared-poll-');
+  const root = tempDir('open-handoff-shared-poll-');
   for (const [path, text] of Object.entries(filesIn)) {
     mkdirSync(dirname(join(root, path)), { recursive: true });
     writeFileSync(join(root, path), text);

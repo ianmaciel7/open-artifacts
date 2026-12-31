@@ -79,7 +79,7 @@ async function startSite(name, extra = {}) {
   const form = (route, fields, headers = {}) => fetch(`${app}${route}`, { method: 'POST', redirect: 'manual', headers: { origin: app, ...headers }, body: fields });
   const signedIn = await form('/auth/owner-key', new URLSearchParams({ key: OWNER_KEY }));
   const cookie = signedIn.headers.getSetCookie().map(line => line.split(';')[0]).join('; ');
-  const shared = await form('/api/open-artifacts.artifact.share', J({ id, access: 'link', links: { viewer: true } }), { cookie, 'content-type': 'application/json' });
+  const shared = await form('/api/open-handoff.artifact.share', J({ id, access: 'link', links: { viewer: true } }), { cookie, 'content-type': 'application/json' });
   const viewer = (await shared.json()).links?.viewer?.url;
   assert.ok(viewer?.startsWith(`${app}/s/`), `no viewer link: ${shared.status}`);
   return { app, id, viewer, stop };

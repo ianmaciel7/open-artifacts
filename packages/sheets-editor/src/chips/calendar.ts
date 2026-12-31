@@ -1,4 +1,4 @@
-import type { DecimalSignName } from '@openartifactsai/sheets-core';
+import type { DecimalSignName } from '@openhandoff/sheets-core';
 import { isFormulaCell } from '../model/workbook.ts';
 import { isCheckboxCell, isShownCheckboxCell } from './checkboxes.ts';
 import { cellValueOf } from '../model/cell-values.ts';

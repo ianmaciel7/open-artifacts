@@ -15,7 +15,7 @@ import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { useDeck } from '../state/deck.ts';
 import { useAgent } from '../services/agent.ts';
 import { canComment, slidesComments, useComments } from '../services/comments.ts';
-import { AnnotateToolbar } from '@openartifactsai/editor-kit/react';
+import { AnnotateToolbar } from '@openhandoff/editor-kit/react';
 import { canChange } from '../services/commands.ts';
 import { EMPTY_DECK_INSERT } from '../lib/empty-deck.ts';
 import { watchDraftHere } from '../services/draft-here.ts';
@@ -69,7 +69,7 @@ function FootRow({ editing, ask, comment, insertBlocked }: FootRowProps): ReactN
   const row = useRef<HTMLDivElement>(null);
   const room = useElementSize(row);
   return (
-    <div data-open-artifacts-foot-row="" className="pointer-events-none absolute inset-x-0 bottom-3 z-10 px-3">
+    <div data-open-handoff-foot-row="" className="pointer-events-none absolute inset-x-0 bottom-3 z-10 px-3">
       <div ref={row} className="flex min-w-0 justify-center">
         <FootToolbar editing={editing} ask={ask} comment={comment} insertBlocked={insertBlocked} limit={room?.w} />
       </div>

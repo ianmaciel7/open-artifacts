@@ -108,7 +108,7 @@ describe('the cloud host’s Share panel where people are shared with by email a
     const page = await ctx.browser.load(`${ctx.app}/a/${ctx.id}`, { ready: `!!${q(SHARE_BUTTON)}`, ignore: IGNORE });
     try {
       // The boot says which kinds the host shares with.
-      assert.deepEqual(await page.evaluate('window.__OPEN_ARTIFACTS_BOOT__?.cloud?.people ?? null'), ['email']);
+      assert.deepEqual(await page.evaluate('window.__OPEN_HANDOFF_BOOT__?.cloud?.people ?? null'), ['email']);
       await clickOn(page, q(SHARE_BUTTON), 'Share');
       assert.ok(await page.waitFor(`!!${q(FIELD)}`, 15000), await page.evaluate('document.body.innerText'));
       assert.equal(await page.evaluate(`${q(FIELD)}.dataset.shareAddPeople`), 'email');
@@ -141,12 +141,12 @@ describe('the cloud host’s Share panel where people are shared with by email a
 
   it("a library folder's Share dialog on the home page follows the same kinds: a domain is refused, an email is added", T, async () => {
     // Signed in by the test above (the browser keeps the session): a folder of the owner's, made through the Library API.
-    const home = await ctx.browser.load(`${ctx.app}/`, { ready: "!!document.querySelector('[data-site-library] [data-testid=open-artifacts-page]')", ignore: IGNORE });
+    const home = await ctx.browser.load(`${ctx.app}/`, { ready: "!!document.querySelector('[data-site-library] [data-testid=open-handoff-page]')", ignore: IGNORE });
     let folder;
     try {
-      folder = await home.evaluate(`fetch('/api/open-artifacts.folders.create', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: 'Team', parentId: null }) }).then(r => r.json()).then(a => a.folder?.id ?? null)`);
+      folder = await home.evaluate(`fetch('/api/open-handoff.folders.create', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: 'Team', parentId: null }) }).then(r => r.json()).then(a => a.folder?.id ?? null)`);
       assert.ok(folder, 'the folder was made');
-      const view = await home.evaluate(`fetch('/api/open-artifacts.folder.share?id=${encodeURIComponent(folder)}').then(r => r.json())`);
+      const view = await home.evaluate(`fetch('/api/open-handoff.folder.share?id=${encodeURIComponent(folder)}').then(r => r.json())`);
       assert.deepEqual(view.people, ['email'], "the folder's share view says which kinds the host shares with");
     } finally {
       await home.close();
@@ -212,7 +212,7 @@ describe('the cloud host’s Share panel where people are shared with by email a
         db.close();
       }
       const patRole = async () => {
-        const answer = await fetch(`${ctx.app}/api/open-artifacts.artifact?id=${ctx.id}`, { headers: { cookie: `oa_session=${pat.token}` } });
+        const answer = await fetch(`${ctx.app}/api/open-handoff.artifact?id=${ctx.id}`, { headers: { cookie: `oa_session=${pat.token}` } });
         return answer.ok ? (await answer.json()).role : answer.status;
       };
       assert.equal(await patRole(), 'commenter', 'Pat reaches it through the address');
@@ -234,7 +234,7 @@ describe('the cloud host’s Share panel where people are shared with by email a
       await sleep(300);
       assert.equal(await rows(), 1, 'one row for Pat');
       assert.ok(await until(async () => (await patRole()) === 'viewer', 10000), 'Pat is a viewer now');
-      const view = await page.evaluate(`fetch('/api/open-artifacts.artifact.share?id=${ctx.id}').then(r => r.json())`);
+      const view = await page.evaluate(`fetch('/api/open-handoff.artifact.share?id=${ctx.id}').then(r => r.json())`);
       assert.deepEqual(view.cloud.members.filter(m => /pat/i.test(m.id)).map(m => [m.id, m.role, m.pending ?? false]), [['email:pat@example.com', 'viewer', false]]);
       assert.deepEqual(page.problems, []);
     } finally {

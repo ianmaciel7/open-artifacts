@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { ChromeCommand } from '@openartifactsai/runtime';
+import type { ChromeCommand } from '@openhandoff/runtime';
 import { readVersionFiles, wireVersionHistory } from '../src/collab/history-wiring.ts';
 
 const settle = (): Promise<void> => new Promise((resolve) => setImmediate(resolve));

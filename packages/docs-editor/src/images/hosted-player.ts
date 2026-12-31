@@ -3,9 +3,9 @@
  * is played. Nothing but the picture is loaded until then. The picture comes back when the video ends, and when a paused
  * one is left for the text.
  */
-import { type HostedVideo, videoStills } from '@openartifactsai/docs-core';
-import { videoEmbedUrl } from '@openartifactsai/protocol/video-links';
-import { uiFormat, uiText } from '@openartifactsai/ui/language';
+import { type HostedVideo, videoStills } from '@openhandoff/docs-core';
+import { videoEmbedUrl } from '@openhandoff/protocol/video-links';
+import { uiFormat, uiText } from '@openhandoff/ui/language';
 import { playIcon } from './video-player.ts';
 
 /** What a video with no title is called on screen. */

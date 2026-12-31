@@ -9,7 +9,7 @@
  */
 
 import { uiFormat, uiText } from '../i18n/locale.ts';
-import type { Box, BoardElement, ElementId, HtmlElement } from '@openartifactsai/whiteboard-core';
+import type { Box, BoardElement, ElementId, HtmlElement } from '@openhandoff/whiteboard-core';
 import { MAX_EMBED_SHOT_EDGE } from '../elements/embed.ts';
 
 /** Room an embed's page leaves in its element: the tab above the card, and the card's edge round the page. */

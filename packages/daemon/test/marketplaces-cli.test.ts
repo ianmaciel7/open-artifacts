@@ -1,5 +1,5 @@
 /**
- * Marketplaces from the command line, against an in-process daemon and the in-process `open-artifacts`:
+ * Marketplaces from the command line, against an in-process daemon and the in-process `open-handoff`:
  *
  *  - A folder marketplace is written and its lock built (`marketplace build`, then `--check`); `marketplace add` adds it,
  *    `types search` finds its entry and `types install <slug>@<marketplace> --yes` installs it, which `types list` names.
@@ -41,12 +41,12 @@ interface FakeGitHub {
 }
 const { fakeGitHub } = (await import(new URL('../../../e2e/lib/fake-github.mjs', import.meta.url).href)) as { fakeGitHub: () => FakeGitHub };
 
-const OFFICIAL_REPO = 'openartifactsai/open-artifacts-templates';
+const OFFICIAL_REPO = 'ianmaciel7/open-handoff';
 const NOBODY = 'http://127.0.0.1:9';
 
 /** A computer whose GitHub is the stand-in at `github`. */
 const computerOn = (github: string, env: Record<string, string> = {}): Promise<Computer> =>
-  turnOn(newComputer({ OPEN_ARTIFACTS_GITHUB_API: `${github}/api`, OPEN_ARTIFACTS_GITHUB_RAW: `${github}/raw`, OPEN_ARTIFACTS_GITHUB_GIT: `${github}/git`, ...env }));
+  turnOn(newComputer({ OPEN_HANDOFF_GITHUB_API: `${github}/api`, OPEN_HANDOFF_GITHUB_RAW: `${github}/raw`, OPEN_HANDOFF_GITHUB_GIT: `${github}/git`, ...env }));
 
 /** A page type to share at `dir`, the `types new` page starter with `extra` in its manifest and `more` at the end of its SKILL.md. */
 function writeEntry(dir: string, { slug, uid, version = '1.0.0', extra = {}, more = '' }: { slug: string; uid: string; version?: string; extra?: Record<string, unknown>; more?: string }): void {
@@ -71,7 +71,7 @@ function writeTemplate(dir: string, { slug, base, name, extra = {} }: TemplateEn
   fs.rmSync(dir, { recursive: true, force: true });
   fs.mkdirSync(dir, { recursive: true });
   const description = `${name}: a template for ${base} artifacts.`;
-  const manifest = { slug, uid: randomUUID(), name, title: name, description, summary: `${name}, in one line.`, version: '1.0.0', skill: 'SKILL.md', base, intents: [slug], when: `The person asks for a ${name.toLowerCase()}.`, engines: { openArtifacts: '>=1' }, ...extra };
+  const manifest = { slug, uid: randomUUID(), name, title: name, description, summary: `${name}, in one line.`, version: '1.0.0', skill: 'SKILL.md', base, intents: [slug], when: `The person asks for a ${name.toLowerCase()}.`, engines: { openHandoff: '>=1' }, ...extra };
   fs.writeFileSync(path.join(dir, 'artifact-type.json'), `${JSON.stringify(manifest, null, 2)}\n`);
   fs.writeFileSync(path.join(dir, 'SKILL.md'), `---\nname: ${slug}\ndescription: >-\n  ${description}\n---\n\n# ${name}\n\nA template on ${base}: only what it adds.\n`);
 }
@@ -88,7 +88,7 @@ const officialDir = (c: Computer): string => path.join(c.root, 'repos', 'officia
 /** Publishes the official marketplace listing `entries`, with its lock (built on the computer `c`); its commit. */
 async function pushOfficial(c: Computer, gh: FakeGitHub, entries: TemplateEntry[]): Promise<string> {
   const dir = officialDir(c);
-  writeMarket(dir, { name: 'open-artifacts', title: 'Open Artifacts', entries });
+  writeMarket(dir, { name: 'open-handoff', title: 'Open Handoff', entries });
   const built = await cli(c, ['marketplace', 'build', dir]);
   assert.equal(built.code, 0, built.stdout + built.stderr);
   return gh.push(OFFICIAL_REPO, dir);
@@ -97,14 +97,14 @@ async function pushOfficial(c: Computer, gh: FakeGitHub, entries: TemplateEntry[
 /** Says the official list was last read `minutes` ago on the computer `c`. */
 function readAgo(c: Computer, minutes: number): void {
   for (const name of ['state.json', 'read.json']) {
-    const file = path.join(c.home, 'marketplaces', 'open-artifacts', name);
+    const file = path.join(c.home, 'marketplaces', 'open-handoff', name);
     fs.writeFileSync(file, JSON.stringify({ ...JSON.parse(fs.readFileSync(file, 'utf8')), readAt: new Date(Date.now() - minutes * 60000).toISOString() }));
   }
 }
 
 /** What an agent is told when it makes an artifact with the installed template `type`. */
 const publishNotes = async (c: Computer, type: string): Promise<string> => {
-  const made = await artifactCall(c, { action: 'publish', type_url: `open-artifacts://type/${type}`, title: 'E2E', open: 'never' });
+  const made = await artifactCall(c, { action: 'publish', type_url: `open-handoff://type/${type}`, title: 'E2E', open: 'never' });
   return ((made.notes ?? []) as string[]).join('\n');
 };
 
@@ -148,14 +148,14 @@ describe('marketplaces from the command line', () => {
     assert.equal(added.marketplace.title, 'Team kits');
     assert.equal(added.entries, 2);
     const listed = await cli(c, ['marketplace', 'list']);
-    assert.match(listed.stdout, /^open-artifacts \(official\)\topenartifactsai\/open-artifacts-templates#main\tnot read yet$/m);
+    assert.match(listed.stdout, /^open-handoff \(official\)\tianmaciel7\/open-handoff#main\tnot read yet$/m);
     assert.match(listed.stdout, new RegExp(`^team\\t${market.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\t2 entries`, 'm'));
 
     const found = json(await cli(c, ['types', 'search', 'memo', '--json']));
     assert.equal(found.entries[0].key, 'memo@team');
     assert.equal(found.entries[0].standing, 'new');
     assert.equal(found.entries[0].summary, 'A one-page team memo.');
-    assert.deepEqual(found.unread, ['open-artifacts']);
+    assert.deepEqual(found.unread, ['open-handoff']);
 
     const installed = json(await cli(c, ['types', 'install', 'memo@team', '--yes']));
     assert.equal(installed.id, 'memo');
@@ -173,7 +173,7 @@ describe('marketplaces from the command line', () => {
       slug: 'memo',
       uid,
       version: '1.1.0',
-      extra: { summary: 'A one-page team memo.', intents: ['team memo'], openArtifacts: { network: ['https://api.example.com'] } },
+      extra: { summary: 'A one-page team memo.', intents: ['team memo'], openHandoff: { network: ['https://api.example.com'] } },
       more: '\nKeep it to one page.\n',
     });
     let run = await cli(c, ['marketplace', 'build', market, '--check']);
@@ -242,18 +242,18 @@ describe('marketplaces from the command line', () => {
 
   it("the first read of the official marketplace works while GitHub's API answers 403, and so does an install from it", async () => {
     const commit = await pushOfficial(c, gh, [{ slug: 'one-pager', base: 'docs', name: 'One-pager' }, { slug: 'talk', base: 'slides', name: 'Talk' }]);
-    assert.ok(!fs.existsSync(path.join(c.home, 'marketplaces', 'open-artifacts', 'read.json')), 'never read here');
+    assert.ok(!fs.existsSync(path.join(c.home, 'marketplaces', 'open-handoff', 'read.json')), 'never read here');
     const from = gh.requests.length;
     gh.limit(403);
     try {
-      const updated = json(await cli(c, ['marketplace', 'update', 'open-artifacts', '--json']));
+      const updated = json(await cli(c, ['marketplace', 'update', 'open-handoff', '--json']));
       assert.equal(updated.entries, 2);
       assert.equal(updated.marketplace.at, commit);
       assert.equal(updated.marketplace.error, null);
-      const installed = json(await cli(c, ['types', 'install', 'one-pager@open-artifacts', '--yes']));
+      const installed = json(await cli(c, ['types', 'install', 'one-pager@open-handoff', '--yes']));
       assert.equal(installed.id, 'one-pager');
       const type = await listedType(c, 'one-pager');
-      assert.equal(type.installedFrom, `open-artifacts:one-pager@${commit}`);
+      assert.equal(type.installedFrom, `open-handoff:one-pager@${commit}`);
     } finally {
       gh.limit(null);
     }
@@ -272,18 +272,18 @@ describe('marketplaces from the command line', () => {
     const version = async (id: string): Promise<string> => (await listedType(c, id)).version;
     const recap = (v: string, extra: Record<string, unknown> = {}): TemplateEntry => ({ slug: 'recap', base: 'docs', name: 'Recap', extra: { uid: recapUid, version: v, ...extra } });
     await pushOfficial(c, gh, [recap('1.0.0')]);
-    json(await cli(c, ['marketplace', 'update', 'open-artifacts', '--json']));
-    json(await cli(c, ['types', 'install', 'recap@open-artifacts', '--yes']));
+    json(await cli(c, ['marketplace', 'update', 'open-handoff', '--json']));
+    json(await cli(c, ['types', 'install', 'recap@open-handoff', '--yes']));
 
     await pushOfficial(c, gh, [recap('1.1.0')]);
     readAgo(c, 59);
-    assert.doesNotMatch(await publishNotes(c, 'recap'), /recap@open-artifacts/);
+    assert.doesNotMatch(await publishNotes(c, 'recap'), /recap@open-handoff/);
     assert.equal(await version('recap'), '1.0.0', 'its list was read less than an hour ago');
     readAgo(c, 61);
-    assert.match(await publishNotes(c, 'recap'), /Updated the official template recap@open-artifacts from 1\.0\.0 to 1\.1\.0 before using it/);
+    assert.match(await publishNotes(c, 'recap'), /Updated the official template recap@open-handoff from 1\.0\.0 to 1\.1\.0 before using it/);
     assert.equal(await version('recap'), '1.1.0');
 
-    const site = { openArtifacts: { network: ['https://api.example.com'] } };
+    const site = { openHandoff: { network: ['https://api.example.com'] } };
     await pushOfficial(c, gh, [recap('1.2.0', site)]);
     readAgo(c, 61);
     assert.match(await publishNotes(c, 'recap'), /newer version \(1\.2\.0\).*asks for more than the installed one \(https:\/\/api\.example\.com\)/);
@@ -330,9 +330,9 @@ describe('the official marketplace while GitHub gives no list', () => {
     });
     await new Promise<void>((done) => site.listen(0, '127.0.0.1', done));
     c = await computerOn(github, {
-      OPEN_ARTIFACTS_GITHUB_API: NOBODY,
-      OPEN_ARTIFACTS_GITHUB_GIT: NOBODY,
-      OPEN_ARTIFACTS_OFFICIAL_SITE_URL: `http://127.0.0.1:${(site.address() as AddressInfo).port}`,
+      OPEN_HANDOFF_GITHUB_API: NOBODY,
+      OPEN_HANDOFF_GITHUB_GIT: NOBODY,
+      OPEN_HANDOFF_OFFICIAL_SITE_URL: `http://127.0.0.1:${(site.address() as AddressInfo).port}`,
     });
     commit = await pushOfficial(c, gh, [{ slug: 'one-pager', base: 'docs', name: 'One-pager' }, { slug: 'talk', base: 'slides', name: 'Talk' }]);
     const read = (file: string): unknown => JSON.parse(fs.readFileSync(path.join(officialDir(c), file), 'utf8'));
@@ -347,17 +347,17 @@ describe('the official marketplace while GitHub gives no list', () => {
   });
 
   it("the first list comes from our website's copy, and installs are checked by its lock", async () => {
-    const updated = await cli(c, ['marketplace', 'update', 'open-artifacts']);
+    const updated = await cli(c, ['marketplace', 'update', 'open-handoff']);
     assert.equal(updated.code, 0, updated.stderr);
     assert.match(updated.stderr, /note: GitHub did not give the list: .* This is the copy 127\.0\.0\.1:\d+ has\./);
     const listed = await cli(c, ['marketplace', 'list']);
-    assert.match(listed.stdout, /^open-artifacts \(official\)\t\S+\t2 entries/m);
-    json(await cli(c, ['types', 'install', 'one-pager@open-artifacts', '--yes']));
-    assert.equal((await listedType(c, 'one-pager')).installedFrom, `open-artifacts:one-pager@${commit}`);
+    assert.match(listed.stdout, /^open-handoff \(official\)\t\S+\t2 entries/m);
+    json(await cli(c, ['types', 'install', 'one-pager@open-handoff', '--yes']));
+    assert.equal((await listedType(c, 'one-pager')).installedFrom, `open-handoff:one-pager@${commit}`);
     // Read once: from now on a failure keeps this list, and the site is not asked again.
-    const again = await cli(c, ['marketplace', 'update', 'open-artifacts']);
+    const again = await cli(c, ['marketplace', 'update', 'open-handoff']);
     assert.notEqual(again.code, 0);
-    assert.match(json(await cli(c, ['types', 'search', 'talk', '--json'])).entries[0].key, /^talk@open-artifacts$/);
+    assert.match(json(await cli(c, ['types', 'search', 'talk', '--json'])).entries[0].key, /^talk@open-handoff$/);
     assert.equal(asked.filter((p) => p === '/templates/official.json').length, 1, asked.join('\n'));
   });
 });

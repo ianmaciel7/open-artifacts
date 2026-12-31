@@ -8,12 +8,12 @@
  * `code`) runs where the editor runs.
  */
 
-import { readLines } from '@openartifactsai/protocol/stream';
-import type { ImageResult, MediaKind, MediaOffers, MediaProvenance, MediaRequest, MediaResult, MusicResult, SfxResult, SpeechResult, TranscriptResult, VideoResult } from '@openartifactsai/protocol';
+import { readLines } from '@openhandoff/protocol/stream';
+import type { ImageResult, MediaKind, MediaOffers, MediaProvenance, MediaRequest, MediaResult, MusicResult, SfxResult, SpeechResult, TranscriptResult, VideoResult } from '@openhandoff/protocol';
 import type { MediaCallOptions, MediaCapability } from './capabilities.ts';
 
-export { MEDIA_BLOB_REF, MEDIA_MAX_PROMPT_CHARS } from '@openartifactsai/protocol';
-export type { ImageResult, MediaMaker, MediaOffers, MediaProvenance, SpeechResult, TranscriptResult } from '@openartifactsai/protocol';
+export { MEDIA_BLOB_REF, MEDIA_MAX_PROMPT_CHARS } from '@openhandoff/protocol';
+export type { ImageResult, MediaMaker, MediaOffers, MediaProvenance, SpeechResult, TranscriptResult } from '@openhandoff/protocol';
 
 /** The last event of a call. */
 export type MediaEndEvent = { t: 'done'; result: MediaResult } | { t: 'error'; code: string; message: string; fix?: string };

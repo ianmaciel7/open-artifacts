@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { type DocState, applyOps } from '@openartifactsai/docs-core';
+import { type DocState, applyOps } from '@openhandoff/docs-core';
 import { AllSelection, EditorState, NodeSelection, TextSelection } from 'prosemirror-state';
 import { pmDocOf } from '../src/editor/binding.ts';
 import { MAX_SELECTED_BLOCKS, selectionContext } from '../src/presence/selection-context.ts';

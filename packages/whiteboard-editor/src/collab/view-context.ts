@@ -21,8 +21,8 @@ import {
   sanitizeShortLabel,
   type DrawingStyle,
   type PickedWords,
-} from '@openartifactsai/whiteboard-core';
-import { drawnName } from '@openartifactsai/editor-kit';
+} from '@openhandoff/whiteboard-core';
+import { drawnName } from '@openhandoff/editor-kit';
 import type { TextEditTarget } from '../state/selection.ts';
 import { findBoardIssues, type BoardIssue } from './board-issues.ts';
 

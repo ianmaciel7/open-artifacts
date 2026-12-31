@@ -1,6 +1,6 @@
 /** An artboard file as the Theme tab reads it: its markup's span, its color props, its page-level sheets. */
 
-import { parseDcDocument } from '@openartifactsai/dc';
+import { parseDcDocument } from '@openhandoff/dc';
 import { analyze, AnalysisLimit, type Analysis, type AnalyzeOptions } from './analyze.ts';
 import { systemVars } from './system-vars.ts';
 import type { Look } from './look.ts';

@@ -1,4 +1,4 @@
-import { drawingKey } from '@openartifactsai/motion-core';
+import { drawingKey } from '@openhandoff/motion-core';
 import { mapFor, type MapFactory } from '../maps/index.ts';
 import { stageGround } from '../drawings/perspective.ts';
 import { light, depth } from '../drawings/illumination.ts';

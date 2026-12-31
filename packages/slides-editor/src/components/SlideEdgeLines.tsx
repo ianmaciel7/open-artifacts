@@ -15,8 +15,8 @@
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ChevronDown, ChevronUp } from 'lucide-react';
-import { cn } from '@openartifactsai/ui';
-import { Tip } from '@openartifactsai/editor-kit/react';
+import { cn } from '@openhandoff/ui';
+import { Tip } from '@openhandoff/editor-kit/react';
 import { useDeck } from '../state/deck.ts';
 import { useOrder } from '../state/outline.ts';
 import { useView } from '../state/view.ts';
@@ -61,7 +61,7 @@ function useSlideAtLeftEdge(current: string | null): boolean {
     let observer: IntersectionObserver | undefined;
     const observe = (): void => {
       observer?.disconnect();
-      const stage = document.querySelector<HTMLElement>('[data-open-artifacts-stage]');
+      const stage = document.querySelector<HTMLElement>('[data-open-handoff-stage]');
       const frame = stage?.querySelector('[data-slide-frame]');
       if (!stage || !frame) {
         setAtEdge(false);

@@ -4,7 +4,7 @@
  * itself, calls `fire`. Returns what puts their attributes back.
  */
 
-import type { Slide } from '@openartifactsai/slides-core';
+import type { Slide } from '@openhandoff/slides-core';
 import { uiText } from '../../i18n/locale.ts';
 import { clickTriggers } from '../../services/click-triggers.ts';
 
@@ -20,7 +20,7 @@ export function armTriggers(box: HTMLElement, slide: Slide, fire: (id: string) =
   const armed = new AbortController();
   const restore: Array<() => void> = [];
   for (const { id, path } of clickTriggers(slide)) {
-    const element = box.querySelector<HTMLElement>(`[data-open-artifacts-path="${path.join('.')}"]`);
+    const element = box.querySelector<HTMLElement>(`[data-open-handoff-path="${path.join('.')}"]`);
     if (!element) continue;
     const attributes = { role: 'button', tabindex: '0', [TRIGGER_MARK]: '', ...(!hasName(element) && { 'aria-label': uiText('Play animation') }) };
     for (const [name, value] of Object.entries(attributes)) {

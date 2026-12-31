@@ -2,8 +2,8 @@
 
 [中文](hosting-cloudflare.zh-CN.md)
 
-**At the end** you will have an Open Artifacts site running on Cloudflare: the app at
-`https://open-artifacts.<your-subdomain>.workers.dev`, each artifact at `https://art-….example.com`, with no server of
+**At the end** you will have an Open Handoff site running on Cloudflare: the app at
+`https://open-handoff.<your-subdomain>.workers.dev`, each artifact at `https://art-….example.com`, with no server of
 your own to look after. Your agents publish to it; people sign in and open what is shared with them. To deploy from
 GitHub Actions instead of your computer, see [Deploy from GitHub Actions](#deploy-from-github-actions).
 
@@ -46,8 +46,8 @@ one-zone layout with the app on a Custom Domain ([One domain for both](#one-doma
 ## Deploy from GitHub Actions
 
 This project automates the steps below:
-[open-artifacts-cloudflare-deploy](https://github.com/openartifactsai/open-artifacts-cloudflare-deploy), a template
-repository whose workflows call the [deploy kit](https://github.com/openartifactsai/open-artifacts-deploy-kit). Your
+[open-handoff-cloudflare-deploy](https://github.com/ianmaciel7/open-handoff), a template
+repository whose workflows call the [deploy kit](https://github.com/ianmaciel7/open-handoff). Your
 repository holds a `deployment.yaml` (the release tag, the domains, the settings); its Deploy workflow builds that
 release and creates the same layout with Pulumi: the D1 database, the Worker, the wildcard DNS record and route, the
 cron trigger.
@@ -73,7 +73,7 @@ The template's README has the details and the token's permissions. What differs 
 
 | | Address | How it gets there |
 | --- | --- | --- |
-| App origin | `https://open-artifacts.<your-subdomain>.workers.dev` | The Worker's own `workers.dev` address. |
+| App origin | `https://open-handoff.<your-subdomain>.workers.dev` | The Worker's own `workers.dev` address. |
 | Content origin | `https://{id}.example.com` | A wildcard **route** `*.example.com/*` to the Worker, and a proxied wildcard DNS record. |
 
 Why this layout: the two origins must be different registrable sites ([hosting.md](hosting.md#two-web-origins)), and
@@ -92,7 +92,7 @@ If you have a second zone, the app can be a Custom Domain there instead (`artifa
 At the root of a checkout:
 
 ```bash
-git clone https://github.com/openartifactsai/open-artifacts.git && cd open-artifacts
+git clone https://github.com/ianmaciel7/open-handoff.git && cd open-handoff
 ```
 
 ```bash
@@ -163,14 +163,14 @@ set is enough was not checked.
 Ask first: this creates a resource on the account.
 
 ```bash
-./node_modules/.bin/wrangler d1 create open-artifacts
+./node_modules/.bin/wrangler d1 create open-handoff
 ```
 
 **Expect:** a success message and a configuration snippet with the new `database_id`. Seen on 2026-11-22: the snippet
-names the binding `open_artifacts`. **The Worker wants the binding `DB`.** Copy only the `database_id` into the next
+names the binding `open_handoff`. **The Worker wants the binding `DB`.** Copy only the `database_id` into the next
 step; do not paste the snippet.
 
-The name matters too: `database_name` in step 4 must be the name given here (`open-artifacts`), and the `d1` commands
+The name matters too: `database_name` in step 4 must be the name given here (`open-handoff`), and the `d1` commands
 later in this guide (`d1 export`, `d1 delete`) name the database the same way. If you choose another name, change it in
 all three places.
 
@@ -180,7 +180,7 @@ all three places.
 ./node_modules/.bin/wrangler d1 list
 ```
 
-lists `open-artifacts`.
+lists `open-handoff`.
 
 Not run here (it needs the account).
 
@@ -201,14 +201,14 @@ Then change these parts of `wrangler.local.jsonc` and leave the rest as it is:
 
 ```jsonc
 {
-  "name": "open-artifacts",
+  "name": "open-handoff",
   "account_id": "<account-id>",
   // ... main, compatibility_date, flags, assets, durable_objects, migrations, triggers: unchanged ...
-  "d1_databases": [{ "binding": "DB", "database_name": "open-artifacts", "database_id": "<database-id>" }],
+  "d1_databases": [{ "binding": "DB", "database_name": "open-handoff", "database_id": "<database-id>" }],
   "workers_dev": true,
   "routes": [{ "pattern": "*.example.com/*", "zone_name": "example.com" }],
   "vars": {
-    "OA_APP_ORIGIN": "https://open-artifacts.<your-subdomain>.workers.dev",
+    "OA_APP_ORIGIN": "https://open-handoff.<your-subdomain>.workers.dev",
     "OA_CONTENT_ORIGIN": "https://{id}.example.com"
   }
 }
@@ -220,7 +220,7 @@ The other settings (`OA_SIGNUP`, `OA_OWNERS`, `OA_ACCOUNT_LINKING`, `OA_PUBLIC_A
 `vars` with the same meanings as on Node ([hosting-server.md](hosting-server.md#decide)). `OA_AUTH` holds client
 secrets: set it as a secret (step 7), not in `vars`. `OA_AUTH=[]` (sign-in through plugins only) needs no
 `OA_OWNER_KEY`, but a plugin in `OA_PLUGINS` that offers `auth.signIn` or `auth.authenticate`: without one, every
-request answers `Open Artifacts is not configured: OA_AUTH: …` ([hosting.md](hosting.md#roles-and-sharing)).
+request answers `Open Handoff is not configured: OA_AUTH: …` ([hosting.md](hosting.md#roles-and-sharing)).
 `OA_ALLOW_HTTP` is refused on Cloudflare.
 
 **Check:**
@@ -240,7 +240,7 @@ Total Upload: 12321.77 KiB / gzip: 3886.45 KiB
 Your Worker has access to the following bindings:
 env.ROOMS (ArtifactObject)                                        Durable Object
 env.HUB (SiteHubObject)                                           Durable Object
-env.DB (open-artifacts)                                            D1 Database
+env.DB (open-handoff)                                            D1 Database
 env.ASSETS                                                        Assets
 env.OA_APP_ORIGIN ("http://localhost:8787")                       Environment Variable
 env.OA_CONTENT_ORIGIN ("http://{id}.content.localhost:8787")      Environment Variable
@@ -250,7 +250,7 @@ env.OA_CONTENT_ORIGIN ("http://{id}.content.localhost:8787")      Environment Va
 
 Exactly one additional module (`sheets.wasm`) and a binding named `env.DB`. Nothing is uploaded.
 
-**If it fails:** a JSON error names the line; `env.open_artifacts` instead of `env.DB` means the snippet from step 3 was
+**If it fails:** a JSON error names the line; `env.open_handoff` instead of `env.DB` means the snippet from step 3 was
 pasted.
 
 ### 5. Check the zone is unused
@@ -269,22 +269,22 @@ Ask first.
 ```
 
 **Expect:** the upload (about 12 MiB, as the dry run says; startup 43 ms was seen on 2026-11-22), the bindings, the route
-`*.example.com/*`, and the Worker's address `https://open-artifacts.<your-subdomain>.workers.dev`. The Durable Object
+`*.example.com/*`, and the Worker's address `https://open-handoff.<your-subdomain>.workers.dev`. The Durable Object
 classes are created by the `v1` migration on this first deploy. Note the address.
 
 Why two deploys: the `workers.dev` address is only known after the first, and the secrets (next step) can only be put
 once the Worker exists (both seen on 2026-11-22). Until the secrets are in (step 7) the Worker answers every request,
-`/__open-artifacts/health` included, with a 500 that names the first thing missing. With no secrets at all (run here
+`/__open-handoff/health` included, with a 500 that names the first thing missing. With no secrets at all (run here
 under `wrangler dev`):
 
 ```
-Open Artifacts is not configured: OA_SIGNING_KEYS: is required: one or more random secrets of at least 32 characters, comma-separated (the first signs).
+Open Handoff is not configured: OA_SIGNING_KEYS: is required: one or more random secrets of at least 32 characters, comma-separated (the first signs).
 ```
 
 With the signing key but no owner key:
 
 ```
-Open Artifacts is not configured: OA_OWNER_KEY: is required while the owner-key sign-in is on (OA_AUTH lists owner-key, the default): a Worker cannot print a generated key. Set a random secret of at least 24 characters with `wrangler secret put OA_OWNER_KEY` (locally: in .dev.vars).
+Open Handoff is not configured: OA_OWNER_KEY: is required while the owner-key sign-in is on (OA_AUTH lists owner-key, the default): a Worker cannot print a generated key. Set a random secret of at least 24 characters with `wrangler secret put OA_OWNER_KEY` (locally: in .dev.vars).
 ```
 
 Now put the real address in `OA_APP_ORIGIN` in `wrangler.local.jsonc`.
@@ -294,23 +294,23 @@ Now put the real address in `OA_APP_ORIGIN` in `wrangler.local.jsonc`.
 Generate them into files only you can read, then pipe them in. Nothing is printed.
 
 ```bash
-umask 077 && mkdir -p ~/.config/open-artifacts
+umask 077 && mkdir -p ~/.config/open-handoff
 ```
 
 ```bash
-openssl rand -base64 48 | tr -d '\n' > ~/.config/open-artifacts/signing-key.txt
+openssl rand -base64 48 | tr -d '\n' > ~/.config/open-handoff/signing-key.txt
 ```
 
 ```bash
-openssl rand -base64 32 | tr -d '\n=+/' > ~/.config/open-artifacts/owner-key.txt
+openssl rand -base64 32 | tr -d '\n=+/' > ~/.config/open-handoff/owner-key.txt
 ```
 
 ```bash
-./node_modules/.bin/wrangler secret put OA_SIGNING_KEYS -c wrangler.local.jsonc < ~/.config/open-artifacts/signing-key.txt
+./node_modules/.bin/wrangler secret put OA_SIGNING_KEYS -c wrangler.local.jsonc < ~/.config/open-handoff/signing-key.txt
 ```
 
 ```bash
-./node_modules/.bin/wrangler secret put OA_OWNER_KEY -c wrangler.local.jsonc < ~/.config/open-artifacts/owner-key.txt
+./node_modules/.bin/wrangler secret put OA_OWNER_KEY -c wrangler.local.jsonc < ~/.config/open-handoff/owner-key.txt
 ```
 
 **Check:**
@@ -355,17 +355,17 @@ dig +short anything.example.com
 **Check:**
 
 ```bash
-curl -s https://open-artifacts.<your-subdomain>.workers.dev/__open-artifacts/health
+curl -s https://open-handoff.<your-subdomain>.workers.dev/__open-handoff/health
 ```
 
-**Expect:** `{"openArtifacts":1,"version":"0.16.1"}`. Also:
+**Expect:** `{"openHandoff":1,"version":"0.16.1"}`. Also:
 
 | Request | Answer |
 | --- | --- |
-| `https://open-artifacts.<your-subdomain>.workers.dev/` | 303 to `/auth/sign-in?return_to=%2F` |
-| a name that is not an artifact's, such as `https://www.example.com/` or `https://art-test.example.com/` (`test` is not an artifact id) | 421, `www.example.com is not this site's app host nor an artifact's: Open Artifacts does not answer it.` |
+| `https://open-handoff.<your-subdomain>.workers.dev/` | 303 to `/auth/sign-in?return_to=%2F` |
+| a name that is not an artifact's, such as `https://www.example.com/` or `https://art-test.example.com/` (`test` is not an artifact id) | 421, `www.example.com is not this site's app host nor an artifact's: Open Handoff does not answer it.` |
 | a well-formed artifact name with no artifact behind it, `https://art-0000000000.example.com/` | 404, `Not found.` |
-| `/__open-artifacts/health` on any of those names | 200 |
+| `/__open-handoff/health` on any of those names | 200 |
 
 The answers in the table were seen here under `wrangler dev` (app `http://localhost:8797`, artifacts
 `http://{id}.content.localhost:8797`: `www.localhost:8797` and `art-test.content.localhost:8797` answered 421,
@@ -373,12 +373,12 @@ The answers in the table were seen here under `wrangler dev` (app `http://localh
 for other names came later and was not seen on Cloudflare. The catalog's tables are made on the first request; there
 is no migration step.
 
-**If it fails:** a 500 with `Open Artifacts is not configured: …` names the setting. A content host that does not
+**If it fails:** a 500 with `Open Handoff is not configured: …` names the setting. A content host that does not
 resolve: step 8. A certificate error on a content host: the name is deeper than one level under the zone.
 
 ### 10. Sign in as the owner
 
-The person opens `https://open-artifacts.<your-subdomain>.workers.dev/auth/sign-in` and enters the owner key from
+The person opens `https://open-handoff.<your-subdomain>.workers.dev/auth/sign-in` and enters the owner key from
 `owner-key.txt` (or opens the same address with `#key=<owner key>` at the end). Whoever signs in with it is a site
 admin.
 
@@ -386,7 +386,7 @@ admin.
 each request and what the Worker logged (a plugin that failed, a configuration error) while it runs; the dashboard has
 the same under the Worker's **Logs**. **Not run:** neither was used here or on 2026-11-22. The audit log (who did
 what, and each `plugin.failed`) is in the catalog: a signed-in site admin reads it at
-`/api/open-artifacts.admin.audit` ([plugins.md](plugins.md#seeing-what-runs)).
+`/api/open-handoff.admin.audit` ([plugins.md](plugins.md#seeing-what-runs)).
 
 ### 11. Connect your computers
 
@@ -405,7 +405,7 @@ terminal (a script, CI, a pipe) puts a dashboard up **without its rows**, becaus
 to answer it:
 
 ```
-Its live data was not published: the page there shows no figures until the person publishes the data, from the dashboard's Share panel ("Publish its data") or with `open-artifacts publish art_…` in their own terminal, which asks.
+Its live data was not published: the page there shows no figures until the person publishes the data, from the dashboard's Share panel ("Publish its data") or with `open-handoff publish art_…` in their own terminal, which asks.
 ```
 
 ## One domain for both
@@ -449,7 +449,7 @@ and the `AAAA * 100::` record of step 8. The app's address is known before the f
 placeholder to replace after it; the other steps are the same.
 
 Every other name of the zone also reaches the Worker, and in this mode it answers them with a 421 (`www.example.com …
-is not this site's app host nor an artifact's`). The static files under `/_open-artifacts/` are served on any routed
+is not this site's app host nor an artifact's`). The static files under `/_open-handoff/` are served on any routed
 name (they are public). To keep another service on the zone, give it its own DNS record and add a route for that host
 with no Worker in the dashboard (**Workers Routes**): a route with no Worker takes those requests away from the wildcard.
 
@@ -459,10 +459,10 @@ with no Worker in the dashboard (**Workers Routes**): a route with no Worker tak
 | Request | Answer |
 | --- | --- |
 | `app.oa.localhost/` | 303 to `/auth/sign-in?return_to=%2F`, with `Cross-Origin-Resource-Policy: same-origin` and `Origin-Agent-Cluster: ?1` |
-| `app.oa.localhost/api/open-artifacts.auth.me` with `oa_session` sent twice | 200, signed out, and 10 `Set-Cookie` lines deleting the copies |
-| `art-….oa.localhost/_open-artifacts/support.js` | 200, `Origin-Agent-Cluster: ?1` |
+| `app.oa.localhost/api/open-handoff.auth.me` with `oa_session` sent twice | 200, signed out, and 10 `Set-Cookie` lines deleting the copies |
+| `art-….oa.localhost/_open-handoff/support.js` | 200, `Origin-Agent-Cluster: ?1` |
 | `www.oa.localhost/` | 421 |
-| `www.oa.localhost/__open-artifacts/health` | 200 |
+| `www.oa.localhost/__open-handoff/health` | 200 |
 
 **Check**, once deployed:
 
@@ -472,7 +472,7 @@ curl -s -o /dev/null -w '%{http_code}\n' https://www.example.com/
 
 **Expect:** `421` (if `www` has no other service).
 
-**If it fails:** the 500 `Open Artifacts is not configured: OA_CONTENT_ORIGIN: must be a different site … With only one
+**If it fails:** the 500 `Open Handoff is not configured: OA_CONTENT_ORIGIN: must be a different site … With only one
 domain, OA_CONTENT_SAME_SITE=true allows it …` means the variable is missing from `vars`. A 421 on `app.example.com`
 means `OA_APP_ORIGIN` does not match it exactly. A certificate error on the app: the Custom Domain was not added
 (`wrangler deploy` adds it from `routes`).
@@ -487,7 +487,7 @@ and route only those names:
 ```jsonc
 "routes": [{ "pattern": "*-oa.example.com/*", "zone_name": "example.com" }],
 "vars": {
-  "OA_APP_ORIGIN": "https://open-artifacts.<your-subdomain>.workers.dev",
+  "OA_APP_ORIGIN": "https://open-handoff.<your-subdomain>.workers.dev",
   "OA_CONTENT_ORIGIN": "https://{id}-oa.example.com"
 }
 ```
@@ -514,12 +514,12 @@ as `*-oa.example.com` is taken from that rule, not seen. On the Node host in Chr
 
 ## Link tokens on Cloudflare
 
-A Worker has no command line next to its catalog, so `open-artifacts-host link-token` is an API on the app origin,
+A Worker has no command line next to its catalog, so `open-handoff-host link-token` is an API on the app origin,
 for a signed-in site admin. It follows the same [verified address rules](connecting-agents.md#make-a-link-token)
 as the Node command. In the browser console on the site, signed in:
 
 ```js
-await (await fetch('/api/open-artifacts.admin.link-tokens', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ user: 'ada@example.com', label: 'Ada laptop' }) })).json();
+await (await fetch('/api/open-handoff.admin.link-tokens', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ user: 'ada@example.com', label: 'Ada laptop' }) })).json();
 ```
 
 **Expect** (run here under `wrangler dev`, token left out):
@@ -528,11 +528,11 @@ await (await fetch('/api/open-artifacts.admin.link-tokens', { method: 'POST', he
 {"id":"agt_SUJBbO8G2k5wMbl-zfD1Dw","user":"ada@example.com","remote":"http://localhost:8787","token":"<shown once>"}
 ```
 
-Give the computer `remote` as `OPEN_ARTIFACTS_REMOTE` and `token` as `OPEN_ARTIFACTS_REMOTE_TOKEN`
+Give the computer `remote` as `OPEN_HANDOFF_REMOTE` and `token` as `OPEN_HANDOFF_REMOTE_TOKEN`
 ([presets](connecting-agents.md#set-computers-up-in-advance)). Revoke:
 
 ```js
-await (await fetch('/api/open-artifacts.admin.link-tokens.revoke', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: 'agt_…' }) })).json();
+await (await fetch('/api/open-handoff.admin.link-tokens.revoke', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: 'agt_…' }) })).json();
 ```
 
 **Expect:** `{"revoked":"agt_…"}` (run here). Without a session the API answers 401
@@ -541,7 +541,7 @@ await (await fetch('/api/open-artifacts.admin.link-tokens.revoke', { method: 'PO
 ## Sign-in providers and Cloudflare Access
 
 Providers work as on Node ([hosting-server.md](hosting-server.md#sign-in-providers)), with the callback on the app
-origin: `https://open-artifacts.<your-subdomain>.workers.dev/auth/oidc:<id>/callback` for OIDC providers, or
+origin: `https://open-handoff.<your-subdomain>.workers.dev/auth/oidc:<id>/callback` for OIDC providers, or
 `.../auth/github/callback` for GitHub. Put `OA_AUTH` in with
 `wrangler secret put OA_AUTH`, since it holds client secrets. Run here: an OIDC sign-in against an issuer on 127.0.0.1
 under `wrangler dev` (`e2e/cloudflare-sign-in.test.mjs`). Run on a Cloudflare account (2026-12-08): an OIDC sign-in
@@ -552,7 +552,7 @@ site's `compatibility_flags` add `global_fetch_strictly_public`.
 
 **Cloudflare Access** can sign people in instead: `{"kind":"cloudflare-access","teamDomain":"https://<team>.cloudflareaccess.com","aud":"<application AUD tag>"}`
 in `OA_AUTH`. The site checks the `Cf-Access-Jwt-Assertion` on every request (signature, issuer, audience, expiry).
-Paths that programs call with their own tokens must **bypass** Access: `/api/open-artifacts.link.*`, `/mcp`,
+Paths that programs call with their own tokens must **bypass** Access: `/api/open-handoff.link.*`, `/mcp`,
 `/.well-known/oauth-*`, `/oauth/token`, `/oauth/register`, `/oauth/revoke`; the content hosts need no Access
 application. `deploy/cloudflare/README.md` ("Cloudflare Access") has the full table and two layouts. An assertion the
 site refuses signs nobody in, and the reason goes to the Worker's log (Workers Logs, `wrangler tail`):
@@ -580,7 +580,7 @@ Not measured on a bill. From Cloudflare's pricing pages as read on 2026-11-22 (U
   gets its feedback in tool results. **Only an open event stream keeps the hub awake:**
   - an MCP client's `events/stream`, which the site answers only when you turn on `OA_MCP_EVENTS` with `push` (Beta, off
     by default: [Feedback as MCP events](#feedback-as-mcp-events));
-  - a computer or a tab from before the site took WebSockets: after an update of the site, update Open Artifacts on
+  - a computer or a tab from before the site took WebSockets: after an update of the site, update Open Handoff on
     **every** connected computer and reload the tabs left open, since one old computer is enough;
   - a computer or a tab whose network does not pass WebSockets.
 
@@ -731,7 +731,7 @@ Object, next to its files and database.
 - **An agent's snapshot address of a page** (`Artifact call snapshot` over
   [remote MCP](connecting-agents.md#remote-mcp)) works as on the Node site: a read-only view for 5 minutes, on a page
   host of its own that stops with it. While one is open, the object stays awake for that time at most.
-- The frame's own scripts are kept as Worker assets at `/_open-artifacts/frame/<hash>/`, a new path each build. The
+- The frame's own scripts are kept as Worker assets at `/_open-handoff/frame/<hash>/`, a new path each build. The
   object reads them from there once per isolate and serves them to the page itself, uncached, as the Node site does.
 - An open page holds a WebSocket to its object, which can sleep while the page is open and idle, like the object of any
   other artifact ([Costs](#costs)); it closes about a minute after the last one goes (`OA_ROOM_IDLE_CLOSE_MS`).
@@ -744,7 +744,7 @@ uploaded page zip. Not deployed.
 
 ## Published types
 
-The site keeps the types people publish to it (`open-artifacts types publish`, see
+The site keeps the types people publish to it (`open-handoff types publish`, see
 [Publish to a site](custom-types.md#publish-to-a-site)) and runs the artifacts made with them, as a Node site does
 ([Published types](hosting.md#published-types)): the same checks on a package (one folder, plain files, the per-file and
 file-count limits, a literal declaration, no `entry`, not a page type), the same rules on who owns an id, and the same
@@ -770,7 +770,7 @@ artifact, and an agent on the site's MCP is told that the type's text is its pub
 - **Published types** on a site with a domain of its own for artifacts work as on [a Node site](custom-types.md#a-types-page-on-a-site).
   Each type has its page at `/t/<id>` (its publisher, its SKILL.md drawn as text, the install command, and who sees it
   for its publisher or a site admin to change), the home page's Settings has a Types section, and the app's API has the site type
-  routes (`/api/open-artifacts.types`, `.type`, `.types.package`, `.types.update`, `.types.unpublish`). Who sees a type
+  routes (`/api/open-handoff.types`, `.type`, `.types.package`, `.types.update`, `.types.unpublish`). Who sees a type
   is the Node site's rule: `private` answers someone else as an unknown id does, `site` lists it to every member, `link`
   shows it to anyone with the address (signed out too, where the site allows public access, without naming a publisher
   whose name is an email address); signed out, anything else is sent to sign in. The site's MCP lists the published
@@ -782,7 +782,7 @@ artifact, and an agent on the site's MCP is told that the type's text is its pub
   that marks the version complete, and deleted with the version's rows. The type page and an MCP create read that one
   row. For versions stored before the table existed, each request that finds the row missing reads the package
   independently. Once a request saves the text, later requests read the saved row.
-- **What a download costs.** The package route (`GET /api/open-artifacts.types.package?id=`, also what
+- **What a download costs.** The package route (`GET /api/open-handoff.types.package?id=`, also what
   `types install https://<site>/t/<id>` fetches from a computer with no remote of the site, and what someone signed
   out may fetch for a `link` type) streams the package: `HEAD` answers from the head row (the size, with no chunk read);
   `GET` reads 4 chunks (3 MiB) per D1 query while the body is sent, hashes them as they pass, and holds the last chunk
@@ -810,7 +810,7 @@ artifact, and an agent on the site's MCP is told that the type's text is its pub
   an object that still had it open closes it (its pages' connections end), nothing of it opens again, and its D1 rows
   are deleted.
 - **What a type can do**: nothing runs on the server. Its page runs on each person's page host in a sandboxed frame,
-  under a Content-Security-Policy made from its manifest's `openArtifacts.network` list (`OA_PAGE_NETWORK` does not
+  under a Content-Security-Policy made from its manifest's `openHandoff.network` list (`OA_PAGE_NETWORK` does not
   widen it).
 - **CPU and memory, measured locally in Node (not on Cloudflare):** for a 16 MiB package of 16 files that do not
   compress, the checks took about 10 ms of CPU, keeping it (every file inflated once to check it, then written in 6 D1
@@ -832,7 +832,7 @@ the site's MCP listing it with the notice, making an artifact of it that opens a
 
 ## Not supported here
 
-- `open-artifacts-host` commands: `link-token` is the admin API above; backup is D1 Time Travel plus each artifact's
+- `open-handoff-host` commands: `link-token` is the admin API above; backup is D1 Time Travel plus each artifact's
   export.
 - A built-in type added after the build: those are built in; rebuild and deploy to add one. A type of a person's
   own is published to the running site instead ([Published types](#published-types)).
@@ -869,7 +869,7 @@ meanwhile is noticed at its next change.
 ## Export and backup
 
 - The catalog: D1 Time Travel restores any minute of the last 30 days (Paid) or 7 (Free). A copy you keep:
-  `./node_modules/.bin/wrangler d1 export open-artifacts --remote --output=catalog.sql -c wrangler.local.jsonc`.
+  `./node_modules/.bin/wrangler d1 export open-handoff --remote --output=catalog.sql -c wrangler.local.jsonc`.
   Not run, here or on the 2026-11-22 deployment.
 - Artifacts: there is no account-wide export of Durable Object storage. Each artifact's owner downloads it from the
   Shell ("Whole folder (.zip)" in Export); a connected computer's working copy is a full copy. Restore by uploading the
@@ -884,10 +884,10 @@ Ask first; this deletes every artifact on the site for good. Not run here or on 
 ```
 
 ```bash
-./node_modules/.bin/wrangler d1 delete open-artifacts
+./node_modules/.bin/wrangler d1 delete open-handoff
 ```
 
-Then the person deletes the `AAAA *` record on the zone, and you delete the secret files in `~/.config/open-artifacts/`.
+Then the person deletes the `AAAA *` record on the zone, and you delete the secret files in `~/.config/open-handoff/`.
 
 ## Try it locally first
 
@@ -910,16 +910,16 @@ PORT=8797 PERSIST_TO=/tmp/oa-cf-state npm run dev -- --ip 127.0.0.1
 `wrangler dev`. To keep the secrets somewhere other than `.dev.vars`, give a file of the same `NAME=value` lines:
 
 ```bash
-PORT=8797 PERSIST_TO=/tmp/oa-cf-state npm run dev -- --ip 127.0.0.1 --env-file ~/.config/open-artifacts/dev.env
+PORT=8797 PERSIST_TO=/tmp/oa-cf-state npm run dev -- --ip 127.0.0.1 --env-file ~/.config/open-handoff/dev.env
 ```
 
 **Expect:** `Using secrets defined in …/dev.env` (or `.dev.vars`), the bindings, then
-`[wrangler:info] Ready on http://127.0.0.1:8797` (both forms run here). `curl -s http://localhost:8797/__open-artifacts/health`
-answers `{"openArtifacts":1,"version":"0.16.1"}`; sign in at `http://localhost:8797/auth/sign-in` with the owner key.
+`[wrangler:info] Ready on http://127.0.0.1:8797` (both forms run here). `curl -s http://localhost:8797/__open-handoff/health`
+answers `{"openHandoff":1,"version":"0.16.1"}`; sign in at `http://localhost:8797/auth/sign-in` with the owner key.
 Artifacts are at `http://{id}.content.localhost:8797`. Stop it with Ctrl-C; delete the `PERSIST_TO` folder to start
 over.
 
-**If it fails:** a 500 `Open Artifacts is not configured: OA_SIGNING_KEYS: is required …` on every request, the health
+**If it fails:** a 500 `Open Handoff is not configured: OA_SIGNING_KEYS: is required …` on every request, the health
 check included, means wrangler read no secrets: no `.dev.vars` in `deploy/cloudflare`, or a wrong `--env-file` path.
 `curl` with a Host that cannot be a name (`-H 'Host: a b'`) gets a 500 `Internal Server Error` from `wrangler dev`
 itself, before the Worker; on Cloudflare such a request never reaches it, and on Node it gets a 400.

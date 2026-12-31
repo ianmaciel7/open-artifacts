@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { applyOps, proposalIds } from '@openartifactsai/docs-core';
+import { applyOps, proposalIds } from '@openhandoff/docs-core';
 import { Fragment, Slice } from 'prosemirror-model';
 import { type EditorState, type Selection, TextSelection } from 'prosemirror-state';
 import { CellSelection } from 'prosemirror-tables';

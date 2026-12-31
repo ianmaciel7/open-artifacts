@@ -1,4 +1,4 @@
-import type { ArtifactView } from '@openartifactsai/protocol';
+import type { ArtifactView } from '@openhandoff/protocol';
 import { errorInfo } from '../src/errors.ts';
 import type { SettingsValues } from '../src/settings.ts';
 import type { TestApp as DesktopTestApp } from './lib/app.ts';
@@ -79,7 +79,7 @@ describe('the look and the language in the artifact views', () => {
     assert.deepEqual(shell, want, `${label}: the Shell page`);
     // Force layout of the embedding iframe. A hidden Windows window may never
     // get an animation frame to propagate its updated color scheme to the editor.
-    assert.ok(await view.evaluate<number>(`document.querySelector('iframe[name="open-artifacts-shell"]').getBoundingClientRect().width`));
+    assert.ok(await view.evaluate<number>(`document.querySelector('iframe[name="open-handoff-shell"]').getBoundingClientRect().width`));
     let frame: PageLook | { error: string } | undefined;
     await until(
       async () =>

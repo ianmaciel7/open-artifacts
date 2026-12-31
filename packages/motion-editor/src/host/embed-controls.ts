@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { ShellConnection } from '@openartifactsai/runtime';
+import type { ShellConnection } from '@openhandoff/runtime';
 
 export interface FooterOffer {
   open: string;

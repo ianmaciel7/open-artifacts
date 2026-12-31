@@ -1,4 +1,4 @@
-import { isTextual, toRgba, walkNodes, type LayoutId, type Slide } from '@openartifactsai/slides-core';
+import { isTextual, toRgba, walkNodes, type LayoutId, type Slide } from '@openhandoff/slides-core';
 
 function isWhite(slide: Slide): boolean {
   const ground = slide.style.background;

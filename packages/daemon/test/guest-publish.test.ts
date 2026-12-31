@@ -7,17 +7,17 @@ import { tempDir } from './helpers.ts';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
-import { GUEST_CONTENT_NOTICE, artifactIdOf, type DaemonState, type GrantAskEvent, type ToolCallResult } from '@openartifactsai/protocol';
+import { GUEST_CONTENT_NOTICE, artifactIdOf, type DaemonState, type GrantAskEvent, type ToolCallResult } from '@openhandoff/protocol';
 import { api, readDaemon } from '../src/client.ts';
 import { startDaemon, type Daemon } from '../src/daemon.ts';
 import { GrantStore } from '../src/models/grants.ts';
 
 let daemon: Daemon;
 let state: DaemonState;
-const caller = { harness: 'dsh', session: 'guest-1', workspace: tempDir('open-artifacts-ws-') };
+const caller = { harness: 'dsh', session: 'guest-1', workspace: tempDir('open-handoff-ws-') };
 
 before(async () => {
-  daemon = await startDaemon({ port: 0, quiet: true, shellDir: tempDir('open-artifacts-shell-'), homeDir: tempDir('open-artifacts-no-home-') });
+  daemon = await startDaemon({ port: 0, quiet: true, shellDir: tempDir('open-handoff-shell-'), homeDir: tempDir('open-handoff-no-home-') });
   state = (await readDaemon())!;
 });
 
@@ -25,12 +25,12 @@ after(() => daemon.close());
 
 const tool = (args: Record<string, unknown>): Promise<ToolCallResult> => api<ToolCallResult>(state, 'tools.call', { name: 'Artifact', arguments: args, caller });
 async function createPage(title: string): Promise<{ id: string; url: string }> {
-  const made = await tool({ action: 'publish', type_url: 'open-artifacts://type/page', title, open: 'never', capabilities: { sample: {} }, files: { 'index.html': `<!doctype html><title>${title}</title>` } });
+  const made = await tool({ action: 'publish', type_url: 'open-handoff://type/page', title, open: 'never', capabilities: { sample: {} }, files: { 'index.html': `<!doctype html><title>${title}</title>` } });
   assert.equal(made.error, undefined, JSON.stringify(made.error));
   return { id: artifactIdOf(String(made.url))!, url: String(made.url) };
 }
 const typeApi = (path: string, body?: unknown): Promise<Response> =>
-  fetch(`${state.url}/api/open-artifacts.type.${path}`, {
+  fetch(`${state.url}/api/open-handoff.type.${path}`, {
     method: body ? 'POST' : 'GET',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${daemon.typeToken('page')}` },
     ...(body ? { body: JSON.stringify(body) } : {}),
@@ -80,7 +80,7 @@ test('a call then asks the person, for this page only, saying that someone chang
   daemon.models.grants.allow('all', { artifactId: page.id, typeId: 'page' }, 'key', false);
   await guestPublishes(page.id);
   const call = new AbortController();
-  const res = await fetch(`${state.url}/api/open-artifacts.type.sample`, {
+  const res = await fetch(`${state.url}/api/open-handoff.type.sample`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${daemon.typeToken('page')}` },
     body: JSON.stringify({ id: page.id, view: 'v1', input: 'hi', options: {} }),

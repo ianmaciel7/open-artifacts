@@ -14,7 +14,7 @@
 import { spawn } from 'node:child_process';
 import { accessSync, constants } from 'node:fs';
 import { delimiter, join } from 'node:path';
-import type { KeyStoreName } from '@openartifactsai/protocol';
+import type { KeyStoreName } from '@openhandoff/protocol';
 
 /** A key store. A reference is what `put` answered, without the key's last four characters. */
 export interface SecretStore {
@@ -47,7 +47,7 @@ export type RunProgram = (command: string, args: string[], input: string) => Pro
 const RUN_MS = 20_000;
 const OUTPUT_MAX = 64 << 10;
 /** The name the keys have in the system's list. */
-const SERVICE = 'Open Artifacts';
+const SERVICE = 'Open Handoff';
 /** In front of an encoded secret: it says how it is written, and never lets it start with a dash. */
 const ENCODED = 'k1.';
 
@@ -125,7 +125,7 @@ export function keychainStore(run: RunProgram = programRunner(), keychain?: stri
 
 /** The Secret Service (GNOME Keyring, KWallet), through `secret-tool`. */
 export function secretServiceStore(program: string, run: RunProgram = programRunner()): SecretStore {
-  const attributes = (id: string): string[] => ['service', 'open-artifacts', 'id', id];
+  const attributes = (id: string): string[] => ['service', 'open-handoff', 'id', id];
   const failed = (code: number | null, stderr: string): SecretStoreError =>
     new SecretStoreError(/D-?Bus|org\.freedesktop\.secrets|autolaunch/i.test(stderr) ? 'no Secret Service answers in this session' : `secret-tool ended with code ${code}`);
   return {
@@ -193,13 +193,13 @@ function onPath(name: string, env: NodeJS.ProcessEnv): string | null {
 }
 
 /**
- * This computer's key store, or why there is none. Nothing is run here. `OPEN_ARTIFACTS_KEYCHAIN` names another keychain
+ * This computer's key store, or why there is none. Nothing is run here. `OPEN_HANDOFF_KEYCHAIN` names another keychain
  * file on macOS: for tests, which never touch the person's own.
  */
 export function systemSecretStore(platform: NodeJS.Platform = process.platform, env: NodeJS.ProcessEnv = process.env): SecretStore | { missing: string } {
-  if (platform === 'darwin') return keychainStore(programRunner(), env.OPEN_ARTIFACTS_KEYCHAIN || undefined);
+  if (platform === 'darwin') return keychainStore(programRunner(), env.OPEN_HANDOFF_KEYCHAIN || undefined);
   if (platform === 'win32') return dataProtectionStore(join(env.SystemRoot || env.windir || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe'));
   const program = platform === 'linux' ? onPath('secret-tool', env) : null;
   if (program) return secretServiceStore(program);
-  return { missing: platform === 'linux' ? 'secret-tool (libsecret) is not installed' : 'this system has none that Open Artifacts knows' };
+  return { missing: platform === 'linux' ? 'secret-tool (libsecret) is not installed' : 'this system has none that Open Handoff knows' };
 }

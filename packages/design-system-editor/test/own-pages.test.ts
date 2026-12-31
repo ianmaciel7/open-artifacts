@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { listComponents, type ComponentInfo } from '@openartifactsai/design-system-core';
+import { listComponents, type ComponentInfo } from '@openhandoff/design-system-core';
 import {
   OWN_PAGE_HEIGHT,
   describeOwnPage,

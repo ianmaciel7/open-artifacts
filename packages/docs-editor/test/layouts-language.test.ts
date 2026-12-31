@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { it } from 'node:test';
-import { setUiLanguage } from '@openartifactsai/ui/language';
+import { setUiLanguage } from '@openhandoff/ui/language';
 import { EditorState } from 'prosemirror-state';
 
 const messages = JSON.parse(readFileSync(join(import.meta.dirname, '../public/locales/pt-BR.json'), 'utf8')) as Record<string, string>;

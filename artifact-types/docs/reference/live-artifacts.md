@@ -12,7 +12,7 @@ Orders grew in every region but one.
 The north fell behind in May, when the depot moved.
 ```
 
-`LINK` is the artifact's own address, `open-artifacts://artifact/<id>`: `Artifact {action: "list", scope: "all"}` and
+`LINK` is the artifact's own address, `open-handoff://artifact/<id>`: `Artifact {action: "list", scope: "all"}` and
 the answer that made the artifact both give it. Take it from there, never from memory.
 
 ## The address
@@ -47,7 +47,7 @@ from it.
 Insert the link as a block of its own, with `"source": {"markdown": "[Orders by region](LINK?live=1#regions)"}`. For a
 link that is there already, `replace` its paragraph with the same words and the new address; without `live` it is a
 plain link again. People do both from the page: with the cursor in the link, **Show in page** or **Show as link** stands
-beside it. `open-artifacts check <root>` has nothing to say about either form.
+beside it. `open-handoff check <root>` has nothing to say about either form.
 
 ## Who sees it
 

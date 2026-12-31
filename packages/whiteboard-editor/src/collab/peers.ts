@@ -18,15 +18,15 @@
  * - `follows`: the peer id of the page it follows, while it follows one;
  * - `asks`: requests to the agent the peer is waiting on;
  * - `color` `{c, t}`: the color the page wears and when it settled on it
- *   (`t` is `null` while it has not; see `peer-colors.ts` in `@openartifactsai/editor-kit`);
+ *   (`t` is `null` while it has not; see `peer-colors.ts` in `@openhandoff/editor-kit`);
  * - `viewContext`: what the agent reads (see `view-context.ts`).
  */
 
 import { uiText } from '../i18n/locale.ts';
 import { create } from 'zustand';
-import type { Peer } from '@openartifactsai/runtime';
-import { CLAIM_KEY_PATTERN, FIRST_PAGE_ID, isPageId, readFollowArea, type Box, type PageId } from '@openartifactsai/whiteboard-core';
-import { drawnName, normalizePeerColor, peerColorFor, type PeerColorClaim } from '@openartifactsai/editor-kit';
+import type { Peer } from '@openhandoff/runtime';
+import { CLAIM_KEY_PATTERN, FIRST_PAGE_ID, isPageId, readFollowArea, type Box, type PageId } from '@openhandoff/whiteboard-core';
+import { drawnName, normalizePeerColor, peerColorFor, type PeerColorClaim } from '@openhandoff/editor-kit';
 import type { Camera, Point } from '../lib/camera.ts';
 import type { BoardPeer } from '../state/presence.ts';
 import { ASK_STATUSES, MAX_SHARED_ASK_TEXT, type AskStatus } from './ask-status.ts';

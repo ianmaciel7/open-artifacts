@@ -7,7 +7,7 @@ import { tempDir, until } from './helpers.ts';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
-import { DEFAULT_SETTINGS, type ShellBoot } from '@openartifactsai/protocol';
+import { DEFAULT_SETTINGS, type ShellBoot } from '@openhandoff/protocol';
 import type { UserRecord } from '../../host/src/core/types.ts';
 import { mergeFiles } from '../src/replica/merge/index.ts';
 import { linkDevice, linkToken } from '../src/remote.ts';
@@ -15,7 +15,7 @@ import { TypeRegistry } from '../src/types.ts';
 import { call, startRealHost, type RealHost } from './real-host.ts';
 import { Computer } from './replica-rig.ts';
 
-process.env.OPEN_ARTIFACTS_LINK_RETRY_MS = '100';
+process.env.OPEN_HANDOFF_LINK_RETRY_MS = '100';
 
 let real: RealHost;
 let ada: UserRecord;
@@ -65,7 +65,7 @@ after(async () => {
 
 test('what each side changed is on both after a sync, and the site keeps no stream for a copy', async () => {
   board = await one.publish('Board', { 'db/elements/a.json': note('A'), 'db/elements/b.json': note('B') }, 'whiteboard');
-  const boot = await call(real.port, 'GET', `${real.app}/api/open-artifacts.artifacts.boot?id=${board}`, { cookie });
+  const boot = await call(real.port, 'GET', `${real.app}/api/open-handoff.artifacts.boot?id=${board}`, { cookie });
   page = (JSON.parse(boot.body) as ShellBoot).pageUrl!;
   assert.ok(page, boot.body);
   assert.equal(await onSite('a'), 'A');

@@ -1,5 +1,5 @@
 /**
- * What the `agents` engine's tests share: a world of temporary folders (a home folder, an Open Artifacts home, a
+ * What the `agents` engine's tests share: a world of temporary folders (a home folder, an Open Handoff home, a
  * runtime folder with the plugin wrappers), a context that runs the fake agent apps in process
  * (`e2e/lib/fake-agent-apps.mjs`) and records every call, and the fixtures (`fixtures/agent-apps/`) planted in it.
  */
@@ -37,10 +37,10 @@ export const WRAPPER_MANIFESTS: Record<string, string> = {
 };
 
 const MARKETPLACES: Record<string, (wrapper: string) => unknown> = {
-  [join('.claude-plugin', 'marketplace.json')]: () => ({ name: 'open-artifacts', plugins: [{ name: 'open-artifacts', source: './claude-code' }] }),
-  [join('.agents', 'plugins', 'marketplace.json')]: () => ({ name: 'open-artifacts', plugins: [{ name: 'open-artifacts', source: { source: 'local', path: './codex' } }] }),
-  [join('.github', 'plugin', 'marketplace.json')]: () => ({ name: 'open-artifacts', plugins: [{ name: 'open-artifacts', source: './copilot' }] }),
-  [join('.codebuddy-plugin', 'marketplace.json')]: () => ({ name: 'open-artifacts', plugins: [{ name: 'open-artifacts', source: './workbuddy' }] }),
+  [join('.claude-plugin', 'marketplace.json')]: () => ({ name: 'open-handoff', plugins: [{ name: 'open-handoff', source: './claude-code' }] }),
+  [join('.agents', 'plugins', 'marketplace.json')]: () => ({ name: 'open-handoff', plugins: [{ name: 'open-handoff', source: { source: 'local', path: './codex' } }] }),
+  [join('.github', 'plugin', 'marketplace.json')]: () => ({ name: 'open-handoff', plugins: [{ name: 'open-handoff', source: './copilot' }] }),
+  [join('.codebuddy-plugin', 'marketplace.json')]: () => ({ name: 'open-handoff', plugins: [{ name: 'open-handoff', source: './workbuddy' }] }),
 };
 
 export function writeJsonAt(file: string, value: unknown): void {
@@ -70,17 +70,17 @@ function pngHeader(side: number): Buffer {
  */
 export function fakeDoubaoPlugin(dir: string, version: string): void {
   writeJsonAt(join(dir, 'plugin.json'), {
-    name: 'open-artifacts',
+    name: 'open-handoff',
     version,
     description: '在本机做幻灯片。Slides on this computer.',
-    extensions: { 'com.doubao': { displayName: { zh: 'Open Artifacts', en: 'Open Artifacts' }, icon: './com.doubao/assets/plugin-icon.png' } },
+    extensions: { 'com.doubao': { displayName: { zh: 'Open Handoff', en: 'Open Handoff' }, icon: './com.doubao/assets/plugin-icon.png' } },
   });
   mkdirSync(join(dir, 'com.doubao', 'assets'), { recursive: true });
   writeFileSync(join(dir, 'com.doubao', 'assets', 'plugin-icon.png'), pngHeader(512));
-  const skill = join(dir, 'skills', 'open-artifacts');
+  const skill = join(dir, 'skills', 'open-handoff');
   mkdirSync(join(skill, 'scripts'), { recursive: true });
   writeFileSync(join(skill, 'SKILL.md'), doubaoSkillFile({ body: '# Make an artifact\n\nThe light skill.\n', version }));
-  writeFileSync(join(skill, 'scripts', 'open-artifacts.mjs'), '// the launcher\n');
+  writeFileSync(join(skill, 'scripts', 'open-handoff.mjs'), '// the launcher\n');
 }
 
 /**
@@ -91,29 +91,29 @@ export function fakeDoubaoPlugin(dir: string, version: string): void {
 export function fakeMiniMaxPlugin(dir: string, version: string): void {
   writeJsonAt(join(dir, '.minimax-plugin', 'plugin.json'), {
     schemaVersion: 1,
-    name: 'open-artifacts',
-    displayName: 'Open Artifacts',
+    name: 'open-handoff',
+    displayName: 'Open Handoff',
     version,
     description: 'Slides on this computer.',
-    author: 'Open Artifacts',
+    author: 'Open Handoff',
     icon: 'assets/icon.png',
     category: 'Productivity',
     exampleQueries: ['Make a deck'],
     apps: [],
-    mcpServers: ['open-artifacts.mcp.json'],
-    skills: ['skills/open-artifacts/SKILL.md'],
+    mcpServers: ['open-handoff.mcp.json'],
+    skills: ['skills/open-handoff/SKILL.md'],
     hooks: ['hooks/hooks.json'],
   });
-  const launcher = './skills/open-artifacts/scripts/open-artifacts.mjs';
-  writeJsonAt(join(dir, 'open-artifacts.mcp.json'), { schemaVersion: 1, mcpServers: { 'open-artifacts': { type: 'stdio', command: 'node', args: [launcher, 'mcp', '--harness', 'minimax'], timeout: 600000 } } });
+  const launcher = './skills/open-handoff/scripts/open-handoff.mjs';
+  writeJsonAt(join(dir, 'open-handoff.mcp.json'), { schemaVersion: 1, mcpServers: { 'open-handoff': { type: 'stdio', command: 'node', args: [launcher, 'mcp', '--harness', 'minimax'], timeout: 600000 } } });
   writeJsonAt(join(dir, 'hooks', 'hooks.json'), { hooks: { SessionStart: [{ hooks: [{ type: 'command', command: `node "\${MINIMAX_PLUGIN_ROOT}/${launcher.slice(2)}" hook SessionStart --harness minimax`, timeout: 10 }] }] } });
   mkdirSync(join(dir, 'assets'), { recursive: true });
   writeFileSync(join(dir, 'assets', 'icon.png'), pngHeader(512));
   writeFileSync(join(dir, 'README.md'), 'minimax\n');
-  const skill = join(dir, 'skills', 'open-artifacts');
+  const skill = join(dir, 'skills', 'open-handoff');
   mkdirSync(join(skill, 'scripts'), { recursive: true });
-  writeFileSync(join(skill, 'SKILL.md'), '---\nname: open-artifacts\ndescription: Make artifacts.\n---\n\nThe light skill.\n');
-  writeFileSync(join(skill, 'scripts', 'open-artifacts.mjs'), '// the launcher\n');
+  writeFileSync(join(skill, 'SKILL.md'), '---\nname: open-handoff\ndescription: Make artifacts.\n---\n\nThe light skill.\n');
+  writeFileSync(join(skill, 'scripts', 'open-handoff.mjs'), '// the launcher\n');
 }
 
 /**
@@ -121,18 +121,18 @@ export function fakeMiniMaxPlugin(dir: string, version: string): void {
  * `plugin.json`, the `mcp.sh` Gemini runs, and a light skill of its own (SKILL.md and the launcher).
  */
 export function fakeGeminiPlugin(dir: string, version: string): void {
-  writeJsonAt(join(dir, 'plugin.json'), { name: 'open-artifacts', displayName: 'Open Artifacts', version, description: 'Open Artifacts for the Gemini app.' });
-  writeFileSync(join(dir, 'mcp.sh'), '#!/bin/sh\nexec node "$(dirname "$0")/skills/open-artifacts/scripts/open-artifacts.mjs" mcp --harness gemini "$@"\n');
-  const skill = join(dir, 'skills', 'open-artifacts');
+  writeJsonAt(join(dir, 'plugin.json'), { name: 'open-handoff', displayName: 'Open Handoff', version, description: 'Open Handoff for the Gemini app.' });
+  writeFileSync(join(dir, 'mcp.sh'), '#!/bin/sh\nexec node "$(dirname "$0")/skills/open-handoff/scripts/open-handoff.mjs" mcp --harness gemini "$@"\n');
+  const skill = join(dir, 'skills', 'open-handoff');
   mkdirSync(join(skill, 'scripts'), { recursive: true });
-  writeFileSync(join(skill, 'SKILL.md'), '---\nname: open-artifacts\ndescription: Make artifacts.\n---\n\nThe light skill.\n');
-  writeFileSync(join(skill, 'scripts', 'open-artifacts.mjs'), '// the launcher\n');
+  writeFileSync(join(skill, 'SKILL.md'), '---\nname: open-handoff\ndescription: Make artifacts.\n---\n\nThe light skill.\n');
+  writeFileSync(join(skill, 'scripts', 'open-handoff.mjs'), '// the launcher\n');
 }
 
 /** Grok Bot's plugin at `version`, whole as the skill build writes it (`vendor/agent-plugins/grok-bot/`): only a skill. */
 export function fakeGrokBotPlugin(dir: string, version: string): void {
-  writeJsonAt(join(dir, 'plugin.json'), { name: 'open-artifacts', version, description: 'Slides on this computer.' });
-  const skill = join(dir, 'skills', 'open-artifacts');
+  writeJsonAt(join(dir, 'plugin.json'), { name: 'open-handoff', version, description: 'Slides on this computer.' });
+  const skill = join(dir, 'skills', 'open-handoff');
   mkdirSync(join(skill, 'reference'), { recursive: true });
   writeFileSync(join(skill, 'SKILL.md'), grokBotSkillFile({ body: '# Make an artifact\n\nThe light skill.\n', version }));
   writeFileSync(join(skill, 'reference', 'new-type.md'), '# Types\n');
@@ -141,17 +141,17 @@ export function fakeGrokBotPlugin(dir: string, version: string): void {
 /** A runtime (skill) folder carrying plugin version `version`, with every wrapper (the ones whole on their own too) and marketplace file. */
 export function fakeRuntime(dir: string, version: string): string {
   mkdirSync(dir, { recursive: true });
-  writeFileSync(join(dir, 'SKILL.md'), '---\nname: open-artifacts\n---\n\nThe skill.\n');
+  writeFileSync(join(dir, 'SKILL.md'), '---\nname: open-handoff\n---\n\nThe skill.\n');
   writeJsonAt(join(dir, 'vendor', 'runtime.json'), { version });
   writeJsonAt(join(dir, 'reference', 'notes.json'), {});
   mkdirSync(join(dir, 'scripts'), { recursive: true });
-  writeFileSync(join(dir, 'scripts', 'open-artifacts.mjs'), '// the launcher\n');
+  writeFileSync(join(dir, 'scripts', 'open-handoff.mjs'), '// the launcher\n');
   const plugins = join(dir, 'vendor', 'agent-plugins');
   for (const [wrapper, manifest] of Object.entries(WRAPPER_MANIFESTS)) {
     if (manifest.endsWith('.yaml')) {
       mkdirSync(join(plugins, wrapper), { recursive: true });
-      writeFileSync(join(plugins, wrapper, manifest), `name: open-artifacts\nversion: ${version}\nkind: standalone\n`);
-    } else manifestAt(join(plugins, wrapper), manifest, 'open-artifacts', version);
+      writeFileSync(join(plugins, wrapper, manifest), `name: open-handoff\nversion: ${version}\nkind: standalone\n`);
+    } else manifestAt(join(plugins, wrapper), manifest, 'open-handoff', version);
     writeFileSync(join(plugins, wrapper, 'README.md'), `${wrapper}\n`);
   }
   fakeDoubaoPlugin(join(plugins, 'doubao'), version);
@@ -226,7 +226,7 @@ function realOf(file: string): string {
 
 /** A fresh world: the apps' command lines are absent until `install`ed; nothing of the real computer is read. */
 export function world(options: { version?: string; programs?: string[]; overrides?: Partial<AgentsContext> } = {}): World {
-  const root = tempDir('open-artifacts-agents-');
+  const root = tempDir('open-handoff-agents-');
   const userHome = join(root, 'home');
   const home = join(root, 'oa-home');
   const bin = join(root, 'bin');
@@ -318,7 +318,7 @@ export function plantFixture(name: string, dest: string, vars: Record<string, st
 
 /** Whether this process may make symbolic links (Windows without developer mode may not). */
 export const canSymlink: boolean = (() => {
-  const dir = tempDir('open-artifacts-link-');
+  const dir = tempDir('open-handoff-link-');
   try {
     mkdirSync(join(dir, 'a'));
     symlinkSync(join(dir, 'a'), join(dir, 'b'), 'dir');

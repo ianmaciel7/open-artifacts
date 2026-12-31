@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { TakeSpan } from '@openartifactsai/motion-core';
+import type { TakeSpan } from '@openhandoff/motion-core';
 
 export type RecordPhase =
   | { kind: 'idle' }

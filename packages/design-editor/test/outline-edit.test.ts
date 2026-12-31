@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { parseDcDocument, parseTemplate } from '@openartifactsai/dc';
+import { parseDcDocument, parseTemplate } from '@openhandoff/dc';
 import { applyOp, type BoardOp } from '../src/lib/ops.ts';
 import { acceptsChildren, buildOutline, detailOf, isHiddenLayer, renameOp, reorderOp, visibilityOps } from '../src/lib/outline.ts';
 
@@ -126,11 +126,11 @@ describe('layers: rows follow their element', async () => {
 
 describe('layers: names and previews', () => {
   it('previews words from unnamed containers in reading order, omitting hidden markup and raw tags', () => {
-    const model = parseTemplate('<div><style>h1 {color: blue}</style><div>Open  Artifacts</div><h1>Desktop App Icon</h1><div></div></div>');
+    const model = parseTemplate('<div><style>h1 {color: blue}</style><div>Open  Handoff</div><h1>Desktop App Icon</h1><div></div></div>');
     const [root] = buildOutline(model, (tid) => tid === 0 ? { display: 'flex', direction: 'column' } : undefined);
     assert.equal(root!.name, 'Column');
     assert.equal(root!.glyph, 'column');
-    assert.equal(root!.detail, '“Open Artifacts Desktop App…”');
+    assert.equal(root!.detail, '“Open Handoff Desktop App I…”');
     const [, heading, empty] = root!.children;
     assert.equal(heading!.name, 'Heading');
     assert.equal(heading!.glyph, 'text');

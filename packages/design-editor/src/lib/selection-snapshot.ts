@@ -1,9 +1,9 @@
 /** What a Design request names, as its `selectionSnapshot` (pure). */
 
 import { uiFormat } from '../i18n/locale.ts';
-import type { Canvas, DesignViewContext } from '@openartifactsai/design-core';
-import type { SelectionSnapshot } from '@openartifactsai/runtime';
-import { selectionSnapshotOf } from '@openartifactsai/editor-kit';
+import type { Canvas, DesignViewContext } from '@openhandoff/design-core';
+import type { SelectionSnapshot } from '@openhandoff/runtime';
+import { selectionSnapshotOf } from '@openhandoff/editor-kit';
 
 /**
  * The selection a "Send to agent" names, as its `selectionSnapshot`: the selected elements (labelled as the view

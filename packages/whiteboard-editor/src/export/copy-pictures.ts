@@ -5,7 +5,7 @@
  * `null` when a picture in it cannot be loaded or read back.
  */
 
-import { isSvgBase64DataUrl, type BoardElement, type ElementMeasures, type ImageElement, type PageId } from '@openartifactsai/whiteboard-core';
+import { isSvgBase64DataUrl, type BoardElement, type ElementMeasures, type ImageElement, type PageId } from '@openhandoff/whiteboard-core';
 import { pictureCopyArea, type ExportFrame } from './frame.ts';
 import { canReadImagePixels, loadBoardFontsWithTimeout, loadPictureAssets } from './images.ts';
 import { canvasToPngBlob, drawBoardCanvas, drawDrawing, drawSketchWords, type PageCardFace } from './paint.ts';

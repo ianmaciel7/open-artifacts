@@ -3,9 +3,9 @@
  * plenty of room beside the text, a tip over the table's corner offers to stretch it across the page. It waits while
  * the person is busy and gives up after a while; their first change to the doc puts it away for the rest of the visit.
  */
-import { ChromePopover } from '@openartifactsai/editor-kit/react';
-import { Button, toast } from '@openartifactsai/ui';
-import { uiText } from '@openartifactsai/ui/language';
+import { ChromePopover } from '@openhandoff/editor-kit/react';
+import { Button, toast } from '@openhandoff/ui';
+import { uiText } from '@openhandoff/ui/language';
 import { X } from 'lucide-react';
 import type { EditorView } from 'prosemirror-view';
 import { type ReactNode, useEffect, useState } from 'react';
@@ -15,7 +15,7 @@ import { onPersonEdit } from '../page/person-edits.ts';
 import { suggestingNow } from '../suggest/mode.ts';
 import { type TableHost, layTable } from './table-look.ts';
 
-const DONE = 'open-artifacts.docs.table-tip-done';
+const DONE = 'open-handoff.docs.table-tip-done';
 /** How long the page must be still before the tip shows, and how many times it waits again while the person is busy. */
 const WAIT = 900;
 const TRIES = 20;

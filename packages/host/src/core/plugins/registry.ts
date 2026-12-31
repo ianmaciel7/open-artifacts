@@ -35,7 +35,7 @@ import type {
   UserPrincipal as PluginUserPrincipal,
   Usage,
   WakePayload,
-} from '@openartifactsai/host-plugin';
+} from '@openhandoff/host-plugin';
 import {
   ALL_FEATURES,
   answers,
@@ -55,9 +55,9 @@ import {
   type Checked,
   type HookName,
   type HookOutcome,
-} from '@openartifactsai/host-plugin/contract';
-import { ARTIFACT_ID } from '@openartifactsai/protocol';
-import type { MediaMade, MediaRequest } from '@openartifactsai/protocol';
+} from '@openhandoff/host-plugin/contract';
+import { ARTIFACT_ID } from '@openhandoff/protocol';
+import type { MediaMade, MediaRequest } from '@openhandoff/protocol';
 import { SignInError } from '../auth/errors.ts';
 import { pageLanguage } from '../auth/pages.ts';
 import { httpError, json } from '../http.ts';

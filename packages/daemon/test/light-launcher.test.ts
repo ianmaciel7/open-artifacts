@@ -22,23 +22,23 @@ import { makeRuntime, startRegistry, tarball, type FakeEntry, type FakeRegistry 
 const REPORTING_ENTRY = `import { writeFileSync } from 'node:fs';
 const args = process.argv.slice(2);
 const at = args.indexOf('--report');
-writeFileSync(args[at + 1], JSON.stringify({ args, harness: process.env.OPEN_ARTIFACTS_HARNESS ?? null, plugin: process.env.OPEN_ARTIFACTS_PLUGIN_DIR ?? null, app: Object.keys(process.env).filter((name) => /^(MINIMAX|MAVIS|MCODE|DOUBAO)_/.test(name)).sort() }));
+writeFileSync(args[at + 1], JSON.stringify({ args, harness: process.env.OPEN_HANDOFF_HARNESS ?? null, plugin: process.env.OPEN_HANDOFF_PLUGIN_DIR ?? null, app: Object.keys(process.env).filter((name) => /^(MINIMAX|MAVIS|MCODE|DOUBAO)_/.test(name)).sort() }));
 process.exit(7);
 `;
 
 /** A runtime folder of `version` in `<home>/runtime/<version>/` that reports how it was run. */
 function sharedRuntime(home: string, version = RUNTIME_VERSION): string {
   const dir = makeRuntime(join(home, 'runtime', version), version, LAUNCHER_PROTOCOLS);
-  writeFileSync(join(dir, 'scripts', 'open-artifacts.mjs'), REPORTING_ENTRY);
+  writeFileSync(join(dir, 'scripts', 'open-handoff.mjs'), REPORTING_ENTRY);
   return dir;
 }
 
 /** The tarball npm would serve of `version`, whose entry reports how it was run. */
 function reportingTarball(version: string): Buffer {
   const entries: FakeEntry[] = [
-    { name: 'package/package.json', data: JSON.stringify({ name: '@openartifactsai/cli', version, openArtifacts: { protocols: LAUNCHER_PROTOCOLS } }) },
-    { name: 'package/scripts/open-artifacts.mjs', data: REPORTING_ENTRY, mode: 0o755 },
-    { name: 'package/vendor/open-artifacts.mjs', data: `// daemon ${version}\n` },
+    { name: 'package/package.json', data: JSON.stringify({ name: '@openhandoff/cli', version, openHandoff: { protocols: LAUNCHER_PROTOCOLS } }) },
+    { name: 'package/scripts/open-handoff.mjs', data: REPORTING_ENTRY, mode: 0o755 },
+    { name: 'package/vendor/open-handoff.mjs', data: `// daemon ${version}\n` },
   ];
   return tarball(entries);
 }
@@ -55,12 +55,12 @@ async function registry(): Promise<FakeRegistry> {
 
 /** A home and the environment of an app's process that uses it, with nothing of this computer's npm or machine policy. */
 function app(extra: NodeJS.ProcessEnv = {}): { home: string; env: NodeJS.ProcessEnv } {
-  const home = tempDir('open-artifacts-light-home-');
+  const home = tempDir('open-handoff-light-home-');
   const env: NodeJS.ProcessEnv = {
     PATH: process.env.PATH,
     ...(process.env.SystemRoot ? { SystemRoot: process.env.SystemRoot } : {}),
-    OPEN_ARTIFACTS_HOME: home,
-    OPEN_ARTIFACTS_MACHINE_POLICY: join(home, 'no-policy.json'),
+    OPEN_HANDOFF_HOME: home,
+    OPEN_HANDOFF_MACHINE_POLICY: join(home, 'no-policy.json'),
     NPM_CONFIG_USERCONFIG: join(home, 'no-npmrc'),
     ...extra,
   };
@@ -69,8 +69,8 @@ function app(extra: NodeJS.ProcessEnv = {}): { home: string; env: NodeJS.Process
 
 /** A MiniMax plugin folder as MiniMax Code keeps it, and its skill folder. */
 function miniMaxPlugin(): { root: string; skillDir: string } {
-  const root = join(tempDir('open-artifacts-minimax-data-'), 'plugins', 'open-artifacts');
-  const skillDir = join(root, 'skills', 'open-artifacts');
+  const root = join(tempDir('open-handoff-minimax-data-'), 'plugins', 'open-handoff');
+  const skillDir = join(root, 'skills', 'open-handoff');
   mkdirSync(join(skillDir, 'scripts'), { recursive: true });
   mkdirSync(join(root, '.minimax-plugin'));
   writeFileSync(join(root, '.minimax-plugin', 'plugin.json'), '{}');
@@ -108,7 +108,7 @@ test('minimax: the runtime runs as harness minimax with the plugin root as its f
 test('doubao: harness doubao with the skill folder, through the same launcher', async () => {
   const { home, env } = app({ DOUBAO_OFFICE_CLI_TOKEN: 'test-value', DOUBAO_OFFICE_AGENT_NAME: 'doubao_moa' });
   sharedRuntime(home);
-  const skillDir = tempDir('open-artifacts-doubao-skill-');
+  const skillDir = tempDir('open-handoff-doubao-skill-');
   const file = join(home, 'report.json');
   assert.equal(await launch(DOUBAO, ['artifact', '--report', file], { env, skillDir }), 7);
   const seen = report(file);
@@ -120,18 +120,18 @@ test('doubao: harness doubao with the skill folder, through the same launcher', 
 test('a harness named already stays, and other runtimes’ folders are dropped from the environment', () => {
   const { home, env } = app();
   sharedRuntime(home);
-  const other = makeRuntime(join(tempDir('open-artifacts-other-runtime-'), 'rt'), '0.0.1', LAUNCHER_PROTOCOLS);
+  const other = makeRuntime(join(tempDir('open-handoff-other-runtime-'), 'rt'), '0.0.1', LAUNCHER_PROTOCOLS);
   const found = findRuntime(home);
   const out = childEnv(
     MINIMAX,
-    { ...env, OPEN_ARTIFACTS_HARNESS: 'cli', OPEN_ARTIFACTS_SHELL_DIR: join(other, 'vendor', 'shell') },
+    { ...env, OPEN_HANDOFF_HARNESS: 'cli', OPEN_HANDOFF_SHELL_DIR: join(other, 'vendor', 'shell') },
     found.chosen!,
-    [...found.candidates, { source: 'registered', dir: other, bin: join(other, 'scripts', 'open-artifacts.mjs'), version: '0.0.1', protocols: LAUNCHER_PROTOCOLS }],
-    '/data/plugins/open-artifacts/skills/open-artifacts',
+    [...found.candidates, { source: 'registered', dir: other, bin: join(other, 'scripts', 'open-handoff.mjs'), version: '0.0.1', protocols: LAUNCHER_PROTOCOLS }],
+    '/data/plugins/open-handoff/skills/open-handoff',
   );
-  assert.equal(out.OPEN_ARTIFACTS_HARNESS, 'cli');
-  assert.equal(out.OPEN_ARTIFACTS_SHELL_DIR, undefined);
-  assert.equal(out.OPEN_ARTIFACTS_PLUGIN_DIR, resolve('/data/plugins/open-artifacts'));
+  assert.equal(out.OPEN_HANDOFF_HARNESS, 'cli');
+  assert.equal(out.OPEN_HANDOFF_SHELL_DIR, undefined);
+  assert.equal(out.OPEN_HANDOFF_PLUGIN_DIR, resolve('/data/plugins/open-handoff'));
 });
 
 for (const [label, plugin] of [
@@ -140,8 +140,8 @@ for (const [label, plugin] of [
 ] as const) {
   test(`${label}: a hook never downloads: with no runtime here it ends at once with code 0, saying nothing`, async () => {
     const origin = await registry();
-    const { home, env } = app({ OPEN_ARTIFACTS_REGISTRY: origin.url });
-    const skillDir = label === 'minimax' ? miniMaxPlugin().skillDir : tempDir('open-artifacts-doubao-skill-');
+    const { home, env } = app({ OPEN_HANDOFF_REGISTRY: origin.url });
+    const skillDir = label === 'minimax' ? miniMaxPlugin().skillDir : tempDir('open-handoff-doubao-skill-');
     const say = (): void => assert.fail('nothing to say');
     for (const event of ['SessionStart', 'UserPromptSubmit', 'Stop']) {
       assert.equal(await launch(plugin, [HOOK_COMMAND, event, '--harness', label], { env, skillDir, say }), 0, event);
@@ -149,7 +149,7 @@ for (const [label, plugin] of [
     assert.deepEqual(origin.requests, [], 'nothing asked of the registry');
     assert.equal(existsSync(join(home, 'runtime')), false, 'and nothing installed');
     // Refused downloads say nothing to a hook either.
-    assert.equal(await launch(plugin, [HOOK_COMMAND, 'Stop'], { env: { ...env, OPEN_ARTIFACTS_RUNTIME_UPDATE: 'off' }, skillDir, say }), 0);
+    assert.equal(await launch(plugin, [HOOK_COMMAND, 'Stop'], { env: { ...env, OPEN_HANDOFF_RUNTIME_UPDATE: 'off' }, skillDir, say }), 0);
     // Another command downloads it; then the hook runs it.
     const said: string[] = [];
     const file = join(home, 'report.json');
@@ -170,30 +170,30 @@ test('minimax: the lines for the agent are in English', async () => {
   assert.equal(dir, join(home, 'runtime', RUNTIME_VERSION));
   const text = said.join('\n');
   assert.match(text, /answered 404\.; downloading from 127\.0\.0\.1:\d+ instead\./);
-  assert.match(text, new RegExp(`first use: downloading the Open Artifacts runtime ${RUNTIME_VERSION.replace(/\./g, '\\.')} \\(about 1 MB, from 127\\.0\\.0\\.1:\\d+\\)`));
+  assert.match(text, new RegExp(`first use: downloading the Open Handoff runtime ${RUNTIME_VERSION.replace(/\./g, '\\.')} \\(about 1 MB, from 127\\.0\\.0\\.1:\\d+\\)`));
   assert.match(said.at(-1)!, /is installed \(sha512 checked\)/);
   assert.doesNotMatch(text, /[　-鿿]/, 'no Chinese');
-  await assert.rejects(downloadRuntime({ home: app().home, registries: [`${origin.url}/missing/`], say: () => {}, words: MINIMAX.words }), /@openartifactsai\/cli@.* was not found \(.*answered 404/);
+  await assert.rejects(downloadRuntime({ home: app().home, registries: [`${origin.url}/missing/`], say: () => {}, words: MINIMAX.words }), /@openhandoff\/cli@.* was not found \(.*answered 404/);
 });
 
 test('minimax: refused in English, with how to install by hand, when downloads are off or the pin keeps the version out', async () => {
   const origin = await registry();
-  const { home, env } = app({ OPEN_ARTIFACTS_REGISTRY: origin.url, OPEN_ARTIFACTS_RUNTIME_UPDATE: 'off' });
+  const { home, env } = app({ OPEN_HANDOFF_REGISTRY: origin.url, OPEN_HANDOFF_RUNTIME_UPDATE: 'off' });
   const { skillDir } = miniMaxPlugin();
   const said: string[] = [];
   assert.equal(await launch(MINIMAX, ['mcp'], { env, skillDir, say: (line) => said.push(line) }), 1);
-  assert.match(said.join('\n'), /this computer turns runtime downloads off \(OPEN_ARTIFACTS_RUNTIME_UPDATE\)/);
-  assert.ok(said.join('\n').includes(`npm install -g @openartifactsai/cli@${RUNTIME_VERSION}`));
+  assert.match(said.join('\n'), /this computer turns runtime downloads off \(OPEN_HANDOFF_RUNTIME_UPDATE\)/);
+  assert.ok(said.join('\n').includes(`npm install -g @openhandoff/cli@${RUNTIME_VERSION}`));
   writeFileSync(join(home, 'settings.json'), JSON.stringify({ runtime: { pin: `<${RUNTIME_VERSION}` } }));
   said.length = 0;
-  assert.equal(await launch(MINIMAX, ['mcp'], { env: { ...env, OPEN_ARTIFACTS_RUNTIME_UPDATE: undefined }, skillDir, say: (line) => said.push(line) }), 1);
+  assert.equal(await launch(MINIMAX, ['mcp'], { env: { ...env, OPEN_HANDOFF_RUNTIME_UPDATE: undefined }, skillDir, say: (line) => said.push(line) }), 1);
   assert.match(said.join('\n'), /runtime\.pin in settings\.json \(<.*\) keeps out/);
   assert.equal(origin.requests.length, 0, 'nothing asked of the registry');
 });
 
 test('minimax: runtime-path says which runtime would run, and downloads nothing', async () => {
   const origin = await registry();
-  const { home, env } = app({ OPEN_ARTIFACTS_REGISTRY: origin.url });
+  const { home, env } = app({ OPEN_HANDOFF_REGISTRY: origin.url });
   const { skillDir } = miniMaxPlugin();
   let out = '';
   assert.equal(await launch(MINIMAX, [RUNTIME_PATH_COMMAND], { env, skillDir, out: (text) => (out += text), say: () => assert.fail('nothing to say') }), 0);

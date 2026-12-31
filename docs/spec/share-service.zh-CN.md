@@ -2,14 +2,14 @@
 
 [English](share-service.md)
 
-`open-artifacts share` 和 `open-artifacts account`（[把作品分享到网上](../sharing.zh-CN.md)）背后的东西：Shell 或命令行驱动的 daemon 路由、它发出的事件、它保存的内容，以及它调用的分享服务的 HTTP API；还有怎样从分享的复制链接做出副本（`Artifact import`、`open-artifacts import <复制链接>`）。类型在 `packages/protocol/src/share.ts`；客户端在 `packages/daemon/src/web-share*.ts`，副本在 `packages/daemon/src/share-copy.ts`。
+`open-handoff share` 和 `open-handoff account`（[把作品分享到网上](../sharing.zh-CN.md)）背后的东西：Shell 或命令行驱动的 daemon 路由、它发出的事件、它保存的内容，以及它调用的分享服务的 HTTP API；还有怎样从分享的复制链接做出副本（`Artifact import`、`open-handoff import <复制链接>`）。类型在 `packages/protocol/src/share.ts`；客户端在 `packages/daemon/src/web-share*.ts`，副本在 `packages/daemon/src/share-copy.ts`。
 
 ## daemon 的路由
 
-每个路由都是 daemon 上的 `/api/open-artifacts.<name>`（`WEB_SHARE_ROUTES`）。它们属于用户本人：
+每个路由都是 daemon 上的 `/api/open-handoff.<name>`（`WEB_SHARE_ROUTES`）。它们属于用户本人：
 
 - **谁可以调用：**命令行（daemon 令牌），以及 daemon 自己的 Shell 和主页。来自其他任何源的请求（包括作品页面）一律 `403` 拒绝。
-- 带 `X-Open-Artifacts-Agent` 的请求调用 `webshare.start`、`.update`、`.stop`、`.settings` 需要 `agentAccess` 为 `sharing` 或 `full`。账号变更（包括登录和退出）需要 `full`。拒绝时返回 `403 not_granted`。MCP 不调用这些接口。
+- 带 `X-Open-Handoff-Agent` 的请求调用 `webshare.start`、`.update`、`.stop`、`.settings` 需要 `agentAccess` 为 `sharing` 或 `full`。账号变更（包括登录和退出）需要 `full`。拒绝时返回 `403 not_granted`。MCP 不调用这些接口。
 - **关闭时：**关闭分享到网上时（`sharing.enabled` 为 false，或它未设置时旧的 `share.enabled` 为 false），除 `.account`、`.status`、`.signout`、`.signin.wait` 和 `.signin.cancel` 外，其余路由都回答 `403 share_disabled`。
 - **方法：**`.account`、`.status`、`.facts` 和 `.list` 用 `GET`；其余用 `POST`，正文为 JSON。用错方法回答 `405`。
 - **失败**是 `{ code, message, fix?, current? }`。服务的错误码原样透传；它附带的字段（`limit`、`value`、`missing`、`retry_after` 等）放在 `current` 里。
@@ -87,7 +87,7 @@
 
 清单里没有字段说作品的来历，服务也只保存它自己的字段，点开头的文件（`.artifact.json`）从不发送。所以版本用一个单独的文件 `_artifact.json`（`WEB_SHARE_ORIGIN_PATH`）来说明，只在有话要说时才有：作品的标记去掉 `id`（`WebShareOrigin`），写成 JSON。没话要说的版本没有这个文件；作品文件夹里同名的文件从不发送。
 
-- **连同类型页面做成的网页。** 非内置类型的作品，类型的页面由 frame-host 原样运行（`index.html` 里有 `// artifact.json` 声明，没有 `entry`，不是网页类型），发到 `types` 里有 `page`、没有这个类型的服务时。清单的 `type` 是 `page`，没有 `type_release`；类型的 `index.html` 和 `artifact-type/` 里的每个文件（不含点开头的文件和链接）列在这些路径上，作品自己在这些路径上的文件（不分大小写）不发送。`_artifact.json` 里是 `type: "page"`、`release: null`、类型页面声明的 `capabilities`，以及 `flattenedFrom`：`{ type, uid, source, release, network? }`（类型的 id、uid、按 `typeSource` 的写法记下的安装来源、版本，以及它 `openArtifacts.network` 里的网站）。限额把类型的文件算在内。这样开始的分享一直这样发（`ArtifactWebShare.flattened`）；类型没了，或同一 id 换成了别的类型，更新会被拒绝，`409 type_missing`。
+- **连同类型页面做成的网页。** 非内置类型的作品，类型的页面由 frame-host 原样运行（`index.html` 里有 `// artifact.json` 声明，没有 `entry`，不是网页类型），发到 `types` 里有 `page`、没有这个类型的服务时。清单的 `type` 是 `page`，没有 `type_release`；类型的 `index.html` 和 `artifact-type/` 里的每个文件（不含点开头的文件和链接）列在这些路径上，作品自己在这些路径上的文件（不分大小写）不发送。`_artifact.json` 里是 `type: "page"`、`release: null`、类型页面声明的 `capabilities`，以及 `flattenedFrom`：`{ type, uid, source, release, network? }`（类型的 id、uid、按 `typeSource` 的写法记下的安装来源、版本，以及它 `openHandoff.network` 里的网站）。限额把类型的文件算在内。这样开始的分享一直这样发（`ArtifactWebShare.flattened`）；类型没了，或同一 id 换成了别的类型，更新会被拒绝，`409 type_missing`。
 - **作品用的模板。** `template: { slug, uid, version, source }`（`ArtifactTemplateRef`），除非本人不注明（`webshare.start`、`webshare.settings`、`shares.start`、`shares.settings` 上的 `template: false`）。服务展示的类型，文件里是清单的 `type` 和 `release`；本机的类型就是作品当初用的那个 uid 时，还有 `typeUid` 和 `typeSource`。
 
 读别人的 `_artifact.json`（最多 64 KiB）时，客户端只保留格式正确的字段（`readWebShareOrigin`）：类型 id、不含控制字符的短字符串、能力对象、`network` 里的 `https` 源、带 slug 和 source 的模板。
@@ -106,11 +106,11 @@
 
 ## 复制链接
 
-所有者允许复制的分享有一个复制链接 `<分享页面>/copy`（`https://openartifacts.net/a/<id>/copy`，`<id>` 是 20 个 `[a-z0-9]` 字符）。分享页面上的**复制一份**（英文界面是 Make a copy）把它放在一段提示里，让人粘贴到装有 Open Artifacts 的 agent 应用里。没有 Open Artifacts 的人打开这个链接，会得到一段纯文本，说明它是什么、怎样做副本；Open Artifacts 读的是 `<分享页面>/copy.json`：
+所有者允许复制的分享有一个复制链接 `<分享页面>/copy`（`https://artifacts.example.com/a/<id>/copy`，`<id>` 是 20 个 `[a-z0-9]` 字符）。分享页面上的**复制一份**（英文界面是 Make a copy）把它放在一段提示里，让人粘贴到装有 Open Handoff 的 agent 应用里。没有 Open Handoff 的人打开这个链接，会得到一段纯文本，说明它是什么、怎样做副本；Open Handoff 读的是 `<分享页面>/copy.json`：
 
 ```json
 { "share": "<id>", "url": "<分享页面>", "title": "…", "type": "slides", "updated_at": "…",
-  "content": "https://<content id>.openartifacts.net", "manifest": "https://<content id>.openartifacts.net/_share/manifest.json" }
+  "content": "https://<content id>.artifacts.example.com", "manifest": "https://<content id>.artifacts.example.com/_share/manifest.json" }
 ```
 
 或者一个失败：`not_found`（`404`：没有这个分享，或它不在上线状态）、`removed`（`410`：被服务下架）、`copy_not_allowed`（`403`：所有者关闭了复制）。
@@ -127,7 +127,7 @@
 | 入口 | 请求 | 答复 |
 | --- | --- | --- |
 | `Artifact {action: "import", source, folder?, location?, open?}` | 工具调用（类别 `write`；需要 `create`）。`open: "now"`（默认）在调用方的应用里显示副本；`"never"` 不打开。 | 和创建的答复一样：`url`、`root`、`view_url`、`title`、`type`、`files`、`bytes`、`copied_from`（分享页面），显示了时有 `open`，以及 `note`、`next`，有话要说时有 `notes`。副本归这个会话。 |
-| `artifacts.import` | `POST` JSON `{ url, folder? }`（`open-artifacts import <复制链接> [--folder <dir>]`）；和导入压缩包一样，来自页面源的请求会被拒绝。 | `201`，带作品的视图、`files`、`bytes`、`copied_from`，有话要说时有 `notes`。 |
+| `artifacts.import` | `POST` JSON `{ url, folder? }`（`open-handoff import <复制链接> [--folder <dir>]`）；和导入压缩包一样，来自页面源的请求会被拒绝。 | `201`，带作品的视图、`files`、`bytes`、`copied_from`，有话要说时有 `notes`。 |
 
 站点的托管 MCP 对 `Artifact import` 回答 `unsupported`：副本要在想要它的那个人的电脑上做。
 

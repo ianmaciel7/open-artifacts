@@ -7,7 +7,7 @@ import {
   type CardBook,
   type CardPage,
   type JsonObject,
-} from '@openartifactsai/motion-core';
+} from '@openhandoff/motion-core';
 import { rng } from '../kit/random.ts';
 import { cardCalculator, type CardVariables } from './formula.ts';
 

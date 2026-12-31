@@ -1,4 +1,4 @@
-import type { DrumName } from '@openartifactsai/motion-core';
+import type { DrumName } from '@openhandoff/motion-core';
 import { decayEnvelope } from './envelope.ts';
 import { filter, noise, oscillator } from './nodes.ts';
 import type { VoiceBus, VoiceOutput } from './nodes.ts';

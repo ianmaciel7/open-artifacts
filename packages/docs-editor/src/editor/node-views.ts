@@ -1,6 +1,6 @@
 /** How the editor draws what plain DOM can't: check boxes, chips, pictures and blocks still being written. */
-import { type ChipLookup, chipText, inlineLabel, hostedVideoOf, shownDate, tabOfRef } from '@openartifactsai/docs-core';
-import { toast } from '@openartifactsai/ui';
+import { type ChipLookup, chipText, inlineLabel, hostedVideoOf, shownDate, tabOfRef } from '@openhandoff/docs-core';
+import { toast } from '@openhandoff/ui';
 import type { Node as PMNode, Slice } from 'prosemirror-model';
 import { NodeSelection } from 'prosemirror-state';
 import type { EditorView, NodeView, NodeViewConstructor } from 'prosemirror-view';
@@ -11,7 +11,7 @@ import { type HostedPlayer, hostedPlayer, type PlayFailure } from '../images/hos
 import { playerTakes, type VideoPlayer, videoPlayer } from '../images/video-player.ts';
 import { type DropdownColor, optionColors } from '../insert/option-colors.ts';
 import { schema } from './schema.ts';
-import { uiText } from '@openartifactsai/ui/language';
+import { uiText } from '@openhandoff/ui/language';
 import { dateLocale } from '../i18n/dates.ts';
 import { uiSense } from '../i18n/sense.ts';
 
