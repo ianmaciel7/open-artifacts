@@ -511,6 +511,8 @@ Agent 读到的带标注评论是什么样，见[连接电脑和 Agent](connecti
   （"This site does not let folders be shared with …"），之前已经做出的这类文件夹分享仍列出，但不给任何权限，对文件夹本身和
   其中的任何东西都是。见[在站点上的文件夹](library.zh-CN.md#在站点上的文件夹)。
 - **怎么登录**（`OA_AUTH`）：默认是 owner key，还可以用邮箱和密码（`password`，只给已有账号用）、Google（`better-auth`，回调地址 `<OA_APP_ORIGIN>/auth/google/callback`）、OIDC、GitHub、Cloudflare Access 和[插件](plugins.zh-CN.md)。
+  设了 `OA_OWNERS` 且列出了密码以外的其他登录方式时，owner key 默认关闭；设 `OA_OWNER_KEY_SIGNIN=true` 才打开（那个提供方
+  出故障时靠它进站）。
   `OA_AUTH=[]` 关掉所有内置登录方式，owner key 也在内（这时不需要 `OA_OWNER_KEY`，它的路由也不存在）：人们只能通过插件的
   登录按钮（`auth.signIn`）登录，或由插件认出（`auth.authenticate`）。设了 `OA_AUTH=[]` 却没有一个运行中的插件做这两件事之一，
   站点就谁也进不去，所以它拒绝启动（在 Cloudflare 上每个请求都回答 "Open Handoff is not configured: OA_AUTH: …"）。

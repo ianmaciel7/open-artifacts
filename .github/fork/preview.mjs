@@ -36,6 +36,8 @@ const SIGN_IN_SCREEN = {
     { kind: 'better-auth', clientId: 'preview-placeholder', clientSecret: 'preview-placeholder' },
   ]),
   OA_OWNERS: 'preview@example.com',
+  // The key is the only way in here: the Google button is a placeholder and no password exists yet.
+  OA_OWNER_KEY_SIGNIN: 'true',
 };
 
 /** The preview's config: the template, with only the account, zone and subdomain taken from production's overrides. */

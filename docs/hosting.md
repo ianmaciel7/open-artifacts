@@ -637,7 +637,8 @@ agent reads of a comment with marks is in [Connecting agents](connecting-agents.
   listed but gives nothing, on the folder or on anything in it. See [Folders on a site](library.md#folders-on-a-site).
 - **How people sign in** (`OA_AUTH`): the owner key by default, e-mail and password (`password`, for accounts that exist), Google (`better-auth`), OIDC,
   GitHub, Cloudflare Access, and
-  [plugins](plugins.md). `OA_AUTH=[]` turns every built-in method off, the owner key included (`OA_OWNER_KEY` is then
+  [plugins](plugins.md). Where `OA_OWNERS` is set and another method than a password is listed, the owner key is off
+  until `OA_OWNER_KEY_SIGNIN=true`: set it to get back in if that provider stops working. `OA_AUTH=[]` turns every built-in method off, the owner key included (`OA_OWNER_KEY` is then
   not needed and its route does not exist): people sign in only through a plugin's sign-in button (`auth.signIn`) or
   are recognised by one (`auth.authenticate`). A site with `OA_AUTH=[]` and no running plugin that does either would
   let nobody in, so it refuses to start (on Cloudflare every request answers "Open Handoff is not configured:

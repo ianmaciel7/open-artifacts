@@ -20,6 +20,7 @@
  * | `OA_SITE_NAME` | the app origin's host: the name a client shows for the site (at most 80 characters), also its pages' titles |
  * | `OA_SITE_ICON` | none: an https address of a picture for it, also its pages' icon and `/favicon.ico` |
  * | `OA_OWNER_KEY` | none: the owner-key sign-in secret, at least 24 characters (without it the host generates one) |
+ * | `OA_OWNER_KEY_SIGNIN` | `false`: `true` offers the owner key even where another sign-in method can let an owner in (see `offeredProviders`) |
  * | `OA_OWNER_NAME` | none: the name the owner-key user starts with (`Owner`) |
  * | `OA_ALLOW_HTTP` | `false`: `true` allows plain http for any host name, not only this computer and a private network |
  * | `OA_CONTENT_SAME_SITE` | `false`: `true` lets the content origin be on the app origin's registrable domain (one domain for both) |
@@ -114,6 +115,7 @@ export function parseConfig(env: Record<string, string | undefined>): HostConfig
 
   const ownerKey = value('OA_OWNER_KEY');
   if (ownerKey !== undefined && ownerKey.length < MIN_OWNER_KEY_LENGTH) throw new ConfigError('OA_OWNER_KEY', `must be at least ${MIN_OWNER_KEY_LENGTH} characters (leave it unset and the host generates one).`);
+  const ownerKeySignIn = parseBoolean('OA_OWNER_KEY_SIGNIN', value('OA_OWNER_KEY_SIGNIN') ?? 'false');
   const ownerName = value('OA_OWNER_NAME');
   const siteName = parseSiteName(value('OA_SITE_NAME'));
   const siteIcon = parseSiteIcon(value('OA_SITE_ICON'));
@@ -149,6 +151,7 @@ export function parseConfig(env: Record<string, string | undefined>): HostConfig
     ...(siteName !== undefined ? { siteName } : {}),
     ...(siteIcon !== undefined ? { siteIcon } : {}),
     ...(ownerKey !== undefined ? { ownerKey } : {}),
+    ownerKeySignIn,
     ...(ownerName !== undefined ? { ownerName } : {}),
     ...(contentSameSite ? { contentSameSite: true } : {}),
     // Without one domain for both there is nothing to opt in to: pages run.

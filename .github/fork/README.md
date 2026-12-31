@@ -65,7 +65,9 @@ uploads nothing.
 
 ## Turning Google sign-in on (the owner, once)
 
-The owner key keeps working, and `OA_SIGNUP=owners-only` still lets no one else in.
+With Google on, the sign-in screen no longer offers the owner key, and `OA_SIGNUP=owners-only` still lets no one else
+in. If Google fails and you have no password, turn the key back on: add `"OA_OWNER_KEY_SIGNIN": "true"` to `vars` in
+`OA_WRANGLER_OVERRIDES` and run Deploy (fork) again.
 
 1. In [Google Cloud Console > Clients](https://console.cloud.google.com/auth/clients), create a client of type
    **Web application** with the redirect URI `<OA_APP_ORIGIN>/auth/google/callback`.
