@@ -394,6 +394,7 @@ export const SITE_TYPE_ROUTES = {
   package: 'types.package',
   update: 'types.update',
   unpublish: 'types.unpublish',
+  upload: 'types.upload',
 } as const;
 
 /** The path of a type's page on a site: `/t/<id>`. */

@@ -17,7 +17,7 @@ import {
 } from '@openhandoff/library-page';
 import type { LinkSiteType, SiteTypesResult, SiteTypeVisibility } from '@openhandoff/protocol';
 import { CircleUserRound, FolderInput, Shapes, Trash2, Users } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { HomeCloud } from '../../lib/cloud.ts';
 import { ago } from '../../lib/format.ts';
 import { locale, t, type MessageKey } from '../../lib/i18n.ts';
@@ -94,13 +94,73 @@ function BuiltinTypesSection({ types }: { types: NonNullable<HomeCloud['builtinT
   );
 }
 
+/** An admin adds a type package (.zip) from the browser, after a warning: its pages run code. */
+function AddTypeRow({ onAdded }: { onAdded: () => void }) {
+  const input = useRef<HTMLInputElement>(null);
+  const [file, setFile] = useState<File | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState<{ tone: 'success' | 'danger'; text: string } | null>(null);
+  const add = async (chosen: File): Promise<void> => {
+    setBusy(true);
+    try {
+      const type = await siteTypes.upload(chosen);
+      setNote({ tone: 'success', text: t('siteTypeAdded', { name: type.name }) });
+      onAdded();
+    } catch (error) {
+      setNote({ tone: 'danger', text: errorText(error) });
+    }
+    setBusy(false);
+    setFile(null);
+  };
+  return (
+    <>
+      <SettingsGroup>
+        <SettingsRow data-add-type="" label={t('siteTypeAdd')} hint={t('siteTypeAddHint')}>
+          <SettingsButton disabled={busy} onClick={() => input.current?.click()}>
+            {t('siteTypeChoose')}
+          </SettingsButton>
+          <input
+            ref={input}
+            type="file"
+            accept=".zip,.oatype"
+            hidden
+            onChange={(event) => {
+              setNote(null);
+              setFile(event.target.files?.[0] ?? null);
+              event.target.value = '';
+            }}
+          />
+        </SettingsRow>
+      </SettingsGroup>
+      {note && (
+        <SettingsNote tone={note.tone} {...(note.tone === 'success' ? { role: 'status' } : {})}>
+          {note.text}
+        </SettingsNote>
+      )}
+      {file && (
+        <Dialog label={t('siteTypeAddTitle', { name: file.name })} onClose={() => !busy && setFile(null)}>
+          <h2>{t('siteTypeAddTitle', { name: file.name })}</h2>
+          <p>{t('siteTypeAddWarning')}</p>
+          <div className="oa-dialog-actions">
+            <button type="button" className="oa-btn" disabled={busy} onClick={() => setFile(null)}>
+              {t('cancel')}
+            </button>
+            <button type="button" className="oa-btn" disabled={busy} onClick={() => void add(file)}>
+              {t('siteTypeAdd')}
+            </button>
+          </div>
+        </Dialog>
+      )}
+    </>
+  );
+}
+
 /** Settings → Types: the site's types the person may list, and whether they may publish here. */
 function TypesSection() {
   const [result, setResult] = useState<SiteTypesResult | null>(null);
   const [error, setError] = useState('');
-  useEffect(() => {
-    siteTypes.list().then(setResult, (e: unknown) => setError(errorText(e)));
-  }, []);
+  const load = (): void => void siteTypes.list().then(setResult, (e: unknown) => setError(errorText(e)));
+  useEffect(load, []);
   if (error) return <SettingsNote tone="danger">{error}</SettingsNote>;
   if (!result) return <SettingsNote>{t('loading')}</SettingsNote>;
   return (
@@ -115,6 +175,7 @@ function TypesSection() {
           <SettingsRow label={t('siteTypesEmptyTitle')} hint={t('siteTypesEmpty')} />
         )}
       </SettingsGroup>
+      {homeBoot.cloud?.siteAdmin && result.publish.allowed && <AddTypeRow onAdded={load} />}
     </div>
   );
 }
