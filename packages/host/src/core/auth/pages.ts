@@ -54,6 +54,14 @@ details[open] summary::after { content: "▴"; }
 .aside { font-size: 13px; text-align: center; margin: 2px 0 14px; }
 .aside a { color: var(--muted); }
 .note { font-size: 12px; margin: 14px 0 0; }
+h2 { font-size: 14px; margin: 22px 0 4px; }
+.rows { list-style: none; margin: 0 0 10px; padding: 0; }
+.rows li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.rows div { min-width: 0; overflow-wrap: anywhere; }
+.rows span { display: block; font-size: 13px; color: var(--muted); }
+.rows em { font-style: normal; font-weight: 400; font-size: 12px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
+.rows form { flex: none; }
+.button.small { width: auto; margin: 0; font-size: 13px; font-weight: 500; }
 a { color: var(--accent); overflow-wrap: anywhere; }
 .brand { display: block; height: 32px; width: auto; max-width: 100%; margin: 0 0 16px; }
 @media (prefers-reduced-motion: reduce) { * { transition: none; } }

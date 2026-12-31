@@ -541,6 +541,7 @@
   "renameArtifact": "Renomear artefato",
   "cannotShareCloud": "Artefatos do tipo {type} ainda não podem ser compartilhados aqui.",
   "signIn": "Entrar",
+  "yourAccount": "Sua conta",
   "signOut": "Sair",
   "signOutFailed": "Não foi possível sair: {error}",
   "accountOf": "Conta: {name}",

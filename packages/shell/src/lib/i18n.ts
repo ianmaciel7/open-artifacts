@@ -681,6 +681,7 @@ const EN = {
   // ---- a cloud host: the account, sharing with people, what the home page lists
   cannotShareCloud: "{type} artifacts can't be shared here yet.",
   signIn: 'Sign in',
+  yourAccount: 'Your account',
   signOut: 'Sign out',
   signOutFailed: 'Could not sign out: {error}',
   accountOf: 'Account: {name}',
@@ -2168,6 +2169,7 @@ const ZH: Partial<Record<MessageKey, string>> = {
   renameArtifact: '重命名作品',
   cannotShareCloud: '{type} 作品暂时不能在这里分享。',
   signIn: '登录',
+  yourAccount: '你的账号',
   signOut: '退出登录',
   signOutFailed: '没能退出登录：{error}',
   accountOf: '账号：{name}',
