@@ -10,4 +10,5 @@ export * from './edit.ts';
 export * from './contrast.ts';
 export * from './props.ts';
 export * from './generate.ts';
+export * from './search.ts';
 export * from './installed.ts';

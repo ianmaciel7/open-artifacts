@@ -102,7 +102,7 @@ import { previewData } from './preview-data.ts';
 import { placeAt, previewPlaces } from './preview-pages.ts';
 import { deckSlide, previewSlide } from './preview-slides.ts';
 import { LanSharing, assertRoleMay, withShim, type ShareChange, type ShareViewFull } from './sharing.ts';
-import { indexedUploads, normalizeSystemIndex } from '@openhandoff/design-system-core';
+import { indexedUploads, normalizeSystemIndex, SearchArgsError, searchSystemFiles, SEARCH_KINDS, SEARCH_DEFAULT_LIMIT, SEARCH_MAX_LIMIT } from '@openhandoff/design-system-core';
 import { sendArchive } from './archive.ts';
 import { ConnectorsHost } from './connectors.ts';
 import { DaemonConnectors, daemonMcpApiOf, type ConnectorsLike } from '@openhandoff/server-sdk/connectors/daemon';
@@ -272,6 +272,25 @@ export const MOTION_ACTIONS = [
   },
 ] as const;
 
+/** A design system's own: finding one thing in it without reading every file. */
+export const DESIGN_SYSTEM_ACTIONS = [
+  {
+    name: 'search',
+    title: 'Find tokens, text styles, components, brand-book sections and assets that hold the words (args.query)',
+    effect: 'read',
+    schema: {
+      type: 'object',
+      properties: {
+        query: { type: 'string', description: 'Words to look for; a hit holds every one.' },
+        kinds: { type: 'array', items: { type: 'string', enum: [...SEARCH_KINDS] }, description: 'Kinds to list (default all).' },
+        limit: { type: 'integer', description: `Results to list, 1 to ${SEARCH_MAX_LIMIT} (default ${SEARCH_DEFAULT_LIMIT}).` },
+      },
+      required: ['query'],
+      additionalProperties: false,
+    },
+  },
+] as const;
+
 /** One operation the agent can `call` on an artifact: its name, what it does, whether it writes, its arguments. */
 export interface TypeAction {
   name: string;
@@ -286,7 +305,7 @@ export interface TypeAction {
  * types a server hosts; this is the list per type, for a caller that must know whose action is whose.
  */
 export function actionsOfType(type: TypeName): readonly TypeAction[] {
-  const own: readonly TypeAction[] = type === 'sheets' ? SHEET_ACTIONS : type === 'docs' ? DOC_ACTIONS : type === 'motion' ? MOTION_ACTIONS : showActions(type === 'design', type === 'data', type === 'whiteboard');
+  const own: readonly TypeAction[] = type === 'sheets' ? SHEET_ACTIONS : type === 'docs' ? DOC_ACTIONS : type === 'motion' ? MOTION_ACTIONS : type === 'design-system' ? DESIGN_SYSTEM_ACTIONS : showActions(type === 'design', type === 'data', type === 'whiteboard');
   return [...SERVER_ACTIONS, ...own];
 }
 
@@ -3003,7 +3022,7 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
     }
     if (name === 'show') return runShow(body, res);
     const motionAction = MOTION_ACTIONS.some((action) => action.name === name);
-    if (!motionAction && !SERVER_ACTIONS.some((action) => action.name === name)) throw new HttpError(404, 'unknown_action', `No action ${name}.`);
+    if (!motionAction && name !== 'search' && !SERVER_ACTIONS.some((action) => action.name === name)) throw new HttpError(404, 'unknown_action', `No action ${name}.`);
     const opened = typeof body.id === 'string' ? byId.get(body.id) : undefined;
     const root = typeof body.root === 'string' && isAbsolute(body.root) ? resolve(body.root) : opened?.root;
     if (!root) throw new HttpError(400, 'invalid_argument', 'root (an absolute path) is required.');
@@ -3039,6 +3058,15 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
     if (name === 'snapshot') {
       if (hosting) throw unsupported('snapshot');
       return sendJson(res, 200, await snapshot(root, type, opened, args));
+    }
+    if (name === 'search') {
+      if (type !== 'design-system') throw new HttpError(404, 'unknown_action', `No action search: only a design system has it, and ${root} is a ${type}.`);
+      try {
+        return sendJson(res, 200, { ...searchSystemFiles(await store.readProject(), args), note: 'Read a result\'s read file under project/ before using it. A result is what the files say; nothing was drawn.' });
+      } catch (error) {
+        if (error instanceof SearchArgsError) throw new HttpError(400, 'invalid_argument', `search: ${error.message}`);
+        throw error;
+      }
     }
     if (motionAction) {
       if (type !== 'motion') throw new HttpError(404, 'unknown_action', `No action ${name}: only a motion film has it.`);
@@ -3155,7 +3183,7 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
           artifacts: [...byId.values()].map((a) => ({ id: a.id, type: a.type, root: a.root, title: a.title, url: pageUrl(a), pages: a.clients.size })),
         });
       case 'actions':
-        if (req.method === 'GET') return sendJson(res, 200, { actions: [...SERVER_ACTIONS, ...showActions(hosted.has('design'), hosted.has('data'), hosted.has('whiteboard')), ...(hosted.has('sheets') ? SHEET_ACTIONS : []), ...(hosted.has('docs') ? DOC_ACTIONS : []), ...(hosted.has('motion') ? MOTION_ACTIONS : [])] });
+        if (req.method === 'GET') return sendJson(res, 200, { actions: [...SERVER_ACTIONS, ...showActions(hosted.has('design'), hosted.has('data'), hosted.has('whiteboard')), ...(hosted.has('sheets') ? SHEET_ACTIONS : []), ...(hosted.has('docs') ? DOC_ACTIONS : []), ...(hosted.has('motion') ? MOTION_ACTIONS : []), ...(hosted.has('design-system') ? DESIGN_SYSTEM_ACTIONS : [])] });
         throw new HttpError(404, 'unknown_action', 'Name the action: /__open-handoff/actions/<name>.');
       default:
         // Internal `open-handoff.*` actions are answered in runReserved.
