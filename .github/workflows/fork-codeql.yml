@@ -21,8 +21,29 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # The event's draft flag can be stale: after a push seconds before "ready for review", the push's run still says
+  # draft and no run may come for the ready event, so the check would be skipped, which counts as passed. Ask again.
+  ready:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      run: ${{ steps.state.outputs.run }}
+    steps:
+      - id: state
+        env:
+          DRAFT: ${{ github.event.pull_request.draft }}
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          draft="$DRAFT"
+          if [[ "$draft" == true ]]; then
+            draft=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$NUMBER" --jq .draft) || draft=false
+          fi
+          echo "run=$([[ "$draft" == true ]] && echo false || echo true)" | tee -a "$GITHUB_OUTPUT"
+
   analyze:
-    if: github.repository != 'openartifactsai/open-artifacts' && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
+    needs: ready
+    if: github.repository != 'openartifactsai/open-artifacts' && needs.ready.outputs.run == 'true'
     name: Analyze (${{ matrix.language }})
     runs-on: ubuntu-latest
     timeout-minutes: 60
