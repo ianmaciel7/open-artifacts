@@ -877,7 +877,7 @@ export class Catalog {
   // Invites
 
   async addInvite(email: string, invitedBy: string): Promise<void> {
-    await this.driver.run('INSERT OR IGNORE INTO invites (email, invited_by, created_at) VALUES (?, ?, ?)', [normalizeEmail(email), invitedBy, this.#iso()]);
+    await this.driver.run('INSERT INTO invites (email, invited_by, created_at) VALUES (?, ?, ?) ON CONFLICT (email) DO NOTHING', [normalizeEmail(email), invitedBy, this.#iso()]);
   }
 
   async hasInvite(email: string): Promise<boolean> {
