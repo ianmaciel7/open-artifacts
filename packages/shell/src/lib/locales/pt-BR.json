@@ -1199,6 +1199,7 @@
   "siteTypeAddTitle": "Adicionar {name}?",
   "siteTypeAddWarning": "Um tipo roda o próprio código para quem abrir um artefato feito com ele. Adicione só um pacote em que você confia.",
   "siteTypeAdded": "{name} adicionado. Só você o vê até mudar isso na página dele.",
+  "siteTypeNewVersion": "{name} atualizado. Quem já podia vê-lo recebe esta versão.",
   "siteTypesNote": "Tipos que as pessoas deste site publicaram dos seus computadores. Um agente conectado a este site pode criar artefatos deles; você também pode instalar um no seu computador.",
   "siteTypesYouMayPublish": "Para publicar um tipo aqui, use open-handoff types publish <id> --remote <este site>.",
   "siteTypesNoPublish": "Publicar aqui: {why}",

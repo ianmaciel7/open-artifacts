@@ -104,7 +104,7 @@ function AddTypeRow({ onAdded }: { onAdded: () => void }) {
     setBusy(true);
     try {
       const type = await siteTypes.upload(chosen);
-      setNote({ tone: 'success', text: t('siteTypeAdded', { name: type.name }) });
+      setNote({ tone: 'success', text: t(type.visibility === 'private' ? 'siteTypeAdded' : 'siteTypeNewVersion', { name: type.name }) });
       onAdded();
     } catch (error) {
       setNote({ tone: 'danger', text: errorText(error) });
