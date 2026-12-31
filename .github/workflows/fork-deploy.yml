@@ -1,0 +1,93 @@
+# This fork only (upstream does not have this file). Publishes the Cloudflare host after Check passed for the SAME
+# main commit. Nothing on Cloudflare builds or waits: there is one system, and this job starts when the tests end.
+# Off until the owner sets the repository variable DEPLOY_ENABLED=true. See .github/fork/README.md.
+name: Deploy (fork)
+
+on:
+  workflow_run:
+    workflows: [Check]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Build and check only; upload nothing
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  # One publication at a time. Of several waiting, only the newest stays queued: a batch of merges is one deploy.
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: >-
+      github.repository != 'openartifactsai/open-artifacts' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (vars.DEPLOY_ENABLED == 'true' &&
+        github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.event == 'push'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # A manual dry run needs no secret, so it stays out of the environment (and its approval, if one is set).
+    environment: ${{ (github.event_name == 'workflow_dispatch' && inputs.dry_run) && '' || 'production' }}
+    env:
+      SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+      DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+    steps:
+      - name: Only the tip of main is published
+        id: tip
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tip="$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)"
+          if [ "$DRY_RUN" = true ] || [ "$tip" = "$SHA" ]; then
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::$SHA is no longer the tip of main ($tip); that commit's run publishes."
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v7
+        if: steps.tip.outputs.publish == 'true'
+        with:
+          ref: ${{ env.SHA }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        if: steps.tip.outputs.publish == 'true'
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            deploy/cloudflare/package-lock.json
+
+      - name: Build
+        if: steps.tip.outputs.publish == 'true'
+        run: |
+          npm ci
+          npm run build
+          cd deploy/cloudflare
+          npm ci
+          npm run build
+
+      - name: Check the bundle (uploads nothing)
+        if: steps.tip.outputs.publish == 'true'
+        working-directory: deploy/cloudflare
+        run: ./node_modules/.bin/wrangler deploy --dry-run --outdir "$RUNNER_TEMP/dry-run"
+
+      # wrangler deploy uploads and activates in one call: no script of ours reads the version back afterwards.
+      - name: Deploy
+        if: steps.tip.outputs.publish == 'true' && env.DRY_RUN != 'true' && vars.DEPLOY_ENABLED == 'true'
+        working-directory: deploy/cloudflare
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          OA_WRANGLER_OVERRIDES: ${{ vars.OA_WRANGLER_OVERRIDES }}
+        run: |
+          node ../../.github/fork/wrangler-config.mjs
+          ./node_modules/.bin/wrangler deploy -c wrangler.local.jsonc

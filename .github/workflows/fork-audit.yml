@@ -1,0 +1,26 @@
+# This fork only. Dependency advisories stay OUT of the required checks: a new advisory must not turn every pull
+# request red. Runs daily and by hand; a failed scheduled run emails the owner.
+name: Audit (fork)
+
+on:
+  schedule:
+    - cron: '17 9 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    if: github.repository != 'openartifactsai/open-artifacts'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      # --omit=dev: only what ships. A development tool (wrangler, electron) blocks nothing.
+      - run: npm audit --omit=dev --audit-level=high
