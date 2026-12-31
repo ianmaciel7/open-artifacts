@@ -16,7 +16,7 @@
 import { spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { EventEmitter } from 'node:events';
-import { HARNESS_MCP_CALL_TIMEOUT_MS, WAKE_SOURCE_KIND, HARNESS_NAME, INBOX_RETURN_MAX, OpenHandoffError, PendingCalls, RECENT_SESSIONS_MAX, RECENT_SESSION_WINDOW_MS, RPC_ERRORS, SESSION_MODELS_TIMEOUT_MS, SESSION_START_TIMEOUT_MS, rpcErrorCode, errorBody, hasScreen, type AdapterCaps, type AdapterInfo, type AdapterToDaemon, type AttachParams, type DaemonToAdapter, type HarnessEvent, type HarnessMcpCallToolParams, type PageMcpToolResult, type RecentSessionInfo, type HarnessSampleCreateParams, type HarnessSampleCreateResult, type HarnessMediaCreateParams, type HarnessMediaCreateResult, type HarnessMediaProgress, adapterMediaKinds, type HarnessInfo, type HarnessesResponse, type HelloParams, type InstallRequest, type HelloResult, type InboxMessage, type OwnerStatus, type RpcRequest, type RpcResponse, type SessionParams, type SessionMay, type SessionModelChoice, type SessionModelEffort, type SessionModelsResult, type SessionRef, type SessionStartParams, type SessionStartResult, type SessionStatus, type ToolCallResult, type ToolDefinition, type WakeDeliverResult, type WakeDeliverStatus, type WakePayload } from '@openhandoff/protocol';
+import { HARNESS_MCP_CALL_TIMEOUT_MS, WAKE_SOURCE_KIND, HARNESS_NAME, INBOX_RETURN_MAX, OpenHandoffError, PendingCalls, RECENT_SESSIONS_MAX, RECENT_SESSION_WINDOW_MS, RPC_ERRORS, SESSION_MODELS_TIMEOUT_MS, SESSION_START_TIMEOUT_MS, rpcErrorCode, errorBody, hasScreen, browserCommand, type AdapterCaps, type AdapterInfo, type AdapterToDaemon, type AttachParams, type DaemonToAdapter, type HarnessEvent, type HarnessMcpCallToolParams, type PageMcpToolResult, type RecentSessionInfo, type HarnessSampleCreateParams, type HarnessSampleCreateResult, type HarnessMediaCreateParams, type HarnessMediaCreateResult, type HarnessMediaProgress, adapterMediaKinds, type HarnessInfo, type HarnessesResponse, type HelloParams, type InstallRequest, type HelloResult, type InboxMessage, type OwnerStatus, type RpcRequest, type RpcResponse, type SessionParams, type SessionMay, type SessionModelChoice, type SessionModelEffort, type SessionModelsResult, type SessionRef, type SessionStartParams, type SessionStartResult, type SessionStatus, type ToolCallResult, type ToolDefinition, type WakeDeliverResult, type WakeDeliverStatus, type WakePayload } from '@openhandoff/protocol';
 import { currentHost } from './embedding-host.ts';
 import type { Inbox } from './inbox.ts';
 import type { InstallRequests } from './install-requests.ts';
@@ -159,7 +159,7 @@ export function systemBrowse(url: string): boolean {
   if (!/^https?:\/\//.test(url)) return false;
   const platform = process.platform;
   if (!hasScreen(platform, process.env)) return false;
-  const [command, args] = platform === 'darwin' ? ['open', [url]] : platform === 'win32' ? ['cmd', ['/c', 'start', '""', url]] : ['xdg-open', [url]];
+  const [command, args] = browserCommand(platform, url, process.env);
   try {
     const child = spawn(command, args, { detached: true, stdio: 'ignore', windowsHide: true });
     child.on('error', () => undefined);

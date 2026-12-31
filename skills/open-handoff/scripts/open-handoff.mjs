@@ -150,8 +150,13 @@ function take(name, hasValue) {
 function browse(url) {
   if (/^(none|off|0|false)$/i.test((env.OPEN_HANDOFF_BROWSER ?? '').trim())) return false;
   if (process.platform !== 'darwin' && process.platform !== 'win32' && !env.DISPLAY && !env.WAYLAND_DISPLAY) return false;
+  // Never `cmd /c start`: cmd would run what follows an `&` in the link (protocol's `browserCommand`).
   const [command, argv] =
-    process.platform === 'darwin' ? ['open', [url]] : process.platform === 'win32' ? ['cmd', ['/c', 'start', '""', url]] : ['xdg-open', [url]];
+    process.platform === 'darwin'
+      ? ['open', [url]]
+      : process.platform === 'win32'
+        ? [`${env.SystemRoot || 'C:\\Windows'}\\System32\\rundll32.exe`, ['url.dll,FileProtocolHandler', url]]
+        : ['xdg-open', [url]];
   try {
     const child = spawn(command, argv, { detached: true, stdio: 'ignore', windowsHide: true });
     child.on('error', () => undefined);
