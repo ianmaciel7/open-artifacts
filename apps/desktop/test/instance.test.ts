@@ -12,16 +12,11 @@ import type { TestProfile } from './lib/env.ts';
  *   `desktop.test.openUrl`) and the named command `open-url` do too; links of other forms are refused.
  * - Nothing registers the scheme: the app's log never says it did, and the source has no `setAsDefaultProtocolClient`
  *   or `lsregister` (the unit tests check the source).
- * - The names of before the rename (`legacy.ts`): `open-handoff://artifact/<id>` links open as the links of now, from
- *   a second start, `open-url` and the command; a partition folder of before takes its new name when the app starts,
- *   and the session folder says which keychain item its cookies use (`safe-storage.json`, the name of now for a new
- *   one).
  *
  * Throwaway profiles, free ports that are not 4800; the daemons are stopped by the pid their own daemon.json names.
  */
 import assert from 'node:assert/strict';
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { rmSync } from 'node:fs';
 import { after, before, describe, it } from 'node:test';
 import { launchApp, library } from './lib/app.ts';
 import { daemonState, freePort, leftovers, makeProfile, stopDaemon, until } from './lib/env.ts';
@@ -29,15 +24,13 @@ import { daemonState, freePort, leftovers, makeProfile, stopDaemon, until } from
 const T = { timeout: 120_000 };
 const js = (value: unknown) => JSON.stringify(value);
 const link = (id: string) => `open-handoff://artifact/${id}`;
-/** A link as it was written before the rename. */
-const legacyLink = (id: string) => `open-handoff://artifact/${id}`;
 /**
  * A start's arguments with links in them. Electron on Windows refuses a start where anything follows a link unless the
  * arguments come after `--` (so that no switch can be slipped in behind a link): there they are passed that way.
  */
 const withLinks = (args: string[]) => (process.platform === 'win32' ? ['--', ...args] : args);
 
-describe('one app per profile; open-handoff:// links (and open-handoff://, of before the rename)', () => {
+describe('one app per profile; open-handoff:// links', () => {
   let profile: TestProfile;
   let other: TestProfile;
   let port: number;
@@ -160,13 +153,6 @@ describe('one app per profile; open-handoff:// links (and open-handoff://, of be
 
   it("a link as a start's argument opens its artifact; nothing registers the scheme", T, async () => {
     await first.quit({ force: true });
-    // The session folder of this profile: the keychain item said once, the name of now (a folder made after the rename).
-    const session = join(profile.oaHome, 'desktop', 'session');
-    assert.deepEqual(JSON.parse(readFileSync(join(session, 'safe-storage.json'), 'utf8')), { name: 'open-handoff-desktop' });
-    // A partition folder of before the rename (an app updated from 0.19.x): it takes the new name at the next start.
-    rmSync(join(session, 'Partitions', 'open-handoff-servers'), { recursive: true, force: true });
-    mkdirSync(join(session, 'Partitions', 'open-handoff-servers'), { recursive: true });
-    writeFileSync(join(session, 'Partitions', 'open-handoff-servers', 'probe.txt'), 'kept');
     first = await launchApp(profile, port, { args: withLinks([link(ids.Ember), 'open-handoff://nope', '--open', ids.Fjord]) });
     await first.line(/\[desktop\] ready /);
     await first.connect();
@@ -178,10 +164,6 @@ describe('one app per profile; open-handoff:// links (and open-handoff://, of be
       js(await first.state()),
     );
     await first.line(/link refused \(arguments\): open-handoff:\/\/nope/);
-    await first.line(/partition renamed: persist:open-handoff-servers → persist:open-handoff-servers/);
-    assert.equal(readFileSync(join(session, 'Partitions', 'open-handoff-servers', 'probe.txt'), 'utf8'), 'kept');
-    assert.ok(!existsSync(join(session, 'Partitions', 'open-handoff-servers')));
-    assert.equal(first.lines.some((l) => /keychain: /.test(l)), false, 'the session folder keeps the name it said');
     assert.equal(
       first.lines.some((l) => /protocol client|lsregister|registered .*open-handoff/i.test(l)),
       false,

@@ -62,7 +62,7 @@ export interface AgentsReport {
   skills: SkillInstall[];
   /** Folders a whole copy of the skill can go to (`agents skill install --global --dir <dir>`); the first is the default. */
   skillTargets: AgentSkillTarget[];
-  /** How many of `skills` are older than the version carried here (`outdated` or `legacy`): `agents skill update`. */
+  /** How many of `skills` are older than the version carried here (`outdated`): `agents skill update`. */
   skillUpdates: number;
   /** A server entry an MCP client can be given (the global skill's command line), or `null` before it is installed. */
   mcp: AgentMcpSnippet | null;
@@ -135,7 +135,7 @@ export interface AgentSkillTarget {
   display: string;
   /** The agent the folder belongs to (`null`: `~/.agents/skills`, read by many). */
   title: string | null;
-  /** The copy of the skill in it, as its index in `skills` (the current name's, else the old name's), or `null`. */
+  /** The copy of the skill in it, as its index in `skills`, or `null`. */
   skill: number | null;
 }
 
@@ -159,7 +159,7 @@ export interface AgentStep {
   tail: string;
 }
 
-/** `agents install | update | uninstall | migrate | repair | remove-legacy <app> --json`, and the skill actions. */
+/** `agents install | update | uninstall | repair <app> --json`, and the skill actions. */
 export interface AgentsActionResult {
   /** Whether it is done, as the app was found afterwards (not as the commands' exit codes said). */
   ok: boolean;

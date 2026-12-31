@@ -27,10 +27,6 @@
  *   node scripts/publish-npm.mjs --trust [<name>…]
  *                                             make the workflow each package's trusted publisher on npmjs.com (once per
  *                                             package, after its first publish; npm asks you to sign in for each)
- *
- *
- * Both are steps for a computer, not the workflow: npm trusts the workflow of the new repository for the new names
- * only, and `npm deprecate` takes a signed-in maintainer (trusted publishing covers `npm publish` alone).
  */
 import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -75,7 +71,7 @@ if (process.argv.includes('--sync-mirror')) {
 
 const order = buildNpm('--order');
 if (!order.length) {
-  console.error(`npm publish: dist/${'npm'}/ is empty; run node scripts/build-npm.mjs first`);
+  console.error('npm publish: dist/npm/ is empty; run node scripts/build-npm.mjs first');
   process.exit(1);
 }
 

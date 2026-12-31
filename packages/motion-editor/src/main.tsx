@@ -1,4 +1,3 @@
-// First: values kept under the names from before the rename move to their new keys before any module reads them.
 import { restoreTaskProvider } from './engine/paint-tasks.ts';
 import './host/early-input.ts';
 import { StrictMode } from 'react';

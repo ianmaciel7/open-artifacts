@@ -2,7 +2,7 @@
  * Orca: its plugins are listed in `~/Library/Application Support/orca/plugins/plugins.lock.json`
  * (`{ "version": 1, "plugins": { "<publisher>.<id>": { "version", "source": { "kind", "url", "ref" }, … } } }`); each
  * is a folder `plugins/<key>/<content hash>/` with an `orca-plugin.json`, the hash named by `plugins/<key>/current`.
- * Ours is the key ending in `.open-handoff` (before 0.23, `.open-handoff`), installed from the repository
+ * Ours is the key ending in `.open-handoff`, installed from the repository
  * `ianmaciel7/open-handoff` (each release is tagged `v<version>`).
  *
  * The command line inside the app (`Orca.app/Contents/Resources/bin/orca`) does it, and only while Orca runs (else

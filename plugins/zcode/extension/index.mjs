@@ -239,7 +239,6 @@ export function createExtension(options = {}) {
 const extension = createExtension();
 
 export function activate(ctx) {
-  // Our variables' names from before 0.23 (`OPEN_HANDOFF_*`) count, as their new ones.
   // Off in this session (`OPEN_HANDOFF_PLUGIN=off`): an app that runs ZCode brings Open Handoff itself.
   if (pluginOff()) return;
   extension.activate(ctx);

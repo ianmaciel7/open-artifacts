@@ -130,8 +130,8 @@ export function geminiServers(ctx: AgentsContext): GeminiServer[] | null {
 /** How a line runs Open Handoff: the plugin folder here, npx (the latest release, or a pinned one), or another copy. */
 export type GeminiCommandKind = 'here' | 'npx-latest' | 'npx-pinned' | 'other';
 
-/** Whether `command` runs Open Handoff at all (the current name or the one before 0.23). */
-export const runsOpenHandoff = (command: string): boolean => /open-?(?:artifacts?|handoff)|@openhandoff\/cli|@open-handoff\/cli/i.test(command);
+/** Whether `command` runs Open Handoff at all. */
+export const runsOpenHandoff = (command: string): boolean => /open-?handoff|@openhandoff\/cli/i.test(command);
 
 /** How `command` runs Open Handoff (see {@link GeminiCommandKind}). */
 export function commandKind(ctx: AgentsContext, command: string): GeminiCommandKind {

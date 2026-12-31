@@ -46,16 +46,6 @@ node ~/.hermes/plugins/open-handoff/skills/open-handoff/scripts/open-handoff.mjs
 
 第二行就是再做一遍第 3 步，让 skill 跟上新版本。然后重启 gateway，或者开一个新会话。链接的是 ZIP 里的文件夹时，把解压目录在原路径换成新版 ZIP 里的，再运行第二行。插件是 `agents install` 装的时，先更新 Open Handoff，再运行 `open-handoff agents update hermes`（Desktop：**升级**）：它替换链接指向的文件夹，并重新渲染 skill。用的是 `agents prepare` 为手动步骤准备的文件夹时，先更新 Open Handoff，再运行一次 `open-handoff agents prepare hermes`（Desktop：**准备文件夹**），然后运行第二行。
 
-## 从 `open-handoff` 换过来
-
-0.22 及以前插件链接在 `~/.hermes/plugins/open-handoff`，skill 是 `/open-handoff`。换之前它照常能用：它启动的运行时会自己更新到最新的 `@openhandoff/cli`（见[Switching from the `open-handoff` plugin](../README.md#switching-from-the-open-handoff-plugin)）。`open-handoff agents migrate hermes`（Desktop：**迁移**）会先装上新的，再关掉旧插件，删掉它的链接（或拷在那里的文件夹）和 Open Handoff 为它渲染的 skill。手动换装：关掉旧插件，删掉它的链接和 skill，再按[安装](#安装)做一遍：
-
-```bash
-hermes plugins disable open-handoff
-rm ~/.hermes/plugins/open-handoff       # 删的是链接，不是它指向的文件夹
-rm -r ~/.hermes/skills/open-handoff
-```
-
 ## 给 Hermes 带来什么
 
 | 部分 | 作用 |

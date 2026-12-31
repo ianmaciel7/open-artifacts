@@ -16,9 +16,7 @@ Apple Developer 网站下载的 `.cer` 只有公共证书，不能单独签名�
 
 本机配置将加密材料保存在 `~/.open-handoff-release/signing/`，清单记录证书、Team ID 及密码在钥匙串中的
 service/account。还需另存一份安全备份，才能在另一台 Mac 恢复。私钥、`.p12`、`.p8`、密码、钥匙串数据库
-不能提交到 git，也不能作为发布附件或 Actions artifacts 上传。改名为 Open Handoff 之前做的配置可以继续用
-`~/.open-handoff-release/` 目录和 `open-handoff-notary` profile：没有代码按名字读这个目录，profile 名由
-`OA_NOTARY_PROFILE` 指定。
+不能提交到 git，也不能作为发布附件或 Actions artifacts 上传。
 
 查看公开的签名身份：
 
@@ -71,8 +69,7 @@ macOS 启动器测试会重写内置运行时，因此单独使用一台 runner�
 打包任务都通过才能发布。
 
 `package` 构建并测试 runtime 与桌面应用，签名、公证 App 和 DMG，只上传 ZIP、DMG、两份 `.sha256` 与
-`release.json`、`open-handoff-updates-darwin-arm64.json`，以及给 Open Handoff 0.19.x 用的更新文件
-（`Open-Handoff-<VERSION>-darwin-arm64.zip` 和 `desktop-updates-darwin-arm64.json`，见[下文](#从-open-handoff-019x-升级)）
+`release.json`、`open-handoff-updates-darwin-arm64.json`
 到 `open-handoff-desktop-macos-arm64` Actions artifact，保留 14 天；同时 Windows job 构建并测试 Windows 候选包，
 上传为 `open-handoff-desktop-windows-x64`（见 [Windows](#windows)）。不创建 GitHub Release。
 开发版测试使用原生 arm64 `macos-15` 和 `windows-latest`。生成的 WASM 已提交，无需重编 Rust/WASM。
@@ -138,8 +135,7 @@ main 上，且只改动了 `test/dev-runner.test.ts`。只有启动器测试使�
 
 两种入口都从 tag 构建、执行桌面检查，先给 App 公证并 staple 再归档；解开 ZIP 复验签名、证书指纹、票据与
 Gatekeeper；单独给 DMG 签名、公证、staple；测试正式签名的桌面包和作品应用。
-URL scheme 声明仍由现有的 `OA_DESKTOP_URL_SCHEME=1` 打包选项显式启用；启用后声明 `open-handoff`，
-以及给改名前写下的链接用的 `open-handoff`。
+URL scheme 声明仍由现有的 `OA_DESKTOP_URL_SCHEME=1` 打包选项显式启用；启用后声明 `open-handoff`。
 
 独立 publisher 不接触 Apple Secrets。它核对 macOS 候选包的源码、签名身份和文件摘要，以及 Windows 候选包的
 源码和文件摘要。它先检查已有附件，再批量上传缺少的文件，下载并验证全部草稿附件后才发布。发布后再匿名

@@ -1,6 +1,6 @@
 /**
- * Hermes Agent: its plugin is a folder with a `plugin.yaml`, linked as `~/.hermes/plugins/open-handoff` (before 0.23,
- * `open-handoff`) and turned on with `hermes plugins enable` (`plugins.enabled` in `config.yaml`); its skill is rendered
+ * Hermes Agent: its plugin is a folder with a `plugin.yaml`, linked as `~/.hermes/plugins/open-handoff`
+ * and turned on with `hermes plugins enable` (`plugins.enabled` in `config.yaml`); its skill is rendered
  * for Hermes into `~/.hermes/skills/open-handoff/` by the runtime the folder carries.
  *
  * An install links that name to the managed folder `<home>/agent-plugins/hermes` (a symbolic link; a junction on
@@ -8,7 +8,7 @@
  * open-handoff --dir ~/.hermes/skills --harness hermes --form entry`), and runs `hermes plugins enable open-handoff` and `hermes
  * config set plugins.entries.open-handoff.allow_gateway_injection true`. An update replaces the managed folder (the
  * link leads to it) and renders the skill again. An uninstall turns it off, removes the link and the skill Open
- * Artifacts rendered (its SKILL.md says `generated-by`); the old name the same way. A link or a skill folder a step
+ * Handoff rendered (its SKILL.md says `generated-by`). A link or a skill folder a step
  * made or removed is put back when the action does not work.
  *
  * Measured with Hermes Agent 0.23.4 in a throwaway `$HERMES_HOME`: `plugins enable` of a plugin already on exits 0;

@@ -2,8 +2,7 @@
  * The home page's side of the host protocol: an app that embeds the home
  * page answers `home_hello` with `host_hello`; with `sessions` it can show
  * an artifact's owner session (`open_session`). The messages are
- * `@openhandoff/protocol`'s `HomeToHost`. The host may be older than the rename: what goes to it carries the
- * envelope under both keys, and a hello with `openHandoff` only is read as `openHandoff` (`legacy-wire.ts`).
+ * `@openhandoff/protocol`'s `HomeToHost`.
  */
 
 import { isShellMessage, type HomeToHost, type HostCaps, type HostLibraryFilter } from '@openhandoff/protocol';

@@ -259,8 +259,7 @@ Which policy is in effect, first match wins:
 
 1. **The machine.** `OPEN_HANDOFF_RUNTIME_UPDATE=off`, or a machine policy file with `{"runtimeUpdate": "off"}`
    (`$OPEN_HANDOFF_MACHINE_POLICY`, else `/Library/Application Support/Open Handoff/policy.json`,
-   `/etc/open-handoff/policy.json`, `%ProgramData%\Open Handoff\policy.json`; when that file is missing, the one
-   placed before 0.23 under `Open Handoff` or `/etc/open-handoff/`) switches checks and updates off.
+   `/etc/open-handoff/policy.json`, `%ProgramData%\Open Handoff\policy.json`) switches checks and updates off.
 2. **The person.** `settings.json` `runtime.update`, set from the home page version dialog / **Settings → About**, or with `open-handoff runtime policy auto|prompt|bundled`
    (`default` removes it).
 3. **The adapters.** The most conservative `update` of the registered runtimes; an adapter that says `bundled` abstains

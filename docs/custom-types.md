@@ -514,8 +514,7 @@ its newest commit. A repository that lists several types is a [marketplace](#mar
 The `uid` in `artifact-type.json` is what makes it the same type everywhere: keep it when you change the type, so
 artifacts made with it keep opening. A type whose page reaches other sites lists them in `openHandoff.network`
 (`["https://api.example.com"]`, `https://` origins only); an installed type's page, or one in a project you have not
-trusted, reaches nothing else. A manifest written before the rename, with `openHandoff` and `engines.openHandoff`, still
-loads: those fields are read as `openHandoff` and `engines.openHandoff`.
+trusted, reaches nothing else.
 
 ## Install someone else's type
 

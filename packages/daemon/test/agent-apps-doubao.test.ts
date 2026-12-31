@@ -411,7 +411,7 @@ test('the guard: Doubao Work’s agent may install or update Doubao Work’s plu
   const refused = (act: PersonAct, agent: AgentSession | null, plugin?: PluginAct): boolean => personOnlyRefusal(act, agent, { settings: {}, command: 'open-handoff agents …', plugin }) !== null;
   assert.equal(refused('agent-plugin', doubao, { app: 'doubao', action: 'install' }), false);
   assert.equal(refused('agent-plugin', doubao, { app: 'doubao', action: 'update' }), false);
-  for (const action of ['uninstall', 'repair', 'migrate', 'prepare', 'remove-legacy']) assert.equal(refused('agent-plugin', doubao, { app: 'doubao', action }), true, action);
+  for (const action of ['uninstall', 'repair', 'prepare']) assert.equal(refused('agent-plugin', doubao, { app: 'doubao', action }), true, action);
   assert.equal(refused('agent-plugin', doubao, { app: 'claude-code', action: 'install' }), true, 'another app');
   assert.equal(refused('agent-plugin', doubao), true, 'update --all names no plugin');
   assert.equal(refused('agent-skill', doubao, { app: 'doubao', action: 'install' }), true, 'a skill copy');
