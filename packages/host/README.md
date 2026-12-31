@@ -691,6 +691,8 @@ There are four ways to get an artifact onto the host:
   `docker compose cp my.zip host:/data/my.zip && docker compose exec host node packages/host/src/node/main.ts import /data/my.zip`.
 - **Upload:** `POST /api/open-handoff.artifacts.import` takes a `.zip` of up to 100 MiB from a signed-in person. The
   home page's Upload button (or dropping a `.zip` on the page) uses it.
+- **New** on the home page: `GET /api/open-handoff.artifacts.types` lists the built-in types a signed-in person can
+  make, and `POST /api/open-handoff.artifacts.create` (`{type, title?}`) makes an empty one.
 - **Link a computer's daemon and publish** (next section).
 - **Create one over remote MCP.**
 

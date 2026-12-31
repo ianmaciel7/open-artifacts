@@ -44,7 +44,7 @@ import type { NodeHostEnv } from './env.ts';
 import { createFront, type Front } from './front.ts';
 import { lockDataDir, type SiteLease } from './lease.ts';
 import { createLinkPresence, nodeLinkServices, removeArtifactFolder } from './link.ts';
-import { DEFAULT_TYPES_DIR, mcpRoutes, nodeMcpServices } from './mcp.ts';
+import { DEFAULT_TYPES_DIR, mcpRoutes, nodeMcpServices, scaffoldArtifact } from './mcp.ts';
 import { nodeFrameTypes, PAGE_TITLE, PAGE_TYPE, parsePageNetwork, type PageNetwork } from './frames.ts';
 import { pagePictureIn } from './page-pictures.ts';
 import { createRooms, nodeTitles, type HostRooms } from './rooms.ts';
@@ -375,6 +375,7 @@ export function nodeServices(input: { catalog: Catalog; config: HostConfig; room
       return new Response(body, { headers });
     },
     importArchive: (id, bytes) => makeFolder(rooms.folders, id, (root) => importInto(root, id, bytes, { pages: !!rooms.frames, siteTypes: rooms.siteTypes })),
+    createContent: (artifact) => makeFolder(rooms.folders, artifact.id, (root) => scaffoldArtifact(root, artifact)),
     shellHtml: () => ui.shellHtml(),
     homeHtml: () => ui.homeHtml(),
     uiFile: (pathname, request) => ui.file(pathname, request),
