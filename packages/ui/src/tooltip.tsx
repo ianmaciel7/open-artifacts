@@ -1,6 +1,7 @@
-import { Tooltip as BaseTooltip } from '@base-ui/react/tooltip';
+import type { Tooltip as BaseTooltip } from '@base-ui/react/tooltip';
 import { cloneElement, useCallback, useEffect, useId, useRef, useState, type MouseEvent, type ReactElement, type ReactNode, type RefObject } from 'react';
 import { useControlLabels } from './control-language.ts';
+import { Tooltip as ShadcnTooltip, TooltipContent, TooltipProvider as ShadcnTooltipProvider, TooltipTrigger } from './components/tooltip.tsx';
 import { onApplePlatform, shortcutHint, spokenShortcut } from './key-chord.ts';
 import { isComposingKey } from './keys.ts';
 
@@ -97,47 +98,42 @@ export function Tooltip({ label, shortcut, description, side = 'bottom', childre
     </>
   ) : null;
   return (
-    <BaseTooltip.Root actionsRef={escape.actionsRef} onOpenChange={escape.onOpenChange}>
-      <BaseTooltip.Trigger ref={escape.triggerRef} render={trigger} />
+    <ShadcnTooltip actionsRef={escape.actionsRef} onOpenChange={escape.onOpenChange}>
+      <TooltipTrigger ref={escape.triggerRef} render={trigger} />
       {hint}
-      <BaseTooltip.Portal>
-        <BaseTooltip.Positioner side={side} sideOffset={6} collisionPadding={description ? 8 : undefined} className="z-[1000]">
-          <BaseTooltip.Popup
-            onMouseDown={keepFocusOnTipPress}
-            data-tooltip-described={description ? '' : undefined}
-            className={
-              'rounded-md bg-fg px-2 py-1 text-xs text-surface shadow-popup data-[starting-style]:opacity-0 data-[ending-style]:opacity-0 transition-opacity' +
-              (description ? ' max-w-[min(18rem,calc(100vw-16px))] py-1.5' : '')
-            }
-          >
-            {description ? (
-              <>
-                <span data-tooltip-title="" className="flex items-baseline justify-between font-medium">
-                  <span>{label}</span>
-                  {keys}
-                </span>
-                <span data-tooltip-description="" className="mt-0.5 block opacity-75">
-                  {description}
-                </span>
-              </>
-            ) : (
-              <>
-                {label}
-                {keys}
-              </>
-            )}
-          </BaseTooltip.Popup>
-        </BaseTooltip.Positioner>
-      </BaseTooltip.Portal>
-    </BaseTooltip.Root>
+      <TooltipContent
+        side={side}
+        collisionPadding={description ? 8 : undefined}
+        onMouseDown={keepFocusOnTipPress}
+        data-tooltip-described={description ? '' : undefined}
+        className={description ? 'max-w-[min(18rem,calc(100vw-16px))] py-1.5' : undefined}
+      >
+        {description ? (
+          <>
+            <span data-tooltip-title="" className="flex items-baseline justify-between font-medium">
+              <span>{label}</span>
+              {keys}
+            </span>
+            <span data-tooltip-description="" className="mt-0.5 block opacity-75">
+              {description}
+            </span>
+          </>
+        ) : (
+          <>
+            {label}
+            {keys}
+          </>
+        )}
+      </TooltipContent>
+    </ShadcnTooltip>
   );
 }
 
 /** Shares hover delays between neighbouring tooltips. */
 export function TooltipProvider({ children }: { children: ReactNode }) {
   return (
-    <BaseTooltip.Provider delay={500} closeDelay={0}>
+    <ShadcnTooltipProvider delay={500} closeDelay={0}>
       {children}
-    </BaseTooltip.Provider>
+    </ShadcnTooltipProvider>
   );
 }
