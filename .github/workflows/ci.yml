@@ -64,7 +64,8 @@ jobs:
           if [[ "$SUITE" == unit ]]; then
             npm run test:unit
           else
-            npm run test:integration -- --shard "$SUITE"
+            # More files at once than cores: many of these tests wait on servers and timers.
+            npm run test:integration -- --shard "$SUITE" --concurrency 6
           fi
         env:
           SUITE: ${{ matrix.suite }}
