@@ -629,7 +629,8 @@ agent reads of a comment with marks is in [Connecting agents](connecting-agents.
   `OA_SHARE_PEOPLE` holds for folders as for artifacts: a kind that is off is
   refused ("This site does not let folders be shared with …"), and a folder's share of that kind made before stays
   listed but gives nothing, on the folder or on anything in it. See [Folders on a site](library.md#folders-on-a-site).
-- **How people sign in** (`OA_AUTH`): the owner key by default, OIDC, GitHub, Cloudflare Access, and
+- **How people sign in** (`OA_AUTH`): the owner key by default, Google (`better-auth`), OIDC,
+  GitHub, Cloudflare Access, and
   [plugins](plugins.md). `OA_AUTH=[]` turns every built-in method off, the owner key included (`OA_OWNER_KEY` is then
   not needed and its route does not exist): people sign in only through a plugin's sign-in button (`auth.signIn`) or
   are recognised by one (`auth.authenticate`). A site with `OA_AUTH=[]` and no running plugin that does either would

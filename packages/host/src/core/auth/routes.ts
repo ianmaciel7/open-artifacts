@@ -39,6 +39,7 @@ import { SignInError, statusOfFailure, type SignInFailure } from './errors.ts';
 import { clearFlow, openFlow, redirect, safeReturnTo, sealFlow } from './flow.ts';
 import { randomToken } from '../crypto.ts';
 import { accessLogoutUrl, CLOUDFLARE_ACCESS_PROVIDER } from './cloudflare-access.ts';
+import { GOOGLE_PROVIDER } from './better-auth.ts';
 import { OWNER_KEY_PROVIDER } from './owner-key.ts';
 import { escapeHtml, htmlPage, pageLanguage, siteTitle, type PageLanguage } from './pages.ts';
 import { providerById, providersOf, type ExternalIdentity, type ProviderDeps } from './provider.ts';
@@ -103,9 +104,10 @@ interface Words {
   lead: string;
   continueWith(name: string): string;
   ownerKey: string;
+  /** The summary that opens the owner-key form under the other buttons. */
+  useOwnerKey: string;
   yourName: string;
   signIn: string;
-  or: string;
   signedInAs(name: string): string;
   continue: string;
   /** The one sign-in method's button after it failed. */
@@ -125,9 +127,9 @@ const EN: Words = {
   lead: 'Sign in to open your artifacts and the ones shared with you.',
   continueWith: (name) => `Continue with ${name}`,
   ownerKey: 'Owner key',
+  useOwnerKey: 'Use the owner key instead',
   yourName: 'Your name (optional)',
   signIn: 'Sign in',
-  or: 'or',
   signedInAs: (name) => `You are signed in as ${name}.`,
   continue: 'Continue',
   tryAgainWith: (name) => `Try again with ${name}`,
@@ -155,9 +157,9 @@ const ZH: Words = {
   lead: '登录后可以打开你的 artifact 和分享给你的 artifact。',
   continueWith: (name) => `使用 ${name} 继续`,
   ownerKey: '所有者密钥',
+  useOwnerKey: '改用所有者密钥',
   yourName: '你的名字（可选）',
   signIn: '登录',
-  or: '或',
   signedInAs: (name) => `你已登录为 ${name}。`,
   continue: '继续',
   tryAgainWith: (name) => `再试一次（${name}）`,
@@ -182,10 +184,14 @@ const ZH: Words = {
 
 const wordsOf = (lang: PageLanguage): Words => (lang === 'zh' ? ZH : EN);
 
+/** Google's "G", as its branding guidelines ask for on a sign-in button. */
+const GOOGLE_MARK =
+  '<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
+
 /** Fills the owner-key field from `#key=` and drops the fragment from the address bar. */
 const KEY_FRAGMENT_SCRIPT =
   "(function(){var m=/(?:^#|&)key=([^&]*)/.exec(location.hash);if(!m)return;var i=document.getElementById('key');" +
-  "try{if(i)i.value=decodeURIComponent(m[1]);}catch(e){}history.replaceState(null,'',location.pathname+location.search);})();";
+  "try{if(i){i.value=decodeURIComponent(m[1]);var d=i.closest('details');if(d)d.open=true;}}catch(e){}history.replaceState(null,'',location.pathname+location.search);})();";
 
 // ---------------------------------------------------------------------------
 // Pages
@@ -215,21 +221,24 @@ async function signInPage(request: Request, ctx: BaseCtx, deps: ProviderDeps, op
   // After a failure, the only way in says so: the page is where a failed straight-to-provider sign-in lands.
   const only = options.failure && soleRedirect(ctx, deps) !== null;
   for (const provider of redirects) {
-    parts.push(`<a class="button" ${KEEP_PLACE} href="/auth/${escapeHtml(encodeURIComponent(provider.id))}/start?return_to=${escapeHtml(rt)}">${escapeHtml(only ? w.tryAgainWith(provider.name) : w.continueWith(provider.name))}</a>`);
+    const google = provider.id === GOOGLE_PROVIDER || provider.id === 'oidc:google';
+    parts.push(`<a class="button${google ? ' google' : ''}" ${KEEP_PLACE} href="/auth/${escapeHtml(encodeURIComponent(provider.id))}/start?return_to=${escapeHtml(rt)}">${google ? GOOGLE_MARK : ''}${escapeHtml(only ? w.tryAgainWith(provider.name) : w.continueWith(provider.name))}</a>`);
   }
   for (const button of pluginButtons) {
     parts.push(`<a class="button" ${KEEP_PLACE} href="/auth/${escapeHtml(encodeURIComponent(button.id))}/start?return_to=${escapeHtml(rt)}">${escapeHtml(only ? w.tryAgainWith(button.label) : button.label)}</a>`);
   }
   const ownerKey = providers.some((p) => p.id === OWNER_KEY_PROVIDER);
   if (ownerKey) {
-    if (redirects.length + pluginButtons.length > 0) parts.push(`<p class="or">${escapeHtml(w.or)}</p>`);
-    parts.push(
+    // With another way in, the key is the fallback: folded away, and open again after a wrong key.
+    const folded = redirects.length + pluginButtons.length > 0;
+    const open = options.failure?.reason === 'wrong_key' || options.failure?.reason === 'rate_limited';
+    const form =
       `<form method="post" action="/auth/owner-key">` +
         `<input type="hidden" ${KEEP_PLACE} name="return_to" value="${escapeHtml(options.returnTo)}">` +
         `<label for="key">${escapeHtml(w.ownerKey)}</label><input id="key" name="key" type="password" autocomplete="current-password" required>` +
         `<label for="name">${escapeHtml(w.yourName)}</label><input id="name" name="name" type="text" autocomplete="name" maxlength="80">` +
-        `<button type="submit">${escapeHtml(w.signIn)}</button></form>`,
-    );
+        `<button type="submit">${escapeHtml(w.signIn)}</button></form>`;
+    parts.push(folded ? `<details${open ? ' open' : ''}><summary>${escapeHtml(w.useOwnerKey)}</summary>${form}</details>` : form);
   }
   if (providers.some((p) => p.id === CLOUDFLARE_ACCESS_PROVIDER) && options.principal?.kind !== 'user') {
     parts.push(`<p>${escapeHtml(w.access)}</p><a class="button" ${KEEP_PLACE} href="${escapeHtml(options.returnTo)}">${escapeHtml(w.continue)}</a>`);
