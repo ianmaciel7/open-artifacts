@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { elementLayoutBox, recordStrokeReplay, resolveStrokeReplay, type StrokeElement } from '@openartifactsai/whiteboard-core';
+import { elementLayoutBox, recordStrokeReplay, resolveStrokeReplay, type StrokeElement } from '@openhandoff/whiteboard-core';
 import {
   CASE_SLOTS,
   DEFAULT_PEN_KIT,

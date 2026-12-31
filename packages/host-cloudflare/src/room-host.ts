@@ -34,8 +34,8 @@
  *   (`embed`).
  */
 
-import type { TypeApiPresence, TypeApiWakeResult } from '@openartifactsai/protocol';
-import type { Viewer } from '@openartifactsai/runtime/capabilities';
+import type { TypeApiPresence, TypeApiWakeResult } from '@openhandoff/protocol';
+import type { Viewer } from '@openhandoff/runtime/capabilities';
 import {
   AccessCache,
   checkPageToken,
@@ -80,12 +80,12 @@ import {
   type HostEventName,
   type PageTokenClaims,
   type PrincipalRef,
-} from '@openartifactsai/host';
-import { isTypeName, manifestFiles, readArtifactTitle, TITLE_FROM, type HostedSystemSource, type TypeApiLike } from '@openartifactsai/type-server';
-import { artifactIdOf, artifactUrl, shellPath } from '@openartifactsai/protocol';
+} from '@openhandoff/host';
+import { isTypeName, manifestFiles, readArtifactTitle, TITLE_FROM, type HostedSystemSource, type TypeApiLike } from '@openhandoff/type-server';
+import { artifactIdOf, artifactUrl, shellPath } from '@openhandoff/protocol';
 import type { RoomHost } from './room.ts';
 import { PAGE_TYPE, pageNetworkPolicy, pageTitleOf, type PageNetwork, type PlacedPage, type RoomFrameTypes, type RoomPages } from './frames.ts';
-import type { FrameViewer } from '@openartifactsai/server-sdk/frame/env';
+import type { FrameViewer } from '@openhandoff/server-sdk/frame/env';
 
 /** Longest a role answer is kept in an object, ms. */
 export const ACCESS_MAX_AGE_MS = 2_000;

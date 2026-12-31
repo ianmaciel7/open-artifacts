@@ -21,8 +21,8 @@
 
 import { Copy, ExternalLink, ImageIcon, Plus, Send, X } from 'lucide-react';
 import { Fragment, useEffect, useId, useRef, useState, type DragEvent, type ReactNode } from 'react';
-import { MAX_ASK_BYTES, utf8Bytes } from '@openartifactsai/protocol';
-import { Button, IconButton, isComposingKey, typeLineBreakOnAltEnter } from '@openartifactsai/ui';
+import { MAX_ASK_BYTES, utf8Bytes } from '@openhandoff/protocol';
+import { Button, IconButton, isComposingKey, typeLineBreakOnAltEnter } from '@openhandoff/ui';
 import { OwnerBadge } from '../../components/OwnerBadge.tsx';
 import { ago, copyText } from '../../lib/format.ts';
 import { cloudAskLine, cloudGoOn, syncsLater } from '../../lib/cloud.ts';

@@ -12,7 +12,7 @@
  */
 
 import { LogIn, RefreshCw } from 'lucide-react';
-import { Button } from '@openartifactsai/ui';
+import { Button } from '@openhandoff/ui';
 import { t } from '../../lib/i18n.ts';
 import { openMovedPage } from '../actions.ts';
 import { useShell } from '../store.ts';

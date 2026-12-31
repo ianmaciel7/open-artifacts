@@ -27,7 +27,7 @@
  * Pure (Web Crypto only), so the Cloudflare host can use it as the Node host does.
  */
 
-import { contentHostLabel } from '@openartifactsai/protocol';
+import { contentHostLabel } from '@openhandoff/protocol';
 import { base64urlDecode, hmacSign } from './crypto.ts';
 import type { HostConfig } from './types.ts';
 
@@ -100,7 +100,7 @@ function base32(bytes: Uint8Array, length: number): string {
  * its origin).
  */
 function opaqueInput(artifactId: string, principal: PageHostPrincipal, epoch: number): string {
-  return `open-artifact.page-host.v1\n${artifactId}\n${principal.kind}\n${principal.id}\n${epoch}`;
+  return `open-handoff.page-host.v1\n${artifactId}\n${principal.kind}\n${principal.id}\n${epoch}`;
 }
 
 /**
@@ -123,7 +123,7 @@ async function opaqueOf(input: string, keys: readonly string[]): Promise<string>
  * address's. Nothing can work out from it when it ends: who made it keeps that (`SnapshotPages`).
  */
 export async function snapshotPageOpaque(keys: readonly string[], artifactId: string, principal: PageHostPrincipal, epoch: number, exp: number): Promise<string> {
-  return opaqueOf(`open-artifacts.snapshot-page-host.v1\n${artifactId}\n${principal.kind}\n${principal.id}\n${epoch}\n${exp}`, keys);
+  return opaqueOf(`open-handoff.snapshot-page-host.v1\n${artifactId}\n${principal.kind}\n${principal.id}\n${epoch}\n${exp}`, keys);
 }
 
 /** Whether `opaque` is the principal's for this artifact and epoch under any of the keys (constant time per key). */

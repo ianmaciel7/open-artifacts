@@ -19,7 +19,7 @@ import {
   rotatableSelection,
   type BoardElement,
   type ElementId,
-} from '@openartifactsai/whiteboard-core';
+} from '@openhandoff/whiteboard-core';
 import { isLiveCard, useLiveCards } from '../elements/card-control.ts';
 import { useEmbedStops } from '../elements/embed-control.ts';
 import { itemHintId, itemHintKey, itemHintTexts, type ItemHintKey } from '../lib/item-hints.ts';

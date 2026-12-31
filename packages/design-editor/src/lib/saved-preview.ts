@@ -1,4 +1,4 @@
-import type { BoardBoot } from '@openartifactsai/dc';
+import type { BoardBoot } from '@openhandoff/dc';
 
 /** Version history supplies one complete file, even for an empty version. A navigation ends its access to the version. */
 export function savedPreview(frame: HTMLIFrameElement, boot: BoardBoot, markup: string, dismiss: () => void): () => void {

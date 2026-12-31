@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { parseTemplate, type PropSpec } from '@openartifactsai/dc';
+import { parseTemplate, type PropSpec } from '@openhandoff/dc';
 import { slideIntent, slideValue } from '../src/lib/slider-motion.ts';
 import { DragRelease } from '../src/services/drag-release.ts';
 import { cleanAlt, pastedImageAlt } from '../src/lib/replace-picture.ts';

@@ -6,8 +6,8 @@
 
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, test } from 'node:test';
-import type { CapToShell } from '@openartifactsai/protocol';
-import { createRuntime, createShellProvider, type CapabilityProvider } from '@openartifactsai/runtime';
+import type { CapToShell } from '@openhandoff/protocol';
+import { createRuntime, createShellProvider, type CapabilityProvider } from '@openhandoff/runtime';
 import { call, resetBroker, want, type PagePost } from '../src/shell/broker.ts';
 
 const SHELL = 'http://127.0.0.1:4800';
@@ -92,7 +92,7 @@ function harness(): {
   const shellWindow = {
     postMessage(message: CapToShell) {
       const event = { source: pageWindow, origin: PAGE, data: structuredClone(message) };
-      if (message.openArtifacts === 'cap_want') void want(message, PAGE, post);
+      if (message.openHandoff === 'cap_want') void want(message, PAGE, post);
       else void call(message, event as unknown as MessageEvent, post);
     },
   };

@@ -12,7 +12,7 @@ import { folderList, importedView, RouteError, type ImportedArtifact, type OpenA
 import { createPageStore, type PageHost } from '../src/store.ts';
 
 const ID = 'abcdefghij0123456789';
-const PAGE = `https://openartifacts.net/a/${ID}`;
+const PAGE = `https://artifacts.example.com/a/${ID}`;
 const COPY = `${PAGE}/copy`;
 const CLAUDE = 'https://claude.ai/artifact/Dzm1D2F2hB1Eg4wwGtfua2';
 const CANVAS = `${CLAUDE}#page-dcb81aee8d83`;
@@ -111,12 +111,12 @@ describe('a link pasted or dropped on the page', () => {
       null,
       undefined,
       'hello',
-      `http://openartifacts.net/a/${ID}`,
-      'https://openartifacts.net/a/short',
-      `https://openartifacts.net/b/${ID}`,
+      `http://artifacts.example.com/a/${ID}`,
+      'https://artifacts.example.com/a/short',
+      `https://artifacts.example.com/b/${ID}`,
       `see ${PAGE}`,
       `${PAGE}\n${PAGE}`,
-      `https://user:pass@openartifacts.net/a/${ID}`,
+      `https://user:pass@artifacts.example.com/a/${ID}`,
       `${PAGE}?${'x'.repeat(3000)}`,
     ]) {
       assert.equal(sharedLinkIn(text), null, String(text));

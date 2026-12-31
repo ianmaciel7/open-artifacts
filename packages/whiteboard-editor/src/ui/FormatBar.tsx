@@ -24,7 +24,7 @@
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { LocateFixed } from 'lucide-react';
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
-import { DEFAULT_TEXT_PROFILE, MAX_TEXT_CHARS, anchorTitle, elementAnchor, elementAnchorId, textProfileForElement, type InlineToken } from '@openartifactsai/whiteboard-core';
+import { DEFAULT_TEXT_PROFILE, MAX_TEXT_CHARS, anchorTitle, elementAnchor, elementAnchorId, textProfileForElement, type InlineToken } from '@openhandoff/whiteboard-core';
 import { markCoverage, markDisabledReason, type RichTextItem } from '../elements/mark-across.ts';
 import {
   LINK_CHORD_EVENT,

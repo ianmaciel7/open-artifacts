@@ -34,8 +34,8 @@ import {
   type StyleMap,
   type StylePatch,
   type TextStyleId,
-} from '@openartifactsai/slides-core';
-import { toast, cn } from '@openartifactsai/ui';
+} from '@openhandoff/slides-core';
+import { toast, cn } from '@openhandoff/ui';
 import { readableShade } from '../../lib/colorspace.ts';
 import { groundUnder, hasOwnInk, type Ground, type Locate } from '../../lib/contrast-ground.ts';
 import type { TextPlace } from '../../lib/highlight-whole.ts';

@@ -1,5 +1,5 @@
-import type { readDaemon as readDaemonType } from '@openartifactsai/harness-kit';
-import type { DaemonState } from '@openartifactsai/protocol';
+import type { readDaemon as readDaemonType } from '@openhandoff/harness-kit';
+import type { DaemonState } from '@openhandoff/protocol';
 import { errorInfo, objectOf } from './errors.ts';
 import type { LibraryClient } from './library.ts';
 import type { DaemonProfile } from './profile.ts';
@@ -64,12 +64,12 @@ export interface DoctorState {
  * After a stop the home's `daemon.json` is read every {@link POLL_MS} (the kit's `readDaemon`, which also asks the
  * daemon's health), so `stopped` never stays on screen while a daemon runs again.
  *
- * The command line (`open-artifacts doctor`, `runtime …`) runs with this app's executable as Node
+ * The command line (`open-handoff doctor`, `runtime …`) runs with this app's executable as Node
  * (`ELECTRON_RUN_AS_NODE=1`) and the carried runtime's entry, with the daemon's environment: no `node` needs to be
  * installed, and it reads the app's home.
  */
-import { readDaemon } from '@openartifactsai/harness-kit';
-import { LIBRARY_ROUTES } from '@openartifactsai/protocol';
+import { readDaemon } from '@openhandoff/harness-kit';
+import { LIBRARY_ROUTES } from '@openhandoff/protocol';
 import { spawn } from 'node:child_process';
 import { join } from 'node:path';
 import { daemonEnv } from './profile.ts';
@@ -136,7 +136,7 @@ export function serversView(value: unknown) {
     .map((s) => ({ type: str(s.type, 64), state: str(s.state, 20), pid: num(s.pid), restarts: num(s.restarts) ?? 0, error: str(s.error) || null }));
 }
 
-/** What `open-artifacts doctor --json` found, as the panel lists it. */
+/** What `open-handoff doctor --json` found, as the panel lists it. */
 export function doctorView(value: unknown) {
   const report = objectOf(value);
   const findings = (Array.isArray(report?.findings) ? report.findings : [])
@@ -162,7 +162,7 @@ export function runCli({
   signal,
 }: CliOptions): Promise<CliResult> {
   return new Promise((done, fail) => {
-    const child = spawn(execPath, [join(runtimeDir, 'scripts', 'open-artifacts.mjs'), ...args], {
+    const child = spawn(execPath, [join(runtimeDir, 'scripts', 'open-handoff.mjs'), ...args], {
       env: { ...daemonEnv(env, profile), ELECTRON_RUN_AS_NODE: '1' },
       stdio: ['ignore', 'pipe', 'pipe'],
       windowsHide: true,
@@ -427,7 +427,7 @@ export class Service {
     return this.actions.reveal(this.profile.home);
   }
 
-  /** `open-artifacts doctor --json`, with this app's executable as Node; the view carries the findings. */
+  /** `open-handoff doctor --json`, with this app's executable as Node; the view carries the findings. */
   async runDoctor() {
     if (this.doctor?.running) return this.doctor;
     this.doctor = { running: true };

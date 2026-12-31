@@ -18,7 +18,7 @@
   }
   const w = window as Window & {
     /** Set by client/page.ts while it waits for this script. */
-    __openArtifactsMarkdown?: (start: (env: ModuleStart) => (command: Fields) => void) => void;
+    __openHandoffMarkdown?: (start: (env: ModuleStart) => (command: Fields) => void) => void;
   };
 
   /** How long the gaps between words are measured; after that words are joined as the page's source has them. */
@@ -222,7 +222,7 @@
     return `${blocks(document.body).join('\n\n')}\n`;
   }
 
-  w.__openArtifactsMarkdown?.(({ send }) => ({ request, isSecret }) => {
+  w.__openHandoffMarkdown?.(({ send }) => ({ request, isSecret }) => {
     const text = pageAsMarkdown(typeof isSecret === 'function' ? (el) => isSecret(el) === true : () => true);
     send({ __frame_markdown: { request, text } });
   });

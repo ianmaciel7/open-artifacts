@@ -1,5 +1,5 @@
 import { streamOfChunks } from '../store/paged-load.ts';
-import type { XlsxFileAnswer } from '@openartifactsai/sheets-core';
+import type { XlsxFileAnswer } from '@openhandoff/sheets-core';
 /** A file to put in a zip archive: its path and its text. */
 export interface ZipFileText {
   path: string;

@@ -3,7 +3,7 @@
  * daemon's port as `<label>.type.localhost`, and its artifacts' own origins as `<id>.frame.localhost`, so a single
  * forwarded port (`ssh -L 4801:127.0.0.1:4800`) carries the Shell, the editors and their pages. The daemon passes such
  * requests on as they came (Host included), streamed, WebSockets once the server accepts them, and never one of the
- * server's own `/__open-artifacts/*` routes; addresses it hands out follow the port the browser used.
+ * server's own `/__open-handoff/*` routes; addresses it hands out follow the port the browser used.
  */
 
 import { tempDir, until } from './helpers.ts';
@@ -12,8 +12,8 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { request, type IncomingHttpHeaders } from 'node:http';
 import { join } from 'node:path';
 import { after, before, describe, test } from 'node:test';
-import { artifactIdOf, type DaemonState, type ShellBoot, type ToolCallResult } from '@openartifactsai/protocol';
-import { localTypeOrigin, typeHostLabel } from '@openartifactsai/protocol/local-names';
+import { artifactIdOf, type DaemonState, type ShellBoot, type ToolCallResult } from '@openhandoff/protocol';
+import { localTypeOrigin, typeHostLabel } from '@openhandoff/protocol/local-names';
 import { api, readDaemon } from '../src/client.ts';
 import { embedOrigins } from '../src/harness-embed.ts';
 import { proxiedTarget } from '../src/local-proxy.ts';
@@ -23,7 +23,7 @@ let daemon: Daemon;
 let state: DaemonState;
 
 /**
- * A type server: `/__open-artifacts/*` behind its secret (health, open), `/echo` answers what it was sent, `/stream`
+ * A type server: `/__open-handoff/*` behind its secret (health, open), `/echo` answers what it was sent, `/stream`
  * sends two parts 400 ms apart, `/exit` ends the process (as an idle server does), `/ws` takes a WebSocket and echoes
  * its bytes, `/no-ws` refuses one. With `named`, its ready line says it answers by name.
  */
@@ -31,14 +31,14 @@ function serverSource(named: boolean): string {
   return `
 import { createServer } from 'node:http';
 import { createHash } from 'node:crypto';
-const secret = process.env.OPEN_ARTIFACTS_SECRET;
+const secret = process.env.OPEN_HANDOFF_SECRET;
 const json = (res, status, body) => res.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(body));
 const server = createServer((req, res) => {
   const url = new URL(req.url, 'http://x');
-  if (url.pathname.startsWith('/__open-artifacts/')) {
+  if (url.pathname.startsWith('/__open-handoff/')) {
     if (req.headers.authorization !== 'Bearer ' + secret) return json(res, 401, { code: 'unauthorized' });
-    if (url.pathname === '/__open-artifacts/health') return json(res, 200, { openArtifacts: 1 });
-    if (url.pathname === '/__open-artifacts/open') {
+    if (url.pathname === '/__open-handoff/health') return json(res, 200, { openHandoff: 1 });
+    if (url.pathname === '/__open-handoff/open') {
       let raw = '';
       req.on('data', (c) => (raw += c));
       req.on('end', () => {
@@ -70,14 +70,14 @@ server.on('upgrade', (req, socket) => {
   socket.on('data', (d) => socket.write(d));
 });
 server.listen(0, '127.0.0.1', () => {
-  console.log(JSON.stringify({ openArtifacts: 'ready', url: 'http://127.0.0.1:' + server.address().port + '/'${named ? ', localNames: true' : ''} }));
+  console.log(JSON.stringify({ openHandoff: 'ready', url: 'http://127.0.0.1:' + server.address().port + '/'${named ? ', localNames: true' : ''} }));
 });
 process.once('SIGTERM', () => { server.close(); process.exit(0); });
 `;
 }
 
 function addType(id: string, files: Record<string, string>): void {
-  const dir = join(process.env.OPEN_ARTIFACTS_USER_TYPES!, id);
+  const dir = join(process.env.OPEN_HANDOFF_USER_TYPES!, id);
   mkdirSync(dir, { recursive: true });
   for (const [name, text] of Object.entries(files)) writeFileSync(join(dir, name), text);
 }
@@ -91,16 +91,16 @@ before(async () => {
   addType('named', serverType('named', true));
   addType('plainsrv', serverType('plainsrv', false));
   addType('plainpage', { 'index.html': '<!doctype html><title>plain</title><p>static page</p>' });
-  daemon = await startDaemon({ port: 0, quiet: true, homeDir: tempDir('open-artifacts-no-home-') });
+  daemon = await startDaemon({ port: 0, quiet: true, homeDir: tempDir('open-handoff-no-home-') });
   state = (await readDaemon())!;
 });
 
 after(() => daemon.close());
 
-const caller = { harness: 'dsh', session: 'names-1', workspace: tempDir('open-artifacts-ws-') };
+const caller = { harness: 'dsh', session: 'names-1', workspace: tempDir('open-handoff-ws-') };
 
 async function create(type: string, title: string): Promise<string> {
-  const made = await api<ToolCallResult>(state, 'tools.call', { name: 'Artifact', arguments: { action: 'publish', type_url: `open-artifacts://type/${type}`, title }, caller });
+  const made = await api<ToolCallResult>(state, 'tools.call', { name: 'Artifact', arguments: { action: 'publish', type_url: `open-handoff://type/${type}`, title }, caller });
   assert.equal(made.error, undefined, JSON.stringify(made.error));
   return artifactIdOf(String(made.url))!;
 }
@@ -128,7 +128,7 @@ const json = <T>(answer: Answer): T => JSON.parse(answer.body) as T;
 
 /** The finished Shell boot, asked on `host` (the port a forward gives the daemon). */
 async function boot(id: string, host = `127.0.0.1:${daemon.port}`): Promise<ShellBoot> {
-  const answer = await send(host, `/api/open-artifacts.artifacts.boot?id=${id}`);
+  const answer = await send(host, `/api/open-handoff.artifacts.boot?id=${id}`);
   assert.equal(answer.status, 200, answer.body);
   return json<ShellBoot>(answer);
 }
@@ -164,12 +164,12 @@ describe('names on the daemon port', () => {
 
   test("never one of the daemon's routes, nor the server's own", async () => {
     // The daemon's API and Shell are not on a server's name: what comes back is the server's.
-    for (const path of ['/api/open-artifacts.artifacts.list', `/a/${id}`, '/__open-artifacts/health']) {
+    for (const path of ['/api/open-handoff.artifacts.list', `/a/${id}`, '/__open-handoff/health']) {
       const answer = await send(name(), path);
-      if (path.startsWith('/__open-artifacts')) continue;
+      if (path.startsWith('/__open-handoff')) continue;
       assert.equal(json<{ url: string }>(answer).url, path, path);
     }
-    for (const path of ['/__open-artifacts/health', '/__open-artifact/health', '/%5F_open-artifacts/health', '/%255f_open-artifacts/health', '//__open-artifacts/health', '/x/../__open-artifacts/health', '/x/%2e%2e/__open-artifacts/health', '/__OPEN-ARTIFACTS/open']) {
+    for (const path of ['/__open-handoff/health', '/__open-handoff/health', '/%5F_open-handoff/health', '/%255f_open-handoff/health', '//__open-handoff/health', '/x/../__open-handoff/health', '/x/%2e%2e/__open-handoff/health', '/__OPEN-HANDOFF/open']) {
       const answer = await send(name(), path, { headers: { Authorization: 'Bearer nothing' } });
       assert.equal(answer.status, 404, path);
       assert.equal(answer.body, 'Not found', `${path}: the daemon answered, the server was not asked`);
@@ -245,7 +245,7 @@ describe('names on the daemon port', () => {
     assert.equal(ok.echo, 'ping');
     const refused = await upgrade(name(), '/no-ws', 'GET /echo HTTP/1.1\r\nHost: x\r\n\r\n');
     assert.equal(refused.status, 403, 'the refusal comes back, and nothing sent after it is read as a request');
-    assert.equal((await upgrade(name(), '/__open-artifacts/health', 'x')).status, 404);
+    assert.equal((await upgrade(name(), '/__open-handoff/health', 'x')).status, 404);
     assert.equal((await upgrade('nothing.type.localhost', '/ws', 'x')).status, 404);
   });
 
@@ -258,15 +258,15 @@ describe('names on the daemon port', () => {
     assert.notEqual(json<{ pid: number }>(again).pid, first.pid);
   });
 
-  test('OPEN_ARTIFACTS_EDITOR_ADDRESSES=ports keeps each server on its own port', async () => {
-    process.env.OPEN_ARTIFACTS_EDITOR_ADDRESSES = 'ports';
+  test('OPEN_HANDOFF_EDITOR_ADDRESSES=ports keeps each server on its own port', async () => {
+    process.env.OPEN_HANDOFF_EDITOR_ADDRESSES = 'ports';
     try {
-      const answer = await send(`127.0.0.1:${daemon.port}`, `/api/open-artifacts.artifacts.boot?id=${id}&fresh=1`);
+      const answer = await send(`127.0.0.1:${daemon.port}`, `/api/open-handoff.artifacts.boot?id=${id}&fresh=1`);
       const opened = json<ShellBoot>(answer);
       assert.match(opened.page ?? '', /^http:\/\/127\.0\.0\.1:\d+\/editor\//);
       assert.notEqual(new URL(opened.page!).port, String(daemon.port));
     } finally {
-      delete process.env.OPEN_ARTIFACTS_EDITOR_ADDRESSES;
+      delete process.env.OPEN_HANDOFF_EDITOR_ADDRESSES;
     }
   });
 });
@@ -275,7 +275,7 @@ describe('a forward that gives the daemon another port', () => {
   test("the Shell's own writes on that port pass the origin check, another port's do not", async () => {
     const id = await create('plainpage', 'Forwarded');
     const at = (host: string, origin: string): Promise<Answer> =>
-      send(host, '/api/open-artifacts.artifacts.preview', { method: 'POST', headers: { Origin: origin, 'Content-Type': 'application/json' }, body: JSON.stringify({ id }) });
+      send(host, '/api/open-handoff.artifacts.preview', { method: 'POST', headers: { Origin: origin, 'Content-Type': 'application/json' }, body: JSON.stringify({ id }) });
     const own = await at('127.0.0.1:4801', 'http://127.0.0.1:4801');
     assert.equal(own.status, 200, own.body);
     assert.equal(json<{ page_url: string }>(own).page_url, `http://${id}.frame.localhost:4801/`);
@@ -291,7 +291,7 @@ describe('a forward that gives the daemon another port', () => {
     const page = await send(host, '/', { headers: { 'Sec-Fetch-Dest': 'iframe' } });
     assert.equal(page.status, 200);
     assert.match(page.body, /static page/);
-    const framed = (shell: string): string => `/?open_artifacts_shell=${encodeURIComponent(shell)}&open_artifacts_id=${id}`;
+    const framed = (shell: string): string => `/?open_handoff_shell=${encodeURIComponent(shell)}&open_handoff_id=${id}`;
     const back = await send(host, framed('http://127.0.0.1:4801'), { headers: { 'Sec-Fetch-Dest': 'document' } });
     assert.equal(back.status, 302);
     assert.equal(back.headers.location, `http://127.0.0.1:4801/a/${id}`);
@@ -303,7 +303,7 @@ describe('a forward that gives the daemon another port', () => {
 test('proxiedTarget: the path as sent, never the routes the daemon calls a server by', () => {
   assert.equal(proxiedTarget('/a/b?c=d%2F'), '/a/b?c=d%2F');
   assert.equal(proxiedTarget('/a/./b/../c'), '/a/c');
-  for (const target of ['/__open-artifacts/open', '/__open-artifact/x', '///__open-artifacts/x', '/%5f%5fopen-artifacts/x', '/a/%2e%2e/__open-artifacts', '/%2525%35f_open-artifacts/x', 'http://x/__open-artifacts', '//evil/x', '*', '/a\\b', '/a\nb', '/%zz', undefined]) {
+  for (const target of ['/__open-handoff/open', '/__open-handoff/x', '///__open-handoff/x', '/%5f%5fopen-handoff/x', '/a/%2e%2e/__open-handoff', '/%2525%35f_open-handoff/x', 'http://x/__open-handoff', '//evil/x', '*', '/a\\b', '/a\nb', '/%zz', undefined]) {
     assert.equal(proxiedTarget(target), null, String(target));
   }
 });

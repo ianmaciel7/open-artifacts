@@ -1,7 +1,7 @@
 {
-  "name": "dsh-open-artifacts",
+  "name": "dsh-open-handoff",
   "version": "0.43.2",
-  "description": "Open Artifacts in DeepSeek Harness: the Artifact, ArtifactData and ArtifactComments tools, comments on artifact pages waking the session that owns them, the Open Artifacts page in the sidebar listing the open-artifacts library, artifacts the agent opens shown in the session's Browser, and /open-artifacts <type or template> to make a new one.",
+  "description": "Open Handoff in DeepSeek Harness: the Artifact, ArtifactData and ArtifactComments tools, comments on artifact pages waking the session that owns them, the Open Handoff page in the sidebar listing the open-handoff library, artifacts the agent opens shown in the session's Browser, and /open-handoff <type or template> to make a new one.",
   "private": true,
   "type": "module",
   "main": "lib/index.js",
@@ -15,7 +15,7 @@
   "files": [
     "lib",
     "vendor",
-    "scripts/open-artifacts.mjs",
+    "scripts/open-handoff.mjs",
     "skills",
     "locale",
     "icon.svg",
@@ -50,9 +50,9 @@
   },
   "license": "Apache-2.0",
   "devDependencies": {
-    "@openartifactsai/harness-kit": "0.43.2",
-    "@openartifactsai/library-page": "0.43.2",
-    "@openartifactsai/protocol": "0.43.2",
-    "@openartifactsai/ui": "0.43.2"
+    "@openhandoff/harness-kit": "0.43.2",
+    "@openhandoff/library-page": "0.43.2",
+    "@openhandoff/protocol": "0.43.2",
+    "@openhandoff/ui": "0.43.2"
   }
 }

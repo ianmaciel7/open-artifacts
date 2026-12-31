@@ -1,6 +1,6 @@
 /** Links in a PowerPoint file: where one leads, how it is written, and which objects of a slide carry one. */
 
-import { canLinkNode, isSafeHref, nodeAt, videoWatchUrl, type NodePath, type Slide, type SlideNode } from '@openartifactsai/slides-core';
+import { canLinkNode, isSafeHref, nodeAt, videoWatchUrl, type NodePath, type Slide, type SlideNode } from '@openhandoff/slides-core';
 import { linkLead } from '../../lib/show-link.ts';
 
 /** A web address, a slide of the file (one-based), or a step of the show. */

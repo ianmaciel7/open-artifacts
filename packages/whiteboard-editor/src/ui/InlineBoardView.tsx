@@ -6,7 +6,7 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, type ReactNode, type RefObject } from 'react';
 import { ChevronDown, Minus, Plus } from 'lucide-react';
-import { boardPages, countReadableElements } from '@openartifactsai/whiteboard-core';
+import { boardPages, countReadableElements } from '@openhandoff/whiteboard-core';
 import { Grid } from '../canvas/Grid.tsx';
 import { surfaceRef } from '../canvas/surface.ts';
 import { whiteboardRegionLabel } from '../elements/describe.ts';

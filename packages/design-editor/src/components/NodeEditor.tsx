@@ -14,7 +14,7 @@
 
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { useRef, type PointerEvent as ReactPointerEvent } from 'react';
-import { isLockedObject, type CanvasNote } from '@openartifactsai/design-core';
+import { isLockedObject, type CanvasNote } from '@openhandoff/design-core';
 import { useDocument } from '../state/document.ts';
 import { useView } from '../state/view.ts';
 import { announce } from '../services/announce.ts';

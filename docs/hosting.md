@@ -4,7 +4,7 @@
 
 For your own browser on another device, you can [enable HTTPS in the local daemon](settings.md#open-your-library-over-https) without deploying a site. A signed-in browser has owner access to the entire library while the computer is running.
 
-Open Artifacts makes artifacts (slides, docs, sheets, dashboards, whiteboards, designs, motion) on your own computer.
+Open Handoff makes artifacts (slides, docs, sheets, dashboards, whiteboards, designs, motion) on your own computer.
 A **site** is a server that gives those artifacts a **web address** that works when your computer is off. People
 sign in there, open what is shared with them, edit and comment together. Your agent **publishes** an artifact to the
 site, and keeps working on it from your computer.
@@ -34,9 +34,9 @@ The product and the code use different words for the same things. The guides use
 | --- | --- | --- |
 | site | host | The server: Node (`packages/host`) or Cloudflare (`packages/host-cloudflare`). |
 | web address | view URL, `/a/<id>` | Where an artifact opens on the site. |
-| connect a site | `remote add` | Link your computer's Open Artifacts to a site. |
+| connect a site | `remote add` | Link your computer's Open Handoff to a site. |
 | publish / unpublish | Link `import` / `unpublish` | Put an artifact on the site, or take it off. |
-| your computer's Open Artifacts | the daemon | The local program the agent apps start. It keeps a folder per artifact. |
+| your computer's Open Handoff | the daemon | The local program the agent apps start. It keeps a folder per artifact. |
 | room | artifact object, room | The live copy of one artifact on the site (on Cloudflare, one Durable Object). |
 
 ## How the parts fit
@@ -45,7 +45,7 @@ The product and the code use different words for the same things. The guides use
  agent app (Claude Code, Codex, Cursor, ...)
         |  MCP tools
         v
- Open Artifacts on your computer  ----- publish, then sync both ways ----->  site
+ Open Handoff on your computer  ----- publish, then sync both ways ----->  site
  (the daemon, one folder per artifact)  <---- comments, requests, edits ---  (app origin + content origin)
                                                                               ^
                                                      people, in a browser ---+
@@ -56,7 +56,7 @@ The product and the code use different words for the same things. The guides use
 - **Publish** copies the artifact to the site. From then on, the folder on your computer is a **working copy**: your
   changes are pushed to the site, and changes people make on the site come back to the folder. If the two collide,
   the site's version wins and yours is kept under `_agent/conflicts/` in the folder, even if you save it during the download.
-- Comments and requests people send to "the agent" on the site reach your computer's Open Artifacts, which hands them
+- Comments and requests people send to "the agent" on the site reach your computer's Open Handoff, which hands them
   to your agent. If your computer is off, they wait on the site. A [site plugin](plugins.md#hooks) can take a sent
   request before it reaches your computer. Staged requests and messages with a separate list of comment threads
   bypass the plugin's delivery hook. A plugin can subscribe to [`agent.comments_queued`](plugins.md#events) to
@@ -70,7 +70,7 @@ The product and the code use different words for the same things. The guides use
   Uploading inside a [library folder](library.md#folders-on-a-site) puts the artifact there if you can add to it.
   The site asks before a move changes access. Owners can also choose **Move to trash** from the artifact's title menu.
 - The home page is the [library page](library.md), titled with the site's name (its plugins' brand, else
-  `OA_SITE_NAME`, else "Open Artifacts"), with your account (or **Sign in**) beside Upload and the site's links at the foot of the window. Its
+  `OA_SITE_NAME`, else "Open Handoff"), with your account (or **Sign in**) beside Upload and the site's links at the foot of the window. Its
   **Artifacts** tab lists your artifacts and those shared with you as cards (or a list: **Grid view** / **List view**). The search button finds artifacts by title, and **Sort and
   filter** sorts them (last opened, which on a site is when it last changed; last edited; date created; name) and
   narrows them by type, date, sharing and **Pinned**; **Clear filters** brings them all back. Search and filters stay
@@ -81,7 +81,7 @@ The product and the code use different words for the same things. The guides use
   trashes [several of your own](library.md#select-several-artifacts) at once.
 - A [rename](library.md#rename-an-artifact) from a card follows the same editing rules as a rename in the editor.
   For example, even the owner needs to unlock a locked document first.
-- An agent that cannot run Open Artifacts locally can use the site directly over **remote MCP** (`/mcp` on the site).
+- An agent that cannot run Open Handoff locally can use the site directly over **remote MCP** (`/mcp` on the site).
   With `OA_MCP_EVENTS` set (Beta), such a client can also have the comments sent to it pushed as MCP events
   ([MCP events](integrating/mcp-events.md)).
 
@@ -114,11 +114,11 @@ the name a request was sent to (its `Host`, upper or lower case, with the defaul
 - an artifact's pages only on that artifact's content host;
 - any other name that reaches it (another name of the domain such as `www.example.com`, the bare content domain, the
   server's IP address when the app is a name, `localhost` when the app is `127.0.0.1`, a name with a trailing dot)
-  with **421** and one line of text, `<name> is not this site's app host nor an artifact's: Open Artifacts does not
+  with **421** and one line of text, `<name> is not this site's app host nor an artifact's: Open Handoff does not
   answer it.`: no page, no cookie, no redirect, no form, on GET and on writes alike;
 - a request without a usable `Host` (missing, or not a host name) with **400** `The request has no valid Host header.`
 
-The health check (`/__open-artifacts/health`) is the one exception: it answers on any name, so a load balancer or a
+The health check (`/__open-handoff/health`) is the one exception: it answers on any name, so a load balancer or a
 container check can probe the server by address. Behind a proxy, the host the site judges is `X-Forwarded-Host` only
 with `OA_TRUST_PROXY=1` on Node; otherwise it is the `Host` the proxy sent, so the proxy must pass the original name
 on.
@@ -144,7 +144,7 @@ it, weaker in the ways the next section lists: [One domain for both](#one-domain
 Without the setting such a pair is refused, with a message that names it:
 
 ```
-open-artifacts-host: OA_CONTENT_ORIGIN: must be a different site from OA_APP_ORIGIN (http://nas.lan:4977), so that artifact pages cannot reach the session cookie: use another registrable domain. With only one domain, OA_CONTENT_SAME_SITE=true allows it, at a cost: read "One domain for both" in docs/hosting.md first.
+open-handoff-host: OA_CONTENT_ORIGIN: must be a different site from OA_APP_ORIGIN (http://nas.lan:4977), so that artifact pages cannot reach the session cookie: use another registrable domain. With only one domain, OA_CONTENT_SAME_SITE=true allows it, at a cost: read "One domain for both" in docs/hosting.md first.
 ```
 
 Even with it, the hosts stay apart. The app's host is never a content host nor a name under one: an app at
@@ -340,7 +340,7 @@ included, and again when the title changes. The message goes only to the listed 
 const frame = document.querySelector('iframe');
 addEventListener('message', (event) => {
   if (event.source !== frame.contentWindow || event.origin !== 'https://artifacts.example.com') return;
-  if (event.data?.openArtifacts !== 'shell_hello') return;
+  if (event.data?.openHandoff !== 'shell_hello') return;
   const { id, title, type, artifact } = event.data; // artifact: its address on the site
   document.title = title;
   history.replaceState(history.state, '', '/boards/' + id); // the portal's own address for it
@@ -353,7 +353,7 @@ which would load the artifact twice. The site takes no messages from the portal,
 ### Listing a folder in a portal
 
 If your integration can already call the Library API as the signed-in visitor, use
-`GET /api/open-artifacts.artifacts?folder=fld_0123456789`. Replace the example ID with the one from the folder's
+`GET /api/open-handoff.artifacts?folder=fld_0123456789`. Replace the example ID with the one from the folder's
 `/f/<id>` address. The usual `artifacts` array contains only the works the visitor can open in that folder and its
 subfolders. An empty folder returns an empty array. Leave out `folder` to request the ordinary list.
 
@@ -410,18 +410,18 @@ What each role may do on a page, and what syncs with the computer it was publish
 A page shows another artifact of the same site live in one of its elements with `embed` (see
 [Page on a site](types/page.md#on-a-site)). The page runs on a content host, which may not frame the app, so the
 artifact's Shell draws the embedded one itself, over the page, where the element is: a frame of
-`/a/<id>?toolbar=0&ask=0&open_artifacts_embed=1` on the app origin.
+`/a/<id>?toolbar=0&ask=0&open_handoff_embed=1` on the app origin.
 
 - **The app frames itself, for an embed only.** `/a/<id>` answers with `frame-ancestors 'self'` (followed by the
   [portal](#embedding-an-artifact-in-a-portal) origins, when the Shell is in a portal) only when it shows that artifact
-  (200) and the address has `open_artifacts_embed=1`. Every other answer, a plain `/a/<id>` included, keeps its policy.
+  (200) and the address has `open_handoff_embed=1`. Every other answer, a plain `/a/<id>` included, keeps its policy.
   Nothing on the app origin is written by people, so only the site's own Shell can frame it. The artifact's Shell
   page may frame the app (`frame-src` adds `'self'`). Nothing to configure.
 - **Each viewer's own access.** The site looks the embedded artifact up as the person viewing the page, and the frame
   is an ordinary visit with their session: an artifact they cannot open is refused (`not_found`), and the element shows
   its own words. A share link to the page does not share what it embeds: its guest sees only the embedded artifacts
   they may open themselves (a public one, say).
-- **View-only** (`editable: false`) loads the Shell with `open_artifacts_card=read`: the page artifact's server then
+- **View-only** (`editable: false`) loads the Shell with `open_handoff_card=read`: the page artifact's server then
   serves that frame as a viewer who may only view.
 - **Against clickjacking**, the Shell draws the frame with its own footer (the kind, the title, **Open**), at least
   160 × 120 px, and lets it take clicks only while that much of it shows and once it has stayed in place for half a
@@ -527,7 +527,7 @@ for the kinds it makes. Video is not made on a site (below).
 
 ## Published types
 
-A **Node** site that runs pages also keeps the types people publish to it (`open-artifacts types publish`, see
+A **Node** site that runs pages also keeps the types people publish to it (`open-handoff types publish`, see
 [Publish to a site](custom-types.md#publish-to-a-site)), and runs the artifacts made with them.
 
 - **`OA_TYPES_PUBLISH`** controls who may publish a type package. Choose `admins` (default), `members` (anyone with
@@ -542,7 +542,7 @@ A **Node** site that runs pages also keeps the types people publish to it (`open
 - **What a type can do there**: nothing runs on the server. A package is checked as `types install` checks one before
   anything is kept (one folder, plain files, no `..` or links, the size limits, a literal declaration), and only a type
   whose page is served as it is goes in: no `entry`, not a page type. Its page runs on the artifact's page host in a
-  sandboxed frame, under a Content-Security-Policy made from its manifest's `openArtifacts.network` list
+  sandboxed frame, under a Content-Security-Policy made from its manifest's `openHandoff.network` list
   (`OA_PAGE_NETWORK` does not widen it). The site opens no link to another site for it, as it does for a page
   artifact: the visitor sees "This link can't be opened here." An agent on the site is told that the type's text is its publisher's.
 - **What admins should know**: an admin may publish a new version of anyone's type and unpublish it. Unpublishing a
@@ -552,11 +552,11 @@ A **Node** site that runs pages also keeps the types people publish to it (`open
   publish with the `type.publish` guard ([Plugins](plugins.md)).
 - **Type pages**: each type has a page at `/t/<id>`, and the home page's Settings a **Types** section
   ([A type's page on a site](custom-types.md#a-types-page-on-a-site)). The page and the routes behind it
-  (`/api/open-artifacts.types`, `.type`, `.types.package`, `.types.update`, `.types.unpublish`) show a type to whoever
+  (`/api/open-handoff.types`, `.type`, `.types.package`, `.types.update`, `.types.unpublish`) show a type to whoever
   may download it and answer anyone else as for an unknown id. Someone not signed in gets a `link` type only with
   `OA_PUBLIC_ACCESS=true`. Its publisher or an admin changes who sees it or unpublishes it there; showing it to more
   people needs someone `OA_TYPES_PUBLISH` lets publish now. A computer installs one by its page's address
-  (`open-artifacts types install https://<site>/t/<id>`).
+  (`open-handoff types install https://<site>/t/<id>`).
 - **Agents on the site**: the site's MCP lists the published types a person may list beside the built-in ones, marked
   as their publisher's (`third_party_notice`), and makes artifacts of them; a delisted one takes no new artifacts, and
   no MCP tool publishes, changes or unpublishes a type.
@@ -633,7 +633,7 @@ agent reads of a comment with marks is in [Connecting agents](connecting-agents.
   [plugins](plugins.md). `OA_AUTH=[]` turns every built-in method off, the owner key included (`OA_OWNER_KEY` is then
   not needed and its route does not exist): people sign in only through a plugin's sign-in button (`auth.signIn`) or
   are recognised by one (`auth.authenticate`). A site with `OA_AUTH=[]` and no running plugin that does either would
-  let nobody in, so it refuses to start (on Cloudflare every request answers "Open Artifacts is not configured:
+  let nobody in, so it refuses to start (on Cloudflare every request answers "Open Handoff is not configured:
   OA_AUTH: …").
 - **Straight to the one way in.** When the site has exactly one sign-in method and it sends people elsewhere (one OIDC
   or GitHub provider, or one plugin's button), its sign-in page goes straight there and comes back to where the person
@@ -683,8 +683,8 @@ The same two steps are available to a signed-in site admin through the API.
 
 | Request | JSON body | Result |
 | --- | --- | --- |
-| `POST /api/open-artifacts.admin.users.lookup` | `{"user":"alex@example.com"}` or a full user ID in `user` | `{id, name, email, emailVerified}` for an exact match. The email can be `null`. |
-| `POST /api/open-artifacts.admin.sessions.revoke` | `{"userId":"usr_…"}` with the ID you checked, never an email | `{sessions, tokens}` and a `user.sessions_ended` audit entry. |
+| `POST /api/open-handoff.admin.users.lookup` | `{"user":"alex@example.com"}` or a full user ID in `user` | `{id, name, email, emailVerified}` for an exact match. The email can be `null`. |
+| `POST /api/open-handoff.admin.sessions.revoke` | `{"userId":"usr_…"}` with the ID you checked, never an email | `{sessions, tokens}` and a `user.sessions_ended` audit entry. |
 
 ## Computers that sync from time to time
 
@@ -693,7 +693,7 @@ connected ([Connecting agents](connecting-agents.md)). On the site you see this 
 
 - Between syncs the computer is not connected. The pages of its artifacts say when it last synced, and what people send
   the agent waits on the site for the next sync.
-- A sync asks once what changed (`GET /api/open-artifacts.link.changes`), then only for the artifacts that did. The
+- A sync asks once what changed (`GET /api/open-handoff.link.changes`), then only for the artifacts that did. The
   answer comes from the catalog alone: no artifact is opened for it.
 - What a computer sends is written whole or not at all: when one of the files was changed on the site meanwhile, none of
   them is, and the computer joins the two versions first.
@@ -743,8 +743,8 @@ the artifact's page.
 
 ## What clients see of your site
 
-A person adds your site in Open Artifacts by its address. Before they sign in, their computer asks the site what it
-offers, at `GET /.well-known/open-artifacts` on the app origin, and the Share panel shows what the answer says. The host
+A person adds your site in Open Handoff by its address. Before they sign in, their computer asks the site what it
+offers, at `GET /.well-known/open-handoff` on the app origin, and the Share panel shows what the answer says. The host
 builds the answer from its settings, so there is nothing to write by hand:
 
 | The answer says | It comes from |
@@ -778,7 +778,7 @@ The same name and picture mark the site's own pages in the browser, so its tabs 
   a standalone app. The Service Worker caches only public content-hashed Shell and home bundles and built-in PWA icons;
   `/api/*`, `/auth/*`, `/s/*`, `/mcp`, `/plugins/*`, event streams and cross-origin requests stay network-only, and
   top-level page navigations always go to the network. When that fails, a fallback page says why (the browser is
-  offline, the site does not answer or, on your own computer, Open Artifacts is not running) and opens the page again
+  offline, the site does not answer or, on your own computer, Open Handoff is not running) and opens the page again
   by itself as soon as it can. A hosted Design preview (`#preview-`) keeps its own standalone preview manifest unchanged.
 - **Icons on an iPhone, iPad or Mac (Safari)**: an icon made from the home page opens the library, and one made from an
   artifact's page opens that artifact. For that, an artifact's page links no manifest in Safari and other WebKit
@@ -790,11 +790,11 @@ Neither changes an artifact's own page on its content origin.
 The document is public and needs no sign-in. The app origin answers it, a content host never does. To see it:
 
 ```sh
-curl https://artifacts.example.com/.well-known/open-artifacts
+curl https://artifacts.example.com/.well-known/open-handoff
 ```
 
 Two things to know. A site on a private network over plain `http` (`http://nas.lan:4900`) gives no document, because a
-client accepts only `https` there, and is read the older way, as an Open Artifacts host with every option. And a change
+client accepts only `https` there, and is read the older way, as an Open Handoff host with every option. And a change
 of settings reaches computers that already know the site after a while, not at once.
 
 To tell an account something different (live sharing only on a paid plan, an upgrade page to show) use a plugin's
@@ -825,7 +825,7 @@ document is [Site discovery](spec/site-discovery.md).
 | HTTPS | No, plain http (private network only) | Yes, Caddy gets certificates | Yes, Cloudflare's | Yes, the tunnel's or your proxy's |
 | Costs | Your electricity | The server, the domains | Workers Paid ($5 a month minimum) is the realistic plan; usage above it is billed | The container, the database, the registry and the storage, billed around the clock |
 | Backups | `deploy/backup.sh` | `deploy/backup.sh`, daily on AWS | D1 Time Travel for the catalog; each artifact's zip | Point-in-time restore of the database and the storage |
-| Cannot do | Reach anyone outside the network; encrypt traffic | Keep two origins apart on one domain as well as on two | `open-artifacts-host` commands (an admin API stands in for `link-token`); uploads over 32 MiB; types added after the build | Several hosts at once; an upload over 100 MB through Cloudflare's Free and Pro plans |
+| Cannot do | Reach anyone outside the network; encrypt traffic | Keep two origins apart on one domain as well as on two | `open-handoff-host` commands (an admin API stands in for `link-token`); uploads over 32 MiB; types added after the build | Several hosts at once; an upload over 100 MB through Cloudflare's Free and Pro plans |
 | Run for these guides | Yes, on one computer with `127-0-0-1.nip.io` (not a real LAN) | The host without Docker, yes; Docker, Caddy and AWS, no | Locally under `wrangler dev`; a real deployment on 2026-11-22 | The host with Postgres and an emulator of the storage, yes; Azure, no |
 
 Then connect your computers and agents: [connecting-agents.md](connecting-agents.md).

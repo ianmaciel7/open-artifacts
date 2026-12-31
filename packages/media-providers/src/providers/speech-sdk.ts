@@ -3,7 +3,7 @@
  * Cartesia, Deepgram, Hume, MiniMax and a dozen more behind one call. The model is `speech.model` as `provider/model`
  * (`cartesia/sonic-2`), or a bare provider for its default model.
  *
- * The SDK is not bundled. It is looked for in `OPEN_ARTIFACTS_MEDIA_SPEECH_SDK` (a folder that has it installed), then
+ * The SDK is not bundled. It is looked for in `OPEN_HANDOFF_MEDIA_SPEECH_SDK` (a folder that has it installed), then
  * in the cache folder, where the first run installs the pinned version with npm (`--ignore-scripts`).
  */
 
@@ -13,7 +13,7 @@ import { createRequire } from 'node:module';
 import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { MEDIA_KEY_ENV, type MediaSourceDescription, type MediaSourceSettings, type MediaWord, type SpeechRequest } from '@openartifactsai/protocol';
+import { MEDIA_KEY_ENV, type MediaSourceDescription, type MediaSourceSettings, type MediaWord, type SpeechRequest } from '@openhandoff/protocol';
 import { ms } from '../audio.ts';
 import { failureFromStatus, MediaFailure, missingKey } from '../failure.ts';
 import { text } from './shared.ts';
@@ -76,10 +76,10 @@ const homeOf = (env: Env): string => env.HOME || env.USERPROFILE || homedir();
 /** Where the SDK is looked for, in order, and where the first run installs it. */
 export function speechSdkFolders(env: Env): { given?: string; cached: string[]; installInto: string } {
   const cache = env.XDG_CACHE_HOME || join(homeOf(env), '.cache');
-  const installInto = join(cache, 'open-artifacts', 'media', 'speech-sdk', SPEECH_SDK_VERSION);
+  const installInto = join(cache, 'open-handoff', 'media', 'speech-sdk', SPEECH_SDK_VERSION);
   // Where the motion type's voiceover tool installed it before.
-  const earlier = join(cache, 'open-artifacts', 'tts', SPEECH_SDK_VERSION);
-  const given = text(env.OPEN_ARTIFACTS_MEDIA_SPEECH_SDK);
+  const earlier = join(cache, 'open-handoff', 'tts', SPEECH_SDK_VERSION);
+  const given = text(env.OPEN_HANDOFF_MEDIA_SPEECH_SDK);
   return { ...(given ? { given: resolve(given) } : {}), cached: [installInto, earlier], installInto };
 }
 
@@ -134,7 +134,7 @@ export async function findSpeechSdk(env: Env, onInstall: () => void, log: (text:
   const folders = speechSdkFolders(env);
   if (folders.given) {
     const found = entryIn(folders.given);
-    if (!found) throw new MediaFailure('upstream_error', `${LABEL}: ${SPEECH_SDK} is not installed in ${folders.given} (OPEN_ARTIFACTS_MEDIA_SPEECH_SDK).`);
+    if (!found) throw new MediaFailure('upstream_error', `${LABEL}: ${SPEECH_SDK} is not installed in ${folders.given} (OPEN_HANDOFF_MEDIA_SPEECH_SDK).`);
     return found;
   }
   const found = locateSpeechSdk(env);

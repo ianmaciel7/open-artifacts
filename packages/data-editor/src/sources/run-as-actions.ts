@@ -1,8 +1,8 @@
 /** The share actions behind "Load data using": share, stop sharing, and share again after a save. */
 
 import { uiFormat, uiText } from '../i18n/locale.ts';
-import { toast } from '@openartifactsai/ui';
-import { DELETE_FIELD, prepareDashboardContent, type Dataset } from '@openartifactsai/data-core';
+import { toast } from '@openhandoff/ui';
+import { DELETE_FIELD, prepareDashboardContent, type Dataset } from '@openhandoff/data-core';
 import { maybeDataEngine } from '../data/engine.ts';
 import { ShareRouteError, callsAfterEdit, collectSharedCalls, loadServerShares, useSharedAccess, type ServerShare } from '../data/shared-access.ts';
 import { joinSentences } from '../data/util.ts';

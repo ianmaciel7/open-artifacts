@@ -3,7 +3,7 @@
  * to just below the merged block, still suggestions, and the rows around them merge.
  */
 
-import { uiText } from '@openartifactsai/ui/language';
+import { uiText } from '@openhandoff/ui/language';
 import type { Node as PMNode } from 'prosemirror-model';
 import { EditorState, type Transaction } from 'prosemirror-state';
 import { CellSelection, TableMap, mergeCells } from 'prosemirror-tables';

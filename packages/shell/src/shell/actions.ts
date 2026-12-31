@@ -3,9 +3,9 @@
  * their results written to the store and failures shown as toasts.
  */
 
-import { artifactIdOf, REPLICA_EVENT, type ArtifactDetail, type ArtifactRequest, type ArtifactView, type FrameDeniedReason, type GrantAskEvent, type GrantsAnswerRequest, type HostDestination, type ShareView, type ShareRequest, type ShellBoot, type WebShareStatusView } from '@openartifactsai/protocol';
-import type { PageLook } from '@openartifactsai/runtime';
-import { errorToast, toast } from '@openartifactsai/ui';
+import { artifactIdOf, REPLICA_EVENT, type ArtifactDetail, type ArtifactRequest, type ArtifactView, type FrameDeniedReason, type GrantAskEvent, type GrantsAnswerRequest, type HostDestination, type ShareView, type ShareRequest, type ShellBoot, type WebShareStatusView } from '@openhandoff/protocol';
+import type { PageLook } from '@openhandoff/runtime';
+import { errorToast, toast } from '@openhandoff/ui';
 import { ApiError, answerOf, api, errorText, subscribeLibraryEvents } from '../lib/api.ts';
 import { folderListHref, openingFolder, readingFolder } from '../home/folder-address.ts';
 import { inPortal } from '../lib/portal.ts';
@@ -74,7 +74,7 @@ export function shellLink(fragment = location.hash): string {
   return base + sharedPlace(boot.type, fragment);
 }
 
-/** Records a load phase (`window.__OPEN_ARTIFACTS_VITALS__`). */
+/** Records a load phase (`window.__OPEN_HANDOFF_VITALS__`). */
 export function markPhase(phase: Phase): void {
   installVitals(window);
   mark(window, phase);
@@ -86,7 +86,7 @@ export function markPhase(phase: Phase): void {
  * `pending` boot draws the Shell at once; its finished boot follows.
  */
 export async function loadBoot(): Promise<void> {
-  const injected = (window as { __OPEN_ARTIFACTS_BOOT__?: ShellBoot | null }).__OPEN_ARTIFACTS_BOOT__;
+  const injected = (window as { __OPEN_HANDOFF_BOOT__?: ShellBoot | null }).__OPEN_HANDOFF_BOOT__;
   const store = useShell.getState();
   if (injected) {
     store.setBoot(injected);
@@ -422,7 +422,7 @@ export function closeShell(): void {
   if (host) {
     // The host removes the Shell without unloading it: ask here (standalone, `beforeunload` asks).
     if (report.leaveLosesWork && !window.confirm(t('leaveLosesWork'))) return;
-    toHost({ openArtifacts: 'close' });
+    toHost({ openHandoff: 'close' });
   } else void returnToLibrary();
 }
 
@@ -450,7 +450,7 @@ export async function deleteArtifact(title: string): Promise<void> {
 export function openSession(): void {
   const owner = useShell.getState().artifact?.owner;
   if (!owner) return;
-  toHost({ openArtifacts: 'open_session', session: owner.session, harness: owner.harness });
+  toHost({ openHandoff: 'open_session', session: owner.session, harness: owner.harness });
 }
 
 /**
@@ -492,7 +492,7 @@ export async function openOnComputer(app: string, fresh: boolean): Promise<strin
 
 /** Asks the host to start a session with this prompt. */
 export function newSession(prompt: string): void {
-  toHost({ openArtifacts: 'new_session', prompt, artifact: bootOf().url });
+  toHost({ openHandoff: 'new_session', prompt, artifact: bootOf().url });
 }
 
 /**
@@ -1150,7 +1150,7 @@ export async function downloadArchive(): Promise<void> {
 
 // ---- asking the agent ----------------------------------------------------------------------------------------------
 
-const sentKey = (): string => `open-artifacts-ask-${bootOf().id}`;
+const sentKey = (): string => `open-handoff-ask-${bootOf().id}`;
 
 /** Restores the messages sent from this tab. */
 export function restoreSent(): void {
@@ -1227,7 +1227,7 @@ export async function ask(text: string, agent: string, images?: SentImages): Pro
               : t('notDelivered'),
       );
     }
-    toHost({ openArtifacts: 'comment_summon', text: body });
+    toHost({ openHandoff: 'comment_summon', text: body });
     return true;
   } catch (error) {
     store.setAskStatus(t('notSent', { error: errorText(error) }));
@@ -1384,7 +1384,7 @@ async function sendGrantAnswer(ask: GrantAskEvent, body: GrantsAnswerRequest, bo
 /** A stream that opens this soon is the one this page just asked for: nothing was missed, and its boot is as new. */
 const OWN_OPEN_MS = 2_000;
 
-/** Follows `/api/open-artifacts.events`: refreshes the artifact, forgets the library, passes file changes to the page. */
+/** Follows `/api/open-handoff.events`: refreshes the artifact, forgets the library, passes file changes to the page. */
 export function startEvents(): () => void {
   const startedAt = Date.now();
   const refreshSite = (): void => {

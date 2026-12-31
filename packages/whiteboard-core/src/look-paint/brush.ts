@@ -7,7 +7,7 @@
  * frame.
  */
 
-import { wbGeom, type WbGeom } from '@openartifactsai/wasm-wb-geom';
+import { wbGeom, type WbGeom } from '@openhandoff/wasm-wb-geom';
 import { encodePoints } from '../geom-codec.ts';
 import { noiseTile, type PaintDice } from './noise.ts';
 import { pathLength, type Patch } from './raster.ts';

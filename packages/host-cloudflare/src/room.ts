@@ -14,12 +14,12 @@
  * nothing but the read-only editor assets. One shared server would keep evicted artifacts' state (and timers) alive
  * with no one to close them, and route two objects' calls through one `byId`.
  *
- * Paths: the Worker serves `/_open-artifacts/editors/<type>/assets/**`, `/_open-artifacts/shell/assets/**` and
+ * Paths: the Worker serves `/_open-handoff/editors/<type>/assets/**`, `/_open-handoff/shell/assets/**` and
  * `support.js` straight from static assets (they never reach an object). The type server reads only what it rewrites
  * or answers itself — `editors/<type>/index.html`, `shell/index.html`, and assets asked of it directly — through the
  * read-only mount at `/_assets` ({@link ASSETS_ROOT}), which fetches `env.ASSETS`.
  *
- * Internal routes (`/__open-artifacts/*`, the agent's actions) are reached without a listener, through the type
+ * Internal routes (`/__open-handoff/*`, the agent's actions) are reached without a listener, through the type
  * server's `internal(req, res)`: the in-process call is the trust. A page's event socket is a Workers `WebSocketPair`
  * handed to `connect(req, socket)` once the server admitted it (`bridge/ws.ts`).
  *
@@ -45,9 +45,9 @@ import { randomBytes } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import type { IncomingMessage } from 'node:http';
 import { dirname, join } from 'node:path';
-import type { LinkWriteOptions, PagePicture, PrincipalRef } from '@openartifactsai/host';
-import type { ArtifactMatches, LinkFile, LinkWrite, LinkWriteResult, OpenArtifactsErrorCode } from '@openartifactsai/protocol';
-import type { Viewer } from '@openartifactsai/runtime/capabilities';
+import type { LinkWriteOptions, PagePicture, PrincipalRef } from '@openhandoff/host';
+import type { ArtifactMatches, LinkFile, LinkWrite, LinkWriteResult, OpenHandoffErrorCode } from '@openhandoff/protocol';
+import type { Viewer } from '@openhandoff/runtime/capabilities';
 import {
   archiveEntries,
   ArchiveTooLarge,
@@ -66,9 +66,9 @@ import {
   type TypeServer,
   type HostedSystemSource,
   type TypeServerHosting,
-} from '@openartifactsai/type-server';
-import { createArtifactFiles } from '@openartifactsai/host/files';
-import { pagePictureIn } from '@openartifactsai/host/page-pictures';
+} from '@openhandoff/type-server';
+import { createArtifactFiles } from '@openhandoff/host/files';
+import { pagePictureIn } from '@openhandoff/host/page-pictures';
 import { bridgeRequest, HEARTBEAT_MS } from './bridge/http.ts';
 import { deferredSocket, type WebSocketPairFactory, type WorkersWebSocket } from './bridge/ws.ts';
 import { RoomChanges } from './room-changes.ts';
@@ -84,15 +84,15 @@ import { ATTACHMENT_VERSION, keptHeaders, urlFits, RESUME_FAILED_CODE, RoomSocke
 
 /** Where the editors are mounted (read-only, fetched from the assets binding). */
 export const ASSETS_ROOT = '/_assets';
-/** The assets binding's path the editors are under (`dist/server` copied to `<assets dir>/_open-artifacts/`). */
-export const ASSETS_BASE = 'https://assets.invalid/_open-artifacts/';
+/** The assets binding's path the editors are under (`dist/server` copied to `<assets dir>/_open-handoff/`). */
+export const ASSETS_BASE = 'https://assets.invalid/_open-handoff/';
 /** The request header the Worker names the artifact in (it routes by artifact id). */
-export const ARTIFACT_HEADER = 'x-open-artifacts-artifact';
+export const ARTIFACT_HEADER = 'x-open-handoff-artifact';
 /** How long an artifact stays open with no page and no request, ms (`RoomOptions.idleCloseMs`). */
 export const ROOM_IDLE_CLOSE_MS = 60_000;
 
 /** Who a page connection stands for, kept on its viewer (not sent: JSON leaves symbols out). */
-const PRINCIPAL = Symbol('open-artifacts.cloudflare.principal');
+const PRINCIPAL = Symbol('open-handoff.cloudflare.principal');
 type TaggedViewer = Viewer & { [PRINCIPAL]?: PrincipalRef };
 
 /** A principal as the host core names one. */
@@ -245,7 +245,7 @@ const ID_PATTERN = /^[A-Za-z0-9_-]{1,128}$/;
  * Runs `fn` with the error a caller can act on: an `HttpError`-like `{ status, code, message }` as an `Error` with
  * those fields, which survives RPC as its message.
  */
-function roomError(code: OpenArtifactsErrorCode | string, message: string, status = 400, fix?: string): Error & { code: string; status: number; fix?: string } {
+function roomError(code: OpenHandoffErrorCode | string, message: string, status = 400, fix?: string): Error & { code: string; status: number; fix?: string } {
   return Object.assign(new Error(message), { code, status, ...(fix ? { fix } : {}) });
 }
 
@@ -597,7 +597,7 @@ export class ArtifactRoom {
     return this.artifactFiles().write(this.requireId(), writes, author, options);
   }
 
-  /** Runs an action of the type server (`/__open-artifacts/actions/<name>`), or a page's frame action; its JSON answer. */
+  /** Runs an action of the type server (`/__open-handoff/actions/<name>`), or a page's frame action; its JSON answer. */
   async action(name: string, args: Record<string, unknown> = {}): Promise<unknown> {
     const server = await this.boot();
     const pages = this.host.pages;
@@ -627,7 +627,7 @@ export class ArtifactRoom {
   private async internal(server: TypeServer, route: string, params: Record<string, unknown>): Promise<unknown> {
     const id = this.requireId();
     this.ownerName = await this.host.ownerName(id);
-    const request = new Request(`http://127.0.0.1/__open-artifacts/${route}`, {
+    const request = new Request(`http://127.0.0.1/__open-handoff/${route}`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ id, root: this.rootOf(id), ...params }),
@@ -712,7 +712,7 @@ export class ArtifactRoom {
     const backend = this.folder?.backend;
     let open = 0;
     if (this.typeServer) {
-      const { req, res, response } = bridgeRequest(new Request('http://127.0.0.1/__open-artifacts/health'));
+      const { req, res, response } = bridgeRequest(new Request('http://127.0.0.1/__open-handoff/health'));
       this.typeServer.internal(req, res);
       open = ((await (await response).json()) as { open?: number }).open ?? 0;
     }
@@ -1057,7 +1057,7 @@ export class ArtifactRoom {
       daemon: this.typeApi,
       idleMs: 0,
       lanAddresses: () => [],
-      downloadsDir: '/tmp/open-artifacts-downloads',
+      downloadsDir: '/tmp/open-handoff-downloads',
       ...(this.systemSettleMs !== undefined ? { systemSettleMs: this.systemSettleMs } : {}),
       log: (line) => this.log(`[room ${id}] ${line}`),
     });

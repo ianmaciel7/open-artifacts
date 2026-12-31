@@ -1,5 +1,5 @@
 /** The find bar's "Other tabs" row: which of the doc's other tabs have matches, and a list that opens one. */
-import { ChromeMenu, ChromeMenuItem, ChromeMenuLabel, ChromeMenuSeparator } from '@openartifactsai/editor-kit/react';
+import { ChromeMenu, ChromeMenuItem, ChromeMenuLabel, ChromeMenuSeparator } from '@openhandoff/editor-kit/react';
 import { ChevronDown } from 'lucide-react';
 import { type ReactNode, type RefObject, useEffect, useMemo, useRef, useState } from 'react';
 import { CallDenied, docClient } from '../app/doc-client.ts';
@@ -9,7 +9,7 @@ import { orderedTabs, useDocs } from '../app/store.ts';
 import { CountCache, type TabCount, type TabToCount, afterOpen, chipNamesKey, countTabs } from './other-tabs.ts';
 import { setFindBar } from './store.ts';
 import { dateLocale } from '../i18n/dates.ts';
-import { uiText, uiFormat } from '@openartifactsai/ui/language';
+import { uiText, uiFormat } from '@openhandoff/ui/language';
 
 /** How long the words rest before the other tabs are asked. */
 const SETTLE_MS = 400;

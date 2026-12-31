@@ -3,7 +3,7 @@
 import {
   makeLayout, moveSlidesToSection, patchStyle, pinNode, reconcileSections, removeNodes, sectionedDeck, sectionsMap, slideMoveDestination, updateNodeAt,
   type DeckIndex, type NodePath, type Slide, type SlideNode,
-} from '@openartifactsai/slides-core';
+} from '@openhandoff/slides-core';
 import { reshapeCard } from './card-face.ts';
 import { awaitsContent, wholeSlide } from './card-place.ts';
 import { cardAt, cardRect, coversSlide, type CardNode } from './cards.ts';

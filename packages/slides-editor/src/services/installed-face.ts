@@ -4,8 +4,8 @@
  * the choice takes them along, and redoing it brings them back.
  */
 
-import type { StoredFontFace } from '@openartifactsai/editor-kit';
-import { LIMITS, type DeckFace, type DeckIndex, type InstalledFontCopy } from '@openartifactsai/slides-core';
+import type { StoredFontFace } from '@openhandoff/editor-kit';
+import { LIMITS, type DeckFace, type DeckIndex, type InstalledFontCopy } from '@openhandoff/slides-core';
 import { useDeck } from '../state/deck.ts';
 
 /** Rewrites the entry of an installed font in the deck and in every undo and redo step; false when it cannot be written. */

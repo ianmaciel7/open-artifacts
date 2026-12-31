@@ -1,12 +1,12 @@
 /** Dragging an artifact card from the stage over the slide list, where letting go makes it a slide of its own. */
 
-import { isLocked, type NodePath, type Slide } from '@openartifactsai/slides-core';
+import { isLocked, type NodePath, type Slide } from '@openhandoff/slides-core';
 import { cardAt, previewAllowed } from '../../lib/cards.ts';
 import { offersOf } from '../../services/whole-slide.ts';
 import { gapAt } from '../useSlideDrag.ts';
 import type { DragPoint } from './track.ts';
 
-const LIST = ':is([data-rail-position], [data-rail-card]) [data-open-artifacts-thumbs]';
+const LIST = ':is([data-rail-position], [data-rail-card]) [data-open-handoff-thumbs]';
 
 /** The address of the artifact at the only one of `paths`, when a drag may take it to the slide list. */
 export function carriedCard(slide: Slide, paths: readonly NodePath[]): string | undefined {

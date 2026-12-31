@@ -12,25 +12,25 @@ You do not need to write one by hand. Say in a sentence what each artifact shoul
 template, checks it and makes one example. Then share it as a `.zip` file or from a GitHub repository, as you would an
 agent skill.
 
-This page is for people. Agents follow [the guide to making a template](../skills/open-artifacts/reference/new-template.md),
-which comes with the Open Artifacts skill. For a type with a page of its own (its own interaction or data, not a
+This page is for people. Agents follow [the guide to making a template](../skills/open-handoff/reference/new-template.md),
+which comes with the Open Handoff skill. For a type with a page of its own (its own interaction or data, not a
 built-in editor), see [Making your own artifact types](custom-types.md).
 
 ## Make one in a sentence
 
 **On the home page.** Open **Templates**, press **Start** on the last card, **Make your own template**, and write what each
 artifact made with it should be. The dialog turns your sentence into a prompt: press **Copy prompt** and paste it to your agent
-(Claude Code, Codex, Cursor or any other app where you installed Open Artifacts). **Settings → Types → New type** offers
+(Claude Code, Codex, Cursor or any other app where you installed Open Handoff). **Settings → Types → New type** offers
 the same, on the line at the top of its form.
 
 **In your agent.** Just ask:
 
 ```text
-Make me an Open Artifacts template that turns a podcast transcript into a two-part digest:
+Make me an Open Handoff template that turns a podcast transcript into a two-part digest:
 the highlights first, then the transcript by chapter, in a light voice.
 ```
 
-or type `/open-artifacts new-template` and your sentence. Either way your agent finds the guide in the skill.
+or type `/open-handoff new-template` and your sentence. Either way your agent finds the guide in the skill.
 
 What your agent does, without asking you about any of it:
 
@@ -38,7 +38,7 @@ What your agent does, without asking you about any of it:
 2. Decides what the template asks for at the start (here, the transcript or its link) and how a request reads.
 3. Writes the template's instructions: the steps, the style and what to do when the material does not fit.
 4. Adds starting content when every result shares a skeleton (the same sections, the same slide layouts).
-5. Checks it with `open-artifacts types check <id> --for-share`, makes one example artifact with it, and fixes the
+5. Checks it with `open-handoff types check <id> --for-share`, makes one example artifact with it, and fixes the
    template when the example is not what you asked for.
 6. Tells you its name, where it is, how to use it and how to share it, with a link to the example.
 
@@ -68,7 +68,7 @@ When you have an example you like (a file, a link, an artifact), give it to your
   template…**: its content becomes the template's starting content. Then ask your agent to finish it ("Finish my
   template weekly-deck: turn the example text into placeholders and write its instructions").
 - **An agent skill.** Ask your agent to turn it into a template ("Turn my skill in ~/.claude/skills/translate into an
-  Open Artifacts template"). Its instructions and reference files come along; scripts do not, and the agent rewrites
+  Open Handoff template"). Its instructions and reference files come along; scripts do not, and the agent rewrites
   the steps that ran them.
 - **The form.** In the Make a template dialog, **Set it up myself** opens the form: an id, a name, the built-in type
   and where it is kept. It makes the folder and gives you a prompt for your agent to fill it in.
@@ -76,17 +76,17 @@ When you have an example you like (a file, a link, an artifact), give it to your
 ## Use it
 
 - Ask any agent in your own words: the template says when it fits, and agents pick it.
-- Type `/open-artifacts <template> <what to make>`. A template goes where a type's name would, and the name says which
+- Type `/open-handoff <template> <what to make>`. A template goes where a type's name would, and the name says which
   it is:
 
   | You type | What it names |
   | --- | --- |
-  | `/open-artifacts slides …` | A type, by its id: a built-in one, or one you added. |
-  | `/open-artifacts my-template …` | A template on this computer, by its id. |
-  | `/open-artifacts podcast-digest@open-artifacts …` | A marketplace's template, by its entry, `<id>@<marketplace>`. It is found whatever id it was installed under. |
+  | `/open-handoff slides …` | A type, by its id: a built-in one, or one you added. |
+  | `/open-handoff my-template …` | A template on this computer, by its id. |
+  | `/open-handoff podcast-digest@open-handoff …` | A marketplace's template, by its entry, `<id>@<marketplace>`. It is found whatever id it was installed under. |
 
   A template from a marketplace cannot take a built-in type's id, so installing one never changes what `slides` means. If
-  an official template (`<id>@open-artifacts`, or just its `<id>`) is not installed on this computer yet, Open Artifacts
+  an official template (`<id>@open-handoff`, or just its `<id>`) is not installed on this computer yet, Open Handoff
   searches the official marketplace, installs an exact match automatically (unless the official marketplace is removed or
   disallowed by `allowedMarketplaces`), and starts using it right away.
 - On the home page, click it on the line of **Templates** over your artifacts, pick it in **New → Templates**, or click
@@ -105,14 +105,14 @@ When you have an example you like (a file, a link, an artifact), give it to your
   The prompt includes the template's address, so the agent uses exactly that template and asks for any missing
   inputs. A template from a marketplace is named by its entry (`<id>@<marketplace>`), which
   finds it whatever id it was installed under. The same prompt works on another computer: for an official template
-  (`<id>@open-artifacts`), the agent searches and installs it automatically from the official marketplace and starts
+  (`<id>@open-handoff`), the agent searches and installs it automatically from the official marketplace and starts
   using it; for any other marketplace, the agent says it is not installed and gives a link that opens it on that
   computer's home page, where its owner installs it with one click (or you can explicitly ask an agent with
   [full access](settings.md#agent-permissions) to install it).
   An official template not installed here is also installed first when you press **Start** (or **Copy**, with **Copy
   prompt** picked under **Hand to**). **Copy prompt** beside **Start** only copies.
 - In any agent's chat, with the short line the form shows on its left (**Or say it in any conversation**):
-  `/open-artifacts <template> <material>`, and only what differs from the template's defaults. A marketplace's template
+  `/open-handoff <template> <material>`, and only what differs from the template's defaults. A marketplace's template
   is always `<id>@<marketplace>` there, installed or not, so the line works on another computer too.
 - With no form at all: press **Copy prompt** at the corner of the template's card, in its quick look or at the top of its
   details, paste it into your chat and say what to make. The prompt has the template and the language only. In the
@@ -121,18 +121,18 @@ When you have an example you like (a file, a link, an artifact), give it to your
 An artifact made with a template is an artifact of its built-in type: it opens and exports the same way on any
 computer, even one without the template. When you change the template later, artifacts made already stay as they are;
 new ones start from the new version. By default, agents also add a concise template attribution line inside the
-artifact's metadata block or credit line naming Open Artifacts and the template used, with links to the Open Artifacts
+artifact's metadata block or credit line naming Open Handoff and the template used, with links to the Open Handoff
 open-source repository and to the template: an official template's page on
-[open-artifacts.ai](https://open-artifacts.ai/templates/), and for another one its repository or homepage (when published
+[artifacts.example.com](https://artifacts.example.com/templates/), and for another one its repository or homepage (when published
 with a `homepage` or installed from GitHub). You can turn this off under **More options** in any template's start form, in **Settings → Types**, or with
-`open-artifacts config set templateAttribution off`; your choice is remembered across all templates and conversations.
+`open-handoff config set templateAttribution off`; your choice is remembered across all templates and conversations.
 
 ## Share it
 
 ### As a `.zip` file
 
 Press **Export** beside the template in **Settings → Types**, or in its details in **Templates**. You get
-`<id>-<version>.zip` in your downloads folder: send it like any file. On the command line, `open-artifacts types pack
+`<id>-<version>.zip` in your downloads folder: send it like any file. On the command line, `open-handoff types pack
 <id>` writes the same file.
 
 Export checks the template first. When it is not ready to share (a script in its folder, a missing field, a starter
@@ -144,13 +144,13 @@ Put the template's folder in a GitHub repository: its files at the top of the re
 Anyone installs it with its address:
 
 ```bash
-open-artifacts types install jim/podcast-digest                      # the files at the repository's top
-open-artifacts types install jim/templates/podcast-digest           # a folder in the repository
-open-artifacts types install jim/templates/podcast-digest#v1.2      # at a branch or tag
-open-artifacts types install https://github.com/jim/templates/tree/main/podcast-digest
+open-handoff types install jim/podcast-digest                      # the files at the repository's top
+open-handoff types install jim/templates/podcast-digest           # a folder in the repository
+open-handoff types install jim/templates/podcast-digest#v1.2      # at a branch or tag
+open-handoff types install https://github.com/jim/templates/tree/main/podcast-digest
 ```
 
-or by pasting the address into **Install type**. It is read at the newest commit; `open-artifacts types update <id>`
+or by pasting the address into **Install type**. It is read at the newest commit; `open-handoff types update <id>`
 reads it again. The repository must be public; for a private one, share the `.zip`.
 
 ### In a marketplace
@@ -162,7 +162,7 @@ marketplace is read again by itself, and only its templates are [updated by them
 
 ### On your site
 
-When you run an Open Artifacts site, publish the template there: [Publish to a site](custom-types.md#publish-to-a-site).
+When you run an Open Handoff site, publish the template there: [Publish to a site](custom-types.md#publish-to-a-site).
 
 ## Install one
 
@@ -171,10 +171,10 @@ in **Templates**. Choose the `.zip` file, or give its address: an `https://` add
 folder in one (`owner/repo/path`), or a folder's `github.com` address. On the command line:
 
 ```bash
-open-artifacts types install ./podcast-digest-1.0.0.zip
-open-artifacts types install ./podcast-digest                         # a folder
-open-artifacts types install jim/templates/podcast-digest             # from GitHub
-open-artifacts types install ./podcast-digest-1.0.0.zip --as digest   # under another id
+open-handoff types install ./podcast-digest-1.0.0.zip
+open-handoff types install ./podcast-digest                         # a folder
+open-handoff types install jim/templates/podcast-digest             # from GitHub
+open-handoff types install ./podcast-digest-1.0.0.zip --as digest   # under another id
 ```
 
 Before anything is installed you see what it is: its name, version, where it comes from, what it may use, and its
@@ -230,7 +230,7 @@ The fields, the starting content for each built-in type and the checks are in
 
 Your agent adds these when you say the template is for other people:
 
-- It passes `open-artifacts types check <id> --for-share`, and an example made with it looks right.
+- It passes `open-handoff types check <id> --for-share`, and an example made with it looks right.
 - A clear name, a one-sentence description, and few questions at the start.
 - A licence and an author, and a homepage if there is one.
 - An icon, and one to six screenshots of real artifacts made with it.

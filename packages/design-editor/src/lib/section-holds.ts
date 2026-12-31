@@ -1,4 +1,4 @@
-import { isLockedObject, type Canvas } from '@openartifactsai/design-core';
+import { isLockedObject, type Canvas } from '@openhandoff/design-core';
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { withContents } from './sections.ts';
 

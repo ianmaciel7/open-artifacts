@@ -10,7 +10,7 @@
  *        [--restore <slug>@<version>]
  *   node scripts/sign-templates.mjs check [--repo <dir> | --published] [--keys <file>]
  *
- * `--repo` is a clone of the templates repository (default: ../open-artifacts-templates beside this one). `sign` shows
+ * `--repo` is a clone of the templates repository (default: ../open-handoff-templates beside this one). `sign` shows
  * what changed since the last signed list (the one with the highest number ever, not the one that happens to be in the
  * folder), with every address, command and origin that is new and every changed word of the list itself, asks, and
  * writes `marketplace.signed.json` there; committing and pushing it is left to you. It signs only a lock that is, word
@@ -20,7 +20,7 @@
  * Whoever can push to that repository writes what this reads. So every text of it is printed without control characters
  * and whole, and nothing is left out without a line that says so.
  *
- * What `keygen` makes is kept in `~/.open-artifacts-release/template-keys/` (OPEN_ARTIFACTS_SIGNING_KEYS elsewhere):
+ * What `keygen` makes is kept in `~/.open-handoff-release/template-keys/` (OPEN_HANDOFF_SIGNING_KEYS elsewhere):
  * `<id>.json`, the public key as OFFICIAL_KEYS takes it, and `<id>.enclave`, which only this Mac's chip can use. The
  * last list signed here is kept beside them (`last-signed.json`), for a repository whose history was rewritten.
  */
@@ -52,7 +52,7 @@ import { listingDigest } from '../packages/daemon/src/type-changes.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const REPO = OFFICIAL_MARKETPLACE.source.repo;
-const KEYS_DIR = process.env.OPEN_ARTIFACTS_SIGNING_KEYS || join(homedir(), '.open-artifacts-release', 'template-keys');
+const KEYS_DIR = process.env.OPEN_HANDOFF_SIGNING_KEYS || join(homedir(), '.open-handoff-release', 'template-keys');
 const PASSPHRASE_MIN = 20;
 /** Beside the keys: the last list signed on this computer. */
 const LAST_SIGNED = 'last-signed.json';
@@ -151,20 +151,20 @@ function listAt(repo, commit) {
     const where = reading(() => entryWhere(ref));
     if (where.kind !== 'folder' || ref.ref || ref.source !== `./${where.folder}`) refuse(`${plain(JSON.stringify(ref))}: the official list holds only templates in its own folders, written as ./<folder>`);
   }
-  const entries = refs.map((ref) => locked.lock.entries.find((e) => e.ref.source === ref.source) ?? refuse(`${plain(ref.source)} is not in ${MARKETPLACE_LOCK_FILE} with its files: run open-artifacts marketplace build`));
-  if (locked.lock.entries.length !== entries.length) refuse(`${MARKETPLACE_LOCK_FILE} has ${locked.lock.entries.length} entries and ${MARKETPLACE_FILE} ${entries.length}: run open-artifacts marketplace build`);
+  const entries = refs.map((ref) => locked.lock.entries.find((e) => e.ref.source === ref.source) ?? refuse(`${plain(ref.source)} is not in ${MARKETPLACE_LOCK_FILE} with its files: run open-handoff marketplace build`));
+  if (locked.lock.entries.length !== entries.length) refuse(`${MARKETPLACE_LOCK_FILE} has ${locked.lock.entries.length} entries and ${MARKETPLACE_FILE} ${entries.length}: run open-handoff marketplace build`);
   for (const [what, of] of [['source', (e) => e.ref.source.toLowerCase()], ['slug', (e) => e.slug], ['uid', (e) => e.uid]]) {
     const twice = entries.find((e, i) => entries.findIndex((other) => of(other) === of(e)) !== i);
     if (twice) refuse(`two entries have the ${what} ${plain(of(twice))}`);
   }
   readBlobs(repo, entries.flatMap((e) => (e.files ?? []).map((f) => `${commit}:${folderOf(e)}/${f.path}`)));
   for (const entry of entries) {
-    if (!entry.digest || !entry.files?.length) refuse(`${plain(entry.ref.source)} is not in ${MARKETPLACE_LOCK_FILE} with its files: run open-artifacts marketplace build`);
+    if (!entry.digest || !entry.files?.length) refuse(`${plain(entry.ref.source)} is not in ${MARKETPLACE_LOCK_FILE} with its files: run open-handoff marketplace build`);
     for (const file of entry.files) {
       const path = `${folderOf(entry)}/${file.path}`;
       const bytes = fileAt(repo, commit, path);
       if (bytes === null) refuse(`${plain(path)} is in ${MARKETPLACE_LOCK_FILE} and not in the commit`);
-      if (sha256(bytes) !== file.sha256) refuse(`${plain(path)} is not the file ${MARKETPLACE_LOCK_FILE} names: run open-artifacts marketplace build`);
+      if (sha256(bytes) !== file.sha256) refuse(`${plain(path)} is not the file ${MARKETPLACE_LOCK_FILE} names: run open-handoff marketplace build`);
     }
     if (listingDigest(entry.files) !== entry.digest) refuse(`${plain(entry.slug)}: its digest in ${MARKETPLACE_LOCK_FILE} is not that of its files`);
   }
@@ -184,7 +184,7 @@ function assertBuilt(repo, commit, list) {
     const built = reading(() => lockEntryOf(entry.ref, manifest, { capabilities: declaredCapabilities(html), paths: entry.files.map((f) => f.path), files: entry.files, digest: entry.digest }));
     const written = list.lock.entries.find((e) => e?.ref?.source === entry.ref.source);
     const other = [...new Set([...Object.keys(built), ...Object.keys(written)])].filter((key) => canonical(built[key]) !== canonical(written[key]));
-    if (other.length) refuse(`${plain(entry.slug)}: ${other.map(plain).join(', ')} in ${MARKETPLACE_LOCK_FILE} ${other.length === 1 ? 'is' : 'are'} not what its files say: run open-artifacts marketplace build (entry ${i + 1})`);
+    if (other.length) refuse(`${plain(entry.slug)}: ${other.map(plain).join(', ')} in ${MARKETPLACE_LOCK_FILE} ${other.length === 1 ? 'is' : 'are'} not what its files say: run open-handoff marketplace build (entry ${i + 1})`);
   });
   const extra = Object.keys(list.lock).filter((key) => !['schema', 'name', 'entries'].includes(key));
   if (extra.length) refuse(`${MARKETPLACE_LOCK_FILE} has fields that no build writes: ${extra.map(plain).join(', ')}`);
@@ -431,7 +431,7 @@ function reasonsOf(given) {
 // ---- the commands -----------------------------------------------------------------------------------------------------
 
 async function sign(o) {
-  const repo = resolve(o.repo ?? join(here, '..', '..', 'open-artifacts-templates'));
+  const repo = resolve(o.repo ?? join(here, '..', '..', 'open-handoff-templates'));
   if (git(repo, ['rev-parse', '--git-dir'], { optional: true }) === null) refuse(`${repo} is not a clone of ${REPO} (--repo <dir>)`);
   const commit = git(repo, ['rev-parse', '--verify', `${o.commit ?? 'HEAD'}^{commit}`]);
   const dirty = git(repo, ['status', '--porcelain', '--', MARKETPLACE_FILE, MARKETPLACE_LOCK_FILE, 'types']);
@@ -510,7 +510,7 @@ function check(o) {
   const temp = o.published ? mkdtempSync(join(tmpdir(), 'oa-templates-')) : null;
   try {
     if (temp) git('.', ['clone', '--quiet', '--no-checkout', `https://github.com/${REPO}.git`, temp]);
-    const repo = temp ?? resolve(o.repo ?? join(here, '..', '..', 'open-artifacts-templates'));
+    const repo = temp ?? resolve(o.repo ?? join(here, '..', '..', 'open-handoff-templates'));
     const head = git(repo, ['rev-parse', '--verify', 'HEAD^{commit}']);
     const signed = signedAt(repo, head, keys) ?? refuse(`${SIGNED_LIST_FILE} is not there, and this version takes no list without it`);
     const { payload, key } = signed;
@@ -536,7 +536,7 @@ function check(o) {
     const latest = jsonAt(repo, head, MARKETPLACE_LOCK_FILE);
     const waiting = (latest.entries ?? []).filter((e) => list.entries.find((s) => s.uid === e.uid)?.digest !== e.digest).map((e) => `${plain(e.slug)} ${plain(e.version)}`);
     if (back.size) notice(`Was withdrawn once and is not any more: ${[...back.values()].join(', ')}. Sign with --withdraw again if nobody meant that.`);
-    if (waiting.length) notice(`Not signed yet, so nobody gets them: ${waiting.join(', ')}. Sign with node scripts/sign-templates.mjs sign in open-artifacts.`);
+    if (waiting.length) notice(`Not signed yet, so nobody gets them: ${waiting.join(', ')}. Sign with node scripts/sign-templates.mjs sign in open-handoff.`);
   } finally {
     if (temp) rmSync(temp, { recursive: true, force: true });
   }

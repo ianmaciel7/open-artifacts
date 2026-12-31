@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { pathKey, reorderNode, type BoxNode, type NodePath, type Slide, type SlideNode, type TextNode } from '@openartifactsai/slides-core';
+import { pathKey, reorderNode, type BoxNode, type NodePath, type Slide, type SlideNode, type TextNode } from '@openhandoff/slides-core';
 import {
   BACKGROUND_ROW,
   closedAfterEdit,

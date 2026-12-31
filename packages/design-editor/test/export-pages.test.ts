@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { emptyCanvas, type BoardEntry, type Canvas } from '@openartifactsai/design-core';
+import { emptyCanvas, type BoardEntry, type Canvas } from '@openhandoff/design-core';
 import { exportPages, otherPagesHaveArtboards, pageFolders, pngWithin, stillOnPage, viewTime } from '../src/lib/export-pages.ts';
 
 const at = (x: number, y: number, more: Partial<BoardEntry> = {}): BoardEntry => ({ x, y, w: 100, h: 100, ...more });

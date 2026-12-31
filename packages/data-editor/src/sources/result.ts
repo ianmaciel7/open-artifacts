@@ -17,7 +17,7 @@ import {
   type Row,
   type Table,
   type UnknownRecord,
-} from '@openartifactsai/data-core';
+} from '@openhandoff/data-core';
 import { formatPlainValue, getCalculationTable, humanizeIdentifier } from '../data/calculations.ts';
 import { countWrittenDigits, matchesPossiblyScaledNumber, parseDisplayedNumbers } from '../page/numbers.ts';
 import { getLastSuccessfulRun } from '../data/query-store.ts';

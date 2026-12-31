@@ -6,12 +6,12 @@
  */
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactElement } from 'react';
-import { DEFAULT_DASHBOARD_TITLE, type Dataset } from '@openartifactsai/data-core';
+import { DEFAULT_DASHBOARD_TITLE, type Dataset } from '@openhandoff/data-core';
 import { LoaderCircle } from 'lucide-react';
-import { Announcer, ExportDeliveryDialog } from '@openartifactsai/editor-kit/react';
-import { EmptyState } from '@openartifactsai/ui';
-import { typeLineBreakOnAltEnter } from '@openartifactsai/ui/keys';
-import { inSafari, watchTextareaArrows } from '@openartifactsai/ui/textarea-arrows';
+import { Announcer, ExportDeliveryDialog } from '@openhandoff/editor-kit/react';
+import { EmptyState } from '@openhandoff/ui';
+import { typeLineBreakOnAltEnter } from '@openhandoff/ui/keys';
+import { inSafari, watchTextareaArrows } from '@openhandoff/ui/textarea-arrows';
 import { announceDownload } from './export/delivery.ts';
 import { AskBox } from './ask/AskBox.tsx';
 import { SourcesNotice } from './data/SourcesNotice.tsx';

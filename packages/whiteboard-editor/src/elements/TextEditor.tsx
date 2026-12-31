@@ -44,7 +44,7 @@ import {
   truncateMarkdownText,
   type ElementId,
   type TextProfile,
-} from '@openartifactsai/whiteboard-core';
+} from '@openhandoff/whiteboard-core';
 import { LINK_EDIT_MESSAGES, announce, notify } from '../services/announce.ts';
 import { stepTextSize } from '../services/actions.ts';
 import { stepEditField } from '../services/edit-field-undo.ts';

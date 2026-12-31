@@ -1,6 +1,6 @@
 import { useEffect, useRef, type ReactElement } from 'react';
 import { LoaderCircle } from 'lucide-react';
-import { announce } from '@openartifactsai/editor-kit';
+import { announce } from '@openhandoff/editor-kit';
 import { uiText } from '../i18n/locale.ts';
 import { useDocument } from '../state/document.ts';
 import { useSyncRetry } from './useSyncRetry.ts';

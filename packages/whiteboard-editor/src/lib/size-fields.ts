@@ -5,7 +5,7 @@
  */
 
 import { uiFormat, uiText } from '../i18n/locale.ts';
-import { normalizeTurnDegrees } from '@openartifactsai/whiteboard-core';
+import { normalizeTurnDegrees } from '@openhandoff/whiteboard-core';
 
 /** The words of the size fields. */
 export const SIZE_FIELD_WORDS = {

@@ -3,7 +3,7 @@
  * forever, each result a line in the section) and uploading a zip.
  */
 
-import { ARCHIVE_CONTENT_TYPE, type ArtifactView } from '@openartifactsai/protocol';
+import { ARCHIVE_CONTENT_TYPE, type ArtifactView } from '@openhandoff/protocol';
 import { api, ApiError, errorText } from '../lib/api.ts';
 import { homeBoot } from './host.ts';
 import { latestLoads } from './model.ts';
@@ -61,7 +61,7 @@ export async function purgeTrashed(item: { id: string; title: string }): Promise
 }
 
 /** Where an uploaded zip goes (same-origin, `application/zip`). */
-export const IMPORT_URL = '/api/open-artifacts.artifacts.import';
+export const IMPORT_URL = '/api/open-handoff.artifacts.import';
 
 /**
  * Sends a zip with progress, then lets the library file the artifact before opening it.

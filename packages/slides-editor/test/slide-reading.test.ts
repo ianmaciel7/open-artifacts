@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { describedPicture, lineMarkerType, readsAlone } from '../src/services/export/slide-reading.ts';
-import type { ListNode, SlideNode, TextNode } from '@openartifactsai/slides-core';
+import type { ListNode, SlideNode, TextNode } from '@openhandoff/slides-core';
 
 const image = (fields: object) => ({ kind: 'image', src: 'photo.png', ...fields }) as Extract<SlideNode, { kind: 'image' }>;
 const drawing = (fields: object) => ({ kind: 'svg', markup: '<svg/>', ...fields }) as Extract<SlideNode, { kind: 'svg' }>;

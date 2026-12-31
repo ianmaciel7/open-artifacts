@@ -1,13 +1,13 @@
 /**
  * The daemon's Library API answers, in the page's shapes (routes.ts): what a host's routes answer the page with.
  */
-import { entryKey, FOLDER_LIMITS, parseMarketplaceInstallSource, webShareAccountUrl } from '@openartifactsai/protocol';
-import type { ArtifactRole, ArtifactView, FolderSource, FolderView, TypeView } from '@openartifactsai/protocol';
+import { entryKey, FOLDER_LIMITS, parseMarketplaceInstallSource, webShareAccountUrl } from '@openhandoff/protocol';
+import type { ArtifactRole, ArtifactView, FolderSource, FolderView, TypeView } from '@openhandoff/protocol';
 import type { ArtifactList, DeleteAnswer, FolderList, ImportedArtifact, OpenAnswer, PageArtifact, PageFolder, PageShare, TypeTile } from './routes.ts';
 
 /**
  * The version a thumbnail was taken at. The daemon names it either by the stamp itself or by a URL carrying it as `v`
- * (`/api/open-artifacts.artifacts.thumbnail?id=…&v=…`).
+ * (`/api/open-handoff.artifacts.thumbnail?id=…&v=…`).
  */
 export function thumbnailStamp(value: string | null | undefined): string | null {
   if (!value) return null;

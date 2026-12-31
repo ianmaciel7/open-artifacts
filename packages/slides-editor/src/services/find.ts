@@ -1,9 +1,9 @@
 /** Presentation search. All mutations go through the same multi-slide history as other edits. */
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { create } from 'zustand';
-import { comparePaths, pathKey, replaceOnSlide, searchOffsets, searchSlide, type SlideMatch } from '@openartifactsai/slides-core';
-import { clearFindHighlights, createFind, paintFindRanges } from '@openartifactsai/editor-kit';
-import { toast } from '@openartifactsai/ui';
+import { comparePaths, pathKey, replaceOnSlide, searchOffsets, searchSlide, type SlideMatch } from '@openhandoff/slides-core';
+import { clearFindHighlights, createFind, paintFindRanges } from '@openhandoff/editor-kit';
+import { toast } from '@openhandoff/ui';
 import { noteRange } from '../lib/notes-dom.ts';
 import { SHOW_MATCH_EVENT } from '../lib/reveal.ts';
 import { deckOrder, useDeck } from '../state/deck.ts';
@@ -48,7 +48,7 @@ export function shownMatch(): { range: Range; inNotes: boolean } | null {
 
 /** Matches in the speaker notes under the stage, as ranges of the words drawn there. */
 function notesRanges(doc: Document, matches: readonly SlideMatch[]): Range[] {
-  const field = doc.querySelector<HTMLElement>('[data-open-artifacts-notes] [data-speaker-notes]');
+  const field = doc.querySelector<HTMLElement>('[data-open-handoff-notes] [data-speaker-notes]');
   return field ? matches.map((match) => noteRange(field, match.start, match.end)) : [];
 }
 
@@ -175,9 +175,9 @@ export function highlightMatches(root: HTMLElement, query: string, current?: Sli
     if (node.nodeName === 'BR') flush();
     if (node.nodeType !== Node.TEXT_NODE || !node.nodeValue) continue;
     const parent = node.parentElement;
-    const owner = parent?.closest<HTMLElement>('[data-open-artifacts-path]');
+    const owner = parent?.closest<HTMLElement>('[data-open-handoff-path]');
     if (!parent || !owner || parent.closest('svg, style, script, [aria-hidden="true"]')) continue;
-    const nextKey = owner.dataset.openArtifactsPath ?? '';
+    const nextKey = owner.dataset.openHandoffPath ?? '';
     const group = parent.closest('p, h1, h2, h3, h4, h5, h6, pre, li, td, th, blockquote') ?? owner;
     if (group !== block || key !== nextKey) flush();
     if (key !== nextKey) occurrence = 0;

@@ -136,7 +136,7 @@ export interface FakeMicropubOptions {
   token?: string;
   /** Where files go: this server, another one (another port, which is another host), or nowhere. */
   media?: 'same' | 'other' | 'none';
-  /** Stands over the parts of the description `full` gives of itself (`open-artifacts`). */
+  /** Stands over the parts of the description `full` gives of itself (`open-handoff`). */
   describe?: Record<string, unknown>;
 }
 
@@ -182,7 +182,7 @@ export interface FakeSendServices {
   google: FakeGoogle;
   micropub: FakeMicropub;
   /** The variables that point a daemon at Feishu and Google; WeChat's address is its target's `apiBase` setting, the site's its `endpoint`. */
-  env: { OPEN_ARTIFACTS_SEND_FEISHU_URL: string; OPEN_ARTIFACTS_SEND_GOOGLE_URL: string };
+  env: { OPEN_HANDOFF_SEND_FEISHU_URL: string; OPEN_HANDOFF_SEND_GOOGLE_URL: string };
   close(): Promise<void>;
 }
 

@@ -8,7 +8,7 @@
 import { assertClean, docxJob, failureOf, REDIRECT, rigOf, signInAt, type Rig } from './send-provider-rig.ts';
 import assert from 'node:assert/strict';
 import { after, afterEach, test } from 'node:test';
-import type { SendErrorCode } from '@openartifactsai/protocol';
+import type { SendErrorCode } from '@openhandoff/protocol';
 import { google, googleProvider } from '../src/send/providers/google.ts';
 import { startFakeGoogle, type FakeGoogle, type FakeGoogleOptions } from '../../../e2e/lib/fake-send-services.mjs';
 
@@ -17,12 +17,12 @@ const fakes: FakeGoogle[] = [];
 after(async () => {
   for (const fake of fakes) await fake.close();
 });
-afterEach(() => void delete process.env.OPEN_ARTIFACTS_SEND_GOOGLE_URL);
+afterEach(() => void delete process.env.OPEN_HANDOFF_SEND_GOOGLE_URL);
 
 async function client(options: FakeGoogleOptions = {}): Promise<{ fake: FakeGoogle; settings: Record<string, string>; secrets: Record<string, string>; signedIn: () => Promise<Rig> }> {
   const fake = await startFakeGoogle(options);
   fakes.push(fake);
-  process.env.OPEN_ARTIFACTS_SEND_GOOGLE_URL = fake.origin;
+  process.env.OPEN_HANDOFF_SEND_GOOGLE_URL = fake.origin;
   const settings = { clientId: fake.clientId };
   const secrets = { clientSecret: fake.clientSecret };
   return { fake, settings, secrets, signedIn: async () => rigOf(quick, settings, secrets, (await signInAt(quick, settings, secrets)).tokens) };
@@ -35,7 +35,7 @@ test('the sign-in: what the browser opens, the tokens it ends in, and its end', 
   assert.equal(url.searchParams.get('scope'), 'https://www.googleapis.com/auth/drive.file');
   assert.equal(url.searchParams.get('access_type'), 'offline');
   assert.equal(url.searchParams.get('prompt'), 'consent');
-  assert.equal(url.searchParams.get('redirect_uri'), 'http://127.0.0.1:4800/api/open-artifacts.send.callback');
+  assert.equal(url.searchParams.get('redirect_uri'), 'http://127.0.0.1:4800/api/open-handoff.send.callback');
   assert.equal(tokens.account, 'someone@example.com');
   assert.ok(tokens.refreshToken && tokens.expiresAt > Date.now() + 3500_000);
 
@@ -58,7 +58,7 @@ test('the sign-in: what the browser opens, the tokens it ends in, and its end', 
 });
 
 test('the real address, unless a variable names one on this computer', () => {
-  process.env.OPEN_ARTIFACTS_SEND_GOOGLE_URL = 'https://evil.example.com';
+  process.env.OPEN_HANDOFF_SEND_GOOGLE_URL = 'https://evil.example.com';
   const url = google.signIn!.authorizeUrl({ settings: { clientId: 'c' }, redirectUri: REDIRECT(google), state: 's', challenge: 'c' });
   assert.equal(new URL(url).origin, 'https://accounts.google.com');
 });

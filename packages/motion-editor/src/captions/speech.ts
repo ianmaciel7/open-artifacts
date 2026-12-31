@@ -3,7 +3,7 @@
  * whole file, short gaps closed and short bursts left out. Drawn on the Captions row while the agent captions.
  */
 
-import type { ClipSoundUse } from '@openartifactsai/motion-core';
+import type { ClipSoundUse } from '@openhandoff/motion-core';
 
 /** How finely the file is measured, per second. */
 export const SPEECH_STEPS_PER_SECOND = 100;

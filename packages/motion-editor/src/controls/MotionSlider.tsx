@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, type PointerEvent as ReactPointer, type ReactElement } from 'react';
-import { SliderInput, type SliderInputProps } from '@openartifactsai/ui';
+import { SliderInput, type SliderInputProps } from '@openhandoff/ui';
 import { TrackGesture, touchTrack, trackValue } from './slider-track.ts';
 
 function thumbOf(node: Element): Element | null {

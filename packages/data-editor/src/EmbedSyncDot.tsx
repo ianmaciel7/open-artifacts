@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react';
-import { cn } from '@openartifactsai/ui';
+import { cn } from '@openhandoff/ui';
 import { useSyncRetry } from './app/useSyncRetry.ts';
 import { RETRYING_LABEL, SYNC_FAILED_LABEL } from './app/words.ts';
 import { useDocument } from './state/document.ts';

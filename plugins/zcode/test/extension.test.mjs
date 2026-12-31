@@ -5,7 +5,7 @@
  */
 import assert from 'node:assert/strict';
 import { afterEach, describe, it } from 'node:test';
-import { startFakeDaemon } from '@openartifactsai/harness-kit/testing';
+import { startFakeDaemon } from '@openhandoff/harness-kit/testing';
 import { activate, createExtension, deactivate } from '../extension/index.mjs';
 
 /** A ZCode extension context that records what the extension does. */
@@ -66,17 +66,17 @@ async function setUp(zcode = {}) {
 const attaches = (fake) => fake.calls.filter((c) => c.method === 'session.attach').map((c) => c.params);
 
 describe('zcode extension', () => {
-  it('does nothing in a session where the plugin is off (OPEN_ARTIFACTS_PLUGIN=off)', () => {
-    process.env.OPEN_ARTIFACTS_PLUGIN = 'off';
+  it('does nothing in a session where the plugin is off (OPEN_HANDOFF_PLUGIN=off)', () => {
+    process.env.OPEN_HANDOFF_PLUGIN = 'off';
     try {
       const { ctx, list } = fakeZcode();
       activate(ctx);
       assert.equal(list.watched, 0);
-      delete process.env.OPEN_ARTIFACTS_PLUGIN;
+      delete process.env.OPEN_HANDOFF_PLUGIN;
       activate(ctx);
       assert.equal(list.watched, 1);
     } finally {
-      delete process.env.OPEN_ARTIFACTS_PLUGIN;
+      delete process.env.OPEN_HANDOFF_PLUGIN;
       deactivate();
     }
   });
@@ -100,8 +100,8 @@ describe('zcode extension', () => {
     const { fake, list, sent } = await setUp({ send: () => ({ admission, delivery: 'started' }) });
     list.onList({ kind: 'snapshot', sessions: [row('s1')] });
     await until(() => attaches(fake).length === 1);
-    assert.deepEqual(await fake.wake({ session: 's1', text: '[Open Artifacts]\nBigger, please' }), { status: 'delivered' });
-    assert.deepEqual(sent, [{ sessionId: 's1', prompt: '[Open Artifacts]\nBigger, please' }]);
+    assert.deepEqual(await fake.wake({ session: 's1', text: '[Open Handoff]\nBigger, please' }), { status: 'delivered' });
+    assert.deepEqual(sent, [{ sessionId: 's1', prompt: '[Open Handoff]\nBigger, please' }]);
     admission = 'rejected';
     assert.deepEqual(await fake.wake({ session: 's1', text: 'again' }), { status: 'failed' });
   });
@@ -156,8 +156,8 @@ describe('zcode extension', () => {
     const extension = createExtension({ home: fake.home, reconnect: { minMs: 20, maxMs: 50 } });
     const z = fakeZcode({ send: () => ({ admission }) });
     stops.push(() => fake.close(), () => extension.deactivate());
-    fake.queueInbox('s1', { text: 'Waited', artifactId: 'a1', source: { kind: 'open-artifacts.event', artifactId: 'a1', url: 'open-artifacts://artifact/a1', title: 'Deck', root: '', viewUrl: '', threads: [], requests: [], summary: 'Waited' } });
-    fake.queueInbox('s2', { text: 'Lost', artifactId: 'a2', source: { kind: 'open-artifacts.event', artifactId: 'a2', url: 'open-artifacts://artifact/a2', title: 'Deck', root: '', viewUrl: '', threads: [], requests: [], summary: 'Lost' } });
+    fake.queueInbox('s1', { text: 'Waited', artifactId: 'a1', source: { kind: 'open-handoff.event', artifactId: 'a1', url: 'open-handoff://artifact/a1', title: 'Deck', root: '', viewUrl: '', threads: [], requests: [], summary: 'Waited' } });
+    fake.queueInbox('s2', { text: 'Lost', artifactId: 'a2', source: { kind: 'open-handoff.event', artifactId: 'a2', url: 'open-handoff://artifact/a2', title: 'Deck', root: '', viewUrl: '', threads: [], requests: [], summary: 'Lost' } });
     extension.activate(z.ctx);
     z.list.onList({ kind: 'snapshot', sessions: [row('s1')] });
     await until(() => z.sent.length === 1);

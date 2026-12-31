@@ -1,5 +1,5 @@
 /** Batch the lighting and pigment calculation without copying a surface or its underlying layers. */
-import { wbGeom } from '@openartifactsai/wasm-wb-geom';
+import { wbGeom } from '@openhandoff/wasm-wb-geom';
 import { warmPigmentPaper } from '../wet-strokes.ts';
 import { channelSpread, lumaOf } from './colour.ts';
 import type { PaintContext, Wash } from './context.ts';

@@ -1,6 +1,6 @@
 # Example host plugins
 
-Nine plugins for an Open Artifacts host (Node or Cloudflare), each one file. The guide that walks through them, with
+Nine plugins for an Open Handoff host (Node or Cloudflare), each one file. The guide that walks through them, with
 real output, is [docs/plugins.md](../../docs/plugins.md). A plugin is listed in the operator's plugin list
 (`OA_PLUGINS`, or `plugins.json` in the data directory on Node):
 
@@ -11,14 +11,14 @@ real output, is [docs/plugins.md](../../docs/plugins.md). A plugin is listed in 
 `{"env": "NAME"}` reads a setting from an environment variable (a Worker secret on Cloudflare).
 
 Copy any of them anywhere (the data directory too). `header-auth`, `http-authz`, `company-jwt` and `hosted-login` import
-`@openartifactsai/host-plugin`, which is not on npm and need not be installed: the host hands every plugin its own copy
+`@openhandoff/host-plugin`, which is not on npm and need not be installed: the host hands every plugin its own copy
 (on Node when the plugin loads, on Cloudflare when the Worker is built).
 
 Tests: `company-jwt.test.mjs` and `hosted-login.test.mjs` here (`node --test examples/host-plugins/company-jwt.test.mjs`); the other seven in
-`packages/host-plugin/test/examples.test.ts`. Both use the test kit (`@openartifactsai/host-plugin/testing`). Five of them
+`packages/host-plugin/test/examples.test.ts`. Both use the test kit (`@openhandoff/host-plugin/testing`). Five of them
 also run together in a real Node host in `packages/host/test/plugins-node.test.ts`.
 
-**On Node**, from the Open Artifacts folder (`open-artifacts-host` in the messages is
+**On Node**, from the Open Handoff folder (`open-handoff-host` in the messages is
 `node packages/host/src/node/main.ts`), add one to the data directory's list (a relative path starts where you are, and is
 stored so it keeps pointing there), and check it before restarting:
 
@@ -72,7 +72,7 @@ the sign-in page goes straight to it.
 
 Signs people in from headers an authenticating proxy sets (`x-forwarded-email`, `x-forwarded-user`, optional groups).
 
-**Precondition: a header proves nothing by itself.** Anyone who can reach Open Artifacts without going through the
+**Precondition: a header proves nothing by itself.** Anyone who can reach Open Handoff without going through the
 proxy can send `x-forwarded-email: ceo@example.com`. So the plugin also requires either a shared secret the proxy adds
 (`secretHeader` + `secret`), or a JWT the proxy signs (`jwtHeader` + `jwksUrl`, with `issuer` and `audience`). With
 neither, its `validate` refuses the settings and the host does not start. Even then, keep the host reachable only through the proxy where you can.

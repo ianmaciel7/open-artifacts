@@ -24,8 +24,8 @@ import {
   Type,
   Ungroup,
 } from 'lucide-react';
-import { hasHeaderRow, isMergedCell, isTextual, nodeAt, samePath, TABLE_MOVES, tableLineMove, type NodePath, type TableNode } from '@openartifactsai/slides-core';
-import { MenuCheckboxItem, MenuItem, MenuSeparator, MenuSubmenu, toast } from '@openartifactsai/ui';
+import { hasHeaderRow, isMergedCell, isTextual, nodeAt, samePath, TABLE_MOVES, tableLineMove, type NodePath, type TableNode } from '@openhandoff/slides-core';
+import { MenuCheckboxItem, MenuItem, MenuSeparator, MenuSubmenu, toast } from '@openhandoff/ui';
 import { useView } from '../../state/view.ts';
 import { cropRefusal } from './crop.ts';
 import { beginCrop } from './crop-session.ts';
@@ -69,11 +69,11 @@ import {
   unmergeTableCells,
 } from '../../services/commands.ts';
 import { cellBox, lineMoves, lineWords } from '../../lib/table-lines.ts';
-import { announce } from '@openartifactsai/editor-kit';
+import { announce } from '@openhandoff/editor-kit';
 import { SlideMenuItems } from '../SlideMenu.tsx';
 import { useStageGesture } from './store.ts';
 import { startScale } from '../../services/scale.ts';
-import { MOD } from '@openartifactsai/editor-kit';
+import { MOD } from '@openhandoff/editor-kit';
 
 
 /** Runs the browser's copy / cut so the document clipboard handlers write the payload. */

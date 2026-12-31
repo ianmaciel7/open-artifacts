@@ -5,7 +5,7 @@
  * Every reader takes the video's id out of `src` again here, so whatever was written there only ever becomes an address
  * on YouTube.
  */
-import { parseVideoUrl, videoWatchUrl, type VideoLink } from '@openartifactsai/protocol/video-links';
+import { parseVideoUrl, videoWatchUrl, type VideoLink } from '@openhandoff/protocol/video-links';
 import { isVideoMime } from './blobs.ts';
 
 export interface HostedVideo {

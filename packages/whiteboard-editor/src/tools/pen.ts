@@ -27,7 +27,7 @@ import {
   straightenPenTail,
   wetStrokeSeed,
   type StrokeElement,
-} from '@openartifactsai/whiteboard-core';
+} from '@openhandoff/whiteboard-core';
 import { SIZE_NAMES, SLOT_ACTIONS, nibAtZoom, penNib, steppedSize, stepsSize } from '../lib/pen-kit.ts';
 import { SWELL, startSwell, steadySwell, swellTo, taperedEnd, type Swell } from '../lib/pen-swell.ts';
 import { smoothedHighlightPoint } from '../lib/highlight-snap.ts';

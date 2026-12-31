@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { attributeValue, elementChildren, parseDcDocument, parseTemplate, type HtmlElement } from '@openartifactsai/dc';
+import { attributeValue, elementChildren, parseDcDocument, parseTemplate, type HtmlElement } from '@openhandoff/dc';
 import { applyOp } from '../src/lib/ops.ts';
 import { budget, evaluate, fill, FormulaError } from '../src/lib/tweaks/formula.ts';
 import { readOffers, readRecipe, readTools, recipeProblem } from '../src/lib/tweaks/check.ts';

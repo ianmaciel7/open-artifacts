@@ -15,7 +15,7 @@ import {
   type SfxRequest,
   type SpeechRequest,
   type TranscriptRequest,
-} from '@openartifactsai/protocol';
+} from '@openhandoff/protocol';
 import { languageTag, pcmToWav, primaryLanguage, segmentsFromTokens, wordsFromCharacters, type TimedToken } from '../audio.ts';
 import { runClips } from '../clips.ts';
 import { MediaFailure } from '../failure.ts';

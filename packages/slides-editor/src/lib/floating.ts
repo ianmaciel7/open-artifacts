@@ -16,7 +16,7 @@
  * All values are client (viewport) pixels.
  */
 
-import { isTextual, nodeAt, rotationOf, type NodePath, type Slide, type SlideNode } from '@openartifactsai/slides-core';
+import { isTextual, nodeAt, rotationOf, type NodePath, type Slide, type SlideNode } from '@openhandoff/slides-core';
 
 /** What the placement needs to know. */
 export interface FloatingLayout {

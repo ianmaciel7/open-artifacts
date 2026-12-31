@@ -14,8 +14,8 @@
  */
 
 import { uiText } from '../i18n/locale.ts';
-import { draftedText, syncedShort } from '@openartifactsai/editor-kit';
-import { isArtifactError, type AgentSendResult } from '@openartifactsai/runtime';
+import { draftedText, syncedShort } from '@openhandoff/editor-kit';
+import { isArtifactError, type AgentSendResult } from '@openhandoff/runtime';
 
 /** Where a request stands. */
 export type AskStatus = 'sending' | 'queued' | 'delivered' | 'working' | 'done' | 'stopped' | 'failed';

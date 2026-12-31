@@ -14,7 +14,7 @@ import { baseNodeViews, clipboardWords } from './node-views.ts';
 import { type EditorActions, docPlugins } from './plugins.ts';
 import { isSuggestionMark } from './schema.ts';
 import { scriptAttributes } from './script.ts';
-import { uiFormat } from '@openartifactsai/ui/language';
+import { uiFormat } from '@openhandoff/ui/language';
 
 /** Once a tab's saving has stopped, what is typed would be lost: the text is no longer editable. */
 const savingGoes = (tab: string) => useDocs.getState().saving[tab] !== 'stopped' && !useDocs.getState().outdated;

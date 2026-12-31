@@ -1,6 +1,6 @@
 /** "Font styles" in the More menu at the foot of the page and in the toolbar's style menu: which part of the doc a font is for, system & web fonts by category, and search. */
-import { ChromeMenuItem, ChromeMenuLabel, ChromeMenuSegments, ChromeMenuSeparator, ChromeSubmenu } from '@openartifactsai/editor-kit/react';
-import type { DocFont } from '@openartifactsai/docs-core';
+import { ChromeMenuItem, ChromeMenuLabel, ChromeMenuSegments, ChromeMenuSeparator, ChromeSubmenu } from '@openhandoff/editor-kit/react';
+import type { DocFont } from '@openhandoff/docs-core';
 import { Search, Type } from 'lucide-react';
 import { Fragment, type KeyboardEvent, type ReactNode, useState } from 'react';
 import { type DocDisplay, useDisplay, useDocs } from '../app/store.ts';
@@ -18,7 +18,7 @@ import {
   webFontChoices,
 } from './font-lists.ts';
 import { ensureWebFontLoaded } from './web-fonts.ts';
-import { uiText, uiLocale } from '@openartifactsai/ui/language';
+import { uiText, uiLocale } from '@openhandoff/ui/language';
 
 type FontKey = 'headingFont' | 'textFont';
 type FontTab = 'all' | 'headings' | 'body';

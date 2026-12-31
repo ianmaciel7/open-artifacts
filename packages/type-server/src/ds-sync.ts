@@ -4,7 +4,7 @@
  * or a deck holds a copy of each of its design systems under
  * `project/ds/<folder>/` and a `designSystems` record in its index
  * (`project/canvas.json`, `project/deck.json`) whose `artifact` names the
- * system the copy came from: its address (`open-artifacts://artifact/<id>`),
+ * system the copy came from: its address (`open-handoff://artifact/<id>`),
  * or, in records written before addresses, its folder. A copy changes only
  * when it is synced, so when the system is edited the copy falls behind with
  * no sign of it. A person can have one synced automatically (`auto-sync.ts`).
@@ -21,7 +21,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { lstatSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
-import { artifactIdOf, artifactUrl, isRefusal, steadily } from '@openartifactsai/protocol';
+import { artifactIdOf, artifactUrl, isRefusal, steadily } from '@openhandoff/protocol';
 import type { CheckFinding, TypeName } from './types.ts';
 
 const FOLDER = /^[a-z0-9][a-z0-9_-]{0,63}$/i;
@@ -113,7 +113,7 @@ export function readRecords(project: string, indexFile: string, strict = false):
   return out;
 }
 
-/** The artifact a record's `artifact` names by address (`open-artifacts://artifact/<id>`), or null (a folder, or nothing). */
+/** The artifact a record's `artifact` names by address (`open-handoff://artifact/<id>`), or null (a folder, or nothing). */
 export function recordArtifactId(artifact: string): string | null {
   return /^[a-z][a-z0-9+.-]*:\/\//i.test(artifact.trim()) ? artifactIdOf(artifact) : null;
 }
@@ -311,7 +311,7 @@ export async function staleCopyFindings(root: string, type: TypeName, resolveSou
     findings.push({
       file: `ds/${diff.namespace}/`,
       level: 'warning',
-      message: `Stale copy: ds/${diff.namespace}/ is behind its source system ${diff.source}: ${parts.join(', ')}. A copy changes only when it is synced: the Theme tab's Sync copies the changed files again, as \`open-artifacts-type-server ds-sync <dir> ${diff.namespace}\` does (add --check to list them).`,
+      message: `Stale copy: ds/${diff.namespace}/ is behind its source system ${diff.source}: ${parts.join(', ')}. A copy changes only when it is synced: the Theme tab's Sync copies the changed files again, as \`open-handoff-type-server ds-sync <dir> ${diff.namespace}\` does (add --check to list them).`,
     });
   }
   return findings;

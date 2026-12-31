@@ -5,7 +5,7 @@
  * side twice a sticker's.
  */
 
-import { DEFAULT_STICKER_SIZE, copyableElementFields, createElementId, isSvgBase64DataUrl, type BoardElement, type ColorScheme, type ImageElement } from '@openartifactsai/whiteboard-core';
+import { DEFAULT_STICKER_SIZE, copyableElementFields, createElementId, isSvgBase64DataUrl, type BoardElement, type ColorScheme, type ImageElement } from '@openhandoff/whiteboard-core';
 import { drawnImagePenFor, drawnImageSrc } from '../export/drawn-svg.ts';
 import type { Point } from './camera.ts';
 

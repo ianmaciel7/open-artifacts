@@ -9,7 +9,7 @@ import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
-import { restrictedEditorCsp, SHELL_PARAMS } from '@openartifactsai/protocol';
+import { restrictedEditorCsp, SHELL_PARAMS } from '@openhandoff/protocol';
 import { createTypeServer, type TypeApiLike, type TypeServer } from '../src/index.ts';
 
 describe('restricted artifacts (made with somebody else’s template)', () => {
@@ -31,7 +31,7 @@ describe('restricted artifacts (made with somebody else’s template)', () => {
   const EDITOR = `index.html?${SHELL_PARAMS.shell}=http://127.0.0.1:1`;
 
   before(async () => {
-    dir = await mkdtemp(join(tmpdir(), 'open-artifacts-restricted-'));
+    dir = await mkdtemp(join(tmpdir(), 'open-handoff-restricted-'));
     const assets = join(dir, 'assets');
     for (const type of ['design', 'design-system', 'whiteboard']) {
       await mkdir(join(assets, 'editors', type), { recursive: true });
@@ -46,7 +46,7 @@ describe('restricted artifacts (made with somebody else’s template)', () => {
       await mkdir(join(assets, folder), { recursive: true });
       await writeFile(join(assets, folder, 'built.js'), '1');
     }
-    await writeFile(join(assets, 'shell/index.html'), '<script>window.boot = /*__OPEN_ARTIFACTS_BOOT__*/null;</script>');
+    await writeFile(join(assets, 'shell/index.html'), '<script>window.boot = /*__OPEN_HANDOFF_BOOT__*/null;</script>');
     await writeFile(join(assets, 'support.js'), '/* runtime */');
     server = createTypeServer({ assetsDir: assets, secret: 'test-secret', idleMs: 0, downloadsDir: join(dir, 'downloads'), daemon });
     await server.listen();
@@ -79,12 +79,12 @@ describe('restricted artifacts (made with somebody else’s template)', () => {
     };
     const none = "default-src 'none'; sandbox";
     assert.deepEqual(await at('/'), [200, none]);
-    for (const path of ['/favicon.ico', '/none/none', '/design/none/project/x', '/_blob/none', '/_open-artifacts/editors/design/assets/none.js']) assert.deepEqual(await at(path), [404, none], path);
-    const [status, policy] = await at('/__open-artifacts/none');
+    for (const path of ['/favicon.ico', '/none/none', '/design/none/project/x', '/_blob/none', '/_open-handoff/editors/design/assets/none.js']) assert.deepEqual(await at(path), [404, none], path);
+    const [status, policy] = await at('/__open-handoff/none');
     assert.ok(status >= 400 && policy?.includes(none), `${status} ${policy}`);
     // A worker's script goes by its own policy, so a built file is refused a frame and nothing else.
-    assert.deepEqual(await at('/_open-artifacts/editors/design/assets/built.js'), [200, "frame-ancestors 'none'"]);
-    assert.deepEqual(await at('/_open-artifacts/shell/assets/built.js'), [200, "frame-ancestors 'none'"]);
+    assert.deepEqual(await at('/_open-handoff/editors/design/assets/built.js'), [200, "frame-ancestors 'none'"]);
+    assert.deepEqual(await at('/_open-handoff/shell/assets/built.js'), [200, "frame-ancestors 'none'"]);
   });
 
   it('no file of it registers as a service worker, which would answer with pages of its own', async () => {

@@ -7,8 +7,8 @@ import { existsSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, describe, it } from 'node:test';
-import type { Viewer } from '@openartifactsai/runtime/capabilities';
-import { WorkspaceDirectory } from '@openartifactsai/protocol/workspace-files';
+import type { Viewer } from '@openhandoff/runtime/capabilities';
+import { WorkspaceDirectory } from '@openhandoff/protocol/workspace-files';
 import { deleteAsset } from '../src/artifact-files.ts';
 import { putDocBlob } from '../src/docs/blobs.ts';
 import { birth, type DocPerson, runCall } from '../src/docs/calls.ts';
@@ -27,7 +27,7 @@ describe('a doc’s files', () => {
   });
 
   function made() {
-    const root = mkdtempSync(join(tmpdir(), 'open-artifacts-docs-files-'));
+    const root = mkdtempSync(join(tmpdir(), 'open-handoff-docs-files-'));
     roots.push(root);
     assert.equal(birth(docDirOf(root), { name: 'Plan', doc: { markdown: '# Plan\n\nWords.\n' } }, person).status, 200);
     const store = DocStore.open(docDirOf(root));

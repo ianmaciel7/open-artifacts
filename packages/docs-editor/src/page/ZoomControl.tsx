@@ -3,8 +3,8 @@
  * keys are the page's or the browser's, Undo and Redo while the text can be edited, Find and replace, and the keyboard
  * shortcuts. While the menu is on the page and the keys are the page's, ⌘= ⌘- ⌘0 zoom the page.
  */
-import { announce } from '@openartifactsai/editor-kit';
-import { ChromeButton, ChromeMenu, ChromeMenuIconItem, ChromeMenuItem, ChromeMenuSeparator, MOD, SHIFT } from '@openartifactsai/editor-kit/react';
+import { announce } from '@openhandoff/editor-kit';
+import { ChromeButton, ChromeMenu, ChromeMenuIconItem, ChromeMenuItem, ChromeMenuSeparator, MOD, SHIFT } from '@openhandoff/editor-kit/react';
 import { ChevronDown, Minus, Plus } from 'lucide-react';
 import { undoDepth, redoDepth } from 'prosemirror-history';
 import { redo, undo } from '../editor/edit-history.ts';
@@ -22,7 +22,7 @@ import { writeDisplay } from './display.ts';
 import { WideTip } from './WideTip.tsx';
 import { toggleShortcuts } from '../topbar/ShortcutsDialog.tsx';
 import { type Zoom, setZoom, setZoomKeysLeft, useZoom, zoomBy, zoomKeyOf, zoomLabel, zoomPercent, zoomStep } from './zoom.ts';
-import { uiText, uiFormat } from '@openartifactsai/ui/language';
+import { uiText, uiFormat } from '@openhandoff/ui/language';
 
 const coarse = (): boolean => globalThis.matchMedia?.('(pointer: coarse)').matches === true;
 

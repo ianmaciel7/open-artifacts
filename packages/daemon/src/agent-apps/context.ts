@@ -1,16 +1,16 @@
 /**
  * Everything the `agents` engine reads from or does to the computer, in one object, so tests give their own: the
- * person's home folder, the environment, the platform, the Open Artifacts home, the runtime folder plugins are
+ * person's home folder, the environment, the platform, the Open Handoff home, the runtime folder plugins are
  * assembled from, where apps and command lines are looked for, how a program is run and a folder copied, the daemon,
  * the harness profiles and the clock.
  *
  * Test-only variables, read by {@link defaultContext} (a Desktop or e2e run on a throwaway HOME):
- *   OPEN_ARTIFACTS_AGENTS_APP_DIRS      the folders `.app` bundles are looked for in (path list; empty: none), instead of
+ *   OPEN_HANDOFF_AGENTS_APP_DIRS      the folders `.app` bundles are looked for in (path list; empty: none), instead of
  *                                       /Applications and ~/Applications
- *   OPEN_ARTIFACTS_AGENTS_BIN_DIRS      the system folders command lines are looked for in (path list; empty: none),
+ *   OPEN_HANDOFF_AGENTS_BIN_DIRS      the system folders command lines are looked for in (path list; empty: none),
  *                                       instead of /opt/homebrew/bin and /usr/local/bin
- *   OPEN_ARTIFACTS_AGENTS_LOGIN_SHELL   `off`: the login shell's PATH is not read
- *   OPEN_ARTIFACTS_AGENTS_RUNTIME       the runtime folder (a built skill folder) plugins are assembled from
+ *   OPEN_HANDOFF_AGENTS_LOGIN_SHELL   `off`: the login shell's PATH is not read
+ *   OPEN_HANDOFF_AGENTS_RUNTIME       the runtime folder (a built skill folder) plugins are assembled from
  */
 
 import { spawn, spawnSync } from 'node:child_process';
@@ -19,11 +19,11 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { delimiter, dirname, isAbsolute, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { stopDaemon } from '@openartifactsai/harness-kit';
+import { stopDaemon } from '@openhandoff/harness-kit';
 import pkg from '../../package.json' with { type: 'json' };
 import { ensureDaemon, ownRuntime } from '../client.ts';
 import { harnessProfile, listProfiles } from '../harness-profiles.ts';
-import { openArtifactsHome } from '../paths.ts';
+import { openHandoffHome } from '../paths.ts';
 import { isAlive } from './daemon-use.ts';
 import { isBatchFile, shimCommand } from './shims.ts';
 
@@ -62,7 +62,7 @@ export interface AgentProfile {
 export interface AgentsContext {
   /** The person's home folder (`~`). */
   userHome: string;
-  /** The Open Artifacts home (`paths.ts`). */
+  /** The Open Handoff home (`paths.ts`). */
   home: string;
   env: NodeJS.ProcessEnv;
   platform: NodeJS.Platform;
@@ -87,8 +87,8 @@ export interface AgentsContext {
 
 /** How long a login shell may take to print its PATH, ms. */
 const LOGIN_SHELL_TIMEOUT_MS = 3000;
-const START = '__OPEN_ARTIFACTS_PATH_START__';
-const END = '__OPEN_ARTIFACTS_PATH_END__';
+const START = '__OPEN_HANDOFF_PATH_START__';
+const END = '__OPEN_HANDOFF_PATH_END__';
 
 let loginPathCache: { value: string | null } | null = null;
 
@@ -99,7 +99,7 @@ let loginPathCache: { value: string | null } | null = null;
 export function readLoginPath(env: NodeJS.ProcessEnv = process.env, platform: NodeJS.Platform = process.platform): string | null {
   if (loginPathCache) return loginPathCache.value;
   let value: string | null = null;
-  if (platform !== 'win32' && env.OPEN_ARTIFACTS_AGENTS_LOGIN_SHELL !== 'off') {
+  if (platform !== 'win32' && env.OPEN_HANDOFF_AGENTS_LOGIN_SHELL !== 'off') {
     const shell = env.SHELL && isAbsolute(env.SHELL) ? env.SHELL : '/bin/sh';
     try {
       const run = spawnSync(shell, ['-ilc', `printf '%s' "${START}$PATH${END}"`], {
@@ -176,18 +176,18 @@ export function folderCopier(platform: NodeJS.Platform, exec: Exec = defaultExec
 }
 
 /**
- * The skill folder this engine assembles plugins from: `$OPEN_ARTIFACTS_AGENTS_RUNTIME`, else the runtime folder of the
- * running build (the skill folder whose `vendor/open-artifacts.mjs` this is), else, from a source checkout, its
- * `skills/open-artifacts/`.
+ * The skill folder this engine assembles plugins from: `$OPEN_HANDOFF_AGENTS_RUNTIME`, else the runtime folder of the
+ * running build (the skill folder whose `vendor/open-handoff.mjs` this is), else, from a source checkout, its
+ * `skills/open-handoff/`.
  */
 export function runtimeFolder(env: NodeJS.ProcessEnv = process.env): string | null {
-  if (env.OPEN_ARTIFACTS_AGENTS_RUNTIME) return resolve(env.OPEN_ARTIFACTS_AGENTS_RUNTIME);
+  if (env.OPEN_HANDOFF_AGENTS_RUNTIME) return resolve(env.OPEN_HANDOFF_AGENTS_RUNTIME);
   const own = ownRuntime();
   if (own.dir) return own.dir;
   const here = fileURLToPath(import.meta.url);
   if (here.endsWith('.ts')) {
-    const checkout = resolve(dirname(here), '..', '..', '..', '..', 'skills', 'open-artifacts');
-    if (existsSync(join(checkout, 'scripts', 'open-artifacts.mjs'))) return checkout;
+    const checkout = resolve(dirname(here), '..', '..', '..', '..', 'skills', 'open-handoff');
+    if (existsSync(join(checkout, 'scripts', 'open-handoff.mjs'))) return checkout;
   }
   return null;
 }
@@ -223,13 +223,13 @@ export function defaultContext(overrides: Partial<AgentsContext> = {}): AgentsCo
   const env = overrides.env ?? process.env;
   const platform = overrides.platform ?? process.platform;
   const userHome = overrides.userHome ?? homedir();
-  const home = overrides.home ?? openArtifactsHome();
+  const home = overrides.home ?? openHandoffHome();
   const exec = overrides.exec ?? defaultExec;
   const runtimeDir = overrides.runtimeDir !== undefined ? overrides.runtimeDir : runtimeFolder(env);
   const appDirs =
-    env.OPEN_ARTIFACTS_AGENTS_APP_DIRS !== undefined ? pathList(env.OPEN_ARTIFACTS_AGENTS_APP_DIRS) : platform === 'darwin' ? ['/Applications', join(userHome, 'Applications')] : [];
+    env.OPEN_HANDOFF_AGENTS_APP_DIRS !== undefined ? pathList(env.OPEN_HANDOFF_AGENTS_APP_DIRS) : platform === 'darwin' ? ['/Applications', join(userHome, 'Applications')] : [];
   const binDirs =
-    env.OPEN_ARTIFACTS_AGENTS_BIN_DIRS !== undefined ? pathList(env.OPEN_ARTIFACTS_AGENTS_BIN_DIRS) : platform === 'win32' ? [] : ['/opt/homebrew/bin', '/usr/local/bin'];
+    env.OPEN_HANDOFF_AGENTS_BIN_DIRS !== undefined ? pathList(env.OPEN_HANDOFF_AGENTS_BIN_DIRS) : platform === 'win32' ? [] : ['/opt/homebrew/bin', '/usr/local/bin'];
   return {
     userHome,
     home,

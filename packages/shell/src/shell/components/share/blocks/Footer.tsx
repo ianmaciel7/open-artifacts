@@ -5,7 +5,7 @@
  * (../CardSettings.tsx); this network's card has them as its footer, which also says its links travel as plain HTTP.
  */
 
-import type { ShareSiteView } from '@openartifactsai/protocol';
+import type { ShareSiteView } from '@openhandoff/protocol';
 import { LoaderCircle } from 'lucide-react';
 import { useContext } from 'react';
 import { t } from '../../../../lib/i18n.ts';

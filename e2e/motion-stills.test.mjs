@@ -99,8 +99,8 @@ describe(`${TYPE} stills without a login keychain`, { skip: skip() }, () => {
     switches = path.join(tools, 'switches.txt');
     run = cli(dir, {
       HOME: tmpDir('motion-stills-home'),
-      OPEN_ARTIFACTS_TYPE_SERVER_HOME: tmpDir('motion-stills-state'),
-      OPEN_ARTIFACTS_USER: 'E2E',
+      OPEN_HANDOFF_TYPE_SERVER_HOME: tmpDir('motion-stills-state'),
+      OPEN_HANDOFF_USER: 'E2E',
       CHROME_PATH: standIn,
       STAND_IN_CHROME: findChrome(),
       STAND_IN_SWITCHES: switches,

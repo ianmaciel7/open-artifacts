@@ -1,4 +1,4 @@
-/** The link card whose page the person is working in (`@openartifactsai/editor-kit/card-in-use` has the rules). */
+/** The link card whose page the person is working in (`@openhandoff/editor-kit/card-in-use` has the rules). */
 
 import { create } from 'zustand';
 

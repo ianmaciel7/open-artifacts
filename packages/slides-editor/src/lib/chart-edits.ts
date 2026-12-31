@@ -24,7 +24,7 @@ import {
   type ChartLegendPosition,
   type ChartSeriesSpec,
   type ChartSpec,
-} from '@openartifactsai/slides-core';
+} from '@openhandoff/slides-core';
 import { partLabelled, withoutWrittenLabels } from './chart-parts.ts';
 
 const isShare = (format: string | undefined): boolean => format?.replace(/"[^"]*"/g, '').includes('%') === true;

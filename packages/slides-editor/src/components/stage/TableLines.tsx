@@ -6,9 +6,9 @@
  */
 
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
-import { hasHeaderRow, indexAfterMove, tableLineCount, type NodePath, type TableNode } from '@openartifactsai/slides-core';
-import { Menu, MenuCheckboxItem, MenuItem, MenuSeparator, Tooltip, cn } from '@openartifactsai/ui';
-import { announce, isApplePlatform } from '@openartifactsai/editor-kit';
+import { hasHeaderRow, indexAfterMove, tableLineCount, type NodePath, type TableNode } from '@openhandoff/slides-core';
+import { Menu, MenuCheckboxItem, MenuItem, MenuSeparator, Tooltip, cn } from '@openhandoff/ui';
+import { announce, isApplePlatform } from '@openhandoff/editor-kit';
 import { useView } from '../../state/view.ts';
 import { deleteTableLines, duplicateSelection, editTable, moveTableLines, pasteIntoCells, pickedLines, setTableHeader, tableAddRefusal, tableRemoveRefusal } from '../../services/commands.ts';
 import { copiedCells, setClipboardRegion } from '../../services/clipboard.ts';
@@ -198,7 +198,7 @@ export function TableLines({ root, path, table, slideId }: { root: HTMLElement; 
       setPick(null);
     };
     const onDown = (event: PointerEvent): void => {
-      if (!live.current.menu && !(event.target as Element).closest?.('[data-open-artifacts-table-line],[data-open-artifacts-format-bar],[data-open-artifacts-properties],[data-base-ui-portal]')) setPick(null);
+      if (!live.current.menu && !(event.target as Element).closest?.('[data-open-handoff-table-line],[data-open-handoff-format-bar],[data-open-handoff-properties],[data-base-ui-portal]')) setPick(null);
     };
     const listening = new AbortController();
     doc.addEventListener('keydown', onKey, { capture: true, signal: listening.signal });
@@ -308,7 +308,7 @@ export function TableLines({ root, path, table, slideId }: { root: HTMLElement; 
       <button
         type="button"
         tabIndex={-1}
-        data-open-artifacts-table-line={axis}
+        data-open-handoff-table-line={axis}
         aria-label={lineWords.name(row)}
         aria-haspopup="menu"
         aria-expanded={menu?.axis === axis}
@@ -345,18 +345,18 @@ export function TableLines({ root, path, table, slideId }: { root: HTMLElement; 
       {runs.map(([first, last]) => {
         const [start] = span(pick!.axis, first);
         const [lastStart, lastSize] = span(pick!.axis, last);
-        return <div key={`pick:${first}`} data-open-artifacts-table-lines-picked="" className="absolute bg-accent/15" style={band(pick!.axis, start, lastStart + lastSize - start)} />;
+        return <div key={`pick:${first}`} data-open-handoff-table-lines-picked="" className="absolute bg-accent/15" style={band(pick!.axis, start, lastStart + lastSize - start)} />;
       })}
       {markAxis
         ? lineRuns(markLine).map(([first, last]) => {
             const [start] = span(markAxis, first);
             const [lastStart, lastSize] = span(markAxis, last);
-            return <div key={`mark:${first}`} data-open-artifacts-table-line-mark="" className="absolute bg-accent/10 ring-1 ring-accent ring-inset" style={band(markAxis, start, lastStart + lastSize - start)} />;
+            return <div key={`mark:${first}`} data-open-handoff-table-line-mark="" className="absolute bg-accent/10 ring-1 ring-accent ring-inset" style={band(markAxis, start, lastStart + lastSize - start)} />;
           })
         : null}
       {drag?.edge !== undefined ? (
         <div
-          data-open-artifacts-table-drop-line=""
+          data-open-handoff-table-drop-line=""
           className="absolute bg-accent"
           style={drag.axis === 'row' ? { left: -4, top: (edges.row[drag.edge] ?? 0) - 1, width: width + 8, height: 2 } : { top: -4, left: (edges.column[drag.edge] ?? 0) - 1, height: height + 8, width: 2 }}
         />

@@ -5,7 +5,7 @@
  */
 
 import { create } from 'zustand';
-import type { FontSlot, MissingFont, RecoloredColor } from '@openartifactsai/motion-core';
+import type { FontSlot, MissingFont, RecoloredColor } from '@openhandoff/motion-core';
 
 /** Films whose previews are kept, at most. */
 export const STYLE_CACHE_LIMIT = 20;

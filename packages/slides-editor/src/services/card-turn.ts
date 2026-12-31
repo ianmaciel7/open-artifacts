@@ -1,7 +1,7 @@
 /** Keeps a live frame and the link of its card at the same place (`lib/card-turn.ts` has the rules). */
 
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
-import { isLocked, updateNodeAt, type NodePath } from '@openartifactsai/slides-core';
+import { isLocked, updateNodeAt, type NodePath } from '@openhandoff/slides-core';
 import { uiText } from '../i18n/locale.ts';
 import { deckAt, frameMove, frameVisit, isSlidePlace, turnedFrom, type FrameVisit } from '../lib/card-turn.ts';
 import { bareAddress, cardAt, isCard } from '../lib/cards.ts';
@@ -16,7 +16,7 @@ export function deckTurned(frame: HTMLIFrameElement, visit: FrameVisit, { path, 
   const link = deckAt(visit, place, href);
   const { current, presenting } = useView.getState();
   if (link === undefined || presenting || document.activeElement !== frame) return;
-  if (frame.closest<HTMLElement>('[data-open-artifacts-stage] [data-open-artifacts-slide]')?.dataset.openArtifactsSlide !== current) return;
+  if (frame.closest<HTMLElement>('[data-open-handoff-stage] [data-open-handoff-slide]')?.dataset.openHandoffSlide !== current) return;
   const slide = editableEntry(current)?.slide;
   if (!slide || isLocked(slide, path) || cardAt(slide, path)?.artifact.href !== href) return;
   const label = uiText('Turn deck');
@@ -56,8 +56,8 @@ export function useFramePlace(url: string | undefined, card: FramedCard, also: (
     visit.current = here;
     const onMessage = (event: MessageEvent): void => {
       if (event.source !== frame.contentWindow || event.origin !== origin) return;
-      const said = event.data as { openArtifacts?: unknown; hash?: unknown } | null;
-      if (said?.openArtifacts === 'embed_turn' && isSlidePlace(said.hash)) deckTurned(frame, here, latest.current, said.hash);
+      const said = event.data as { openHandoff?: unknown; hash?: unknown } | null;
+      if (said?.openHandoff === 'embed_turn' && isSlidePlace(said.hash)) deckTurned(frame, here, latest.current, said.hash);
     };
     window.addEventListener('message', onMessage);
     return () => {

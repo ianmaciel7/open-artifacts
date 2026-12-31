@@ -5,7 +5,7 @@
  */
 
 import { useMemo } from 'react';
-import type { ColorSwatch } from '@openartifactsai/ui';
+import type { ColorSwatch } from '@openhandoff/ui';
 import {
   clampLoadedFontWeight,
   filmTextSizes,
@@ -22,8 +22,8 @@ import {
   type TextAlign,
   type TextSizeName,
   type TextSizeStyle,
-} from '@openartifactsai/motion-core';
-import type { AskedLook, LayerRow, OwnTextStyle } from '@openartifactsai/motion-stage/protocol';
+} from '@openhandoff/motion-core';
+import type { AskedLook, LayerRow, OwnTextStyle } from '@openhandoff/motion-stage/protocol';
 import { useFilmSize } from '../player/StageView.tsx';
 import { useFilm } from '../stores/film.ts';
 import { countsIn, isSetByHand, useFilmSwatches, useRetouchState } from './AppearanceGroup.tsx';

@@ -4,7 +4,7 @@
  */
 
 import { playableUrl, originalFile } from '../footage/files.ts';
-import { BLOB_REFERENCE_PATTERN } from '@openartifactsai/motion-core';
+import { BLOB_REFERENCE_PATTERN } from '@openhandoff/motion-core';
 
 const MAX_KEPT = 200;
 const kept = new Map<string, Promise<ArrayBuffer | null>>();

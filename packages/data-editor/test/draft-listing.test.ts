@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
-import type { DbCapability, DbChangeEvent, DbListing } from '@openartifactsai/runtime';
+import type { DbCapability, DbChangeEvent, DbListing } from '@openhandoff/runtime';
 import { readCollections } from '../src/state/draft-listing.ts';
 
 const path = 'drafts/a/files/index.html';

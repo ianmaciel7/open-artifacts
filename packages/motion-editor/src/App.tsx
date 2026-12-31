@@ -1,8 +1,8 @@
 import { videoFlags } from './host/flags.ts';
 import { useEffect, useRef, type ReactElement } from 'react';
 import { LoaderCircle } from 'lucide-react';
-import { keepPageScale } from '@openartifactsai/editor-kit';
-import { Announcer } from '@openartifactsai/editor-kit/react';
+import { keepPageScale } from '@openhandoff/editor-kit';
+import { Announcer } from '@openhandoff/editor-kit/react';
 import { FilmAllComments } from './comments/CommentPages.tsx';
 import { useAppPhase } from './app/start.ts';
 import { OPEN_FAILED, OPENING } from './app/words.ts';

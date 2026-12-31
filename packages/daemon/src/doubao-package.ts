@@ -1,10 +1,10 @@
 /**
- * The Open Artifacts plugin for Doubao Work (豆包工作) as the ZIP a person uploads there (`open-artifacts-doubao.zip`),
+ * The Open Handoff plugin for Doubao Work (豆包工作) as the ZIP a person uploads there (`open-handoff-doubao.zip`),
  * and the checks it has to pass first.
  *
  * Doubao's personal plugins carry skills only: hooks and the app module are refused at upload, a CLI connector
  * (`com.doubao/cli.json`) is dropped, and MCP servers must be remote HTTPS ones. So the plugin is a light skill: a
- * SKILL.md rendered for the `doubao` harness, its guides (`reference/new-template.md`, `reference/new-type.md`), and a launcher (`scripts/open-artifacts.mjs`,
+ * SKILL.md rendered for the `doubao` harness, its guides (`reference/new-template.md`, `reference/new-type.md`), and a launcher (`scripts/open-handoff.mjs`,
  * `plugins/doubao/src/`) that finds or downloads the runtime and runs it. The package's limits, as Doubao states them
  * (and as measured): the ZIP at most 16 MB with at most 1024 entries, no file over 2 MB; `plugin.json`'s `name` of 1–64
  * lowercase letters, digits, `-` and `.`; its `extensions["com.doubao"]` display texts (`{ "zh": …, "en": … }`) and an
@@ -13,17 +13,17 @@
  * `metadata.display_description`. Sizes are counted in decimal units (1 MB = 1 000 000 bytes), the stricter reading.
  *
  * Used by the build (`scripts/plugin-wrappers.mjs` renders the SKILL.md with {@link doubaoSkillFile};
- * `scripts/build-plugins.mjs` writes `dist/plugins/open-artifacts-doubao.zip` with {@link writeDoubaoZip} and fails on
+ * `scripts/build-plugins.mjs` writes `dist/plugins/open-handoff-doubao.zip` with {@link writeDoubaoZip} and fails on
  * any problem), and meant for the command line, to zip the plugin a runtime carries (`vendor/agent-plugins/doubao/`)
  * the same way.
  */
 
 import { posix } from 'node:path';
-import { unpackEntrySync, zipEntries, type ZipEntry } from '@openartifactsai/server-sdk/zip';
+import { unpackEntrySync, zipEntries, type ZipEntry } from '@openhandoff/server-sdk/zip';
 import { isLinkEntry, isPlainEntryPath, pluginZipBytes, saveZip } from './plugin-zip.ts';
 
 /** The file name of the package. */
-export const DOUBAO_ZIP_NAME = 'open-artifacts-doubao.zip';
+export const DOUBAO_ZIP_NAME = 'open-handoff-doubao.zip';
 
 /** Doubao's limits on a plugin package (bytes in decimal units, lengths in Unicode code points). */
 export const DOUBAO_LIMITS = Object.freeze({
@@ -40,11 +40,11 @@ export const DOUBAO_LIMITS = Object.freeze({
 });
 
 /** How the light skill's SKILL.md tells the agent to run the launcher: quoted, as Doubao's skill folder has a space. */
-export const DOUBAO_CLI = 'node "<skill>/scripts/open-artifacts.mjs"';
+export const DOUBAO_CLI = 'node "<skill>/scripts/open-handoff.mjs"';
 
 /** The skill's `description`, which Doubao reads to choose it: Chinese first, with the English words people use too. */
 export const DOUBAO_SKILL_DESCRIPTION =
-  '做要长期保留、修改、评论或导出的作品时用：PPT/幻灯片/演示文稿，设计稿/海报/界面/落地页，白板/流程图/头脑风暴，数据看板/报表，文档/方案/报告/纪要，表格，动画短片。作品存成本机文件夹，在浏览器里打开，能直接改、评论、导出。Open Artifacts: slides, deck, design, mockup, poster, whiteboard, flowchart, dashboard, report, doc, spreadsheet, motion. 只看一次的回答、解释、代码，或点名要的文件格式（如 .docx、.xlsx）不用。';
+  '做要长期保留、修改、评论或导出的作品时用：PPT/幻灯片/演示文稿，设计稿/海报/界面/落地页，白板/流程图/头脑风暴，数据看板/报表，文档/方案/报告/纪要，表格，动画短片。作品存成本机文件夹，在浏览器里打开，能直接改、评论、导出。Open Handoff: slides, deck, design, mockup, poster, whiteboard, flowchart, dashboard, report, doc, spreadsheet, motion. 只看一次的回答、解释、代码，或点名要的文件格式（如 .docx、.xlsx）不用。';
 
 /** What Doubao shows the person about the skill. */
 export const DOUBAO_SKILL_DISPLAY_DESCRIPTION = '在本机做幻灯片、设计稿、白板、数据看板、文档和动画短片，在浏览器里查看、修改、评论和导出。';
@@ -52,7 +52,7 @@ export const DOUBAO_SKILL_DISPLAY_DESCRIPTION = '在本机做幻灯片、设计�
 /** The section the light skill adds before its list of types: what the launcher does on first use, and how to check it. */
 const LAUNCHER_SECTION = `## When the command line does not start
 
-The first call on a computer downloads the Open Artifacts runtime this skill runs on (once, tens of MB), and prints how
+The first call on a computer downloads the Open Handoff runtime this skill runs on (once, tens of MB), and prints how
 it goes on stderr: let it finish. \`${DOUBAO_CLI} runtime-path\` prints which runtime runs and its version, without
 downloading anything. When the download fails or is refused, tell the person what the command printed: it says how to
 install the runtime by hand.`;
@@ -67,7 +67,7 @@ const length = (text: string): number => [...text].length;
  * in other skills (`skillFileKey` reads it there too). Throws when the description is too long.
  */
 export function doubaoSkillFile(options: { body: string; version: string; name?: string }): string {
-  const name = options.name ?? 'open-artifacts';
+  const name = options.name ?? 'open-handoff';
   if (length(DOUBAO_SKILL_DESCRIPTION) > DOUBAO_LIMITS.skillDescription) {
     throw new Error(`The Doubao skill's description is ${length(DOUBAO_SKILL_DESCRIPTION)} characters, more than ${DOUBAO_LIMITS.skillDescription}.`);
   }
@@ -79,9 +79,9 @@ export function doubaoSkillFile(options: { body: string; version: string; name?:
     `name: ${name}`,
     `description: ${JSON.stringify(DOUBAO_SKILL_DESCRIPTION)}`,
     'metadata:',
-    '  display_name: Open Artifacts',
+    '  display_name: Open Handoff',
     `  display_description: ${JSON.stringify(DOUBAO_SKILL_DISPLAY_DESCRIPTION)}`,
-    `  generated-by: open-artifacts ${options.version}`,
+    `  generated-by: open-handoff ${options.version}`,
     '---',
     '',
     `${withLauncher}\n`,

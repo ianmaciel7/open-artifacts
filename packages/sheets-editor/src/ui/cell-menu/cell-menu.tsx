@@ -109,7 +109,7 @@ import { MERGE_TOOL_ICONS } from '../search-menu/bar-commands.tsx';
 import type { TouchGuardKey } from '../../kit/touch-open-guard.ts';
 import type { IconName } from '../../kit/icon.tsx';
 import type { LayerFinalFocus } from '../repeated-key-guards.tsx';
-import type { SortDirection } from '@openartifactsai/sheets-core';
+import type { SortDirection } from '@openhandoff/sheets-core';
 import type { MenuCommand, RememberedCommand, SearchableCommand } from '../search-menu/matching.ts';
 import type { CommandsUnderHeading } from '../search-menu/command-groups.ts';
 import type { ConditionalFormatsActedIn, GroupLevelChosen, SheetChange } from '../../state/event-reducer.ts';

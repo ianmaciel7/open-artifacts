@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""A host in Python that reaches Open Artifacts through `open-artifacts harness --stdio` (standard library only,
+"""A host in Python that reaches Open Handoff through `open-handoff harness --stdio` (standard library only,
 Python 3.9 or later).
 
-    python3 main.py [--harness example-stdio] [--workspace DIR] [--session ID] [--type TYPE] [--cli "open-artifacts"] [--once]
+    python3 main.py [--harness example-stdio] [--workspace DIR] [--session ID] [--type TYPE] [--cli "open-handoff"] [--once]
 
 It spawns the bridge, says hello, attaches one session, lists the tools, makes an artifact with quickstart and
 publish (which shows it through `host.open`), then answers the daemon until stopped: `wake.deliver` when the person
@@ -44,7 +44,7 @@ def main():
     parser.add_argument("--workspace", default=os.getcwd(), help="the session's folder")
     parser.add_argument("--session", default="py-1", help="the session id")
     parser.add_argument("--type", default=None, help="the artifact type to make (default: the one quickstart answers for \"document\")")
-    parser.add_argument("--cli", default=os.environ.get("OPEN_ARTIFACTS_CLI", "open-artifacts"), help="how to run open-artifacts, e.g. \"npx @openartifactsai/cli\"")
+    parser.add_argument("--cli", default=os.environ.get("OPEN_HANDOFF_CLI", "open-handoff"), help="how to run open-handoff, e.g. \"npx @openhandoff/cli\"")
     parser.add_argument("--once", action="store_true", help="stop after the first wake")
     args = parser.parse_args()
 
@@ -106,7 +106,7 @@ def main():
                 peer.closed.wait(1.0)
         answered["ok"] = host.woken.is_set() or not args.once
     except RpcError as error:
-        raise SystemExit("open-artifacts: %s%s" % (error, "\n  %s" % error.fix if error.fix else ""))
+        raise SystemExit("open-handoff: %s%s" % (error, "\n  %s" % error.fix if error.fix else ""))
     except KeyboardInterrupt:
         pass
     finally:

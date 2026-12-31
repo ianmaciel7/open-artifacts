@@ -6,7 +6,7 @@
  * it instead: each site is a tab there). "New type" opens its form, which offers "Make a template" (describe it in a
  * sentence, for an agent: gallery/MakeTemplate.tsx) for a template.
  */
-import type { TypesProject, TypesResponse, TypeView } from '@openartifactsai/protocol';
+import type { TypesProject, TypesResponse, TypeView } from '@openhandoff/protocol';
 import { useEffect, useState } from 'react';
 import { Dialog } from '../components/Dialog.tsx';
 import { Icon, ICON, TypeIcon, typeStyle } from '../look.tsx';

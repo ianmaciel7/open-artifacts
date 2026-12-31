@@ -1,7 +1,7 @@
 /** The messages between the page and the video worker: one job per worker, answered by progress and then one outcome. */
 
 import type { VideoFileFacts, VideoPartProblem } from './problem.ts';
-import type { RecordingEncoding } from '@openartifactsai/motion-core';
+import type { RecordingEncoding } from '@openhandoff/motion-core';
 
 export type VideoJob =
   /** `longest`: the size is the one the clip shows longest (recordings can change size partway). */

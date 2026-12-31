@@ -7,7 +7,7 @@
  * (`SITES_ROUTES`), which refuse a caller inside an agent's session: sharing stays the person's click. The host hears
  * of each change through `PageEnv.sitesChanged`.
  */
-import { LOCAL_SITE, OFFICIAL_SITE, type SiteProbe, type SiteSignInResult, type SiteSignInStart, type SitesView, type SiteView, type SyncMode } from '@openartifactsai/protocol';
+import { LOCAL_SITE, OFFICIAL_SITE, type SiteProbe, type SiteSignInResult, type SiteSignInStart, type SitesView, type SiteView, type SyncMode } from '@openhandoff/protocol';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Dialog } from '../components/Dialog.tsx';
 import { Menu } from '../components/Menu.tsx';

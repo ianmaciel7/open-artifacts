@@ -1,4 +1,4 @@
-import type { FilmSeconds, PlaySeconds, ScoreData } from '@openartifactsai/motion-core';
+import type { FilmSeconds, PlaySeconds, ScoreData } from '@openhandoff/motion-core';
 import type { RenderMode, StageMeta } from '../protocol.ts';
 import type { CaptionLayer } from './captions.ts';
 import type { LaidLayer } from './laid/layer.ts';

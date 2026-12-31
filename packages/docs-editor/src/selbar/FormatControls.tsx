@@ -10,13 +10,13 @@ import {
   ChromeMenuSeparator,
   type ChromeSide,
   ToolButton,
-} from '@openartifactsai/editor-kit/react';
+} from '@openhandoff/editor-kit/react';
 import { Braces, Eraser, Link, Link2, List, ListCollapse, ListOrdered, ListTodo } from 'lucide-react';
 import type { Command } from 'prosemirror-state';
-import { colorParts, themeSwatches } from '@openartifactsai/docs-core';
-import { announce } from '@openartifactsai/editor-kit';
+import { colorParts, themeSwatches } from '@openhandoff/docs-core';
+import { announce } from '@openhandoff/editor-kit';
 import { type ReactElement, type ReactNode, useRef, useState } from 'react';
-import { uiText } from '@openartifactsai/ui/language';
+import { uiText } from '@openhandoff/ui/language';
 import {
   type ListKind,
   canClearFormatting,

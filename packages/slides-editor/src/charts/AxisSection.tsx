@@ -1,7 +1,7 @@
 /** One axis of a chart: its title, its numbers and where they start and end. */
 
 import type { ReactNode } from 'react';
-import { chartIsFunnel, chartIsRadar, type ChartSpec } from '@openartifactsai/slides-core';
+import { chartIsFunnel, chartIsRadar, type ChartSpec } from '@openhandoff/slides-core';
 import { CommitInput, NumberInput, Row, Section, SelectInput, SwitchInput } from '../components/properties/kit.tsx';
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { axisFactor, numberFormats, rightSampleNumber, type ChartAxisName } from '../lib/chart-edits.ts';

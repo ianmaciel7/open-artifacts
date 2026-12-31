@@ -15,7 +15,7 @@
 
 import { forwardRef, useCallback, useEffect, useId, useImperativeHandle, useLayoutEffect, useRef, useState, type CSSProperties, type FocusEvent as ReactFocusEvent, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode, type WheelEvent as ReactWheelEvent } from 'react';
 import { flushSync } from 'react-dom';
-import { cn } from '@openartifactsai/ui';
+import { cn } from '@openhandoff/ui';
 import {
   EDGE_ANIMATION_MS, EDGE_CLOSE_DELAY_MS, EDGE_DOOR_LEFT, EDGE_DOOR_REACH, EDGE_EASING, EDGE_LINE_STEP, EDGE_LINE_THICKNESS, EDGE_LINES_LEFT, EDGE_MOVE_SLOP,
   EDGE_NEAR_REACH, EDGE_OPEN_DELAY_MS, EDGE_OPEN_FROM_END_DELAY_MS, EMPTY_EDGE_LAYOUT,

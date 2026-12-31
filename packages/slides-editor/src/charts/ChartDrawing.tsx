@@ -1,7 +1,7 @@
 /** Draws a chart into the room its padding leaves. */
 
 import { useMemo, type CSSProperties, type ReactNode, type RefObject } from 'react';
-import { renderChartSvg, type ChartLook, type ChartSpec, type RenderedChart } from '@openartifactsai/slides-core';
+import { renderChartSvg, type ChartLook, type ChartSpec, type RenderedChart } from '@openhandoff/slides-core';
 import { chartTextWidth, useFontLoads } from './text-width.ts';
 
 export interface ChartDrawingProps {

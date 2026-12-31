@@ -1,7 +1,7 @@
 /** One series of a chart, or one value of it: its color, its label and how it is drawn. */
 
 import { useState, type ReactNode } from 'react';
-import { chartIsDense, chartIsRound, chartRowName } from '@openartifactsai/slides-core';
+import { chartIsDense, chartIsRound, chartRowName } from '@openhandoff/slides-core';
 import { ColorRow } from '../components/properties/ColorField.tsx';
 import { Row, Section, SelectInput, SwitchInput } from '../components/properties/kit.tsx';
 import { uiText } from '../i18n/locale.ts';

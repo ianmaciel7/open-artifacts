@@ -1,6 +1,6 @@
 /** When closing the find bar puts the focus back where it was. */
 
-import { pathKey, type NodePath } from '@openartifactsai/slides-core';
+import { pathKey, type NodePath } from '@openhandoff/slides-core';
 import type { ViewMode } from '../state/view.ts';
 
 /** What the person was on: the slide on stage and what is selected there. */

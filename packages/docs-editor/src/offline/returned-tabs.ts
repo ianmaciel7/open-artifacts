@@ -1,6 +1,6 @@
 /** Tells the person that a tab they deleted is back, and whose offline edits brought it. */
-import { toast } from '@openartifactsai/ui';
-import { uiText } from '@openartifactsai/ui/language';
+import { toast } from '@openhandoff/ui';
+import { uiText } from '@openhandoff/ui/language';
 import { docClient } from '../app/doc-client.ts';
 import { showTab } from '../app/start.ts';
 import { getDocs, useDocs } from '../app/store.ts';

@@ -1,5 +1,5 @@
 /**
- * `@openartifactsai/harness-kit/embed`: browser code that puts an artifact's Shell page, or the library's home page,
+ * `@openhandoff/harness-kit/embed`: browser code that puts an artifact's Shell page, or the library's home page,
  * into an agent app's own UI. No Node imports: it runs in the app's renderer (a web page, an Electron or Tauri view).
  *
  * Two ways to show an artifact:
@@ -40,23 +40,7 @@
  * with {@link withLanguage}, so that its first load is in that language.
  */
 
-import {
-  HOST_PROTOCOL,
-  MAX_HOST_DESTINATIONS,
-  adoptLegacyEnvelope,
-  currentArtifactsUrl,
-  languageTagOf,
-  shellToHostOf,
-  withLanguage,
-  withLegacyEnvelope,
-  type ChromeSaved,
-  type HostCaps,
-  type HostDestination,
-  type HostLibraryFilter,
-  type HostTheme,
-  type HostToShell,
-  type ShellToHost,
-} from '@openartifactsai/protocol';
+import { HOST_PROTOCOL, MAX_HOST_DESTINATIONS, languageTagOf, shellToHostOf, withLanguage, type ChromeSaved, type HostCaps, type HostDestination, type HostLibraryFilter, type HostTheme, type HostToShell, type ShellToHost } from '@openhandoff/protocol';
 
 export { withLanguage };
 export type { ChromeSaved, HostDestination, HostTheme, HostToShell, ShellToHost };
@@ -95,7 +79,7 @@ export interface EmbedModelNotice {
 
 /** A top-level view that ended with the connection it was opened on ({@link EmbedArtifactOptions.onViewEnded}). */
 export interface EmbedViewEnded {
-  /** `open-artifacts://artifact/<id>`, or `null` when its Shell never said hello. */
+  /** `open-handoff://artifact/<id>`, or `null` when its Shell never said hello. */
   artifact: string | null;
   /** The last place the Shell reported, to show again with `goto`, or `null`. */
   place: string | null;
@@ -134,7 +118,7 @@ export interface EmbedTransport {
 
 /** The artifact a Shell said hello for. */
 export interface EmbedReadyInfo {
-  /** `open-artifacts://artifact/<id>`. */
+  /** `open-handoff://artifact/<id>`. */
   artifact: string;
   id: string;
   title: string;
@@ -183,7 +167,7 @@ export interface EmbedArtifactOptions {
   shown?: boolean;
   /**
    * The language the app speaks (a BCP 47 tag, `zh-Hans`): the toolbar, the editor and the notices follow it, over the
-   * person's Open Artifacts setting and the browser's; where they have no words in it they are in English. Left out:
+   * person's Open Handoff setting and the browser's; where they have no words in it they are in English. Left out:
    * the page keeps its own. Tell a switch with {@link EmbeddedArtifact.setLanguage}. A runtime that knows it lists the
    * feature `embed.language`; an older one shows only the editor in it, in a frame.
    */
@@ -354,8 +338,8 @@ export function embedArtifact(target: EmbedFrame | EmbedTransport, options: Embe
 
   const send = (command: HostToShell): void => {
     if (stopped) return;
-    // Both envelope keys: a Shell (or, for a view, a daemon) from before the rename reads `openArtifact`.
-    const message = withLegacyEnvelope(command);
+    // Both envelope keys: a Shell (or, for a view, a daemon) from before the rename reads `openHandoff`.
+    const message = command;
     if (frame) frame.contentWindow?.postMessage(message, shellOrigin!);
     else void Promise.resolve(transport!.send(message)).catch(report);
   };
@@ -368,7 +352,7 @@ export function embedArtifact(target: EmbedFrame | EmbedTransport, options: Embe
     if (options.home) caps.home = true;
     if (options.onOpenBrowser) caps.browser = true;
     return {
-      openArtifacts: 'host_hello',
+      openHandoff: 'host_hello',
       caps,
       protocol: HOST_PROTOCOL,
       ...(options.agentName ? { agentName: options.agentName } : {}),
@@ -400,7 +384,7 @@ export function embedArtifact(target: EmbedFrame | EmbedTransport, options: Embe
   const onShellMessage = (raw: unknown): void => {
     const message: ShellToHost | null = shellToHostOf(raw);
     if (!message || stopped) return;
-    switch (message.openArtifacts) {
+    switch (message.openHandoff) {
       case 'shell_hello':
         info = { artifact: message.artifact, id: message.id, title: message.title, type: message.type, version: message.version, protocol: message.protocol };
         helloed = true;
@@ -409,11 +393,11 @@ export function embedArtifact(target: EmbedFrame | EmbedTransport, options: Embe
         break;
       case 'shell_ready': {
         accepted = true;
-        if (asked) send({ openArtifacts: 'goto', hash: asked });
+        if (asked) send({ openHandoff: 'goto', hash: asked });
         asked = null;
         // A top-level view's hello may have come before the host listened: what `shell_ready` says is enough.
-        // A Shell from before the rename says `open-artifact://artifact/<id>`.
-        info ??= { artifact: message.artifact, id: currentArtifactsUrl(message.artifact).replace(/^open-artifacts:\/\/artifact\//, ''), title: '', type: '', version: '', protocol: HOST_PROTOCOL };
+        // A Shell from before the rename says `open-handoff://artifact/<id>`.
+        info ??= { artifact: message.artifact, id: message.artifact.replace(/^open-handoff:\/\/artifact\//, ''), title: '', type: '', version: '', protocol: HOST_PROTOCOL };
         const ready = info;
         safely(() => options.onReady?.(ready));
         resolveReady(ready);
@@ -467,12 +451,12 @@ export function embedArtifact(target: EmbedFrame | EmbedTransport, options: Embe
         break;
       }
       case 'model_use': {
-        const { openArtifacts: _kind, ...use } = message;
+        const { openHandoff: _kind, ...use } = message;
         safely(() => options.onModelUse?.(use));
         break;
       }
       case 'model_notice': {
-        const { openArtifacts: _kind, ...notice } = message;
+        const { openHandoff: _kind, ...notice } = message;
         safely(() => options.onModelNotice?.(notice));
         break;
       }
@@ -508,7 +492,7 @@ export function embedArtifact(target: EmbedFrame | EmbedTransport, options: Embe
     ready,
     goto(hash) {
       if (typeof hash !== 'string' || !hash) return;
-      if (accepted) send({ openArtifacts: 'goto', hash });
+      if (accepted) send({ openHandoff: 'goto', hash });
       else asked = hash;
     },
     setTheme(next) {
@@ -571,10 +555,10 @@ export interface EmbedLibraryOptions {
   /** The language the app speaks, as {@link EmbedArtifactOptions.language}; the page's Settings then offer no language of their own. */
   language?: string;
   /** Show this artifact (sets caps `artifacts`: the page sends it instead of navigating). */
-  onOpenArtifact?(artifact: LibraryArtifact): void;
+  onOpenHandoff?(artifact: LibraryArtifact): void;
   /**
    * The person started a template from its form: put `message` into the conversation the page is shown beside, in their
-   * name; `onOpenArtifact` got the artifact just before. With both, the form starts it in that conversation and offers
+   * name; `onOpenHandoff` got the artifact just before. With both, the form starts it in that conversation and offers
    * no other agent (caps `message`). Leave it out where no conversation is beside the page.
    */
   onMessage?(message: string, artifact: LibraryArtifact): void;
@@ -626,13 +610,13 @@ export function embedLibrary(iframe: EmbedFrame, options: EmbedLibraryOptions = 
   const hello = (): HostToShell => {
     const caps: HostCaps = {};
     if (options.onOpenSession || options.onNewSession) caps.sessions = true;
-    if (options.onOpenArtifact) caps.artifacts = true;
-    if (options.onOpenArtifact && options.onMessage) caps.message = true;
+    if (options.onOpenHandoff) caps.artifacts = true;
+    if (options.onOpenHandoff && options.onMessage) caps.message = true;
     const library: HostLibraryFilter = {};
     if (options.harness) library.harness = options.harness;
     if (options.workspace) library.workspace = options.workspace;
     return {
-      openArtifacts: 'host_hello',
+      openHandoff: 'host_hello',
       caps,
       protocol: HOST_PROTOCOL,
       ...(options.harness ? { harness: options.harness } : {}),
@@ -643,8 +627,8 @@ export function embedLibrary(iframe: EmbedFrame, options: EmbedLibraryOptions = 
     };
   };
   const send = (message: HostToShell): void => {
-    // Both envelope keys: a home page from before the rename reads `openArtifact`.
-    if (!stopped) iframe.contentWindow?.postMessage(withLegacyEnvelope(message), origin);
+    // Both envelope keys: a home page from before the rename reads `openHandoff`.
+    if (!stopped) iframe.contentWindow?.postMessage(message, origin);
   };
   const safely = (run: () => void): void => {
     try {
@@ -660,10 +644,10 @@ export function embedLibrary(iframe: EmbedFrame, options: EmbedLibraryOptions = 
 
   const onMessage = (event: MessageEvent): void => {
     if (stopped || event.source !== iframe.contentWindow || event.origin !== origin) return;
-    // A home page from before the rename says `openArtifact` only.
-    const data = adoptLegacyEnvelope(event.data) as Record<string, unknown> | null;
+    // A home page from before the rename says `openHandoff` only.
+    const data = event.data as Record<string, unknown> | null;
     if (!data || typeof data !== 'object') return;
-    switch (data.openArtifacts) {
+    switch (data.openHandoff) {
       case 'home_hello':
         helloed = true;
         send(hello());
@@ -671,10 +655,10 @@ export function embedLibrary(iframe: EmbedFrame, options: EmbedLibraryOptions = 
       case 'home_ready':
         safely(() => options.onReady?.());
         break;
-      case 'open_artifact': {
+      case 'open_handoff': {
         const artifact: LibraryArtifact = { url: text(data.url, 200), id: text(data.id, 100), title: text(data.title, 500), type: text(data.type, 100) };
         if (!artifact.url) break;
-        safely(() => options.onOpenArtifact?.(artifact));
+        safely(() => options.onOpenHandoff?.(artifact));
         const message = text(data.message, 8000);
         if (message) safely(() => options.onMessage?.(message, artifact));
         break;

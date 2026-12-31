@@ -10,7 +10,7 @@
  */
 
 import { readFile } from 'node:fs/promises';
-import { sendProviderOf, type SendErrorCode } from '@openartifactsai/protocol';
+import { sendProviderOf, type SendErrorCode } from '@openhandoff/protocol';
 import { SendFailure, type SendContext, type SendJob, type SendOutcome, type SendProvider, type SendSignIn, type SendTokens } from '../provider.ts';
 import { ask, isObject, isWebAddress, objectOf, originOf, pause, said, textOf, uncertain, upstream, UPLOAD_MS, type Answer, type Ask } from './http.ts';
 
@@ -21,7 +21,7 @@ const DOC_TYPE = 'application/vnd.google-apps.document';
 /** The largest Word file Google turns into a doc. */
 const FILE_BYTES = 50 * 1024 * 1024;
 /** In place of the service's own addresses, on this computer only. */
-const TEST_URL = 'OPEN_ARTIFACTS_SEND_GOOGLE_URL';
+const TEST_URL = 'OPEN_HANDOFF_SEND_GOOGLE_URL';
 
 const api = (): string => originOf('https://www.googleapis.com', TEST_URL);
 const oauth = (): string => originOf('https://oauth2.googleapis.com', TEST_URL);

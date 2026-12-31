@@ -8,8 +8,8 @@
  * siblings last first; siblings in the flow keep their reading order.
  */
 
-import type { CanvasNote } from '@openartifactsai/design-core';
-import { elementChildren, type HtmlElement } from '@openartifactsai/dc';
+import type { CanvasNote } from '@openhandoff/design-core';
+import { elementChildren, type HtmlElement } from '@openhandoff/dc';
 
 /** Whether an element is positioned out of the flow. */
 export type Positioned = (element: HtmlElement) => boolean;

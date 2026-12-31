@@ -4,8 +4,8 @@
  */
 
 import { uiText } from '../i18n/locale.ts';
-import { escapeText, SUPPORT_SCRIPT_TAG, type StylePatch } from '@openartifactsai/dc';
-import type { Rect } from '@openartifactsai/design-core';
+import { escapeText, SUPPORT_SCRIPT_TAG, type StylePatch } from '@openhandoff/dc';
+import type { Rect } from '@openhandoff/design-core';
 import { pixels } from './layout-write-back.ts';
 
 /** A piece's title: its element's tag, capitalised (`Div`, `Img`). */

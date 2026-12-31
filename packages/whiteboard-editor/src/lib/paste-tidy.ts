@@ -7,7 +7,7 @@
  * tool's private data) refused.
  */
 
-import { clipboardTextIsFileNames, decodeHtmlEntities, htmlPieces, htmlWithTablesAsLines, lonePictureHtml, ownClipboardHtml } from '@openartifactsai/whiteboard-core';
+import { clipboardTextIsFileNames, decodeHtmlEntities, htmlPieces, htmlWithTablesAsLines, lonePictureHtml, ownClipboardHtml } from '@openhandoff/whiteboard-core';
 import { isImageFile } from './media.ts';
 import { isPastedFileName, namedByDevice } from './picture-names.ts';
 

@@ -2,7 +2,7 @@
 
 [English](hosting-azure.md)
 
-**做完以后**，你会在 [Azure Container Apps](https://learn.microsoft.com/azure/container-apps/) 上有一个 Open Artifacts
+**做完以后**，你会在 [Azure Container Apps](https://learn.microsoft.com/azure/container-apps/) 上有一个 Open Handoff
 站点，除了设置没有别的要照看：没有虚拟机，也没有不能丢的磁盘。账号、分享和标题放在 Azure Database for PostgreSQL，作品放在
 Azure Blob Storage，两边都能恢复到之前的某个时刻。站点用托管标识登录这两个服务，所以根本不存在它们的密码或密钥。
 
@@ -44,17 +44,17 @@ Azurite（微软的 Blob Storage 模拟器），两边都走 TLS，用托管标�
 ### 1. 构建镜像
 
 ```bash
-az group create --name open-artifacts --location westeurope
+az group create --name open-handoff --location westeurope
 ```
 
 ```bash
-az acr create --resource-group open-artifacts --name <registry> --sku Basic --role-assignment-mode rbac
+az acr create --resource-group open-handoff --name <registry> --sku Basic --role-assignment-mode rbac
 ```
 
 在克隆的根目录运行，标签里写上版本号：
 
 ```bash
-az acr build --registry <registry> --image open-artifacts-host:0.40.5 --file Dockerfile .
+az acr build --registry <registry> --image open-handoff-host:0.40.5 --file Dockerfile .
 ```
 
 **未运行。** 镜像仓库的名字在整个 Azure 里唯一，只能用字母和数字。用免费额度的订阅不能在镜像仓库里构建，改用 Docker 构建后
@@ -90,10 +90,10 @@ node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'
 在克隆的旁边（不要放在里面）写一个 `site.bicepparam`，填上你的值：
 
 ```bicep
-using 'open-artifacts/deploy/azure/open-artifacts-host.bicep'
+using 'open-handoff/deploy/azure/open-handoff-host.bicep'
 
 param registry = '<registry>'
-param image = 'open-artifacts-host:0.40.5'
+param image = 'open-handoff-host:0.40.5'
 param appHost = 'artifacts.example.com'
 param contentHost = '{id}.example.net'
 // 密钥从 shell 里来，不写进这个文件。
@@ -109,7 +109,7 @@ param settings = [
 在 shell 里设好这三个变量，然后部署：
 
 ```bash
-az deployment group create --resource-group open-artifacts --parameters site.bicepparam
+az deployment group create --resource-group open-handoff --parameters site.bicepparam
 ```
 
 **未运行。** 数据库花的时间最长。第一次如果拉不到镜像，再部署一次：新角色可能要几分钟才生效
@@ -121,16 +121,16 @@ az deployment group create --resource-group open-artifacts --parameters site.bic
 ### 4. 登录
 
 ```bash
-curl https://artifacts.example.com/__open-artifacts/health
+curl https://artifacts.example.com/__open-handoff/health
 ```
 
-**预期：** `{"openArtifacts":1,"version":"…"}`。如果还带着 `"standby":true`，说明它还在等另一个站点进程结束。然后打开
+**预期：** `{"openHandoff":1,"version":"…"}`。如果还带着 `"standby":true`，说明它还在等另一个站点进程结束。然后打开
 `https://artifacts.example.com/auth/sign-in`，用 owner key 登录。
 
 没有回答的话，看日志：
 
 ```bash
-az containerapp logs show --resource-group open-artifacts --name open-artifacts --container host --tail 50
+az containerapp logs show --resource-group open-handoff --name open-handoff --container host --tail 50
 ```
 
 有 `Active on postgres://…` 一行，说明数据库让它进去了。站点访问不到存储时会说明原因并退出；Azure 让新角色生效可能要几分钟，
@@ -154,7 +154,7 @@ Entra ID 登录时：
 1. 注册应用。命令会打印它的 id，即 `<appId>`：
 
    ```bash
-   az ad app create --display-name "Open Artifacts" --sign-in-audience AzureADMyOrg --web-redirect-uris https://artifacts.example.com/auth/oidc:entra/callback --query appId --output tsv
+   az ad app create --display-name "Open Handoff" --sign-in-audience AzureADMyOrg --web-redirect-uris https://artifacts.example.com/auth/oidc:entra/callback --query appId --output tsv
    ```
 
 2. 想按群组分享，就让登录带上群组：
@@ -215,32 +215,32 @@ Azure 会先启动新容器，再停旧容器，而同一时间只能有一个�
 1. 停掉站点。第一条命令显示正在运行的修订版的名字：
 
    ```bash
-   az containerapp revision list --resource-group open-artifacts --name open-artifacts --output table
+   az containerapp revision list --resource-group open-handoff --name open-handoff --output table
    ```
 
    ```bash
-   az containerapp revision deactivate --resource-group open-artifacts --revision <revision>
+   az containerapp revision deactivate --resource-group open-handoff --revision <revision>
    ```
 
 2. 原地恢复作品：
 
    ```bash
-   az storage blob restore --resource-group open-artifacts --account-name <storageAccount> --time-to-restore 2026-12-24T08:00:00Z --blob-range artifacts artifacts-0
+   az storage blob restore --resource-group open-handoff --account-name <storageAccount> --time-to-restore 2026-12-24T08:00:00Z --blob-range artifacts artifacts-0
    ```
 
 3. 恢复数据库。Azure 会据此新建一台服务器：
 
    ```bash
-   az postgres flexible-server restore --resource-group open-artifacts --name <newServer> --source-server <server> --restore-time 2026-12-24T08:00:00Z
+   az postgres flexible-server restore --resource-group open-handoff --name <newServer> --source-server <server> --restore-time 2026-12-24T08:00:00Z
    ```
 
    新服务器没有防火墙规则。加上允许 Azure 访问的那条：
 
    ```bash
-   az postgres flexible-server firewall-rule create --resource-group open-artifacts --server-name <newServer> --name azure --start-ip-address 0.0.0.0 --end-ip-address 0.0.0.0
+   az postgres flexible-server firewall-rule create --resource-group open-handoff --server-name <newServer> --name azure --start-ip-address 0.0.0.0 --end-ip-address 0.0.0.0
    ```
 
-   在门户的 **Authentication** 里确认 Microsoft Entra 登录是打开的，并且标识 `open-artifacts` 是管理员：微软没有说明恢复会不会
+   在门户的 **Authentication** 里确认 Microsoft Entra 登录是打开的，并且标识 `open-handoff` 是管理员：微软没有说明恢复会不会
    保留这些。
 4. 在 `site.bicepparam` 里加上 `param databaseHost = '<newServer>.postgres.database.azure.com'`，再部署一次。这会启动一个新的
    站点进程。
@@ -262,11 +262,11 @@ Azure 会先启动新容器，再停旧容器，而同一时间只能有一个�
 大家可以在页面上导出自己的作品。先看看组里有什么：
 
 ```bash
-az resource list --resource-group open-artifacts --output table
+az resource list --resource-group open-handoff --output table
 ```
 
 ```bash
-az group delete --name open-artifacts
+az group delete --name open-handoff
 ```
 
 再删掉不在这个资源组里的东西：Cloudflare 上的隧道和两条 DNS 记录；如果注册过应用，还有应用注册

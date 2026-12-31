@@ -10,8 +10,8 @@
  */
 
 import { flushSync } from 'react-dom';
-import { focusAnnotateToolbar } from '@openartifactsai/editor-kit';
-import { isComposingKey, toastsTakeKey } from '@openartifactsai/ui';
+import { focusAnnotateToolbar } from '@openhandoff/editor-kit';
+import { isComposingKey, toastsTakeKey } from '@openhandoff/ui';
 import { activeEditor, focusEditor } from '../components/TextEditor.tsx';
 import { NO_LANDING_ATTRIBUTE, ROW_ATTRIBUTE } from '../lib/focus-landing.ts';
 import { FOCUS_REGIONS, escapesToStage, regionsToTry, thumbsTakeDelete, walkOf, type FocusRegion, type RegionStep, type ToastVisit } from '../lib/focus-regions.ts';
@@ -22,25 +22,25 @@ import { setClipboardRegion } from './clipboard.ts';
 import { useComments } from './comments.ts';
 
 /** A field of a popup that holds words Enter would keep: walking away keeps them. */
-const UNSAVED = '[data-open-artifacts-unsaved]';
+const UNSAVED = '[data-open-handoff-unsaved]';
 
-const THUMBS = '[data-open-artifacts-thumbs]';
+const THUMBS = '[data-open-handoff-thumbs]';
 const COMMENT_TOOLS = '[data-annotate-toolbar]';
 const TOAST_COLUMN = '[data-toast-viewport]';
 const TOAST = '[data-toast]:not([data-ending-style])';
 
 /** What each region is on the page. A popup's own format controls are not the strip. */
 const ROOTS: Record<FocusRegion, string> = {
-  start: '[data-open-artifacts-start-card]',
-  notice: '[data-open-artifacts-banners]',
-  stage: '[data-open-artifacts-stage], [data-open-artifacts-grid-columns], [data-open-artifacts-canvas-engine]',
-  format: '[data-open-artifacts-format-bar]:not([data-base-ui-portal] *)',
-  foot: `[data-open-artifacts-foot-row], ${COMMENT_TOOLS}`,
-  end: '[data-open-artifacts-end-row]',
-  pager: '[data-open-artifacts-pager]',
+  start: '[data-open-handoff-start-card]',
+  notice: '[data-open-handoff-banners]',
+  stage: '[data-open-handoff-stage], [data-open-handoff-grid-columns], [data-open-handoff-canvas-engine]',
+  format: '[data-open-handoff-format-bar]:not([data-base-ui-portal] *)',
+  foot: `[data-open-handoff-foot-row], ${COMMENT_TOOLS}`,
+  end: '[data-open-handoff-end-row]',
+  pager: '[data-open-handoff-pager]',
   thumbs: '[data-rail-position]',
   edge: '[data-slide-edge-lines]',
-  panel: '[data-open-artifacts-properties]',
+  panel: '[data-open-handoff-properties]',
   toasts: TOAST_COLUMN,
 };
 const ANY_ROOT = Object.values(ROOTS).join(', ');

@@ -4,7 +4,7 @@
  * kept on this page only: a reload lets them go.
  */
 import { create } from 'zustand';
-import { uiText, uiFormat } from '@openartifactsai/ui/language';
+import { uiText, uiFormat } from '@openhandoff/ui/language';
 
 export interface KeptWords {
   id: number;

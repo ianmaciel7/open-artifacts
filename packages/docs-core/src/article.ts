@@ -16,8 +16,8 @@
  *
  * It runs in the type server and in the browser: no Node or DOM APIs.
  */
-import { sha256Hex } from '@openartifactsai/live-store';
-import { ARTICLE_PICTURE_SCHEME, ARTICLE_VIDEO_SCHEME, type SendNote } from '@openartifactsai/protocol/send';
+import { sha256Hex } from '@openhandoff/live-store';
+import { ARTICLE_PICTURE_SCHEME, ARTICLE_VIDEO_SCHEME, type SendNote } from '@openhandoff/protocol/send';
 import { imageInfo, isVideoMime, type PictureCrop, validPictureSize } from './blobs.ts';
 import { mediaLabel } from './chip-text.ts';
 import { isContents } from './contents.ts';

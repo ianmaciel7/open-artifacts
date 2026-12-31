@@ -6,8 +6,8 @@
  * only half a second after it shows, and only its own buttons or Escape close it (Escape: not answered).
  */
 
-import type { DeviceConsentUnit } from '@openartifactsai/protocol';
-import { Button, Dialog, SwitchInput } from '@openartifactsai/ui';
+import type { DeviceConsentUnit } from '@openhandoff/protocol';
+import { Button, Dialog, SwitchInput } from '@openhandoff/ui';
 import { useEffect, useRef, useState } from 'react';
 import { locale, t, type MessageKey } from '../../lib/i18n.ts';
 import { useDialogFocus } from '../page-inert.ts';

@@ -1,6 +1,6 @@
-import type { DashboardPosition } from '@openartifactsai/data-core';
-import { createPresenceSender } from '@openartifactsai/editor-kit';
-import type { RoomCapability } from '@openartifactsai/runtime';
+import type { DashboardPosition } from '@openhandoff/data-core';
+import { createPresenceSender } from '@openhandoff/editor-kit';
+import type { RoomCapability } from '@openhandoff/runtime';
 import { getScrollContainer } from '../edit/pieces.ts';
 import { openPanel, panelsIn } from '../page/tabs.ts';
 import type { Tour } from './visitors.ts';

@@ -3,8 +3,8 @@
  * drag starts, and the styles each step of it writes.
  */
 
-import { attributeValue, type HtmlElement, type TemplateModel } from '@openartifactsai/dc';
-import type { Rect } from '@openartifactsai/design-core';
+import { attributeValue, type HtmlElement, type TemplateModel } from '@openhandoff/dc';
+import type { Rect } from '@openhandoff/design-core';
 
 import { dragKeepsRatio, elementRatio, KEEP_RATIO_ATTRIBUTE, parseKeepRatio, ratioLocked } from './keep-ratio.ts';
 import { placedPx } from './placed-px.ts';

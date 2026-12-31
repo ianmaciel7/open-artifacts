@@ -1,5 +1,5 @@
 
-import { elementsWithinBox, orderElementsForReading, type BoardElement, type ElementMeasures } from '@openartifactsai/whiteboard-core';
+import { elementsWithinBox, orderElementsForReading, type BoardElement, type ElementMeasures } from '@openhandoff/whiteboard-core';
 
 export interface Entrance {
   id: string;

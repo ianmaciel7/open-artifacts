@@ -4,7 +4,7 @@
  *
  * ```
  * {
- *   "format": "open-artifacts-whiteboard",
+ *   "format": "open-handoff-whiteboard",
  *   "version": 1,
  *   "title": "Retro",
  *   "url": "https://…",          optional: where the board lives
@@ -29,10 +29,10 @@ import { FIRST_PAGE_ID, isPageId, type PageId } from './pages.ts';
 import { ARROW_HEAD_KINDS, SHAPE_KINDS, TEXT_ALIGNMENTS, isStrokeBrush, type ArrowHeadKind, type Board, type BoardElement, type ShapeKind, type StrokeBrush, type TextAlign } from './schema.ts';
 
 /** The `format` marker of a board file. */
-export const BOARD_FILE_FORMAT = 'open-artifacts-whiteboard';
+export const BOARD_FILE_FORMAT = 'open-handoff-whiteboard';
 
 /** {@link BOARD_FILE_FORMAT} before the rename: files downloaded from 0.22 or earlier say this, and still import. */
-export const LEGACY_BOARD_FILE_FORMAT = 'open-artifact-whiteboard';
+export const LEGACY_BOARD_FILE_FORMAT = 'open-handoff-whiteboard';
 
 /** The current board file version. */
 export const BOARD_FILE_VERSION = 1;

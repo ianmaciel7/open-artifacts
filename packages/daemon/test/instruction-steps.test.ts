@@ -26,7 +26,7 @@ describe('commands', () => {
     assert.deepEqual(steps('```\nsudo rm -rf /tmp/x\nplain words\n```').commands, ['sudo rm -rf /tmp/x']);
   });
   test('are not names, code in other languages, or our own check', () => {
-    assert.deepEqual(steps('Use `node`, Claude 3.7, `Node 22`, `Open the page`.\n```js\nconst go = [1];\n];\n```\n`open-artifacts check <dir>`').commands, []);
+    assert.deepEqual(steps('Use `node`, Claude 3.7, `Node 22`, `Open the page`.\n```js\nconst go = [1];\n];\n```\n`open-handoff check <dir>`').commands, []);
   });
 });
 

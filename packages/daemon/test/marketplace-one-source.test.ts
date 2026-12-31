@@ -6,7 +6,7 @@ import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { dirname, join } from 'node:path';
 import { after, afterEach, before, beforeEach, describe, test } from 'node:test';
-import type { EmbeddingHost, OpenArtifactsSettings } from '@openartifactsai/protocol';
+import type { EmbeddingHost, OpenHandoffSettings } from '@openhandoff/protocol';
 import { embeddingHost } from '../src/embedding-host.ts';
 import { marketplaceBuild } from '../src/marketplace-build.ts';
 import { fetchLimited, Marketplaces } from '../src/marketplaces.ts';
@@ -17,14 +17,14 @@ import { packType } from '../src/type-packages.ts';
 import { TypeRegistry } from '../src/types.ts';
 
 /**
- * `marketplaces.sameSourceOnly` of an app that carries Open Artifacts: whatever a marketplace lists, only its own origin
+ * `marketplaces.sameSourceOnly` of an app that carries Open Handoff: whatever a marketplace lists, only its own origin
  * is asked, for its list, its pictures and its packages. Two servers of this computer stand for the marketplace and for
  * everywhere else (another repository on GitHub too); what counts is that the second hears nothing.
  */
 
 /** A folder served at its paths; `moved` answers a path with a redirect. Remembers what it was asked. */
 class Site {
-  readonly root = tempDir('open-artifacts-one-source-');
+  readonly root = tempDir('open-handoff-one-source-');
   readonly asked: string[] = [];
   readonly moved = new Map<string, string>();
   private server!: Server;
@@ -62,7 +62,7 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR
 const COMMIT = 'a'.repeat(40);
 const own = new Site();
 const other = new Site();
-const github = { api: process.env.OPEN_ARTIFACTS_GITHUB_API, raw: process.env.OPEN_ARTIFACTS_GITHUB_RAW };
+const github = { api: process.env.OPEN_HANDOFF_GITHUB_API, raw: process.env.OPEN_HANDOFF_GITHUB_RAW };
 
 function template(dir: string, slug: string): string {
   for (const [path, text] of Object.entries({
@@ -83,15 +83,15 @@ function setHost(marketplaces: EmbeddingHost['marketplaces'] | null): void {
   embeddingHost({ fresh: true });
 }
 
-const settings = (): OpenArtifactsSettings => ({ ...loadSettings(), marketplaces: { shop: { source: { source: 'url', url: `${own.origin}/marketplace.json` } } } });
+const settings = (): OpenHandoffSettings => ({ ...loadSettings(), marketplaces: { shop: { source: { source: 'url', url: `${own.origin}/marketplace.json` } } } });
 const shop = (): Marketplaces => new Marketplaces({ settings });
 const forget = (): void => rmSync(files.marketplaces(), { recursive: true, force: true });
 const why = async (work: Promise<unknown>): Promise<string> => work.then(() => 'done', (error: Error & { code?: string }) => `${error.code}: ${error.message}`);
 
 before(async () => {
   await Promise.all([own.start(), other.start()]);
-  process.env.OPEN_ARTIFACTS_GITHUB_API = `${other.origin}/api`;
-  process.env.OPEN_ARTIFACTS_GITHUB_RAW = `${other.origin}/raw`;
+  process.env.OPEN_HANDOFF_GITHUB_API = `${other.origin}/api`;
+  process.env.OPEN_HANDOFF_GITHUB_RAW = `${other.origin}/raw`;
   template(join(own.root, 'types', 'inside'), 'inside');
   // Another repository's folder, as GitHub's raw files answer it, and a package at an address.
   template(join(other.root, 'raw', 'some', 'repo', COMMIT, 'far'), 'far');
@@ -105,7 +105,7 @@ before(async () => {
 after(() => {
   own.close();
   other.close();
-  for (const [name, value] of [['OPEN_ARTIFACTS_GITHUB_API', github.api], ['OPEN_ARTIFACTS_GITHUB_RAW', github.raw]] as const) {
+  for (const [name, value] of [['OPEN_HANDOFF_GITHUB_API', github.api], ['OPEN_HANDOFF_GITHUB_RAW', github.raw]] as const) {
     if (value === undefined) delete process.env[name];
     else process.env[name] = value;
   }
@@ -214,7 +214,7 @@ test('the website is not asked for install counts', async () => {
     settings: () => ({}),
     version: '1.0.0',
     log: () => undefined,
-    env: () => ({ OPEN_ARTIFACTS_STATISTICS_ENDPOINT: other.origin }),
+    env: () => ({ OPEN_HANDOFF_STATISTICS_ENDPOINT: other.origin }),
     fetcher: async () => {
       asked++;
       return new Response('{}');

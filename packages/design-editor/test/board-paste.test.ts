@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { parseDcDocument } from '@openartifactsai/dc';
+import { parseDcDocument } from '@openhandoff/dc';
 import { staticBoards, systemPayload } from '../src/lib/board-paste.ts';
 import { clipboardData, type ObjectsPayload } from '../src/lib/clipboard-data.ts';
 import { newBoardSource } from '../src/lib/frame.ts';

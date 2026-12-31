@@ -1,7 +1,7 @@
 import { uiText } from '../i18n/labels.ts';
 import { useEffect, useId, useRef, useState, type ReactElement } from 'react';
 import { Camera, Mic, NotebookPen } from 'lucide-react';
-import { Button, MenuItem, toast, isComposingKey } from '@openartifactsai/ui';
+import { Button, MenuItem, toast, isComposingKey } from '@openhandoff/ui';
 import {
   cleanScript,
   inScriptScene,
@@ -12,7 +12,7 @@ import {
   scriptSpace,
   writeScript,
   type LaidPart,
-} from '@openartifactsai/motion-core';
+} from '@openhandoff/motion-core';
 import { sendAgentRequest } from '../agent/send.ts';
 import { CaptionPreference } from '../captions/CaptionSwitch.tsx';
 import { useComments } from '../comments/comments.ts';

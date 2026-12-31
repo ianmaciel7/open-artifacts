@@ -4,8 +4,8 @@
  */
 
 import { uiText } from '../i18n/locale.ts';
-import { attributeValue, parseStyle, styleMap, type HtmlElement, type StylePatch } from '@openartifactsai/dc';
-import type { CanvasNote, NoteCss } from '@openartifactsai/design-core';
+import { attributeValue, parseStyle, styleMap, type HtmlElement, type StylePatch } from '@openhandoff/dc';
+import type { CanvasNote, NoteCss } from '@openhandoff/design-core';
 import { hasCssBorder } from './note-look.ts';
 import { readAlignment, splitShorthand } from './border-align.ts';
 

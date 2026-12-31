@@ -8,8 +8,8 @@ import { ALL_FORMATS, BlobSource, Conversion, Input, type ConversionAudioOptions
 import {
   EncoderSilent, defaultTracks, firstAudioCodec, installCodecFixes, longestShownSize,
   placeFrame, placeSound, releaseToneMappers, standardRangeStep, watchForSilence,
-} from '@openartifactsai/editor-kit/video-codecs';
-import { VIDEO_ENCODE_AUDIO_BITRATE, looksLikeVideoFile, type RecordingEncoding, type VideoEncodePlan } from '@openartifactsai/motion-core';
+} from '@openhandoff/editor-kit/video-codecs';
+import { VIDEO_ENCODE_AUDIO_BITRATE, looksLikeVideoFile, type RecordingEncoding, type VideoEncodePlan } from '@openhandoff/motion-core';
 import { supportsEncoderAttempt } from '../video/attempts.ts';
 import { encodePart, encodeRecording, prepareConversion, probeClipEncoder, type PartEncoder, type PartEncoding } from './codec-fallback.ts';
 import { replaceVoice } from './voice-media.ts';

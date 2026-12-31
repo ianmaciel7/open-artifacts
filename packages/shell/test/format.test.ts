@@ -93,7 +93,7 @@ describe('i18n', () => {
     assert.equal(translate('pt-BR', 'pubAddressPlaceholder'), example);
     assert.ok(translate('pt-BR', 'pubHostInvalid').includes(example));
     for (const key of ['siteTypesYouMayPublish', 'siteTypeDelistedManage'] as const) {
-      assert.ok(translate('pt-BR', key).includes('open-artifacts types publish'), key);
+      assert.ok(translate('pt-BR', key).includes('open-handoff types publish'), key);
     }
   });
 });

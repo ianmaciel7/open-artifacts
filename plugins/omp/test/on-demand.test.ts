@@ -9,9 +9,9 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, it } from 'node:test';
-import { startFakeDaemon } from '@openartifactsai/harness-kit/testing';
-import { AGENT_PROMPT, ENTRY_TOOL, onDemandPrompt, shortToolDefinitions, TOOL_DEFINITIONS, type ToolDefinition } from '@openartifactsai/protocol';
-import { openArtifacts, type OpenArtifactsOmpOptions } from '../src/extension.ts';
+import { startFakeDaemon } from '@openhandoff/harness-kit/testing';
+import { AGENT_PROMPT, ENTRY_TOOL, onDemandPrompt, shortToolDefinitions, TOOL_DEFINITIONS, type ToolDefinition } from '@openhandoff/protocol';
+import { openHandoff, type OpenHandoffOmpOptions } from '../src/extension.ts';
 import { GIVEN_ENTRY } from '../src/on-demand.ts';
 import type { OmpCommand, OmpContext, OmpExtensionAPI, OmpSessionEntry, OmpTool } from '../src/omp.ts';
 
@@ -105,8 +105,8 @@ function ompSession({ only, exclude = [], branch: past = [], older = false }: Se
     branch: () => branch,
     setActive: (names: string[]) => (active = [...names]),
     setIdle: (value: boolean) => (idle = value),
-    async start(options: OpenArtifactsOmpOptions = {}) {
-      openArtifacts({ home: tempDir('oa-omp-home-'), runtime: null, skillsDir: null, ...options })(api);
+    async start(options: OpenHandoffOmpOptions = {}) {
+      openHandoff({ home: tempDir('oa-omp-home-'), runtime: null, skillsDir: null, ...options })(api);
       cleanup.push(() => emit('session_shutdown', { reason: 'quit' }));
       await emit('session_start', { reason: 'startup' });
       return this;
@@ -149,7 +149,7 @@ describe('omp: the tools on demand', () => {
     const omp = await ompSession().start();
     await omp.say('Hello');
     const answer = await omp.call(ENTRY_TOOL);
-    assert.match(answer, /^This session has the Open Artifacts tools now \(Artifact, ArtifactData, ArtifactComments\)/);
+    assert.match(answer, /^This session has the Open Handoff tools now \(Artifact, ArtifactData, ArtifactComments\)/);
     assert.ok(answer.endsWith(`\n\n${AGENT_PROMPT}`));
     assert.deepEqual(omp.request().tools, [...OWN, ENTRY_TOOL, ...OURS]);
     // The instructions are not said twice, by the prompt or by another call.
@@ -164,16 +164,16 @@ describe('omp: the tools on demand', () => {
 
   it('has the tools and their instructions in the same request as an address, the command or a comment', async () => {
     // From the first message there is nothing to add, so nothing to call.
-    assert.deepEqual(await (await ompSession().start()).say('Take over open-artifacts://artifact/a1'), { tools: [...OWN, ...OURS], prompt: AGENT_PROMPT });
+    assert.deepEqual(await (await ompSession().start()).say('Take over open-handoff://artifact/a1'), { tools: [...OWN, ...OURS], prompt: AGENT_PROMPT });
     const later = await ompSession().start();
     await later.say('Hello');
-    assert.deepEqual(await later.say('Take over open-artifacts://artifact/a1'), { tools: [...OWN, ENTRY_TOOL, ...OURS], prompt: AGENT_PROMPT });
+    assert.deepEqual(await later.say('Take over open-handoff://artifact/a1'), { tools: [...OWN, ENTRY_TOOL, ...OURS], prompt: AGENT_PROMPT });
 
     const asked = await ompSession().start();
-    await asked.commands.get('open-artifacts')!.handler('slides about Q3', asked.ctx);
+    await asked.commands.get('open-handoff')!.handler('slides about Q3', asked.ctx);
     await new Promise((done) => setTimeout(done, 10));
     assert.equal(asked.sent.length, 1);
-    assert.match(asked.sent[0]!.text, /\n\n\/open-artifacts slides about Q3$/);
+    assert.match(asked.sent[0]!.text, /\n\n\/open-handoff slides about Q3$/);
     assert.deepEqual(asked.sent[0]!.active, [...OWN, ...OURS]);
 
     const daemon = await startFakeDaemon();
@@ -190,7 +190,7 @@ describe('omp: the tools on demand', () => {
 
   it('gives the tools to a model that reads the skill by itself', async () => {
     const skillsDir = tempDir('oa-omp-skills-');
-    for (const path of ['skill://open-artifacts', join(skillsDir, 'open-artifacts', 'SKILL.md')]) {
+    for (const path of ['skill://open-handoff', join(skillsDir, 'open-handoff', 'SKILL.md')]) {
       const omp = await ompSession().start({ skillsDir });
       await omp.say('Make a deck');
       await omp.emit('tool_result', { toolName: 'read', input: { path: 'README.md' }, isError: false });
@@ -216,7 +216,7 @@ describe('omp: the tools on demand', () => {
 
   it('starts over with /new in place, and gives them back with /resume', async () => {
     const omp = await ompSession().start();
-    await omp.say('open-artifacts://artifact/a1');
+    await omp.say('open-handoff://artifact/a1');
     const history = [...omp.branch()];
     await omp.change('omp-session-2');
     assert.deepEqual(await omp.say('Hello'), { tools: [...OWN, ENTRY_TOOL], prompt: SHORT });
@@ -226,7 +226,7 @@ describe('omp: the tools on demand', () => {
 
   it('keeps to the tools the person, the agent or another extension chose', async () => {
     // Without the artifact tools there is nothing to say, and nothing to call.
-    for (const only of [['read'], ['read', 'bash']]) assert.deepEqual(await (await ompSession({ only }).start()).say('open-artifacts://artifact/a1'), { tools: only, prompt: undefined });
+    for (const only of [['read'], ['read', 'bash']]) assert.deepEqual(await (await ompSession({ only }).start()).say('open-handoff://artifact/a1'), { tools: only, prompt: undefined });
     // Named: from the start, and the text about those alone; still there in the next session.
     const named = await ompSession({ only: ['read', 'Artifact'] }).start();
     const first = await named.say('Hello');
@@ -244,7 +244,7 @@ describe('omp: the tools on demand', () => {
     // Another extension's set (a plan mode) stays as it chose it.
     const planning = await ompSession().start();
     planning.setActive(['read']);
-    assert.deepEqual(await planning.say('open-artifacts://artifact/a1'), { tools: ['read'], prompt: undefined });
+    assert.deepEqual(await planning.say('open-handoff://artifact/a1'), { tools: ['read'], prompt: undefined });
   });
 
   it('registers the tools with the short texts, and the whole ones with loading: always', async () => {
@@ -283,11 +283,11 @@ describe('omp: the tools on demand', () => {
     const older = await ompSession({ older: true }).start();
     assert.deepEqual(await older.say('Hello'), whole);
     assert.deepEqual(older.described(), shortToolDefinitions(TOOL_DEFINITIONS).map((tool) => tool.description));
-    process.env.OPEN_ARTIFACTS_LOADING = 'always';
+    process.env.OPEN_HANDOFF_LOADING = 'always';
     try {
       assert.deepEqual(await (await ompSession().start()).say('Hello'), whole);
     } finally {
-      delete process.env.OPEN_ARTIFACTS_LOADING;
+      delete process.env.OPEN_HANDOFF_LOADING;
     }
   });
 });

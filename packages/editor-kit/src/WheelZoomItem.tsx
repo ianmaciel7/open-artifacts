@@ -4,7 +4,7 @@
  */
 
 import { useSyncExternalStore, type ReactNode } from 'react';
-import { useControlLabels } from '@openartifactsai/ui';
+import { useControlLabels } from '@openhandoff/ui';
 import { ChromeMenuItem } from './chrome.tsx';
 import { MOD } from './keys.ts';
 import { onWheelZoomsChange, setWheelZooms, wheelZooms } from './wheel-zoom.ts';

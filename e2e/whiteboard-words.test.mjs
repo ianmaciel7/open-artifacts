@@ -30,7 +30,7 @@ const shot = screenshots();
 describe('whiteboard text and tables', { skip: skipFor('whiteboard') || browserOff || !findChrome() }, () => {
   let run, browser;
   before(async () => {
-    run = cli(install(typePath('whiteboard')).dir, { HOME: tmpDir('writing-home'), OPEN_ARTIFACTS_TYPE_SERVER_HOME: tmpDir('writing-state') });
+    run = cli(install(typePath('whiteboard')).dir, { HOME: tmpDir('writing-home'), OPEN_HANDOFF_TYPE_SERVER_HOME: tmpDir('writing-state') });
     browser = await launch({ width: 1240, height: 840 });
     await browser.downloadsTo(tmpDir('writing-downloads'));
   });
@@ -54,7 +54,7 @@ describe('whiteboard text and tables', { skip: skipFor('whiteboard') || browserO
     });
     const ready = boardShown(query('#wb-card'));
     const entry = new URL(url);
-    if (exportFiles) entry.searchParams.set('open_artifacts_bench', '1');
+    if (exportFiles) entry.searchParams.set('open_handoff_bench', '1');
     page = touch ? await browser.load('about:blank') : await browser.load(entry.href, { ready });
     if (touch) {
       await page.cdp('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
@@ -247,7 +247,7 @@ describe('whiteboard text and tables', { skip: skipFor('whiteboard') || browserO
 
   it('exports fractional row heights and paints the matching grid lines in the PNG', async t => {
     const { page } = await open(t, { ...table, rowH: 74.5 }, { exportFiles: true });
-    const board = 'window.__openArtifactsWhiteboard';
+    const board = 'window.__openHandoffWhiteboard';
     assert.ok(await page.waitFor(board, 3000));
     const file = JSON.parse(await page.evaluate(`${board}.boardFile()`));
     const grid = file.items.find(item => item.type === 'table');

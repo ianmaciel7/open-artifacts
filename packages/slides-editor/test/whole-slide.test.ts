@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'node:test';
-import { compileSlide, parseDeckIndex, pinnedRectOf, sectionsMap, serializeSlide, type NodePath, type Slide } from '@openartifactsai/slides-core';
+import { compileSlide, parseDeckIndex, pinnedRectOf, sectionsMap, serializeSlide, type NodePath, type Slide } from '@openhandoff/slides-core';
 import { artifactName } from '../src/lib/artifact-words.ts';
 import { cardOffers, type CardSetting } from '../src/lib/card-offers.ts';
 import { cardAt, isCard, type CardNode } from '../src/lib/cards.ts';
@@ -9,7 +9,7 @@ import { configureDeck, deckOrder, useDeck } from '../src/state/deck.ts';
 
 const other = 'art_a1234567890';
 const self = 'art_1234567890';
-const href = `open-artifacts://artifact/${other}`;
+const href = `open-handoff://artifact/${other}`;
 const WHOLE = { x: 0, y: 0, w: 1920, h: 1080 };
 const card = ({ at = 'left:100px;top:100px;width:900px;height:600px', live = ' data-live="edit"', link = href } = {}): string =>
   `<div data-artifact="${link}"${live} style="position:absolute;${at}"><p>Plan</p></div>`;
@@ -138,7 +138,7 @@ describe('the controls of a selected card', () => {
   });
 
   it('of the deck itself, a page, or anything where nothing is shown live', () => {
-    const itself = cardOffers(node({ link: `open-artifacts://artifact/${self}` }), setting());
+    const itself = cardOffers(node({ link: `open-handoff://artifact/${self}` }), setting());
     assert.deepEqual([itself.opens, itself.slide, itself.display, itself.edits], [undefined, false, true, false]);
     const page = cardOffers(node({ live: '' }), setting({ info: { title: 'Page', type: 'page' } }));
     assert.deepEqual([page.slide, page.display], [false, false]);

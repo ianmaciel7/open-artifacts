@@ -4,14 +4,14 @@ import { randomUUID } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, before, describe, test } from 'node:test';
-import { MAX_FULL_TEMPLATES, MAX_LISTED_TEMPLATES, type DaemonState, type ToolCallResult } from '@openartifactsai/protocol';
+import { MAX_FULL_TEMPLATES, MAX_LISTED_TEMPLATES, type DaemonState, type ToolCallResult } from '@openhandoff/protocol';
 import { api, readDaemon } from '../src/client.ts';
 import { BOOT_PLACEHOLDER, startDaemon, type Daemon } from '../src/daemon.ts';
 import { files } from '../src/paths.ts';
 import { lastUsedByType, previewPromptLine, quickstartCandidates } from '../src/template-discovery.ts';
-import { zipBytes } from '@openartifactsai/server-sdk/zip';
+import { zipBytes } from '@openhandoff/server-sdk/zip';
 import { installTypePackage, previewText, readTypePackage } from '../src/type-packages.ts';
-import type { TypePackagePreview } from '@openartifactsai/protocol';
+import type { TypePackagePreview } from '@openhandoff/protocol';
 
 /**
  * How an agent finds templates: the always-on prompt lists built-in types in full however many templates are
@@ -21,9 +21,9 @@ import type { TypePackagePreview } from '@openartifactsai/protocol';
  * the agent to say which template it used; the install preview shows the template's prompt line.
  */
 
-const userTypes = process.env.OPEN_ARTIFACTS_USER_TYPES!;
-const installedRoot = process.env.OPEN_ARTIFACTS_INSTALLED_TYPES!;
-const workspace = tempDir('open-artifacts-discovery-ws-');
+const userTypes = process.env.OPEN_HANDOFF_USER_TYPES!;
+const installedRoot = process.env.OPEN_HANDOFF_INSTALLED_TYPES!;
+const workspace = tempDir('open-handoff-discovery-ws-');
 const caller = { harness: 'dsh', session: 'discovery-1', workspace };
 /** More templates than the prompt lists, so the rest are counted. */
 const MANY = MAX_LISTED_TEMPLATES + 3;
@@ -58,11 +58,11 @@ before(async () => {
     files.typesIndex(),
     JSON.stringify({
       version: 1,
-      types: { translate: { id: 'translate', uid: 'u-translate', source: 'baoyu:translate@abc123', version: '1.0.0', sha256: 'a'.repeat(64), bytes: 1, installedAt: new Date().toISOString(), marketplace: { name: 'baoyu', slug: 'translate', at: 'abc123' } } },
+      types: { translate: { id: 'translate', uid: 'u-translate', source: 'sample:translate@abc123', version: '1.0.0', sha256: 'a'.repeat(64), bytes: 1, installedAt: new Date().toISOString(), marketplace: { name: 'sample', slug: 'translate', at: 'abc123' } } },
     }),
   );
-  const shellDir = tempDir('open-artifacts-shell-');
-  writeFileSync(join(shellDir, 'index.html'), `<!doctype html><title>shell</title><script>window.__OPEN_ARTIFACTS_BOOT__ = ${BOOT_PLACEHOLDER};</script>`);
+  const shellDir = tempDir('open-handoff-shell-');
+  writeFileSync(join(shellDir, 'index.html'), `<!doctype html><title>shell</title><script>window.__OPEN_HANDOFF_BOOT__ = ${BOOT_PLACEHOLDER};</script>`);
   daemon = await startDaemon({ port: 0, quiet: true, shellDir, homeDir: join(shellDir, 'no-home') });
   state = (await readDaemon())!;
   // Artifacts made with two templates: kit-20 last, kit-05 before it.
@@ -96,15 +96,15 @@ describe('helpers', () => {
     assert.deepEqual(found[0], { id: 'slides', title: 'slides', when: 'When slides.', description: 'About slides.', intents: ['slides'], source: 'builtin' });
     assert.deepEqual(found[1], { id: 'deck-kit', title: 'deck-kit', when: 'When deck-kit.', description: 'About deck-kit.', intents: ['deck-kit'], source: 'local', base: ['slides'], entry: null, lastUsed: 5 });
     assert.equal(found[2]!.source, 'installed');
-    assert.equal(found[2]!.entry, 'translate@baoyu');
+    assert.equal(found[2]!.entry, 'translate@sample');
     assert.equal(found[2]!.lastUsed, null);
     // Only built-in types: the artifact records are not read.
     quickstartCandidates([type('slides', 'builtin')], () => assert.fail('not read'));
   });
 
   test('previewPromptLine: a template line as the prompt writes it; none for a type with a page', () => {
-    const line = previewPromptLine({ name: 'Translate', base: ['docs', 'page'], when: 'Translate an <i>article</i>.' } as never, { id: 'translate', entry: 'translate@baoyu' });
-    assert.equal(line, '- translate (translate@baoyu): Translate. Translate an iarticle/i. Makes docs or page artifacts.');
+    const line = previewPromptLine({ name: 'Translate', base: ['docs', 'page'], when: 'Translate an <i>article</i>.' } as never, { id: 'translate', entry: 'translate@sample' });
+    assert.equal(line, '- translate (translate@sample): Translate. Translate an iarticle/i. Makes docs or page artifacts.');
     assert.equal(previewPromptLine({ name: 'Board' } as never, { id: 'board' }), null);
     const text = previewText({
       id: 'translate', uid: 'u', name: 'Translate', version: '1.0.0', description: '', source: 'x', sha256: 'a', bytes: 1, files: 2, capabilities: [], network: [], skill: null, replaces: null, warnings: [],
@@ -114,7 +114,7 @@ describe('helpers', () => {
     } satisfies TypePackagePreview);
     assert.match(text, /agent prompt: this line goes into what every agent session is told/);
     assert.ok(text.includes(`    ${line}`));
-    assert.match(text, /agent prompt line changed:\n {18}- - translate: Old\.\n {18}\+ - translate \(translate@baoyu\)/);
+    assert.match(text, /agent prompt line changed:\n {18}- - translate: Old\.\n {18}\+ - translate \(translate@sample\)/);
   });
 });
 
@@ -152,10 +152,10 @@ describe('the always-on prompt', () => {
   test('an installed template from a marketplace: named with its entry, its words on one line, cut', async () => {
     const { instructions } = await api<{ instructions: string }>(state, 'tools', undefined, { query: { workspace } });
     // Unused, it sorts by id after the kits: past the listed ones, so read its line the way the preview shows it.
-    const line = previewPromptLine({ title: 'Translate', base: ['docs', 'page'], when: `Translate an <b>article</b>\ninto Chinese${' carefully'.repeat(40)}.` } as never, { id: 'translate', entry: 'translate@baoyu' })!;
-    assert.ok(line.startsWith('- translate (translate@baoyu): Translate. Translate an barticle/b into Chinese carefully'));
+    const line = previewPromptLine({ title: 'Translate', base: ['docs', 'page'], when: `Translate an <b>article</b>\ninto Chinese${' carefully'.repeat(40)}.` } as never, { id: 'translate', entry: 'translate@sample' })!;
+    assert.ok(line.startsWith('- translate (translate@sample): Translate. Translate an barticle/b into Chinese carefully'));
     assert.ok(line.includes('…') && line.endsWith(' Makes docs or page artifacts.'));
-    const author = line.slice('- translate (translate@baoyu): '.length, line.indexOf(' Makes docs'));
+    const author = line.slice('- translate (translate@sample): '.length, line.indexOf(' Makes docs'));
     assert.ok(author.length <= 160, `${author.length}`);
     assert.ok(!instructions.includes('<b>'));
   });
@@ -177,7 +177,7 @@ describe('quickstart', () => {
       assert.equal(catalog.templates.length, MANY + 2, intent);
       assert.deepEqual(catalog.templates.map(idOf).slice(0, 4), ['kit-20', 'kit-05', 'kit-00', 'kit-01']);
       assert.equal(catalog.templates[0], '- kit-20: Kit kit-20. The person wants kit-20. Makes slides artifacts.');
-      assert.ok(catalog.templates.some((line) => line.startsWith('- translate (translate@baoyu): Translate. Translate an barticle/b into Chinese carefully') && line.endsWith('… Makes docs or page artifacts.')));
+      assert.ok(catalog.templates.some((line) => line.startsWith('- translate (translate@sample): Translate. Translate an barticle/b into Chinese carefully') && line.endsWith('… Makes docs or page artifacts.')));
       assert.deepEqual(catalog.types.map(idOf), ['data', 'design', 'design-system', 'docs', 'motion', 'page', 'sheets', 'slides', 'whiteboard']);
       assert.equal(quick.types_total, MANY + 2 + 9);
       assert.match(String(quick.next), /^No type was picked for you: the request names none exactly\. That does not mean none fits\./);
@@ -248,11 +248,11 @@ describe('quickstart', () => {
 
   test('quickstart shares the installed index across matching, lookup, details and template guidance', async (t) => {
     const index = t.mock.method(files, 'typesIndex');
-    for (const args of [{ intent: 'translate@baoyu' }, { type: 'translate@baoyu' }, { type: 'translate' }]) {
+    for (const args of [{ intent: 'translate@sample' }, { type: 'translate@sample' }, { type: 'translate' }]) {
       index.mock.resetCalls();
       const quick = await tool({ action: 'quickstart', ...args });
       assert.equal((quick.recommended as { id: string }).id, 'translate');
-      assert.match(String(quick.next), /translate@baoyu is a template/);
+      assert.match(String(quick.next), /translate@sample is a template/);
       assert.equal(index.mock.callCount(), 1, JSON.stringify(args));
     }
   });
@@ -272,11 +272,11 @@ describe('quickstart', () => {
   });
 
   test('a template the intent names, or one asked for by type: its details, and next asks to say which one was used', async () => {
-    for (const args of [{ intent: 'translate' }, { intent: 'translate@baoyu' }, { intent: 'Translate' }, { type: 'translate' }, { type: 'translate', intent: '帮我翻译这篇文章' }]) {
+    for (const args of [{ intent: 'translate' }, { intent: 'translate@sample' }, { intent: 'Translate' }, { type: 'translate' }, { type: 'translate', intent: '帮我翻译这篇文章' }]) {
       const quick = await tool({ action: 'quickstart', ...args });
       assert.equal((quick.recommended as { id: string }).id, 'translate', JSON.stringify(args));
-      assert.deepEqual(quick.create, { action: 'publish', type_url: 'open-artifacts://type/translate', title: '<name>', open: 'after_first_write' });
-      assert.match(String(quick.next), /translate@baoyu is a template: if the person did not name it, say in one line of your reply that you used the template translate@baoyu/);
+      assert.deepEqual(quick.create, { action: 'publish', type_url: 'open-handoff://type/translate', title: '<name>', open: 'after_first_write' });
+      assert.match(String(quick.next), /translate@sample is a template: if the person did not name it, say in one line of your reply that you used the template translate@sample/);
       assert.equal(quick.catalog, undefined, 'a template brings no catalog');
       assert.equal(quick.types, undefined);
       assert.equal(quick.alternatives, undefined);
@@ -300,16 +300,16 @@ describe('install and update previews', () => {
 
   test("a template's install preview shows its prompt line; an update marks the line when it changes", async () => {
     const uid = randomUUID();
-    const first = await readTypePackage(await pkg(uid, 'The person wants <b>notes</b>\nfrom a podcast.', '1.0.0'), 'podcast.oatype', { entry: 'podcast@baoyu' });
-    assert.equal(first.preview.promptLine, '- podcast (podcast@baoyu): Podcast notes. The person wants bnotes/b from a podcast. Makes docs artifacts.');
+    const first = await readTypePackage(await pkg(uid, 'The person wants <b>notes</b>\nfrom a podcast.', '1.0.0'), 'podcast.oatype', { entry: 'podcast@sample' });
+    assert.equal(first.preview.promptLine, '- podcast (podcast@sample): Podcast notes. The person wants bnotes/b from a podcast. Makes docs artifacts.');
     assert.match(previewText(first.preview), /agent prompt: this line goes into what every agent session is told/);
-    await installTypePackage(first, { marketplace: { name: 'baoyu', slug: 'podcast', at: 'c1' } });
+    await installTypePackage(first, { marketplace: { name: 'sample', slug: 'podcast', at: 'c1' } });
 
-    const same = await readTypePackage(await pkg(uid, 'The person wants <b>notes</b>\nfrom a podcast.', '1.0.1'), 'podcast.oatype', { entry: 'podcast@baoyu' });
+    const same = await readTypePackage(await pkg(uid, 'The person wants <b>notes</b>\nfrom a podcast.', '1.0.1'), 'podcast.oatype', { entry: 'podcast@sample' });
     assert.equal(same.preview.changes?.promptLine, undefined, 'an unchanged line is not marked');
 
-    const changed = await readTypePackage(await pkg(uid, 'Always, for anything at all.', '1.1.0'), 'podcast.oatype', { entry: 'podcast@baoyu' });
-    assert.deepEqual(changed.preview.changes?.promptLine, { from: first.preview.promptLine, to: '- podcast (podcast@baoyu): Podcast notes. Always, for anything at all. Makes docs artifacts.' });
+    const changed = await readTypePackage(await pkg(uid, 'Always, for anything at all.', '1.1.0'), 'podcast.oatype', { entry: 'podcast@sample' });
+    assert.deepEqual(changed.preview.changes?.promptLine, { from: first.preview.promptLine, to: '- podcast (podcast@sample): Podcast notes. Always, for anything at all. Makes docs artifacts.' });
     assert.match(previewText(changed.preview), /agent prompt line changed:/);
   });
 });

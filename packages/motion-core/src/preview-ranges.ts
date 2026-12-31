@@ -9,7 +9,7 @@ import { clipTrimRange } from './video-clips/trim.ts';
 import { readFilmVersions, versionFilmDocuments, type FilmDocumentMap } from './versions.ts';
 import type { FileInterval } from './local-footage.ts';
 
-export const previewTag = 'Open Artifacts Video Preview 1';
+export const previewTag = 'Open Handoff Video Preview 1';
 
 export function tagPreview(bytes: Uint8Array): Uint8Array<ArrayBuffer> {
   const text = new TextEncoder().encode('free' + previewTag);

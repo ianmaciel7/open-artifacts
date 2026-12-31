@@ -23,7 +23,7 @@ import type { FrameEnv, FrameReply, FrameRequest, FrameSampleService, FrameSampl
 import { PLAIN_GUARD } from '../src/frame/files.ts';
 import { FrameSite, frameActions, mountFrameSite } from '../src/frame/index.ts';
 import { TypeApi, TypeServer } from '../src/index.ts';
-import { SAMPLE_MAX_QUEUED_BEFORE_START, SAMPLE_MAX_RUNNING, SAMPLE_MAX_WAITING } from '@openartifactsai/protocol/sample';
+import { SAMPLE_MAX_QUEUED_BEFORE_START, SAMPLE_MAX_RUNNING, SAMPLE_MAX_WAITING } from '@openhandoff/protocol/sample';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Any = any;
@@ -80,9 +80,9 @@ function http(port: number, opts: { method?: string; path: string; host?: string
         path: opts.path,
         headers: {
           Host: opts.host ?? `127.0.0.1:${port}`,
-          ...(opts.host || opts.path.startsWith('/__open-artifacts/') ? {} : { Origin: `http://127.0.0.1:${port}` }),
+          ...(opts.host || opts.path.startsWith('/__open-handoff/') ? {} : { Origin: `http://127.0.0.1:${port}` }),
           ...(data ? { 'Content-Type': 'application/json', 'Content-Length': data.length } : {}),
-          ...(opts.path.startsWith('/__open-artifacts/') ? { Authorization: `Bearer ${SECRET}` } : {}),
+          ...(opts.path.startsWith('/__open-handoff/') ? { Authorization: `Bearer ${SECRET}` } : {}),
         },
       },
       (res) => {
@@ -154,10 +154,10 @@ describe('frame-host sample routes, in front of the daemon', () => {
   }
 
   before(async () => {
-    tmp = mkdtempSync(join(tmpdir(), 'open-artifacts-frame-sample-'));
+    tmp = mkdtempSync(join(tmpdir(), 'open-handoff-frame-sample-'));
     const typeDir = join(tmp, 'page');
     mkdirSync(typeDir, { recursive: true });
-    writeFileSync(join(typeDir, 'artifact-type.json'), JSON.stringify({ name: 'Page', openArtifacts: { style: 'page' } }));
+    writeFileSync(join(typeDir, 'artifact-type.json'), JSON.stringify({ name: 'Page', openHandoff: { style: 'page' } }));
     writeFileSync(join(typeDir, 'SKILL.md'), '---\nname: page\ndescription: test\n---\n');
     const roots: Record<string, string> = {};
     for (const [name, capabilities] of [
@@ -180,20 +180,20 @@ describe('frame-host sample routes, in front of the daemon', () => {
         const body = chunks.length ? JSON.parse(Buffer.concat(chunks).toString('utf8')) : null;
         const url = new URL(req.url ?? '/', 'http://x');
         if (req.headers.authorization !== 'Bearer type-token') return res.writeHead(401).end('{}');
-        if (url.pathname === '/api/open-artifacts.type.sample') return sampleRoute(req, res, body);
+        if (url.pathname === '/api/open-handoff.type.sample') return sampleRoute(req, res, body);
         res.setHeader('Content-Type', 'application/json');
-        if (url.pathname === '/api/open-artifacts.type.sample.tool') {
+        if (url.pathname === '/api/open-handoff.type.sample.tool') {
           tools.push(body);
           res.end('{"ok":true}');
           afterTools?.(body);
           return;
         }
-        if (url.pathname === '/api/open-artifacts.type.sample.limits') {
+        if (url.pathname === '/api/open-handoff.type.sample.limits') {
           limits.push(Object.fromEntries(url.searchParams));
           return res.end(JSON.stringify({ maxPromptBytes: 262144, images: { maxCount: 4, maxInputBytes: 20971520, mediaTypes: ['image/png'] }, webSearch: { maxSearches: 5 }, modelTiers: ['default', 'quick'] }));
         }
-        if (url.pathname === '/api/open-artifacts.type.artifact') return res.end(JSON.stringify({ id: url.searchParams.get('id') }));
-        if (url.pathname === '/api/open-artifacts.type.presence') return res.end(JSON.stringify({ presence: 'online', canSend: true, canSendSession: true, busy: false }));
+        if (url.pathname === '/api/open-handoff.type.artifact') return res.end(JSON.stringify({ id: url.searchParams.get('id') }));
+        if (url.pathname === '/api/open-handoff.type.presence') return res.end(JSON.stringify({ presence: 'online', canSend: true, canSendSession: true, busy: false }));
         res.end('{}');
       });
     });
@@ -216,7 +216,7 @@ describe('frame-host sample routes, in front of the daemon', () => {
     await server.listen();
     port = server.port;
     for (const [name, id] of Object.entries(ARTS)) {
-      const r = await http(port, { method: 'POST', path: '/__open-artifacts/open', body: { id, root: roots[name], title: 'Sample page' } });
+      const r = await http(port, { method: 'POST', path: '/__open-handoff/open', body: { id, root: roots[name], title: 'Sample page' } });
       assert.equal(r.status, 200, r.text);
       pages.set(id, new URL(r.json.url).pathname);
     }
@@ -244,10 +244,10 @@ describe('frame-host sample routes, in front of the daemon', () => {
     assert.deepEqual(session.configs.sample, { images: true });
     assert.deepEqual((await http(port, { path: `${pages.get(ARTS.plain)}api/frame/session` })).json.configs.sample, { images: false });
     assert.deepEqual((await http(port, { path: `${pages.get(ARTS.search)}api/frame/session` })).json.configs.sample, { images: false, webSearch: true });
-    const script = await http(port, { path: '/_runtime/open-artifacts-sample.js', host: `${ARTS.plain}.frame.localhost:${port}` });
+    const script = await http(port, { path: '/_runtime/open-handoff-sample.js', host: `${ARTS.plain}.frame.localhost:${port}` });
     assert.equal(script.status, 200);
     assert.match(script.type, /javascript/);
-    assert.match(script.text, /__openArtifactsSample/);
+    assert.match(script.text, /__openHandoffSample/);
     assert.match(script.text, /function parseSampleJson/);
   });
 
@@ -566,7 +566,7 @@ function page(opts: { images?: boolean; webSearch?: boolean; framed?: boolean; b
       addEventListener: (name: string, fn: () => void) => void (on[name] ??= []).push(fn),
       fire: (name: string) => on[name]?.forEach((fn) => fn()),
       appendChild(child: Record<string, Any>) {
-        if (child.tag !== 'script' || child.src !== '/_runtime/open-artifacts-sample.js') return;
+        if (child.tag !== 'script' || child.src !== '/_runtime/open-handoff-sample.js') return;
         loads++;
         void (opts.gate ?? Promise.resolve()).then(() => setImmediate(() => {
           if (opts.broken?.()) return child.fire('error');
@@ -578,7 +578,7 @@ function page(opts: { images?: boolean; webSearch?: boolean; framed?: boolean; b
   };
   const text = (args: unknown[]): string => args.map((a) => (a instanceof Error || (a && typeof a === 'object' && 'message' in a) ? (a as Error).message : String(a))).join(' ');
   const win: Record<string, unknown> = {
-    __OPEN_ARTIFACTS_FRAME: { shellOrigin: PAGE_SHELL, id: 'art_x', grants: opts.grants ?? ['sample'], stubs: [], contract: '0.2.92' },
+    __OPEN_HANDOFF_FRAME: { shellOrigin: PAGE_SHELL, id: 'art_x', grants: opts.grants ?? ['sample'], stubs: [], contract: '0.2.92' },
     location: { pathname: '/_f/abc/' },
     document: { readyState: 'complete', addEventListener: () => undefined, removeEventListener: () => undefined, createElement: el, head: el('head'), documentElement: el('html'), body: el('body'), querySelectorAll: () => [] },
     addEventListener: (name: string, fn: (event: unknown) => void) => void (listeners.get(name) ?? listeners.set(name, []).get(name)!).push(fn),
@@ -655,15 +655,15 @@ describe('the page side of sample', () => {
     for (const p of openPages.splice(0)) p.pagehide();
   });
 
-  it('use("sample") is openArtifacts.sample: a frozen function with json and limits, its script fetched once', async () => {
+  it('use("sample") is openHandoff.sample: a frozen function with json and limits, its script fetched once', async () => {
     const p = page();
-    assert.equal(p.run('typeof openArtifacts.sample'), 'function');
+    assert.equal(p.run('typeof openHandoff.sample'), 'function');
     assert.equal(p.loads(), 0, 'nothing is fetched before the page asks');
-    const same = await p.run('openArtifacts.use("sample").then((s) => s === openArtifacts.sample && typeof s.json === "function" && typeof s.limits === "function" && Object.isFrozen(s))');
+    const same = await p.run('openHandoff.use("sample").then((s) => s === openHandoff.sample && typeof s.json === "function" && typeof s.limits === "function" && Object.isFrozen(s))');
     assert.equal(same, true);
     assert.equal(p.loads(), 1);
-    const a = await started(p, 'openArtifacts.sample("one")');
-    const b = await started(p, 'openArtifacts.sample.json("two")');
+    const a = await started(p, 'openHandoff.sample("one")');
+    const b = await started(p, 'openHandoff.sample.json("two")');
     assert.equal(p.loads(), 1);
     assert.notEqual(a.id, b.id);
     assert.match(a.id, /^a[0-9a-z]+\.\d+$/);
@@ -675,33 +675,33 @@ describe('the page side of sample', () => {
   it('a script that does not load fails the call with upstream_error, and the next call fetches it again', async () => {
     let broken = true;
     const p = page({ broken: () => broken });
-    const first = await outcome(p.run('openArtifacts.sample("hi")'));
+    const first = await outcome(p.run('openHandoff.sample("hi")'));
     assert.equal(first.ok, false);
     assert.equal((first as Any).error.code, 'upstream_error');
     broken = false;
-    await started(p, 'openArtifacts.sample("hi")');
+    await started(p, 'openHandoff.sample("hi")');
     assert.equal(p.loads(), 2);
   });
 
   it('refuses a call that is wrong before anything leaves the page, with a plain {code, message}', async () => {
     const p = page();
-    await p.run('openArtifacts.use("sample")');
+    await p.run('openHandoff.use("sample")');
     const cases: [string, string][] = [
-      ['openArtifacts.sample("hi", new Map())', 'invalid_request'],
-      ['openArtifacts.sample("hi", [])', 'invalid_request'],
-      ['openArtifacts.sample("hi", {signal: {}})', 'invalid_request'],
-      ['openArtifacts.sample("hi", {onText: 1})', 'invalid_request'],
-      ['openArtifacts.sample("hi", {modelTier: "huge"})', 'invalid_request'],
-      ['openArtifacts.sample("")', 'invalid_request'],
-      ['openArtifacts.sample("   ")', 'invalid_request'],
-      ['openArtifacts.sample(42)', 'invalid_request'],
-      ['openArtifacts.sample("x".repeat(262145))', 'prompt_too_large'],
-      ['openArtifacts.sample("hi", {tools: [{name: "t", description: "d"}]})', 'invalid_request'],
-      ['openArtifacts.sample("hi", {tools: [{name: "bad name", description: "d", execute() {}}]})', 'invalid_request'],
-      ['openArtifacts.sample("hi", {tools: [{name: "t", description: "d", execute() {}}], cache: true})', 'invalid_request'],
-      ['openArtifacts.sample("hi", {cache: "yes"})', 'invalid_request'],
-      ['openArtifacts.sample("hi", {images: "not a file"})', 'invalid_request'],
-      ['openArtifacts.sample("hi", {images: [new Blob(["x"], {type: "image/png"})]})', 'images_unavailable'],
+      ['openHandoff.sample("hi", new Map())', 'invalid_request'],
+      ['openHandoff.sample("hi", [])', 'invalid_request'],
+      ['openHandoff.sample("hi", {signal: {}})', 'invalid_request'],
+      ['openHandoff.sample("hi", {onText: 1})', 'invalid_request'],
+      ['openHandoff.sample("hi", {modelTier: "huge"})', 'invalid_request'],
+      ['openHandoff.sample("")', 'invalid_request'],
+      ['openHandoff.sample("   ")', 'invalid_request'],
+      ['openHandoff.sample(42)', 'invalid_request'],
+      ['openHandoff.sample("x".repeat(262145))', 'prompt_too_large'],
+      ['openHandoff.sample("hi", {tools: [{name: "t", description: "d"}]})', 'invalid_request'],
+      ['openHandoff.sample("hi", {tools: [{name: "bad name", description: "d", execute() {}}]})', 'invalid_request'],
+      ['openHandoff.sample("hi", {tools: [{name: "t", description: "d", execute() {}}], cache: true})', 'invalid_request'],
+      ['openHandoff.sample("hi", {cache: "yes"})', 'invalid_request'],
+      ['openHandoff.sample("hi", {images: "not a file"})', 'invalid_request'],
+      ['openHandoff.sample("hi", {images: [new Blob(["x"], {type: "image/png"})]})', 'images_unavailable'],
     ];
     for (const [code, expected] of cases) {
       const got = await outcome(p.run(code));
@@ -709,62 +709,62 @@ describe('the page side of sample', () => {
       assert.equal((got as Any).error.code, expected, code);
       assert.equal(typeof (got as Any).error.message, 'string', code);
     }
-    const controller = await outcome(p.run('openArtifacts.sample("hi", {signal: new AbortController()})'));
+    const controller = await outcome(p.run('openHandoff.sample("hi", {signal: new AbortController()})'));
     assert.match((controller as Any).error.message, /controller\.signal/);
     assert.equal(p.posted('sample').length, 0, 'nothing left the page');
     // The shape: a plain object of the page's realm, not an Error.
-    assert.equal(await p.run('openArtifacts.sample("").catch((e) => Object.getPrototypeOf(e) === Object.prototype && !(e instanceof Error) && Object.keys(e).join())'), 'code,message');
+    assert.equal(await p.run('openHandoff.sample("").catch((e) => Object.getPrototypeOf(e) === Object.prototype && !(e instanceof Error) && Object.keys(e).join())'), 'code,message');
   });
 
   it('a page that declares images: too many, the wrong type, and how they travel', async () => {
     const p = page({ images: true });
-    await p.run('openArtifacts.use("sample")');
-    const many = await outcome(p.run('openArtifacts.sample("hi", {images: Array.from({length: 5}, () => new Blob(["x"], {type: "image/png"}))})'));
+    await p.run('openHandoff.use("sample")');
+    const many = await outcome(p.run('openHandoff.sample("hi", {images: Array.from({length: 5}, () => new Blob(["x"], {type: "image/png"}))})'));
     assert.equal((many as Any).error.code, 'image_rejected');
     assert.deepEqual(p.posted('imagesRefused').map((m) => m.args), [[5]]);
-    const typed = await outcome(p.run('openArtifacts.sample("hi", {images: new Blob(["x"], {type: "text/plain"})})'));
+    const typed = await outcome(p.run('openHandoff.sample("hi", {images: new Blob(["x"], {type: "text/plain"})})'));
     assert.equal((typed as Any).error.code, 'image_rejected');
-    const ok = await started(p, 'openArtifacts.sample("hi", {images: [new Blob(["png"], {type: "image/png"})]})');
+    const ok = await started(p, 'openHandoff.sample("hi", {images: [new Blob(["png"], {type: "image/png"})]})');
     assert.deepEqual(ok.args[2].images, [{ mediaType: 'image/png', data: Buffer.from('png').toString('base64') }]);
   });
 
   it('notes what it ignores, once, and sends only the options that apply', async () => {
     const p = page();
-    await p.run('openArtifacts.use("sample")');
-    const a = await started(p, 'openArtifacts.sample("hi", {junk: 1, effort: "max", fast: true, model: "  m-1 "})');
+    await p.run('openHandoff.use("sample")');
+    const a = await started(p, 'openHandoff.sample("hi", {junk: 1, effort: "max", fast: true, model: "  m-1 "})');
     assert.deepEqual(a.args[2], { cache: { gcTime: 300_000 }, model: 'm-1' });
-    await started(p, 'openArtifacts.sample("hi", {junk: 2})');
+    await started(p, 'openHandoff.sample("hi", {junk: 2})');
     assert.equal(p.warns.filter((w) => /options\.junk is not an option/.test(w)).length, 1);
     assert.ok(p.warns.some((w) => /options\.effort/.test(w)));
     assert.ok(p.warns.some((w) => /options\.fast/.test(w)));
-    const b = await started(p, 'openArtifacts.sample("hi", {modelTier: "inherit", model: "m-1", effort: "low", fast: false, cache: false})');
+    const b = await started(p, 'openHandoff.sample("hi", {modelTier: "inherit", model: "m-1", effort: "low", fast: false, cache: false})');
     assert.deepEqual(b.args.slice(1), ['inherit', { cache: false, effort: 'low', fast: false }]);
     assert.ok(p.warns.some((w) => /options\.model is ignored/.test(w)));
   });
 
   it('leaves on a microtask: aborting in the same block sends nothing, and a reused aborted signal is noted', async () => {
     const p = page();
-    await p.run('openArtifacts.use("sample")');
-    const sync = await outcome(p.run('(() => { const c = new AbortController(); const call = openArtifacts.sample("hi", {signal: c.signal}); c.abort(); return call; })()'));
+    await p.run('openHandoff.use("sample")');
+    const sync = await outcome(p.run('(() => { const c = new AbortController(); const call = openHandoff.sample("hi", {signal: c.signal}); c.abort(); return call; })()'));
     assert.equal((sync as Any).error.code, 'cancelled');
     assert.equal(p.posted('sample').length, 0);
     assert.equal(p.posted('cancelCall').length, 0);
-    p.run('globalThis.later = openArtifacts.sample("hi"); later.catch(() => {});');
+    p.run('globalThis.later = openHandoff.sample("hi"); later.catch(() => {});');
     assert.equal(p.posted('sample').length, 0, 'not in the same synchronous block');
     await turns(1);
     assert.equal(p.posted('sample').length, 1);
-    const reused = await outcome(p.run('(() => { const c = new AbortController(); c.abort(); return openArtifacts.sample("hi", {signal: c.signal}); })()'));
+    const reused = await outcome(p.run('(() => { const c = new AbortController(); c.abort(); return openHandoff.sample("hi", {signal: c.signal}); })()'));
     assert.equal((reused as Any).error.code, 'cancelled');
     assert.ok(p.warns.some((w) => /new AbortController for each call/.test(w)));
   });
 
   it('onText: the whole text and what was added, never blank, never after the end, and its errors are the page’s', async () => {
     const p = page();
-    await p.run('openArtifacts.use("sample")');
+    await p.run('openHandoff.use("sample")');
     p.run('globalThis.updates = []; globalThis.thrown = 0;');
     const call = await started(
       p,
-      'openArtifacts.sample("hi", {onText(u) { updates.push({text: u.text, delta: u.delta}); if (updates.length === 1) throw new Error("page bug"); if (updates.length === 2) return Promise.reject(new Error("async bug")); }})',
+      'openHandoff.sample("hi", {onText(u) { updates.push({text: u.text, delta: u.delta}); if (updates.length === 1) throw new Error("page bug"); if (updates.length === 2) return Promise.reject(new Error("async bug")); }})',
     );
     streamText(p, call.id, '  ');
     streamText(p, call.id, '');
@@ -786,22 +786,22 @@ describe('the page side of sample', () => {
 
   it('ends: an error with what streamed, an unknown code, refused, a blank answer, one that does not continue', async () => {
     const p = page();
-    await p.run('openArtifacts.use("sample")');
-    let c = await started(p, 'openArtifacts.sample("hi")');
+    await p.run('openHandoff.use("sample")');
+    let c = await started(p, 'openHandoff.sample("hi")');
     streamText(p, c.id, 'Part');
     p.shell({ __frame_cap_r: true, id: c.id, error: { code: 'rate_limited', message: 'Slow down.' } });
     assert.deepEqual(await c.result, { ok: false, error: { code: 'rate_limited', message: 'Slow down.', text: 'Part' } });
-    c = await started(p, 'openArtifacts.sample("hi")');
+    c = await started(p, 'openHandoff.sample("hi")');
     p.shell({ __frame_cap_r: true, id: c.id, error: { code: 'weird', message: 'x' } });
     assert.equal(((await c.result) as Any).error.code, 'upstream_error');
-    c = await started(p, 'openArtifacts.sample("hi")');
+    c = await started(p, 'openHandoff.sample("hi")');
     streamText(p, c.id, 'I will');
     p.shell({ __frame_cap_r: true, id: c.id, error: { code: 'refused', message: 'No.', text: 'I will' } });
     assert.deepEqual(await c.result, { ok: false, error: { code: 'refused', message: 'No.' } });
-    c = await started(p, 'openArtifacts.sample("hi")');
+    c = await started(p, 'openHandoff.sample("hi")');
     answer(p, c.id, { text: '  ', truncated: false });
     assert.equal(((await c.result) as Any).error.code, 'empty_completion');
-    c = await started(p, 'openArtifacts.sample("hi")');
+    c = await started(p, 'openHandoff.sample("hi")');
     streamText(p, c.id, 'Hello');
     answer(p, c.id, { text: 'Goodbye', truncated: false });
     assert.deepEqual(await c.result, { ok: false, error: { code: 'upstream_error', message: 'The answer does not continue what had streamed.', text: 'Hello' } });
@@ -809,25 +809,25 @@ describe('the page side of sample', () => {
 
   it('webSearch: sent as true where the page may search, else noted once and left out', async () => {
     const may = page({ webSearch: true });
-    await may.run('openArtifacts.use("sample")');
-    assert.equal((await started(may, 'openArtifacts.sample("a", {webSearch: true})')).args[2].webSearch, true);
+    await may.run('openHandoff.use("sample")');
+    assert.equal((await started(may, 'openHandoff.sample("a", {webSearch: true})')).args[2].webSearch, true);
     for (const value of ['false', 'undefined', 'null', '0']) {
-      assert.equal('webSearch' in (await started(may, `openArtifacts.sample("b", {webSearch: ${value}})`)).args[2], false, value);
+      assert.equal('webSearch' in (await started(may, `openHandoff.sample("b", {webSearch: ${value}})`)).args[2], false, value);
     }
     assert.deepEqual(may.warns, []);
-    for (let i = 0; i < 2; i++) assert.equal('webSearch' in (await started(may, 'openArtifacts.sample("c", {webSearch: "yes"})')).args[2], false);
+    for (let i = 0; i < 2; i++) assert.equal('webSearch' in (await started(may, 'openHandoff.sample("c", {webSearch: "yes"})')).args[2], false);
     assert.equal(may.warns.length, 1);
     assert.match(may.warns[0]!, /option "webSearch" ignored: use true or false$/);
     const sent = may.posted('sample').length;
-    const both = outcome(may.run('openArtifacts.sample("d", {webSearch: true, tools: [{name: "t", description: "d", execute() {}}]})'));
+    const both = outcome(may.run('openHandoff.sample("d", {webSearch: true, tools: [{name: "t", description: "d", execute() {}}]})'));
     await turns();
     assert.equal(may.posted('sample').length, sent, 'refused in the page');
     assert.deepEqual(await both, { ok: false, error: { code: 'invalid_request', message: "a call can't have both tools and webSearch, so search in a separate call" } });
 
     const not = page();
-    await not.run('openArtifacts.use("sample")');
+    await not.run('openHandoff.use("sample")');
     for (const value of ['true', '"yes"']) {
-      const c = await started(not, `openArtifacts.sample("e", {webSearch: ${value}})`);
+      const c = await started(not, `openHandoff.sample("e", {webSearch: ${value}})`);
       assert.equal('webSearch' in c.args[2], false);
       answer(not, c.id, { text: 'From memory.', truncated: false, modelTierApplied: 'default' });
       assert.deepEqual(await c.result, { ok: true, value: { text: 'From memory.', truncated: false, modelTierApplied: 'default' } });
@@ -838,28 +838,28 @@ describe('the page side of sample', () => {
 
   it('webSearch: sources a page may link; none from a source that cannot search, with the note', async () => {
     const p = page({ webSearch: true });
-    await p.run('openArtifacts.use("sample")');
-    let c = await started(p, 'openArtifacts.sample("a", {webSearch: true})');
+    await p.run('openHandoff.use("sample")');
+    let c = await started(p, 'openHandoff.sample("a", {webSearch: true})');
     const good = { url: 'https://a.example/', title: 'A' };
     answer(p, c.id, { text: 'Yes.', truncated: false, modelTierApplied: 'default', sources: [{ ...good, extra: 1 }, { url: 'javascript:alert(1)', title: 'B' }, { url: 'https://b.example/' }, null, 'x'] });
     assert.deepEqual(((await c.result) as Any).value.sources, [good]);
-    c = await started(p, 'openArtifacts.sample("b", {webSearch: true})');
+    c = await started(p, 'openHandoff.sample("b", {webSearch: true})');
     answer(p, c.id, { text: 'Yes.', truncated: false, sources: [] });
     assert.deepEqual(((await c.result) as Any).value.sources, []);
     assert.deepEqual(p.warns, []);
-    c = await started(p, 'openArtifacts.sample("c", {webSearch: true})');
+    c = await started(p, 'openHandoff.sample("c", {webSearch: true})');
     answer(p, c.id, { text: 'From memory.', truncated: false });
     assert.equal('sources' in ((await c.result) as Any).value, false);
     assert.match(p.warns[0]!, /option "webSearch" ignored: not available in this view$/);
-    c = await started(p, 'openArtifacts.sample("d")');
+    c = await started(p, 'openHandoff.sample("d")');
     answer(p, c.id, { text: 'Plain.', truncated: false, sources: [good] });
     assert.equal('sources' in ((await c.result) as Any).value, false, 'only a call that searches has sources');
   });
 
   it('webSearch: json is the value alone, read after the last search', async () => {
     const p = page({ webSearch: true });
-    await p.run('openArtifacts.use("sample")');
-    const c = await started(p, 'openArtifacts.sample.json("a", {webSearch: true})');
+    await p.run('openHandoff.use("sample")');
+    const c = await started(p, 'openHandoff.sample.json("a", {webSearch: true})');
     const text = 'Looking for {"draft": true}\n\n{"final": 2}';
     answer(p, c.id, { text, truncated: false, sources: [], jsonFrom: text.indexOf('{"final') });
     assert.deepEqual(await c.result, { ok: true, value: { final: 2 } });
@@ -867,17 +867,17 @@ describe('the page side of sample', () => {
 
   it('json: a fenced value, a cut-short reply, no value, and only the last round after tools', async () => {
     const p = page();
-    await p.run('openArtifacts.use("sample")');
-    let c = await started(p, 'openArtifacts.sample.json("hi")');
+    await p.run('openHandoff.use("sample")');
+    let c = await started(p, 'openHandoff.sample.json("hi")');
     answer(p, c.id, { text: 'Here:\n```json\n{"a": 1}\n```', truncated: false });
     assert.deepEqual(await c.result, { ok: true, value: { a: 1 } });
-    c = await started(p, 'openArtifacts.sample.json("hi")');
+    c = await started(p, 'openHandoff.sample.json("hi")');
     answer(p, c.id, { text: '{"a": ', truncated: true });
     assert.deepEqual(await c.result, { ok: false, error: { code: 'invalid_json', message: 'The reply was cut short before its JSON was complete.', text: '{"a": ' } });
-    c = await started(p, 'openArtifacts.sample.json("hi")');
+    c = await started(p, 'openHandoff.sample.json("hi")');
     answer(p, c.id, { text: 'no value here', truncated: false });
     assert.equal(((await c.result) as Any).error.code, 'invalid_json');
-    c = await started(p, 'openArtifacts.sample.json("hi", {tools: [{name: "look", description: "d", execute: () => "seen"}]})');
+    c = await started(p, 'openHandoff.sample.json("hi", {tools: [{name: "look", description: "d", execute: () => "seen"}]})');
     streamText(p, c.id, 'Checking {"draft": true}');
     p.shell({ __frame_cap_p: true, id: c.id, p: { type: 'tool_use', calls: [{ id: 'u1', name: 'look', input: {} }] } });
     await turns();
@@ -888,11 +888,11 @@ describe('the page side of sample', () => {
 
   it('tools: run at once, each result encoded, a throw or an unknown tool an Error: result, then the answer', async () => {
     const p = page();
-    await p.run('openArtifacts.use("sample")');
+    await p.run('openHandoff.use("sample")');
     p.run('globalThis.running = 0; globalThis.most = 0; globalThis.release = null; globalThis.gate = new Promise((r) => { release = r; });');
     const c = await started(
       p,
-      `openArtifacts.sample("hi", {tools: [
+      `openHandoff.sample("hi", {tools: [
         {name: "slow", description: "d", inputSchema: {type: "object"}, async execute(input) { running++; most = Math.max(most, running); await gate; running--; return {got: input.n}; }},
         {name: "also", description: "d", async execute() { running++; most = Math.max(most, running); await gate; running--; return "plain"; }},
         {name: "boom", description: "d", execute() { throw new Error("it broke"); }},
@@ -940,9 +940,9 @@ describe('the page side of sample', () => {
 
   it('cancel: the signal ends the call with what streamed, tells the shell, and aborts the tools under way', async () => {
     const p = page();
-    await p.run('openArtifacts.use("sample")');
+    await p.run('openHandoff.use("sample")');
     p.run('globalThis.ctl = new AbortController(); globalThis.toolSignal = null;');
-    const c = await started(p, 'openArtifacts.sample("hi", {signal: ctl.signal, tools: [{name: "wait", description: "d", execute: (_, ctx) => { toolSignal = ctx.signal; return new Promise(() => {}); }}]})');
+    const c = await started(p, 'openHandoff.sample("hi", {signal: ctl.signal, tools: [{name: "wait", description: "d", execute: (_, ctx) => { toolSignal = ctx.signal; return new Promise(() => {}); }}]})');
     streamText(p, c.id, 'So far');
     p.shell({ __frame_cap_p: true, id: c.id, p: { type: 'tool_use', calls: [{ id: 'w1', name: 'wait', input: {} }] } });
     await turns(1);
@@ -958,13 +958,13 @@ describe('the page side of sample', () => {
 
   it('a rewire ends the calls under way with upstream_error, the page closing with cancelled', async () => {
     const p = page();
-    await p.run('openArtifacts.use("sample")');
-    const a = await started(p, 'openArtifacts.sample("hi")');
+    await p.run('openHandoff.use("sample")');
+    const a = await started(p, 'openHandoff.sample("hi")');
     p.shell({ __frame_cap_rewired: true, brokerGen: 2 });
     const rewired = (await a.result) as Any;
     assert.equal(rewired.error.code, 'upstream_error');
     assert.match(rewired.error.message, /artifact was updated/);
-    const b = await started(p, 'openArtifacts.sample("hi")');
+    const b = await started(p, 'openHandoff.sample("hi")');
     assert.equal(p.posted('sample').at(-1).brokerGen, 2);
     p.pagehide();
     assert.deepEqual(await b.result, { ok: false, error: { code: 'cancelled', message: 'The page was closed.' } });
@@ -974,7 +974,7 @@ describe('the page side of sample', () => {
   it('limits: asked of the shell, images only where declared, an error as its code', async () => {
     for (const images of [false, true]) {
       const p = page({ images, webSearch: images });
-      const got = outcome(p.run('openArtifacts.sample.limits()'));
+      const got = outcome(p.run('openHandoff.sample.limits()'));
       await turns();
       const [asked] = p.posted('limits');
       assert.deepEqual(JSON.parse(JSON.stringify(asked.args)), []);
@@ -985,7 +985,7 @@ describe('the page side of sample', () => {
       assert.deepEqual(value.webSearch, images ? { maxSearches: 5 } : undefined);
     }
     const p = page();
-    const failed = outcome(p.run('openArtifacts.sample.limits()'));
+    const failed = outcome(p.run('openHandoff.sample.limits()'));
     await turns();
     p.shell({ __frame_cap_r: true, id: p.posted('limits')[0].id, error: { code: 'not_declared', message: 'No.' } });
     assert.deepEqual(await failed, { ok: false, error: { code: 'not_declared', message: 'No.' } });
@@ -993,17 +993,17 @@ describe('the page side of sample', () => {
 
   it('a page outside its frame shell is refused', async () => {
     const p = page({ framed: false });
-    const got = await outcome(p.run('openArtifacts.sample("hi")'));
+    const got = await outcome(p.run('openHandoff.sample("hi")'));
     assert.equal((got as Any).error.code, 'capability_disabled');
   });
 
   it('timers: a silent shell ends the call (later once it acked), and a tool gets 150 s', async () => {
     const p = page();
-    await p.run('openArtifacts.use("sample")');
+    await p.run('openHandoff.use("sample")');
     mock.timers.enable({ apis: ['setTimeout'] });
     try {
       // The budget (330 s) and its margin.
-      let c = await started(p, 'openArtifacts.sample("hi")');
+      let c = await started(p, 'openHandoff.sample("hi")');
       mock.timers.tick(331_000);
       streamText(p, c.id, 'alive');
       mock.timers.tick(331_000);
@@ -1013,7 +1013,7 @@ describe('the page side of sample', () => {
       assert.deepEqual(await c.result, { ok: false, error: { code: 'upstream_error', message: 'sample did not answer in time.', text: 'alive' } });
       assert.equal(p.posted('cancelCall').at(-1).args[0], c.id);
 
-      c = await started(p, 'openArtifacts.sample("hi")');
+      c = await started(p, 'openHandoff.sample("hi")');
       p.shell({ __frame_cap_ack: true, id: c.id });
       mock.timers.tick(600_000);
       await turns(1);
@@ -1022,7 +1022,7 @@ describe('the page side of sample', () => {
       assert.equal(((await c.result) as Any).error.code, 'upstream_error');
 
       p.run('globalThis.toolSignal = null;');
-      c = await started(p, 'openArtifacts.sample("hi", {tools: [{name: "stuck", description: "d", execute: (_, ctx) => { toolSignal = ctx.signal; return new Promise(() => {}); }}]})');
+      c = await started(p, 'openHandoff.sample("hi", {tools: [{name: "stuck", description: "d", execute: (_, ctx) => { toolSignal = ctx.signal; return new Promise(() => {}); }}]})');
       p.shell({ __frame_cap_p: true, id: c.id, p: { type: 'tool_use', calls: [{ id: 's1', name: 'stuck', input: {} }] } });
       await turns(1);
       // While the tool runs the shell's wait is stopped: past the budget, the call still runs.
@@ -1046,8 +1046,8 @@ describe('the page side of sample', () => {
     const held = SAMPLE_MAX_QUEUED_BEFORE_START;
     assert.equal(held, SAMPLE_MAX_RUNNING + SAMPLE_MAX_WAITING, 'the contract: as many as the shell would hold');
     assert.equal(held, 6);
-    const early = Array.from({ length: held }, (_, i) => outcome(p.run(`openArtifacts.sample("early ${i}")`)));
-    const over = await outcome(p.run('openArtifacts.sample.json("one too many")'));
+    const early = Array.from({ length: held }, (_, i) => outcome(p.run(`openHandoff.sample("early ${i}")`)));
+    const over = await outcome(p.run('openHandoff.sample.json("one too many")'));
     assert.equal(over.ok, false);
     assert.equal((over as Any).error.code, 'queue_overflow');
     assert.equal(p.posted('sample').length, 0, 'nothing left while the script loads');
@@ -1058,42 +1058,42 @@ describe('the page side of sample', () => {
     assert.equal(calls.length, held, 'the waiting calls leave once it loads');
     for (const c of calls) answer(p, c.id, { text: 'ok', truncated: false });
     for (const r of await Promise.all(early)) assert.equal(r.ok, true);
-    await started(p, 'openArtifacts.sample("after")');
+    await started(p, 'openHandoff.sample("after")');
   });
 
   it('permissions: sample state and request are asked of the shell, manage opens its panel; others answer here', async () => {
     const p = page({ grants: ['sample', 'permissions'] });
-    const state = outcome(p.run('openArtifacts.permissions.state("sample")'));
+    const state = outcome(p.run('openHandoff.permissions.state("sample")'));
     await turns();
     const [asked] = p.posted('state');
     assert.ok(asked, 'state went to the shell');
     p.shell({ __frame_cap_r: true, id: asked.id, result: 'denied' });
     assert.deepEqual(await state, { ok: true, value: 'denied' });
 
-    const requested = outcome(p.run('openArtifacts.permissions.request("sample")'));
+    const requested = outcome(p.run('openHandoff.permissions.request("sample")'));
     await turns();
     const [req] = p.posted('request');
     assert.ok(req, 'request went to the shell');
     p.shell({ __frame_cap_r: true, id: req.id, result: 'granted' });
     assert.deepEqual(await requested, { ok: true, value: { sample: 'granted' } });
 
-    const odd = outcome(p.run('openArtifacts.permissions.state("sample")'));
+    const odd = outcome(p.run('openHandoff.permissions.state("sample")'));
     await turns();
     p.shell({ __frame_cap_r: true, id: p.posted('state')[1].id, result: 'maybe' });
     assert.deepEqual(await odd, { ok: true, value: 'prompt' }, 'an answer it does not know is prompt');
 
-    const failed = outcome(p.run('openArtifacts.permissions.state("sample")'));
+    const failed = outcome(p.run('openHandoff.permissions.state("sample")'));
     await turns();
     p.shell({ __frame_cap_r: true, id: p.posted('state')[2].id, error: { code: 'unavailable', message: 'No shell.' } });
     assert.deepEqual(await failed, { ok: true, value: 'unavailable' });
 
-    const all = outcome(p.run('openArtifacts.permissions.request()'));
+    const all = outcome(p.run('openHandoff.permissions.request()'));
     await turns();
     assert.equal(p.posted('request').length, 1, 'a bare request() asks nothing');
     p.shell({ __frame_cap_r: true, id: p.posted('state')[3].id, result: 'prompt' });
     assert.deepEqual(await all, { ok: true, value: { sample: 'prompt', permissions: 'granted' } });
 
-    const managed = outcome(p.run('openArtifacts.permissions.manage()'));
+    const managed = outcome(p.run('openHandoff.permissions.manage()'));
     await turns();
     const [m] = p.posted('manage');
     assert.ok(m, 'manage went to the shell');

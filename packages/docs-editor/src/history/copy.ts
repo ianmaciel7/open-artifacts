@@ -1,7 +1,7 @@
 /** "Make a copy": a past version of a tab as a new tab, named for the tab and the version's time. */
-import type { DocState } from '@openartifactsai/docs-core';
-import type { DocJson, DocMember } from '@openartifactsai/runtime/doc-api';
-import { uiFormat, uiText } from '@openartifactsai/ui/language';
+import type { DocState } from '@openhandoff/docs-core';
+import type { DocJson, DocMember } from '@openhandoff/runtime/doc-api';
+import { uiFormat, uiText } from '@openhandoff/ui/language';
 import { dateLocale } from '../i18n/dates.ts';
 import { blockToJson, docToPage } from '../sync/page.ts';
 

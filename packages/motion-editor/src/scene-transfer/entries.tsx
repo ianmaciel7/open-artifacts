@@ -1,6 +1,6 @@
 import { uiText } from '../i18n/labels.ts';
 import { ClipboardPaste, Copy, CopyPlus, Trash2 } from 'lucide-react';
-import { MenuItem } from '@openartifactsai/ui';
+import { MenuItem } from '@openhandoff/ui';
 import { shortcuts } from '../keyboard/registry.ts';
 import { useFilm } from '../stores/film.ts';
 import { registerSceneMenuItem, type SceneMenuContext } from '../timeline/scene-menu.ts';

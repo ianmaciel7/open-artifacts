@@ -1,7 +1,7 @@
 import { mock, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { filmSeconds, playSeconds } from '@openartifactsai/motion-core';
-import type { HostToStage, StageFilm, StageMeta, StageToHost } from '@openartifactsai/motion-stage';
+import { filmSeconds, playSeconds } from '@openhandoff/motion-core';
+import type { HostToStage, StageFilm, StageMeta, StageToHost } from '@openhandoff/motion-stage';
 import { StageFrameError, StageGoneError } from '../src/engine/frame-errors.ts';
 import { STAGE_FRAME_TIMEOUT_MS, StageController } from '../src/engine/stage-controller.ts';
 import { STAGE_PULSE } from '../src/engine/stage-pulse.ts';

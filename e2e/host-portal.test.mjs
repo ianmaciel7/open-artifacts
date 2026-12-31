@@ -124,11 +124,11 @@ describe('individual artifacts in a trusted portal', { skip }, () => {
       await signIn(role);
       const tab = await browser.load(allowed, { ready: DRAWN, ignore: [/favicon\.ico/] });
       assert.ok((await tab.evaluateAll(DRAWN)).includes(true), 'the editor must draw in the portal');
-      await tab.evaluate(`document.querySelector('iframe').contentWindow.postMessage({openArtifacts:'host_hello', caps:{switcher:true, home:true}, agentName:'Portal', theme:{scheme:'dark'}}, ${JSON.stringify(app)})`);
+      await tab.evaluate(`document.querySelector('iframe').contentWindow.postMessage({openHandoff:'host_hello', caps:{switcher:true, home:true}, agentName:'Portal', theme:{scheme:'dark'}}, ${JSON.stringify(app)})`);
       assert.deepEqual(await abilities(tab), { role, comment, edit });
       if (role === 'editor') assert.equal(await writeNote(tab, 'kept', 'Saved from the portal'), 200);
       if (role === 'viewer') assert.ok(await tab.waitFor(`document.querySelector('[data-wb-id="kept"]')`, 10000));
-      assert.deepEqual(await tab.evaluate('window.received.map(m => m.openArtifacts)'), ['shell_hello'], 'the site never answers as it does its own app');
+      assert.deepEqual(await tab.evaluate('window.received.map(m => m.openHandoff)'), ['shell_hello'], 'the site never answers as it does its own app');
       assert.ok(!(await tab.evaluateAll(`document.documentElement.dataset.theme === 'dark'`)).includes(true));
       await shots(tab, `portal-${role}.png`);
       await tab.close();
@@ -184,7 +184,7 @@ describe('individual artifacts in a trusted portal', { skip }, () => {
       await found(async () => ((m) => m?.id === id && m.title === title)(await last()), 15000);
       const { version, protocol, ...said } = await last();
       assert.ok(version && protocol);
-      assert.deepEqual(said, { openArtifacts: 'shell_hello', artifact: app + '/a/' + id, id, title, type: 'whiteboard' });
+      assert.deepEqual(said, { openHandoff: 'shell_hello', artifact: app + '/a/' + id, id, title, type: 'whiteboard' });
     };
     await told(spare, 'Pages test');
     const go = async by => {

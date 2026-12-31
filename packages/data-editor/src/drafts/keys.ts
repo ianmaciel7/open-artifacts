@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { isComposingKey, shortcutLetter } from '@openartifactsai/ui/keys';
+import { isComposingKey, shortcutLetter } from '@openhandoff/ui/keys';
 
 export type EditKey = 'save' | 'undo' | 'redo';
 

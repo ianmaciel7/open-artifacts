@@ -1,5 +1,5 @@
 /**
- * What My App's own product offers of Open Artifacts, said once (`host` of `createHarness`). The kit writes it to
+ * What My App's own product offers of Open Handoff, said once (`host` of `createHarness`). The kit writes it to
  * `host.json` in the app's own home; the daemon, its command line and its pages all go by it.
  */
 import { fileURLToPath } from 'node:url';

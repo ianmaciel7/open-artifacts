@@ -1,9 +1,9 @@
 import { watchFrames } from './flash.ts';
-import { EXPORT_SETTINGS, roomyDevice } from '@openartifactsai/motion-core';
-import type { ExportFormat, ExportProblem } from '@openartifactsai/motion-core';
-import { playSeconds } from '@openartifactsai/motion-core';
-import { mixExcerpt, renderFilmAudio, stretchChannels } from '@openartifactsai/motion-audio';
-import type { FilmSound } from '@openartifactsai/motion-audio';
+import { EXPORT_SETTINGS, roomyDevice } from '@openhandoff/motion-core';
+import type { ExportFormat, ExportProblem } from '@openhandoff/motion-core';
+import { playSeconds } from '@openhandoff/motion-core';
+import { mixExcerpt, renderFilmAudio, stretchChannels } from '@openhandoff/motion-audio';
+import type { FilmSound } from '@openhandoff/motion-audio';
 import { againAfterCanvasLoss, onPhone } from './canvas-loss.ts';
 import { ExportCheckError, VideoUnsupportedError, exportAbortError, isAborted } from './errors.ts';
 import { VIDEO_PROBE_FRACTIONS, gifSeconds, probeGif, probeRuns, videoProbeRun, videoSeconds } from './estimate.ts';

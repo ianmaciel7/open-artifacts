@@ -25,9 +25,9 @@
 
 ### 创建设计画布
 ```text
-/open-artifacts design 给精品咖啡烘焙品牌做三套不同风格的落地页方案
-/open-artifacts design 移动端注册引导流程（4 个界面），带可点击 Play 原型
-/open-artifacts design 用我们的品牌设计系统做一张 A4 大会海报
+/open-handoff design 给精品咖啡烘焙品牌做三套不同风格的落地页方案
+/open-handoff design 移动端注册引导流程（4 个界面），带可点击 Play 原型
+/open-handoff design 用我们的品牌设计系统做一张 A4 大会海报
 ```
 
 ### 多屏原型
@@ -115,14 +115,14 @@ Main 用 `<sc-if>` 和 `<dc-import>` 切换屏幕，把数据传给子组件，�
 
 ### 把 claude.ai 上的设计搬过来
 
-在 claude.ai 上做的设计画布，用的就是这个类型自己的格式（`project/canvas.json` 加 `.dc.html` 画板），所以 Open Artifacts 能在本机复制一份。先在 claude.ai 上把画布分享给任何拿到链接的人，再从它的 Share 菜单复制链接（`https://claude.ai/artifact/<id>`）。然后把链接贴给你的 agent（“导入这个：https://claude.ai/artifact/…”），或者运行：
+在 claude.ai 上做的设计画布，用的就是这个类型自己的格式（`project/canvas.json` 加 `.dc.html` 画板），所以 Open Handoff 能在本机复制一份。先在 claude.ai 上把画布分享给任何拿到链接的人，再从它的 Share 菜单复制链接（`https://claude.ai/artifact/<id>`）。然后把链接贴给你的 agent（“导入这个：https://claude.ai/artifact/…”），或者运行：
 
 ```bash
-open-artifacts import https://claude.ai/artifact/<id>                      # 放进你的 Open Artifacts 文件夹
-open-artifacts import https://claude.ai/artifact/<id> --folder ./landing   # 放进你指定的文件夹
+open-handoff import https://claude.ai/artifact/<id>                      # 放进你的 Open Handoff 文件夹
+open-handoff import https://claude.ai/artifact/<id> --folder ./landing   # 放进你指定的文件夹
 ```
 
-不用 agent 的话，把链接粘贴到首页**新建**菜单里的**从链接导入…**（`open-artifacts open`；Open Artifacts Desktop 里在标签栏的 **+** 菜单里，或者用**文件 > 从链接导入…**），再点**复制一份**：副本放进你的 Open Artifacts 文件夹并打开。有素材没带过来时，对话框会在打开副本之前先说明是哪个，点**打开**再打开它。别的类型的 claude.ai 作品会在对话框里被拒绝，对话框也会说明 Claude 文档、表格、白板和数据看板该怎么搬过来（见下文）。
+不用 agent 的话，把链接粘贴到首页**新建**菜单里的**从链接导入…**（`open-handoff open`；Open Handoff Desktop 里在标签栏的 **+** 菜单里，或者用**文件 > 从链接导入…**），再点**复制一份**：副本放进你的 Open Handoff 文件夹并打开。有素材没带过来时，对话框会在打开副本之前先说明是哪个，点**打开**再打开它。别的类型的 claude.ai 作品会在对话框里被拒绝，对话框也会说明 Claude 文档、表格、白板和数据看板该怎么搬过来（见下文）。
 
 - 副本是这台电脑上的一个新 design 作品，按画布标题命名；交给 agent 做的话，它会为你打开。改它不会改动 claude.ai 上的任何东西。
 - 画布必须公开分享，也就是分享给任何拿到链接的人；否则副本会被拒绝（`not_found`）。请它的所有者这样分享一下。
@@ -135,11 +135,11 @@ open-artifacts import https://claude.ai/artifact/<id> --folder ./landing   # 放
 
 ### 用的是 Gemini 模型？
 
-用 Gemini 模型时（在 [Antigravity](../../plugins/antigravity/README.md) 或其他应用里），建议给 Design 搭配 Google 的 [`gemini-frontend-design`](https://github.com/google-gemini/demolab/blob/main/skills/gemini-frontend-design/SKILL.md) skill：它负责视觉方向、配色、字体、布局和动效，Design 自带的 skill 负责画布怎么写。Open Artifacts 不附带这个 skill，请按 [`google-gemini/demolab`](https://github.com/google-gemini/demolab) 仓库 README 的说明安装（只装这一个：`npx skills add google-gemini/demolab --skill gemini-frontend-design`）。没装也能正常用：Agent 开始设计前会提一次这个链接，方便你先装上；你不说话它就照常往下做。
+用 Gemini 模型时（在 [Antigravity](../../plugins/antigravity/README.md) 或其他应用里），建议给 Design 搭配 Google 的 [`gemini-frontend-design`](https://github.com/google-gemini/demolab/blob/main/skills/gemini-frontend-design/SKILL.md) skill：它负责视觉方向、配色、字体、布局和动效，Design 自带的 skill 负责画布怎么写。Open Handoff 不附带这个 skill，请按 [`google-gemini/demolab`](https://github.com/google-gemini/demolab) 仓库 README 的说明安装（只装这一个：`npx skills add google-gemini/demolab --skill gemini-frontend-design`）。没装也能正常用：Agent 开始设计前会提一次这个链接，方便你先装上；你不说话它就照常往下做。
 
 ## Agent 怎么用
 
-- **类型 ID**：`design`（`type_url: "open-artifacts://type/design"`）
+- **类型 ID**：`design`（`type_url: "open-handoff://type/design"`）
 - **存储结构**：项目文件位于 `<root>/project/`：
   - `project/canvas.json` — 索引文件（`v: 3`、`createdOnFiles`、`title`、`launch`、`pages`、`boards`、`order`、`notes`、`designSystems`）。
   - `project/<path>.dc.html` — 每个画板对应一个 `.dc.html` 文件（入口通常命名为 `Main.dc.html`，画框宽高 40–8000 px）。
@@ -157,12 +157,12 @@ open-artifacts import https://claude.ai/artifact/<id> --folder ./landing   # 放
 
 | 操作 | daemon 下（MCP 工具） | 独立 CLI（`artifact-types/design/scripts/cli.mjs`） |
 | --- | --- | --- |
-| 创建 | `Artifact {action: "publish", type_url: "open-artifacts://type/design", title, open: "after_first_write"}` | `open-artifacts open <root> --type design --title "<标题>" --json` |
+| 创建 | `Artifact {action: "publish", type_url: "open-handoff://type/design", title, open: "after_first_write"}` | `open-handoff open <root> --type design --title "<标题>" --json` |
 | 写入画板 | 用文件工具写 `<root>/project/canvas.json` 和 `*.dc.html`（或带 `if_match` 调用 `Artifact publish`） | 直接写入 `<root>/project/` |
-| 上传素材 | `Artifact {action: "call", url, name: "upload", args: {file: "<绝对路径>"}}` | `open-artifacts upload <root> <file>...` |
+| 上传素材 | `Artifact {action: "call", url, name: "upload", args: {file: "<绝对路径>"}}` | `open-handoff upload <root> <file>...` |
 | 生成图片 | 用户设置了图片来源时：`Artifact {action: "call", url, name: "media", args: {kind: "image", prompt, aspect: "1:1", quality: "draft"}}`（还在试想法时用 `draft`）。每张图已经是一个上传：把 `ref` 放在上传图片该放的地方，按 `w` 和 `h` 定尺寸。没有来源就用你自己的图片工具再 `upload`；两样都没有，就自己画，或者让文字撑起设计 | —（由 daemon 提供） |
-| 校验 | `Artifact {action: "call", url, name: "check"}` | `open-artifacts check <root>` |
-| 查看选中项 | `Artifact {action: "call", url, name: "context"}` | `open-artifacts context <root>` |
+| 校验 | `Artifact {action: "call", url, name: "check"}` | `open-handoff check <root>` |
+| 查看选中项 | `Artifact {action: "call", url, name: "context"}` | `open-handoff context <root>` |
 
 ### Agent 关键规则
 1. 设计前先检查是否已有可复用的 `design-system`；如果它包含组件包（`window.<Ns>`），必须挂载其真实组件而不要手写仿制品，并将其文件复制到 `project/ds/<folder>/`。

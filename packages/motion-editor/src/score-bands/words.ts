@@ -1,5 +1,5 @@
 import { uiText } from '../i18n/labels.ts';
-import type { LaidBandName } from '@openartifactsai/motion-core';
+import type { LaidBandName } from '@openhandoff/motion-core';
 
 export const MUSIC = uiText('Music');
 export const musicTake = (take: number): string => uiText('Music {0}', take);

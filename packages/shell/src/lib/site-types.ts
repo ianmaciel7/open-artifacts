@@ -6,8 +6,8 @@
  * Everything a publisher wrote (a name, a description, the SKILL.md) is drawn as text, never as HTML or Markdown.
  */
 
-import { siteTypeOf } from '@openartifactsai/library-page/settings';
-import { SITE_TYPE_ROUTES, type HomeBoot, type LinkSiteType, type SiteTypeDetail, type SiteTypesResult, type SiteTypeVisibility } from '@openartifactsai/protocol';
+import { siteTypeOf } from '@openhandoff/library-page/settings';
+import { SITE_TYPE_ROUTES, type HomeBoot, type LinkSiteType, type SiteTypeDetail, type SiteTypesResult, type SiteTypeVisibility } from '@openhandoff/protocol';
 import { answerOf, ApiError } from './api.ts';
 
 export type { SiteTypeDetail, SiteTypesResult };
@@ -34,7 +34,7 @@ export function typePageOf(boot: unknown): HomeBoot['typePage'] {
 
 type FetchLike = (input: string, init?: RequestInit) => Promise<Response>;
 
-const route = (name: string): string => `/api/open-artifacts.${name}`;
+const route = (name: string): string => `/api/open-handoff.${name}`;
 
 async function call<T>(doFetch: FetchLike, path: string, init: RequestInit): Promise<T> {
   let response: Response;

@@ -15,8 +15,8 @@
  */
 
 import { uiText } from '../i18n/locale.ts';
-import { boardPages, pageAtAddress, cameraFittingArea, easeCameraToward, FIRST_PAGE_ID } from '@openartifactsai/whiteboard-core';
-import { toast } from '@openartifactsai/ui';
+import { boardPages, pageAtAddress, cameraFittingArea, easeCameraToward, FIRST_PAGE_ID } from '@openhandoff/whiteboard-core';
+import { toast } from '@openhandoff/ui';
 import { clampZoom } from '../lib/camera.ts';
 import { openPage } from '../services/pages.ts';
 import { maybeSession } from '../services/session.ts';

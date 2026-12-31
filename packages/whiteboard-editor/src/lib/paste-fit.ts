@@ -16,7 +16,7 @@ import {
   type Box,
   type ElementId,
   type ElementMeasures,
-} from '@openartifactsai/whiteboard-core';
+} from '@openhandoff/whiteboard-core';
 import { RESIZE_FITTING } from '../selection/resize-fitting.ts';
 import { acceptsPhoto, matchTableStyle } from './paste-style.ts';
 

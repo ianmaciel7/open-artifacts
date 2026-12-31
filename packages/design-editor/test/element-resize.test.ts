@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { parseTemplate } from '@openartifactsai/dc';
+import { parseTemplate } from '@openhandoff/dc';
 import { elementBox, elementsKeepRatio, resizeElements, uniformScale, type ElementBox, type ElementSubject } from '../src/lib/element-resize.ts';
 
 const still = { shift: false, alt: false, meta: false };

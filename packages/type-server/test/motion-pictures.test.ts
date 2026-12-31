@@ -3,8 +3,8 @@ import { test } from 'node:test';
 import { mkdtemp, rm, writeFile, mkdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import type { JsonRecord } from '@openartifactsai/runtime';
-import { PICTURE_TAG } from '@openartifactsai/motion-core';
+import type { JsonRecord } from '@openhandoff/runtime';
+import { PICTURE_TAG } from '@openhandoff/motion-core';
 import { ArtifactStore } from '../src/store.ts';
 import { keepMotionPicture, MotionPictures } from '../src/motion-pictures.ts';
 

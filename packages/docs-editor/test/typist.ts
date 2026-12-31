@@ -1,6 +1,6 @@
 /** The editor over a page's tab in Suggesting: plans are made against it and written by the page. */
 import assert from 'node:assert/strict';
-import { applyOps, type Block, type DocState, isAtom, parseMarkdown, type Session } from '@openartifactsai/docs-core';
+import { applyOps, type Block, type DocState, isAtom, parseMarkdown, type Session } from '@openhandoff/docs-core';
 import { EditorState } from 'prosemirror-state';
 import { pmDocOf, posOfIdPlace } from '../src/editor/binding.ts';
 import { type Plan, type PlanContext, planInsert, textContent } from '../src/suggest/typing.ts';

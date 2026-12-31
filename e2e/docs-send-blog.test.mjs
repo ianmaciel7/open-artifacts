@@ -46,7 +46,7 @@ describe('sending a doc to a blog', { skip: skip() }, () => {
     return said;
   };
   const send = (...args) => run(['send', ctx.id, ...args]);
-  const call = (name, args, how) => run(['artifact', JSON.stringify({ action: 'call', url: `open-artifacts://artifact/${ctx.id}`, name, args })], undefined, how);
+  const call = (name, args, how) => run(['artifact', JSON.stringify({ action: 'call', url: `open-handoff://artifact/${ctx.id}`, name, args })], undefined, how);
   const insert = payload => call('update', { call: { ref: { object: 'node', id: ctx.tab }, payload: { ops: [{ op: 'insert', target: { kind: 'root' }, side: 'end', ...payload }] } } });
   const inline = content => insert({ with: { as: 'blocks', from: { kind: 'inline', content } } });
   const addTarget = (name, endpoint, token) => run(['send', 'targets', 'add', name, '--provider', 'micropub', '--set', `endpoint=${endpoint}`, '--secret-stdin'], token);
@@ -211,7 +211,7 @@ describe('sending a doc to a blog', { skip: skip() }, () => {
   });
 
   it('says no token and leaves nothing in the doc’s folder', T, () => {
-    const left = fs.readdirSync(ctx.doc, { recursive: true }).filter(name => /^exports|article|open-artifacts-send/.test(String(name)));
+    const left = fs.readdirSync(ctx.doc, { recursive: true }).filter(name => /^exports|article|open-handoff-send/.test(String(name)));
     assert.deepEqual(left, []);
     for (const secret of [TOKEN, ctx.fakes.token]) {
       assert.ok(!ctx.said.join('\n').includes(secret), 'a command said the token');

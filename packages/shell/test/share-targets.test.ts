@@ -6,7 +6,7 @@
 
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { ShareSiteView, SharesView, ShareTarget, ShareView, SiteCaps, SiteView } from '@openartifactsai/protocol';
+import type { ShareSiteView, SharesView, ShareTarget, ShareView, SiteCaps, SiteView } from '@openhandoff/protocol';
 import {
   accessChoices,
   blocksOf,
@@ -44,7 +44,7 @@ import { translate, type MessageKey } from '../src/lib/i18n.ts';
 
 const site = (id: string, patch: Partial<SiteView> = {}): SiteView => ({
   id,
-  name: id === 'local' ? 'This network' : id === 'official' ? 'Open Artifacts' : id,
+  name: id === 'local' ? 'This network' : id === 'official' ? 'Open Handoff' : id,
   url: id === 'local' ? null : `https://${id}.example`,
   builtin: id === 'local' || id === 'official',
   isDefault: false,
@@ -387,7 +387,7 @@ describe('sites turned off', () => {
     const view: Pick<SharesView, 'lingering'> = {
       lingering: [card(site('official', { enabled: false }), { target: snapshotTarget('official') }), card(site('gone', { enabled: false }))],
     };
-    assert.deepEqual(lingeringLines(view), [{ site: 'official', name: 'Open Artifacts', url: 'https://official.example/s/abc', sync: 'snapshot' }]);
+    assert.deepEqual(lingeringLines(view), [{ site: 'official', name: 'Open Handoff', url: 'https://official.example/s/abc', sync: 'snapshot' }]);
   });
 
   it('the Share button counts the cards shared and the lingering ones, in order', () => {
@@ -398,11 +398,11 @@ describe('sites turned off', () => {
     assert.deepEqual(sharePlaces({ view }).map((p) => [p.site, p.name, p.url]), [
       ['local', '', null],
       ['team', 'team', 'https://team.example/a/board'],
-      ['official', 'Open Artifacts', 'https://official.example/s/abc'],
+      ['official', 'Open Handoff', 'https://official.example/s/abc'],
     ]);
     // Before the panel reads them: the library's summaries, else the older marks.
     assert.deepEqual(sharePlaces({ summaries: [{ site: 'local', sync: 'live', url: null, access: 'link', state: 'on' }] }).map((p) => p.site), ['local']);
-    assert.deepEqual(sharePlaces({ network: true, webShareUrl: 'https://open-artifacts.ai/s/x' }).map((p) => p.site), ['local', 'official']);
+    assert.deepEqual(sharePlaces({ network: true, webShareUrl: 'https://artifacts.example.com/s/x' }).map((p) => p.site), ['local', 'official']);
   });
 
   it('leaves out sync-only and unknown targets, and never offers an invitation for a disabled site', () => {
@@ -433,9 +433,9 @@ describe('a live share’s sync', () => {
 
 describe('an older daemon', () => {
   it('a 404 for the route itself, not for an unknown artifact', () => {
-    assert.equal(sharesRouteMissing({ code: 'not_found', status: 404, message: 'No /api/open-artifacts.shares.' }), true);
+    assert.equal(sharesRouteMissing({ code: 'not_found', status: 404, message: 'No /api/open-handoff.shares.' }), true);
     assert.equal(sharesRouteMissing({ code: 'not_found', status: 404, message: 'No artifact board.' }), false);
-    assert.equal(sharesRouteMissing({ code: 'error', status: 500, message: 'No /api/open-artifacts.shares.' }), false);
+    assert.equal(sharesRouteMissing({ code: 'error', status: 500, message: 'No /api/open-handoff.shares.' }), false);
   });
 });
 

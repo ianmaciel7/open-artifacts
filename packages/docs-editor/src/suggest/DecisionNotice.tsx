@@ -1,7 +1,7 @@
 /** The line at the foot of the page after a decision ("Suggestion accepted"), with Undo while it can be taken back. */
-import { ChromeButton } from '@openartifactsai/editor-kit/react';
-import { announce } from '@openartifactsai/editor-kit';
-import { uiFormat, uiText } from '@openartifactsai/ui/language';
+import { ChromeButton } from '@openhandoff/editor-kit/react';
+import { announce } from '@openhandoff/editor-kit';
+import { uiFormat, uiText } from '@openhandoff/ui/language';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { useEditor } from '../editor/format.ts';
 import { formatChord } from '../selbar/chords.ts';

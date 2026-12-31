@@ -1,6 +1,6 @@
 /** The typos of the open tab, at the head of the comments list: accept or reject each or all, and take either back. */
-import { ChromeButton, TipButton, TipGroup } from '@openartifactsai/editor-kit/react';
-import { uiText } from '@openartifactsai/ui/language';
+import { ChromeButton, TipButton, TipGroup } from '@openhandoff/editor-kit/react';
+import { uiText } from '@openhandoff/ui/language';
 import { Check, ChevronRight, EyeOff, Undo2, X } from 'lucide-react';
 import { TextSelection } from 'prosemirror-state';
 import type { EditorView } from 'prosemirror-view';

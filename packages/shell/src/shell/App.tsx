@@ -1,9 +1,9 @@
 /** The Shell: the bar over the artifact page, and the ask pane beside it. */
 
-import { SHELL_PARAMS } from '@openartifactsai/protocol';
+import { SHELL_PARAMS } from '@openhandoff/protocol';
 import { LoaderCircle, Trash2, TriangleAlert } from 'lucide-react';
 import { useEffect, useLayoutEffect } from 'react';
-import { Button, EmptyState } from '@openartifactsai/ui';
+import { Button, EmptyState } from '@openhandoff/ui';
 import { t } from '../lib/i18n.ts';
 import { takeOpening } from '../home/folder-address.ts';
 import { takeStartNote } from '../home/start-note.ts';

@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { ClipSoundUse } from '@openartifactsai/motion-core';
+import type { ClipSoundUse } from '@openhandoff/motion-core';
 
 interface ClipAudio {
   original: readonly ClipSoundUse[];

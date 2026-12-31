@@ -12,7 +12,7 @@ import type {
   CellsThatADropdownWouldClearAnswer,
   DropdownOptionsToOfferAnswer,
   DropdownToPointAt,
-} from '@openartifactsai/sheets-core';
+} from '@openhandoff/sheets-core';
 import { tableBoundsOf, rowRangeOfTable } from '../../tables/finding.ts';
 import { cellValueOf } from '../../model/cell-values.ts';
 import { columnLetters } from '../../model/a1-references.ts';

@@ -1,5 +1,5 @@
-import { filmSeconds, playSeconds } from '@openartifactsai/motion-core';
-import type { PlaySeconds } from '@openartifactsai/motion-core';
+import { filmSeconds, playSeconds } from '@openhandoff/motion-core';
+import type { PlaySeconds } from '@openhandoff/motion-core';
 import { AudioIdle } from './audio-idle.ts';
 import { createAudioKeepalive } from './keepalive.ts';
 import type { AudioKeepalive } from './keepalive.ts';

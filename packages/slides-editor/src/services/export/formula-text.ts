@@ -3,7 +3,7 @@
  * PDF's text layer for the pieces the equation is drawn from, whose own order says little.
  */
 
-import { equationItems, equationPieces, signForm, type MathNode } from '@openartifactsai/slides-core';
+import { equationItems, equationPieces, signForm, type MathNode } from '@openhandoff/slides-core';
 
 const LOWERED = [...'\u2080\u2081\u2082\u2083\u2084\u2085\u2086\u2087\u2088\u2089'];
 const RAISED = [...'\u2070\u00b9\u00b2\u00b3\u2074\u2075\u2076\u2077\u2078\u2079'];

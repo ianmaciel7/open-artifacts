@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import assert from 'node:assert/strict';
-import { drawPeople, svgToBase64DataUrl } from '@openartifactsai/whiteboard-core';
+import { drawPeople, svgToBase64DataUrl } from '@openhandoff/whiteboard-core';
 import { writeBoard } from './write-board.mjs';
 
 const ivy = 'who Ivy; look woman; age 44; hair bun; wear shirt; top #237f86; bottom #294652';

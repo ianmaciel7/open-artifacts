@@ -4,7 +4,7 @@ import {
   MAX_BOARD_ELEMENTS, applyBoardDiff, diffBoardContents, fitTextToWidth, shapeTextInsets,
   type ArrowElement, type BoardElement, type ImageElement, type LinkElement, type NoteElement,
   type ShapeElement, type StickerElement, type TableElement, type TextElement,
-} from '@openartifactsai/whiteboard-core';
+} from '@openhandoff/whiteboard-core';
 import { placeCopy } from '../src/lib/paste-fit.ts';
 import { matchTableStyle } from '../src/lib/paste-style.ts';
 import { fillSlots, hasPasteBody, selectionHasWords, slotsFor, slotsStillOpen } from '../src/lib/paste-slots.ts';
@@ -153,7 +153,7 @@ describe('pasting table formatting by position', () => {
 
 it('fits an interactive card to both dimensions of the target after checking its access', () => {
   const card: LinkElement = {
-    type: 'link', id: 'report', href: 'open-artifacts://artifact/art_0123456789', x: 100, y: 230,
+    type: 'link', id: 'report', href: 'open-handoff://artifact/art_0123456789', x: 100, y: 230,
     preview: { w: 560, h: 360, editable: false },
   };
   const target = [{ ...field, x: 0, y: 0, w: 840, h: 240 }];

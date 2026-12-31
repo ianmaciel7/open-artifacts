@@ -1,4 +1,4 @@
-import { videoBitrateWithinBudget } from '@openartifactsai/motion-export';
+import { videoBitrateWithinBudget } from '@openhandoff/motion-export';
 
 const MIB = 1024 * 1024;
 export interface RenderSpec {

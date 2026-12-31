@@ -1,8 +1,8 @@
 import { uiText } from '../../i18n/locale.ts';
 import type { ReactNode } from 'react';
 import { ArrowUpRight } from 'lucide-react';
-import { cardEditing } from '@openartifactsai/editor-kit/card-in-use';
-import { Button } from '@openartifactsai/ui';
+import { cardEditing } from '@openhandoff/editor-kit/card-in-use';
+import { Button } from '@openhandoff/ui';
 import { cardDestination, isCard, previewAllowed } from '../../lib/cards.ts';
 import { toggleCover, useCoverShown } from '../../services/card-cover.ts';
 import { cardHost, displayCard, switchCardDisplay, useCardInfo } from '../../services/linked-artifacts.ts';

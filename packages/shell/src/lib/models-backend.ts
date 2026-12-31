@@ -5,8 +5,8 @@
  * against either.
  */
 
-import { OpenArtifactsError, type SampleLibraryEvent } from '@openartifactsai/protocol';
-import type { SampleTransport } from '@openartifactsai/runtime';
+import { OpenHandoffError, type SampleLibraryEvent } from '@openhandoff/protocol';
+import type { SampleTransport } from '@openhandoff/runtime';
 import { ApiError, api, type LibraryApi } from './api.ts';
 import type { BrowserArtifact, BrowserModels, BrowserModelsSetRequest } from './browser-models.ts';
 import { SITE_KEYS, browserStorage, forgetSiteKeys, type SiteModels } from './site-models.ts';
@@ -76,7 +76,7 @@ export function browserModels(): Promise<BrowserModels> {
 
 /** A browser refusal as the daemon's would come: an {@link ApiError}, so callers read its code alike. */
 function asApiError(error: unknown): unknown {
-  if (error instanceof OpenArtifactsError) return new ApiError(error.code, error.message, 400);
+  if (error instanceof OpenHandoffError) return new ApiError(error.code, error.message, 400);
   return error;
 }
 

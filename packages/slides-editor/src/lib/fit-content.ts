@@ -1,6 +1,6 @@
 /** Lets the content of an element decide its size again, along the axes of the edge or corner that was double-clicked. */
 
-import { isPinned, isTextual, nodeAt, parentAt, patchNodeStyle, type NodePath, type Slide, type SlideNode, type StylePatch } from '@openartifactsai/slides-core';
+import { isPinned, isTextual, nodeAt, parentAt, patchNodeStyle, type NodePath, type Slide, type SlideNode, type StylePatch } from '@openhandoff/slides-core';
 import type { Handle } from '../components/stage/geometry.ts';
 
 /** True when what is inside an element can say how large it is. */

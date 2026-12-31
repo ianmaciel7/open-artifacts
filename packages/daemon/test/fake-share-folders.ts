@@ -30,7 +30,7 @@ export async function startFoldersShareServer(options: { name?: string; folders?
     ...(withFolders ? { folders: { max: maxFolders } } : {}),
     ...(options.livePreview === false ? { livePreview: false } : {}),
     discovery: (origin: string) => ({
-      open_artifacts: 1,
+      open_handoff: 1,
       site: { name, account_url: `${origin}/account` },
       snapshot: { protocol: 1, api: `${origin}/api/v1`, access: ['link'], roles: ['viewer'], copy: true, ...(withFolders ? { folders: { max: maxFolders } } : {}) },
     }),

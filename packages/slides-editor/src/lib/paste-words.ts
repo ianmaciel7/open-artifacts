@@ -1,4 +1,4 @@
-import { LIST_LEVELS, normalizeRuns, type Run } from '@openartifactsai/slides-core';
+import { LIST_LEVELS, normalizeRuns, type Run } from '@openhandoff/slides-core';
 import { isSeen, lineText, markerTexts, PASTE_LIMITS, withLead, type PasteLine } from './paste-lines.ts';
 import { listMarker, looksLikeMarkdown, markdownParts } from './paste-markdown.ts';
 import { counterText, linesOfMarkup, type MarkupLines } from './paste-markup.ts';

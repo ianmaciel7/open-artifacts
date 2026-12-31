@@ -8,10 +8,10 @@
  * - Either, in library folders shared on the site: the first of them ("In the folder X", and how many more).
  */
 
-import type { ShareSiteView, WebShareProgress } from '@openartifactsai/protocol';
+import type { ShareSiteView, WebShareProgress } from '@openhandoff/protocol';
 import { Check, CloudOff, Folder, LoaderCircle } from 'lucide-react';
 import { useContext } from 'react';
-import { cn } from '@openartifactsai/ui';
+import { cn } from '@openhandoff/ui';
 import { ago } from '../../../../lib/format.ts';
 import { locale, t } from '../../../../lib/i18n.ts';
 import { hostLabel, syncText, type SyncView } from '../../../../lib/publish.ts';

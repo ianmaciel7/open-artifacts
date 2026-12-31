@@ -195,11 +195,11 @@ describe('typed links', () => {
     assert.equal(normalizeHref('/docs/a b'), '/docs/a%20b');
   });
   it('takes the address of an artifact, and no other of its scheme', () => {
-    for (const href of ['open-artifacts://artifact/art_0123456789ab', 'open-artifacts://artifact/art_0123456789ab?live=420x300#slide-2']) {
+    for (const href of ['open-handoff://artifact/art_0123456789ab', 'open-handoff://artifact/art_0123456789ab?live=420x300#slide-2']) {
       assert.equal(normalizeHref(` ${href} `), href);
       assert.equal(isAllowedHref(href), true);
     }
-    for (const other of ['open-artifacts://type/slides', 'open-artifacts://artifact/art_0123456789ab#a%22b']) {
+    for (const other of ['open-handoff://type/slides', 'open-handoff://artifact/art_0123456789ab#a%22b']) {
       assert.equal(normalizeHref(other), null);
       assert.equal(isAllowedHref(other), false);
     }

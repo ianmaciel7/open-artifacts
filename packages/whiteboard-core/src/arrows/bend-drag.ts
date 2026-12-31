@@ -13,11 +13,11 @@
  * middle there, and near the straight line it snaps straight.
  *
  * The leg handle and clearance math runs in WebAssembly
- * (`crates/open-artifacts-wb-geom/src/bend_drag.rs`). The drag itself stays here: it
+ * (`crates/open-handoff-wb-geom/src/bend_drag.rs`). The drag itself stays here: it
  * combines board lookups and arrow layouts that already run there.
  */
 
-import { wbGeom } from '@openartifactsai/wasm-wb-geom';
+import { wbGeom } from '@openhandoff/wasm-wb-geom';
 import { encodePoints } from '../geom-codec.ts';
 import { distanceToSegmentSq } from '../hit-test.ts';
 import { MAX_ARROW_BENDS, MAX_ARROW_BOW, arrowBow, arrowHeads, findArrowSide, type ArrowBends, type ArrowElement } from '../schema.ts';

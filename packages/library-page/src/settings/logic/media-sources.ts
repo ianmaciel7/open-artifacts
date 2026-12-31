@@ -26,7 +26,7 @@ import {
   type MediaTestRequest,
   type MediaTestResult,
   type SiteMediaKindState,
-} from '@openartifactsai/protocol';
+} from '@openhandoff/protocol';
 import type { SettingsApi } from '../../api.ts';
 import type { SettingsKey } from '../words.ts';
 import { isHttpAddress } from './model-sources.ts';

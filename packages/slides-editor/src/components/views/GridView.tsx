@@ -9,7 +9,7 @@
 import { uiFormat, uiText } from '../../i18n/locale.ts';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Plus } from 'lucide-react';
-import { Button, cn } from '@openartifactsai/ui';
+import { Button, cn } from '@openhandoff/ui';
 import { useDeck } from '../../state/deck.ts';
 import { useCommentCounts, useOutline, usePeersBySlide } from '../../state/outline.ts';
 import { useView } from '../../state/view.ts';
@@ -106,10 +106,10 @@ export function GridView(): ReactNode {
       role="listbox"
       aria-label={uiText('Slides')}
       aria-multiselectable
-      data-open-artifacts-grid-columns={columns}
+      data-open-handoff-grid-columns={columns}
       data-section-rows
       data-section-scroll
-      data-open-artifacts-thumbs
+      data-open-handoff-thumbs
       className="min-h-0 flex-1 overflow-y-auto bg-stage pb-6 pt-[60px]"
       style={{ paddingInline: PAD }}
       onPointerMove={(event) => {

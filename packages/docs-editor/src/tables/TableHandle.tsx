@@ -3,10 +3,10 @@
  * a table); clicked, it opens the table's menu (comment, react, copy, change its look, delete). Tables are the
  * only blocks with a handle, and only writers see it.
  */
-import { announce } from '@openartifactsai/editor-kit';
-import { ChromeMenuItem, ChromeMenuLabel, ChromeMenuSeparator, Tip } from '@openartifactsai/editor-kit/react';
-import { toast } from '@openartifactsai/ui';
-import { uiText } from '@openartifactsai/ui/language';
+import { announce } from '@openhandoff/editor-kit';
+import { ChromeMenuItem, ChromeMenuLabel, ChromeMenuSeparator, Tip } from '@openhandoff/editor-kit/react';
+import { toast } from '@openhandoff/ui';
+import { uiText } from '@openhandoff/ui/language';
 import { Copy, Image } from 'lucide-react';
 import type { Node as PMNode } from 'prosemirror-model';
 import { Plugin } from 'prosemirror-state';

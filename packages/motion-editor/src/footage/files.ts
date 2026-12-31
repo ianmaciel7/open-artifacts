@@ -10,7 +10,7 @@ import {
   type Folder,
 } from './library.ts';
 import { uiText } from '../i18n/labels.ts';
-import { sharedCopy, LOCAL_VIDEO_REF_PATTERN, MAX_ASSETS, type FilmAsset, type FootagePreview } from '@openartifactsai/motion-core';
+import { sharedCopy, LOCAL_VIDEO_REF_PATTERN, MAX_ASSETS, type FilmAsset, type FootagePreview } from '@openhandoff/motion-core';
 
 const megabyte = 1 << 20;
 export const maximumLocalBytes = 4 * 1024 * megabyte;

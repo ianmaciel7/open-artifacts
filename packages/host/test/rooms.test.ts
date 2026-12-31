@@ -16,10 +16,10 @@ import { dirname, join } from 'node:path';
 import type { Duplex } from 'node:stream';
 import { fileURLToPath } from 'node:url';
 import { after, before, describe, it, test } from 'node:test';
-import { artifactUrl, linkSynced, shellPath } from '@openartifactsai/protocol';
-import type { Viewer } from '@openartifactsai/runtime/capabilities';
-import { API } from '@openartifactsai/runtime/http-api';
-import { TYPES } from '@openartifactsai/type-server';
+import { artifactUrl, linkSynced, shellPath } from '@openhandoff/protocol';
+import type { Viewer } from '@openhandoff/runtime/capabilities';
+import { API } from '@openhandoff/runtime/http-api';
+import { TYPES } from '@openhandoff/type-server';
 import { Catalog } from '../src/core/catalog/catalog.ts';
 import { HostEvents, type HostEventMap } from '../src/core/events.ts';
 import { cardTokenClaims, pageTokenClaims, signPageToken, snapshotTokenClaims, PAGE_TOKEN_TTL_SECONDS } from '../src/core/page-token.ts';
@@ -141,7 +141,7 @@ describe('rooms', () => {
   };
 
   before(async () => {
-    dir = await mkdtemp(join(tmpdir(), 'open-artifacts-rooms-'));
+    dir = await mkdtemp(join(tmpdir(), 'open-handoff-rooms-'));
     const assets = join(dir, 'assets');
     for (const type of ['whiteboard', 'design']) {
       await mkdir(join(assets, 'editors', type, 'assets'), { recursive: true });
@@ -149,7 +149,7 @@ describe('rooms', () => {
       await writeFile(join(assets, 'editors', type, 'assets', 'index-Ab12Cd34.js'), '/* editor */');
     }
     await mkdir(join(assets, 'shell'), { recursive: true });
-    await writeFile(join(assets, 'shell', 'index.html'), '<!doctype html><script>window.boot=/*__OPEN_ARTIFACTS_BOOT__*/null;</script>');
+    await writeFile(join(assets, 'shell', 'index.html'), '<!doctype html><script>window.boot=/*__OPEN_HANDOFF_BOOT__*/null;</script>');
     await writeFile(join(assets, 'support.js'), '/* runtime */');
 
     // The front server first: its port is in the deployment's origins.
@@ -215,7 +215,7 @@ describe('rooms', () => {
     const page = await rooms.pageFor(board, userOf(ada), 'owner');
     assert.ok(page.pageUrl.startsWith(`http://${hostOf(board.id)}/whiteboard/v1.`), page.pageUrl);
     assert.ok(page.pageUrl.endsWith('/'));
-    assert.equal(page.url, `${page.pageUrl}?open_artifacts_shell=${encodeURIComponent(config.appOrigin)}`);
+    assert.equal(page.url, `${page.pageUrl}?open_handoff_shell=${encodeURIComponent(config.appOrigin)}`);
     assert.ok(page.pageUrl.includes(page.token));
     assert.equal(rooms.isContentHost(hostOf(board.id)), true);
     assert.equal(rooms.isContentHost(`localhost:${port}`), false);
@@ -599,14 +599,14 @@ describe('rooms', () => {
 
   it('sends a top-level visit to the app Shell, and serves editor assets for keeps', async () => {
     const path = await pathFor(board, userOf(eve), 'editor');
-    const visit = await at(board.id, 'GET', `${path}?open_artifacts_shell=${encodeURIComponent(config.appOrigin)}`, { 'sec-fetch-dest': 'document' });
+    const visit = await at(board.id, 'GET', `${path}?open_handoff_shell=${encodeURIComponent(config.appOrigin)}`, { 'sec-fetch-dest': 'document' });
     assert.equal(visit.status, 302);
     assert.equal(visit.headers.location, `${config.appOrigin}/a/${board.id}`);
     assert.equal(visit.headers['referrer-policy'], 'same-origin');
-    const framed = await at(board.id, 'GET', `${path}?open_artifacts_shell=${encodeURIComponent(config.appOrigin)}`, { 'sec-fetch-dest': 'iframe' });
+    const framed = await at(board.id, 'GET', `${path}?open_handoff_shell=${encodeURIComponent(config.appOrigin)}`, { 'sec-fetch-dest': 'iframe' });
     assert.equal(framed.status, 200);
-    assert.match(framed.body, /\/_open-artifacts\/editors\/whiteboard\/assets\/index-Ab12Cd34\.js/);
-    const asset = await at(board.id, 'GET', '/_open-artifacts/editors/whiteboard/assets/index-Ab12Cd34.js');
+    assert.match(framed.body, /\/_open-handoff\/editors\/whiteboard\/assets\/index-Ab12Cd34\.js/);
+    const asset = await at(board.id, 'GET', '/_open-handoff/editors/whiteboard/assets/index-Ab12Cd34.js');
     assert.equal(asset.status, 200);
     assert.equal(asset.headers['cache-control'], 'public, max-age=31536000, immutable');
     assert.equal((await at(board.id, 'GET', `${path}support.js`)).status, 200);
@@ -622,7 +622,7 @@ describe('rooms', () => {
     // An address without a Shell parameter serves a standalone Shell, outside the portal path.
     const standalone = await at(design.id, 'GET', path, { 'sec-fetch-dest': 'iframe' });
     assert.equal(standalone.headers['content-security-policy'], `frame-ancestors 'self' ${config.appOrigin}`);
-    for (const file of [`?open_artifacts_shell=${encodeURIComponent(config.appOrigin)}`, 'index.html', 'project/sample.html', 'project/sample.svg']) {
+    for (const file of [`?open_handoff_shell=${encodeURIComponent(config.appOrigin)}`, 'index.html', 'project/sample.html', 'project/sample.svg']) {
       const answer = await at(design.id, 'GET', path + file, { 'sec-fetch-dest': 'iframe' });
       assert.equal(answer.status, 200);
       const csp = String(answer.headers['content-security-policy']);
@@ -762,8 +762,8 @@ describe('rooms', () => {
     const framed = await at(board.id, 'GET', card, { 'sec-fetch-dest': 'iframe' });
     assert.equal(framed.status, 200);
     assert.equal(framed.headers['content-security-policy'], "object-src 'none'");
-    assert.match(framed.body, /open-artifacts:page-ready/);
-    assert.doesNotMatch(visit.body, /open-artifacts:page-ready/);
+    assert.match(framed.body, /open-handoff:page-ready/);
+    assert.doesNotMatch(visit.body, /open-handoff:page-ready/);
     assert.equal((await at(board.id, 'GET', card + 'project/snapshot.html')).headers['content-security-policy'], 'sandbox allow-scripts allow-popups');
     assert.equal((json(await at(board.id, 'GET', `${card}_api/session`)) as { viewer: Viewer }).viewer.role, 'viewer');
     // Connected, but not one of the artifact's people.
@@ -952,7 +952,7 @@ describe('rooms', () => {
 });
 
 test('OA_ASSETS_DIR must hold built editors; the message says to build', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'open-artifacts-assets-'));
+  const dir = await mkdtemp(join(tmpdir(), 'open-handoff-assets-'));
   try {
     assert.throws(() => parseNodeEnv({ OA_ASSETS_DIR: dir }), /OA_ASSETS_DIR: .*no editors\//);
     await mkdir(join(dir, 'editors'));

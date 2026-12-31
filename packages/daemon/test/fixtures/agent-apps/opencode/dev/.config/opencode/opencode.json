@@ -1,1 +1,1 @@
-{ "plugins": ["./local/opencode-open-artifacts"] }
+{ "plugins": ["./local/opencode-open-handoff"] }

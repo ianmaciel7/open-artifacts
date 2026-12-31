@@ -5,8 +5,8 @@
  */
 
 import { join } from 'node:path';
-import { parseTitleFrom, titleInJson, valueAtPointer } from '@openartifactsai/protocol';
-import { readWhole } from '@openartifactsai/protocol/workspace-files';
+import { parseTitleFrom, titleInJson, valueAtPointer } from '@openhandoff/protocol';
+import { readWhole } from '@openhandoff/protocol/workspace-files';
 import { contentDirOf, TYPES, type TypeName } from './types.ts';
 
 /**

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, it, mock } from 'node:test';
-import { parseDeckIndex, type Slide } from '@openartifactsai/slides-core';
+import { parseDeckIndex, type Slide } from '@openhandoff/slides-core';
 import { configureDeck, holdStep, useDeck } from '../src/state/deck.ts';
 
 /* A drag, or a key held down, is one undo step of its own. */

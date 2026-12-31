@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { compileSlide, rgbaToHex, type NodePath, type Rect, type Slide } from '@openartifactsai/slides-core';
+import { compileSlide, rgbaToHex, type NodePath, type Rect, type Slide } from '@openhandoff/slides-core';
 import { groundUnder, hasOwnInk } from '../src/lib/contrast-ground.ts';
 
 const slide = (body: string, style = ''): Slide => compileSlide(`<section id="a" style="${style}">${body}</section>`, { id: 'a' }).slide;

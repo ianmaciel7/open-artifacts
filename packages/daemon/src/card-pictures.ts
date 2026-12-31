@@ -9,10 +9,10 @@
 import { randomBytes } from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import {
-  ARTIFACT_PICTURE_MAX_PIXELS, ARTIFACT_PICTURE_MAX_SCALE, ARTIFACT_PICTURE_MAX_SIDE, INLINE_VIEW_FRAGMENT, OpenArtifactsError, SHELL_FRAME_NAME, shellPath,
+  ARTIFACT_PICTURE_MAX_PIXELS, ARTIFACT_PICTURE_MAX_SCALE, ARTIFACT_PICTURE_MAX_SIDE, INLINE_VIEW_FRAGMENT, OpenHandoffError, SHELL_FRAME_NAME, shellPath,
   type ArtifactRecord, type TypeApiArtifactPictureRequest,
-} from '@openartifactsai/protocol';
-import type { SnapshotRequest } from '@openartifactsai/server-sdk/snapshot';
+} from '@openhandoff/protocol';
+import type { SnapshotRequest } from '@openhandoff/server-sdk/snapshot';
 
 const FRAMED_PAGES_PATH = '/__card/';
 
@@ -32,7 +32,7 @@ const DRAWN = `(() => {
 export function cardAddress({ id, type }: Pick<ArtifactRecord, 'id' | 'type'>, link: string): string {
   const place = /#.*$/s.exec(link)?.[0] ?? '';
   const hash = PLACE.test(place) ? place : type === 'slides' || type === 'data' ? INLINE_VIEW_FRAGMENT : '';
-  return `${shellPath(id)}?toolbar=0&ask=0&open_artifacts_card=read${hash}`;
+  return `${shellPath(id)}?toolbar=0&ask=0&open_handoff_card=read${hash}`;
 }
 
 /** The size asked for, or a refusal. */
@@ -40,7 +40,7 @@ export function pictureSize(asked: Partial<TypeApiArtifactPictureRequest>): { wi
   const [width, height, scale] = [Math.round(Number(asked.width)), Math.round(Number(asked.height)), Number(asked.scale ?? 1)];
   const side = (n: number): boolean => n >= 1 && n <= ARTIFACT_PICTURE_MAX_SIDE;
   if (!side(width) || !side(height) || !(scale >= 0.5 && scale <= ARTIFACT_PICTURE_MAX_SCALE)) {
-    throw new OpenArtifactsError('invalid_argument', `width and height: 1 to ${ARTIFACT_PICTURE_MAX_SIDE} CSS pixels; scale: 0.5 to ${ARTIFACT_PICTURE_MAX_SCALE}.`);
+    throw new OpenHandoffError('invalid_argument', `width and height: 1 to ${ARTIFACT_PICTURE_MAX_SIDE} CSS pixels; scale: 0.5 to ${ARTIFACT_PICTURE_MAX_SCALE}.`);
   }
   return { width, height, scale: Math.min(scale, Math.sqrt(ARTIFACT_PICTURE_MAX_PIXELS / (width * height))) };
 }
@@ -80,13 +80,13 @@ export class CardPictures {
     this.#running += 1;
     const token = randomBytes(24).toString('base64url');
     try {
-      if (gone.aborted) throw new OpenArtifactsError('timeout', 'The page stopped waiting for the picture.');
+      if (gone.aborted) throw new OpenHandoffError('timeout', 'The page stopped waiting for the picture.');
       this.#pages.set(token, address);
       const { png, read } = await camera({
         url: `${this.#origin()}${FRAMED_PAGES_PATH}${token}`, ...size,
         ready: DRAWN, read: DRAWN, settleMs: 500, stillMs: 8000, timeoutMs: 30_000,
       });
-      if (read !== true) throw new OpenArtifactsError('unavailable', 'The artifact did not open in time to take its picture.');
+      if (read !== true) throw new OpenHandoffError('unavailable', 'The artifact did not open in time to take its picture.');
       return png;
     } finally {
       this.#pages.delete(token);

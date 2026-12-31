@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { ImageElement, StickerElement } from '@openartifactsai/whiteboard-core';
+import type { ImageElement, StickerElement } from '@openhandoff/whiteboard-core';
 import { inspectUploads, recoverableImage } from '../src/lib/paste-media.ts';
 
 const poster = '/_blob/' + 'c'.repeat(32);

@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import type { SlideNode } from '@openartifactsai/slides-core';
+import type { SlideNode } from '@openhandoff/slides-core';
 import { scaleNode } from '../src/lib/scale.ts';
 
 describe('scaling words with their own look', () => {

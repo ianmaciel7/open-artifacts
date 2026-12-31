@@ -10,8 +10,8 @@
 
 import { flushSync } from 'react-dom';
 import { create } from 'zustand';
-import { isApplePlatform } from '@openartifactsai/editor-kit';
-import { isComposingKey, shortcutLetter } from '@openartifactsai/ui/keys';
+import { isApplePlatform } from '@openhandoff/editor-kit';
+import { isComposingKey, shortcutLetter } from '@openhandoff/ui/keys';
 import { focusBoardHome } from '../elements/embed-control.ts';
 import { isHelpPress } from '../lib/shortcut-sheet.ts';
 

@@ -2,14 +2,13 @@
 
 import './older-browsers.ts';
 // Then values kept under the names from before the rename move to their new keys before any other module reads them.
-import '@openartifactsai/runtime/legacy-storage';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { adoptSystemTextSize, Toaster, TooltipProvider, ControlLanguage } from '@openartifactsai/ui';
+import { adoptSystemTextSize, Toaster, TooltipProvider, ControlLanguage } from '@openhandoff/ui';
 import { App } from './App.tsx';
 import { uiFormat, uiText } from './i18n/locale.ts';
 import { InlineView } from './components/InlineView.tsx';
-import { keepEmbedInput, shellOrigin } from '@openartifactsai/runtime';
+import { keepEmbedInput, shellOrigin } from '@openhandoff/runtime';
 import { deckSurface } from './lib/inline-view.ts';
 import { watchCard } from './services/card-surface.ts';
 import { ThumbnailView } from './components/ThumbnailView.tsx';
@@ -18,7 +17,7 @@ import './styles.css';
 
 addTextScaleMeta(document, navigator.userAgent);
 const surface = deckSurface(window.parent !== window, !!shellOrigin(), location.hash,
-  new URLSearchParams(location.search).get('open_artifacts_card'), document.documentElement.hasAttribute('data-frame-capture'));
+  new URLSearchParams(location.search).get('open_handoff_card'), document.documentElement.hasAttribute('data-frame-capture'));
 if (surface === 'editor') watchCard();
 // A show around the card counts its first step before the deck has loaded.
 if (surface === 'inline') keepEmbedInput();

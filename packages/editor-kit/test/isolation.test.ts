@@ -1,6 +1,6 @@
 /**
  * The kit stays shared: it imports nothing of any editor, and its pure
- * entry (`@openartifactsai/editor-kit`) stays free of UI so node's test
+ * entry (`@openhandoff/editor-kit`) stays free of UI so node's test
  * runner (no JSX, no DOM) loads it.
  */
 
@@ -16,7 +16,7 @@ const sources = (): string[] =>
 
 describe('editor kit isolation', () => {
   it('imports nothing of an editor', () => {
-    const allowed = /^(\.\.?\/[\w/-]+\.tsx?|@openartifactsai\/(runtime|ui|ui\/keys|design-system-core)|@openartifactsai\/motion-core\/ink|react|react-dom|zustand|lucide-react|clsx|mediabunny(?:-shrink)?|@base-ui\/react\/[\w-]+)$/;
+    const allowed = /^(\.\.?\/[\w/-]+\.tsx?|@openhandoff\/(runtime|ui|ui\/keys|design-system-core)|@openhandoff\/motion-core\/ink|react|react-dom|zustand|lucide-react|clsx|mediabunny(?:-shrink)?|@base-ui\/react\/[\w-]+)$/;
     for (const file of sources()) {
       const text = readFileSync(new URL(file, SRC), 'utf8');
       for (const [, from] of text.matchAll(/from '([^']+)'/g)) assert.match(from!, allowed, `${file} imports ${from}`);
@@ -37,7 +37,7 @@ describe('editor kit isolation', () => {
       // react.ts is the views' entry: it re-exports the .tsx files.
       if (!file.endsWith('.ts') || file === 'react.ts') continue;
       const text = readFileSync(new URL(file, SRC), 'utf8');
-      assert.doesNotMatch(text, /from '(@openartifactsai\/ui|react|lucide-react|@base-ui\/[^']+|[^']+\.tsx)'/, `${file} imports UI`);
+      assert.doesNotMatch(text, /from '(@openhandoff\/ui|react|lucide-react|@base-ui\/[^']+|[^']+\.tsx)'/, `${file} imports UI`);
     }
   });
 

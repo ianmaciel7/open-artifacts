@@ -8,8 +8,8 @@ import { TEST_HOME, tempDir } from './helpers.ts';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
-import { createHarness } from '@openartifactsai/harness-kit';
-import type { DaemonState, TypeApiWakeResult, WakeDeliverParams } from '@openartifactsai/protocol';
+import { createHarness } from '@openhandoff/harness-kit';
+import type { DaemonState, TypeApiWakeResult, WakeDeliverParams } from '@openhandoff/protocol';
 import { readDaemon } from '../src/client.ts';
 import { startDaemon, type Daemon } from '../src/daemon.ts';
 import { sessionKeyOf } from '../src/store.ts';
@@ -18,7 +18,7 @@ let daemon: Daemon;
 let state: DaemonState;
 
 before(async () => {
-  daemon = await startDaemon({ port: 0, quiet: true, shellDir: tempDir('open-artifacts-shell-'), homeDir: tempDir('open-artifacts-no-home-') });
+  daemon = await startDaemon({ port: 0, quiet: true, shellDir: tempDir('open-handoff-shell-'), homeDir: tempDir('open-handoff-no-home-') });
   state = (await readDaemon())!;
 });
 
@@ -34,12 +34,12 @@ test('a drafted wake: delivered with drafted: true, no inbox, and the owner says
     wake: (params) => (delivered.push(params), 'drafted'),
   });
   try {
-    const workspace = tempDir('open-artifacts-ws-');
+    const workspace = tempDir('open-handoff-ws-');
     await harness.attach({ session: 'chat-1', workspace });
     const owner = { harness: 'draft-app', session: 'chat-1', workspace };
     const record = daemon.store.create({ root: join(workspace, 'card'), type: 'greeter', owner, title: 'Drafted card' });
 
-    const response = await fetch(`${state.url}/api/open-artifacts.type.wake`, {
+    const response = await fetch(`${state.url}/api/open-handoff.type.wake`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${daemon.typeToken('greeter')}` },
       body: JSON.stringify({ id: record.id, requests: [{ text: 'Warmer colors' }] }),
@@ -55,7 +55,7 @@ test('a drafted wake: delivered with drafted: true, no inbox, and the owner says
     assert.equal(delivered[0]!.source?.reason, 'request');
     assert.equal(daemon.inbox.count(sessionKeyOf(owner)!), 0, 'drafted counts as delivered: nothing waits in the inbox');
 
-    const view = await fetch(`${state.url}/api/open-artifacts.artifact?id=${record.id}`, { headers: { Authorization: `Bearer ${state.token}` } });
+    const view = await fetch(`${state.url}/api/open-handoff.artifact?id=${record.id}`, { headers: { Authorization: `Bearer ${state.token}` } });
     assert.equal(view.status, 200);
     const body = (await view.json()) as { owner?: { wakeMode?: string } } & { artifact?: { owner?: { wakeMode?: string } } };
     assert.equal((body.owner ?? body.artifact?.owner)?.wakeMode, 'draft');

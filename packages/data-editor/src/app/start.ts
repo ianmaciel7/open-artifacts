@@ -10,7 +10,7 @@ import { startDataEngine } from '../data/engine.ts';
 import { startDraftFlow } from '../drafts/flow.ts';
 import { startEditFlow } from '../drafts/edit-flow.ts';
 import { startSharedDraft } from '../drafts/shared-flow.ts';
-import { isComposingKey } from '@openartifactsai/ui/keys';
+import { isComposingKey } from '@openhandoff/ui/keys';
 import { startDashboardExports } from '../export/index.ts';
 import { startVersionHistory } from '../history/store.ts';
 import { startDataPage } from '../platform/boot.ts';

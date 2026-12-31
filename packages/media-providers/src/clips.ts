@@ -4,7 +4,7 @@
  * heartbeat while one is made.
  */
 
-import type { MediaCommandFile, MediaCommandResult } from '@openartifactsai/protocol';
+import type { MediaCommandFile, MediaCommandResult } from '@openhandoff/protocol';
 import { cancelledFailure, MediaFailure, toMediaFailure } from './failure.ts';
 import { extensionOf, writeOut } from './files.ts';
 import { stopped } from './http.ts';

@@ -51,7 +51,7 @@ import {
   type NoteBlock,
   type TextProfile,
   type TextTransform,
-} from '@openartifactsai/whiteboard-core';
+} from '@openhandoff/whiteboard-core';
 import { storedLinkOf } from './links.ts';
 import { INVALID_WEB_ADDRESS_MESSAGE, isUnlikelyWebAddress } from '../lib/link-address.ts';
 

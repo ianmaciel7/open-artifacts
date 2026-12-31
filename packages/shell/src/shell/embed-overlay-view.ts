@@ -19,7 +19,7 @@
  * they did there last can be saved.
  */
 
-import type { EmbedRect } from '@openartifactsai/protocol';
+import type { EmbedRect } from '@openhandoff/protocol';
 import { t } from '../lib/i18n.ts';
 import {
   EMBED_FOOT_HEIGHT,

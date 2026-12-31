@@ -1,8 +1,8 @@
-import { buildClock } from '@openartifactsai/motion-core';
-import type { FilmClock, NarrationData, PlaySeconds, ScoreData } from '@openartifactsai/motion-core';
-import { FilmSoundPlayer, decodeNarration, identityTimeline, planNarration } from '@openartifactsai/motion-audio';
-import { OFFLINE_AUDIO_GLOBAL, OFFLINE_DATA_ID, fromBase64, readOfflineData } from '@openartifactsai/motion-stage';
-import type { NarrationReport, PlayedScore, ScorePlayer, ScorePlayerFactory } from '@openartifactsai/motion-stage';
+import { buildClock } from '@openhandoff/motion-core';
+import type { FilmClock, NarrationData, PlaySeconds, ScoreData } from '@openhandoff/motion-core';
+import { FilmSoundPlayer, decodeNarration, identityTimeline, planNarration } from '@openhandoff/motion-audio';
+import { OFFLINE_AUDIO_GLOBAL, OFFLINE_DATA_ID, fromBase64, readOfflineData } from '@openhandoff/motion-stage';
+import type { NarrationReport, PlayedScore, ScorePlayer, ScorePlayerFactory } from '@openhandoff/motion-stage';
 import { standaloneFootage } from './clip-footage.ts';
 
 // The standalone page plays the film as recorded in play time, unretimed: its clock has no parts, so play time and film

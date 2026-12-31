@@ -17,7 +17,7 @@ import {
   MEDIA_FILE_NAME,
   MEDIA_KINDS,
   MEDIA_REFUSAL_CODES,
-  OpenArtifactsError,
+  OpenHandoffError,
   type AdapterMediaCaps,
   type HarnessMediaCreateParams,
   type HarnessMediaCreateResult,
@@ -36,7 +36,7 @@ import {
   type SpeechRequest,
   type TranscriptRequest,
   type VideoRequest,
-} from '@openartifactsai/protocol';
+} from '@openhandoff/protocol';
 import { NO_REPLY } from './client.ts';
 
 /** A file a call hands `run`: readable at `path` on this computer. */
@@ -150,27 +150,27 @@ export function mediaMaker(options: MediaOptions, notify: (method: 'media.progre
   const cancel = (id: string, why: string): void => {
     const controller = calls.get(id);
     if (!controller || controller.signal.aborted) return;
-    log(`open-artifacts media ${id}: ${why}`);
+    log(`open-handoff media ${id}: ${why}`);
     controller.abort();
   };
 
   const create = async (params: HarnessMediaCreateParams): Promise<HarnessMediaCreateResult | typeof NO_REPLY> => {
     const id = params?.id;
-    if (typeof id !== 'string' || !id) throw new OpenArtifactsError('invalid_argument', 'media.create: id is required.');
+    if (typeof id !== 'string' || !id) throw new OpenHandoffError('invalid_argument', 'media.create: id is required.');
     const kind = params.kind as MediaKind;
     const maker = (MEDIA_KINDS as readonly string[]).includes(kind) ? options[kind] : undefined;
-    if (!maker) throw new OpenArtifactsError('unsupported', `media.create: this app makes no ${String(kind)}.`);
-    if (calls.has(id)) throw new OpenArtifactsError('invalid_argument', `media.create: call ${id} is already running.`);
+    if (!maker) throw new OpenHandoffError('unsupported', `media.create: this app makes no ${String(kind)}.`);
+    if (calls.has(id)) throw new OpenHandoffError('invalid_argument', `media.create: call ${id} is already running.`);
     const controller = new AbortController();
     calls.set(id, controller);
     const put = params.put ?? {};
     // Same computer: the daemon's folder itself. Elsewhere: a folder of our own, its files put afterwards.
     const local = writable(put.dir);
     let own: string | null = null;
-    const ownDir = (): string => (own ??= realpathSync(mkdtempSync(join(tmpdir(), 'open-artifacts-media-'))));
+    const ownDir = (): string => (own ??= realpathSync(mkdtempSync(join(tmpdir(), 'open-handoff-media-'))));
     let open = true;
     try {
-      if (!local && !put.url) throw new OpenArtifactsError('invalid_argument', 'media.create: put has neither a folder this app can write in nor an address.');
+      if (!local && !put.url) throw new OpenHandoffError('invalid_argument', 'media.create: put has neither a folder this app can write in nor an address.');
       const out = local ? put.dir! : realpathSync(mkdtempSync(join(ownDir(), 'out-')));
       const inputs: MediaRunInput[] = [];
       for (const input of Array.isArray(params.inputs) ? params.inputs : []) {
@@ -179,9 +179,9 @@ export function mediaMaker(options: MediaOptions, notify: (method: 'media.progre
           inputs.push({ name: input.name, mime: input.mime, path: input.path });
           continue;
         }
-        if (typeof input.url !== 'string') throw new OpenArtifactsError('invalid_argument', `media.create: the input ${input.name} can be neither read nor fetched.`);
+        if (typeof input.url !== 'string') throw new OpenHandoffError('invalid_argument', `media.create: the input ${input.name} can be neither read nor fetched.`);
         const response = await fetch(input.url, { signal: controller.signal });
-        if (!response.ok || !response.body) throw new OpenArtifactsError('unavailable', `media.create: the input ${input.name} could not be fetched (HTTP ${response.status}).`);
+        if (!response.ok || !response.body) throw new OpenHandoffError('unavailable', `media.create: the input ${input.name} could not be fetched (HTTP ${response.status}).`);
         const path = join(ownDir(), `input-${inputs.length + 1}-${input.name.replace(/[^A-Za-z0-9._-]/g, '-')}`);
         await pipeline(Readable.fromWeb(response.body as never), createWriteStream(path));
         inputs.push({ name: input.name, mime: input.mime, path });
@@ -202,13 +202,13 @@ export function mediaMaker(options: MediaOptions, notify: (method: 'media.progre
       };
       const result = await (maker.run as (request: unknown, context: MediaRunContext) => Promise<MediaRunResult>)(params.request, context);
       if (controller.signal.aborted) return NO_REPLY;
-      if (!result || typeof result !== 'object') throw new OpenArtifactsError('error', 'media.create: run resolved without a result.');
+      if (!result || typeof result !== 'object') throw new OpenHandoffError('error', 'media.create: run resolved without a result.');
       const taken = new Set<string>();
       const files: MediaCommandFile[] = [];
       for (const [i, file] of (Array.isArray(result.files) ? result.files : []).entries()) {
-        if (!file || typeof file.path !== 'string' || !file.path) throw new OpenArtifactsError('error', 'media.create: a file without a path.');
+        if (!file || typeof file.path !== 'string' || !file.path) throw new OpenHandoffError('error', 'media.create: a file without a path.');
         const path = resolve(out, file.path);
-        if (!existsSync(path)) throw new OpenArtifactsError('error', `media.create: run answered ${file.path}, which it did not write.`);
+        if (!existsSync(path)) throw new OpenHandoffError('error', `media.create: run answered ${file.path}, which it did not write.`);
         let handed: string;
         if (local) {
           // In the daemon's folder already, or copied in.
@@ -221,7 +221,7 @@ export function mediaMaker(options: MediaOptions, notify: (method: 'media.progre
         } else {
           handed = nameFor(path, taken, i + 1);
           const response = await fetch(`${put.url}/${encodeURIComponent(handed)}`, { method: 'PUT', body: readFileSync(path), signal: controller.signal });
-          if (!response.ok) throw new OpenArtifactsError('unavailable', `media.create: the daemon did not take ${handed} (HTTP ${response.status}).`);
+          if (!response.ok) throw new OpenHandoffError('unavailable', `media.create: the daemon did not take ${handed} (HTTP ${response.status}).`);
         }
         files.push({ ...file, path: handed });
       }
@@ -231,9 +231,9 @@ export function mediaMaker(options: MediaOptions, notify: (method: 'media.progre
       if (controller.signal.aborted) return NO_REPLY;
       const e = error as { code?: unknown; message?: unknown } | null;
       const message = typeof e?.message === 'string' && e.message ? e.message : String(error);
-      log(`open-artifacts media ${id}: ${message}`);
+      log(`open-handoff media ${id}: ${message}`);
       const code = typeof e?.code === 'string' && (MEDIA_REFUSAL_CODES as readonly string[]).includes(e.code) ? e.code : 'error';
-      throw new OpenArtifactsError(code, message);
+      throw new OpenHandoffError(code, message);
     } finally {
       open = false;
       calls.delete(id);

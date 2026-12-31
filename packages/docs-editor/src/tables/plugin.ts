@@ -3,8 +3,8 @@
  * marks a table cut off on its left or right, opens the cell menu on a right-click or the Menu key inside a table, and on
  * Mod-Y, with nothing to redo, inserts again the row or column last inserted.
  */
-import { lightTextOn } from '@openartifactsai/docs-core';
-import { announce } from '@openartifactsai/editor-kit';
+import { lightTextOn } from '@openhandoff/docs-core';
+import { announce } from '@openhandoff/editor-kit';
 import { redo } from '../editor/edit-history.ts';
 import { keymap } from 'prosemirror-keymap';
 import type { Node as PMNode } from 'prosemirror-model';

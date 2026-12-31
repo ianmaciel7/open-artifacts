@@ -1,4 +1,4 @@
-import { MAX_CLIP_CAPTIONS, clearOfSpans, playSeconds, type PlayedLaidLine } from '@openartifactsai/motion-core';
+import { MAX_CLIP_CAPTIONS, clearOfSpans, playSeconds, type PlayedLaidLine } from '@openhandoff/motion-core';
 import { captionLayer } from './captions.ts';
 import type { CaptionLine } from './captions.ts';
 import { clipCaptions } from './clips.ts';

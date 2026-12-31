@@ -3,7 +3,7 @@
  * at, how big a painting gets, and the cache key that names one.
  */
 
-import { BRUSH_REVISION, isPaintedLook, type ColorScheme, type DrawingLook, type PaintedLook } from '@openartifactsai/whiteboard-core';
+import { BRUSH_REVISION, isPaintedLook, type ColorScheme, type DrawingLook, type PaintedLook } from '@openhandoff/whiteboard-core';
 
 /** Looks that are painted as pixels. */
 export type RasterLook = PaintedLook;

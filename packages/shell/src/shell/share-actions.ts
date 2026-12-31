@@ -6,8 +6,8 @@
  * Every route that changes a share answers the artifact's whole `SharesView`, which replaces what the panel shows.
  */
 
-import { errorToast } from '@openartifactsai/ui';
-import { LOCAL_SITE, type ShareRequest, type WebShareProgress, type ShareSiteView, type ShareStartRequest, type SharesView, type SyncMode } from '@openartifactsai/protocol';
+import { errorToast } from '@openhandoff/ui';
+import { LOCAL_SITE, type ShareRequest, type WebShareProgress, type ShareSiteView, type ShareStartRequest, type SharesView, type SyncMode } from '@openhandoff/protocol';
 import { ApiError, api, errorText } from '../lib/api.ts';
 import { applyCloudChange, isCloud } from '../lib/cloud.ts';
 import { copyText } from '../lib/format.ts';

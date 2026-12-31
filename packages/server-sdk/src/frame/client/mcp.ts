@@ -7,7 +7,7 @@
  */
 
 import { runApp, type AppView, type RunningApp } from './mcp-app.ts';
-import type { PageMcpAppResource, PageMcpCacheOptions, PageMcpCallResult, PageMcpError, PageMcpErrorCode, PageMcpListResult, PageMcpToolDescription, PageMcpWatchEvent } from '@openartifactsai/protocol/page-mcp';
+import type { PageMcpAppResource, PageMcpCacheOptions, PageMcpCallResult, PageMcpError, PageMcpErrorCode, PageMcpListResult, PageMcpToolDescription, PageMcpWatchEvent } from '@openhandoff/protocol/page-mcp';
 
 /** What the frame runtime hands this script. */
 export interface McpPageHost {
@@ -42,7 +42,7 @@ export interface McpPageModule {
 
 (() => {
   'use strict';
-  const register = (window as unknown as { __openArtifactsMcp?: (factory: (host: McpPageHost) => McpPageModule) => void }).__openArtifactsMcp;
+  const register = (window as unknown as { __openHandoffMcp?: (factory: (host: McpPageHost) => McpPageModule) => void }).__openHandoffMcp;
   if (typeof register !== 'function') return;
 
   /** How long the inner shell may take to say anything about a call, ms (it acks while the person decides). */
@@ -250,7 +250,7 @@ export interface McpPageModule {
       try {
         w.handler(event);
       } catch (e) {
-        console.error('openArtifacts.mcp.watchTool handler threw:', e);
+        console.error('openHandoff.mcp.watchTool handler threw:', e);
       }
     };
 

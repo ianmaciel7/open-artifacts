@@ -6,7 +6,7 @@
  * holds on to: a new arrow to an element the other side deleted is a change of that element.
  */
 
-import { holdsAll, joinElementText, joinOfflineText } from '@openartifactsai/whiteboard-core/offline-merge';
+import { holdsAll, joinElementText, joinOfflineText } from '@openhandoff/whiteboard-core/offline-merge';
 import { EARLIEST, EITHER, HIGHEST, LATEST, ONE, conflictsOf, mapOf, timeOf, type Shape } from './fields.ts';
 import { compareText, own, ownText, parseObject, same, sameBytes, withKeys, type JsonObject } from './json.ts';
 import { titleInHtml } from './html.ts';

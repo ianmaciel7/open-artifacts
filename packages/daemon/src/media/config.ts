@@ -17,15 +17,15 @@ import {
   mediaSourceProblem,
   cleanMediaSource,
   mediaToolResolve,
-  OpenArtifactsError,
+  OpenHandoffError,
   type MediaConfig,
   type MediaKind,
   type MediaSetRequest,
   type MediaSourceConfig,
   type MediaSourceView,
   type ModelsFile,
-} from '@openartifactsai/protocol';
-import { ENV_KEY, KEY_REFERENCE_MESSAGE } from '@openartifactsai/model-gateway';
+} from '@openhandoff/protocol';
+import { ENV_KEY, KEY_REFERENCE_MESSAGE } from '@openhandoff/model-gateway';
 import { expandVariables, modelsFile, readModels, writeModels } from '../models/config.ts';
 
 /** `models.json`'s `media`, as read (unusable entries left out). */
@@ -120,7 +120,7 @@ export function mediaSourceView(name: string, config: MediaSourceConfig, env: No
 /** A source name a request gives, checked. */
 export function mediaSourceName(value: unknown): string {
   if (typeof value !== 'string' || !MEDIA_SOURCE_NAME.test(value)) {
-    throw new OpenArtifactsError('invalid_argument', 'name: the source\'s name, letters, digits, dot, dash or underscore (up to 64).');
+    throw new OpenHandoffError('invalid_argument', 'name: the source\'s name, letters, digits, dot, dash or underscore (up to 64).');
   }
   return value;
 }
@@ -128,15 +128,15 @@ export function mediaSourceName(value: unknown): string {
 /** A source entry a request gives, checked and cleaned. */
 export function mediaSourceFrom(value: unknown): MediaSourceConfig {
   const problem = mediaSourceProblem(value);
-  if (problem) throw new OpenArtifactsError('invalid_argument', `source.${problem}`);
+  if (problem) throw new OpenHandoffError('invalid_argument', `source.${problem}`);
   const source = cleanMediaSource(value as Record<string, unknown>);
-  if (source.apiKey && isKeyReference(source.apiKey)) throw new OpenArtifactsError('invalid_argument', `source.apiKey: ${KEY_REFERENCE_MESSAGE}`);
+  if (source.apiKey && isKeyReference(source.apiKey)) throw new OpenHandoffError('invalid_argument', `source.apiKey: ${KEY_REFERENCE_MESSAGE}`);
   return source;
 }
 
 const kindsOf = (value: unknown, field: string): MediaKind[] => {
   if (!Array.isArray(value) || value.some((k) => !MEDIA_KINDS.includes(k as MediaKind))) {
-    throw new OpenArtifactsError('invalid_argument', `${field}: a list of ${MEDIA_KINDS.join(', ')}.`);
+    throw new OpenHandoffError('invalid_argument', `${field}: a list of ${MEDIA_KINDS.join(', ')}.`);
   }
   return [...new Set(value as MediaKind[])];
 };
@@ -144,11 +144,11 @@ const kindsOf = (value: unknown, field: string): MediaKind[] => {
 /** The limits a request changes, over the ones there are. */
 function limitsFrom(value: unknown, before: Partial<Record<MediaKind, number>> | undefined, field: 'limits' | 'dailyLimits'): Partial<Record<MediaKind, number>> {
   const [counted, none] = field === 'limits' ? ['calls per artifact per hour', 'no hourly cap'] : ['calls per source with a key per day', 'no daily cap'];
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new OpenArtifactsError('invalid_argument', `${field}: {${MEDIA_KINDS.map((k) => `${k}?`).join(', ')}}, ${counted}.`);
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new OpenHandoffError('invalid_argument', `${field}: {${MEDIA_KINDS.map((k) => `${k}?`).join(', ')}}, ${counted}.`);
   const set: Partial<Record<MediaKind, number>> = { ...before };
   for (const [kind, n] of Object.entries(value)) {
-    if (!MEDIA_KINDS.includes(kind as MediaKind)) throw new OpenArtifactsError('invalid_argument', `${field}.${kind}: not a media kind.`);
-    if (typeof n !== 'number' || !Number.isInteger(n) || n < 0) throw new OpenArtifactsError('invalid_argument', `${field}.${kind}: a whole number, 0 for ${none}.`);
+    if (!MEDIA_KINDS.includes(kind as MediaKind)) throw new OpenHandoffError('invalid_argument', `${field}.${kind}: not a media kind.`);
+    if (typeof n !== 'number' || !Number.isInteger(n) || n < 0) throw new OpenHandoffError('invalid_argument', `${field}.${kind}: a whole number, 0 for ${none}.`);
     set[kind as MediaKind] = n;
   }
   return set;
@@ -176,7 +176,7 @@ export function applyMediaSet(current: MediaConfig, request: Partial<MediaSetReq
     // A tool of a connector: its shipped mapping is this version's, for that tool, and the mapping makes its kinds.
     if (source.tool) {
       const resolved = mediaToolResolve(source);
-      if ('problem' in resolved) throw new OpenArtifactsError('invalid_argument', `source: ${resolved.problem}`);
+      if ('problem' in resolved) throw new OpenHandoffError('invalid_argument', `source: ${resolved.problem}`);
     }
     const before = next.sources[name];
     const sent = request.source as unknown as Record<string, unknown>;
@@ -207,9 +207,9 @@ export function applyMediaSet(current: MediaConfig, request: Partial<MediaSetReq
     const name = harness ? (request.name as string) : mediaSourceName(request.name);
     // An agent app's adapter: one connected (or seen) with `caps.media`.
     const kinds = harness ? harnessKinds?.(harness) : next.sources[name]?.kinds;
-    if (!kinds) throw new OpenArtifactsError('not_found', harness ? `No agent app ${harness} makes media here (its adapter declares no caps.media).` : `No media source ${name}.`);
+    if (!kinds) throw new OpenHandoffError('not_found', harness ? `No agent app ${harness} makes media here (its adapter declares no caps.media).` : `No media source ${name}.`);
     for (const kind of kindsOf(request.makeDefault, 'makeDefault')) {
-      if (!kinds.includes(kind)) throw new OpenArtifactsError('invalid_argument', `${name} does not answer ${kind}.`);
+      if (!kinds.includes(kind)) throw new OpenHandoffError('invalid_argument', `${name} does not answer ${kind}.`);
       if (defaults[kind] !== name) said.push(`made ${name} the ${kind} source`);
       defaults[kind] = name;
     }
@@ -230,11 +230,11 @@ export function applyMediaSet(current: MediaConfig, request: Partial<MediaSetReq
   }
   if (request.prefer !== undefined) {
     const prefer = request.prefer as unknown;
-    if (!prefer || typeof prefer !== 'object' || Array.isArray(prefer)) throw new OpenArtifactsError('invalid_argument', `prefer: {${MEDIA_KINDS.map((k) => `${k}?`).join(', ')}}, each "app" or "source".`);
+    if (!prefer || typeof prefer !== 'object' || Array.isArray(prefer)) throw new OpenHandoffError('invalid_argument', `prefer: {${MEDIA_KINDS.map((k) => `${k}?`).join(', ')}}, each "app" or "source".`);
     const set: Partial<Record<MediaKind, 'source'>> = { ...next.prefer } as Partial<Record<MediaKind, 'source'>>;
     for (const [kind, value] of Object.entries(prefer as Record<string, unknown>)) {
-      if (!MEDIA_KINDS.includes(kind as MediaKind)) throw new OpenArtifactsError('invalid_argument', `prefer.${kind}: not a media kind.`);
-      if (!isMediaPrefer(value)) throw new OpenArtifactsError('invalid_argument', `prefer.${kind}: "app" (the agent app's own first, the default) or "source" (always the person's source).`);
+      if (!MEDIA_KINDS.includes(kind as MediaKind)) throw new OpenHandoffError('invalid_argument', `prefer.${kind}: not a media kind.`);
+      if (!isMediaPrefer(value)) throw new OpenHandoffError('invalid_argument', `prefer.${kind}: "app" (the agent app's own first, the default) or "source" (always the person's source).`);
       const was = set[kind as MediaKind] ?? 'app';
       if (value === 'source') set[kind as MediaKind] = 'source';
       else delete set[kind as MediaKind];
@@ -245,7 +245,7 @@ export function applyMediaSet(current: MediaConfig, request: Partial<MediaSetReq
     if (!said.length) said.push(`left the media preferences as they were (${JSON.stringify(prefer)})`);
   }
   if (!said.length && request.source === undefined && request.makeDefault === undefined && request.unsetDefault === undefined && request.limits === undefined && request.dailyLimits === undefined && request.prefer === undefined) {
-    throw new OpenArtifactsError('invalid_argument', 'media.set needs a source (with its name), makeDefault, unsetDefault, limits, dailyLimits or prefer.');
+    throw new OpenHandoffError('invalid_argument', 'media.set needs a source (with its name), makeDefault, unsetDefault, limits, dailyLimits or prefer.');
   }
   if (Object.keys(defaults).length) next.default = defaults;
   else delete next.default;

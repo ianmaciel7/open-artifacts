@@ -11,7 +11,7 @@
  * The resource is always `<app origin>/mcp` and the authorization server the app origin itself.
  */
 
-import type { McpEventDelivery } from '@openartifactsai/protocol';
+import type { McpEventDelivery } from '@openhandoff/protocol';
 import { ConfigError } from '../config.ts';
 import { SNAPSHOT_TOKEN_TTL_SECONDS } from '../page-token.ts';
 import type { HostConfig } from '../types.ts';

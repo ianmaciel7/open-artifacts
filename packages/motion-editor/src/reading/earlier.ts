@@ -1,6 +1,6 @@
 /** Readings made under an earlier load of the film, shown until their parts are read again. */
 
-import { lineAsRetyped, retypedSince, type RetypedLine } from '@openartifactsai/motion-core';
+import { lineAsRetyped, retypedSince, type RetypedLine } from '@openhandoff/motion-core';
 import type { ReadLine } from './film-text.ts';
 
 /** A reading made under an earlier load, with the retyped lines in force then. */

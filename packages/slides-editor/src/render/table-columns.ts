@@ -7,7 +7,7 @@
  */
 
 import { useEffect, useLayoutEffect, type RefObject } from 'react';
-import { drawnWidths, hasFixedGrid, squeezedColumns, type TableNode } from '@openartifactsai/slides-core';
+import { drawnWidths, hasFixedGrid, squeezedColumns, type TableNode } from '@openhandoff/slides-core';
 
 const BESIDE_WRAP = '--beside-wrap';
 

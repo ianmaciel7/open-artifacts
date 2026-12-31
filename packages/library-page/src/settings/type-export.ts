@@ -1,5 +1,5 @@
 /** Export's parts that run without a DOM (TypeExport.tsx): which types it offers, and the zip's bytes. */
-import type { TypeScope } from '@openartifactsai/protocol';
+import type { TypeScope } from '@openhandoff/protocol';
 
 /** What Export zips: a type by its id and where it is kept (`project`: a project's folder, for one of its types). */
 export interface ExportTarget {

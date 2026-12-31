@@ -225,7 +225,7 @@ function page(grants: string[] = ['media']): Page {
   const parent = { postMessage: (message: unknown) => void sent.push(message) };
   const el = (tag: string): Record<string, Any> => ({ tag, style: {}, setAttribute: () => undefined, remove: () => undefined, addEventListener: () => undefined, appendChild: () => undefined });
   const win: Record<string, unknown> = {
-    __OPEN_ARTIFACTS_FRAME: { shellOrigin: PAGE_SHELL, id: 'art_x', grants, stubs: [], contract: '0.2.92' },
+    __OPEN_HANDOFF_FRAME: { shellOrigin: PAGE_SHELL, id: 'art_x', grants, stubs: [], contract: '0.2.92' },
     location: { pathname: '/_f/abc/' },
     document: { readyState: 'complete', addEventListener: () => undefined, removeEventListener: () => undefined, createElement: el, head: el('head'), documentElement: el('html'), body: el('body'), querySelectorAll: () => [] },
     addEventListener: (name: string, fn: (event: unknown) => void) => void (listeners.get(name) ?? listeners.set(name, []).get(name)!).push(fn),
@@ -275,14 +275,14 @@ describe('the page side of media', () => {
 
   it('use("media") is the namespace; null when it is not granted', async () => {
     const p = page();
-    assert.equal(await p.run('openArtifacts.use("media").then((m) => m === openArtifacts.media && ["limits","speech","transcript","image","provenance"].every((k) => typeof m[k] === "function"))'), true);
+    assert.equal(await p.run('openHandoff.use("media").then((m) => m === openHandoff.media && ["limits","speech","transcript","image","provenance"].every((k) => typeof m[k] === "function"))'), true);
     const q = page(['db']);
-    assert.equal(await q.run('openArtifacts.use("media")'), null);
+    assert.equal(await q.run('openHandoff.use("media")'), null);
   });
 
   it('a call posts its request with the kind, hands progress to onProgress, and resolves with the answer', async () => {
     const p = page();
-    p.run('globalThis.seen = []; globalThis.out = openArtifacts.media.image({kind: "speech", prompt: "A lighthouse"}, {onProgress: (x) => seen.push(x)})');
+    p.run('globalThis.seen = []; globalThis.out = openHandoff.media.image({kind: "speech", prompt: "A lighthouse"}, {onProgress: (x) => seen.push(x)})');
     await turns();
     const [call] = p.posted('call');
     assert.deepEqual(call.args[0], { request: { prompt: 'A lighthouse', kind: 'image' } });
@@ -296,18 +296,18 @@ describe('the page side of media', () => {
 
   it('rejects with an Error whose code is the media code', async () => {
     const p = page();
-    p.run('globalThis.out = openArtifacts.media.speech({lines: [{text: "Hi"}]}).catch((e) => ({isError: e instanceof Error, code: e.code, message: e.message, fix: e.fix}))');
+    p.run('globalThis.out = openHandoff.media.speech({lines: [{text: "Hi"}]}).catch((e) => ({isError: e instanceof Error, code: e.code, message: e.message, fix: e.fix}))');
     await turns();
     const [call] = p.posted('call');
     p.shell({ __frame_cap_r: true, id: call.id, error: { code: 'no_source', message: 'No speech source.', fix: 'Set one up in Settings.' } });
     assert.deepEqual(JSON.parse(JSON.stringify(await p.run('out'))), { isError: true, code: 'no_source', message: 'No speech source.', fix: 'Set one up in Settings.' });
-    const bad = JSON.parse(JSON.stringify(await p.run('openArtifacts.media.image("no").catch((e) => ({isError: e instanceof Error, code: e.code}))')));
+    const bad = JSON.parse(JSON.stringify(await p.run('openHandoff.media.image("no").catch((e) => ({isError: e instanceof Error, code: e.code}))')));
     assert.deepEqual(bad, { isError: true, code: 'invalid_request' });
   });
 
   it('a signal cancels: the shell is asked to cancel that call', async () => {
     const p = page();
-    p.run('globalThis.ac = new AbortController(); globalThis.out = openArtifacts.media.transcript({audio: "/_blob/0123456789abcdef0123456789abcdef"}, {signal: ac.signal}).catch((e) => e.code)');
+    p.run('globalThis.ac = new AbortController(); globalThis.out = openHandoff.media.transcript({audio: "/_blob/0123456789abcdef0123456789abcdef"}, {signal: ac.signal}).catch((e) => e.code)');
     await turns();
     const [call] = p.posted('call');
     p.run('ac.abort()');
@@ -317,12 +317,12 @@ describe('the page side of media', () => {
     p.shell({ __frame_cap_r: true, id: cancel.id, result: null });
     p.shell({ __frame_cap_r: true, id: call.id, error: { code: 'cancelled', message: 'The call was cancelled.' } });
     assert.equal(await p.run('out'), 'cancelled');
-    assert.equal(await p.run('(() => { const c = new AbortController(); c.abort(); return openArtifacts.media.image({prompt: "x"}, {signal: c.signal}).catch((e) => e.code); })()'), 'cancelled');
+    assert.equal(await p.run('(() => { const c = new AbortController(); c.abort(); return openHandoff.media.image({prompt: "x"}, {signal: c.signal}).catch((e) => e.code); })()'), 'cancelled');
   });
 
   it('limits and provenance', async () => {
     const p = page();
-    p.run('globalThis.lim = openArtifacts.media.limits(); globalThis.prov = openArtifacts.media.provenance("/_blob/0123456789abcdef0123456789abcdef")');
+    p.run('globalThis.lim = openHandoff.media.limits(); globalThis.prov = openHandoff.media.provenance("/_blob/0123456789abcdef0123456789abcdef")');
     await turns();
     const [limits] = p.posted('limits');
     const [prov] = p.posted('provenance');

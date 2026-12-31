@@ -2,7 +2,7 @@
 // narrows to one project, telling two projects of one name apart. The daemon runs in this process, from source; `note` is
 // a static user type, so only the home page has to be built.
 //
-// Where a session's artifacts go (the Open Artifacts folder, the checkout, `config set`, worktrees, doctor) is checked
+// Where a session's artifacts go (the Open Handoff folder, the checkout, `config set`, worktrees, doctor) is checked
 // without a browser in packages/daemon/test/artifacts-location-cli.test.ts.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -29,9 +29,9 @@ describe("the projects of the person's artifacts on the home page", { skip }, ()
     fs.mkdirSync(path.join(dir, '.git'), { recursive: true });
     return dir;
   };
-  /** An artifact made by a session working in `workspace`: it goes under the person's Open Artifacts folder. */
+  /** An artifact made by a session working in `workspace`: it goes under the person's Open Handoff folder. */
   const make = async (workspace, title) => {
-    const made = await daemon.tools.call('Artifact', { action: 'publish', type_url: 'open-artifacts://type/note', title, open: 'never' }, { harness: 'cli', session: `at-${path.basename(workspace)}`, workspace });
+    const made = await daemon.tools.call('Artifact', { action: 'publish', type_url: 'open-handoff://type/note', title, open: 'never' }, { harness: 'cli', session: `at-${path.basename(workspace)}`, workspace });
     assert.equal(made.error, undefined, JSON.stringify(made.error));
     return made;
   };
@@ -41,13 +41,13 @@ describe("the projects of the person's artifacts on the home page", { skip }, ()
     const types = path.join(root, 'types');
     writeNoteType(types, 'trip');
     Object.assign(process.env, {
-      OPEN_ARTIFACTS_HOME: path.join(root, 'home'),
-      OPEN_ARTIFACTS_HOME_WORKSPACE: path.join(root, 'OpenArtifacts'),
-      OPEN_ARTIFACTS_USER_TYPES: types,
-      OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(root, 'type-servers'),
-      OPEN_ARTIFACTS_BROWSER: 'none',
+      OPEN_HANDOFF_HOME: path.join(root, 'home'),
+      OPEN_HANDOFF_HOME_WORKSPACE: path.join(root, 'OpenHandoff'),
+      OPEN_HANDOFF_USER_TYPES: types,
+      OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(root, 'type-servers'),
+      OPEN_HANDOFF_BROWSER: 'none',
     });
-    for (const name of ['OPEN_ARTIFACTS_WORKSPACE_FOLDERS_ONLY', 'OPEN_ARTIFACTS_EXTRA_TYPES', 'OPEN_ARTIFACTS_SHELL_DIR', 'OPEN_ARTIFACTS_HOME_DIR']) delete process.env[name];
+    for (const name of ['OPEN_HANDOFF_WORKSPACE_FOLDERS_ONLY', 'OPEN_HANDOFF_EXTRA_TYPES', 'OPEN_HANDOFF_SHELL_DIR', 'OPEN_HANDOFF_HOME_DIR']) delete process.env[name];
     const { startDaemon } = await import('../packages/daemon/src/daemon.ts');
     daemon = await startDaemon({ port: 0, idleMs: 0, quiet: true, browse: null });
   });

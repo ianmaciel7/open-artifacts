@@ -10,7 +10,7 @@
  * other change.
  */
 
-import type { HistoryCapability } from '@openartifactsai/runtime';
+import type { HistoryCapability } from '@openhandoff/runtime';
 import { create, type StoreApi, type UseBoundStore } from 'zustand';
 
 /** What an editor tells history. `P` is its loaded preview of one version. */

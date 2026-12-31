@@ -14,9 +14,9 @@ import { createHash, randomBytes } from 'node:crypto';
 import { existsSync, type Dirent } from 'node:fs';
 import { lstat, mkdir, readFile, readdir, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
-import { readWhole, WorkspaceDirectory } from '@openartifactsai/protocol/workspace-files';
-import { BLOB_RECORD_MEDIA_TYPES, blobFileNames, keptHashHolds, steadily, type KeptFileHash } from '@openartifactsai/protocol';
-import type { ConflictPath, FileListing, PublishBatch } from '@openartifactsai/runtime/capabilities';
+import { readWhole, WorkspaceDirectory } from '@openhandoff/protocol/workspace-files';
+import { BLOB_RECORD_MEDIA_TYPES, blobFileNames, keptHashHolds, steadily, type KeptFileHash } from '@openhandoff/protocol';
+import type { ConflictPath, FileListing, PublishBatch } from '@openhandoff/runtime/capabilities';
 import { HttpError, extensionOf, mimeOf } from './http.ts';
 
 /** The folder pages may see. */

@@ -1,6 +1,6 @@
 /** The version history's state: the open tab's versions, how many are shown, and the version being previewed. */
-import type { DocState } from '@openartifactsai/docs-core';
-import type { DocVersion } from '@openartifactsai/runtime/doc-api';
+import type { DocState } from '@openhandoff/docs-core';
+import type { DocVersion } from '@openhandoff/runtime/doc-api';
 import { create } from 'zustand';
 
 /** Versions the list shows at first, and how many more each "Show older versions" adds. */

@@ -6,11 +6,11 @@
 import { useRef, useState, type ReactElement } from 'react';
 import { create } from 'zustand';
 import { ArrowUpRight, Circle, Image, Minus, Shapes, Square, Video } from 'lucide-react';
-import { Menu, MenuItem, MenuSeparator } from '@openartifactsai/ui';
-import { ChromeButton, ToolButton } from '@openartifactsai/editor-kit/react';
+import { Menu, MenuItem, MenuSeparator } from '@openhandoff/ui';
+import { ChromeButton, ToolButton } from '@openhandoff/editor-kit/react';
 import { useLetterKeys } from '../keyboard/letter-keys.ts';
 import { SHAPE_KEYS, shapeForKey } from './shape-keys.ts';
-import type { LaidShape } from '@openartifactsai/motion-core';
+import type { LaidShape } from '@openhandoff/motion-core';
 import { useFloatingTools } from '../timeline/strip-fit.ts';
 import { usePopupSide } from '../transport/placement.ts';
 import { useToolbarPlace } from '../transport/Transport.tsx';

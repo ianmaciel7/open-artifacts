@@ -1,15 +1,15 @@
 // Sharing an artifact of a type with a page of its own to a share service that does not show that type, and copying it
-// back, on a real daemon (`open-artifacts daemon run`, from source, a temporary OPEN_ARTIFACTS_HOME and HOME on a free
+// back, on a real daemon (`open-handoff daemon run`, from source, a temporary OPEN_HANDOFF_HOME and HOME on a free
 // port) with the synthetic type e2e/fixtures/site-type/team-poll (frame-host runs its index.html: a poll with db rules,
 // comments and the user, and a stylesheet in artifact-type/), against the fake share service
 // (`lib/fake-share-server.mjs`), which shows the built-in types and pages but not team-poll: nothing reaches the real one.
 //
 //  (a) In Chrome, the Shell's Share panel: the site's confirmation says the poll goes as a page with its type's page,
 //      as the type is now (skipped without a browser).
-//  (b) `open-artifacts share <id>` with no terminal to ask at says the same; `share <id> --yes`: a page at the service,
+//  (b) `open-handoff share <id>` with no terminal to ask at says the same; `share <id> --yes`: a page at the service,
 //      whose files are the type's index.html and artifact-type/style.css (winning over the artifact's own index.html),
 //      the poll's votes in db/, and _artifact.json naming team-poll, its uid and the capabilities its page declares.
-//  (c) `open-artifacts import <copy link>` with team-poll here: a team-poll artifact again, with its votes and none of
+//  (c) `open-handoff import <copy link>` with team-poll here: a team-poll artifact again, with its votes and none of
 //      the type's files; its page answers.
 //  (d) team-poll gone from this computer: the share cannot be updated (type_missing); the copy is a page that keeps the
 //      type's page and the votes, its marker saying where it came from, and its notes say which type it was and that
@@ -23,18 +23,18 @@ import fs from 'node:fs';
 import { createServer } from 'node:net';
 import path from 'node:path';
 import { after, before, describe, it } from 'node:test';
-import { createHarness } from '@openartifactsai/harness-kit';
+import { createHarness } from '@openhandoff/harness-kit';
 import { findChrome, launch } from './lib/browser.mjs';
 import { startFakeShareServer } from './lib/fake-share-server.mjs';
 import { until } from './lib/http.mjs';
 import { browserOff, removeTmp, repoRoot, tmpDir } from './lib/target.mjs';
 
-const CLI = path.join(repoRoot, 'packages', 'daemon', 'src', 'bin', 'open-artifacts.ts');
+const CLI = path.join(repoRoot, 'packages', 'daemon', 'src', 'bin', 'open-handoff.ts');
 const FIXTURE = path.join(repoRoot, 'e2e', 'fixtures', 'site-type', 'team-poll');
 const UID = JSON.parse(fs.readFileSync(path.join(FIXTURE, 'artifact-type.json'), 'utf8')).uid;
 const T = { timeout: 90000 };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const idOf = url => url.slice('open-artifacts://artifact/'.length);
+const idOf = url => url.slice('open-handoff://artifact/'.length);
 /** In the page's own frame. */
 const IN_PAGE = "location.hostname.endsWith('.frame.localhost')";
 
@@ -86,12 +86,12 @@ describe('an artifact of a type with a page of its own, shared as a page and cop
       ...process.env,
       HOME: userHome,
       USERPROFILE: userHome,
-      OPEN_ARTIFACTS_HOME: ctx.home,
-      OPEN_ARTIFACTS_USER_TYPES: ctx.userTypes,
-      OPEN_ARTIFACTS_BROWSER: 'none',
-      OPEN_ARTIFACTS_IDLE_MS: '0',
+      OPEN_HANDOFF_HOME: ctx.home,
+      OPEN_HANDOFF_USER_TYPES: ctx.userTypes,
+      OPEN_HANDOFF_BROWSER: 'none',
+      OPEN_HANDOFF_IDLE_MS: '0',
     };
-    for (const key of ['OPEN_ARTIFACTS_EXTRA_TYPES', 'OPEN_ARTIFACTS_SHELL_DIR', 'OPEN_ARTIFACTS_HOME_DIR', 'OPEN_ARTIFACTS_REMOTE', 'OPEN_ARTIFACTS_REMOTE_TOKEN', 'OPEN_ARTIFACTS_HARNESS', 'OPEN_ARTIFACTS_SESSION', 'OPEN_ARTIFACTS_DAEMON_BIN']) delete ctx.env[key];
+    for (const key of ['OPEN_HANDOFF_EXTRA_TYPES', 'OPEN_HANDOFF_SHELL_DIR', 'OPEN_HANDOFF_HOME_DIR', 'OPEN_HANDOFF_REMOTE', 'OPEN_HANDOFF_REMOTE_TOKEN', 'OPEN_HANDOFF_HARNESS', 'OPEN_HANDOFF_SESSION', 'OPEN_HANDOFF_DAEMON_BIN']) delete ctx.env[key];
     const port = await freePort();
     assert.notEqual(port, 4800);
     ctx.daemonOut = '';
@@ -114,7 +114,7 @@ describe('an artifact of a type with a page of its own, shared as a page and cop
     };
 
     // The poll to share: two votes in its db, and an index.html of its own that the type's page wins over.
-    const made = await ctx.call('Artifact', { action: 'publish', type_url: 'open-artifacts://type/team-poll', title: 'Lunch poll', open: 'never' });
+    const made = await ctx.call('Artifact', { action: 'publish', type_url: 'open-handoff://type/team-poll', title: 'Lunch poll', open: 'never' });
     await ctx.call('ArtifactData', { action: 'set', url: made.url, path: 'votes/ada', data: { choice: 'soup' } });
     await ctx.call('ArtifactData', { action: 'set', url: made.url, path: 'votes/bo', data: { choice: 'noodles' } });
     await ctx.call('ArtifactData', { action: 'set', url: made.url, path: 'config/main', data: { question: 'Lunch?' } });
@@ -222,7 +222,7 @@ describe('an artifact of a type with a page of its own, shared as a page and cop
     assert.equal(marker.type, 'team-poll');
     assert.equal(marker.typeUid, UID);
     assert.equal(marker.flattenedFrom, undefined);
-    const got = await ctx.call('ArtifactData', { action: 'get', url: `open-artifacts://artifact/${made.id}`, path: 'votes/bo' });
+    const got = await ctx.call('ArtifactData', { action: 'get', url: `open-handoff://artifact/${made.id}`, path: 'votes/bo' });
     assert.equal(got.data?.choice, 'noodles', 'its votes are in its db');
     const page = await fetch(`${ctx.state.url}/a/${made.id}`);
     assert.equal(page.status, 200);

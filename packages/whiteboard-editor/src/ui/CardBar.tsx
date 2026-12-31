@@ -1,9 +1,9 @@
 /** In place of the selection bar while the person works in a link card's page. */
 
 import type { CSSProperties } from 'react';
-import type { LinkElement } from '@openartifactsai/whiteboard-core';
-import { cardEditsOriginal } from '@openartifactsai/editor-kit/card-in-use';
-import { CardInUseBar } from '@openartifactsai/editor-kit/react';
+import type { LinkElement } from '@openhandoff/whiteboard-core';
+import { cardEditsOriginal } from '@openhandoff/editor-kit/card-in-use';
+import { CardInUseBar } from '@openhandoff/editor-kit/react';
 import { uiText } from '../i18n/locale.ts';
 import { announce } from '../services/announce.ts';
 import { commentOnItem } from '../services/commenting.ts';

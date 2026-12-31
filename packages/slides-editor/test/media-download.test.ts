@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { ImageNode } from '@openartifactsai/slides-core';
+import type { ImageNode } from '@openhandoff/slides-core';
 import { dataUrlBlob, downloadBase, downloadWords, mediaDownload, mediaExtension } from '../src/lib/media-download.ts';
 
 const picture = (extra: Partial<ImageNode>): ImageNode => ({ kind: 'image', style: {}, ...extra });

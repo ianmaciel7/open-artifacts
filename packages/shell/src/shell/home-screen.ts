@@ -22,7 +22,7 @@
  * pre-boot script.
  */
 
-import type { ShareView, ShellBoot } from '@openartifactsai/protocol';
+import type { ShareView, ShellBoot } from '@openhandoff/protocol';
 
 /** On `<html>` while the page is such a preview. */
 export const HOME_SCREEN_ATTRIBUTE = 'data-oa-home-screen';

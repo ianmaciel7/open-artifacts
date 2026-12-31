@@ -1,7 +1,7 @@
 /** A widget (a chart, a diagram) as a PNG: copied to the clipboard or offered as a file. */
-import { announce, assertMayExport, saveFile } from '@openartifactsai/editor-kit';
-import { toast } from '@openartifactsai/ui';
-import { uiText } from '@openartifactsai/ui/language';
+import { announce, assertMayExport, saveFile } from '@openhandoff/editor-kit';
+import { toast } from '@openhandoff/ui';
+import { uiText } from '@openhandoff/ui/language';
 import { session } from '../app/session.ts';
 import { offerImageDownload } from '../images/actions.ts';
 import { type PictureNoun, type WidgetNoun, widgetPictureName } from './noun.ts';
@@ -14,12 +14,12 @@ export function canCopyImages(): boolean {
   return policy?.allowsFeature('clipboard-write') !== false;
 }
 
-type ExportKit = typeof import('@openartifactsai/export-kit');
+type ExportKit = typeof import('@openhandoff/export-kit');
 let kit: Promise<ExportKit> | null = null;
 
 /** The drawing's pixels, on white as the page shows it. */
 async function pngOf(picture: DrawnPicture): Promise<Blob> {
-  const { rasterize } = await (kit ??= import('@openartifactsai/export-kit'));
+  const { rasterize } = await (kit ??= import('@openhandoff/export-kit'));
   return rasterize(picture.svg, picture.width, picture.height, { background: '#ffffff' });
 }
 

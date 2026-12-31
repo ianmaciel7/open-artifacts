@@ -10,7 +10,7 @@ test('a stated description is kept, a file name is not', () => {
 test('a lone picture keeps the words it was copied with', () => {
   assert.equal(pastedFileAlt('<meta charset="utf-8"><img src="x.png" alt="Red barn">', ''), 'Red barn');
   assert.equal(pastedFileAlt('<p>x</p><img src="x.png" alt="a">', ''), '');
-  assert.equal(pastedFileAlt('<img data-open-artifacts-clipboard="e30=" src="x.png" alt="Pasted IMG_1.png">', ''), '');
+  assert.equal(pastedFileAlt('<img data-open-handoff-clipboard="e30=" src="x.png" alt="Pasted IMG_1.png">', ''), '');
 });
 
 test('without them, the words copied with it describe it', () => {

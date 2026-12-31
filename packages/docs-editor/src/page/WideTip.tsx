@@ -3,9 +3,9 @@
  * it grows), a tip by the zoom button offers to make the page wide. It waits while the person is busy (a menu or dialog
  * open, the keyboard in a field) and gives up after a few tries, or once they change the doc.
  */
-import { announce } from '@openartifactsai/editor-kit';
-import { ChromePopover } from '@openartifactsai/editor-kit/react';
-import { Button } from '@openartifactsai/ui';
+import { announce } from '@openhandoff/editor-kit';
+import { ChromePopover } from '@openhandoff/editor-kit/react';
+import { Button } from '@openhandoff/ui';
 import { X } from 'lucide-react';
 import { type ReactNode, useEffect, useState } from 'react';
 import { displayOf, getDocs, useDisplay } from '../app/store.ts';
@@ -13,9 +13,9 @@ import { writeDisplay } from './display.ts';
 import { onPersonEdit } from './person-edits.ts';
 import { GREW, TRIES, WAIT, type WideTipTrigger, wideTipDue } from './wide-tip.ts';
 import { useZoom } from './zoom.ts';
-import { uiText } from '@openartifactsai/ui/language';
+import { uiText } from '@openhandoff/ui/language';
 
-const DONE = 'open-artifacts.docs.wide-tip-done';
+const DONE = 'open-handoff.docs.wide-tip-done';
 function shownBefore(): boolean {
   try {
     return globalThis.localStorage?.getItem(DONE) === '1';

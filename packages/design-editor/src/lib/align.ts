@@ -4,9 +4,9 @@
  */
 
 import { uiFormat, uiText } from '../i18n/locale.ts';
-import { alignInfo, type AlignAction, type AlignBox } from '@openartifactsai/editor-kit';
+import { alignInfo, type AlignAction, type AlignBox } from '@openhandoff/editor-kit';
 
-export { ALIGN_ACTIONS, alignActionOfKey, alignInfo, alignOffsets, alignShortcut, isAligned, type AlignAction, type AlignBox, type AlignInfo } from '@openartifactsai/editor-kit';
+export { ALIGN_ACTIONS, alignActionOfKey, alignInfo, alignOffsets, alignShortcut, isAligned, type AlignAction, type AlignBox, type AlignInfo } from '@openhandoff/editor-kit';
 
 /** Announced when every box already sits on the line. */
 export const ALREADY_ALIGNED = uiText('Already aligned');

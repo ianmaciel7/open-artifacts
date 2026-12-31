@@ -1,2 +1,2 @@
 plugins:
-	enabled: [open-artifacts]
+	enabled: [open-handoff]

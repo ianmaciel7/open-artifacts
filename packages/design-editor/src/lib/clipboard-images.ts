@@ -1,6 +1,6 @@
 import { uiFormat, uiText } from '../i18n/locale.ts';
-import { applySplices, escapeAttribute, getAttribute, parseDcDocument, parseTemplate, type Splice } from '@openartifactsai/dc';
-import { cleanNoteCss } from '@openartifactsai/design-core';
+import { applySplices, escapeAttribute, getAttribute, parseDcDocument, parseTemplate, type Splice } from '@openhandoff/dc';
+import { cleanNoteCss } from '@openhandoff/design-core';
 import type { ClipboardPayload, ElementsPayload } from './clipboard-data.ts';
 
 export const IMAGE_COUNT = 20;

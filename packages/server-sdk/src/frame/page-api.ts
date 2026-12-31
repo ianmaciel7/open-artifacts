@@ -2,7 +2,7 @@ import type { FrameDatabase } from './page-db.ts';
 import type { FrameServices } from './page-services.ts';
 import type { FrameComments } from './page-comments.ts';
 import type { Json } from './page-values.ts';
-import type { SampleFunction } from '@openartifactsai/protocol/sample';
+import type { SampleFunction } from '@openhandoff/protocol/sample';
 import type {
   ImageRequest,
   ImageResult,
@@ -18,7 +18,7 @@ import type {
   TranscriptResult,
   VideoRequest,
   VideoResult,
-} from '@openartifactsai/protocol';
+} from '@openhandoff/protocol';
 
 /** Namespaces the page host can supply. Each viewer's grants determine availability. */
 export interface PageCapabilities extends FrameServices {
@@ -79,7 +79,7 @@ export type PageEmbedStatus = 'loading' | 'live' | 'blocked' | 'fallback';
  * Why an embed is `blocked` or `fallback`. `blocked`: `not_found` (no such artifact, or none this viewer may open),
  * `self`, `nested` (this page is itself embedded), `element`, `bad_call`, `timeout` (no answer within 30 seconds),
  * `unsupported` (a call for a tool without its connector), `needs_allow` (the person did not let the page use the
- * connector), or another error's code. `fallback`: `unsupported` (no Open Artifacts Shell around this view, no
+ * connector), or another error's code. `fallback`: `unsupported` (no Open Handoff Shell around this view, no
  * connectors in it, or with the cause `csp` the page's own policy blocks the frame), `snapshot`, `failed` (the
  * connector's tool has no app, or it did not start), `over_cap` (out of view
  * with many others: it runs when it comes near), `removed` after `remove()`, or `replaced` after another `render` on the

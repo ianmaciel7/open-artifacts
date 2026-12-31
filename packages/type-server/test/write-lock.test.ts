@@ -6,7 +6,7 @@ import { afterEach, describe, it, mock } from 'node:test';
 import { takeWriteLock } from '../src/write-lock.ts';
 
 const platform = Object.getOwnPropertyDescriptor(process, 'platform')!;
-const lockPath = () => join(fs.mkdtempSync(join(tmpdir(), 'open-artifacts-write-lock-')), '.write.lock');
+const lockPath = () => join(fs.mkdtempSync(join(tmpdir(), 'open-handoff-write-lock-')), '.write.lock');
 const busy = () => new Error('busy');
 const refusal = () => Object.assign(new Error('EPERM: operation not permitted, open'), { code: 'EPERM' });
 

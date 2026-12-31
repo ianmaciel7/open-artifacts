@@ -15,7 +15,7 @@ import {
   type ShareGuest,
   type ShareRequest,
   type ShareView,
-} from '@openartifactsai/protocol';
+} from '@openhandoff/protocol';
 import { applyCloudChange } from './cloud.ts';
 
 /** A change of a folder's sharing, without the folder's id (the dialog's). */
@@ -114,7 +114,7 @@ async function failure(response: Response): Promise<Error> {
 
 /** The folder share route's address (`?id=` for a read). */
 export const folderShareUrl = (id?: string): string =>
-  `/api/open-artifacts.${LIBRARY_ROUTES.folderShare}${id === undefined ? '' : `?${new URLSearchParams({ id })}`}`;
+  `/api/open-handoff.${LIBRARY_ROUTES.folderShare}${id === undefined ? '' : `?${new URLSearchParams({ id })}`}`;
 
 /** Reads a folder's sharing (`GET folder.share?id=`); throws the site's words. */
 export async function readFolderShare(id: string, fetcher: typeof fetch = (...args) => fetch(...args)): Promise<FolderShareView> {

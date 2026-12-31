@@ -5,7 +5,7 @@
 
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it } from 'node:test';
-import { svgToBase64DataUrl, type ImageElement } from '@openartifactsai/whiteboard-core';
+import { svgToBase64DataUrl, type ImageElement } from '@openhandoff/whiteboard-core';
 import { hasPendingDrawingLooks, lookRequestKey, paintLooksForExport, requestDrawingLook, retainDrawingLook, startDrawingLooks, type LookRequest } from '../src/services/drawing-looks.ts';
 import type { LookJob, LookJobResult } from '../src/services/drawing-look-paint.ts';
 import { useDrawingLooks } from '../src/state/drawing-looks.ts';

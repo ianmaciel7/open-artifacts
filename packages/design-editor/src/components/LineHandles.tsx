@@ -1,7 +1,7 @@
 import { uiText } from '../i18n/locale.ts';
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
-import { attributeValue, resolveElement } from '@openartifactsai/dc';
-import { isComposingKey } from '@openartifactsai/ui';
+import { attributeValue, resolveElement } from '@openhandoff/dc';
+import { isComposingKey } from '@openhandoff/ui';
 import { useDocument } from '../state/document.ts';
 import { useView } from '../state/view.ts';
 import { useLiveCamera } from '../services/camera-frame.ts';

@@ -8,7 +8,7 @@
  */
 
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
-import { installRightDragPan } from '@openartifactsai/editor-kit';
+import { installRightDragPan } from '@openhandoff/editor-kit';
 import { cameraLayerTransform, panBy } from '../lib/camera.ts';
 import { nibCursor } from '../lib/nib-cursor.ts';
 import { aimPress } from '../services/aim.ts';

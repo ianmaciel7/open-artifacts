@@ -1,5 +1,5 @@
 /** Prints the open tab, laid out as its PDF, in this browser's print dialog. */
-import { ChromeMenuItem, useExportAllowed } from '@openartifactsai/editor-kit/react';
+import { ChromeMenuItem, useExportAllowed } from '@openhandoff/editor-kit/react';
 import { Printer } from 'lucide-react';
 import { type ReactNode } from 'react';
 import { maybeSession } from '../app/session.ts';

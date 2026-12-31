@@ -1,5 +1,5 @@
 /** Web addresses written out in pasted text, each made a link where it stands. Only ones with a scheme: `notes.md` may be a file. */
-import { formulasIn, NOT_TEXT } from '@openartifactsai/docs-core';
+import { formulasIn, NOT_TEXT } from '@openhandoff/docs-core';
 import { Fragment, type Node as PMNode, Slice } from 'prosemirror-model';
 import type { Address } from '../editor/addresses.ts';
 import { schema } from '../editor/schema.ts';

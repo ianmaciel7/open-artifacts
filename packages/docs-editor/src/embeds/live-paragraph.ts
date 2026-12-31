@@ -2,7 +2,7 @@
  * The paragraphs that hold one link to an artifact and nothing else: where the artifact can show in the page. Whether it
  * does, and how big, is in the link's address, so these edits change only that. Pure.
  */
-import { type ArtifactLink, artifactLink, type LiveSize, sameButForSize, withLive } from '@openartifactsai/docs-core';
+import { type ArtifactLink, artifactLink, type LiveSize, sameButForSize, withLive } from '@openhandoff/docs-core';
 import { closeHistory } from 'prosemirror-history';
 import type { Mark, Node as PMNode } from 'prosemirror-model';
 import type { EditorState, Transaction } from 'prosemirror-state';

@@ -1,6 +1,6 @@
 import { uiText } from '../i18n/labels.ts';
-import { isVersionId, shapeOfRatio } from '@openartifactsai/motion-core';
-import type { JsonRecord } from '@openartifactsai/runtime';
+import { isVersionId, shapeOfRatio } from '@openhandoff/motion-core';
+import type { JsonRecord } from '@openhandoff/runtime';
 import { videoFlags } from '../host/flags.ts';
 import { filmPending } from '../host/live-film.ts';
 import type { Session } from '../host/session.ts';
@@ -12,7 +12,7 @@ import { inspectFilm, revisionOf, withStage } from './stage.ts';
 const path = 'look/ask';
 const answerPath = 'look/seen';
 const maxAge = 600000;
-const lockName = () => 'open-artifacts:motion:inspection:' + location.pathname;
+const lockName = () => 'open-handoff:motion:inspection:' + location.pathname;
 const short = (message: string): string => message.trim().slice(0, 500);
 
 function counters() {

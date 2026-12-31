@@ -13,7 +13,7 @@ import {
   slideTitle,
   updateNodeAt,
   type SlideNode,
-} from '@openartifactsai/slides-core';
+} from '@openhandoff/slides-core';
 import { uiFormat, uiText } from '../../i18n/locale.ts';
 import { normalizeLinkAddress } from '../../lib/link-address.ts';
 import { changeCurrent, selectionLockRefusal } from '../../services/commands.ts';

@@ -1,4 +1,4 @@
-import type { DeckIndex, Slide } from '@openartifactsai/slides-core';
+import type { DeckIndex, Slide } from '@openhandoff/slides-core';
 import type { WordBoxes } from './words.ts';
 
 export interface SceneArrival {

@@ -3,8 +3,8 @@
  * scrubbing or typing shows on the stage at once and is written after a pause (or when it ends), as one step.
  */
 
-import { announce } from '@openartifactsai/editor-kit';
-import { toast } from '@openartifactsai/ui';
+import { announce } from '@openhandoff/editor-kit';
+import { toast } from '@openhandoff/ui';
 import {
   HAND_TITLES_MODULE,
   MAX_HAND_TITLES,
@@ -21,7 +21,7 @@ import {
   type HandTitle,
   type TitleChange,
   type TitleInk,
-} from '@openartifactsai/motion-core';
+} from '@openhandoff/motion-core';
 import { filmEngine } from '../engine/engine-context.ts';
 import { pushUndo, type UndoDeclined } from '../engine/undo.ts';
 import { useFilm } from '../stores/film.ts';

@@ -9,9 +9,9 @@
  */
 
 import { uiText } from '../i18n/labels.ts';
-import { ECHO_DOCUMENT, STAGE_PERMISSIONS, STAGE_PROTOCOL_VERSION, openStagePort, stageDocument, stageSandbox } from '@openartifactsai/motion-stage';
-import type { PlaySeconds, RetouchedRecord } from '@openartifactsai/motion-core';
-import type { ErrorPhase, HostToStage, LayerSolo, RenderMode, StageFilm, StageOrigin, StagePort, StageToHost, TypingAsk } from '@openartifactsai/motion-stage';
+import { ECHO_DOCUMENT, STAGE_PERMISSIONS, STAGE_PROTOCOL_VERSION, openStagePort, stageDocument, stageSandbox } from '@openhandoff/motion-stage';
+import type { PlaySeconds, RetouchedRecord } from '@openhandoff/motion-core';
+import type { ErrorPhase, HostToStage, LayerSolo, RenderMode, StageFilm, StageOrigin, StagePort, StageToHost, TypingAsk } from '@openhandoff/motion-stage';
 import { mediaForSandbox } from './sandbox-media.ts';
 import { fileAtUrl } from '../footage/files.ts';
 import { videoFlags } from '../host/flags.ts';

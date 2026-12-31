@@ -22,7 +22,7 @@ describe('docs in Chrome: writing', { skip: chromeSkip() || (!built && 'docs is 
 
   before(async () => {
     const { dir } = install(typePath('docs'), 'docs');
-    docs = cli(dir, { OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmpDir('docs-typing-state'), 'state'), HOME: tmpDir('docs-typing-home'), OPEN_ARTIFACTS_USER: 'E2E' });
+    docs = cli(dir, { OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmpDir('docs-typing-state'), 'state'), HOME: tmpDir('docs-typing-home'), OPEN_HANDOFF_USER: 'E2E' });
     browser = await launch({ width: 1100, height: 800 });
   });
 
@@ -40,7 +40,7 @@ describe('docs in Chrome: writing', { skip: chromeSkip() || (!built && 'docs is 
     const tab = (await docs.json(['import', root, source])).tabs[0].id;
     const { url } = await docs.json(['open', root, '--json']);
     const page = await browser.load(url, { ready: `document.querySelector('.doc-text')?.isContentEditable`, ignore: [/\/favicon\.ico$/], ...options });
-    const inDoc = expression => page.evaluate(`((document, window, getSelection) => (${expression}))(...(frame => [frame.contentDocument, frame.contentWindow, () => frame.contentWindow.getSelection()])(document.querySelector('iframe[name="open-artifacts-shell"]')))`);
+    const inDoc = expression => page.evaluate(`((document, window, getSelection) => (${expression}))(...(frame => [frame.contentDocument, frame.contentWindow, () => frame.contentWindow.getSelection()])(document.querySelector('iframe[name="open-handoff-shell"]')))`);
     /** Where a letter of the text block that reads `text` is, for a script in the page. */
     const spot = (text, offset) => `(() => {
       const block = [...document.querySelectorAll('.doc-text :is(p, h1, h2, h3, pre code)')].find(each => each.textContent.replace(/[\\u200b\\ufeff]/g, '') === ${JSON.stringify(text)});

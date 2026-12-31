@@ -12,7 +12,7 @@
  * artifact goes to another one. On a site there is no menu, but its owner has their computer open either.
  */
 
-import type { AgentTarget, AgentTargetOffer, AgentTargetResult, AgentWaiting, EmbedRect, PageToShell, SessionModelsResult, ShellToPage } from '@openartifactsai/protocol';
+import type { AgentTarget, AgentTargetOffer, AgentTargetResult, AgentWaiting, EmbedRect, PageToShell, SessionModelsResult, ShellToPage } from '@openhandoff/protocol';
 import { create } from 'zustand';
 import { api, ApiError, errorText } from '../lib/api.ts';
 import { cloudGoOn, cloudSyncedLine, mayComment, roleOf, syncsLater } from '../lib/cloud.ts';
@@ -210,7 +210,7 @@ export function targetOf(pick: string, kept: Kept, list?: SessionModelsResult): 
   };
 }
 
-const answer = (id: string, result: AgentTargetResult): void => toPage({ openArtifacts: 'agent_target_r', id, result });
+const answer = (id: string, result: AgentTargetResult): void => toPage({ openHandoff: 'agent_target_r', id, result });
 
 /** Closes the menu and tells the page what came of it. */
 export function closeTargetMenu(result: AgentTargetResult = { is: 'dismissed' }): void {
@@ -234,7 +234,7 @@ export function chooseTarget(choice: TargetChoice | null, on?: ModelPick): void 
   const list = choice.kind === 'app' ? lists[choice.adapter] : undefined;
   closeTargetMenu({ is: 'picked', target: targetOf(pick, kept, list) });
   if (choice.kind === 'app' && choice.models && !list) {
-    void modelsOf(choice.adapter).then((asked) => picks.has(pick) && toPage({ openArtifacts: 'agent_target_ev', target: targetOf(pick, kept, asked) }));
+    void modelsOf(choice.adapter).then((asked) => picks.has(pick) && toPage({ openHandoff: 'agent_target_ev', target: targetOf(pick, kept, asked) }));
   }
 }
 
@@ -300,7 +300,7 @@ const side = (value: unknown): value is number => typeof value === 'number' && N
  * An `agent_target` of the page. `offered`: this Shell told the page the person can choose; `waits`: that comments wait,
  * with the ways to go on. A page that asks all the same hears that nothing was chosen.
  */
-export function onAgentTarget(message: Extract<PageToShell, { openArtifacts: 'agent_target' }>, post: (message: ShellToPage) => void, offered: boolean, waits = offered): void {
+export function onAgentTarget(message: Extract<PageToShell, { openHandoff: 'agent_target' }>, post: (message: ShellToPage) => void, offered: boolean, waits = offered): void {
   toPage = post;
   const { id, op } = message;
   if (typeof id !== 'string' || !id || id.length > 64) return;

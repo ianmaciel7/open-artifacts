@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { CommentThread } from '@openartifactsai/runtime';
-import type { DocVersion } from '@openartifactsai/runtime/doc-api';
+import type { CommentThread } from '@openhandoff/runtime';
+import type { DocVersion } from '@openhandoff/runtime/doc-api';
 import { EditorState, TextSelection } from 'prosemirror-state';
 import { schema } from '../src/editor/schema.ts';
 import { DATA_EDIT_WORDS, inferColumnKind, inlineDataSources, parseCellInput, publicationData, validateDataGrid } from '../src/visuals/data-edit.ts';

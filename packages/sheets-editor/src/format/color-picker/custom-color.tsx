@@ -1,8 +1,8 @@
 import { TextInput } from '../../kit/text-input.tsx';
-import { isComposingKey } from '@openartifactsai/ui/keys';
+import { isComposingKey } from '@openhandoff/ui/keys';
 import { Tooltip } from '../../kit/tooltip.tsx';
 import { ColorPickerPanel } from '../border-pen-hover.tsx';
-import type { Color } from '@openartifactsai/sheets-core';
+import type { Color } from '@openhandoff/sheets-core';
 import * as React from 'react';
 import { PAGE_BACKGROUND_COLORS, PAGE_TEXT_COLORS } from '../cell-colors.ts';
 import { DEFAULT_CELL_FONT_STYLE } from '../../grid/cell-drawing.tsx';

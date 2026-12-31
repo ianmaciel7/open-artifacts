@@ -14,7 +14,7 @@ import {
   type ChartLabelPlace,
   type ChartLegendPosition,
   type ChartNode,
-} from '@openartifactsai/slides-core';
+} from '@openhandoff/slides-core';
 import { ColorRow } from '../components/properties/ColorField.tsx';
 import { CommitInput, NumberInput, Row, Section, SelectInput, SwitchInput, type Option } from '../components/properties/kit.tsx';
 import { commitCss, type Target } from '../components/properties/shared.tsx';

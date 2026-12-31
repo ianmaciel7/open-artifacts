@@ -13,8 +13,8 @@ import { focusStage } from '../lib/focus-landing.ts';
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
 import { create } from 'zustand';
 import { AlertTriangle, Bot, Columns2, History, Info, Lock, RotateCcw, Undo2, X } from 'lucide-react';
-import { newSlideId, serializeDeckIndex, slideNotShownParts } from '@openartifactsai/slides-core';
-import { Button, Dialog, FieldTextArea, IconButton, cn, isComposingKey } from '@openartifactsai/ui';
+import { newSlideId, serializeDeckIndex, slideNotShownParts } from '@openhandoff/slides-core';
+import { Button, Dialog, FieldTextArea, IconButton, cn, isComposingKey } from '@openhandoff/ui';
 import { currentSourceDeck, deckOrder, isDirty, useDeck, type SlideEntry } from '../state/deck.ts';
 import { useOrder } from '../state/outline.ts';
 import { useView } from '../state/view.ts';
@@ -535,7 +535,7 @@ export function Banners(): ReactNode {
 
   if (!out.length) return <ImportSummaryDialog />;
   return (
-    <div data-open-artifacts-banners="" className="flex shrink-0 flex-col">
+    <div data-open-handoff-banners="" className="flex shrink-0 flex-col">
       {out}
       {comparing !== null ? <CompareDialog position={comparing} onClose={() => setComparing(null)} /> : null}
       <ImportSummaryDialog />

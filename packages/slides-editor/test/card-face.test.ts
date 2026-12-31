@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { compileSlide, makeLayout, patchNodeStyle, pinNode, serializeSlide, updateNodeAt, type BoxNode, type Run, type Slide, type StylePatch } from '@openartifactsai/slides-core';
+import { compileSlide, makeLayout, patchNodeStyle, pinNode, serializeSlide, updateNodeAt, type BoxNode, type Run, type Slide, type StylePatch } from '@openhandoff/slides-core';
 import { cardFace, followBackground, liveFace, reshapeCard, rowColors, shortAddress, toneOn, type CardShape, type CardTone } from '../src/lib/card-face.ts';
 
-const href = 'open-artifacts://artifact/art_a1234567890';
+const href = 'open-handoff://artifact/art_a1234567890';
 const card = (shape: CardShape = 'row', tone: CardTone = 'light'): BoxNode =>
   pinNode(cardFace(href, shape, tone), { x: 40, y: 60, w: 640, h: 112 }) as BoxNode;
 const on = (background: string, ...children: BoxNode[]): Slide => {

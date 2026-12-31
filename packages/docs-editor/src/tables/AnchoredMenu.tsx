@@ -1,5 +1,5 @@
 /** A chrome menu opened at a point of the page rather than from a button. */
-import { ChromeMenu, type ChromeSide } from '@openartifactsai/editor-kit/react';
+import { ChromeMenu, type ChromeSide } from '@openhandoff/editor-kit/react';
 import type { ComponentProps, ReactNode } from 'react';
 
 export interface AnchoredMenuProps {

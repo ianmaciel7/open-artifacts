@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import type { IncomingMessage } from 'node:http';
 import { test } from 'node:test';
-import type { McpMessage } from '@openartifactsai/protocol';
+import type { McpMessage } from '@openhandoff/protocol';
 import { handleMcp, previewBridgeReply, uiFromRequest, uiHeaders } from '../src/mcp.ts';
 import { MCP_APP_EXTENSION, MCP_APP_MIME, MCP_APP_NOTE, SHOW_TOOL, VIEW_URI, clientAppMode, type McpAppMode } from '../src/mcp-app.ts';
 import { FIRST_PREVIEW_META, FIRST_PREVIEW_MS, LEGACY_COPILOT_URI, PREVIEW_NOTE, PREVIEW_VIEW, type PreviewRequest } from '../src/mcp-preview.ts';
@@ -11,13 +11,13 @@ const desktops = [
   { name: 'github/autopilot', version: '1.8.0' },
   { name: 'codex-mcp-client', title: 'Codex', version: '0.178.0-alpha.5' },
   { name: 'claude-ai', version: '0.1.0' },
-  { name: 'local-agent-mode-Open Artifacts', version: '1.0.0' },
+  { name: 'local-agent-mode-Open Handoff', version: '1.0.0' },
   { name: 'claude-code', title: 'Claude Code', version: '2.1.355' },
   { name: 'opencode', version: '2.5.1' },
 ];
 /** Claude Desktop's chat shares Claude Code's `--harness`, not its name: its card still follows the artifact. */
 const modeOf = (info: { name: string }) => (info.name === 'claude-code' ? 'preview-checked' : 'preview');
-const url = 'open-artifacts://artifact/art_example';
+const url = 'open-handoff://artifact/art_example';
 const image = 'data:image/jpeg;base64,AQ==';
 
 function client(ui: McpAppMode, picture = async (request: PreviewRequest): Promise<Record<string, unknown>> => ({ image, page: request.page })) {
@@ -93,25 +93,25 @@ test('OpenCode companion serves just the card and forwards only negotiated previ
 
 test('The bridge selects a preview only with UI support and accepts earlier desktop bridges', () => {
   const mode = (headers: Record<string, string>) => uiFromRequest({ headers } as IncomingMessage);
-  const ui = { 'x-open-artifacts-ui': '1' };
-  const codex = { 'x-open-artifacts-harness': 'codex' };
-  const legacy = { 'x-open-artifacts-copilot-app': '1' };
-  const preview = { 'x-open-artifacts-preview': '1' };
+  const ui = { 'x-open-handoff-ui': '1' };
+  const codex = { 'x-open-handoff-harness': 'codex' };
+  const legacy = { 'x-open-handoff-copilot-app': '1' };
+  const preview = { 'x-open-handoff-preview': '1' };
   for (const info of desktops) {
     assert.deepEqual(uiHeaders(info, {}), {});
     const headers = uiHeaders(info, capabilities);
     assert.equal(mode(headers), modeOf(info));
     // A daemon from before Claude Code's own card shows it the preview.
-    assert.equal(headers['x-open-artifacts-preview'], '1');
-    assert.equal(headers['x-open-artifacts-copilot-app'], info.name === 'github/autopilot' ? '1' : undefined);
+    assert.equal(headers['x-open-handoff-preview'], '1');
+    assert.equal(headers['x-open-handoff-copilot-app'], info.name === 'github/autopilot' ? '1' : undefined);
   }
   assert.equal(mode({ ...codex, ...uiHeaders({ name: 'other' }, capabilities) }), 'live');
   for (const headers of [codex, legacy, preview]) {
     assert.equal(mode(headers), false);
     assert.equal(mode({ ...ui, ...headers }), 'preview');
   }
-  assert.equal(mode({ ...ui, ...codex, 'x-open-artifacts-preview': '0' }), 'live');
-  assert.equal(mode({ ...ui, 'x-open-artifacts-harness': 'copilot' }), 'live');
+  assert.equal(mode({ ...ui, ...codex, 'x-open-handoff-preview': '0' }), 'live');
+  assert.equal(mode({ ...ui, 'x-open-handoff-harness': 'copilot' }), 'live');
 });
 
 test('Plain clients get no preview tool; live embeds get it for their view alone, with their own resource', async () => {
@@ -143,7 +143,7 @@ test('The desktop hosts share a frame-free card and one app-only helper', async 
   }
   assert.deepEqual((await rpc('resources/list'))!.resources, [PREVIEW_VIEW]);
   const [show, helper] = (await rpc('tools/list'))!.tools;
-  assert.equal(show._meta.ui.resourceUri, 'ui://open-artifacts/preview.html');
+  assert.equal(show._meta.ui.resourceUri, 'ui://open-handoff/preview.html');
   assert.equal(helper.name, 'ArtifactPreview');
   assert.deepEqual(helper._meta.ui.visibility, ['app']);
   assert.equal(helper.annotations.readOnlyHint, true);

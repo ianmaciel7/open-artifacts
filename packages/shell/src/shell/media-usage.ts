@@ -4,7 +4,7 @@
  * No DOM, no store, so it runs under `node --test`.
  */
 
-import { MEDIA_KINDS as PROTOCOL_MEDIA_KINDS, type ArtifactUsageSummary, type GrantsListResponse, type MediaArtifactGrants, type MediaArtifactRequest, type MediaKind, type MediaListResponse, type MediaUsageTotals } from '@openartifactsai/protocol';
+import { MEDIA_KINDS as PROTOCOL_MEDIA_KINDS, type ArtifactUsageSummary, type GrantsListResponse, type MediaArtifactGrants, type MediaArtifactRequest, type MediaKind, type MediaListResponse, type MediaUsageTotals } from '@openhandoff/protocol';
 import type { MessageKey } from '../lib/i18n.ts';
 
 type Say = (key: MessageKey, vars?: Record<string, string | number>) => string;

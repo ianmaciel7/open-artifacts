@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
-import { compileSlide } from '@openartifactsai/slides-core';
+import { compileSlide } from '@openhandoff/slides-core';
 import { withUnshown, type LayoutFinding } from '../src/render/inspection.ts';
 
 it('says first that a part of the slide was not drawn, and keeps what was measured', () => {

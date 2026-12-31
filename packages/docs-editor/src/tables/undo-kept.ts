@@ -1,6 +1,6 @@
 /** Undo in Editing leaves new rows, columns and split cells in place when someone else may have written in them. */
 
-import { uiText } from '@openartifactsai/ui/language';
+import { uiText } from '@openhandoff/ui/language';
 import type { Node as PMNode } from 'prosemirror-model';
 import type { EditorState, Transaction } from 'prosemirror-state';
 import { Mapping } from 'prosemirror-transform';

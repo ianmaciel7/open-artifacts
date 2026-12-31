@@ -5,10 +5,10 @@
  * removed.
  */
 
-import { drawnFontFiles, faceOrigin, type DeckFace, type DrawnFontFile } from '@openartifactsai/slides-core';
+import { drawnFontFiles, faceOrigin, type DeckFace, type DrawnFontFile } from '@openhandoff/slides-core';
 import { watchFonts, type FontRequest } from './recover-fonts.ts';
 
-const MARK = 'data-open-artifacts-face';
+const MARK = 'data-open-handoff-face';
 
 /** CSS string literal. */
 function quote(text: string): string {

@@ -1,6 +1,6 @@
 /** The rows of the layer list, and how clicks and keys on them move the focus and the selection. */
 
-import { inPaintOrder, isAncestorPath, nodeAt, parsePathKey, pathKey, samePath, type NodePath, type Slide, type SlideNode, type ZMove } from '@openartifactsai/slides-core';
+import { inPaintOrder, isAncestorPath, nodeAt, parsePathKey, pathKey, samePath, type NodePath, type Slide, type SlideNode, type ZMove } from '@openhandoff/slides-core';
 import { pickSlide } from './slide-pick.ts';
 
 /** The key of the row for the slide's background, which stands for no object. */

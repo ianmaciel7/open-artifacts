@@ -9,7 +9,7 @@ import { characterPrefix } from '../lib/character-limit.ts';
 import { markOtherCopy } from '../services/own-copy.ts';
 import { uiText } from '../i18n/locale.ts';
 import { useState } from 'react';
-import { writeClipboardText } from '@openartifactsai/editor-kit';
+import { writeClipboardText } from '@openhandoff/editor-kit';
 import { announce } from '../services/announce.ts';
 import { session } from '../services/session.ts';
 import { EDIT_AGAIN_FAILED } from '../services/text-edit.ts';

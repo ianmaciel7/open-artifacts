@@ -3,7 +3,7 @@
  * faded; while someone is typing in a diagram's source, a mistake on the way leaves the drawing as it was, and is told
  * quietly.
  */
-import { uiText } from '@openartifactsai/ui/language';
+import { uiText } from '@openhandoff/ui/language';
 import { playArrival, waitingBox } from './arrival.ts';
 import { diagramWidth, watchClip } from './diagram-size.ts';
 import type { LiveKind } from './languages.ts';

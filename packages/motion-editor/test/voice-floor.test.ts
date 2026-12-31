@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import { buildClock, controlBoard, filmSeconds, setControl, type SliderField } from '@openartifactsai/motion-core';
+import { buildClock, controlBoard, filmSeconds, setControl, type SliderField } from '@openhandoff/motion-core';
 import { limitControlLength, minimumForControl } from '../src/controls/voice-limit.ts';
 import { canPlaceWithVoice } from '../src/timeline/move-voice.ts';
 import { playbackTime, speechTime } from '../src/voiceover/speech-clock.ts';

@@ -6,10 +6,10 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { type Block, blockText, docFromDisk, type DocState } from '@openartifactsai/docs-core';
-import { ownStorePath, serverWrittenPath } from '@openartifactsai/protocol';
-import { a1, engineOf, type Json, type JsonObject } from '@openartifactsai/sheets-core';
-import { sheetsEngine } from '@openartifactsai/wasm-sheets/node';
+import { type Block, blockText, docFromDisk, type DocState } from '@openhandoff/docs-core';
+import { ownStorePath, serverWrittenPath } from '@openhandoff/protocol';
+import { a1, engineOf, type Json, type JsonObject } from '@openhandoff/sheets-core';
+import { sheetsEngine } from '@openhandoff/wasm-sheets/node';
 import { runDocAction } from '../../type-server/src/docs/actions.ts';
 import { birth } from '../../type-server/src/docs/calls.ts';
 import { DocStore, docDirOf } from '../../type-server/src/docs/store.ts';

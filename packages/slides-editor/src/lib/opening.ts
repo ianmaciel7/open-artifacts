@@ -3,7 +3,7 @@
  * The host still authorizes every read. Only a second listing and a digest
  * of the bytes can confirm a hit.
  */
-import type { ArtifactCapability, FileEntry, FileListing } from '@openartifactsai/runtime';
+import type { ArtifactCapability, FileEntry, FileListing } from '@openhandoff/runtime';
 
 type ReadAhead = Pick<ArtifactCapability, 'id' | 'list' | 'readBytes'>;
 type Reader = Pick<ArtifactCapability, 'id' | 'list' | 'title' | 'readText'>;

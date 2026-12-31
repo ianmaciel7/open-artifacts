@@ -1,6 +1,6 @@
 /** Whether text can be read on what is behind it: WCAG contrast over the painted fills. */
 
-import { parseColor, type Backdrop } from '@openartifactsai/dc';
+import { parseColor, type Backdrop } from '@openhandoff/dc';
 
 export type Rgb = readonly [number, number, number];
 

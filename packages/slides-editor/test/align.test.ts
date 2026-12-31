@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { compileSlide, dropShift, nodeAt, pinNode, pinnedRectOf, setSlideSize, type NodePath, type Rect, type Slide } from '@openartifactsai/slides-core';
+import { compileSlide, dropShift, nodeAt, pinNode, pinnedRectOf, setSlideSize, type NodePath, type Rect, type Slide } from '@openhandoff/slides-core';
 import { alignObjects, alignSteps, canAlign, distributeObjects, distributeSteps } from '../src/lib/align.ts';
 import type { ResizeMember } from '../src/lib/multi-resize.ts';
 

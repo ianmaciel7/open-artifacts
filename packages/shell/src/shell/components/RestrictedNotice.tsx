@@ -8,8 +8,8 @@
  */
 import { ShieldAlert } from 'lucide-react';
 import { useState } from 'react';
-import { templateNameIn } from '@openartifactsai/protocol';
-import { Button, ConfirmDialog } from '@openartifactsai/ui';
+import { templateNameIn } from '@openhandoff/protocol';
+import { Button, ConfirmDialog } from '@openhandoff/ui';
 import { api, errorText } from '../../lib/api.ts';
 import { locale, t } from '../../lib/i18n.ts';
 import { refreshArtifact, retryBoot } from '../actions.ts';

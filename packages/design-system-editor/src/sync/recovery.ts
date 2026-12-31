@@ -1,5 +1,5 @@
-import { pathProblem } from '@openartifactsai/design-system-core';
-import { stashFresh, storedJson } from '@openartifactsai/editor-kit';
+import { pathProblem } from '@openhandoff/design-system-core';
+import { stashFresh, storedJson } from '@openhandoff/editor-kit';
 import { dirtyPaths, fromDisk, useFiles } from './files.ts';
 import { useTransfer } from './transfer.ts';
 import { artifactPath, session } from '../host/session.ts';
@@ -54,7 +54,7 @@ function offerDraft(): void {
 /** A restored tab retains its unsent edits without mixing drafts from two simultaneous editors. */
 export async function startRecovery(): Promise<void> {
   const { artifact } = session();
-  const key = `open-artifacts:design-system:${artifact.id}:draft`;
+  const key = `open-handoff:design-system:${artifact.id}:draft`;
   const storage = storedJson<Draft>(key, (value) => {
     const draft = value as Partial<Draft> | null;
     if (!draft || typeof draft.at !== 'number' || !stashFresh(draft.at, Date.now()) || !draft.edits || typeof draft.edits !== 'object') return null;

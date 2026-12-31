@@ -2,7 +2,7 @@
  * Copy HTML where the page offers it itself: a row of its Export menu, and on a shared snapshot, whose Shell has no
  * Export page, a button among the cards over the page.
  */
-import { ChromeMenuItem, TipButton } from '@openartifactsai/editor-kit/react';
+import { ChromeMenuItem, TipButton } from '@openhandoff/editor-kit/react';
 import { ClipboardCopy } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useDocShell } from '../app/shell.ts';

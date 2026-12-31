@@ -4,7 +4,7 @@
  * text's size.
  */
 
-import { attributeValue, elementChildren, hasDynamicStyle, INLINE_TEXT_TAGS, styleMap, type HtmlElement, type StylePatch } from '@openartifactsai/dc';
+import { attributeValue, elementChildren, hasDynamicStyle, INLINE_TEXT_TAGS, styleMap, type HtmlElement, type StylePatch } from '@openhandoff/dc';
 import { hasTextControls } from './text-controls.ts';
 
 /** The most texts a style on boxes reaches. */

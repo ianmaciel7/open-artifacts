@@ -1,12 +1,12 @@
 /**
  * Grok Bot (xAI's app whose Bots work on cloud computers; Grok Build, the `grok` command line, is `grok.ts`): the person
- * gives a Bot the ZIP `agents prepare` writes, `<home>/agent-plugins/grok-bot/open-artifacts-grok-bot.zip`, and the Bot
+ * gives a Bot the ZIP `agents prepare` writes, `<home>/agent-plugins/grok-bot/open-handoff-grok-bot.zip`, and the Bot
  * saves the skill in it as a private skill, which all their Bots then have. Either the message names the ZIP's path and
  * the Bot copies the file ({@link GROK_BOT_PATH_PROMPT}; Desktop opens Grok Bot with it), or the person attaches the ZIP
- * ({@link GROK_BOT_PROMPT}). The skill has the Bot run Open Artifacts on this computer, with npx (`grok-bot-package.ts`).
+ * ({@link GROK_BOT_PROMPT}). The skill has the Bot run Open Handoff on this computer, with npx (`grok-bot-package.ts`).
  *
  * A Bot copies files from under the person's home folder only, links followed (hidden folders are no exception), so the
- * first way is not given for an Open Artifacts home elsewhere ({@link botCanCopy}).
+ * first way is not given for an Open Handoff home elsewhere ({@link botCanCopy}).
  *
  * Private skills are kept with the person's account, not in a file here, so whether a Bot has the skill is never known:
  * `detection-unknown` says so. The app is found by its `.app` (bundle id `com.anysphere.sand`) or its folder,

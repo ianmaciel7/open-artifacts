@@ -1,4 +1,4 @@
-import type { Color, Shade } from '@openartifactsai/sheets-core';
+import type { Color, Shade } from '@openhandoff/sheets-core';
 import { isCellPaletteRefreshed } from '../cell-colors.ts';
 import { NO_COLOR, STANDARD_HUE_COLORS, GRAYSCALE_COLORS } from '../../model/colors.ts';
 import { DROPDOWN_CHIP_SHADE } from '../../chips/dropdown-colors.ts';

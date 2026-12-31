@@ -1,4 +1,4 @@
-import type { Edit, SheetId, TableOfASheet } from '@openartifactsai/sheets-core';
+import type { Edit, SheetId, TableOfASheet } from '@openhandoff/sheets-core';
 import { toggleableCheckboxValue } from '../chips/checkbox-presses.ts';
 import { isLineShown } from '../model/line-sizes.ts';
 import { selectedArea } from '../selection/model.ts';

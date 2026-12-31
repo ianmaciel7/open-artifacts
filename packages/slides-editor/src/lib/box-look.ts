@@ -1,5 +1,5 @@
 /** What the box of an element takes: which pictures have none, whether a fill can go, and what its corners are written as. */
-import type { SlideNode } from '@openartifactsai/slides-core';
+import type { SlideNode } from '@openhandoff/slides-core';
 import { parseStroke } from '../render/geometry.ts';
 
 /** A picture cut to an outline: a border or rounded corners would be cut away with the rest of its box. */

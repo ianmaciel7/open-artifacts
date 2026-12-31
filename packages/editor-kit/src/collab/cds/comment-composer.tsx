@@ -9,7 +9,7 @@
  * With `mentions`, `@` opens a list of whom the comment can name (see ../mentions/mention-list.tsx). A comment that mentions the
  * agent goes to it: the checkbox shows ticked and cannot be cleared while the mention is in the text.
  */
-import { useControlLabels } from '@openartifactsai/ui';
+import { useControlLabels } from '@openhandoff/ui';
 import { useContext, useLayoutEffect, useRef, type ClipboardEvent, type KeyboardEvent, type MouseEvent, type ReactNode, type Ref } from 'react';
 import { Badge, Button, cn, mergeRefs, panelClass, panelVars, PlainEditor, useCdsRoot } from './cds.tsx';
 import { COMMENT_TEXT_BYTES } from '../comments.ts';

@@ -32,7 +32,7 @@ import {
   type Splice,
   type StyleDeclaration,
   type TemplateModel,
-} from '@openartifactsai/dc';
+} from '@openhandoff/dc';
 import { styleHasLooseHoles } from './layout-write-back.ts';
 
 export type BoardMerge =

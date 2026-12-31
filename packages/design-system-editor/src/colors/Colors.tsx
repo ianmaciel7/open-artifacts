@@ -26,8 +26,8 @@ import {
   setThemedValue,
   updateEntry,
   type ThemedToken,
-} from '@openartifactsai/design-system-core';
-import { Button, ColorPicker, CommitInput, ConfirmDialog, Dialog, TextInput, cn, toast, type ColorSwatch, isComposingKey } from '@openartifactsai/ui';
+} from '@openhandoff/design-system-core';
+import { Button, ColorPicker, CommitInput, ConfirmDialog, Dialog, TextInput, cn, toast, type ColorSwatch, isComposingKey } from '@openhandoff/ui';
 import { finishEdit } from '../sync/files.ts';
 import { useModel } from '../model/model.ts';
 import { anchorId, useView } from '../app/view.ts';

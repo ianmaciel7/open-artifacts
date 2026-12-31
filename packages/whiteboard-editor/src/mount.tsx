@@ -1,6 +1,6 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { adoptSystemTextSize, ControlLanguage, Toaster, TooltipProvider } from '@openartifactsai/ui';
+import { adoptSystemTextSize, ControlLanguage, Toaster, TooltipProvider } from '@openhandoff/ui';
 import { App } from './App.tsx';
 import { uiFormat, uiText } from './i18n/locale.ts';
 import { guardComposingKeys } from './lib/composing-keys.ts';

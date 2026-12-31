@@ -40,12 +40,12 @@ describe('a place asked for while the artifact loads', { skip: skip(), concurren
 
   before(async () => {
     const tmp = tmpDir('early-goto');
-    for (const name of ['OPEN_ARTIFACTS_EXTRA_TYPES', 'OPEN_ARTIFACTS_SHELL_DIR', 'OPEN_ARTIFACTS_HOME_DIR', 'OPEN_ARTIFACTS_REMOTE', 'OPEN_ARTIFACTS_REMOTE_TOKEN', 'OPEN_ARTIFACTS_HARNESS', 'OPEN_ARTIFACTS_SESSION']) delete process.env[name];
+    for (const name of ['OPEN_HANDOFF_EXTRA_TYPES', 'OPEN_HANDOFF_SHELL_DIR', 'OPEN_HANDOFF_HOME_DIR', 'OPEN_HANDOFF_REMOTE', 'OPEN_HANDOFF_REMOTE_TOKEN', 'OPEN_HANDOFF_HARNESS', 'OPEN_HANDOFF_SESSION']) delete process.env[name];
     Object.assign(process.env, {
-      OPEN_ARTIFACTS_HOME: path.join(tmp, 'home'),
-      OPEN_ARTIFACTS_USER_TYPES: path.join(tmp, 'types'),
-      OPEN_ARTIFACTS_INSTALLED_TYPES: path.join(tmp, 'installed-types'),
-      OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmp, 'servers'),
+      OPEN_HANDOFF_HOME: path.join(tmp, 'home'),
+      OPEN_HANDOFF_USER_TYPES: path.join(tmp, 'types'),
+      OPEN_HANDOFF_INSTALLED_TYPES: path.join(tmp, 'installed-types'),
+      OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmp, 'servers'),
     });
     const { startDaemon } = await import('../packages/daemon/src/daemon.ts');
     ctx.daemon = await startDaemon({ port: 0, idleMs: 0, quiet: true, browse: null, harnessCli: async () => [], builtinTypesDir: path.dirname(typePath('slides')) });
@@ -59,7 +59,7 @@ describe('a place asked for while the artifact loads', { skip: skip(), concurren
       }
       ctx.ids[type] = ctx.daemon.store.create({ root, type, title: type }).id;
     }
-    const kit = buildSync({ stdin: { contents: "export * from '@openartifactsai/harness-kit/embed';", resolveDir: repoRoot, loader: 'js' }, bundle: true, format: 'iife', globalName: 'kit', write: false }).outputFiles[0].text;
+    const kit = buildSync({ stdin: { contents: "export * from '@openhandoff/harness-kit/embed';", resolveDir: repoRoot, loader: 'js' }, bundle: true, format: 'iife', globalName: 'kit', write: false }).outputFiles[0].text;
     // The app's page: `?id=&hash=&when=` say what it shows, where, and when it asks for the place.
     ctx.app = http.createServer((_req, res) => res.writeHead(200, { 'Content-Type': 'text/html' }).end(`<!doctype html><title>app</title><body style="margin:0"><iframe id="f" style="display:block;width:100vw;height:100vh;border:0"></iframe><script>${kit}</script><script>
       const asked = new URLSearchParams(location.search);

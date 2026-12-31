@@ -4,8 +4,8 @@
  * or sharing an id across slides) to every matching slide in one undoable step.
  */
 
-import { nodeAt, type NodePath, type SlideNode } from '@openartifactsai/slides-core';
-import { toast } from '@openartifactsai/ui';
+import { nodeAt, type NodePath, type SlideNode } from '@openhandoff/slides-core';
+import { toast } from '@openhandoff/ui';
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { isSlideFull, slideWithMatch, updateMatches } from '../lib/repeated-boxes.ts';
 import { deckOrder, slideText, useDeck } from '../state/deck.ts';

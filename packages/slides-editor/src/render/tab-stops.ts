@@ -4,13 +4,13 @@
  */
 
 import { useEffect, useLayoutEffect, type RefObject } from 'react';
-import { formatTextTabs, parseTextTabs, type TextTabStop } from '@openartifactsai/slides-core';
+import { formatTextTabs, parseTextTabs, type TextTabStop } from '@openhandoff/slides-core';
 import { SLIDE_CLASS } from './css.ts';
 
 /** Holds the stops of a text on its element, for the layout and the exports. */
-export const TABS_ATTR = 'data-open-artifacts-tabs';
+export const TABS_ATTR = 'data-open-handoff-tabs';
 /** A drawn tab. */
-export const TAB_ATTR = 'data-open-artifacts-tab';
+export const TAB_ATTR = 'data-open-handoff-tab';
 
 /** Slack that keeps rounding from wrapping words set against the right edge. */
 const SLACK = 0.2;

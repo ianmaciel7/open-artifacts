@@ -1,4 +1,4 @@
-import { FACE_SQUARE_ROUND, chord, lineDrawing } from '@openartifactsai/motion-core';
+import { FACE_SQUARE_ROUND, chord, lineDrawing } from '@openhandoff/motion-core';
 import {
   LAID_VIDEO_LEAD,
   faceSpotOf,
@@ -15,7 +15,7 @@ import {
   type LaidRecord,
   type PlacedLaid,
   type ResolvedLaidItem,
-} from '@openartifactsai/motion-core';
+} from '@openhandoff/motion-core';
 import type { FilmPart } from '../../protocol.ts';
 import { assetStore, mediaOffset } from '../assets.ts';
 import { nudgedRate, RESEEK_SECONDS, warnOnce, watchVideo, type VideoMode } from '../video-sync.ts';

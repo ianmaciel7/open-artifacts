@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'node:test';
-import { parseDeckIndex, type Slide } from '@openartifactsai/slides-core';
+import { parseDeckIndex, type Slide } from '@openhandoff/slides-core';
 import { configureDeck, useDeck } from '../src/state/deck.ts';
 
 /* An edit that finishes an earlier undo step: the height a frame gets once its artifact has loaded. */

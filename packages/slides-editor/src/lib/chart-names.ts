@@ -1,6 +1,6 @@
 /** The names of the chart types, as the type picker and an object's spoken name show them. */
 
-import type { ChartDisplayKind } from '@openartifactsai/slides-core';
+import type { ChartDisplayKind } from '@openhandoff/slides-core';
 import { uiText } from '../i18n/locale.ts';
 
 /** Every chart type with its name, in the order the type picker lists them. */

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactElement } from 'react';
-import { callsForFigures, recordForChoice, type Film, type RecoloredColor } from '@openartifactsai/motion-core';
+import { callsForFigures, recordForChoice, type Film, type RecoloredColor } from '@openhandoff/motion-core';
 import { applyFilmRecords } from '../engine/applied-film.ts';
 import { filmStageFaces } from '../engine/film-faces.ts';
 import { readFilmRecords } from '../engine/records.ts';

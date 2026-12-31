@@ -6,7 +6,7 @@
 
 import { closeSync, openSync, readSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { descriptionInHtml, PAGE_THUMBNAIL_MAX_BYTES, pageThumbnailFile, thumbnailLinksInHtml, type PageThumbnailLinks } from '@openartifactsai/protocol';
+import { descriptionInHtml, PAGE_THUMBNAIL_MAX_BYTES, pageThumbnailFile, thumbnailLinksInHtml, type PageThumbnailLinks } from '@openhandoff/protocol';
 import { onceAPass } from './one-pass.ts';
 
 /** How much of `index.html` is read: its head is near the top. */

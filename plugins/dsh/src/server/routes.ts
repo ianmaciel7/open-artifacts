@@ -1,12 +1,12 @@
 /**
  * The Artifacts page's Host routes. The page is served by the DSH app at the app's origin, and the daemon answers only
- * its own origin or its token: these routes carry the page's calls to the daemon's Library API (`/api/open-artifacts.*`) with the
+ * its own origin or its token: these routes carry the page's calls to the daemon's Library API (`/api/open-handoff.*`) with the
  * token, and answer in the page's shapes (src/shared/routes.ts). Nothing here keeps state of its own: the library, the
  * opened times and the thumbnails are the daemon's, so every harness's page sees the same.
  */
-import { ensureDaemon, type EnsureDaemonOptions } from '@openartifactsai/harness-kit';
-import { LIBRARY_ROUTES, hostToShellOf, type ArtifactView, type DaemonState, type FolderView, type HostToShell, type TypeView } from '@openartifactsai/protocol';
-import { artifactList, deleteAnswer, FOLDER_ROUTES, folderList, folderRouteOf, importedView, openAnswer, pageView as shapeView, SETTINGS_ROUTES, settingsRouteOf, thumbnailStamp, type ChangelogAnswer, type PageArtifact } from '@openartifactsai/library-page/library';
+import { ensureDaemon, type EnsureDaemonOptions } from '@openhandoff/harness-kit';
+import { LIBRARY_ROUTES, hostToShellOf, type ArtifactView, type DaemonState, type FolderView, type HostToShell, type TypeView } from '@openhandoff/protocol';
+import { artifactList, deleteAnswer, FOLDER_ROUTES, folderList, folderRouteOf, importedView, openAnswer, pageView as shapeView, SETTINGS_ROUTES, settingsRouteOf, thumbnailStamp, type ChangelogAnswer, type PageArtifact } from '@openhandoff/library-page/library';
 import { PATHS, SHELL_EVENT, type StartedArtifact, type UpdateCheck } from '../shared/routes.ts';
 import type { DshRoute } from './dsh.ts';
 import type { HostOpens } from './host-open.ts';
@@ -106,7 +106,7 @@ export function libraryApi(options: RouteOptions = {}): LibraryApi {
 
   const send = async (name: string, call: ApiCall = {}): Promise<Response> => {
     const attempt = async (s: Pick<DaemonState, 'url' | 'token'>) => {
-      const url = new URL(`/api/open-artifacts.${name}`, s.url);
+      const url = new URL(`/api/open-handoff.${name}`, s.url);
       for (const [key, value] of Object.entries(call.query ?? {})) if (value != null && value !== '') url.searchParams.set(key, value);
       const headers: Record<string, string> = { Authorization: `Bearer ${s.token}` };
       if (call.body !== undefined) headers['Content-Type'] = call.contentType ?? 'application/json';
@@ -297,7 +297,7 @@ export function registerRoutes(routes: RouteRegistry, options: RouteOptions = {}
     if (name === null) return json({ error: `Not a settings route: ${param(request, 'route') || '(none)'}.` }, 400);
     // The runtime comes with this plugin (`update: "bundled"`), so DSH's plugin manager updates it, not the daemon.
     if (name === 'runtime.update' || name === 'runtime.policy' || name === 'runtime.restart') {
-      return json({ error: 'The Open Artifacts runtime comes with this plugin: update the plugin in Plugins.' }, 403);
+      return json({ error: 'The Open Handoff runtime comes with this plugin: update the plugin in Plugins.' }, 403);
     }
     const input = (await request.json().catch(() => null)) as { query?: unknown; body?: unknown } | null;
     const query: Record<string, string> = {};

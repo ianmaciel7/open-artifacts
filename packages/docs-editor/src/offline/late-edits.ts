@@ -1,5 +1,5 @@
 /** Others' offline edits that reach a tab long after they were made, when the person wrote in it since. */
-import type { DocVersion } from '@openartifactsai/runtime/doc-api';
+import type { DocVersion } from '@openhandoff/runtime/doc-api';
 import { create } from 'zustand';
 import { nameOfPerson } from '../app/people.ts';
 

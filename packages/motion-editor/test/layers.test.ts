@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { EMPTY_LAYER_MOTION_CHOICE, MAX_RETOUCHED_LAYERS, RETOUCH_ID_PATTERN, playSeconds, filmSeconds, type ClockPart, type RetouchedRecord } from '@openartifactsai/motion-core';
-import type { LayerLook, LayerRow } from '@openartifactsai/motion-stage/protocol';
-import type { EditableWord } from '@openartifactsai/motion-core';
+import { EMPTY_LAYER_MOTION_CHOICE, MAX_RETOUCHED_LAYERS, RETOUCH_ID_PATTERN, playSeconds, filmSeconds, type ClockPart, type RetouchedRecord } from '@openhandoff/motion-core';
+import type { LayerLook, LayerRow } from '@openhandoff/motion-stage/protocol';
+import type { EditableWord } from '@openhandoff/motion-core';
 import { describeMotionChoice } from '../src/layers/motion-words.ts';
 import { layerStretch, partIndexAt, stretchTakesRetouch } from '../src/layers/stretch.ts';
 import { findLayerAgain, holdersOf, isTextNamed, layerAccessibleLabel, layerIconKind, layerKey, layerSummary, layerToggleName, layerTypeLabel, showsLayerCaretColumn, visibleLayers } from '../src/layers/tree.ts';

@@ -10,7 +10,7 @@
  *   nearest the middle of the view.
  */
 
-import { placementRectsOverlap, type Box, type Point } from '@openartifactsai/whiteboard-core';
+import { placementRectsOverlap, type Box, type Point } from '@openhandoff/whiteboard-core';
 
 /** Screen px the cursor and its label take. */
 export interface CursorSize {

@@ -1,4 +1,4 @@
-import { splitScenes, goneSceneIds, parseRecutRecord, parseScenesFile, type FilmClock } from '@openartifactsai/motion-core';
+import { splitScenes, goneSceneIds, parseRecutRecord, parseScenesFile, type FilmClock } from '@openhandoff/motion-core';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 /** How often a waiting action looks again whether it may run (ms). */

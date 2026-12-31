@@ -15,7 +15,7 @@
  * A plain script: nothing is imported but types.
  */
 
-import type { PageMcpCacheOptions, PageMcpCallResult, PageMcpError, PageMcpToolResult } from '@openartifactsai/protocol/page-mcp';
+import type { PageMcpCacheOptions, PageMcpCallResult, PageMcpError, PageMcpToolResult } from '@openhandoff/protocol/page-mcp';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Any = any;
@@ -29,7 +29,7 @@ export interface McpShellHost {
   /** An address of frame-host's `api/frame/<name>`. */
   api(name: string): string;
   toPage(message: unknown): void;
-  /** Shows the link to answer in Open Artifacts for `key` (`url`), or takes it away (null). */
+  /** Shows the link to answer in Open Handoff for `key` (`url`), or takes it away (null). */
   ask(key: string, url: string | null): void;
 }
 
@@ -43,7 +43,7 @@ export interface McpShellModule {
 
 (() => {
   'use strict';
-  const register = (window as unknown as { __openArtifactsMcpShell?: (factory: (host: McpShellHost) => McpShellModule) => void }).__openArtifactsMcpShell;
+  const register = (window as unknown as { __openHandoffMcpShell?: (factory: (host: McpShellHost) => McpShellModule) => void }).__openHandoffMcpShell;
   if (typeof register !== 'function') return;
 
   const WATCH_MIN_MS = 30_000;

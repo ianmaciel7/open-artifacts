@@ -1,4 +1,4 @@
-import { filmSeconds, playSeconds } from '@openartifactsai/motion-core';
+import { filmSeconds, playSeconds } from '@openhandoff/motion-core';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { voiceLanding } from '../src/voiceover/lines.ts';

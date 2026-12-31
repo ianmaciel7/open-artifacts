@@ -1,5 +1,5 @@
 /** What a picture casts on the ground it stands on: a contact shadow and a reflection, each by its strength (0–100). */
-import { updateNodeAt, type NodePath, type Slide, type SlideNode } from '@openartifactsai/slides-core';
+import { updateNodeAt, type NodePath, type Slide, type SlideNode } from '@openhandoff/slides-core';
 
 export type FloorEffect = 'contactShadow' | 'reflection';
 

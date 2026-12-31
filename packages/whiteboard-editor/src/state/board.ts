@@ -9,7 +9,7 @@
  */
 
 import { create } from 'zustand';
-import { FIRST_PAGE_ID, boardPages, pageContent, withPageContent, type Board, type BoardContent, type BoardElement, type ElementId, type PageId } from '@openartifactsai/whiteboard-core';
+import { FIRST_PAGE_ID, boardPages, pageContent, withPageContent, type Board, type BoardContent, type BoardElement, type ElementId, type PageId } from '@openhandoff/whiteboard-core';
 
 /**
  * Where the board stands with its store: `cached` while the store is out of

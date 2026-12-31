@@ -46,7 +46,7 @@ const SHORT_TEXTS: Partial<Record<ToolName, ShortTexts>> = {
       query: '',
       limit: '',
       cursor: 'next_cursor of the previous page.',
-      type_url: 'publish without url: the type to create from (open-artifacts://type/<id>). read without url: the type to describe.',
+      type_url: 'publish without url: the type to create from (open-handoff://type/<id>). read without url: the type to describe.',
       title: '',
       folder: 'publish without url, import: the new folder, only when the person named one. adopt: the folder to add.',
       base: 'publish from a template: which of its base types.',
@@ -54,7 +54,7 @@ const SHORT_TEXTS: Partial<Record<ToolName, ShortTexts>> = {
       library_folder: 'fld_... (list, scope folders): not a folder on disk. publish without url: file it there. move: where to, or top. Only when the person asked.',
       from: 'move: only if it is in this library folder now.',
       source: 'import: the link of an artifact shared to the web (https://<host>/a/<id>[/copy]) or on a site{{#design|slides|design-system|page}}, or shared on claude.ai{{/}}.',
-      url: 'The artifact: open-artifacts://artifact/<id>, as publish returned it. read also takes the address of its page.',
+      url: 'The artifact: open-handoff://artifact/<id>, as publish returned it. read also takes the address of its page.',
       files: 'publish with url: {path: text}, {path: {content, encoding: base64}}, or {path: null} to delete.',
       if_match: 'publish with url: {path: the sha256 you read, null (no such file) or *}. One mismatch writes nothing.',
       check: "publish with url: run the type's check too.",
@@ -81,7 +81,7 @@ const SHORT_TEXTS: Partial<Record<ToolName, ShortTexts>> = {
       'Read and write the document store of an artifact whose type keeps one (its instructions say so). get, list and query read documents with their sha256; set, update, delete, str_replace and batch write them. update merges fields, and {"__delete__": true} removes one. Replacing or deleting a document needs if_match: the sha256 you read, or "*". Your writes show live on open pages.',
     arguments: {
       action: '',
-      url: 'open-artifacts://artifact/<id>.',
+      url: 'open-handoff://artifact/<id>.',
       collection: 'Alone for list and query; with doc_id for one document.',
       doc_id: '',
       path: 'collection/doc_id, instead of the two.',
@@ -104,7 +104,7 @@ const SHORT_TEXTS: Partial<Record<ToolName, ShortTexts>> = {
       'Comments and Ask-pane requests the person leaves on their artifact\'s page, kept on this computer (no outside service). read lists the threads, each with its number n (#12 on its pin); annotation is what the person drew on a message: marks, the things they touch (targets) and picture, a PNG in the artifact folder. reply answers a thread, with resolve: true when it is done; resolve and reopen change its state. A thread or request sent to you is the person asking for your answer in it, so replying there is what they asked for. Answer only what was sent to you, and threads the person asked you about in this conversation (then pass asked_in: "chat"), in one or two lines. wait blocks until the next message for this session: only when nothing else can wake you.',
     arguments: {
       action: '',
-      url: 'open-artifacts://artifact/<id>. wait: optional.',
+      url: 'open-handoff://artifact/<id>. wait: optional.',
       thread_id: 'The ID after ";thread=" in the message, the number on its pin ("#12"), or, for reply, the ID on its "Request:" line.',
       text: 'reply: the answer.',
       resolve: 'reply: resolve the thread too.',
@@ -191,7 +191,7 @@ const onlyWhenAsked = (agentAccess: ShortOptions['agentAccess']): string =>
 function tagged(lines: readonly string[], { types, toolNames, offer }: ShortOptions): string {
   const names = toolNamesLine(toolNames);
   const offers = types && offer !== false ? offersSection(types) : null;
-  return ['<open_artifacts>', ...lines, ...(names ? [names] : []), ...(offers ? ['', offers] : []), '</open_artifacts>'].join('\n');
+  return ['<open_handoff>', ...lines, ...(names ? [names] : []), ...(offers ? ['', offers] : []), '</open_handoff>'].join('\n');
 }
 
 /**
@@ -204,7 +204,7 @@ export function shortInstructions(options: ShortOptions = {}, max = MAX_SHORT_IN
   // Where there is little room, what the tools' own texts say too is left out.
   const narrow = max < MAX_SHORT_INSTRUCTIONS;
   const rules = [
-    'Open Artifacts makes artifacts: live pages to edit, comment on and export.',
+    'Open Handoff makes artifacts: live pages to edit, comment on and export.',
     `- ${offeredText(WHEN_TO_MAKE_ONE, builtins)}`,
     `- New: Artifact {action: "quickstart", intent, type}.${narrow ? '' : ' Earlier work: {action: "list"}.'}`,
     `- ${FROM_THE_PAGE}`,
@@ -216,7 +216,7 @@ export function shortInstructions(options: ShortOptions = {}, max = MAX_SHORT_IN
 
 /** The instructions that go with the lean tools (`lean-tools.ts`), whose descriptions say the rest. */
 export function leanInstructions(options: ShortOptions = {}): string {
-  return tagged([`Open Artifacts: the Artifact tool says when to make an artifact, and how to begin.${options.agentAccess ? ` agentAccess: ${options.agentAccess}.` : ''}`, FROM_THE_PAGE], options);
+  return tagged([`Open Handoff: the Artifact tool says when to make an artifact, and how to begin.${options.agentAccess ? ` agentAccess: ${options.agentAccess}.` : ''}`, FROM_THE_PAGE], options);
 }
 
 /**

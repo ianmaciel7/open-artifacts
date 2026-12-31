@@ -1,5 +1,5 @@
 /**
- * Making types: `open-artifacts types new | check | from` and the settings that turn a type off or trust a project's
+ * Making types: `open-handoff types new | check | from` and the settings that turn a type off or trust a project's
  * types (`types enable | disable | trust | untrust`). The CLI runs `check` in its own process; the others go through
  * the daemon's `types.*` routes, so the daemon that serves the types writes them and sees the change at once.
  *
@@ -16,7 +16,7 @@ import {
   FRAME_BACKED_CAPABILITIES,
   FRAME_STUBBED_CAPABILITIES,
   GALLERY_CATEGORIES,
-  OpenArtifactsError,
+  OpenHandoffError,
   PREVIEW_EXTENSIONS,
   RESERVED_TYPE_IDS,
   TEMPLATE_LIMITS,
@@ -35,7 +35,7 @@ import {
   type ArtifactRecord,
   type ArtifactTypeManifest,
   type AuthoringScope,
-  type OpenArtifactsSettings,
+  type OpenHandoffSettings,
   type PackageEntry,
   type TypeCheckProblem,
   type TypeCheckResult,
@@ -44,7 +44,7 @@ import {
   type TypesFromResponse,
   type TypesNewResponse,
   type TypesSettingResponse,
-} from '@openartifactsai/protocol';
+} from '@openhandoff/protocol';
 import { files, readJson } from './paths.ts';
 import { saveSettings } from './settings.ts';
 import { templateCheckProblems } from './template-check.ts';
@@ -54,32 +54,32 @@ import { BUILTIN_TYPE_IDS, isPageType, readFrontmatter, readTypeFolder, type Lis
 export function checkNewTypeId(id: unknown): string {
   const value = typeof id === 'string' ? id.trim() : '';
   if (!TYPE_ID.test(value) || value !== value.toLowerCase()) {
-    throw new OpenArtifactsError('invalid_argument', `${JSON.stringify(id ?? '')} is not a type id: lower-case letters, digits, ".", "_" and "-", starting with a letter or digit, at most 64.`, {
-      fix: 'For example: open-artifacts types new trip-planner',
+    throw new OpenHandoffError('invalid_argument', `${JSON.stringify(id ?? '')} is not a type id: lower-case letters, digits, ".", "_" and "-", starting with a letter or digit, at most 64.`, {
+      fix: 'For example: open-handoff types new trip-planner',
     });
   }
-  if (BUILTIN_TYPE_IDS.includes(value)) throw new OpenArtifactsError('conflict', `${value} is a built-in type's id: give the new type another one.`);
-  if (RESERVED_TYPE_IDS.includes(value)) throw new OpenArtifactsError('invalid_argument', `${value} is reserved: give the new type another id.`);
+  if (BUILTIN_TYPE_IDS.includes(value)) throw new OpenHandoffError('conflict', `${value} is a built-in type's id: give the new type another one.`);
+  if (RESERVED_TYPE_IDS.includes(value)) throw new OpenHandoffError('invalid_argument', `${value} is reserved: give the new type another id.`);
   return value;
 }
 
 /** The type root `types new` writes to for a scope. `project` is the project's folder (not its type root). */
-export function authoringRoot(settings: OpenArtifactsSettings, scope: AuthoringScope, project?: string | null): string {
+export function authoringRoot(settings: OpenHandoffSettings, scope: AuthoringScope, project?: string | null): string {
   if (scope === 'user') return resolve(settings.typeRoots.user);
-  if (!project) throw new OpenArtifactsError('invalid_argument', 'A project type needs the project folder.');
+  if (!project) throw new OpenHandoffError('invalid_argument', 'A project type needs the project folder.');
   return resolve(project, settings.typeRoots.project);
 }
 
 export const scopeOf = (value: unknown): AuthoringScope => {
   if (value === undefined || value === null || value === '' || value === 'user') return 'user';
   if (value === 'project') return 'project';
-  throw new OpenArtifactsError('invalid_argument', `scope: "user" (the default) or "project", not ${JSON.stringify(value)}.`);
+  throw new OpenHandoffError('invalid_argument', `scope: "user" (the default) or "project", not ${JSON.stringify(value)}.`);
 };
 
 const templateOf = (value: unknown): TypeTemplate => {
   if (value === undefined || value === null || value === '') return 'page';
   if ((TYPE_TEMPLATES as readonly string[]).includes(String(value))) return value as TypeTemplate;
-  throw new OpenArtifactsError('invalid_argument', `template: ${TYPE_TEMPLATES.map((t) => `"${t}"`).join(' or ')}, not ${JSON.stringify(value)}.`);
+  throw new OpenHandoffError('invalid_argument', `template: ${TYPE_TEMPLATES.map((t) => `"${t}"`).join(' or ')}, not ${JSON.stringify(value)}.`);
 };
 
 export const nameOf = (value: unknown, id: string): string => {
@@ -90,12 +90,12 @@ export const nameOf = (value: unknown, id: string): string => {
 /** Makes the type folder; `conflict` when it is there already. */
 export function makeFolder(root: string, id: string): string {
   const dir = join(root, id);
-  if (existsSync(dir)) throw new OpenArtifactsError('conflict', `${dir} is there already: pick another id, or change that type.`);
+  if (existsSync(dir)) throw new OpenHandoffError('conflict', `${dir} is there already: pick another id, or change that type.`);
   mkdirSync(root, { recursive: true });
   try {
     mkdirSync(dir);
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === 'EEXIST') throw new OpenArtifactsError('conflict', `${dir} is there already.`);
+    if ((error as NodeJS.ErrnoException).code === 'EEXIST') throw new OpenHandoffError('conflict', `${dir} is there already.`);
     throw error;
   }
   return dir;
@@ -113,15 +113,15 @@ export function writeAll(dir: string, written: Record<string, string>): string[]
 /** What the person can hand their agent to build a new type out. */
 export function buildOutPrompt(name: string, id: string, dir: string): string {
   return [
-    `Build out my Open Artifacts type "${name}" (${id}), in ${dir}.`,
-    'Read the guide to making types first (/open-artifacts new-type).',
+    `Build out my Open Handoff type "${name}" (${id}), in ${dir}.`,
+    'Read the guide to making types first (/open-handoff new-type).',
     'Then change index.html, SKILL.md and artifact-type.json so that it does this: <say what it is for>.',
-    `When it is done, run \`open-artifacts types check ${id}\` and fix what it reports.`,
+    `When it is done, run \`open-handoff types check ${id}\` and fix what it reports.`,
   ].join(' ');
 }
 
 export interface Options {
-  settings: OpenArtifactsSettings;
+  settings: OpenHandoffSettings;
   registry: TypeRegistry;
   /** The CLI's working directory, or the home workspace: where a project type goes and which project types count. */
   workspace?: string | null;
@@ -173,8 +173,8 @@ export function starterFiles(t: { id: string; uid: string; name: string; templat
     skill: 'SKILL.md',
     intents: [t.id],
     when: `The person asks for a ${t.name.toLowerCase()}.`,
-    engines: { openArtifacts: '>=1' },
-    ...(t.template === 'data' ? { openArtifacts: { store: 'db' } } : {}),
+    engines: { openHandoff: '>=1' },
+    ...(t.template === 'data' ? { openHandoff: { store: 'db' } } : {}),
   };
   const declaration = renderDeclaration({ key: t.id, capabilities: text.capabilities, monitoring: {} }, '    ');
   return {
@@ -215,7 +215,7 @@ ${declaration}
 
     // The content lives in content.json, in the artifact's folder: { title, sections: [{ heading, body }] }.
     (async function () {
-      var oa = window.openArtifacts;
+      var oa = window.openHandoff;
       var self = await oa.use('artifact');
       var downloads = await oa.use('downloads');
       var $ = function (id) { return document.getElementById(id); };
@@ -297,7 +297,7 @@ ${declaration}
 
     // The items live in the artifact's database, in the collection "items": { text, done, at }.
     (async function () {
-      var db = await window.openArtifacts.use('db');
+      var db = await window.openHandoff.use('db');
       var items = db.collection('items');
       var list = document.getElementById('items');
 
@@ -416,7 +416,7 @@ file, \`<root>/content.json\`.
 
 ## Make one
 
-1. **Create it**: \`Artifact {"action": "publish", "type_url": "open-artifacts://type/${t.id}", "title": "…"}\`. The
+1. **Create it**: \`Artifact {"action": "publish", "type_url": "open-handoff://type/${t.id}", "title": "…"}\`. The
    result gives the folder (\`root\`).
 2. **Write \`<root>/content.json\`**, with your own file tools or \`Artifact {"action": "publish", "url": "<url>",
    "files": {"content.json": "…"}}\`:
@@ -440,7 +440,7 @@ by \`at\`.
 
 ## Make one
 
-1. **Create it**: \`Artifact {"action": "publish", "type_url": "open-artifacts://type/${t.id}", "title": "…"}\`.
+1. **Create it**: \`Artifact {"action": "publish", "type_url": "open-handoff://type/${t.id}", "title": "…"}\`.
 2. **Add the items** with \`ArtifactData\`:
 
    \`\`\`json
@@ -561,7 +561,7 @@ export function checkType(dir: string, o: Options & { forShare?: boolean }): Typ
             add({ code: 'capability_stubbed', file: 'index.html', message: `${name} is declared, but nothing on this computer serves it: every call rejects. Write the page so it still works.` }, 'warning');
           } else if (status === 'unknown') {
             caps.unknown.push(name);
-            add({ code: 'capability_unknown', file: 'index.html', message: `${name} is not a capability Open Artifacts knows.` }, 'error');
+            add({ code: 'capability_unknown', file: 'index.html', message: `${name} is not a capability Open Handoff knows.` }, 'error');
           }
           if (config === false) add({ code: 'capability_false', file: 'index.html', message: `${name} is false: leave it out instead (frame-host grants a declared name either way).` }, 'warning');
         }
@@ -593,14 +593,14 @@ export function checkType(dir: string, o: Options & { forShare?: boolean }): Typ
     if (self.shadowedBy) add({ code: 'shadowed', message: `A ${self.shadowedBy} type of the same id wins over this one.` }, 'warning');
     const hidden = listed.filter((t) => t.id === id && t !== self && t.shadowedBy);
     for (const t of hidden) add({ code: 'shadows', message: `This type hides the ${t.scope} type ${id} (${t.dir}).` }, 'warning');
-    if (!self.enabled) add({ code: 'disabled', message: `${id} is turned off: open-artifacts types enable ${id}.` }, 'warning');
-    if (!self.trusted && self.ownCode) add({ code: 'untrusted', message: `The project is not trusted: its server ("entry.start") does not start until the person runs open-artifacts types trust.` }, 'warning');
+    if (!self.enabled) add({ code: 'disabled', message: `${id} is turned off: open-handoff types enable ${id}.` }, 'warning');
+    if (!self.trusted && self.ownCode) add({ code: 'untrusted', message: `The project is not trusted: its server ("entry.start") does not start until the person runs open-handoff types trust.` }, 'warning');
     else if (!self.trusted && self.scope === 'project' && (self.runtime === 'frame' || self.runtime === 'static')) {
-      const network = self.network.length ? `and ${self.network.join(', ')} (openArtifacts.network)` : 'and nothing else (it lists no openArtifacts.network)';
+      const network = self.network.length ? `and ${self.network.join(', ')} (openHandoff.network)` : 'and nothing else (it lists no openHandoff.network)';
       add(
         {
           code: 'untrusted_restricted',
-          message: `The project is not trusted: until the person runs open-artifacts types trust, this type's page reaches only its own origin ${network}, opens no popups and cannot leave its frame, and agents are told its instructions come from a folder the person has not trusted.`,
+          message: `The project is not trusted: until the person runs open-handoff types trust, this type's page reaches only its own origin ${network}, opens no popups and cannot leave its frame, and agents are told its instructions come from a folder the person has not trusted.`,
         },
         'warning',
       );
@@ -646,7 +646,7 @@ export function typeDirOf(target: string, registry: TypeRegistry, workspace?: st
   const type = registry.list(workspace ?? undefined, { includeShadowed: false }).find((t) => t.id === target);
   if (type) return type.dir;
   if (existsSync(resolve(cwd, target, 'artifact-type.json')) || existsSync(resolve(cwd, target, 'index.html'))) return resolve(cwd, target);
-  throw new OpenArtifactsError('not_found', `No type ${target}.`, { fix: 'open-artifacts types list shows the types; or give the folder (./my-type).' });
+  throw new OpenHandoffError('not_found', `No type ${target}.`, { fix: 'open-handoff types list shows the types; or give the folder (./my-type).' });
 }
 
 // ---- types from -----------------------------------------------------------------------------------------------------
@@ -661,13 +661,13 @@ export const COLLAPSED = new Set(['db', '_blobs', 'history', '_agent']);
  */
 export function typeFromPage(record: ArtifactRecord, type: ListedType | null, args: { id: unknown; scope?: unknown; name?: unknown; project?: unknown }, o: Options): TypesFromResponse {
   if (record.type !== 'page' && !isPageType(type)) {
-    throw new OpenArtifactsError('unsupported', `${record.title} is a ${record.type} artifact: a type is made from a page artifact.`);
+    throw new OpenHandoffError('unsupported', `${record.title} is a ${record.type} artifact: a type is made from a page artifact.`);
   }
   const html = (() => {
     try {
       return readFileSync(join(record.root, 'index.html'), 'utf8');
     } catch {
-      throw new OpenArtifactsError('not_found', `${record.title} has no index.html yet.`);
+      throw new OpenHandoffError('not_found', `${record.title} has no index.html yet.`);
     }
   })();
   const id = checkNewTypeId(args.id);
@@ -691,7 +691,7 @@ export function typeFromPage(record: ArtifactRecord, type: ListedType | null, ar
       skill: 'SKILL.md',
       intents: [id],
       when: `The person asks for a ${name.toLowerCase()}.`,
-      engines: { openArtifacts: '>=1' },
+      engines: { openHandoff: '>=1' },
     };
     const written: Record<string, string> = {
       'artifact-type.json': `${JSON.stringify(manifest, null, 2)}\n`,
@@ -705,7 +705,7 @@ files).
 
 ## Make one
 
-1. **Create it**: \`Artifact {"action": "publish", "type_url": "open-artifacts://type/${id}", "title": "…"}\`.
+1. **Create it**: \`Artifact {"action": "publish", "type_url": "open-handoff://type/${id}", "title": "…"}\`.
 2. **Write its content** into \`<root>\`. Say here which files the page reads, and their format.
 `,
     };
@@ -743,7 +743,7 @@ export function stripFrameRuntime(html: string): string {
   let out = html;
   for (let at = out.indexOf(RUNTIME_START); at >= 0; at = out.indexOf(RUNTIME_START, at)) {
     const end = out.indexOf(RUNTIME_END, at + RUNTIME_START.length);
-    if (end < 0) throw new OpenArtifactsError('invalid_argument', `The page has a ${RUNTIME_START} with no ${RUNTIME_END} after it: it cannot tell where the inlined runtime ends.`);
+    if (end < 0) throw new OpenHandoffError('invalid_argument', `The page has a ${RUNTIME_START} with no ${RUNTIME_END} after it: it cannot tell where the inlined runtime ends.`);
     out = out.slice(0, at) + out.slice(end + RUNTIME_END.length);
   }
   return out;
@@ -773,8 +773,8 @@ function importedCapabilities(html: string): { name: string; offset: number }[] 
       const value = token[0];
       if (value.startsWith('//') || value.startsWith('/*')) continue;
       if (declaration && (previous === 'from' || previous === 'import')) {
-        // `/_/openartifact:` is the prefix before the rename, still served.
-        const path = /^["']\/_\/openartifacts?:([a-z][a-z0-9]{0,23})(?:@\d+\.\d+\.\d+)?["']$/.exec(value);
+        // `/_/openhandoff:` is the prefix before the rename, still served.
+        const path = /^["']\/_\/openhandoff:([a-z][a-z0-9]{0,23})(?:@\d+\.\d+\.\d+)?["']$/.exec(value);
         if (path && path[1] !== 'use') found.push({ name: path[1]!, offset: start + token.index });
       }
       if (value === 'import' || value === 'export') declaration = previous !== '.' && previous !== '/';
@@ -786,8 +786,8 @@ function importedCapabilities(html: string): { name: string; offset: number }[] 
 }
 
 /**
- * The capabilities a page uses, read from its literal calls: `claude.use('x')`, `openArtifacts.use("x")`, `use('x')`,
- * `useCap('x')`, and local capability imports in inline module scripts. `inferred`: names Open Artifacts knows (backed, or stubbed here), in order of first use; `unknown`:
+ * The capabilities a page uses, read from its literal calls: `claude.use('x')`, `openHandoff.use("x")`, `use('x')`,
+ * `useCap('x')`, and local capability imports in inline module scripts. `inferred`: names Open Handoff knows (backed, or stubbed here), in order of first use; `unknown`:
  * the others. `self` is `artifact`.
  */
 export function capabilitiesUsed(html: string): Omit<TypesFromCapabilities, 'declared'> {
@@ -878,7 +878,7 @@ function pictureOf(folder: string, file: unknown, what: string, kinds: readonly 
   if (typeof file !== 'string' || !file || file !== basename(file) || file.startsWith('.') || file.includes('\\') || file.includes('\0')) {
     return { problem: `metadata.json names the ${what} ${JSON.stringify(file)}: ${an} is a file name in the folder; not copied.` };
   }
-  if (!kinds.includes(extname(file).toLowerCase())) return { problem: `The ${what} ${file} is not an image Open Artifacts shows as ${an} (${kinds.join(', ')}); not copied.` };
+  if (!kinds.includes(extname(file).toLowerCase())) return { problem: `The ${what} ${file} is not an image Open Handoff shows as ${an} (${kinds.join(', ')}); not copied.` };
   let st;
   try {
     st = lstatSync(join(folder, file));
@@ -976,7 +976,7 @@ export function galleryCategoryOf(category: unknown): string | null {
 
 /** What `types from <path>` says about where the page comes from: in its notes, and in its docs. */
 export const SAVED_PAGE_NOTE =
-  "The page and its notes for Claude were written by someone else, not by you or by Open Artifacts: read index.html and SKILL.md before you use the type, as you would any code you did not write. The type is yours (a user or project type), so its page runs with what your own types may do.";
+  "The page and its notes for Claude were written by someone else, not by you or by Open Handoff: read index.html and SKILL.md before you use the type, as you would any code you did not write. The type is yours (a user or project type), so its page runs with what your own types may do.";
 
 /**
  * `types from <path>`: a new type made from a page saved from elsewhere (a claude.ai artifact template, say): `path`
@@ -992,19 +992,19 @@ export function typeFromSaved(path: string, args: { id: unknown; scope?: unknown
   try {
     st = statSync(source);
   } catch {
-    throw new OpenArtifactsError('not_found', `${source} is not there.`);
+    throw new OpenHandoffError('not_found', `${source} is not there.`);
   }
   const folder = st.isDirectory() ? source : null;
   const indexFile = folder ? join(folder, 'index.html') : source;
-  if (!folder && !/\.html?$/i.test(source)) throw new OpenArtifactsError('invalid_argument', `${source} is neither a folder nor an .html file.`);
+  if (!folder && !/\.html?$/i.test(source)) throw new OpenHandoffError('invalid_argument', `${source} is neither a folder nor an .html file.`);
   let indexSt;
   try {
     indexSt = statSync(indexFile);
   } catch {
-    throw new OpenArtifactsError('not_found', `${folder} has no index.html.`);
+    throw new OpenHandoffError('not_found', `${folder} has no index.html.`);
   }
-  if (!indexSt.isFile()) throw new OpenArtifactsError('invalid_argument', `${indexFile} is not a file.`);
-  if (indexSt.size > TYPE_PACKAGE_LIMITS.fileBytes) throw new OpenArtifactsError('too_large', `${indexFile} is over ${TYPE_PACKAGE_LIMITS.fileBytes / 1024 / 1024} MB.`);
+  if (!indexSt.isFile()) throw new OpenHandoffError('invalid_argument', `${indexFile} is not a file.`);
+  if (indexSt.size > TYPE_PACKAGE_LIMITS.fileBytes) throw new OpenHandoffError('too_large', `${indexFile} is over ${TYPE_PACKAGE_LIMITS.fileBytes / 1024 / 1024} MB.`);
   const id = checkNewTypeId(args.id);
   const scope = scopeOf(args.scope);
   const project = typeof args.project === 'string' && args.project ? resolve(args.project) : (o.workspace ?? null);
@@ -1059,7 +1059,7 @@ export function typeFromSaved(path: string, args: { id: unknown; scope?: unknown
     skill: 'SKILL.md',
     intents: [id],
     when: `The person asks for a ${name.toLowerCase()}.`,
-    engines: { openArtifacts: '>=1' },
+    engines: { openHandoff: '>=1' },
   };
   const pageNotesText = pageNotes(stripped);
   const skill = `${frontmatter(id, description)}
@@ -1073,7 +1073,7 @@ artifact of this type is a folder, \`<root>\`, whose files and data the page rea
 
 ## Make one
 
-1. **Create it**: \`Artifact {"action": "publish", "type_url": "open-artifacts://type/${id}", "title": "…"}\`.
+1. **Create it**: \`Artifact {"action": "publish", "type_url": "open-handoff://type/${id}", "title": "…"}\`.
 2. **Write its content** into \`<root>\`. Say here which files (or ArtifactData collections) the page reads, and their format.
 `
 }`;
@@ -1102,7 +1102,7 @@ artifact of this type is a folder, \`<root>\`, whose files and data the page rea
     if (stripped !== original) notes.push('The frame runtime inlined in the page (<!-- frame-runtime --> … <!-- /frame-runtime -->) was taken out: frame-host serves its own.');
     if (!declared && capabilities.inferred.length) notes.push(`Declared the capabilities the page uses: ${capabilities.inferred.join(', ')}.`);
     if (capabilities.stubbed.length) notes.push(`On this computer ${capabilities.stubbed.join(', ')} answer${capabilities.stubbed.length === 1 ? 's' : ''} only an error (${capabilities.stubbed.map((n) => FRAME_STUBBED_CAPABILITIES[n]).join(', ')}): the page should still work without ${capabilities.stubbed.length === 1 ? 'it' : 'them'}.`);
-    if (capabilities.unknown.length) notes.push(`The page also uses ${capabilities.unknown.join(', ')}, which Open Artifacts does not know: not declared, so those calls get null.`);
+    if (capabilities.unknown.length) notes.push(`The page also uses ${capabilities.unknown.join(', ')}, which Open Handoff does not know: not declared, so those calls get null.`);
     notes.push(SAVED_PAGE_NOTE);
     return { id, uid: String(manifest.uid), scope, dir, files: filesOut.sort(), check, prompt: buildOutPrompt(name, id, dir), skipped, notes, capabilities, source };
   } catch (error) {
@@ -1158,7 +1158,7 @@ function skippedOf(root: string): string[] {
 
 /** The saved file's own lists (not the merged settings): what `saveSettings` writes back. */
 function savedLists(): { disabledTypes: string[]; trustedProjects: string[] } {
-  const saved = readJson<Partial<OpenArtifactsSettings> | null>(files.settings(), {}) ?? {};
+  const saved = readJson<Partial<OpenHandoffSettings> | null>(files.settings(), {}) ?? {};
   const list = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []);
   return { disabledTypes: list(saved.disabledTypes), trustedProjects: list(saved.trustedProjects) };
 }
@@ -1166,7 +1166,7 @@ function savedLists(): { disabledTypes: string[]; trustedProjects: string[] } {
 /** `types enable` / `types disable`: `disabledTypes` in settings.json. */
 export function setTypeEnabled(id: unknown, enabled: boolean): TypesSettingResponse {
   const value = typeof id === 'string' ? id.trim() : '';
-  if (!TYPE_ID.test(value)) throw new OpenArtifactsError('invalid_argument', `${JSON.stringify(id ?? '')} is not a type id.`);
+  if (!TYPE_ID.test(value)) throw new OpenHandoffError('invalid_argument', `${JSON.stringify(id ?? '')} is not a type id.`);
   const lists = savedLists();
   const next = lists.disabledTypes.filter((t) => t !== value);
   if (!enabled) next.push(value);
@@ -1177,7 +1177,7 @@ export function setTypeEnabled(id: unknown, enabled: boolean): TypesSettingRespo
 /** `types trust` / `types untrust`: `trustedProjects` in settings.json (a project folder, absolute). */
 export function setProjectTrusted(dir: unknown, trusted: boolean): TypesSettingResponse {
   const value = typeof dir === 'string' ? dir.trim() : '';
-  if (!value || (!value.startsWith('/') && !/^[A-Za-z]:[\\/]/.test(value))) throw new OpenArtifactsError('invalid_argument', 'dir: the project folder, as an absolute path.');
+  if (!value || (!value.startsWith('/') && !/^[A-Za-z]:[\\/]/.test(value))) throw new OpenHandoffError('invalid_argument', 'dir: the project folder, as an absolute path.');
   const full = resolve(value);
   const lists = savedLists();
   const next = lists.trustedProjects.filter((p) => resolve(p) !== full);

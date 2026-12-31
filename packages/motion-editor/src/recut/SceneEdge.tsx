@@ -1,8 +1,8 @@
 import { sliderText, useSpokenTips } from '../timeline/slider-words.ts';
 import type { KeyboardEvent, PointerEvent, ReactElement } from 'react';
 import { create } from 'zustand';
-import { snapSceneDuration, SCENE_DURATION_STEP, SCENE_SETTINGS, sceneStickPx } from '@openartifactsai/motion-core';
-import { cn } from '@openartifactsai/ui';
+import { snapSceneDuration, SCENE_DURATION_STEP, SCENE_SETTINGS, sceneStickPx } from '@openhandoff/motion-core';
+import { cn } from '@openhandoff/ui';
 import { usePlayback } from '../stores/playback.ts';
 import { editingShown, useWorking } from '../stores/working.ts';
 import type { LaneContext } from '../timeline/lanes.ts';

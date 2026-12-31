@@ -7,7 +7,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
-import { HARNESS_FEATURES, MEDIA_REFUSAL_CODES, RPC_ERRORS, type TranscriptRequest, type VideoRequest } from '@openartifactsai/protocol';
+import { HARNESS_FEATURES, MEDIA_REFUSAL_CODES, RPC_ERRORS, type TranscriptRequest, type VideoRequest } from '@openhandoff/protocol';
 import { createHarness, mediaCapsOf, type Harness, type HarnessOptions, type MediaRunContext } from '../src/index.ts';
 import { startFakeDaemon, type FakeCallError, type FakeDaemon } from '../src/testing.ts';
 

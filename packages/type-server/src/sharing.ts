@@ -3,13 +3,13 @@
  * frame-host's pages use too); here is what each role may do on this server's routes.
  */
 
-import type { Viewer } from '@openartifactsai/runtime/capabilities';
-import { ASK_AGENT_ROUTES, isOwnerOnlyRoute, roleMay, type RoleOptions } from '@openartifactsai/runtime/roles';
+import type { Viewer } from '@openhandoff/runtime/capabilities';
+import { ASK_AGENT_ROUTES, isOwnerOnlyRoute, roleMay, type RoleOptions } from '@openhandoff/runtime/roles';
 import { HttpError } from './http.ts';
 
-export * from '@openartifactsai/server-sdk/sharing';
+export * from '@openhandoff/server-sdk/sharing';
 
-/** The role table lives in `@openartifactsai/runtime/roles` (a cloud host decides with it too); re-exported here. */
+/** The role table lives in `@openhandoff/runtime/roles` (a cloud host decides with it too); re-exported here. */
 export { roleMay, type RoleOptions };
 
 /** Throws `not_writer` (403) when the role may not make this call. */

@@ -1,5 +1,5 @@
 /** Commands on the selected words take part in the browser's typing history. */
-import { formatRgba, isUnderlined, markedWeight, normalizeRuns, runsLength, sliceRuns, toRgba, withBold, withHighlight, withoutHighlight, withUnderline, type Marks, type Rgba, type Run, type SlideNode, type StyleMap, textSubject } from '@openartifactsai/slides-core';
+import { formatRgba, isUnderlined, markedWeight, normalizeRuns, runsLength, sliceRuns, toRgba, withBold, withHighlight, withoutHighlight, withUnderline, type Marks, type Rgba, type Run, type SlideNode, type StyleMap, textSubject } from '@openhandoff/slides-core';
 import { copyAppearance, type CopiedStyle } from './copied-style.ts';
 import { readRuns, runsToHtml } from './richtext.ts';
 import { stepFontSize } from './text-keys.ts';
@@ -10,7 +10,7 @@ export function wordAppearance(node: SlideNode, selection: Range): CopiedStyle {
   const element = start instanceof Element ? start : start.parentElement;
   if (!element) return copied;
   const css = getComputedStyle(element);
-  const scale = Number(css.getPropertyValue('--open-artifacts-fit')) || 1;
+  const scale = Number(css.getPropertyValue('--open-handoff-fit')) || 1;
   const size = Math.max(1, Math.round(parseFloat(css.fontSize) / scale * 100) / 100);
   const style: StyleMap = {
     ...copied.style,

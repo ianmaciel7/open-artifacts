@@ -50,8 +50,8 @@ import {
   uniqueSlugs,
   versionAt,
   walk,
-} from '@openartifactsai/docs-core';
-import { CommentStore } from '@openartifactsai/server-sdk/comments';
+} from '@openhandoff/docs-core';
+import { CommentStore } from '@openhandoff/server-sdk/comments';
 import { VisualError, copyTabDrawings, createVisual, decideVisuals, drawingIds, proposeVisuals, readVisual, updateVisual, visualOf } from './visuals.ts';
 import { docBlobType } from './blobs.ts';
 import { publishedVisuals } from './export-visuals.ts';

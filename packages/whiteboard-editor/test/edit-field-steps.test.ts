@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { followTextFrame, type NoteElement, type StickerElement } from '@openartifactsai/whiteboard-core';
+import { followTextFrame, type NoteElement, type StickerElement } from '@openhandoff/whiteboard-core';
 import { adjustFieldStep, fieldStepFits, fieldStepOf, includeRiders, replayFieldStep, withFields } from '../src/lib/edit-field-steps.ts';
 
 const note = (patch: Partial<Omit<NoteElement, 'type'>> = {}): NoteElement => ({ type: 'note', id: 'n', x: 0, y: 0, w: 180, h: 180, color: 'yellow', text: 'Plan', tilt: 0, ...patch }) as NoteElement;

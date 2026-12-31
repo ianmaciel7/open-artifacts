@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 import { afterEach, beforeEach, describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import type { AgentTargetResult, ShellBoot, ShellToPage } from '@openartifactsai/protocol';
+import type { AgentTargetResult, ShellBoot, ShellToPage } from '@openhandoff/protocol';
 import { transformSync } from 'esbuild';
 import type { TargetChoice } from '../src/shell/agent-target.ts';
 import type { HandOverChoices } from '../src/shell/model.ts';
@@ -66,13 +66,13 @@ const models = { models: [{ id: 'gpt', label: 'GPT', efforts: [{ id: 'high', lab
 const calls = { assign: api.assign, start: api.start, sessionModels: api.sessionModels, openSession: api.openSession };
 let sent: ShellToPage[] = [];
 const post = (message: ShellToPage) => void sent.push(message);
-const answers = () => sent.flatMap((m) => (m.openArtifacts === 'agent_target_r' ? [[m.id, m.result] as [string, AgentTargetResult]] : []));
+const answers = () => sent.flatMap((m) => (m.openHandoff === 'agent_target_r' ? [[m.id, m.result] as [string, AgentTargetResult]] : []));
 const settled = () => new Promise((resolve) => setTimeout(resolve, 5));
 const rect = { x: 1, y: 2, width: 30, height: 20 };
 
 /** Opens the menu as the page does and chooses in it; the name the page has for the choice. */
 function pickOf(choice: TargetChoice): string {
-  onAgentTarget({ openArtifacts: 'agent_target', id: `m-${choice.id}`, op: 'menu', rect }, post, true);
+  onAgentTarget({ openHandoff: 'agent_target', id: `m-${choice.id}`, op: 'menu', rect }, post, true);
   chooseTarget(choice);
   const result = answers().at(-1)![1];
   assert.ok(result.is === 'picked');
@@ -198,9 +198,9 @@ describe('what the page is told of a choice', () => {
 
 describe('the page asks', () => {
   it('opens the menu, answers what was chosen, and one menu at a time', async () => {
-    onAgentTarget({ openArtifacts: 'agent_target', id: 'a', op: 'menu', rect }, post, true);
+    onAgentTarget({ openHandoff: 'agent_target', id: 'a', op: 'menu', rect }, post, true);
     assert.equal(useTargetMenu.getState().menu?.id, 'a');
-    onAgentTarget({ openArtifacts: 'agent_target', id: 'b', op: 'menu', rect }, post, true);
+    onAgentTarget({ openHandoff: 'agent_target', id: 'b', op: 'menu', rect }, post, true);
     assert.deepEqual(answers(), [['a', { is: 'dismissed' }]]);
     chooseTarget(null);
     assert.deepEqual(answers().at(-1), ['b', { is: 'stay' }]);
@@ -208,16 +208,16 @@ describe('the page asks', () => {
   });
 
   it('hears nothing chosen where it was not offered, or without a place for the menu', () => {
-    onAgentTarget({ openArtifacts: 'agent_target', id: 'a', op: 'menu', rect }, post, false);
-    onAgentTarget({ openArtifacts: 'agent_target', id: 'b', op: 'menu', rect: { x: 1 } as never }, post, true);
-    onAgentTarget({ openArtifacts: 'agent_target', id: 'c', op: 'models', rect, pick: 'made-up' }, post, true);
+    onAgentTarget({ openHandoff: 'agent_target', id: 'a', op: 'menu', rect }, post, false);
+    onAgentTarget({ openHandoff: 'agent_target', id: 'b', op: 'menu', rect: { x: 1 } as never }, post, true);
+    onAgentTarget({ openHandoff: 'agent_target', id: 'c', op: 'models', rect, pick: 'made-up' }, post, true);
     assert.deepEqual(answers().map(([id, result]) => [id, result.is]), [['a', 'dismissed'], ['b', 'dismissed'], ['c', 'dismissed']]);
     assert.equal(useTargetMenu.getState().menu, null);
   });
 
   it('cannot apply what the person did not choose', async () => {
     api.assign = api.start = (async () => assert.fail('nothing may change hands')) as never;
-    for (const pick of ['codex:c1', 'session:codex:c1', '']) onAgentTarget({ openArtifacts: 'agent_target', id: `x${pick}`, op: 'apply', pick }, post, true);
+    for (const pick of ['codex:c1', 'session:codex:c1', '']) onAgentTarget({ openHandoff: 'agent_target', id: `x${pick}`, op: 'apply', pick }, post, true);
     await settled();
     assert.deepEqual(answers().map(([, result]) => result.is), ['failed', 'failed', 'failed']);
   });
@@ -226,12 +226,12 @@ describe('the page asks', () => {
     const asked: unknown[] = [];
     api.assign = (async (...args: unknown[]) => (asked.push(args), { artifact: artifact({ owner: { ...claude, harness: 'codex', session: 'c1' } }) })) as never;
     const pick = pickOf(session);
-    onAgentTarget({ openArtifacts: 'agent_target', id: 'go', op: 'apply', pick }, post, true);
+    onAgentTarget({ openHandoff: 'agent_target', id: 'go', op: 'apply', pick }, post, true);
     await settled();
     assert.deepEqual(asked, [['art_1', 'codex:c1', true]]);
     assert.deepEqual(answers().at(-1), ['go', { is: 'applied' }]);
     assert.equal(useShell.getState().artifact?.owner?.session, 'c1');
-    onAgentTarget({ openArtifacts: 'agent_target', id: 'twice', op: 'apply', pick }, post, true);
+    onAgentTarget({ openHandoff: 'agent_target', id: 'twice', op: 'apply', pick }, post, true);
     await settled();
     assert.equal(answers().at(-1)![1].is, 'failed');
     assert.equal(asked.length, 1);
@@ -242,8 +242,8 @@ describe('the page asks', () => {
     api.start = (async (...args: unknown[]) => (asked.push(args), { artifact: artifact({ owner: null, handedTo: { id: 'codex-app', title: 'Codex', at: 1, started: true } }) })) as never;
     const pick = pickOf(fresh);
     await settled();
-    const said = sent.find((m) => m.openArtifacts === 'agent_target_ev');
-    onAgentTarget({ openArtifacts: 'agent_target', id: 'go', op: 'apply', pick }, post, true);
+    const said = sent.find((m) => m.openHandoff === 'agent_target_ev');
+    onAgentTarget({ openHandoff: 'agent_target', id: 'go', op: 'apply', pick }, post, true);
     await settled();
     assert.deepEqual(asked, [['art_1', 'codex-app', undefined, { model: 'gpt', effort: 'high', move: true, release: true }]]);
     assert.deepEqual(answers().at(-1), ['go', { is: 'applied' }]);
@@ -256,12 +256,12 @@ describe('the page asks', () => {
       throw fail;
     }) as never;
     const pick = pickOf(session);
-    onAgentTarget({ openArtifacts: 'agent_target', id: 'one', op: 'apply', pick }, post, true);
+    onAgentTarget({ openHandoff: 'agent_target', id: 'one', op: 'apply', pick }, post, true);
     await settled();
     const first = answers().at(-1)![1];
     assert.ok(first.is === 'failed' && /has not been sent/.test(first.error) && /it is away/.test(first.error));
     fail = new ApiError('timeout', 'slow', 504);
-    onAgentTarget({ openArtifacts: 'agent_target', id: 'two', op: 'apply', pick }, post, true);
+    onAgentTarget({ openHandoff: 'agent_target', id: 'two', op: 'apply', pick }, post, true);
     await settled();
     const second = answers().at(-1)![1];
     assert.ok(second.is === 'failed' && /may have started/.test(second.error), 'a timeout does not say that nothing happened');
@@ -272,7 +272,7 @@ describe('the page asks', () => {
     const asked: unknown[][] = [];
     api.openSession = (async (...args: unknown[]) => (asked.push(args), { opened: true, mode: 'session' })) as never;
     const press = async (op: 'again' | 'fresh', offered: boolean, waits: boolean) => {
-      onAgentTarget({ openArtifacts: 'agent_target', id: `${op}${asked.length}`, op }, post, offered, waits);
+      onAgentTarget({ openHandoff: 'agent_target', id: `${op}${asked.length}`, op }, post, offered, waits);
       await settled();
       return answers().at(-1)![1];
     };
@@ -295,11 +295,11 @@ describe('the page asks', () => {
   it('opens the app it waits for once more, and only one a person has to send in', async () => {
     const asked: unknown[][] = [];
     api.start = (async (...args: unknown[]) => (asked.push(args), { artifact: artifact({ owner: null, handedTo: { id: 'link:paseo', title: 'Paseo', at: 2 } }), opened: true })) as never;
-    onAgentTarget({ openArtifacts: 'agent_target', id: 'owned', op: 'again' }, post, true);
+    onAgentTarget({ openHandoff: 'agent_target', id: 'owned', op: 'again' }, post, true);
     await settled();
     assert.deepEqual(answers().at(-1), ['owned', { is: 'dismissed' }]);
     useShell.setState({ artifact: artifact({ owner: null, handedTo: { id: 'link:paseo', title: 'Paseo', at: 1 } }) });
-    onAgentTarget({ openArtifacts: 'agent_target', id: 'go', op: 'again' }, post, true);
+    onAgentTarget({ openHandoff: 'agent_target', id: 'go', op: 'again' }, post, true);
     await settled();
     assert.deepEqual(answers().at(-1), ['go', { is: 'applied', opened: true }]);
     assert.equal(asked.length, 1);

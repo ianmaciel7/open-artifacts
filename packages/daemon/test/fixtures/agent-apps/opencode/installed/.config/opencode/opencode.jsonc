@@ -3,6 +3,6 @@
   "theme": "opencode",
   "plugins": [
     "./local-notes.ts", // a local file plugin of the person's
-    "opencode-open-artifacts@0.25.0",
+    "opencode-open-handoff@0.25.0",
   ],
 }

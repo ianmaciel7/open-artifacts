@@ -7,7 +7,7 @@
 
 import { Link } from 'lucide-react';
 import { type ReactNode } from 'react';
-import { SwitchInput } from '@openartifactsai/ui';
+import { SwitchInput } from '@openhandoff/ui';
 import { CopyWords, PanelButton } from '../../../components/CloudShare.tsx';
 import { t } from '../../../lib/i18n.ts';
 import type { Said } from '../../../lib/publish.ts';

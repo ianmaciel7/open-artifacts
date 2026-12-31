@@ -8,7 +8,7 @@ import path from 'node:path';
 import { png, until } from './http.mjs';
 import { repoRoot } from './target.mjs';
 
-const CLI = path.join(repoRoot, 'packages', 'daemon', 'src', 'bin', 'open-artifacts.ts');
+const CLI = path.join(repoRoot, 'packages', 'daemon', 'src', 'bin', 'open-handoff.ts');
 
 /** The link in the doc, as it is written there. */
 export const DOC_LINK = 'https://example.com/guide?a=1&b=2';
@@ -85,14 +85,14 @@ export async function startDocsDaemon({ root, work, settings = {}, env: more = {
     ...process.env,
     HOME: at('user-home'),
     USERPROFILE: at('user-home'),
-    OPEN_ARTIFACTS_HOME: at('home'),
-    OPEN_ARTIFACTS_USER_TYPES: at('types'),
-    OPEN_ARTIFACTS_INSTALLED_TYPES: at('installed-types'),
-    OPEN_ARTIFACTS_TYPE_SERVER_HOME: at('servers'),
-    OPEN_ARTIFACTS_BROWSER: 'none',
-    OPEN_ARTIFACTS_IDLE_MS: '0',
+    OPEN_HANDOFF_HOME: at('home'),
+    OPEN_HANDOFF_USER_TYPES: at('types'),
+    OPEN_HANDOFF_INSTALLED_TYPES: at('installed-types'),
+    OPEN_HANDOFF_TYPE_SERVER_HOME: at('servers'),
+    OPEN_HANDOFF_BROWSER: 'none',
+    OPEN_HANDOFF_IDLE_MS: '0',
   };
-  for (const key of ['OPEN_ARTIFACTS_EXTRA_TYPES', 'OPEN_ARTIFACTS_SHELL_DIR', 'OPEN_ARTIFACTS_HOME_DIR', 'OPEN_ARTIFACTS_REMOTE', 'OPEN_ARTIFACTS_REMOTE_TOKEN', 'OPEN_ARTIFACTS_HARNESS', 'OPEN_ARTIFACTS_SESSION', 'OPEN_ARTIFACTS_DAEMON_BIN', 'OPEN_ARTIFACTS_OFFICIAL_SITE', 'OPEN_ARTIFACTS_OFFICIAL_SITE_URL', 'OPEN_ARTIFACTS_DEFAULT_SITE', 'OPEN_ARTIFACTS_WORKSPACE_FOLDERS_ONLY']) delete env[key];
+  for (const key of ['OPEN_HANDOFF_EXTRA_TYPES', 'OPEN_HANDOFF_SHELL_DIR', 'OPEN_HANDOFF_HOME_DIR', 'OPEN_HANDOFF_REMOTE', 'OPEN_HANDOFF_REMOTE_TOKEN', 'OPEN_HANDOFF_HARNESS', 'OPEN_HANDOFF_SESSION', 'OPEN_HANDOFF_DAEMON_BIN', 'OPEN_HANDOFF_OFFICIAL_SITE', 'OPEN_HANDOFF_OFFICIAL_SITE_URL', 'OPEN_HANDOFF_DEFAULT_SITE', 'OPEN_HANDOFF_WORKSPACE_FOLDERS_ONLY']) delete env[key];
   // The person's own terminal: a run started by an agent would otherwise be told to leave the targets to them.
   for (const key of Object.keys(env)) if (/^(?:CLAUDECODE$|CLAUDE_CODE_|CODEX_)/.test(key)) delete env[key];
   Object.assign(env, more);
@@ -110,7 +110,7 @@ export async function startDocsDaemon({ root, work, settings = {}, env: more = {
     log: () => daemon.log,
     command,
     async adopt(folder) {
-      const said = await command(['artifact', JSON.stringify({ action: 'adopt', folder, type_url: 'open-artifacts://type/docs' })]);
+      const said = await command(['artifact', JSON.stringify({ action: 'adopt', folder, type_url: 'open-handoff://type/docs' })]);
       const id = /art_[0-9a-z]+/.exec(said)?.[0];
       assert.ok(id, said);
       return id;

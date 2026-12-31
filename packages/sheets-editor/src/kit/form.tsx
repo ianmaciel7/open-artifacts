@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { isComposingKey } from '@openartifactsai/ui/keys';
+import { isComposingKey } from '@openhandoff/ui/keys';
 import { Form as BaseForm } from '@base-ui/react/form';
 import { cn } from './cn.ts';
 

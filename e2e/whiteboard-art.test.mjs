@@ -25,7 +25,7 @@ describe('whiteboard illustrations', { skip: skipFor('whiteboard') || browserOff
   let browser, server;
   before(async () => {
     server = cli(install(typePath('whiteboard')).dir, {
-      OPEN_ARTIFACTS_TYPE_SERVER_HOME: tmpDir('art-state'), HOME: tmpDir('art-home'),
+      OPEN_HANDOFF_TYPE_SERVER_HOME: tmpDir('art-state'), HOME: tmpDir('art-home'),
     });
     browser = await launch({ width: 1280, height: 900 });
     await browser.downloadsTo(tmpDir('art-downloads'));
@@ -48,7 +48,7 @@ describe('whiteboard illustrations', { skip: skipFor('whiteboard') || browserOff
     write('board/meta', { v: 1, title: 'Workshop', order: Object.keys(objects) });
     const { url } = await server.json(['open', root, '--type', 'whiteboard', '--json']);
     const open = async (query = '') => {
-      const tab = await browser.load(url + '?open_artifacts_bench=1' + query, { ready });
+      const tab = await browser.load(url + '?open_handoff_bench=1' + query, { ready });
       t.after(() => tab.close());
       return tab;
     };
@@ -179,7 +179,7 @@ describe('whiteboard illustrations', { skip: skipFor('whiteboard') || browserOff
     const savedInk = marks().find(stroke => stroke.tool === 'line');
     assert.equal(savedInk.from, '50,-12');
     const sampleColors = async () => page.evaluate(`(async () => {
-      const doc = JSON.parse(await window.__openArtifactsWhiteboard.boardFile());
+      const doc = JSON.parse(await window.__openHandoffWhiteboard.boardFile());
       const picture = doc.items.find(item => item.src);
       const photo = new Image();
       photo.src = picture.src;
@@ -251,7 +251,7 @@ describe('whiteboard illustrations', { skip: skipFor('whiteboard') || browserOff
       })()`);
       assert.deepEqual(positions, [[80,70], [80,130]]);
       const colors = await page.evaluate(`(async () => {
-        const file = JSON.parse(await window.__openArtifactsWhiteboard.boardFile());
+        const file = JSON.parse(await window.__openHandoffWhiteboard.boardFile());
         const image = new Image();
         image.src = file.items[0].src;
         await image.decode();
@@ -296,7 +296,7 @@ describe('whiteboard illustrations', { skip: skipFor('whiteboard') || browserOff
     })`);
     const beforeMove = await positions();
     assert.equal(beforeMove.length, 3);
-    assert.equal(await page.evaluate(`window.__openArtifactsWhiteboard.show([${JSON.stringify(shifted)}])`), 1);
+    assert.equal(await page.evaluate(`window.__openHandoffWhiteboard.show([${JSON.stringify(shifted)}])`), 1);
     assert.ok(await page.waitFor(`[...${paths}].some(node => node.getAttribute("d").startsWith("M54.00 74.00"))`), 'the earlier stroke was rebased');
     assert.deepEqual(await positions(), beforeMove);
     assert.deepEqual(page.problems, []);
@@ -352,7 +352,7 @@ describe('whiteboard illustrations', { skip: skipFor('whiteboard') || browserOff
     ])));
     const textured = looks.map(name => `${query('#wb-' + name + ' .wb-image-clip > img')}?.src.startsWith('blob:')`).join(' && ');
     assert.ok(await page.waitFor(textured, 12000), 'all looks have painted bitmaps');
-    const png = await page.evaluate('window.__openArtifactsWhiteboard.picture("png")', { timeout: 30000 });
+    const png = await page.evaluate('window.__openHandoffWhiteboard.picture("png")', { timeout: 30000 });
     assert.ok(png?.length > 3500);
     await shot(page, 'art-media.png');
     assert.deepEqual(page.problems, []);

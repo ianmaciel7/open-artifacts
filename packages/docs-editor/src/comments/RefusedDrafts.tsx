@@ -1,6 +1,6 @@
 /** The notes for comments the server refused: why, what to do, and Copy draft. They stay until closed. */
-import { Button, IconButton } from '@openartifactsai/ui';
-import { uiText } from '@openartifactsai/ui/language';
+import { Button, IconButton } from '@openhandoff/ui';
+import { uiText } from '@openhandoff/ui/language';
 import { CircleAlert, X } from 'lucide-react';
 import { type ReactNode, useEffect, useRef } from 'react';
 import { type RefusedDraft, copyRefused, dismissRefused, useRefused } from './refused.ts';

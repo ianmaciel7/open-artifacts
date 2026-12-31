@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { Canvas, CanvasNote } from '@openartifactsai/design-core';
+import type { Canvas, CanvasNote } from '@openhandoff/design-core';
 import { objectMembers, objectsKeepRatio, resizeObjects } from '../src/lib/resize-rect.ts';
 
 const still = { shift: false, alt: false };

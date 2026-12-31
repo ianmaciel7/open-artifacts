@@ -1,4 +1,4 @@
-import type { ColumnId, SheetId } from '@openartifactsai/sheets-core';
+import type { ColumnId, SheetId } from '@openhandoff/sheets-core';
 import { showsRealError, errorCodeOfCell } from '../error-tells.ts';
 import { isSameCell } from '../../selection/model.ts';
 import { conditionalFormatSuggestionsOf } from '../../format/conditional/agent-prompts.ts';

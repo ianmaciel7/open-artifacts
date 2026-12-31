@@ -4,9 +4,9 @@
  */
 
 import type { ReactElement } from 'react';
-import { InkPaths } from '@openartifactsai/editor-kit/react';
-import { toScreenPoint, type Camera, type PinPlace } from '@openartifactsai/editor-kit';
-import { decodeInk, inkPath } from '@openartifactsai/motion-core';
+import { InkPaths } from '@openhandoff/editor-kit/react';
+import { toScreenPoint, type Camera, type PinPlace } from '@openhandoff/editor-kit';
+import { decodeInk, inkPath } from '@openhandoff/motion-core';
 import type { VideoAnchor } from './anchor-place.ts';
 import { filmComments, useComments } from './comments.ts';
 

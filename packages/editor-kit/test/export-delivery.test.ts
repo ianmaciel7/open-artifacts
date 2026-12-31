@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'node:test';
-import { ArtifactError, type DownloadsCapability } from '@openartifactsai/runtime';
+import { ArtifactError, type DownloadsCapability } from '@openhandoff/runtime';
 import {
   canDragOut,
   DELIVERY_WORDS,

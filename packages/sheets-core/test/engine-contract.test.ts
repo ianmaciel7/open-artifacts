@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { sheetsEngine } from '@openartifactsai/wasm-sheets/node';
+import { sheetsEngine } from '@openhandoff/wasm-sheets/node';
 import {
   EngineClient,
   UtilityClient,

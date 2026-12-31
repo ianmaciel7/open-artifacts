@@ -1,5 +1,5 @@
-import { isApplePlatform, isTextField } from '@openartifactsai/editor-kit';
-import { isComposingKey } from '@openartifactsai/ui';
+import { isApplePlatform, isTextField } from '@openhandoff/editor-kit';
+import { isComposingKey } from '@openhandoff/ui';
 import type { KeyRegistry, Shortcut } from '../keyboard/registry.ts';
 import { shortcuts } from '../keyboard/registry.ts';
 import { commentHere, commenting, filmComments, placing, setCommentMode, toggleRangeMark, useComments } from './comments.ts';

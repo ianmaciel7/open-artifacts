@@ -4,7 +4,7 @@
  * view may ask for. No DOM, so a host's server side uses it too.
  */
 
-/** Each route the settings view calls (`/api/open-artifacts.<name>`), and its method. */
+/** Each route the settings view calls (`/api/open-handoff.<name>`), and its method. */
 export const SETTINGS_ROUTES = Object.freeze({
   'access.status': 'GET',
   'access.agent.set': 'POST',

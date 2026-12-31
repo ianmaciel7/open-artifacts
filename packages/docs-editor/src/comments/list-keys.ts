@@ -1,6 +1,6 @@
 /** The key of the comments list, Alt+C on Windows and Linux. */
-import { isApplePlatform } from '@openartifactsai/editor-kit';
-import { type ComposingLike, isComposingKey } from '@openartifactsai/ui/keys';
+import { isApplePlatform } from '@openhandoff/editor-kit';
+import { type ComposingLike, isComposingKey } from '@openhandoff/ui/keys';
 
 type Press = ComposingLike & Pick<KeyboardEvent, 'key' | 'code' | 'altKey' | 'ctrlKey' | 'metaKey' | 'shiftKey'>;
 

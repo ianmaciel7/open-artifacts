@@ -6,7 +6,7 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import type { StoreMergeRequest, StoreMergeResult } from '@openartifactsai/protocol';
+import type { StoreMergeRequest, StoreMergeResult } from '@openhandoff/protocol';
 
 export type Json = Record<string, any>;
 /** Files by path, as base64. */
@@ -381,10 +381,10 @@ export const STORE_PUSHES: PushCase[] = [
       const main = DOC.main(base);
       const args = { files: [{ path: main, if_match: etag(base[main]), content: base[main] }], by: { id: 'owner', name: host.owner }, base, mine: base, site: base };
       await untouched(site, async () => {
-        for (const name of ['open-artifacts.store.merge', 'open-artifacts.store.apply', 'open-artifact.store.merge', 'open-artifact.store.apply']) {
+        for (const name of ['open-handoff.store.merge', 'open-handoff.store.apply', 'open-handoff.store.merge', 'open-handoff.store.apply']) {
           const { status, body } = await site.link('call', { action: name, args });
           assert.deepEqual([status, body.code], [400, 'invalid_argument'], name);
-          for (const route of [`/__open-artifacts/actions/${name}`, `/__open-artifact/actions/${name}`, `__open-artifacts/actions/${name}`, `_api/actions/${name}`, `_api/${name}`, `actions/${name}`]) {
+          for (const route of [`/__open-handoff/actions/${name}`, `/__open-handoff/actions/${name}`, `__open-handoff/actions/${name}`, `_api/actions/${name}`, `_api/${name}`, `actions/${name}`]) {
             const answer = await site.page(route, { id: site.id, args });
             assert.ok(answer.status >= 400 && answer.status < 500, `${route}: ${answer.status}`);
           }

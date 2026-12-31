@@ -5,7 +5,7 @@
  *    of a marketplace.json, a folder on this computer) is read by the daemon (`marketplaces.add { source, preview:
  *    true }`), which writes nothing. The dialog shows the marketplace as read: its name (Third-party), who it says it is
  *    by, its repository, branch and the commit it was read at, its description, its entries (each one's name, what it is
- *    based on, the sites it reaches), the name it gets on this computer and that Open Artifacts has not reviewed it. Or
+ *    based on, the sites it reaches), the name it gets on this computer and that Open Handoff has not reviewed it. Or
  *    why it could not be read: no marketplace.json there, no such repository (or a private one), this computer's
  *    settings do not allow it, it is added already (Show it), or another failure in plain words.
  * 2. **Add marketplace**: `marketplaces.add { source, as }` with the name shown. The dialog closes, and Templates shows
@@ -15,7 +15,7 @@
  * marketplaces listed here (and the daemon refuses a taken one anyway, which says so the same way). Everything the
  * publisher wrote is text. Adding stays the person's: the page's button, never an agent's.
  */
-import type { MarketplaceView } from '@openartifactsai/protocol';
+import type { MarketplaceView } from '@openhandoff/protocol';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Dialog } from '../components/Dialog.tsx';
 import { PanelBar, useNarrow } from '../components/Panel.tsx';

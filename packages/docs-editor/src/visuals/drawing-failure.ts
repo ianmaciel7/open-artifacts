@@ -1,5 +1,5 @@
 /** What a block says in place of a drawing that could not be drawn. */
-import { uiText } from '@openartifactsai/ui/language';
+import { uiText } from '@openhandoff/ui/language';
 import { type Publication, record } from './model.ts';
 
 export interface DrawingFailure {

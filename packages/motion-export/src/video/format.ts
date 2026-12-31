@@ -1,5 +1,5 @@
 import { getFirstEncodableVideoCodec } from 'mediabunny';
-import { firstAudioCodec } from '@openartifactsai/editor-kit/video-codecs';
+import { firstAudioCodec } from '@openhandoff/editor-kit/video-codecs';
 import type { FilmFacts } from '../frame-source.ts';
 import { EXPORT_AUDIO_BITRATE, planVideoFrames } from '../plan.ts';
 import type { VideoFramePlan, VideoSettings } from '../plan.ts';

@@ -1,7 +1,7 @@
 /** The pieces on their own: the key taken out of text, words from character times, segments, a WAV around PCM. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { wavSeconds } from '@openartifactsai/protocol';
+import { wavSeconds } from '@openhandoff/protocol';
 import { assignWords, failureFromStatus, failureFromTask, isLoopbackUrl, KEY_MASK, pcmToWav, scrubDeep, scrubKey, segmentsFromTokens, wordsFromCharacters } from '../src/index.ts';
 
 const KEY = 'sk-test-ABCDEFGHIJKLMNOP1234';

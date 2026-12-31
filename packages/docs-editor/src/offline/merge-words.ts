@@ -1,5 +1,5 @@
 /** The words of a page whose edits met others' in the same place. Pure. */
-import { uiFormat, uiText } from '@openartifactsai/ui/language';
+import { uiFormat, uiText } from '@openhandoff/ui/language';
 import { joinSentences } from '../suggest/summary.ts';
 import { cutWords } from '../sync/tab-sync.ts';
 

@@ -9,18 +9,18 @@ deck with one shares `project/deck.css` and is written as ordinary HTML with cla
 it, and writes it back in the same format, normalized (canonical values, its own attribute order and
 whitespace).
 
-The subset is closed: the tags below and exactly the CSS in the table. What `open-artifacts check` reports, and
+The subset is closed: the tags below and exactly the CSS in the table. What `open-handoff check` reports, and
 what each level means:
 
 | Level | When | What happens |
 |---|---|---|
-| `error` | Structure the page cannot represent: malformed markup, a hard limit passed, an image that is not an upload, an `x-shape` or `x-icon` that does not exist. | The slide is **held**: shown as far as it could be read, never edited or saved, until you fix the file. `open-artifacts check` exits 1. |
+| `error` | Structure the page cannot represent: malformed markup, a hard limit passed, an image that is not an upload, an `x-shape` or `x-icon` that does not exist. | The slide is **held**: shown as far as it could be read, never edited or saved, until you fix the file. `open-handoff check` exits 1. |
 | `warning` | A repair that changes what people see (a negative offset inside a container clamped to 0, an undeclared font, a duplicate id or a misplaced build dropped), a tag the page does not know, or more on the slide than is advised. | The slide opens and can be edited. A repair is written back by the next save; an unknown tag is not drawn, its text usually is, and the file keeps it. Fix the file. |
 | `info` … `dropped` | A property, value or attribute outside the subset (`unsupported`). | Dropped; the slide still opens. It did not apply: rewrite it in the subset. |
 | `info` | An equivalent rewrite (a note): `pt` → `px`, `<strong>` → `<b>`, `class=` ignored, `font` shorthand expanded. | Nothing to do. |
 | `info` `layout: …` | An estimate (a lint): low contrast (a table cell against its fill too), a box narrower than its longest word, overlapping pinned text, a long block arrow, a tiny icon, a ruled cell with no side padding. | Treat each as probably real and fix it. |
 
-Lints are estimates from your styles: `open-artifacts check` does not render the slide.
+Lints are estimates from your styles: `open-handoff check` does not render the slide.
 
 ## The elements, in short
 
@@ -295,7 +295,7 @@ hold until set on them).
 
 `<img src alt style="width; height; object-fit:cover|contain; border-radius">`:
 
-- `src` is an upload, `/_blob/<id>` exactly as `open-artifacts upload` printed it, or an installed design-system
+- `src` is an upload, `/_blob/<id>` exactly as `open-handoff upload` printed it, or an installed design-system
   file, `project/ds/<folder>/<path>`. A small picture may also be a `data:` URI (PNG, JPEG, GIF, WebP,
   AVIF or SVG; upload anything over 70 KB, 8 MB is the limit). An http(s) URL or a bare file name is an error.
 - `alt` = what it shows, a sentence or two (cut at 5,000 characters); `alt=""` for decoration. Write it only from what you
@@ -421,7 +421,7 @@ which one this slide shows. The check does not read its contents, so keep its te
 embed, animate with CSS `@keyframes`, not SMIL (SMIL can stand still until its first loop ends), obey
 `@media (prefers-reduced-motion: reduce)` by settling directly at the end state (and listening to `matchMedia`
 changes in script), and keep it light. For full-slide animated canvas scenes, see `reference/code-frames.md`.
-To embed another Open Artifacts item live on a slide (`<div data-artifact="LINK" data-live>`), see `reference/live-artifacts.md`.
+To embed another Open Handoff item live on a slide (`<div data-artifact="LINK" data-live>`), see `reference/live-artifacts.md`.
 
 ## Shapes, icons and connectors
 

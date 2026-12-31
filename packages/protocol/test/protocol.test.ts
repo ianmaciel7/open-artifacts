@@ -19,7 +19,7 @@ import {
   artifactIdOf,
   artifactUrl,
   errorBody,
-  OpenArtifactsError,
+  OpenHandoffError,
   sessionKey,
   typeIdOf,
   wakeHandOffLine,
@@ -34,14 +34,14 @@ test('artifact and type URLs round-trip', () => {
   assert.equal(artifactIdOf(artifactUrl(id)), id);
   assert.equal(artifactIdOf(id), id);
   assert.equal(artifactIdOf('art_x'), null);
-  assert.equal(typeIdOf('open-artifacts://type/design'), 'design');
+  assert.equal(typeIdOf('open-handoff://type/design'), 'design');
   assert.equal(typeIdOf('design'), 'design');
   assert.equal(typeIdOf('../x'), null);
   // A template's marketplace entry, as a prompt copied from its card names it: the daemon finds the type installed from it.
-  assert.equal(typeIdOf('open-artifacts://type/translate@open-artifacts'), 'translate@open-artifacts');
-  assert.equal(typeIdOf('translate@open-artifacts'), 'translate@open-artifacts');
+  assert.equal(typeIdOf('open-handoff://type/translate@open-handoff'), 'translate@open-handoff');
+  assert.equal(typeIdOf('translate@open-handoff'), 'translate@open-handoff');
   assert.equal(typeIdOf('translate@Not_A_Market'), null);
-  assert.equal(typeIdOf('@open-artifacts'), null);
+  assert.equal(typeIdOf('@open-handoff'), null);
 });
 
 test('session keys prefer the session id, then the workspace hash', () => {
@@ -64,14 +64,14 @@ test('wake messages name the agent generically and fence links', () => {
   assert.ok(text.includes('[link]'));
   assert.ok(text.includes('ArtifactComments {action: "reply", url, thread_id, text}'), 'the reply hint gives every argument');
   assert.ok(text.includes('resolve: true'));
-  assert.equal(source.kind, 'open-artifacts.event');
+  assert.equal(source.kind, 'open-handoff.event');
   assert.equal(source.threads[0]?.text, 'Bigger, see https://x.y');
   assert.ok(source.summary.length <= 120);
 });
 
 test('wake messages carry no word on who gets them; the hand-off line is added when a session takes the artifact', () => {
   const artifact = { id: 'art_0abcdefghi1234', title: 'Landing', root: '/w/artifacts/landing' };
-  const url = 'open-artifacts://artifact/art_0abcdefghi1234';
+  const url = 'open-handoff://artifact/art_0abcdefghi1234';
   const { text } = wakeMessage(artifact, [], [{ id: 'r1', text: 'Bigger' }], { viewUrl: 'v' });
   assert.ok(text.startsWith(REQUEST_HEADER), 'stored as it is: no opening line');
   assert.ok(!/session is gone|picked to handle/.test(text));
@@ -99,11 +99,11 @@ test('wake messages carry no word on who gets them; the hand-off line is added w
 });
 
 test('the hand-off line says when the message was sent, and that an old one may no longer stand', () => {
-  const url = 'open-artifacts://artifact/art_0abcdefghi1234';
+  const url = 'open-handoff://artifact/art_0abcdefghi1234';
   const now = Date.parse('2026-11-24T12:00:00Z');
   const fresh = wakeHandOffLine('made', url, { sentAt: '2026-11-24T11:40:10.123Z', now });
   assert.ok(fresh.endsWith(' It was sent at 2026-11-24 11:40 UTC.'), fresh);
-  assert.ok(fresh.startsWith('[Open Artifacts] The person made'), 'the opening stays first');
+  assert.ok(fresh.startsWith('[Open Handoff] The person made'), 'the opening stays first');
   const hours = wakeHandOffLine('assigned', url, { sentAt: '2026-11-24T07:00:00Z', now });
   assert.match(hours, /It was sent at 2026-11-24 07:00 UTC, 5 hours ago: check that it still stands before acting on it\.$/);
   const days = wakeHandOffLine('gone', url, { sentAt: '2026-10-01T09:30:00Z', now });
@@ -152,8 +152,8 @@ test('the Artifact description has one line per action', () => {
 
 test('agentPrompt: the static prompt points at quickstart', () => {
   assert.equal(AGENT_PROMPT, agentPrompt());
-  assert.ok(AGENT_PROMPT.startsWith('<open_artifacts>\n'));
-  assert.ok(AGENT_PROMPT.endsWith('\n</open_artifacts>'));
+  assert.ok(AGENT_PROMPT.startsWith('<open_handoff>\n'));
+  assert.ok(AGENT_PROMPT.endsWith('\n</open_handoff>'));
   for (const tag of ['where_output_goes', 'making_artifacts', 'comments', 'boundaries']) {
     assert.ok(AGENT_PROMPT.includes(`<${tag}>`) && AGENT_PROMPT.includes(`</${tag}>`), tag);
   }
@@ -193,8 +193,8 @@ test('agentPrompt: many types are listed short; tool names and offers when given
   assert.ok(many.includes('Call Artifact {action: "quickstart", intent} to choose among them.'));
 
   assert.equal(agentPrompt({ toolNames: { Artifact: 'Artifact' } }), AGENT_PROMPT, 'the plain names add nothing');
-  const renamed = agentPrompt({ toolNames: { Artifact: 'mcp__open-artifacts__Artifact', ArtifactData: 'mcp__open-artifacts__ArtifactData', ArtifactComments: 'mcp__open-artifacts__ArtifactComments' } });
-  assert.ok(renamed.includes('The tools named mcp__open-artifacts__Artifact, mcp__open-artifacts__ArtifactData and mcp__open-artifacts__ArtifactComments are the Artifact'));
+  const renamed = agentPrompt({ toolNames: { Artifact: 'mcp__open-handoff__Artifact', ArtifactData: 'mcp__open-handoff__ArtifactData', ArtifactComments: 'mcp__open-handoff__ArtifactComments' } });
+  assert.ok(renamed.includes('The tools named mcp__open-handoff__Artifact, mcp__open-handoff__ArtifactData and mcp__open-handoff__ArtifactComments are the Artifact'));
 
   const offered = agentPrompt({ types: [{ id: 'whiteboard', title: 'Whiteboard', offer: 'when you just drew a diagram.' }, { id: 'slides', title: 'Slides' }] });
   assert.ok(offered.includes('<offers>\n'));
@@ -219,7 +219,7 @@ test('agentPrompt: templates listed apart, used last first, full lines then shor
     source: 'local' as const,
     lastUsed: i === 7 ? '2026-12-10T00:00:00Z' : i === 3 ? Date.parse('2026-12-01T00:00:00Z') : null,
   }));
-  const installed = { id: 'translate', title: 'Translate', when: `Translate <b>it</b>\n${'word '.repeat(80)}`, base: ['docs', 'page'], source: 'installed' as const, entry: 'translate@baoyu', lastUsed: '2026-12-05T00:00:00Z' };
+  const installed = { id: 'translate', title: 'Translate', when: `Translate <b>it</b>\n${'word '.repeat(80)}`, base: ['docs', 'page'], source: 'installed' as const, entry: 'translate@sample', lastUsed: '2026-12-05T00:00:00Z' };
   const prompt = agentPrompt({ types: [{ id: 'slides', title: 'Slides', source: 'builtin' }, ...templates, installed] });
   const types = prompt.slice(prompt.indexOf('<installed_types>'), prompt.indexOf('</installed_types>'));
   assert.ok(!types.includes('k00') && !types.includes('translate'));
@@ -241,13 +241,13 @@ test('agentPrompt: templates listed apart, used last first, full lines then shor
   assert.ok(lines.every((line) => line.startsWith('- ')), 'the list holds author lines only');
   assert.deepEqual(lines.slice(0, 4).map((line) => line.slice(2, line.indexOf(' ', 2))), ['k07:', 'translate', 'k03:', 'k00:']);
   assert.equal(lines[0], '- k07: Kit 7. Kit 7 work. Makes slides artifacts.');
-  assert.ok(lines[1]!.startsWith('- translate (translate@baoyu): Translate. Translate bit/b word word'));
+  assert.ok(lines[1]!.startsWith('- translate (translate@sample): Translate. Translate bit/b word word'));
   assert.ok(lines[1]!.endsWith('… Makes docs or page artifacts.'));
-  assert.ok(lines[1]!.length <= '- translate (translate@baoyu): '.length + MAX_INSTALLED_TEMPLATE_TEXT + ' Makes docs or page artifacts.'.length);
+  assert.ok(lines[1]!.length <= '- translate (translate@sample): '.length + MAX_INSTALLED_TEMPLATE_TEXT + ' Makes docs or page artifacts.'.length);
   assert.equal(lines.filter((line) => line.endsWith('artifacts.')).length, MAX_FULL_TEMPLATES);
   assert.equal(lines[MAX_FULL_TEMPLATES], `- ${lines[MAX_FULL_TEMPLATES]!.slice(2, 5)}: Kit ${Number(lines[MAX_FULL_TEMPLATES]!.slice(3, 5))}`);
   assert.equal(lines.length, MAX_LISTED_TEMPLATES);
-  assert.equal(templateLine(installed, true), '- translate (translate@baoyu): Translate');
+  assert.equal(templateLine(installed, true), '- translate (translate@sample): Translate');
   const one = agentPrompt({ types: [...templates.slice(0, MAX_LISTED_TEMPLATES), installed] });
   assert.ok(one.includes('\n1 more installed template is not listed: call Artifact'));
   const few = agentPrompt({ types: templates.slice(0, 2) });
@@ -263,13 +263,13 @@ test('agentPrompt: without the new fields, types are listed as before', () => {
 });
 
 // An agent without the artifact tools was still told to use them (#234).
-test('onDemandPrompt: what Open Artifacts is, when to make one, and the tool to call first', () => {
-  const text = onDemandPrompt(AGENT_PROMPT, 'open_artifacts');
-  assert.match(text, /^<open_artifacts>\nOpen Artifacts makes artifacts: [^\n]*slides[^\n]*\n- \/open-artifacts <type or template>[^\n]*\n- [^\n]*Write no HTML or other file for it[^\n]*\n- Before [^\n]* call open_artifacts: it adds[^\n]*\n<\/open_artifacts>$/);
+test('onDemandPrompt: what Open Handoff is, when to make one, and the tool to call first', () => {
+  const text = onDemandPrompt(AGENT_PROMPT, 'open_handoff');
+  assert.match(text, /^<open_handoff>\nOpen Handoff makes artifacts: [^\n]*slides[^\n]*\n- \/open-handoff <type or template>[^\n]*\n- [^\n]*Write no HTML or other file for it[^\n]*\n- Before [^\n]* call open_handoff: it adds[^\n]*\n<\/open_handoff>$/);
   assert.doesNotMatch(text, /You make and change them with|making_artifacts|<comments>|<boundaries>|\{\{/);
   assert.ok(text.length < 800, `${text.length} characters`);
   // From a daemon that says it another way: this build's words.
-  assert.equal(onDemandPrompt('<open_artifacts>\nSomething else.\n</open_artifacts>', 'open_artifacts'), text);
+  assert.equal(onDemandPrompt('<open_handoff>\nSomething else.\n</open_handoff>', 'open_handoff'), text);
 });
 
 test('sessionPrompt: a session is told only of the tools it has', () => {
@@ -300,12 +300,12 @@ test('sessionPrompt: a session is told only of the tools it has', () => {
   assert.doesNotMatch(sessionPrompt(AGENT_PROMPT, only('ArtifactData')), /ArtifactComments|\bArtifact \{/);
 
   // A daemon of another version may word its text another way: no tool the session lacks is named all the same.
-  const other = '<open_artifacts>\nUse Artifact, then answer with ArtifactComments.\n</open_artifacts>';
+  const other = '<open_handoff>\nUse Artifact, then answer with ArtifactComments.\n</open_handoff>';
   assert.equal(sessionPrompt(other, only('Artifact')), sessionPrompt(AGENT_PROMPT, only('Artifact')));
 });
 
 test('errors travel as code and message', () => {
-  assert.deepEqual(errorBody(new OpenArtifactsError('not_found', 'No such artifact', { fix: 'Use list' })), {
+  assert.deepEqual(errorBody(new OpenHandoffError('not_found', 'No such artifact', { fix: 'Use list' })), {
     code: 'not_found',
     message: 'No such artifact',
     fix: 'Use list',

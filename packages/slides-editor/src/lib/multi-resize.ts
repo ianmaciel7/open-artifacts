@@ -32,7 +32,7 @@ import {
   type SlideNode,
   type StyleMap,
   type StylePatch,
-} from '@openartifactsai/slides-core';
+} from '@openhandoff/slides-core';
 import { connectorEnds, RESIZE_FLOOR, resizeBox, rotate, unionRect, uprightBounds, type SizeRange } from '../components/stage/geometry.ts';
 import { uiText } from '../i18n/locale.ts';
 import { connectorStroke, headWings } from '../render/geometry.ts';

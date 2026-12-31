@@ -1,6 +1,6 @@
 /** What on the page rests on a file, so that deleting it can be weighed first. */
 
-import { fileRole } from '@openartifactsai/design-system-core';
+import { fileRole } from '@openhandoff/design-system-core';
 import type { FilesState } from '../sync/files.ts';
 import type { SectionId } from '../app/view.ts';
 import type { OwnPageSection } from '../own-pages/own-page-rules.ts';

@@ -4,7 +4,7 @@
  * they go, then Show original. Hidden for now: see {@link OFFER_TRANSLATE}.
  */
 
-import { Button } from '@openartifactsai/ui';
+import { Button } from '@openhandoff/ui';
 import { locale, t } from '../../lib/i18n.ts';
 import { translateButton } from '../model.ts';
 import { viewerLanguage } from '../../lib/language.ts';

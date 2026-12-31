@@ -1,7 +1,7 @@
 /** A static preview reads the outline, the stylesheet, and the slides up to the one it shows. */
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { createLoadReader } from '@openartifactsai/editor-kit';
-import { DECK_PATH, DECK_STYLESHEET_PATH, SLIDE_HEIGHT, SLIDE_WIDTH, parseBackground, parseDeckIndex, resolveOrder, slideIdFromPath, slidePath, type Slide } from '@openartifactsai/slides-core';
+import { createLoadReader } from '@openhandoff/editor-kit';
+import { DECK_PATH, DECK_STYLESHEET_PATH, SLIDE_HEIGHT, SLIDE_WIDTH, parseBackground, parseDeckIndex, resolveOrder, slideIdFromPath, slidePath, type Slide } from '@openhandoff/slides-core';
 import { sheetWithDesignColors } from '../services/design-colors.ts';
 import { startSession, resolveSrc } from '../services/session.ts';
 import { configureDeck, deckFaces, readSlide } from '../state/deck.ts';
@@ -137,7 +137,7 @@ export function ThumbnailView(): ReactNode {
     };
   }, [scale, shown, slide]);
   return (
-    <div ref={box} data-open-artifacts-thumbnail="" className="relative h-full overflow-hidden" style={shown ? { backgroundColor: surround(shown.slide) } : undefined} inert>
+    <div ref={box} data-open-handoff-thumbnail="" className="relative h-full overflow-hidden" style={shown ? { backgroundColor: surround(shown.slide) } : undefined} inert>
       {shown && scale > 0 ? slide ? <ViewedSlide slide={slide} scale={scale} capture /> : <TitleCover title={shown.title} scale={scale} /> : null}
     </div>
   );

@@ -81,7 +81,7 @@ import {
   textWithListPrefixes,
   withoutLockedIds,
   type ListedPage,
-} from '@openartifactsai/whiteboard-core';
+} from '@openhandoff/whiteboard-core';
 import { screenToBoard, visibleRect, type Point } from '../lib/camera.ts';
 import { copyWithPicture } from '../lib/copy-picture.ts';
 import { inspectUploads, recoverableImage } from '../lib/paste-media.ts';

@@ -1,6 +1,6 @@
 /** Reading, validating and editing inline chart data. */
 import { type Publication, record } from './model.ts';
-import { uiText } from '@openartifactsai/ui/language';
+import { uiText } from '@openhandoff/ui/language';
 
 export type CellKind = 'string' | 'number' | 'date' | 'boolean';
 export type CellValue = string | number | boolean | null;

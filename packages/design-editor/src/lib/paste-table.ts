@@ -1,7 +1,7 @@
 import {
   attributeValue, elementChildren, hasTextHoles, isColumnTag, parseStyle, textContent,
   type HtmlElement, type TemplateModel,
-} from '@openartifactsai/dc';
+} from '@openhandoff/dc';
 import { tableGrid, type TableGrid } from './table-edit.ts';
 
 const children = (node: HtmlElement): HtmlElement[] => elementChildren(node).flatMap(item => [item, ...children(item)]);

@@ -30,8 +30,8 @@ import {
   type SfxResult,
   type SpeechResult,
   type TranscriptResult,
-} from '@openartifactsai/protocol';
-import { MCP_CALL_TIMEOUT } from '@openartifactsai/server-sdk/connectors';
+} from '@openhandoff/protocol';
+import { MCP_CALL_TIMEOUT } from '@openhandoff/server-sdk/connectors';
 import { selfSignedCert } from '../../../e2e/lib/self-signed-cert.mjs';
 import { MediaFailure } from '../src/media/command.ts';
 import { applyMediaSet, mediaSourceView, remoteOf } from '../src/media/config.ts';
@@ -94,7 +94,7 @@ const toolSource = (map: MediaToolMap, kinds: MediaSourceConfig['kinds'] = ['spe
 
 /** One call of a tool source, straight (no gateway): the files it left, and the run folder. */
 async function runOnce(config: MediaSourceConfig, host: MediaToolHost, request: Parameters<typeof runToolSource>[0]['request'], fetch?: MediaFetchOptions) {
-  const dir = tempDir('open-artifacts-tool-run-');
+  const dir = tempDir('open-handoff-tool-run-');
   const result = await runToolSource({ name: 'studio', config, request, inputs: [], dir, host, signal: new AbortController().signal, timeoutMs: 10_000, label: 'Studio', ...(fetch ? { fetch } : {}) });
   return { result, dir };
 }
@@ -167,7 +167,7 @@ test("a tool's files: a result's blocks, the folder made for its call, and https
 });
 
 test('a path outside the folder made for the call, or a link out of it, is refused', async () => {
-  const outside = join(tempDir('open-artifacts-outside-'), 'secret.wav');
+  const outside = join(tempDir('open-handoff-outside-'), 'secret.wav');
   writeFileSync(outside, WAV);
   const named = fakeHost(() => ({ content: [{ type: 'text', text: 'saved' }], structuredContent: { path: outside } }));
   const map = speechMap({ result: { from: ['dir'], paths: ['structuredContent.path'] } });
@@ -246,7 +246,7 @@ test('what a tool source can do: its mapping, the least where it says nothing; v
 
 /** The gateway with a tool source bound to a fake connector. */
 function gateway(config: MediaConfig, host: MediaToolHost | undefined, fetch?: MediaFetchOptions) {
-  const dir = tempDir('open-artifacts-media-tools-');
+  const dir = tempDir('open-handoff-media-tools-');
   const file = join(dir, 'models.json');
   writeModels({ providers: {}, media: config }, file);
   const usage = new UsageLog({ file: join(dir, 'usage', 'models.jsonl') });
@@ -346,8 +346,8 @@ test('music, sound effects and video map as any kind: a must-have only when the 
   assert.deepEqual([video.firstFrame, video.references, video.maxReferences, video.silent, video.audio], [false, false, undefined, false, true]);
 
   // A video call: the first frame and the references as paths in the call's own folder, apart; `audio` as asked.
-  const dir = tempDir('open-artifacts-tool-video-');
-  const pictures = tempDir('open-artifacts-tool-pictures-');
+  const dir = tempDir('open-handoff-tool-video-');
+  const pictures = tempDir('open-handoff-tool-pictures-');
   writeFileSync(join(pictures, 'start.png'), PNG);
   writeFileSync(join(pictures, 'look.png'), PNG);
   const studio = fakeHost(() => ({ content: [{ type: 'text', text: 'Queued.' }] }));
@@ -571,7 +571,7 @@ test('the shipped mappings for music, sound effects and video: the arguments the
   }, { tools: ['text_to_sound_effects', 'compose_music', 'generate_video', 'query_video_generation'] });
   const bound = (name: string, preset: string, kinds: MediaSourceConfig['kinds']): MediaSourceConfig => ({ kinds, tool: { server: 'vendor', name }, preset });
   const run = async (config: MediaSourceConfig, request: Parameters<typeof runToolSource>[0]['request'], inputs: Parameters<typeof runToolSource>[0]['inputs'] = []) => {
-    const dir = tempDir('open-artifacts-tool-preset-');
+    const dir = tempDir('open-handoff-tool-preset-');
     const result = await runToolSource({ name: 'vendor', config, request, inputs, dir, host: studio.host, signal: new AbortController().signal, timeoutMs: 600_000, label: 'Vendor', sleep: async (ms) => void sleeps.push(ms) });
     return { result, dir };
   };
@@ -595,7 +595,7 @@ test('the shipped mappings for music, sound effects and video: the arguments the
   const video = bound('generate_video', 'minimax-video', ['video']);
   const videoCaps = (await describeToolSource('vendor', video, studio.host)).video!;
   assert.deepEqual([videoCaps.firstFrame, videoCaps.references, videoCaps.audio, videoCaps.seconds], [true, false, false, { min: 6, max: 10 }]);
-  const pictures = tempDir('open-artifacts-tool-start-');
+  const pictures = tempDir('open-handoff-tool-start-');
   writeFileSync(join(pictures, 'start.png'), PNG);
   const shot = await run(video, { kind: 'video', prompt: 'A kite over the dunes.', seconds: 9, firstFrame: 'first-frame' }, [{ name: 'first-frame', path: join(pictures, 'start.png'), mime: 'image/png' }]);
   const submitted = studio.calls.find((c) => c.tool === 'generate_video')!.args;
@@ -671,7 +671,7 @@ test("one call's time: the kind's, at most a connector's 10 minutes or a lent se
       config: { kinds: [kind], tool: { server, name: kind === 'image' ? 'draw' : 'film' }, map: kind === 'image' ? imageMap : videoMap },
       request: kind === 'image' ? { kind, prompt: 'A pier.' } : { kind, prompt: 'A pier.' },
       inputs: [],
-      dir: tempDir('open-artifacts-tool-limit-'),
+      dir: tempDir('open-handoff-tool-limit-'),
       host,
       signal: new AbortController().signal,
       timeoutMs,
@@ -753,8 +753,8 @@ test('a lent server and a kind one call may not finish: said in lists, media add
 
 test("the doctor: a video made in one call of a lent server is a warning (the app's 2 minutes), the shipped one that waits is not", async () => {
   const file = join(tempDir(), 'models.json');
-  const before = process.env.OPEN_ARTIFACTS_MODELS;
-  process.env.OPEN_ARTIFACTS_MODELS = file;
+  const before = process.env.OPEN_HANDOFF_MODELS;
+  process.env.OPEN_HANDOFF_MODELS = file;
   try {
     const check = DOCTOR_CHECKS.find((c) => c.id === 'media')!;
     const video = async (source: MediaSourceConfig) => {
@@ -770,7 +770,7 @@ test("the doctor: a video made in one call of a lent server is a warning (the ap
     assert.equal(waits.status, 'ok');
     assert.match(waits.message, /then query_video_generation until done/);
   } finally {
-    if (before === undefined) delete process.env.OPEN_ARTIFACTS_MODELS;
-    else process.env.OPEN_ARTIFACTS_MODELS = before;
+    if (before === undefined) delete process.env.OPEN_HANDOFF_MODELS;
+    else process.env.OPEN_HANDOFF_MODELS = before;
   }
 });

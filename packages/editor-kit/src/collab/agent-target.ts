@@ -9,7 +9,7 @@
  * A draft is named by the write it becomes: `new`, `reply:<thread>`, `edit:<message>`, `all` (every open comment).
  */
 
-import type { AgentTarget, AgentTargetOffer, AgentTargetResult, AgentWaiting, ShellAgentTarget, ShellConnection } from '@openartifactsai/runtime';
+import type { AgentTarget, AgentTargetOffer, AgentTargetResult, AgentWaiting, ShellAgentTarget, ShellConnection } from '@openhandoff/runtime';
 import { create } from 'zustand';
 
 export interface AgentTargetState {

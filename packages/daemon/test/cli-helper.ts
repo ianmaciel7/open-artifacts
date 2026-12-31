@@ -8,13 +8,13 @@ import { runCli, type CliRunOptions, type CliRunResult } from '../src/bin/cli-ma
 
 export type { CliRunOptions, CliRunResult };
 
-/** Runs the `open-artifacts` CLI in-process with `TEST_HOME` and `OPEN_ARTIFACTS_BROWSER=none` as defaults. */
+/** Runs the `open-handoff` CLI in-process with `TEST_HOME` and `OPEN_HANDOFF_BROWSER=none` as defaults. */
 export function runTestCli(args: readonly string[], options: CliRunOptions = {}): Promise<CliRunResult> {
   return runCli(args, {
     ...options,
     env: {
-      OPEN_ARTIFACTS_HOME: TEST_HOME,
-      OPEN_ARTIFACTS_BROWSER: 'none',
+      OPEN_HANDOFF_HOME: TEST_HOME,
+      OPEN_HANDOFF_BROWSER: 'none',
       ...options.env,
     },
   });

@@ -11,9 +11,9 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { request } from 'node:http';
 import { dirname, join } from 'node:path';
 import { after, before, describe, test } from 'node:test';
-import type { ArtifactView, DaemonState, HarnessesResponse, InboxMessage, ShellBoot, StartSessionResult } from '@openartifactsai/protocol';
+import type { ArtifactView, DaemonState, HarnessesResponse, InboxMessage, ShellBoot, StartSessionResult } from '@openhandoff/protocol';
 import { defaultContext } from '../src/agent-apps/context.ts';
-import { hasOpenArtifacts } from '../src/agent-apps/ready.ts';
+import { hasOpenHandoff } from '../src/agent-apps/ready.ts';
 import { AppLinks, linkMessage, linkStarterOf, linkUrl } from '../src/app-links.ts';
 import { readDaemon } from '../src/client.ts';
 import { startDaemon, type Daemon } from '../src/daemon.ts';
@@ -31,7 +31,7 @@ describe('a profile\'s links', () => {
       'https://example.com/?q=${text}',
       'file://x?q=${text}',
       'javascript://x?q=${text}',
-      'open-artifacts://x?q=${text}',
+      'open-handoff://x?q=${text}',
       'claude://code/new',
       'claude://code/${text}?q=1',
       'claude://code/new?q=${text}&r=${text}',
@@ -48,14 +48,14 @@ describe('a profile\'s links', () => {
   });
 
   test('the shipped ones: Claude Desktop, Claude Code in a terminal and Codex', () => {
-    const had = process.env.OPEN_ARTIFACTS_HARNESS_PROFILES;
-    process.env.OPEN_ARTIFACTS_HARNESS_PROFILES = SHIPPED;
+    const had = process.env.OPEN_HANDOFF_HARNESS_PROFILES;
+    process.env.OPEN_HANDOFF_HARNESS_PROFILES = SHIPPED;
     try {
       assert.deepEqual(linksOf('claude-code').map((l) => [l.id, l.url]), [['desktop', 'claude://code/new?q=${text}'], ['terminal', 'claude-cli://open?q=${text}']]);
       assert.deepEqual(linksOf('codex').map((l) => [l.id, l.url]), [['desktop', 'codex://new?prompt=${text}']]);
     } finally {
-      if (had === undefined) delete process.env.OPEN_ARTIFACTS_HARNESS_PROFILES;
-      else process.env.OPEN_ARTIFACTS_HARNESS_PROFILES = had;
+      if (had === undefined) delete process.env.OPEN_HANDOFF_HARNESS_PROFILES;
+      else process.env.OPEN_HANDOFF_HARNESS_PROFILES = had;
     }
   });
 
@@ -85,11 +85,11 @@ describe('the message and its address', () => {
   test('starts with one short line of names, never with a slash', () => {
     const text = linkMessage({ type: '/evil\ntemplate\u202e  name', title: `${'长'.repeat(200)}` }, ['take it', null, '  ']);
     const [lead, blank, ...rest] = text.split('\n');
-    assert.match(lead!, /^Open Artifacts · \/evil template name · 长+…$/);
+    assert.match(lead!, /^Open Handoff · \/evil template name · 长+…$/);
     assert.ok(Array.from(lead!).length < 170);
     assert.equal(blank, '');
     assert.deepEqual(rest, ['take it']);
-    assert.equal(linkMessage({ type: 'Brief', title: 'Brief' }, ['x']), 'Open Artifacts · Brief\n\nx');
+    assert.equal(linkMessage({ type: 'Brief', title: 'Brief' }, ['x']), 'Open Handoff · Brief\n\nx');
   });
 
   test('ids name a harness and its link', () => {
@@ -119,7 +119,7 @@ describe('which apps are offered', () => {
     assert.equal(asked, 2);
   });
 
-  test('the first to open a new session in: the harness\'s own, else one that has Open Artifacts', async () => {
+  test('the first to open a new session in: the harness\'s own, else one that has Open Handoff', async () => {
     const links = (ready: (name: string) => boolean | null) => new AppLinks({ ...two, ready, env: {}, handled: async (schemes) => new Set(schemes.filter((s) => s !== 'claude-cli')) });
     assert.equal((await links(() => null).first('codex'))?.title, 'Codex');
     assert.equal(await links(() => true).first('cursor'), null, 'not another app for a session that has one');
@@ -149,41 +149,41 @@ describe('which apps are offered', () => {
   });
 
   test('whether an app has it is read from its own files: the plugin turned on, or a copy of the skill', () => {
-    const home = tempDir('open-artifacts-ready-');
+    const home = tempDir('open-handoff-ready-');
     const put = (path: string, text: string): void => {
       mkdirSync(dirname(join(home, path)), { recursive: true });
       writeFileSync(join(home, path), text);
     };
     const ctx = defaultContext({ userHome: home, home: join(home, 'oa'), env: {} });
-    assert.equal(hasOpenArtifacts('no-such-app', ctx), null, 'nothing knows where it keeps its plugins');
-    assert.equal(hasOpenArtifacts('claude-code', ctx), false);
-    assert.equal(hasOpenArtifacts('codex', ctx), false);
+    assert.equal(hasOpenHandoff('no-such-app', ctx), null, 'nothing knows where it keeps its plugins');
+    assert.equal(hasOpenHandoff('claude-code', ctx), false);
+    assert.equal(hasOpenHandoff('codex', ctx), false);
 
     const plugin = join(home, 'plugin');
-    put('plugin/.claude-plugin/plugin.json', JSON.stringify({ name: 'open-artifacts', version: '1.0.0' }));
-    put('.claude/plugins/installed_plugins.json', JSON.stringify({ version: 2, plugins: { 'open-artifacts@open-artifacts': [{ scope: 'user', installPath: plugin, version: '1.0.0' }] } }));
-    put('.claude/plugins/known_marketplaces.json', JSON.stringify({ 'open-artifacts': { source: { source: 'directory', path: plugin } } }));
-    assert.equal(hasOpenArtifacts('claude-code', ctx), true);
-    assert.equal(hasOpenArtifacts('codex', ctx), false, 'one app\'s plugin is not another\'s');
-    put('.claude/settings.json', JSON.stringify({ enabledPlugins: { 'open-artifacts@open-artifacts': false } }));
-    assert.equal(hasOpenArtifacts('claude-code', ctx), false, 'turned off');
+    put('plugin/.claude-plugin/plugin.json', JSON.stringify({ name: 'open-handoff', version: '1.0.0' }));
+    put('.claude/plugins/installed_plugins.json', JSON.stringify({ version: 2, plugins: { 'open-handoff@open-handoff': [{ scope: 'user', installPath: plugin, version: '1.0.0' }] } }));
+    put('.claude/plugins/known_marketplaces.json', JSON.stringify({ 'open-handoff': { source: { source: 'directory', path: plugin } } }));
+    assert.equal(hasOpenHandoff('claude-code', ctx), true);
+    assert.equal(hasOpenHandoff('codex', ctx), false, 'one app\'s plugin is not another\'s');
+    put('.claude/settings.json', JSON.stringify({ enabledPlugins: { 'open-handoff@open-handoff': false } }));
+    assert.equal(hasOpenHandoff('claude-code', ctx), false, 'turned off');
 
-    const had = process.env.OPEN_ARTIFACTS_HARNESS_PROFILES;
-    process.env.OPEN_ARTIFACTS_HARNESS_PROFILES = SHIPPED;
+    const had = process.env.OPEN_HANDOFF_HARNESS_PROFILES;
+    process.env.OPEN_HANDOFF_HARNESS_PROFILES = SHIPPED;
     try {
-      put('.agents/skills/open-artifacts/vendor/runtime.json', JSON.stringify({ version: '1.0.0' }));
-      assert.equal(hasOpenArtifacts('codex', ctx), true, 'the skill alone will do');
-      assert.equal(hasOpenArtifacts('claude-code', ctx), false, 'not from a folder the app does not read');
-      put('.claude/skills/open-artifacts/vendor/runtime.json', JSON.stringify({ version: '1.0.0' }));
-      assert.equal(hasOpenArtifacts('claude-code', ctx), true);
+      put('.agents/skills/open-handoff/vendor/runtime.json', JSON.stringify({ version: '1.0.0' }));
+      assert.equal(hasOpenHandoff('codex', ctx), true, 'the skill alone will do');
+      assert.equal(hasOpenHandoff('claude-code', ctx), false, 'not from a folder the app does not read');
+      put('.claude/skills/open-handoff/vendor/runtime.json', JSON.stringify({ version: '1.0.0' }));
+      assert.equal(hasOpenHandoff('claude-code', ctx), true);
     } finally {
-      if (had === undefined) delete process.env.OPEN_ARTIFACTS_HARNESS_PROFILES;
-      else process.env.OPEN_ARTIFACTS_HARNESS_PROFILES = had;
+      if (had === undefined) delete process.env.OPEN_HANDOFF_HARNESS_PROFILES;
+      else process.env.OPEN_HANDOFF_HARNESS_PROFILES = had;
     }
   });
 
   test('none when they are turned off, and nothing is opened then', async () => {
-    const off = new AppLinks({ ...two, env: { OPEN_ARTIFACTS_APP_LINKS: 'off' }, handled: async (s) => new Set(s), open: async () => assert.fail('opened') });
+    const off = new AppLinks({ ...two, env: { OPEN_HANDOFF_APP_LINKS: 'off' }, handled: async (s) => new Set(s), open: async () => assert.fail('opened') });
     assert.deepEqual(await off.starters(), []);
     assert.equal(await off.open(LINK, 'x'), false);
   });
@@ -191,10 +191,10 @@ describe('which apps are offered', () => {
 
 // ---- the daemon ----
 
-const profiles = tempDir('open-artifacts-link-profiles-');
+const profiles = tempDir('open-handoff-link-profiles-');
 writeFileSync(join(profiles, 'fakeapp.json'), JSON.stringify({ name: 'fakeapp', title: 'Fake App', agentName: 'Fake', link: [{ id: 'desktop', title: 'Fake Desktop', url: 'fakeapp://new?q=${text}', maxChars: 2_000 }] }));
-const userTypes = process.env.OPEN_ARTIFACTS_USER_TYPES!;
-const work = tempDir('open-artifacts-link-ws-');
+const userTypes = process.env.OPEN_HANDOFF_USER_TYPES!;
+const work = tempDir('open-handoff-link-ws-');
 
 let daemon: Daemon;
 let state: DaemonState;
@@ -203,7 +203,7 @@ let opens = true;
 let n = 0;
 
 const auth = (): Record<string, string> => ({ Authorization: `Bearer ${state.token}`, 'Content-Type': 'application/json' });
-const url = (route: string): string => `http://127.0.0.1:${state.port}/api/open-artifacts.${route}`;
+const url = (route: string): string => `http://127.0.0.1:${state.port}/api/open-handoff.${route}`;
 async function call(route: string, body?: unknown, headers: Record<string, string> = {}): Promise<{ status: number; body: any }> {
   const res = await fetch(url(route), { method: body === undefined ? 'GET' : 'POST', headers: { ...auth(), ...headers }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
   return { status: res.status, body: await res.json() };
@@ -219,7 +219,7 @@ const callAs = (host: string, route: string, body?: unknown): Promise<{ status: 
   });
 const starters = async (): Promise<HarnessesResponse['starters']> => ((await call('harnesses')).body as HarnessesResponse).starters;
 const session = (id: string) => ({ harness: 'fakeapp', session: id, workspace: work });
-const adopt = (id: string, by: string) => daemon.tools.call('Artifact', { action: 'adopt', url: `open-artifacts://artifact/${id}` }, session(by));
+const adopt = (id: string, by: string) => daemon.tools.call('Artifact', { action: 'adopt', url: `open-handoff://artifact/${id}` }, session(by));
 async function made(start = true): Promise<ArtifactView> {
   const res = await call('artifacts.create', { type: 'brief-kit', title: `Brief ${++n}`, folder: join(work, `brief-${n}`), ...(start ? { start: { values: { subject: 'Tides' } } } : {}) });
   assert.equal(res.status, 201, JSON.stringify(res.body));
@@ -228,7 +228,7 @@ async function made(start = true): Promise<ArtifactView> {
 const message = (at = -1): string => new URL(opened.at(at)!).searchParams.get('q')!;
 
 before(async () => {
-  process.env.OPEN_ARTIFACTS_HARNESS_PROFILES = profiles;
+  process.env.OPEN_HANDOFF_HARNESS_PROFILES = profiles;
   const dir = join(userTypes, 'brief-kit');
   mkdirSync(join(dir, 'starter'), { recursive: true });
   writeFileSync(join(dir, 'artifact-type.json'), JSON.stringify({ slug: 'brief-kit', uid: randomUUID(), name: 'Brief kit', title: 'Brief kit', description: 'A one-page brief.', version: '1.0.0', skill: 'SKILL.md', base: 'page', intents: ['brief'], inputs: [{ id: 'subject', label: 'Subject', type: 'text', required: true }], templates: [{ id: 'short', name: 'Short', prompt: 'A short brief on {{subject}}.' }] }));
@@ -240,7 +240,7 @@ before(async () => {
 });
 after(async () => {
   await daemon?.close();
-  delete process.env.OPEN_ARTIFACTS_HARNESS_PROFILES;
+  delete process.env.OPEN_HANDOFF_HARNESS_PROFILES;
 });
 
 test('the app opens with a short message, and the request waits until a session adopts the artifact', async () => {
@@ -260,7 +260,7 @@ test('the app opens with a short message, and the request waits until a session 
 
   assert.equal(opened.length, 1);
   const text = message();
-  assert.match(text, new RegExp(`^Open Artifacts · Brief kit · ${view.title}\\n\\nTake over artifact ${view.url} `));
+  assert.match(text, new RegExp(`^Open Handoff · Brief kit · ${view.title}\\n\\nTake over artifact ${view.url} `));
   assert.ok(text.includes('action: "adopt"'));
   assert.ok(!text.includes('Tides'), 'the request is not in the link: adopting hands it over');
 
@@ -299,9 +299,9 @@ test('opened twice, or in vain, the request is still there for whoever takes it'
 test('what the person typed goes along; more than the app takes is refused before it opens', async () => {
   const view = await made(false);
   opened = [];
-  const typed = await call('artifacts.start', { id: view.id, adapter: 'link:fakeapp:desktop', text: '/open-artifacts 做一页潮汐简介' });
+  const typed = await call('artifacts.start', { id: view.id, adapter: 'link:fakeapp:desktop', text: '/open-handoff 做一页潮汐简介' });
   assert.equal(typed.body.opened, true, JSON.stringify(typed.body));
-  assert.match(message(), /^Open Artifacts · .*\n\n\/open-artifacts 做一页潮汐简介\n\n/);
+  assert.match(message(), /^Open Handoff · .*\n\n\/open-handoff 做一页潮汐简介\n\n/);
   assert.ok(message().includes(view.url));
   opened = [];
   const long = await call('artifacts.start', { id: view.id, adapter: 'link:fakeapp:desktop', text: '长'.repeat(2_000) });
@@ -325,7 +325,7 @@ test('an artifact a session has moves only when the person says so, and stays wi
 
 /** What waits for the artifact, and with whom: the request's words by inbox key. */
 const waiting = (id: string, key: string): string[] => daemon.inbox.peek(key).filter((m: InboxMessage) => m.artifactId === id).map((m: InboxMessage) => m.text);
-const write = (id: string, by: string, words: string) => daemon.tools.call('Artifact', { action: 'publish', url: `open-artifacts://artifact/${id}`, files: { 'index.html': `<p>${words}</p>` } }, session(by));
+const write = (id: string, by: string, words: string) => daemon.tools.call('Artifact', { action: 'publish', url: `open-handoff://artifact/${id}`, files: { 'index.html': `<p>${words}</p>` } }, session(by));
 
 test('picked in a comment (release): the artifact leaves its session once the app is open, and its next write does not take it back', async () => {
   const view = await made(false);
@@ -392,7 +392,7 @@ test('only the person, on this computer: not another origin, an agent, or a brow
   opened = [];
   const start = { id: view.id, adapter: 'link:fakeapp:desktop' };
   assert.equal((await call('artifacts.start', start, { Origin: 'http://evil.example' })).status, 403);
-  assert.equal((await call('artifacts.start', start, { 'X-Open-Artifacts-Agent': 'fakeapp:one' })).status, 403);
+  assert.equal((await call('artifacts.start', start, { 'X-Open-Handoff-Agent': 'fakeapp:one' })).status, 403);
   // Behind a forward that gives the daemon another port: neither listed nor opened.
   const elsewhere = `127.0.0.1:${state.port + 1}`;
   const listed = (await callAs(elsewhere, 'harnesses')).body;

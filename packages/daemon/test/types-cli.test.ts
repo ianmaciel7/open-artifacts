@@ -1,5 +1,5 @@
 /**
- * `open-artifacts types --help` prints the `types` commands. It used to fall into `types --workspace <dir>`'s branch
+ * `open-handoff types --help` prints the `types` commands. It used to fall into `types --workspace <dir>`'s branch
  * (any `--…` lists) and print the types as JSON.
  */
 
@@ -19,9 +19,9 @@ test('types --help, -h and help print the types commands, not the list', async (
     assert.equal(shown.code, 0, shown.err);
     assert.doesNotMatch(shown.out, /^\s*[[{]/, `types ${flag} printed JSON`);
     for (const command of ['types [list]', 'types new <id>', 'types check', 'types pack', 'types install', 'types publish <id>']) {
-      assert.ok(shown.out.includes(`open-artifacts ${command}`), `types ${flag} names ${command}:\n${shown.out}`);
+      assert.ok(shown.out.includes(`open-handoff ${command}`), `types ${flag} names ${command}:\n${shown.out}`);
     }
-    assert.doesNotMatch(shown.out, /open-artifacts (remote|harness|daemon) /, 'only the types lines');
+    assert.doesNotMatch(shown.out, /open-handoff (remote|harness|daemon) /, 'only the types lines');
   }
   // `types --workspace <dir>` still lists.
   const listed = await run(['types', '--workspace', TEST_HOME]);
@@ -32,6 +32,6 @@ test('types --help, -h and help print the types commands, not the list', async (
 test('the usage names types publish and publish --with-type', async () => {
   const shown = await run(['--help']);
   assert.equal(shown.code, 0, shown.err);
-  assert.match(shown.out, /open-artifacts types publish <id>/);
-  assert.match(shown.out, /open-artifacts publish <id\|folder> \[--remote <name>\] \[--with-type\]/);
+  assert.match(shown.out, /open-handoff types publish <id>/);
+  assert.match(shown.out, /open-handoff publish <id\|folder> \[--remote <name>\] \[--with-type\]/);
 });

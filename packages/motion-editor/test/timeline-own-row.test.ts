@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { EMPTY_LAID_RECORD, SCENES_CUT, buildClock, filmSeconds, parseLaidRecord, saidLineCode, videoSceneModule, withClipFrom, type LaidRecord, type VideoSceneFilm } from '@openartifactsai/motion-core';
+import { EMPTY_LAID_RECORD, SCENES_CUT, buildClock, filmSeconds, parseLaidRecord, saidLineCode, videoSceneModule, withClipFrom, type LaidRecord, type VideoSceneFilm } from '@openhandoff/motion-core';
 import { pastStripBottom, planOwnRow } from '../src/timeline/own-row-plan.ts';
 
 const VIDEO = 'video-aaaaaa';

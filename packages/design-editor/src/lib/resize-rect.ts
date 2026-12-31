@@ -1,5 +1,5 @@
-import type { Rect } from '@openartifactsai/design-core';
-import { isLockedObject, MAX_BOARD_SIZE, MIN_BOARD_SIZE, SECTION_MAX, SECTION_MIN, type Canvas, type CanvasNote } from '@openartifactsai/design-core';
+import type { Rect } from '@openhandoff/design-core';
+import { isLockedObject, MAX_BOARD_SIZE, MIN_BOARD_SIZE, SECTION_MAX, SECTION_MIN, type Canvas, type CanvasNote } from '@openhandoff/design-core';
 
 import { drawStart, guidesThrough, type SnapTargets } from './draw-snap.ts';
 import { shapeRatioLocked, takesRatio } from './keep-ratio.ts';

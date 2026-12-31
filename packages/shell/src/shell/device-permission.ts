@@ -7,7 +7,7 @@
  * for again, and one view of a page opens the panel a few times only. The panel is where the person changes their mind.
  */
 
-import { DEVICE_CONSENT_UNITS, deviceConsentUnit, isDeviceCapability, type DeviceCapability, type DeviceConsentUnit, type DeviceGrants, type DeviceStates } from '@openartifactsai/protocol';
+import { DEVICE_CONSENT_UNITS, deviceConsentUnit, isDeviceCapability, type DeviceCapability, type DeviceConsentUnit, type DeviceGrants, type DeviceStates } from '@openhandoff/protocol';
 import type { DeviceConsent } from '../lib/device-consent.ts';
 
 /** After a refusal the person is not asked again for this long, except on a later click. */

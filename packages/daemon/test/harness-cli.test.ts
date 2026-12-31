@@ -1,5 +1,5 @@
 /**
- * `open-artifacts harness add | remove` are the person's: refused inside an agent session (a profile is standing
+ * `open-handoff harness add | remove` are the person's: refused inside an agent session (a profile is standing
  * configuration, and the person's own may carry a command the daemon runs). `harness list` stays open.
  */
 
@@ -16,7 +16,7 @@ async function run(args: string[], vars: Record<string, string> = {}): Promise<{
 }
 
 test('harness add and remove are refused inside an agent session; list is not', async () => {
-  const file = join(tempDir('open-artifacts-profile-'), 'myagent.json');
+  const file = join(tempDir('open-handoff-profile-'), 'myagent.json');
   writeFileSync(file, JSON.stringify({ name: 'myagent', title: 'My agent', nudge: { command: '/bin/echo', args: ['${session}'] } }));
   const saved = join(TEST_HOME, 'harnesses', 'myagent.json');
 
@@ -25,7 +25,7 @@ test('harness add and remove are refused inside an agent session; list is not', 
     const refused = await run(['harness', 'add', file], agent);
     assert.notEqual(refused.code, 0);
     assert.match(refused.err, /Adding a harness profile is the person's decision/);
-    assert.match(refused.err, /open-artifacts harness add /);
+    assert.match(refused.err, /open-handoff harness add /);
     assert.equal(existsSync(saved), false);
   }
 

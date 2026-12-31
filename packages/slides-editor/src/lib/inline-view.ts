@@ -4,9 +4,9 @@
  */
 
 import { uiFormat } from '../i18n/locale.ts';
-import { INLINE_VIEW_FRAGMENT } from '@openartifactsai/protocol';
-import { editorInCard } from '@openartifactsai/editor-kit';
-import { WALKED_PARAM } from '@openartifactsai/editor-kit/show-steps';
+import { INLINE_VIEW_FRAGMENT } from '@openhandoff/protocol';
+import { editorInCard } from '@openhandoff/editor-kit';
+import { WALKED_PARAM } from '@openhandoff/editor-kit/show-steps';
 import type { SaveState } from '../state/deck.ts';
 
 /** The page is framed by another and was opened at the inline fragment. */
@@ -33,7 +33,7 @@ export { editorInCard };
  */
 export function stepsInCard({ search, hash }: { search: string; hash: string }): boolean {
   const params = new URLSearchParams(search);
-  return hash !== '#view-pieces' && (params.has('open_artifacts_card') || params.get(WALKED_PARAM) === '1');
+  return hash !== '#view-pieces' && (params.has('open_handoff_card') || params.get(WALKED_PARAM) === '1');
 }
 
 /** Under this the bars above and below the slide would leave it no room, px. */

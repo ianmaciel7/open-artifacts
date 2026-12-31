@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { type DocState, applyOps } from '@openartifactsai/docs-core';
+import { type DocState, applyOps } from '@openhandoff/docs-core';
 import { Fragment, type Node as PMNode } from 'prosemirror-model';
 import { EditorState, type Transaction } from 'prosemirror-state';
 import type { EditorView } from 'prosemirror-view';

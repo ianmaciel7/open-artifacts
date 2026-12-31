@@ -1,9 +1,9 @@
 // Importing an artifact from its link on the daemon's home page, in Chrome, with no agent: a real daemon
-// (`open-artifacts daemon run`, from source, a temporary OPEN_ARTIFACTS_HOME and HOME on a free port) against the fake
+// (`open-handoff daemon run`, from source, a temporary OPEN_HANDOFF_HOME and HOME on a free port) against the fake
 // share service (`lib/fake-share-server.mjs`) and a fake claude.ai (`lib/fake-claude-server.mjs`): nothing reaches the
 // real ones.
 //
-// A page is shared the way a person shares it (`open-artifacts account login`, `open-artifacts share <id> --yes`).
+// A page is shared the way a person shares it (`open-handoff account login`, `open-handoff share <id> --yes`).
 //
 //  (a) Import from link, the last item of the heading's New menu (+), after a rule (New folder comes first); the heading has no button of its
 //      own for it. The dialog's input has the keyboard, Make a copy is off until the text is such a link (a hint says
@@ -48,7 +48,7 @@ import fs from 'node:fs';
 import { createServer } from 'node:net';
 import path from 'node:path';
 import { after, before, describe, it } from 'node:test';
-import { createHarness } from '@openartifactsai/harness-kit';
+import { createHarness } from '@openhandoff/harness-kit';
 import { findChrome, launch, screenshots } from './lib/browser.mjs';
 import { startFakeClaudeServer } from './lib/fake-claude-server.mjs';
 import { startFakeShareServer } from './lib/fake-share-server.mjs';
@@ -56,12 +56,12 @@ import { HOME_READY, NEW } from './lib/home.mjs';
 import { png, until } from './lib/http.mjs';
 import { browserOff, removeTmp, repoRoot, skipFor, tmpDir } from './lib/target.mjs';
 
-const CLI = path.join(repoRoot, 'packages', 'daemon', 'src', 'bin', 'open-artifacts.ts');
+const CLI = path.join(repoRoot, 'packages', 'daemon', 'src', 'bin', 'open-handoff.ts');
 const T = { timeout: 90000 };
 const shots = screenshots();
 const IGNORE = [/favicon\.ico/];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const idOf = url => url.slice('open-artifacts://artifact/'.length);
+const idOf = url => url.slice('open-handoff://artifact/'.length);
 /** The heading's New button (+), whose menu has Import from link. */
 /** The library is on screen, its tiles drawn. */
 const LIBRARY = HOME_READY;
@@ -79,7 +79,7 @@ const NO_SLIDES = skipFor('slides');
 const UNSUPPORTED =
   "Only design canvases, slide decks, design systems and pages can be copied from claude.ai, and this is another kind of artifact. A Claude doc, sheet, whiteboard or dashboard keeps its content on claude.ai, so bring it over another way: export a doc's tabs as Word or Markdown from its Export menu and import them into a doc here; export a sheet as CSV and import it into a sheet here; download a whiteboard as a PNG and drop it on a whiteboard here; ask an agent to rebuild a dashboard here.";
 /** What a copy from a link that fails is answered with; the tab reports it as a failed request. */
-const IMPORT_REFUSED = /HTTP 4\d\d: .*\/api\/open-artifacts\.artifacts\.import$/;
+const IMPORT_REFUSED = /HTTP 4\d\d: .*\/api\/open-handoff\.artifacts\.import$/;
 
 /** A design canvas as claude.ai serves its `project/`: one artboard, which names an upload the fake does not have. */
 const CANVAS = {
@@ -184,7 +184,7 @@ describe('importing a shared artifact from its link on the home page', { skip: s
       autoApprove: true,
       folders: true,
       discovery: origin => ({
-        open_artifacts: 1,
+        open_handoff: 1,
         site: { name: 'Team', account_url: `${origin}/account` },
         snapshot: { protocol: 1, api: `${origin}/api/v1`, access: ['link'], roles: ['viewer'], copy: true, folders: { max: 50 } },
       }),
@@ -195,7 +195,7 @@ describe('importing a shared artifact from its link on the home page', { skip: s
     ctx.home = path.join(root, 'oa-home');
     ctx.workspace = path.join(root, 'work');
     const userHome = path.join(root, 'user-home');
-    // The person's Open Artifacts folder, where a copy from a link goes.
+    // The person's Open Handoff folder, where a copy from a link goes.
     ctx.homeWorkspace = path.join(root, 'home-workspace');
     for (const dir of [ctx.workspace, userHome, ctx.home]) fs.mkdirSync(dir, { recursive: true });
     // The share service is the fake: never the official one.
@@ -204,15 +204,15 @@ describe('importing a shared artifact from its link on the home page', { skip: s
       ...process.env,
       HOME: userHome,
       USERPROFILE: userHome,
-      OPEN_ARTIFACTS_HOME: ctx.home,
-      OPEN_ARTIFACTS_OFFICIAL_SITE_URL: ctx.fake.origin,
-      OPEN_ARTIFACTS_USER_TYPES: path.join(root, 'types'),
-      OPEN_ARTIFACTS_INSTALLED_TYPES: path.join(root, 'installed-types'),
-      OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(root, 'servers'),
-      OPEN_ARTIFACTS_BROWSER: 'none',
-      OPEN_ARTIFACTS_IDLE_MS: '0',
+      OPEN_HANDOFF_HOME: ctx.home,
+      OPEN_HANDOFF_OFFICIAL_SITE_URL: ctx.fake.origin,
+      OPEN_HANDOFF_USER_TYPES: path.join(root, 'types'),
+      OPEN_HANDOFF_INSTALLED_TYPES: path.join(root, 'installed-types'),
+      OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(root, 'servers'),
+      OPEN_HANDOFF_BROWSER: 'none',
+      OPEN_HANDOFF_IDLE_MS: '0',
     };
-    for (const key of ['OPEN_ARTIFACTS_EXTRA_TYPES', 'OPEN_ARTIFACTS_SHELL_DIR', 'OPEN_ARTIFACTS_HOME_DIR', 'OPEN_ARTIFACTS_REMOTE', 'OPEN_ARTIFACTS_REMOTE_TOKEN', 'OPEN_ARTIFACTS_HARNESS', 'OPEN_ARTIFACTS_SESSION', 'OPEN_ARTIFACTS_DAEMON_BIN', 'OPEN_ARTIFACTS_OFFICIAL_SITE', 'OPEN_ARTIFACTS_DEFAULT_SITE']) delete ctx.env[key];
+    for (const key of ['OPEN_HANDOFF_EXTRA_TYPES', 'OPEN_HANDOFF_SHELL_DIR', 'OPEN_HANDOFF_HOME_DIR', 'OPEN_HANDOFF_REMOTE', 'OPEN_HANDOFF_REMOTE_TOKEN', 'OPEN_HANDOFF_HARNESS', 'OPEN_HANDOFF_SESSION', 'OPEN_HANDOFF_DAEMON_BIN', 'OPEN_HANDOFF_OFFICIAL_SITE', 'OPEN_HANDOFF_DEFAULT_SITE']) delete ctx.env[key];
     const port = await freePort();
     assert.notEqual(port, 4800);
     ctx.daemonOut = '';
@@ -235,7 +235,7 @@ describe('importing a shared artifact from its link on the home page', { skip: s
       assert.equal(result.error, undefined, `${args.action}: ${JSON.stringify(result.error)}`);
       return result;
     };
-    const made = await call({ action: 'publish', type_url: 'open-artifacts://type/page', title: 'Launch notes', open: 'never' });
+    const made = await call({ action: 'publish', type_url: 'open-handoff://type/page', title: 'Launch notes', open: 'never' });
     await call({ action: 'publish', url: made.url, files: { 'index.html': PAGE_HTML } });
     ctx.original = { ...made, id: idOf(made.url) };
     ctx.browser = await launch({ width: 1280, height: 860 });
@@ -273,19 +273,19 @@ describe('importing a shared artifact from its link on the home page', { skip: s
 
   /** The daemon's record of an artifact, as the command line reads it (with the token). */
   const artifact = async id => {
-    const response = await fetch(`${ctx.state.url}/api/open-artifacts.artifact?id=${encodeURIComponent(id)}`, { headers: { Authorization: `Bearer ${ctx.state.token}` } });
+    const response = await fetch(`${ctx.state.url}/api/open-handoff.artifact?id=${encodeURIComponent(id)}`, { headers: { Authorization: `Bearer ${ctx.state.token}` } });
     assert.equal(response.status, 200, `artifact ${id}`);
     return response.json();
   };
 
   /** Every artifact the daemon lists now, by id. */
   const listed = async () => {
-    const response = await fetch(`${ctx.state.url}/api/open-artifacts.artifacts`, { headers: { Authorization: `Bearer ${ctx.state.token}` } });
+    const response = await fetch(`${ctx.state.url}/api/open-handoff.artifacts`, { headers: { Authorization: `Bearer ${ctx.state.token}` } });
     assert.equal(response.status, 200);
     return ((await response.json()).artifacts ?? []).map(a => a.id);
   };
 
-  /** What the person's Open Artifacts folder holds at its top, where a copy's folder goes. */
+  /** What the person's Open Handoff folder holds at its top, where a copy's folder goes. */
   const places = () => JSON.stringify(fs.existsSync(ctx.homeWorkspace) ? fs.readdirSync(ctx.homeWorkspace).sort() : null);
 
   /** Fires a paste of `text` on the body of `page` (nothing focused), as the keyboard's paste does. */
@@ -391,7 +391,7 @@ describe('importing a shared artifact from its link on the home page', { skip: s
   it('closing a pending import leaves the copy in the original folder and offers Open without leaving the new one', T, async () => {
     assert.ok(ctx.copyLink, 'the page is shared');
     const folder = async name => {
-      const response = await fetch(`${ctx.state.url}/api/open-artifacts.folders.create`, {
+      const response = await fetch(`${ctx.state.url}/api/open-handoff.folders.create`, {
         method: 'POST',
         headers: { Authorization: `Bearer ${ctx.state.token}`, 'content-type': 'application/json' },
         body: JSON.stringify({ name, parentId: null }),
@@ -409,7 +409,7 @@ describe('importing a shared artifact from its link on the home page', { skip: s
       await page.evaluate(`(() => {
         const fetch = window.fetch.bind(window);
         window.fetch = async (input, options) => {
-          if (String(input.url ?? input).endsWith('/api/open-artifacts.artifacts.import')) {
+          if (String(input.url ?? input).endsWith('/api/open-handoff.artifacts.import')) {
             await new Promise(resolve => { window.releaseImport = resolve; });
           }
           return fetch(input, options);
@@ -480,7 +480,7 @@ describe('importing a shared artifact from its link on the home page', { skip: s
     assert.ok(ctx.copyLink, 'the page is shared');
     assert.equal((await cli(['share', ctx.original.id, '--no-copy'])).code, 0);
     // The refusal is the route's answer (403), which the tab reports as a failed request.
-    const page = await ctx.browser.load(`${ctx.state.url}/`, { ready: LIBRARY, ignore: [...IGNORE, /HTTP 403: .*\/api\/open-artifacts\.artifacts\.import$/] });
+    const page = await ctx.browser.load(`${ctx.state.url}/`, { ready: LIBRARY, ignore: [...IGNORE, /HTTP 403: .*\/api\/open-handoff\.artifacts\.import$/] });
     try {
       const before = await listed();
       const count = ctx.fake.contentRequests.length;
@@ -526,7 +526,7 @@ describe('importing a shared artifact from its link on the home page', { skip: s
       const dropped = await page.evaluate(`(() => {
         const data = new DataTransfer();
         data.setData('text/uri-list', ${JSON.stringify(`# from the address bar\r\n${ctx.copyLink}`)});
-        const target = document.querySelector('[data-testid=open-artifacts-page] .oa-content') ?? document.querySelector('[data-testid=open-artifacts-page]');
+        const target = document.querySelector('[data-testid=open-handoff-page] .oa-content') ?? document.querySelector('[data-testid=open-handoff-page]');
         const over = new DragEvent('dragover', { dataTransfer: data, bubbles: true, cancelable: true });
         target.dispatchEvent(over);
         const drop = new DragEvent('drop', { dataTransfer: data, bubbles: true, cancelable: true });
@@ -588,7 +588,7 @@ describe('importing a shared artifact from its link on the home page', { skip: s
       assert.equal(copy.type, 'design');
       assert.equal(copy.title, 'Spring Menu Poster');
       assert.equal(copy.owner ?? null, null, 'owned by nobody');
-      assert.ok(copy.root.startsWith(ctx.homeWorkspace), `${copy.root} is in the person's Open Artifacts folder`);
+      assert.ok(copy.root.startsWith(ctx.homeWorkspace), `${copy.root} is in the person's Open Handoff folder`);
       assert.ok(fs.existsSync(path.join(copy.root, 'project', 'canvas.json')), "the canvas's files");
       assert.ok(
         await page.waitFor(`[...document.querySelectorAll('.oa-card[data-type=design] .oa-name')].some(e => e.textContent === 'Spring Menu Poster')`, 10000),
@@ -709,7 +709,7 @@ describe('importing a shared artifact from its link on the home page', { skip: s
       assert.equal(copy.type, 'slides');
       assert.equal(copy.title, 'Quarterly Review');
       assert.equal(copy.owner ?? null, null, 'owned by nobody');
-      assert.ok(copy.root.startsWith(ctx.homeWorkspace), `${copy.root} is in the person's Open Artifacts folder`);
+      assert.ok(copy.root.startsWith(ctx.homeWorkspace), `${copy.root} is in the person's Open Handoff folder`);
       const got = filesOf(copy.root);
       assert.equal(got.get('project/deck.json')?.toString('utf8'), DECK['project/deck.json'], 'deck.json, byte for byte');
       assert.ok(got.has('project/slides/cover.html') && got.has('project/slides/numbers.html'), "the deck's slides");
@@ -717,8 +717,8 @@ describe('importing a shared artifact from its link on the home page', { skip: s
       assert.ok(fs.readFileSync(path.join(ctx.home, 'logs', 'daemon.log'), 'utf8').includes(`audit: imported ${deck.pageUrl} (version ${deck.version}) as ${id} (slides)`), 'the daemon log says what was copied');
 
       // The slides editor shows the deck: its two slides in the rail, the cover on the stage.
-      assert.ok(await page.waitFor(`document.querySelectorAll('[data-open-artifacts-thumbs] [data-slide-index]').length === 2`, 30000), 'the rail does not show the deck\'s two slides');
-      assert.ok(await page.waitFor(`document.querySelector('[data-open-artifacts-mode="edit"][data-open-artifacts-slide="cover"] h1')?.textContent === 'Quarterly Review'`, 30000), 'the stage does not show the cover');
+      assert.ok(await page.waitFor(`document.querySelectorAll('[data-open-handoff-thumbs] [data-slide-index]').length === 2`, 30000), 'the rail does not show the deck\'s two slides');
+      assert.ok(await page.waitFor(`document.querySelector('[data-open-handoff-mode="edit"][data-open-handoff-slide="cover"] h1')?.textContent === 'Quarterly Review'`, 30000), 'the stage does not show the cover');
       assert.deepEqual(page.problems, []);
     } finally {
       await page.close();
@@ -747,7 +747,7 @@ describe('importing a shared artifact from its link on the home page', { skip: s
       assert.equal(copy.type, 'page');
       assert.equal(copy.title, 'Reading list');
       assert.equal(copy.owner ?? null, null, 'owned by nobody');
-      assert.ok(copy.root.startsWith(ctx.homeWorkspace), `${copy.root} is in the person's Open Artifacts folder`);
+      assert.ok(copy.root.startsWith(ctx.homeWorkspace), `${copy.root} is in the person's Open Handoff folder`);
       assert.equal(fs.readFileSync(path.join(copy.root, 'index.html'), 'utf8'), `<!doctype html><html lang="en"><head>${PAGE_AFTER_HEAD}`, 'the document without claude.ai\'s runtime');
       assert.ok(fs.readFileSync(path.join(ctx.home, 'logs', 'daemon.log'), 'utf8').includes(`audit: imported ${shared.pageUrl} (version ${shared.version}) as ${id} (page)`), 'the daemon log says what was copied');
 

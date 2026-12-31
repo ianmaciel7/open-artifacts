@@ -5,7 +5,7 @@
  * {@link WET_PICTURE_BUDGET_MS}; the strokes left draw in vector paint.
  */
 
-import { isWetBrush, paintWetStroke, wetStrokeSeed, type ColorScheme, type StrokeElement, type DrawingStroke } from '@openartifactsai/whiteboard-core';
+import { isWetBrush, paintWetStroke, wetStrokeSeed, type ColorScheme, type StrokeElement, type DrawingStroke } from '@openhandoff/whiteboard-core';
 import { wetStrokeKey } from '../lib/wet-strokes.ts';
 
 /** How long the wet paint of one picture's strokes may take, ms. */

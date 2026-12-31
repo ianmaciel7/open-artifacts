@@ -1,6 +1,6 @@
 /**
  * MCP over HTTP (`POST /mcp`, JSON answers) and the caller's identity.
- * `open-artifacts mcp` bridges a stdio MCP client to it, adding the `X-Open-Artifacts-*` headers.
+ * `open-handoff mcp` bridges a stdio MCP client to it, adding the `X-Open-Handoff-*` headers.
  * A request of revision 2026-07-28 is answered by that revision, with the Events extension (`mcp-events.ts`).
  */
 
@@ -18,29 +18,29 @@ import {
   type SessionRef,
   type ToolCallResult,
   type ToolDefinition,
-} from '@openartifactsai/protocol';
+} from '@openhandoff/protocol';
 import { MCP_APP_NOTE, SHOW_TOOL, VIEW_URI, clientAppMode, viewContents, viewListing, type McpAppMode } from './mcp-app.ts';
 import { LEGACY_COPILOT_URI, FIRST_PREVIEW_META, FIRST_PREVIEW_MS, PREVIEW_NOTE, PREVIEW_SHOW, PREVIEW_VIEW, PREVIEW_TOOL, previewContents, previewRequest, type PreviewRequest } from './mcp-preview.ts';
 import type { McpEventsHub } from './mcp-events.ts';
 import { samePath } from './paths.ts';
 
-export { MCP_PROTOCOL, type McpMessage, type McpMeta, type McpReply } from '@openartifactsai/protocol';
+export { MCP_PROTOCOL, type McpMessage, type McpMeta, type McpReply } from '@openhandoff/protocol';
 
-/** Headers the `open-artifacts mcp` bridge sets. */
+/** Headers the `open-handoff mcp` bridge sets. */
 export const MCP_HEADERS = {
-  harness: 'x-open-artifacts-harness',
-  session: 'x-open-artifacts-session',
-  workspace: 'x-open-artifacts-workspace',
+  harness: 'x-open-handoff-harness',
+  session: 'x-open-handoff-session',
+  workspace: 'x-open-handoff-workspace',
   /** Comma-separated ancestor process ids, to find a session a hook registered. */
-  ppid: 'x-open-artifacts-ppid',
+  ppid: 'x-open-handoff-ppid',
   /** `1`: the client shows MCP Apps (it declared the extension in `initialize`). */
-  ui: 'x-open-artifacts-ui',
-  preview: 'x-open-artifacts-preview',
+  ui: 'x-open-handoff-ui',
+  preview: 'x-open-handoff-preview',
   /** `always`: the whole tools and instructions, which every session then carries. Else the short ones. */
-  loading: 'x-open-artifacts-loading',
+  loading: 'x-open-handoff-loading',
   /** `1`: the client decides on each of a card's calls as on the agent's own (`preview-checked`). */
-  callsChecked: 'x-open-artifacts-calls-checked',
-  legacyCopilotApp: 'x-open-artifacts-copilot-app',
+  callsChecked: 'x-open-handoff-calls-checked',
+  legacyCopilotApp: 'x-open-handoff-copilot-app',
 } as const;
 
 /** Finds a session from process ids or recent hooks, and a session's folder (the Harness hub). */
@@ -146,9 +146,9 @@ export function uiHeaders(info: unknown, capabilities: unknown): Record<string, 
   };
 }
 
-/** What a bridge sends of `OPEN_ARTIFACTS_LOADING`, from the environment its app was started in. The daemon has another. */
+/** What a bridge sends of `OPEN_HANDOFF_LOADING`, from the environment its app was started in. The daemon has another. */
 export function loadingHeader(env: Record<string, string | undefined> = process.env): Record<string, string> {
-  const asked = env.OPEN_ARTIFACTS_LOADING?.trim().toLowerCase();
+  const asked = env.OPEN_HANDOFF_LOADING?.trim().toLowerCase();
   return asked === 'always' ? { [MCP_HEADERS.loading]: asked } : {};
 }
 

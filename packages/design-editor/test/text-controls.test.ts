@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
-import { parseTemplate } from '@openartifactsai/dc';
+import { parseTemplate } from '@openhandoff/dc';
 import { hasTextControls } from '../src/lib/text-controls.ts';
 
 it('keeps formatting on a rich text box and on a heading that uses flex', () => {

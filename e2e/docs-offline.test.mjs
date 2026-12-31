@@ -121,7 +121,7 @@ describe('docs in Chrome: the page loses its server', { skip }, () => {
 
   before(async () => {
     const { dir } = install(typePath('docs'), 'docs');
-    docs = cli(dir, { OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmpDir('docs-offline-state'), 'state'), HOME: tmpDir('docs-offline-home'), OPEN_ARTIFACTS_USER: 'E2E' });
+    docs = cli(dir, { OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmpDir('docs-offline-state'), 'state'), HOME: tmpDir('docs-offline-home'), OPEN_HANDOFF_USER: 'E2E' });
     browser = await launch({ width: 1200, height: 800 });
   });
 
@@ -776,7 +776,7 @@ describe('docs in Chrome: a doc of a site, without a network', { skip: chromeSki
   before(async () => {
     const tmp = tmpDir('docs-offline-site');
     const { dir } = install(typePath('docs'), 'docs');
-    ctx.docs = cli(dir, { OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmp, 'state'), HOME: path.join(tmp, 'home'), OPEN_ARTIFACTS_USER: 'E2E' });
+    ctx.docs = cli(dir, { OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmp, 'state'), HOME: path.join(tmp, 'home'), OPEN_HANDOFF_USER: 'E2E' });
     const root = path.join(tmp, 'doc');
     const source = path.join(tmp, 'doc.md');
     fs.writeFileSync(source, '# Trip\n\nThe fee is 100 dollars.\n\nBring the red folder.\n\nThe end.');
@@ -798,7 +798,7 @@ describe('docs in Chrome: a doc of a site, without a network', { skip: chromeSki
     const home = await ctx.browser.load(signIn, { ready: `document.getElementById('key')?.value.length > 0`, ignore: IGNORE });
     await clickOn(home, `document.querySelector('form[action="/auth/owner-key"] button[type=submit]')`, 'Sign in');
     assert.ok(await home.waitFor(`location.href === ${JSON.stringify(`${ctx.app}/`)}`, 20000), 'did not land on the home page');
-    const shared = await home.evaluate(`fetch('/api/open-artifacts.artifact.share', { method: 'POST', headers: { 'content-type': 'application/json' }, body: ${JSON.stringify(JSON.stringify({ id, access: 'link', links: { editor: true } }))} }).then(r => r.json())`);
+    const shared = await home.evaluate(`fetch('/api/open-handoff.artifact.share', { method: 'POST', headers: { 'content-type': 'application/json' }, body: ${JSON.stringify(JSON.stringify({ id, access: 'link', links: { editor: true } }))} }).then(r => r.json())`);
     assert.ok(shared.links?.editor?.url, JSON.stringify(shared));
     await home.close();
     ctx.address = `${ctx.app}/a/${id}`;

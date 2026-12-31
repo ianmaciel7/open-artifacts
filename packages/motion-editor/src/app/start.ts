@@ -7,7 +7,7 @@ import { videoFlags } from '../host/flags.ts';
 import { watchChangedScenes } from '../timeline/changed-scenes.ts';
 import { watchScenePick } from '../timeline/scene-pick.ts';
 import { create } from 'zustand';
-import { guardFileDrops } from '@openartifactsai/editor-kit';
+import { guardFileDrops } from '@openhandoff/editor-kit';
 import runtime from 'virtual:motion-stage-runtime';
 import { FilmEngine } from '../engine/film-engine.ts';
 import { setFilmEngine } from '../engine/engine-context.ts';

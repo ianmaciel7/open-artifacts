@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { DECK_PATH, newDeckIndex, parseDeckIndex, slideIdFromPath, slidePath, type DeckIndex } from '@openartifactsai/slides-core';
-import { sha256Hex } from '@openartifactsai/live-store/doc-hash';
-import { ArtifactError, type PublishBatch } from '@openartifactsai/runtime';
+import { DECK_PATH, newDeckIndex, parseDeckIndex, slideIdFromPath, slidePath, type DeckIndex } from '@openhandoff/slides-core';
+import { sha256Hex } from '@openhandoff/live-store/doc-hash';
+import { ArtifactError, type PublishBatch } from '@openhandoff/runtime';
 import { storeBatch, withRetries, type ImportTarget, type Retrying } from '../src/import/import-store.ts';
 
 const hashOf = (text: string): string => sha256Hex(new TextEncoder().encode(text));

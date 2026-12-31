@@ -52,7 +52,7 @@ import {
   type McpWebhookSubscribeRequest,
   type McpWebhookSubscribeResult,
   type McpWebhookUnsubscribeRequest,
-} from '@openartifactsai/protocol';
+} from '@openhandoff/protocol';
 import type { Catalog } from '../catalog/catalog.ts';
 import { decryptString, encryptString, randomToken, sha256Hex } from '../crypto.ts';
 import type { HostEvents } from '../events.ts';

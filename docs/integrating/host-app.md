@@ -1,13 +1,13 @@
-# Carry Open Artifacts as part of your app
+# Carry Open Handoff as part of your app
 
 [中文](host-app.zh-CN.md)
 
-After this page your product can offer Open Artifacts as its own: only the types you want, your own templates there from
+After this page your product can offer Open Handoff as its own: only the types you want, your own templates there from
 the first start, installs in your own pages, and an agent that asks the person through your app. The person never needs
 our home page or a terminal.
 
-Everything here is for an app with an Open Artifacts **home of its own** (a folder in your app's data). An app that joins
-the person's shared library (`~/.agents/open-artifacts`) shares it with their other agent apps, and what that library
+Everything here is for an app with an Open Handoff **home of its own** (a folder in your app's data). An app that joins
+the person's shared library (`~/.agents/open-handoff`) shares it with their other agent apps, and what that library
 offers is the person's choice; `host` is refused there.
 
 [`examples/host-app`](../../examples/host-app/README.md) is a small app that does all of it.
@@ -17,7 +17,7 @@ offers is the person's choice; `host` is refused there.
 ```js
 const oa = await createHarness({
   harness: 'my-app',
-  home: join(app.getPath('userData'), 'open-artifacts'),   // your own, never the shared one
+  home: join(app.getPath('userData'), 'open-handoff'),   // your own, never the shared one
   runtime,
   host: {
     title: 'My App',
@@ -54,10 +54,10 @@ named it. An app that wants to stay as it is lists its `builtins`.
 **A mistake stops the start.** `createHarness` throws `invalid_host` for a misspelt field, an unknown type, the shared
 home, or a home whose `host.json` names another app. A daemon does not start on a `host.json` it cannot read. A limit
 that is not understood is never taken for "no limits". For the same reason the kit does not use a runtime too old to know
-the file: it answers `unsupported`, and the fix is to carry a newer `@openartifactsai/cli`.
+the file: it answers `unsupported`, and the fix is to carry a newer `@openhandoff/cli`.
 
 Two folders move into the home, so your app touches nothing of the person's: types come from `<home>/artifact-types`
-(not `~/.agents/artifact-types`), and artifacts with no other place go to `<home>/workspace` (not `~/OpenArtifacts`).
+(not `~/.agents/artifact-types`), and artifacts with no other place go to `<home>/workspace` (not `~/OpenHandoff`).
 
 ### What a limit does
 
@@ -69,7 +69,7 @@ Listing, installing, creating, importing and opening all ask the same question, 
   yourself. Naming the type anyway is refused, with the reason: "My App does not offer page artifacts."
 - In a list for people it is marked, never hidden: `blocked` on the entry says why.
 - `builtins` limits what is offered, not what your app carries. To leave types out of its package as well, make the
-  runtime you ship with [`open-artifacts runtime pack`](runtime.md#only-the-types-you-offer). A type that is not in it is
+  runtime you ship with [`open-handoff runtime pack`](runtime.md#only-the-types-you-offer). A type that is not in it is
   treated like one you do not offer, and the reason says so: "My App was packaged without motion artifacts."
 - A template with several bases keeps those you offer, and is refused only when none is left. An artifact is made on one
   base, so the others are simply not a choice: lists, previews, forms and agents see neither them nor the start prompts
@@ -101,10 +101,10 @@ folder.
 
 - **A folder in your app works offline.** In a packaged Electron app put it outside the asar (`extraResources`): the
   daemon is another process and reads plain files.
-- **It has your name.** The words **Official** and the mark beside them belong to the Open Artifacts marketplace alone.
-  Yours shows its own title. The name `open-artifacts` is reserved.
+- **It has your name.** The words **Official** and the mark beside them belong to the Open Handoff marketplace alone.
+  Yours shows its own title. The name `open-handoff` is reserved.
 - **Its installs are not in our public counts.**
-- **You can list ours too**: `{ name: 'open-artifacts' }`, without a `source`. Only its templates are marked official.
+- **You can list ours too**: `{ name: 'open-handoff' }`, without a `source`. Only its templates are marked official.
 - **It cannot be removed** by the person or an agent. The next version of your app can leave it out; what was installed
   from it stays.
 - **`agentInstall: true`** lets an agent install its templates when the work asks for one, without asking the person.
@@ -162,7 +162,7 @@ showArtifact(made.viewUrl);
 - **They are the person's acts.** `install` asks nobody. Call it from a click in your app or as your product's own
   decision, and never give it to an agent as a tool.
 - **The words are the publisher's.** Show names, summaries and labels as text, never as HTML.
-- A form of your own can use the logic of ours, from `@openartifactsai/protocol`: `startFormLayout(view)` says what goes
+- A form of your own can use the logic of ours, from `@openhandoff/protocol`: `startFormLayout(view)` says what goes
   first and what goes under more options, `selectStartPrompt` and `startFormProblems` keep the state right while the
   person fills it in.
 
@@ -171,9 +171,9 @@ showArtifact(made.viewUrl);
 To write no page of your own, frame ours, without the rest of the home page:
 
 ```js
-import { embedLibrary } from '@openartifactsai/harness-kit/embed';
+import { embedLibrary } from '@openhandoff/harness-kit/embed';
 
-embedLibrary(iframe, { url, view: 'templates', harness: 'my-app', onOpenArtifact, onMessage });
+embedLibrary(iframe, { url, view: 'templates', harness: 'my-app', onOpenHandoff, onMessage });
 ```
 
 `template: '<slug>@<marketplace>'` opens it on one template. It shows your marketplaces under their own titles, leaves
@@ -203,7 +203,7 @@ A request is one per template, however many sessions wait. It is kept on disk un
 the same `id`, after a restart, so an answer the next day still works. It ends without one when its marketplace is gone or
 has the template no more. A template the person installs some other way answers it with yes. After a
 no, the same session is not asked again for two minutes. The answer comes from your app's own connection. Agents have no
-tool for it, and `open-artifacts harness --stdio` leaves it out inside an agent's session. One thing is the person's to
+tool for it, and `open-handoff harness --stdio` leaves it out inside an agent's session. One thing is the person's to
 change: with `agentAccess: full` in the settings of this home, an agent may install a template on the command line as they
 could. What your app does not offer stays refused.
 
@@ -221,11 +221,11 @@ page of My App." For a place you do not name, the agent is told that your app do
 
 Your app may start Claude Code, Codex, Pi or another agent app as its agent, and the person may have that app's own Open
 Artifacts plugin installed. Its tools would stand beside yours and put artifacts in the person's library instead of your
-home. Start the agent with **`OPEN_ARTIFACTS_PLUGIN=off`** in its environment: the plugin then stays out of that session.
+home. Start the agent with **`OPEN_HANDOFF_PLUGIN=off`** in its environment: the plugin then stays out of that session.
 Nothing is written down, and the person's own sessions have the plugin as before.
 
 ```js
-import { PLUGIN_SWITCH } from '@openartifactsai/harness-kit';
+import { PLUGIN_SWITCH } from '@openhandoff/harness-kit';
 
 spawn('pi', args, { env: { ...process.env, [PLUGIN_SWITCH]: 'off' } });
 ```
@@ -243,9 +243,9 @@ commands it gives are refused with `plugin_off` and a sentence that says to use 
 | Antigravity, Devin, Kimi Work, Trae, WorkBuddy | Whether the app passes its environment on is not documented, and was not tried |
 
 - An agent the agent starts inherits the switch, as it should: it is still your session.
-- It leaves alone your own connection (`createHarness`, `open-artifacts harness --stdio`) and a runtime you carry. If you
-  give the agent our MCP server yourself (`open-artifacts mcp`), set `OPEN_ARTIFACTS_PLUGIN=on` in that server's own `env`.
-- A skill the person installed by itself, without a plugin, and an `open-artifacts` on the `PATH` still work.
+- It leaves alone your own connection (`createHarness`, `open-handoff harness --stdio`) and a runtime you carry. If you
+  give the agent our MCP server yourself (`open-handoff mcp`), set `OPEN_HANDOFF_PLUGIN=on` in that server's own `env`.
+- A skill the person installed by itself, without a plugin, and an `open-handoff` on the `PATH` still work.
 - Plugins older than the switch do not know it. Say in your agent's instructions which tools are yours as well.
 
 ## Not in JavaScript
@@ -264,18 +264,18 @@ Write `<home>/host.json` yourself before you start the daemon, with the same fie
 }
 ```
 
-- Set `OPEN_ARTIFACTS_HOME` to the home for `open-artifacts daemon start` and `open-artifacts harness --stdio`.
+- Set `OPEN_HANDOFF_HOME` to the home for `open-handoff daemon start` and `open-handoff harness --stdio`.
 - `daemon.json` has `host`, the SHA-256 of the file the daemon started with. When it differs from your file's, restart the
   daemon. When it is missing, the runtime is too old: do not use it.
 - For requests, declare `caps.installs` and take [`install.request`](../spec/harness-api.md#installrequest).
-- Your program can install without a page of ours: `open-artifacts types install <template>@<marketplace> --yes`. Without
+- Your program can install without a page of ours: `open-handoff types install <template>@<marketplace> --yes`. Without
   `--yes` it asks in a terminal.
 
 ## What it does not do
 
 - It does not work in the person's shared home, and two apps cannot share a home of this kind.
 - Marketplaces that need a sign-in are not supported.
-- It has no field that removes the line in an artifact that names its template and Open Artifacts.
+- It has no field that removes the line in an artifact that names its template and Open Handoff.
 - It is what your product offers, not a wall against the person: they own the computer, and could change the file or run
   another copy. What protects them from a template's code is in [security](security.md#type-packages).
 

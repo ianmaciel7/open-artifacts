@@ -2,8 +2,8 @@
  * A talk on a suggestion (a thread started with Reply on its card) outlives it: once the suggestion is accepted,
  * rejected or withdrawn, the thread says so, and by whom; taking the decision back takes that away again.
  */
-import { proposalParts } from '@openartifactsai/docs-core';
-import type { CommentThread } from '@openartifactsai/runtime';
+import { proposalParts } from '@openhandoff/docs-core';
+import type { CommentThread } from '@openhandoff/runtime';
 import type { DocAnchor, TalkGone } from '../comments/anchor.ts';
 import { PLAIN, closedTalkLine, withTalkClosed } from './talk-line.ts';
 import { agentName, docComments } from '../comments/store.ts';

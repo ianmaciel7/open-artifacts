@@ -28,7 +28,7 @@ import {
   type ShapeElement,
   type TextElement,
   type TextProfile,
-} from '@openartifactsai/whiteboard-core';
+} from '@openhandoff/whiteboard-core';
 import { capText } from './edit.ts';
 import { buildEditorNodes, editorBlocks, serializeEditorText, type EditorBlock, type EditorList, type RichNode, type RichNodeFactory } from './rich-text.ts';
 

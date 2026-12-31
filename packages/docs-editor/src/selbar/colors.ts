@@ -1,7 +1,7 @@
 /** The selection toolbar's colour menus: each colour's row, what a choice announces, and a colour of one's own. */
-import { colorParts, lightTextOn } from '@openartifactsai/docs-core';
-import { colorLook } from '@openartifactsai/ui/color';
-import { uiFormat, uiText } from '@openartifactsai/ui/language';
+import { colorParts, lightTextOn } from '@openhandoff/docs-core';
+import { colorLook } from '@openhandoff/ui/color';
+import { uiFormat, uiText } from '@openhandoff/ui/language';
 import type { EditorView } from 'prosemirror-view';
 import { HIGHLIGHT_COLORS, type HighlightColor, TEXT_COLORS, type TextColor } from '../editor/schema.ts';
 

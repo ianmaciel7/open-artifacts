@@ -5,7 +5,7 @@
 
 import { useEffect } from 'react';
 import { Minus, Plus, Scan } from 'lucide-react';
-import { Card, ChromeButton, Tip, TipGroup } from '@openartifactsai/editor-kit/react';
+import { Card, ChromeButton, Tip, TipGroup } from '@openhandoff/editor-kit/react';
 import { uiText } from '../i18n/locale.ts';
 import { cameraMoved } from '../lib/embed-surface.ts';
 import { useEmbed } from '../services/embed-surface.ts';

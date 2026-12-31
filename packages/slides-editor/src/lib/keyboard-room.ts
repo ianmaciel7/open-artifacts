@@ -1,4 +1,4 @@
-import { isTextField } from '@openartifactsai/editor-kit';
+import { isTextField } from '@openhandoff/editor-kit';
 
 /** A nested editor can have a full-height local viewport while the keyboard covers its lower half. */
 function availableBottom(): number {
@@ -44,7 +44,7 @@ export function watchKeyboardRoom(): () => void {
     }
     page.style.setProperty('--slide-keyboard', `${inset}px`);
     // Only scroll a panel's own content. The canvas maintains its caret as the stage resizes.
-    if (page.contains(active) && !active.closest('[data-open-artifacts-stage]')) active.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    if (page.contains(active) && !active.closest('[data-open-handoff-stage]')) active.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     const popup = active.closest<HTMLElement>('[role=dialog], [role=menu], [data-popup-open][data-side]');
     if (!popup || page.contains(popup)) return;
     const rect = popup.getBoundingClientRect();

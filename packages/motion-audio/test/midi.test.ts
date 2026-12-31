@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { filmSeconds } from '@openartifactsai/motion-core';
-import type { ScoreData, ScoreEvent } from '@openartifactsai/motion-core';
+import { filmSeconds } from '@openhandoff/motion-core';
+import type { ScoreData, ScoreEvent } from '@openhandoff/motion-core';
 import { toMidi } from '../src/midi.ts';
 
 const ascii = (bytes: Uint8Array): string => Buffer.from(bytes).toString('latin1');

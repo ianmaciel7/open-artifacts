@@ -6,7 +6,7 @@
 
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { MAX_TEXT_CHARS, TEXT_PROFILES, type ArrowElement, type BoardElement, type NoteElement, type TextElement } from '@openartifactsai/whiteboard-core';
+import { MAX_TEXT_CHARS, TEXT_PROFILES, type ArrowElement, type BoardElement, type NoteElement, type TextElement } from '@openhandoff/whiteboard-core';
 import {
   ALREADY_BOLD_MESSAGE,
   clearMarksAcross,

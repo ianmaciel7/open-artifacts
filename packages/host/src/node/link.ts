@@ -15,7 +15,7 @@
  */
 
 import { basename, dirname } from 'node:path';
-import { siteTypePagePath } from '@openartifactsai/protocol';
+import { siteTypePagePath } from '@openhandoff/protocol';
 
 import type { AccessCache } from '../core/authz/access.ts';
 import type { Catalog } from '../core/catalog/catalog.ts';

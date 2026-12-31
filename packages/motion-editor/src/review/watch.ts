@@ -4,9 +4,9 @@
  * An empty or read-only film does not offer Watch.
  */
 
-import { announce } from '@openartifactsai/editor-kit';
+import { announce } from '@openhandoff/editor-kit';
 import { useVersions } from '../versions/store.ts';
-import { readMoment, withinVersion, versionFragment } from '@openartifactsai/motion-core';
+import { readMoment, withinVersion, versionFragment } from '@openhandoff/motion-core';
 import { isInlineDisplay } from '../host/display-mode.ts';
 import { maybeSession } from '../host/session.ts';
 import { onShellCommand } from '../host/shell.ts';

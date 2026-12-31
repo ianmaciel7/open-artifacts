@@ -13,7 +13,7 @@ import { copyFileSync, mkdirSync, readFileSync, readdirSync, writeFileSync } fro
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import type { MediaConfig, MediaSourceConfig, MusicResult, SfxResult, TypeApiTask, VideoResult } from '@openartifactsai/protocol';
+import type { MediaConfig, MediaSourceConfig, MusicResult, SfxResult, TypeApiTask, VideoResult } from '@openhandoff/protocol';
 import { MediaFailure } from '../src/media/command.ts';
 import { MediaService, silentWav, type MediaCallContext } from '../src/media/service.ts';
 import { mediaStatusLine, mediaStatusText } from '../src/media/status.ts';
@@ -25,7 +25,7 @@ const FIXTURE = join(dirname(fileURLToPath(import.meta.url)), 'fixtures', 'media
 const fixture = (extra: Partial<MediaSourceConfig> = {}): MediaSourceConfig => ({ command: ['node', FIXTURE], kinds: ['music', 'sfx', 'video'], ...extra });
 
 function setup(config: MediaConfig, options: { answerWaitMs?: number } = {}) {
-  const dir = tempDir('open-artifacts-media-kinds-');
+  const dir = tempDir('open-handoff-media-kinds-');
   const file = join(dir, 'models.json');
   writeModels({ providers: {}, media: config }, file);
   const usage = new UsageLog({ file: join(dir, 'usage', 'models.jsonl') });

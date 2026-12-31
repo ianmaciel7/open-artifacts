@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { normalizeElement, tableCellGrid, tableFromGrid, type BoardElement } from '@openartifactsai/whiteboard-core';
+import { normalizeElement, tableCellGrid, tableFromGrid, type BoardElement } from '@openhandoff/whiteboard-core';
 import { createFindController } from '../src/find/find-controller.ts';
 import { findOffsets, isReplaceShortcut, replaceNotice } from '../src/find/find-text.ts';
 import { elementWords } from '../src/find/page-words.ts';

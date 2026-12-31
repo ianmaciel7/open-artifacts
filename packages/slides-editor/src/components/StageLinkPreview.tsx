@@ -1,9 +1,9 @@
 /** Link details on the canvas, for a link in the words and for an object that is one. Separate from a caret's editable link card. */
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { isApplePlatform } from '@openartifactsai/editor-kit';
-import { LinkDetailsCard, isComposingKey, pressIsClick, screenBox } from '@openartifactsai/ui';
-import { isSafeHref, pathKey, type NodePath } from '@openartifactsai/slides-core';
+import { isApplePlatform } from '@openhandoff/editor-kit';
+import { LinkDetailsCard, isComposingKey, pressIsClick, screenBox } from '@openhandoff/ui';
+import { isSafeHref, pathKey, type NodePath } from '@openhandoff/slides-core';
 import { deckOrder, useDeck } from '../state/deck.ts';
 import { useOrder } from '../state/outline.ts';
 import { useView } from '../state/view.ts';
@@ -33,7 +33,7 @@ function linkUnder(target: Element, stage: HTMLElement): StageLink | null {
   const slide = currentSlide();
   const object = hit && slide ? objectLinkAt(slide, hit) : null;
   if (!object) return null;
-  const element = stage.querySelector(`[data-open-artifacts-path="${pathKey(object.path)}"]`);
+  const element = stage.querySelector(`[data-open-handoff-path="${pathKey(object.path)}"]`);
   return element && { element, ...object };
 }
 
@@ -134,7 +134,7 @@ export function StageLinkPreview({ stage }: { stage: HTMLElement | null }): Reac
   const { href, path } = link;
   const target = path && jumpTarget(href, order, current);
   const jumped = target ? slides[target]?.slide : undefined;
-  const bar = document.querySelector('[data-open-artifacts-format-bar]')?.getBoundingClientRect();
+  const bar = document.querySelector('[data-open-handoff-format-bar]')?.getBoundingClientRect();
   return createPortal(
     <LinkDetailsCard
       data-slide-link-preview=""

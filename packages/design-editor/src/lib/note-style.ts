@@ -6,7 +6,7 @@
  */
 
 import { uiText } from '../i18n/locale.ts';
-import { noteFontSize, type CanvasNote, type NoteSize } from '@openartifactsai/design-core';
+import { noteFontSize, type CanvasNote, type NoteSize } from '@openhandoff/design-core';
 
 /** Keys to write on a note; `undefined` removes one. */
 export type NotePatch = Partial<Record<keyof CanvasNote, unknown>>;

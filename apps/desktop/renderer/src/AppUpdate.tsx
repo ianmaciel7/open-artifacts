@@ -4,7 +4,7 @@ import { hasAppUpdate, newestStaged, updatesWithApp } from '../../src/app-update
 import { errorInfo } from '../../src/errors.ts';
 import type { WordsProps } from './types.ts';
 import { timeOf, unwrap } from './service.ts';
-import { SettingsButton, SettingsGroup, SettingsNote, SettingsRow, SettingsSwitch } from '@openartifactsai/library-page';
+import { SettingsButton, SettingsGroup, SettingsNote, SettingsRow, SettingsSwitch } from '@openhandoff/library-page';
 
 export function useAppUpdates() {
   const [view, setView] = useState<AppUpdateView | null>(null);

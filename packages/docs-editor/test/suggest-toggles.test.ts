@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { applyOps, blockText, committed, type DocState, parseMarkdown, type Session } from '@openartifactsai/docs-core';
+import { applyOps, blockText, committed, type DocState, parseMarkdown, type Session } from '@openhandoff/docs-core';
 import { type Command, EditorState, Plugin, TextSelection } from 'prosemirror-state';
 import { pmDocOf } from '../src/editor/binding.ts';
 import { toggleList } from '../src/editor/commands.ts';

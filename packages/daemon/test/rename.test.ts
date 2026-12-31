@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { after, before, test } from 'node:test';
-import { LIBRARY_ROUTES, type ArtifactRecord, type DaemonState } from '@openartifactsai/protocol';
+import { LIBRARY_ROUTES, type ArtifactRecord, type DaemonState } from '@openhandoff/protocol';
 import { TYPES, contentDirOf, type TypeName } from '../../type-server/src/types.ts';
 import { TITLE_FROM, readArtifactTitle } from '../../type-server/src/title.ts';
 import { api, readDaemon } from '../src/client.ts';
@@ -80,7 +80,7 @@ test('an unreadable title file is never replaced with a new project on rename', 
 test('a delayed content report cannot erase a newer name', async () => {
   const { id } = make('docs');
   assert.equal((await rename(id, 'Latest')).title, 'Latest');
-  const response = await fetch(`${state.url}/api/open-artifacts.type.touch`, {
+  const response = await fetch(`${state.url}/api/open-handoff.type.touch`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${daemon.typeToken('docs')}` },
     body: JSON.stringify({ id, author: '', paths: ['doc/doc.json'], title: 'Original' }),

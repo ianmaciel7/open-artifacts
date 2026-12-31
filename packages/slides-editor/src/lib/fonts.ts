@@ -9,7 +9,7 @@
  */
 
 import { uiFormat, uiText } from '../i18n/locale.ts';
-import { drawnFontFiles, faceKey, faceOrigin, familyList, formatFamilies, GENERIC_FAMILIES, isOfficeFont, LIMITS, weightSpan, type DeckFace } from '@openartifactsai/slides-core';
+import { drawnFontFiles, faceKey, faceOrigin, familyList, formatFamilies, GENERIC_FAMILIES, isOfficeFont, LIMITS, weightSpan, type DeckFace } from '@openhandoff/slides-core';
 import { linkedCuts } from './google-links.ts';
 
 /** The generic family a face falls back to. */

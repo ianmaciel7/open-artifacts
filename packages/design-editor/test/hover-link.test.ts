@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
-import { parseTemplate } from '@openartifactsai/dc';
+import { parseTemplate } from '@openhandoff/dc';
 import { linkAround, openableLink, shownLink } from '../src/lib/hover-link.ts';
 
 const model = parseTemplate(

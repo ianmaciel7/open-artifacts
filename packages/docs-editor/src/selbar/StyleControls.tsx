@@ -13,9 +13,9 @@ import {
   ChromeMenuSeparator,
   ChromeSubmenu,
   ToolButton,
-} from '@openartifactsai/editor-kit/react';
-import { uiFormat, uiText } from '@openartifactsai/ui/language';
-import { type DocFont, DOC_FONTS } from '@openartifactsai/docs-core';
+} from '@openhandoff/editor-kit/react';
+import { uiFormat, uiText } from '@openhandoff/ui/language';
+import { type DocFont, DOC_FONTS } from '@openhandoff/docs-core';
 import {
   ALargeSmall,
   AlignCenter,

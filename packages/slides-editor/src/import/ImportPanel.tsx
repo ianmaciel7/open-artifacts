@@ -8,7 +8,7 @@
 
 import { useRef, useState, type DragEvent, type ReactNode } from 'react';
 import { FileUp, Upload } from 'lucide-react';
-import { Button, Dialog, cn, errorToast, toast } from '@openartifactsai/ui';
+import { Button, Dialog, cn, errorToast, toast } from '@openhandoff/ui';
 import { create } from 'zustand';
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { useDeck } from '../state/deck.ts';
@@ -110,7 +110,7 @@ export function ImportPanel({ resume = false }: { resume?: boolean }): ReactNode
         </Button>
       ) : (
         <div
-          data-open-artifacts-import=""
+          data-open-handoff-import=""
           onDragOver={(e) => {
             e.preventDefault();
             setDragging(true);

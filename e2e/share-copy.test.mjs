@@ -1,9 +1,9 @@
-// A local copy of an artifact shared to the web, open in Chrome: a real daemon (`open-artifacts daemon run`, from source,
-// a temporary OPEN_ARTIFACTS_HOME and HOME on a free port) with the built Slides type, against the fake share service
+// A local copy of an artifact shared to the web, open in Chrome: a real daemon (`open-handoff daemon run`, from source,
+// a temporary OPEN_HANDOFF_HOME and HOME on a free port) with the built Slides type, against the fake share service
 // (`lib/fake-share-server.mjs`): nothing reaches the real one.
 //
-// The deck is shared the way a person shares it (`open-artifacts account login`, `open-artifacts share <id> --yes`) and
-// copied with `open-artifacts import <copy link>`, so the copy is made from what the daemon itself uploaded.
+// The deck is shared the way a person shares it (`open-handoff account login`, `open-handoff share <id> --yes`) and
+// copied with `open-handoff import <copy link>`, so the copy is made from what the daemon itself uploaded.
 //
 //  (d) The copy opens in Chrome: the slide shows in the Shell (skipped without a browser).
 //
@@ -23,11 +23,11 @@ import { startFakeShareServer } from './lib/fake-share-server.mjs';
 import { until } from './lib/http.mjs';
 import { browserOff, removeTmp, repoRoot, skipFor, tmpDir, typePath } from './lib/target.mjs';
 
-const CLI = path.join(repoRoot, 'packages', 'daemon', 'src', 'bin', 'open-artifacts.ts');
+const CLI = path.join(repoRoot, 'packages', 'daemon', 'src', 'bin', 'open-handoff.ts');
 const T = { timeout: 90000 };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const slide = text => `<section class="slide"><h1>${text}</h1><p>Body</p></section>\n`;
-const idOf = url => url.slice('open-artifacts://artifact/'.length);
+const idOf = url => url.slice('open-handoff://artifact/'.length);
 
 function freePort() {
   return new Promise((resolve, reject) => {
@@ -60,13 +60,13 @@ describe('making a local copy of an artifact shared to the web', { skip: browser
       ...process.env,
       HOME: userHome,
       USERPROFILE: userHome,
-      OPEN_ARTIFACTS_HOME: ctx.home,
-      OPEN_ARTIFACTS_USER_TYPES: user,
-      OPEN_ARTIFACTS_BUILTIN_TYPES: builtin,
-      OPEN_ARTIFACTS_BROWSER: 'none',
-      OPEN_ARTIFACTS_IDLE_MS: '0',
+      OPEN_HANDOFF_HOME: ctx.home,
+      OPEN_HANDOFF_USER_TYPES: user,
+      OPEN_HANDOFF_BUILTIN_TYPES: builtin,
+      OPEN_HANDOFF_BROWSER: 'none',
+      OPEN_HANDOFF_IDLE_MS: '0',
     };
-    for (const key of ['OPEN_ARTIFACTS_EXTRA_TYPES', 'OPEN_ARTIFACTS_SHELL_DIR', 'OPEN_ARTIFACTS_HOME_DIR', 'OPEN_ARTIFACTS_REMOTE', 'OPEN_ARTIFACTS_REMOTE_TOKEN', 'OPEN_ARTIFACTS_HARNESS', 'OPEN_ARTIFACTS_SESSION', 'OPEN_ARTIFACTS_DAEMON_BIN']) delete ctx.env[key];
+    for (const key of ['OPEN_HANDOFF_EXTRA_TYPES', 'OPEN_HANDOFF_SHELL_DIR', 'OPEN_HANDOFF_HOME_DIR', 'OPEN_HANDOFF_REMOTE', 'OPEN_HANDOFF_REMOTE_TOKEN', 'OPEN_HANDOFF_HARNESS', 'OPEN_HANDOFF_SESSION', 'OPEN_HANDOFF_DAEMON_BIN']) delete ctx.env[key];
     const port = await freePort();
     assert.notEqual(port, 4800);
     ctx.daemonOut = '';
@@ -79,14 +79,14 @@ describe('making a local copy of an artifact shared to the web', { skip: browser
     assert.ok(await until(() => fs.existsSync(path.join(ctx.home, 'daemon.json')), 30000), `the daemon did not start:\n${ctx.daemonOut}`);
     ctx.state = JSON.parse(fs.readFileSync(path.join(ctx.home, 'daemon.json'), 'utf8'));
     const call = async args => {
-      const response = await fetch(`${ctx.state.url}/api/open-artifacts.tools.call`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${ctx.state.token}` }, body: JSON.stringify({ name: 'Artifact', arguments: args, caller: { harness: 'dsh', session: 'copy-1', workspace: ctx.workspace } }) });
+      const response = await fetch(`${ctx.state.url}/api/open-handoff.tools.call`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${ctx.state.token}` }, body: JSON.stringify({ name: 'Artifact', arguments: args, caller: { harness: 'dsh', session: 'copy-1', workspace: ctx.workspace } }) });
       const result = await response.json();
       assert.equal(result.error, undefined, `${args.action}: ${JSON.stringify(result.error)}`);
       return result;
     };
 
     // The deck to share, with a slide of its own.
-    const made = await call({ action: 'publish', type_url: 'open-artifacts://type/slides', title: 'Quarterly deck', open: 'never' });
+    const made = await call({ action: 'publish', type_url: 'open-handoff://type/slides', title: 'Quarterly deck', open: 'never' });
     // Opening it starts the type's server, which writes the deck's first files.
     await call({ action: 'open', url: made.url });
     const deckFile = path.join(made.root, 'project', 'deck.json');
@@ -117,7 +117,7 @@ describe('making a local copy of an artifact shared to the web', { skip: browser
   it('(d) the copy opens in the Shell: its slide shows', T, async () => {
     ctx.browser = await launch({ width: 1200, height: 800 });
     const page = await ctx.browser.load(`${ctx.state.url}/a/${ctx.copy.id}`, { ready: "document.querySelector('iframe')", ignore: [/favicon/] });
-    const heading = `document.querySelector('[data-open-artifacts-mode="edit"] h1')?.textContent ?? undefined`;
+    const heading = `document.querySelector('[data-open-handoff-mode="edit"] h1')?.textContent ?? undefined`;
     let text;
     const shown = await until(async () => (text = (await page.evaluateAll(heading).catch(() => [])).find(v => v)), 20000);
     assert.ok(shown, `the slide did not show: ${await page.evaluate('document.body.innerText')} | ${JSON.stringify(await page.evaluateAll('location.href').catch(() => []))}`);

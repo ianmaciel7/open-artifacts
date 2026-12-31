@@ -3,7 +3,7 @@ import {
   SIDE_CENTERS, isAncestorPath, isPinned, mintedId, nodeAt, pinNode, pxValue, round2, samePath,
   slideElementIds, updateNodeAt, walkNodes, type ConnectorBend, type ConnectorNode, type ConnectorTarget,
   type NodePath, type Slide, type SlideNode,
-} from '@openartifactsai/slides-core';
+} from '@openhandoff/slides-core';
 import { drawnConnector, screenProjector } from '../../render/anchors.ts';
 import { connectorGeometry, parseStroke, type Point } from '../../render/geometry.ts';
 import { elementOf, hostRect, measure, withConnectorEnds } from './geometry.ts';

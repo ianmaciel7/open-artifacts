@@ -5,7 +5,7 @@
  */
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { Box } from '@openartifactsai/whiteboard-core';
+import type { Box } from '@openhandoff/whiteboard-core';
 import { useBoard } from '../state/board.ts';
 import { useMeasures } from '../state/measures.ts';
 import { useAgentActivity } from './activity.ts';

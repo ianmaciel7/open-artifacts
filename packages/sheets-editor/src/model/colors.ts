@@ -1,4 +1,4 @@
-import type { Color, Hue, Shade } from '@openartifactsai/sheets-core';
+import type { Color, Hue, Shade } from '@openhandoff/sheets-core';
 export function colorKey(color: Color): string {
   switch (color.kind) {
     case 'standard':

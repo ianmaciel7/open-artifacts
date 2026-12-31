@@ -7,7 +7,7 @@
 import { uiFormat, uiLocale, uiText } from './language.ts';
 import { syncedNotice } from './synced.ts';
 import { plainLabels, type MessageLabels } from './messages.ts';
-import type { AgentCapability, AgentSendResult, AgentSessionInfo, AgentStatus, SelectionSnapshot } from '@openartifactsai/runtime';
+import type { AgentCapability, AgentSendResult, AgentSessionInfo, AgentStatus, SelectionSnapshot } from '@openhandoff/runtime';
 
 /** What {@link selectionSnapshotOf} takes: the selection as the request's `text` names it, taken when Send is pressed. */
 export interface SelectionSnapshotInput {
@@ -25,7 +25,7 @@ export interface SelectionSnapshotInput {
   text?: string;
 }
 
-/** Most items a snapshot lists (as `SELECTION_SNAPSHOT_LIMITS.items` of `@openartifactsai/protocol`). */
+/** Most items a snapshot lists (as `SELECTION_SNAPSHOT_LIMITS.items` of `@openhandoff/protocol`). */
 const SNAPSHOT_ITEMS = 20;
 
 /**
@@ -168,7 +168,7 @@ export function unownedText(zh = chinese()): { title: string; description: strin
 
 /**
  * Longest Ask a person can send from an editor, in UTF-8 bytes of the trimmed words: what the Shell's Ask and
- * claude.ai's take (`MAX_ASK_BYTES` of `@openartifactsai/protocol`). Longer words are refused when sent, with
+ * claude.ai's take (`MAX_ASK_BYTES` of `@openhandoff/protocol`). Longer words are refused when sent, with
  * {@link ASK_TOO_LONG} and the draft kept, never cut. What the editor adds after them (the selection, the slide) does
  * not count: the type server keeps room for it.
  */

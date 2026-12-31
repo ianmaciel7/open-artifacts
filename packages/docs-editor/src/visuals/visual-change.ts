@@ -1,6 +1,6 @@
 /** Suggestions, drawing previews and the source to keep when the preview is accepted. */
-import { renderVisual } from '@openartifactsai/docs-core';
-import { uiFormat, uiText } from '@openartifactsai/ui/language';
+import { renderVisual } from '@openhandoff/docs-core';
+import { uiFormat, uiText } from '@openhandoff/ui/language';
 import { isChart } from './drawing-failure.ts';
 import { type Publication, record } from './model.ts';
 

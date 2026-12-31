@@ -1,7 +1,7 @@
 /** Gestures over a playing artboard and over the backdrop around a full-window preview. */
-import { spacePressesTarget } from '@openartifactsai/canvas-engine';
-import { isTextField } from '@openartifactsai/editor-kit';
-import { isComposingKey } from '@openartifactsai/ui/keys';
+import { spacePressesTarget } from '@openhandoff/canvas-engine';
+import { isTextField } from '@openhandoff/editor-kit';
+import { isComposingKey } from '@openhandoff/ui/keys';
 import { controlTakesKey, DIALOG_SELECTOR } from '../lib/dialog-keys.ts';
 import { spacePanAfter, type HeldKeyEvent } from '../lib/held-keys.ts';
 import { previewScale } from '../lib/touch.ts';

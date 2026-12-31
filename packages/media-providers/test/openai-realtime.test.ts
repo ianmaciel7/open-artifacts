@@ -6,7 +6,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { after, before, test } from 'node:test';
-import type { MediaSourceDescription } from '@openartifactsai/protocol';
+import type { MediaSourceDescription } from '@openhandoff/protocol';
 import { realtimeFailure, realtimeUrl, saidAsWritten } from '../src/providers/openai-realtime.ts';
 import { commandRequest, errorOf, holdsKey, KEY, resultOf, run, runBin, startVendor, type FakeVendor, type RealtimeHandler } from './helpers.ts';
 

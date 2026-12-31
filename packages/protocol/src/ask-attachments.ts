@@ -6,7 +6,7 @@
  * message names the ids (`artifacts.ask`, `artifacts.start`), and the agent gets the images' paths to open.
  */
 
-import { OpenArtifactsError } from './errors.ts';
+import { OpenHandoffError } from './errors.ts';
 
 /** At most this many images go with one message. */
 export const ASK_ATTACHMENT_MAX = 4;
@@ -106,8 +106,8 @@ export function attachmentLines(attachments: readonly WakeAttachment[] | undefin
 /** `ids` as a message's attachments: distinct ids, at most {@link ASK_ATTACHMENT_MAX}. Throws `invalid_argument`. */
 export function askAttachmentIds(ids: unknown): string[] {
   if (ids === undefined || ids === null) return [];
-  if (!Array.isArray(ids) || !ids.every(isAskAttachmentId)) throw new OpenArtifactsError('invalid_argument', 'attachments: the ids artifacts.attach answered.');
+  if (!Array.isArray(ids) || !ids.every(isAskAttachmentId)) throw new OpenHandoffError('invalid_argument', 'attachments: the ids artifacts.attach answered.');
   const distinct = [...new Set(ids)];
-  if (distinct.length > ASK_ATTACHMENT_MAX) throw new OpenArtifactsError('invalid_argument', `attachments: at most ${ASK_ATTACHMENT_MAX} images go with one message.`);
+  if (distinct.length > ASK_ATTACHMENT_MAX) throw new OpenHandoffError('invalid_argument', `attachments: at most ${ASK_ATTACHMENT_MAX} images go with one message.`);
   return distinct;
 }

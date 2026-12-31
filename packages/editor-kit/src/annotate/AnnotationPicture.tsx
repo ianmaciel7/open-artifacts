@@ -4,7 +4,7 @@
  * thumbnail (read when its row first shows). Thumbnails are kept for the page's life.
  */
 
-import type { CommentMessage, CommentsCapability, CommentThread } from '@openartifactsai/runtime';
+import type { CommentMessage, CommentsCapability, CommentThread } from '@openhandoff/runtime';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useCdsRoot } from '../collab/cds/cds.tsx';

@@ -1,8 +1,8 @@
 /** Font files someone adds: kept with the deck, each family as one of its typefaces, and put where the menu was opened. */
 
-import { FONT_FILE_TYPES, storeFontFile, type FontRefusal, type StoredFontFace } from '@openartifactsai/editor-kit';
-import type { DeckFace } from '@openartifactsai/slides-core';
-import { toast } from '@openartifactsai/ui';
+import { FONT_FILE_TYPES, storeFontFile, type FontRefusal, type StoredFontFace } from '@openhandoff/editor-kit';
+import type { DeckFace } from '@openhandoff/slides-core';
+import { toast } from '@openhandoff/ui';
 import { uiText } from '../i18n/locale.ts';
 import { faceWithFiles, regularFirst } from '../lib/added-faces.ts';
 import { faceNamed, faceStack } from '../lib/fonts.ts';

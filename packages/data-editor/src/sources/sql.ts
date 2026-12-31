@@ -14,7 +14,7 @@ import {
   tokenizeSqlWithPlaceholders,
   type SqlQuoteMode,
   type SqlToken,
-} from '@openartifactsai/data-core';
+} from '@openhandoff/data-core';
 
 export type CodeKind = 'keyword' | 'number' | 'function' | 'string' | 'comment' | 'placeholder';
 

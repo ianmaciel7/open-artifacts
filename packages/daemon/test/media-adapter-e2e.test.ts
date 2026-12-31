@@ -10,8 +10,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { after, before, describe, it } from 'node:test';
-import { createHarness, type Harness } from '@openartifactsai/harness-kit';
-import type { DaemonState, SessionRef, ToolCallResult } from '@openartifactsai/protocol';
+import { createHarness, type Harness } from '@openhandoff/harness-kit';
+import type { DaemonState, SessionRef, ToolCallResult } from '@openhandoff/protocol';
 import { api, readDaemon } from '../src/client.ts';
 import { startDaemon, type Daemon } from '../src/daemon.ts';
 
@@ -73,14 +73,14 @@ describe("an agent app's adapter as a media source", { skip }, () => {
   const cli = (args: string[]) => runTestCli(args, { cwd: workspace });
 
   before(async () => {
-    const root = tempDir('open-artifacts-media-adapter-');
+    const root = tempDir('open-handoff-media-adapter-');
     workspace = path.join(root, 'work');
     fs.mkdirSync(workspace, { recursive: true });
-    process.env.OPEN_ARTIFACTS_BUILTIN_TYPES = BUILTIN_TYPES;
-    process.env.OPEN_ARTIFACTS_TYPE_SERVER_HOME = path.join(root, 'type-servers');
+    process.env.OPEN_HANDOFF_BUILTIN_TYPES = BUILTIN_TYPES;
+    process.env.OPEN_HANDOFF_TYPE_SERVER_HOME = path.join(root, 'type-servers');
     process.env.XDG_CACHE_HOME = path.join(root, 'cache');
     process.env.npm_config_registry = 'http://127.0.0.1:9/';
-    for (const name of ['OPEN_ARTIFACTS_MODELS', 'OPEN_ARTIFACTS_MEDIA_PROVIDERS']) delete process.env[name];
+    for (const name of ['OPEN_HANDOFF_MODELS', 'OPEN_HANDOFF_MEDIA_PROVIDERS']) delete process.env[name];
     for (const name of Object.keys(process.env)) if (/_API_KEY$|^OPENAI_|^ELEVENLABS_|^GEMINI_|^GOOGLE_/.test(name)) delete process.env[name];
 
     const shellDir = path.join(root, 'shell');
@@ -134,7 +134,7 @@ describe("an agent app's adapter as a media source", { skip }, () => {
   });
 
   it('(a) its own artifact: named as the image source, a picture made and kept, the usage names the app', async () => {
-    const board = await tool(own, 'Artifact', { action: 'publish', type_url: 'open-artifacts://type/whiteboard', title: 'Kite board', folder: 'kite-board', open: 'never' });
+    const board = await tool(own, 'Artifact', { action: 'publish', type_url: 'open-handoff://type/whiteboard', title: 'Kite board', folder: 'kite-board', open: 'never' });
     assert.equal(board.error, undefined, JSON.stringify(board.error));
     assert.equal(board.media?.image?.name, `harness:${APP}`, JSON.stringify(board.media));
     assert.equal(board.media?.image?.via, 'app');
@@ -160,7 +160,7 @@ describe("an agent app's adapter as a media source", { skip }, () => {
   });
 
   it("(b) another app's artifact: not answered until the person chooses the app; list and doctor name it", async () => {
-    otherBoard = await tool(other, 'Artifact', { action: 'publish', type_url: 'open-artifacts://type/whiteboard', title: 'Other board', folder: 'other-board', open: 'never' });
+    otherBoard = await tool(other, 'Artifact', { action: 'publish', type_url: 'open-handoff://type/whiteboard', title: 'Other board', folder: 'other-board', open: 'never' });
     assert.equal(otherBoard.error, undefined, JSON.stringify(otherBoard.error));
     assert.equal(otherBoard.media?.image, null, "another app's quota is not offered");
     const refused = await media(other, otherBoard.url, { kind: 'image', prompt: 'x' });
@@ -181,7 +181,7 @@ describe("an agent app's adapter as a media source", { skip }, () => {
   });
 
   it('(d) music and video from the app: named as their source, measured, the aspect it makes, counted', async () => {
-    const film = await tool(own, 'Artifact', { action: 'publish', type_url: 'open-artifacts://type/motion', title: 'Kite film', folder: 'kite-film', open: 'never' });
+    const film = await tool(own, 'Artifact', { action: 'publish', type_url: 'open-handoff://type/motion', title: 'Kite film', folder: 'kite-film', open: 'never' });
     assert.equal(film.error, undefined, JSON.stringify(film.error));
     assert.equal(film.media?.music?.name, `harness:${APP}`, JSON.stringify(film.media));
     assert.equal(film.media?.video?.via, 'app');

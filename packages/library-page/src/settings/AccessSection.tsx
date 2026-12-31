@@ -4,8 +4,8 @@
  * hour and output tokens per answer, calls per day of each source with a key of the person's (with today's count, and a
  * warning from 80% on), and the same two for each kind of media they have a source for.
  */
-import { AGENT_ACCESS, agentAccessOf, OWNER_SIGN_OUT_PATH, type AgentAccess, type LibraryAccessStatus, type RemoteDevice, type SendListResponse, type SitesView } from '@openartifactsai/protocol';
-import type { GrantsListResponse, GrantsRevokeRequest, MediaKind, MediaListResponse, ModelsListResponse, TypesResponse } from '@openartifactsai/protocol';
+import { AGENT_ACCESS, agentAccessOf, OWNER_SIGN_OUT_PATH, type AgentAccess, type LibraryAccessStatus, type RemoteDevice, type SendListResponse, type SitesView } from '@openhandoff/protocol';
+import type { GrantsListResponse, GrantsRevokeRequest, MediaKind, MediaListResponse, ModelsListResponse, TypesResponse } from '@openhandoff/protocol';
 import { type InputHTMLAttributes, type ReactNode, useEffect, useId, useMemo, useState } from 'react';
 import {
   alwaysAllowOf,
@@ -171,8 +171,8 @@ function RemoteAccess({ remote, again }: { remote: NonNullable<LibraryAccessStat
             hint={t('remoteSignInHint')}
             detail={
               <>
-                <CopyBlock text="open-artifacts access code" t={t} testId="remote-code-command" />
-                <SettingsNote>{withCommand(t('remoteTurnOff'), 'open-artifacts access disable')}</SettingsNote>
+                <CopyBlock text="open-handoff access code" t={t} testId="remote-code-command" />
+                <SettingsNote>{withCommand(t('remoteTurnOff'), 'open-handoff access disable')}</SettingsNote>
               </>
             }
           />
@@ -193,7 +193,7 @@ function RemoteAccess({ remote, again }: { remote: NonNullable<LibraryAccessStat
         detail={
           <>
             {remote.problem && <SettingsNote tone="warning">{t('remoteProblem', { problem: remote.problem })}</SettingsNote>}
-            <CopyBlock text="open-artifacts access --help" t={t} />
+            <CopyBlock text="open-handoff access --help" t={t} />
           </>
         }
       >

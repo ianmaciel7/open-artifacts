@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { AnnotationMark, AnnotationTarget } from '@openartifactsai/runtime';
+import type { AnnotationMark, AnnotationTarget } from '@openhandoff/runtime';
 import { coveredBy, readFreehand, readStroke, shareInside, targetAt, touchTargets } from '../src/annotate/touch.ts';
 import { marksWords, WORDS_MOST_BYTES } from '../src/annotate/words.ts';
 import { marksOnPicture, marksOnThumbnail, PICTURE_PAD, pictureBox, pictureScale, pictureSize, thumbSize, toBase64, withTimeout } from '../src/annotate/picture.ts';

@@ -1,4 +1,4 @@
-import type { BandEffectName } from '@openartifactsai/motion-core';
+import type { BandEffectName } from '@openhandoff/motion-core';
 import { Biquad, fadeTail, fitPeak, midiHz } from './dsp.ts';
 import { renderEffect } from './band-effects.ts';
 import type { BandRender } from './band.ts';

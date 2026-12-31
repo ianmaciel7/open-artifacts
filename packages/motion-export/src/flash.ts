@@ -1,4 +1,4 @@
-import { createFlashAnalyzer, FLASH_RASTER_SCALE, FLASH_SAMPLE_FPS, type FlashFrameAnalyzer } from '@openartifactsai/wasm-motion';
+import { createFlashAnalyzer, FLASH_RASTER_SCALE, FLASH_SAMPLE_FPS, type FlashFrameAnalyzer } from '@openhandoff/wasm-motion';
 import type { FramePlan } from './types.ts';
 
 type Observation = (image: ImageBitmap | null, index: number) => void;

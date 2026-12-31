@@ -1,6 +1,6 @@
 /**
  * A page's `embed` on a site (`core/page-embeds.ts`): the links that name an artifact here (its
- * `open-artifacts://artifact/` address and its Shell on this site, a query and a trailing slash aside), and the answer
+ * `open-handoff://artifact/` address and its Shell on this site, a query and a trailing slash aside), and the answer
  * for a viewer: the artifact's id, type and title while they may open it, else nothing, whatever the reason.
  */
 
@@ -16,10 +16,10 @@ const ID = 'art_0123456789abcdefghijklm';
 describe('embedLinkArtifactId', () => {
   it("reads an artifact's address and its Shell on this site, with a query or a trailing slash", () => {
     for (const link of [
-      `open-artifacts://artifact/${ID}`,
-      `open-artifacts://artifact/${ID}/`,
-      `open-artifacts://artifact/${ID}?v=2`,
-      ` open-artifacts://artifact/${ID} `,
+      `open-handoff://artifact/${ID}`,
+      `open-handoff://artifact/${ID}/`,
+      `open-handoff://artifact/${ID}?v=2`,
+      ` open-handoff://artifact/${ID} `,
       `${APP}/a/${ID}`,
       `${APP}/a/${ID}/`,
       `${APP}/a/${ID}?toolbar=0&ask=0`,
@@ -44,10 +44,9 @@ describe('embedLinkArtifactId', () => {
       `${APP}/a/art_UPPER0123456`,
       `${APP}/a/not-an-id`,
       `${APP}/a/%E0%A4%A`,
-      `open-artifacts://artifact/not-an-id`,
-      `open-artifacts://artifact/${ID}/more`,
-      `open-artifacts://type/page`,
-      `open-artifact://artifact/${ID}`,
+      `open-handoff://artifact/not-an-id`,
+      `open-handoff://artifact/${ID}/more`,
+      `open-handoff://type/page`,
       `javascript:alert(1)`,
       '/a/' + ID,
       '',
@@ -77,10 +76,10 @@ describe('pageEmbedTarget', () => {
   });
 
   it('names nothing without access, in the trash, without a viewer or for a link that names nothing here', async () => {
-    assert.equal(await pageEmbedTarget(`open-artifacts://artifact/${ID}`, ADA, APP, lookups(null).roleOf), null);
-    assert.equal(await pageEmbedTarget(`open-artifacts://artifact/${ID}`, ADA, APP, lookups(access(row({ trashedAt: '2026-12-01T00:00:00.000Z' }))).roleOf), null);
+    assert.equal(await pageEmbedTarget(`open-handoff://artifact/${ID}`, ADA, APP, lookups(null).roleOf), null);
+    assert.equal(await pageEmbedTarget(`open-handoff://artifact/${ID}`, ADA, APP, lookups(access(row({ trashedAt: '2026-12-01T00:00:00.000Z' }))).roleOf), null);
     const unasked = lookups(access(row()));
-    assert.equal(await pageEmbedTarget(`open-artifacts://artifact/${ID}`, undefined, APP, unasked.roleOf), null);
+    assert.equal(await pageEmbedTarget(`open-handoff://artifact/${ID}`, undefined, APP, unasked.roleOf), null);
     assert.equal(await pageEmbedTarget(`https://other.example.com/a/${ID}`, ADA, APP, unasked.roleOf), null);
     assert.deepEqual(unasked.asked, [], 'nothing is looked up for no viewer or another site');
   });

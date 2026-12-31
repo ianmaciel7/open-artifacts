@@ -5,8 +5,8 @@
  * ⌥ and a letter lines it up, ⌘A picks everything.
  */
 
-import { alignActionOfKey, announce } from '@openartifactsai/editor-kit';
-import { toast, isComposingKey } from '@openartifactsai/ui';
+import { alignActionOfKey, announce } from '@openhandoff/editor-kit';
+import { toast, isComposingKey } from '@openhandoff/ui';
 import { isTextEntryTarget } from '../keyboard/install.ts';
 import { layerAt, layersActive } from '../layers/reader.ts';
 import { useLayers } from '../layers/store.ts';

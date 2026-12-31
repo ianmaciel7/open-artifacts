@@ -1,8 +1,8 @@
 /**
- * The Shell's two postMessage protocols (`@openartifactsai/protocol`'s
+ * The Shell's two postMessage protocols (`@openhandoff/protocol`'s
  * `shell.ts`):
  *
- * - **chrome**, with the page in the `open-artifacts-shell` frame: `chrome_hello` on
+ * - **chrome**, with the page in the `open-handoff-shell` frame: `chrome_hello` on
  *   every load (with what the Shell draws: save state, page actions,
  *   export formats, the share notice), `chrome_report` back, `chrome_cmd`
  *   from the bar's buttons, `chrome_exports` for a v1 page's Export page,
@@ -15,7 +15,7 @@
  *   Shell asks for the page's address again once (`actions.ts`), and
  *   `page_ended` from a page whose address ended (`PageEndedNotice.tsx`);
  * - **capability broker**, also with the page: `cap_want`/`cap` from the
- *   page's `window.openartifacts`, run by `broker.ts` against the page's
+ *   page's `window.openhandoff`, run by `broker.ts` against the page's
  *   backend and answered with `cap_grant`/`cap_r`/`cap_ack`/`cap_ev`;
  * - **host**, with the app that embeds the Shell: `shell_hello` to `*` on
  *   load, `host_hello` back, then `shell_ready`, `new_session`,
@@ -26,7 +26,7 @@
  *   place, and `host_hello` again when its theme or sidebar changes, or when it
  *   puts the artifact away or shows it again. `host_hello` is
  *   taken only from an origin a connected adapter declared
- *   (`caps.open.origins`, read from `/api/open-artifacts.embed` each time; a
+ *   (`caps.open.origins`, read from `/api/open-handoff.embed` each time; a
  *   failed read keeps the last list read, and only the last hello counts);
  *   while no adapter declared any, any parent is taken as before but gets no
  *   prompt or comment text, links or saved files (`toHostMessage`). A Shell
@@ -34,7 +34,7 @@
  *   same protocol through the daemon instead (`view-channel.ts`);
  * - **portal**, one way: a site's artifact tells the listed portal that frames it which artifact it shows
  *   (`shell_hello`, to that origin only), and hears nothing from it;
- * - **embed**, with a page artifact that shows this Shell inside one of its elements (`open_artifacts_embed=1`, framed,
+ * - **embed**, with a page artifact that shows this Shell inside one of its elements (`open_handoff_embed=1`, framed,
  *   no view ticket): its `embed_input` goes on to the page frame, and the page frame's `embed_size` and `embed_emit`
  *   back to its origin (`embed-relay.ts`). The page's offer of a board port goes nowhere then. A site's Shell opens it
  *   only to a parent on its own origin (the site's Shell that draws it over a page), greets it there, and takes from
@@ -44,8 +44,8 @@
  *   embed protocol with each on its own origin and passing what they say back as `embed_event` (`embed-overlay.ts`).
  *
  * The page and the host may be older than the rename (a type server on an older SDK, a host page on an older
- * `harness-kit`): what goes to them carries the envelope under both keys, and what comes with `openArtifact` only is
- * read as `openArtifacts` (`legacy-wire.ts`).
+ * `harness-kit`): what goes to them carries the envelope under both keys, and what comes with `openHandoff` only is
+ * read as `openHandoff` (`legacy-wire.ts`).
  */
 
 import { copyShellLink, frameDenied, openForCall } from './actions.ts';
@@ -61,7 +61,7 @@ import {
   SLIDE_FRAGMENT,
   pinHostTheme,
   pageEmbedOf,
-} from '@openartifactsai/protocol';
+} from '@openhandoff/protocol';
 import type {
   AgentTargetOffer,
   AgentWaiting,
@@ -73,9 +73,9 @@ import type {
   PageToShell,
   ShellToHost,
   ShellToPage,
-} from '@openartifactsai/protocol';
-import { CHROME_DRAWS, CHROME_READY_TIMEOUT_MS, adoptLegacyEnvelope, hostToShellOf, isShellMessage, withLanguage, withLegacyEnvelope } from '@openartifactsai/protocol';
-import { toast } from '@openartifactsai/ui';
+} from '@openhandoff/protocol';
+import { CHROME_DRAWS, CHROME_READY_TIMEOUT_MS, hostToShellOf, isShellMessage, withLanguage } from '@openhandoff/protocol';
+import { toast } from '@openhandoff/ui';
 import { mayComment, roleOf } from '../lib/cloud.ts';
 import { createLanguageFollower, insideArtifact } from '../lib/host-language.ts';
 import { hostsForHellos } from '../lib/host-origins.ts';
@@ -147,7 +147,7 @@ let filesTimer: ReturnType<typeof setTimeout> | null = null;
 /** Writes the clipboard for the page, where this browser can. */
 const clipboardEnv = browserClipboard();
 const clipboard = clipboardEnv
-  ? createClipboardRelay(clipboardEnv, (id, error) => toPage({ openArtifacts: 'clipboard_done', id, ...(error === undefined ? {} : { error }) }))
+  ? createClipboardRelay(clipboardEnv, (id, error) => toPage({ openHandoff: 'clipboard_done', id, ...(error === undefined ? {} : { error }) }))
   : null;
 
 /** The Shell runs inside another window. */
@@ -279,7 +279,7 @@ export function frameLoaded(): void {
   embedRelay?.pageLoaded();
   cardInput.pageLoaded();
   // A new document says nothing about a place that is there, so whoever was told it was missing hears it is back.
-  if (partMissing) passPart({ openArtifacts: 'embed_part', found: true });
+  if (partMissing) passPart({ openHandoff: 'embed_part', found: true });
   if (hasReport) return;
   const showUnreportedPage = (): void => {
     store.setReport({});
@@ -297,7 +297,7 @@ function sendChromeHello(): void {
   const sidebar = host?.sidebar ?? null;
   const { agentTarget, agentWaiting, asked } = agentWords();
   toPage({
-    openArtifacts: 'chrome_hello',
+    openHandoff: 'chrome_hello',
     draws: CHROME_DRAWS.filter(draw => draw !== 'actions' || !standaloneDesign),
     ...(clipboard ? { clipboard: true } : {}),
     ...(theme ? { theme } : {}),
@@ -322,17 +322,17 @@ function agentWords(): { agentTarget: AgentTargetOffer | null; agentWaiting: Age
 
 /** Sends a chrome message to the page. */
 export function toPage(message: ShellToPage): void {
-  frame?.contentWindow?.postMessage(withLegacyEnvelope(message), pageOrigin);
+  frame?.contentWindow?.postMessage(message, pageOrigin);
 }
 
 /** Sends a broker answer to the page (with transferables). */
 const toPageCap: PagePost = (message, transfer) => {
-  frame?.contentWindow?.postMessage(withLegacyEnvelope(message), { targetOrigin: pageOrigin, ...(transfer ? { transfer } : {}) });
+  frame?.contentWindow?.postMessage(message, { targetOrigin: pageOrigin, ...(transfer ? { transfer } : {}) });
 };
 
 /** Sends a `chrome_cmd` to the page. */
 export function command(cmd: ChromeCommand): void {
-  toPage({ openArtifacts: 'chrome_cmd', ...cmd });
+  toPage({ openHandoff: 'chrome_cmd', ...cmd });
 }
 
 /** Sends the page to places; one asked for while the page loads is sent again once it can go there. */
@@ -455,7 +455,7 @@ export function reloadPage(): void {
 /** The artifact's files changed on disk: tell the page, and reload it unless it says it applied them. */
 export function filesChanged(paths: string[]): void {
   if (!frame) return;
-  toPage({ openArtifacts: 'files_changed', paths });
+  toPage({ openHandoff: 'files_changed', paths });
   if (filesTimer) clearTimeout(filesTimer);
   filesTimer = setTimeout(() => {
     filesTimer = null;
@@ -473,13 +473,13 @@ export function toHost(message: ShellToHost): boolean {
   const out = toHostMessage(host, message);
   if (!out) return false;
   if (host.via === 'view') viewSend({ artifact: boot.url, ...out });
-  else window.parent.postMessage(withLegacyEnvelope({ artifact: boot.url, ...out }), host.origin);
+  else window.parent.postMessage({ artifact: boot.url, ...out }, host.origin);
   return true;
 }
 
 /** Opens an address outside the Shell: the declared host opens it by its own rules, else a new browser tab. */
 export function openExternal(url: string): void {
-  if (/^https?:\/\//i.test(url) && toHost({ openArtifacts: 'open_external', url })) return;
+  if (/^https?:\/\//i.test(url) && toHost({ openHandoff: 'open_external', url })) return;
   window.open(url, '_blank', 'noopener');
 }
 
@@ -489,7 +489,7 @@ export function openExternal(url: string): void {
  */
 export function openInBrowser(): void {
   const url = browserAddress(location.href, place, appLanguage() !== null);
-  if (toHost({ openArtifacts: 'open_browser', url })) return;
+  if (toHost({ openHandoff: 'open_browser', url })) return;
   window.open(url, '_blank', 'noopener');
 }
 
@@ -530,9 +530,9 @@ function acceptHost(host: HostInfo): void {
   if (host.theme || host.sidebar !== (before?.sidebar ?? null) || host.shown !== (before?.shown ?? true)) sendChromeHello();
   const boot = store.boot;
   if (!boot) return;
-  const ready: ShellToHost = { openArtifacts: 'shell_ready', artifact: boot.url };
+  const ready: ShellToHost = { openHandoff: 'shell_ready', artifact: boot.url };
   if (host.via === 'view') viewSend(ready);
-  else window.parent.postMessage(withLegacyEnvelope(ready), host.origin);
+  else window.parent.postMessage(ready, host.origin);
   tellPlace();
   lastSaved = null;
   tellSaved();
@@ -558,7 +558,7 @@ function hostGoto(hash: unknown): void {
 
 function tellPlace(): void {
   const boot = useShell.getState().boot;
-  if (boot && place !== null) toHost({ openArtifacts: 'place', artifact: boot.url, hash: place });
+  if (boot && place !== null) toHost({ openHandoff: 'place', artifact: boot.url, hash: place });
 }
 
 function onPageMessage(message: PageToShell, event: MessageEvent): void {
@@ -570,7 +570,7 @@ function onPageMessage(message: PageToShell, event: MessageEvent): void {
     // Not the last words of a document the Shell is reloading away from.
     if (!leaving) places.placed(store.boot!.type, reported);
   }
-  switch (message.openArtifacts) {
+  switch (message.openHandoff) {
     case 'request_comment_mode':
       if (mayComment(roleOf(store.boot)) && showsComments(store.report) && typeof message.on === 'boolean') {
         const anchor = message.on && typeof message.anchor === 'string' ? message.anchor : undefined;
@@ -617,7 +617,7 @@ function onPageMessage(message: PageToShell, event: MessageEvent): void {
       break;
     case 'host_sidebar':
       if (store.host?.sidebar !== null && store.host?.sidebar !== undefined && typeof message.show === 'boolean') {
-        toHost({ openArtifacts: 'sidebar', show: message.show });
+        toHost({ openHandoff: 'sidebar', show: message.show });
       }
       break;
     case 'film_place':
@@ -667,7 +667,7 @@ function onPageMessage(message: PageToShell, event: MessageEvent): void {
       if (location.hash !== message.hash && (card || !inlineView(store.boot, location.href, embedded))) {
         history.replaceState(history.state, '', message.hash);
       }
-      if (card) window.parent.postMessage({ openArtifacts: 'embed_turn', hash: message.hash }, '*');
+      if (card) window.parent.postMessage({ openHandoff: 'embed_turn', hash: message.hash }, '*');
       break;
     }
     case 'cap_want':
@@ -738,7 +738,7 @@ function onPageMessage(message: PageToShell, event: MessageEvent): void {
       break;
     case 'sample_permission': {
       const id = message.id;
-      void onSamplePermission(message.op, id, (state) => toPage({ openArtifacts: 'sample_permission_r', id, state }));
+      void onSamplePermission(message.op, id, (state) => toPage({ openHandoff: 'sample_permission_r', id, state }));
       break;
     }
     case 'sample_call':
@@ -767,7 +767,7 @@ function onPageMessage(message: PageToShell, event: MessageEvent): void {
       passPart(message);
       break;
     case 'embed_escape':
-      if (onBoardCard()) window.parent.postMessage({ openArtifacts: 'embed_escape' }, '*');
+      if (onBoardCard()) window.parent.postMessage({ openHandoff: 'embed_escape' }, '*');
       break;
     case 'card_key':
     case 'card_gesture':
@@ -798,7 +798,7 @@ function onPageMessage(message: PageToShell, event: MessageEvent): void {
  */
 function passPart(message: unknown): void {
   const said = pageEmbedOf(message);
-  if (said?.openArtifacts !== 'embed_part') return;
+  if (said?.openHandoff !== 'embed_part') return;
   partMissing = !said.found;
   if (embedRelay) return void embedRelay.fromPage(said);
   if (onBoardCard()) window.parent.postMessage(said, '*');
@@ -835,13 +835,13 @@ function relayBoardPort(event: MessageEvent): boolean {
  * page frame) and that Shell's theme (`host_hello`: the root and the page follow it, as a host's). It is no host: no
  * `shell_ready`, nothing of the host protocol.
  */
-function fromEmbeddingShell(message: { openArtifacts: string }, origin: string): void {
-  if (message.openArtifacts === 'embed_input') {
+function fromEmbeddingShell(message: { openHandoff: string }, origin: string): void {
+  if (message.openHandoff === 'embed_input') {
     embedRelay?.input(message, origin);
     return;
   }
   const hello = hostToShellOf(message);
-  if (hello?.openArtifacts !== 'host_hello' || !hello.theme) return;
+  if (hello?.openHandoff !== 'host_hello' || !hello.theme) return;
   const changed = hello.theme.scheme !== embedTheme?.scheme || hello.theme.accent !== embedTheme?.accent;
   embedTheme = hello.theme;
   pinHostTheme(document.documentElement, hello.theme);
@@ -850,7 +850,7 @@ function fromEmbeddingShell(message: { openArtifacts: string }, origin: string):
 
 function onMessage(event: MessageEvent): void {
   if (relayBoardPort(event)) return;
-  const message: unknown = adoptLegacyEnvelope(event.data);
+  const message: unknown = event.data;
   if (!isShellMessage(message)) return;
   if (frame && event.source === frame.contentWindow) {
     if (event.origin === pageOrigin) onPageMessage(message as PageToShell, event);
@@ -865,21 +865,21 @@ function onMessage(event: MessageEvent): void {
     if (embedRelay && event.origin === location.origin) fromEmbeddingShell(message, event.origin);
     return;
   }
-  if (message.openArtifacts === 'embed_input') {
+  if (message.openHandoff === 'embed_input') {
     embedRelay?.input(message, event.origin);
     return;
   }
-  if (message.openArtifacts === 'card_takes') {
+  if (message.openHandoff === 'card_takes') {
     if (onBoardCard()) cardInput.fromBoard(message.takes);
     return;
   }
-  if (message.openArtifacts === 'goto') {
+  if (message.openHandoff === 'goto') {
     const host = useShell.getState().host;
     if (!host || host.via !== 'frame' || event.origin !== host.origin) return;
     hostGoto(message.hash);
     return;
   }
-  if (message.openArtifacts !== 'host_hello') return;
+  if (message.openHandoff !== 'host_hello') return;
   const origin = event.origin;
   // Only from an origin a connected adapter declared; while none declared any, as before but without texts.
   void helloHosts().then(({ hosts, latest }) => {
@@ -899,7 +899,7 @@ function onMessage(event: MessageEvent): void {
 /** A command from the adapter of this top-level view (through the daemon): its host, declared by its connection. */
 function onViewCommand(message: unknown): void {
   if (!isShellMessage(message)) return;
-  if (message.openArtifacts === 'goto') {
+  if (message.openHandoff === 'goto') {
     if (useShell.getState().host?.via === 'view') hostGoto(message.hash);
     return;
   }
@@ -959,7 +959,7 @@ function tellPortal(): () => void {
     const title = shownTitle(useShell.getState());
     if (title === told) return;
     told = title;
-    const hello: ShellToHost = { openArtifacts: 'shell_hello', version: boot.version, protocol: HOST_PROTOCOL, artifact: boot.url, id: boot.id, title, type: boot.type };
+    const hello: ShellToHost = { openHandoff: 'shell_hello', version: boot.version, protocol: HOST_PROTOCOL, artifact: boot.url, id: boot.id, title, type: boot.type };
     for (const origin of targets) window.parent.postMessage(hello, origin);
   };
   tell();
@@ -988,7 +988,7 @@ export function startBridge(): () => void {
   window.addEventListener('beforeunload', onBeforeUnload);
   const boot = useShell.getState().boot;
   const hello: ShellToHost | null = boot && !boot.cloud
-    ? { openArtifacts: 'shell_hello', version: boot.version, protocol: HOST_PROTOCOL, artifact: boot.url, id: boot.id, title: boot.title, type: boot.type }
+    ? { openHandoff: 'shell_hello', version: boot.version, protocol: HOST_PROTOCOL, artifact: boot.url, id: boot.id, title: boot.title, type: boot.type }
     : null;
   // A view the adapter opened (top-level, or framed by a host that cannot be declared): the same protocol through the
   // daemon. A local Shell without a view channel greets its parent when framed. Site artifacts use neither channel.
@@ -999,20 +999,20 @@ export function startBridge(): () => void {
   const cloud = !!boot?.cloud;
   embedRelay = embedChannelOpen(location.href, embedded, viaView, cloud, cloud && embedded && parentOnOwnOrigin(window))
     ? createEmbedRelay({
-        toParent: (message, origin) => window.parent.postMessage(withLegacyEnvelope(message), origin),
+        toParent: (message, origin) => window.parent.postMessage(message, origin),
         toPage,
       })
     : null;
-  if (embedded && hello && !viaView) window.parent.postMessage(withLegacyEnvelope(hello), '*');
+  if (embedded && hello && !viaView) window.parent.postMessage(hello, '*');
   // A site's embed greets that Shell, on this origin only (never `*`): it answers with the theme and the input.
   if (boot?.cloud && embedRelay) {
-    const greeting: ShellToHost = { openArtifacts: 'shell_hello', version: boot.version, protocol: HOST_PROTOCOL, artifact: boot.url, id: boot.id, title: boot.title, type: boot.type };
-    window.parent.postMessage(withLegacyEnvelope(greeting), location.origin);
+    const greeting: ShellToHost = { openHandoff: 'shell_hello', version: boot.version, protocol: HOST_PROTOCOL, artifact: boot.url, id: boot.id, title: boot.title, type: boot.type };
+    window.parent.postMessage(greeting, location.origin);
   }
   cardInput.ready();
   const stopPortal = tellPortal();
   // Exports the page's server saved: the declared host hears where.
-  setSavedFileListener((path) => void toHost({ openArtifacts: 'saved_file', path }));
+  setSavedFileListener((path) => void toHost({ openHandoff: 'saved_file', path }));
   setPageEndedListener(() => useShell.setState({ pageEnded: true }));
   setPageNotOpenListener(openForCall);
   // Asks the page what language it is in, for the bar's Translate.

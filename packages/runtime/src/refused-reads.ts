@@ -11,7 +11,7 @@ export interface ReopenPolicy {
 export const REOPEN_POLICY: ReopenPolicy = { refusals: 8, gapMs: 120_000, askedGapMs: 30_000 };
 
 /** Kept for the tab, so that a page that opens again to the same refusal does not go on opening. */
-const LAST_ASKED = 'open-artifacts:refused-reads-asked';
+const LAST_ASKED = 'open-handoff:refused-reads-asked';
 
 export interface RefusedReadsOptions {
   /** The tab's storage; reading it may throw. */

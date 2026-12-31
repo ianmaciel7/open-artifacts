@@ -5,7 +5,7 @@
  * saves a file.
  */
 
-import { canOpenLink } from '@openartifactsai/ui/link-card';
+import { canOpenLink } from '@openhandoff/ui/link-card';
 
 export type LinkChoice =
   | { kind: 'outside'; url: string }
@@ -154,7 +154,7 @@ const inline = (value: string): string => JSON.stringify(value).replace(/</g, '\
 
 /** The `<script>` an own page gets before its own markup. Its messages carry `id`. */
 export function pageLinkScript(pageUrl: string, id: string, version: number | null = null): string {
-  return `<script>(${watchLinks.toString()})(window,${inline(pageUrl)},function(link){parent.postMessage({openArtifactsPageLink:link,id:${inline(id)}},'*')},${chooseLink.toString()},${version})</script>`;
+  return `<script>(${watchLinks.toString()})(window,${inline(pageUrl)},function(link){parent.postMessage({openHandoffPageLink:link,id:${inline(id)}},'*')},${chooseLink.toString()},${version})</script>`;
 }
 
 /** The file an address names, as a person reads it. */

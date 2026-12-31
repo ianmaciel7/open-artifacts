@@ -33,7 +33,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { deflateSync } from 'node:zlib';
 import { after, before, describe, it } from 'node:test';
-import { api, readDaemon } from '@openartifactsai/harness-kit';
+import { api, readDaemon } from '@openhandoff/harness-kit';
 import { findChrome, launch } from './lib/browser.mjs';
 import { enableMotionTools } from './lib/motion.mjs';
 import { browserOff, removeTmp, repoRoot, tmpDir } from './lib/target.mjs';
@@ -43,8 +43,8 @@ const mod = process.platform === 'darwin' ? { meta: true } : { ctrl: true };
 const SOURCE = path.join(repoRoot, 'packages', 'daemon', 'test', 'fixtures', 'media-source.mjs');
 const KEY = 'sk-e2e-editor-media-SECRET-27182818';
 /** In the Slides editor's own frame. */
-const IN_EDITOR = "!!document.querySelector('[data-open-artifacts-mode=\"edit\"]')";
-const stageNode = at => `document.querySelector('[data-open-artifacts-mode="edit"] [data-open-artifacts-path="${at}"]')`;
+const IN_EDITOR = "!!document.querySelector('[data-open-handoff-mode=\"edit\"]')";
+const stageNode = at => `document.querySelector('[data-open-handoff-mode="edit"] [data-open-handoff-path="${at}"]')`;
 const menuItem = "document.querySelector('[role=\"menuitem\"][data-regenerate]')";
 
 function skip() {
@@ -169,13 +169,13 @@ describe('the editors make media again with the source that made it (Slides, Mot
       if (value === undefined) delete process.env[name];
       else process.env[name] = value;
     };
-    for (const name of ['OPEN_ARTIFACTS_EXTRA_TYPES', 'OPEN_ARTIFACTS_SHELL_DIR', 'OPEN_ARTIFACTS_HOME_DIR', 'OPEN_ARTIFACTS_REMOTE', 'OPEN_ARTIFACTS_REMOTE_TOKEN', 'OPEN_ARTIFACTS_HARNESS', 'OPEN_ARTIFACTS_SESSION', 'OPEN_ARTIFACTS_MODELS', 'OPEN_ARTIFACTS_MEDIA_PROVIDERS']) set(name, undefined);
+    for (const name of ['OPEN_HANDOFF_EXTRA_TYPES', 'OPEN_HANDOFF_SHELL_DIR', 'OPEN_HANDOFF_HOME_DIR', 'OPEN_HANDOFF_REMOTE', 'OPEN_HANDOFF_REMOTE_TOKEN', 'OPEN_HANDOFF_HARNESS', 'OPEN_HANDOFF_SESSION', 'OPEN_HANDOFF_MODELS', 'OPEN_HANDOFF_MEDIA_PROVIDERS']) set(name, undefined);
     for (const name of Object.keys(process.env)) if (/_API_KEY$|^OPENAI_|^ELEVENLABS_|^GEMINI_|^GOOGLE_/.test(name)) set(name, undefined);
     ctx.home = path.join(tmp, 'home');
-    set('OPEN_ARTIFACTS_HOME', ctx.home);
-    set('OPEN_ARTIFACTS_USER_TYPES', path.join(tmp, 'types'));
-    set('OPEN_ARTIFACTS_TYPE_SERVER_HOME', path.join(tmp, 'servers'));
-    set('OPEN_ARTIFACTS_REGISTRY', 'http://127.0.0.1:9/');
+    set('OPEN_HANDOFF_HOME', ctx.home);
+    set('OPEN_HANDOFF_USER_TYPES', path.join(tmp, 'types'));
+    set('OPEN_HANDOFF_TYPE_SERVER_HOME', path.join(tmp, 'servers'));
+    set('OPEN_HANDOFF_REGISTRY', 'http://127.0.0.1:9/');
     set('npm_config_registry', 'http://127.0.0.1:9/');
     const { startDaemon } = await import('../packages/daemon/src/daemon.ts');
     ctx.daemon = await startDaemon({ port: await freePort(), idleMs: 0, quiet: true, browse: null, harnessCli: async () => [] });
@@ -201,7 +201,7 @@ describe('the editors make media again with the source that made it (Slides, Mot
     ctx.caller = { harness: 'e2e-app', session: 'editor-media', workspace };
 
     // The deck, written the way an agent writes it: the three pictures first, then the files.
-    const made = await call('Artifact', { action: 'publish', type_url: 'open-artifacts://type/slides', title: 'Harbour deck', open: 'never' });
+    const made = await call('Artifact', { action: 'publish', type_url: 'open-handoff://type/slides', title: 'Harbour deck', open: 'never' });
     ctx.deck = { ...made, root: ctx.daemon.store.require(made.url).root, id: ctx.daemon.store.require(made.url).id };
     const fromSource = await call('Artifact', { action: 'call', url: made.url, name: 'media', args: { kind: 'image', prompt: 'A lighthouse at dusk', aspect: '16:9' } });
     ctx.sourceRef = fromSource.images[0].ref;
@@ -227,7 +227,7 @@ describe('the editors make media again with the source that made it (Slides, Mot
     try {
       await waitEditor(`!!${stageNode(2)}`, 60000);
     } catch (error) {
-      const seen = await ctx.page.evaluateAll(`location.href + ' :: ' + document.body?.innerText.slice(0, 300) + ' :: ' + [...document.querySelectorAll('[data-open-artifacts-mode]')].map(n => n.dataset.openArtifactsMode).join(',')`).catch(e => String(e));
+      const seen = await ctx.page.evaluateAll(`location.href + ' :: ' + document.body?.innerText.slice(0, 300) + ' :: ' + [...document.querySelectorAll('[data-open-handoff-mode]')].map(n => n.dataset.openHandoffMode).join(',')`).catch(e => String(e));
       throw new Error(`the deck does not show its three pictures: ${JSON.stringify(seen)}`, { cause: error });
     }
   });
@@ -309,7 +309,7 @@ describe('the editors make media again with the source that made it (Slides, Mot
       '-t', '4', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-shortest', '-movflags', '+faststart', '-y', clip], { encoding: 'utf8' });
     assert.equal(made.status, 0, made.stderr);
     const filmer = { ...ctx.caller, session: 'editor-media-film' };
-    const film = await call('Artifact', { action: 'publish', type_url: 'open-artifacts://type/motion', title: 'Said film', open: 'never' }, filmer);
+    const film = await call('Artifact', { action: 'publish', type_url: 'open-handoff://type/motion', title: 'Said film', open: 'never' }, filmer);
     const id = ctx.daemon.store.require(film.url).id;
     const ref = String((await call('Artifact', { action: 'call', url: film.url, name: 'upload', args: { file: clip } }, filmer)).upload?.url);
     assert.match(ref, /^\/_blob\/[0-9a-f]{32}$/);
@@ -386,7 +386,7 @@ kit.scene('talk', {
   const docsBuilt = fs.existsSync(path.join(repoRoot, 'artifact-types', 'docs', 'scripts', 'cli.mjs'));
   it('(e) Docs: Regenerate image… makes the source’s picture again in place, naming the source; the app’s goes to the agent', { ...T, timeout: 240000, skip: !docsBuilt && 'Docs is not built' }, async () => {
     const writer = { ...ctx.caller, session: 'editor-media-doc' };
-    const made = await call('Artifact', { action: 'publish', type_url: 'open-artifacts://type/docs', title: 'Harbour notes', open: 'never' }, writer);
+    const made = await call('Artifact', { action: 'publish', type_url: 'open-handoff://type/docs', title: 'Harbour notes', open: 'never' }, writer);
     const { root, id } = ctx.daemon.store.require(made.url);
     const sourceRef = (await call('Artifact', { action: 'call', url: made.url, name: 'media', args: { kind: 'image', prompt: 'A lighthouse at dusk', aspect: '16:9' } }, writer)).images[0].ref;
     const own = path.join(tmpDir('editor-media-doc'), 'own.png');
@@ -507,7 +507,7 @@ kit.scene('talk', {
 
   it('(f) Motion: Record this line records the source’s line with the same source and voice; with another source now, the agent does', { ...T, timeout: 240000, skip: !motionBuilt && 'Motion is not built' }, async () => {
     const filmer = { ...ctx.caller, session: 'editor-media-voice' };
-    const film = await call('Artifact', { action: 'publish', type_url: 'open-artifacts://type/motion', title: 'Narrated film', open: 'never' }, filmer);
+    const film = await call('Artifact', { action: 'publish', type_url: 'open-handoff://type/motion', title: 'Narrated film', open: 'never' }, filmer);
     const { root, id } = ctx.daemon.store.require(film.url);
     const spoken = await call('Artifact', { action: 'call', url: film.url, name: 'media', args: { kind: 'speech', lines: [{ text: 'The furnace is lit before dawn.' }], voice: 'v2' } }, filmer);
     const first = spoken.clips?.[0];

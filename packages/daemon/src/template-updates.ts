@@ -17,8 +17,8 @@
  * used. A package never replaces the folder after the call that wanted it has answered: an agent reads from it by then.
  */
 
-import { compareVersions } from '@openartifactsai/harness-kit';
-import { entryKey, isTemplateManifest, type InstructionSteps, type WithdrawnTemplate } from '@openartifactsai/protocol';
+import { compareVersions } from '@openhandoff/harness-kit';
+import { entryKey, isTemplateManifest, type InstructionSteps, type WithdrawnTemplate } from '@openhandoff/protocol';
 import type { EntryPackage, Marketplaces } from './marketplaces.ts';
 import { withdrawnTypes, withdrawnVersion } from './official-list.ts';
 import { folderFacts, typeChanges, type TypeFacts } from './type-changes.ts';

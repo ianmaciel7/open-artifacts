@@ -5,8 +5,8 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test, type TestContext } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { type Block, blocksFromJson, imageInfo } from '@openartifactsai/docs-core';
-import type { SendArticle } from '@openartifactsai/protocol';
+import { type Block, blocksFromJson, imageInfo } from '@openhandoff/docs-core';
+import type { SendArticle } from '@openhandoff/protocol';
 import { exportArticle, makeArticlePictures } from '../src/docs/article.ts';
 import { findChrome, launchChrome } from '../src/docs/chrome.ts';
 import { type ExportFormat, exportFile } from '../src/docs/export.ts';
@@ -16,7 +16,7 @@ import { readZip } from '../src/unzip.ts';
 const owner = { id: 'owner', name: 'Owner' };
 const tab = '01cf13d2-7791';
 const built = existsSync(fileURLToPath(new URL('../../../dist/server/editors/docs/draw.html', import.meta.url)));
-const noDrawing = !findChrome() ? 'no Chrome here (set OPEN_ARTIFACTS_CHROME)' : !built ? 'the Docs editor is not built (npm run build)' : false;
+const noDrawing = !findChrome() ? 'no Chrome here (set OPEN_HANDOFF_CHROME)' : !built ? 'the Docs editor is not built (npm run build)' : false;
 
 const FLOW = 'flowchart LR\n  A[Draft] -->|sent| B{Fine?}\n  B --> C[Published]';
 const FORMULA = String.raw`E = mc^2 \tag{1}`;
@@ -26,7 +26,7 @@ const NOTES = '# This week\n- **Faster** start\n- [x] Done `v2`\n\n3. Third\n4. 
 const code = (language: string, text: string) => ({ type: 'codeBlock', attrs: { language }, content: [{ type: 'text', text }] });
 
 function docOf(t: TestContext, content: unknown[]): DocStore {
-  const root = mkdtempSync(join(tmpdir(), 'open-artifacts-docs-code-'));
+  const root = mkdtempSync(join(tmpdir(), 'open-handoff-docs-code-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   let taken = 0;
   const blocks: Block[] = blocksFromJson(content, { take: () => `m.${++taken}` });
@@ -100,7 +100,7 @@ test('diagrams and formulas are drawn in the print page, and a source that canâ€
 test('a formula much wider than the page goes over several lines, its number inside with it', { skip: noDrawing, timeout: 120_000 }, async t => {
   const terms = Array.from({ length: 24 }, (_, at) => String.raw`\frac{a_{${at}}}{${at}!}`).join(' + ');
   const store = docOf(t, [code('latex', String.raw`f(x) = ${terms} \tag{7}`), code('latex', 'a = b'), code('latex', String.raw`\left( ${terms} \right)`)]);
-  const file = join(mkdtempSync(join(tmpdir(), 'open-artifacts-docs-wide-')), 'wide.html');
+  const file = join(mkdtempSync(join(tmpdir(), 'open-handoff-docs-wide-')), 'wide.html');
   t.after(() => rmSync(dirname(file), { recursive: true, force: true }));
   writeFileSync(file, (await exported(store, 'html')).bytes);
   const browser = await launchChrome(findChrome()!);
@@ -179,7 +179,7 @@ test('with no browser to draw in, diagrams and formulas stay as their source, an
 const FOR_WECHAT = { links: 'notes', pictures: { types: ['image/png', 'image/jpeg'], maxBytes: 1_000_000, maxWidth: 2160 } } as const;
 
 async function articleOf(t: TestContext, store: DocStore, allowBrowser = true): Promise<{ made: SendArticle; out: string }> {
-  const out = mkdtempSync(join(tmpdir(), 'open-artifacts-docs-code-article-'));
+  const out = mkdtempSync(join(tmpdir(), 'open-handoff-docs-code-article-'));
   t.after(() => rmSync(out, { recursive: true, force: true }));
   return { made: await exportArticle(store, owner, { links: FOR_WECHAT.links, pictures: { ...FOR_WECHAT.pictures, types: [...FOR_WECHAT.pictures.types] } }, out, { allowBrowser }), out };
 }
@@ -216,7 +216,7 @@ test('without a browser an article keeps the source of its diagrams and formulas
 
 test('a copy on the web carries the pictures of its diagrams and formulas, each made once', { skip: noDrawing, timeout: 120_000 }, async t => {
   const store = docOf(t, [code('mermaid', FLOW), code('latex', FORMULA)]);
-  const folder = mkdtempSync(join(tmpdir(), 'open-artifacts-docs-code-kept-'));
+  const folder = mkdtempSync(join(tmpdir(), 'open-handoff-docs-code-kept-'));
   t.after(() => rmSync(folder, { recursive: true, force: true }));
   const first = await makeArticlePictures(store, owner, undefined, folder);
   assert.deepEqual(first.map(({ mime, alt }) => [mime, alt]), [['image/png', 'Mermaid diagram'], ['image/png', FORMULA]]);

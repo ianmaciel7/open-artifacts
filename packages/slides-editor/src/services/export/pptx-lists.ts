@@ -1,4 +1,4 @@
-import { isBulletMarker, markerText, numberMarker, type LineMarker, type NumberMarker } from '@openartifactsai/slides-core';
+import { isBulletMarker, markerText, numberMarker, type LineMarker, type NumberMarker } from '@openhandoff/slides-core';
 import { CELL_MARKER_ROOM, type DrawnLine } from '../../lib/text-lines.ts';
 import type { OutsideMarker } from './measure-lists.ts';
 import type { Paragraph } from './ooxml.ts';

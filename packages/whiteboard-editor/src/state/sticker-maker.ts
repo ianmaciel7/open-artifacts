@@ -5,7 +5,7 @@
  */
 
 import { create } from 'zustand';
-import { stickerDrawingKey, type StickerDrawing } from '@openartifactsai/whiteboard-core';
+import { stickerDrawingKey, type StickerDrawing } from '@openhandoff/whiteboard-core';
 import type { StickerDrawKind } from '../lib/sticker-asks.ts';
 
 /** A drawing the agent made, with what it was asked and what it answered (a change goes on from them). */

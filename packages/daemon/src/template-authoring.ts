@@ -1,5 +1,5 @@
 /**
- * Making templates (types with `base`): `open-artifacts types new <id> --base <type>`, `types from <artifact>
+ * Making templates (types with `base`): `open-handoff types new <id> --base <type>`, `types from <artifact>
  * --as-template` and `types from-skill <folder> --base <type>`. A template is a manifest with `base`, a `SKILL.md` that
  * says what the template adds to its base type (its flow, its style, its choices; not the base's file format), and an
  * optional `starter/` copied into each new artifact. Nothing of it runs: no page, no scripts.
@@ -12,14 +12,14 @@ import { fileURLToPath } from 'node:url';
 import {
   AUTHORING_GUIDE_URL,
   BUILTIN_TYPE_IDS,
-  OpenArtifactsError,
+  OpenHandoffError,
   PROGRAM_EXTENSIONS,
   starterFolderOf,
   type ArtifactRecord,
   type ArtifactTypeManifest,
   type TypesFromResponse,
   type TypesNewResponse,
-} from '@openartifactsai/protocol';
+} from '@openhandoff/protocol';
 import { FILE_STARTER_BASES, STARTER_BASES } from './template-files.ts';
 import { authoringRoot, checkNewTypeId, checkType, makeFolder, nameOf, scopeOf, writeAll, type Options } from './type-authoring.ts';
 import { readFrontmatter, type ListedType } from './types.ts';
@@ -35,11 +35,11 @@ export function basesOf(value: unknown, what = 'base'): string[] {
     const id = typeof item === 'string' ? item.trim() : '';
     if (!id) continue;
     if (!BUILTIN_TYPE_IDS.includes(id)) {
-      throw new OpenArtifactsError('invalid_argument', `${what}: ${JSON.stringify(id)} is not a built-in type: a template is built on one of ${BUILTIN_TYPE_IDS.join(', ')}.`);
+      throw new OpenHandoffError('invalid_argument', `${what}: ${JSON.stringify(id)} is not a built-in type: a template is built on one of ${BUILTIN_TYPE_IDS.join(', ')}.`);
     }
     if (!out.includes(id)) out.push(id);
   }
-  if (!out.length) throw new OpenArtifactsError('invalid_argument', `${what}: the built-in type(s) the template is built on, e.g. slides, or docs,page.`);
+  if (!out.length) throw new OpenHandoffError('invalid_argument', `${what}: the built-in type(s) the template is built on, e.g. slides, or docs,page.`);
   return out;
 }
 
@@ -56,7 +56,7 @@ function templateManifest(t: { id: string; uid: string; name: string; bases: str
     base: t.bases.length === 1 ? t.bases[0]! : t.bases,
     intents: [t.id],
     when: `The person asks for a ${t.name.toLowerCase()}.`,
-    engines: { openArtifacts: '>=1' },
+    engines: { openHandoff: '>=1' },
   };
 }
 
@@ -92,13 +92,13 @@ export { AUTHORING_GUIDE_URL };
 
 /**
  * The guide to making a template (`new-template`) or a type (`new-type`) on this computer: `reference/<name>.md` of
- * the open-artifacts skill this daemon runs from (the skill's `vendor/`, the npm package, a plugin's copy), or of the
- * repository's `skills/open-artifacts/` (a checkout). Null when neither is found.
+ * the open-handoff skill this daemon runs from (the skill's `vendor/`, the npm package, a plugin's copy), or of the
+ * repository's `skills/open-handoff/` (a checkout). Null when neither is found.
  */
 export function authoringGuide(name: keyof typeof AUTHORING_GUIDE_URL, from = dirname(fileURLToPath(import.meta.url))): string | null {
   let dir = from;
   for (let up = 0; up < 8; up++) {
-    for (const candidate of [join(dir, 'reference', `${name}.md`), join(dir, 'skills', 'open-artifacts', 'reference', `${name}.md`)]) {
+    for (const candidate of [join(dir, 'reference', `${name}.md`), join(dir, 'skills', 'open-handoff', 'reference', `${name}.md`)]) {
       if (existsSync(candidate)) return candidate;
     }
     const parent = dirname(dir);
@@ -121,11 +121,11 @@ export function templatePrompt(name: string, id: string, dir: string, bases: str
         ? `It was made from the agent skill in ${start.skill}: keep what it does, and rewrite any step that ran one of its scripts as a step you do (or leave it out and tell me).`
         : 'Ask me in one short question what each artifact made with it should be, unless this message already says.';
   return [
-    `Build out my Open Artifacts template "${name}" (${id}) in ${dir}: it makes ${bases.join(' or ')} artifacts.`,
-    'Follow /open-artifacts new-template (reference/new-template.md in the open-artifacts skill).',
+    `Build out my Open Handoff template "${name}" (${id}) in ${dir}: it makes ${bases.join(' or ')} artifacts.`,
+    'Follow /open-handoff new-template (reference/new-template.md in the open-handoff skill).',
     begin,
     `Write its SKILL.md (the flow, the style and the choices it adds; not the ${bases[0]} format)${starter ? ', its starting content in starter/' : ''} and its manifest's description, when, inputs and start prompts.`,
-    `When \`open-artifacts types check ${id} --for-share\` passes, make one example artifact with it, then tell me how to use it and how to share it.`,
+    `When \`open-handoff types check ${id} --for-share\` passes, make one example artifact with it, then tell me how to use it and how to share it.`,
   ].join(' ');
 }
 
@@ -178,11 +178,11 @@ export function templateFromArtifact(
   markdown?: string | null,
 ): TypesFromResponse {
   if (!type || type.scope !== 'builtin' || !BUILTIN_TYPE_IDS.includes(record.type)) {
-    throw new OpenArtifactsError('unsupported', `${record.title} is a ${record.type} artifact: a template is made from an artifact of a built-in type (${BUILTIN_TYPE_IDS.join(', ')}).`);
+    throw new OpenHandoffError('unsupported', `${record.title} is a ${record.type} artifact: a template is made from an artifact of a built-in type (${BUILTIN_TYPE_IDS.join(', ')}).`);
   }
   const bases = args.base === undefined || args.base === null || args.base === '' ? [record.type] : basesOf(args.base);
   if (!bases.includes(record.type)) {
-    throw new OpenArtifactsError('invalid_argument', `base: ${record.title} is a ${record.type} artifact, so the template's bases include ${record.type} (its content becomes that base's starter).`);
+    throw new OpenHandoffError('invalid_argument', `base: ${record.title} is a ${record.type} artifact, so the template's bases include ${record.type} (its content becomes that base's starter).`);
   }
   const id = checkNewTypeId(args.id);
   const scope = scopeOf(args.scope);
@@ -322,7 +322,7 @@ export function templateFromSkill(folder: string, args: { id: unknown; scope?: u
   try {
     skill = readFileSync(join(source, 'SKILL.md'), 'utf8');
   } catch {
-    throw new OpenArtifactsError('not_found', `${source} has no SKILL.md: give the folder of an agent skill.`);
+    throw new OpenHandoffError('not_found', `${source} has no SKILL.md: give the folder of an agent skill.`);
   }
   const bases = basesOf(args.base);
   const id = checkNewTypeId(args.id);

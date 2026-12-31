@@ -4,8 +4,8 @@
  */
 
 import { uiFormat, uiText } from '../i18n/locale.ts';
-import { commentElementId, contextId, elementPrint, findCommented, isElementPrint, nodeAt, nodeLabel, resolveContextId, runsText, samePath, type ElementPrint, type FoundElement, type ListItem, type NodePath, type Rect, type Slide, type SlideNode } from '@openartifactsai/slides-core';
-import type { JsonRecord } from '@openartifactsai/runtime';
+import { commentElementId, contextId, elementPrint, findCommented, isElementPrint, nodeAt, nodeLabel, resolveContextId, runsText, samePath, type ElementPrint, type FoundElement, type ListItem, type NodePath, type Rect, type Slide, type SlideNode } from '@openhandoff/slides-core';
+import type { JsonRecord } from '@openhandoff/runtime';
 import { isShare, shareOf, type Share } from './comment-place.ts';
 
 /** Where a thread sits. */
@@ -76,8 +76,8 @@ export function readAnchor(text: string): SlideAnchor {
 }
 
 /**
- * The part a rendered element marks: its `data-open-artifacts-item` (`"2"`) or
- * `data-open-artifacts-cell` (`"1:3"`) attribute; undefined when neither reads.
+ * The part a rendered element marks: its `data-open-handoff-item` (`"2"`) or
+ * `data-open-handoff-cell` (`"1:3"`) attribute; undefined when neither reads.
  */
 export function partFromMarks(item: string | null, cell: string | null): AnchorPart | undefined {
   if (item !== null && /^\d{1,4}$/.test(item)) return { item: Number(item) };

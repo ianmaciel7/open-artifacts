@@ -18,9 +18,9 @@ import {
   exportedRetouchedText,
   withRefacedSceneFonts,
   type Film,
-} from '@openartifactsai/motion-core';
-import { buildSourceZip, standaloneFile, type ExportedFile, type FilmFacts, type SourceFont, type SourceZip } from '@openartifactsai/motion-export';
-import type { StageAsset, StageFilm } from '@openartifactsai/motion-stage';
+} from '@openhandoff/motion-core';
+import { buildSourceZip, standaloneFile, type ExportedFile, type FilmFacts, type SourceFont, type SourceZip } from '@openhandoff/motion-export';
+import type { StageAsset, StageFilm } from '@openhandoff/motion-stage';
 // Load the scripts with the editor so an open tab can still export after a rebuild replaces its assets.
 import audioScript from 'virtual:motion-standalone-audio';
 import playerScript from 'virtual:motion-stage-player';

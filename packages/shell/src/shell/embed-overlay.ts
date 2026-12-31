@@ -17,20 +17,7 @@
  * This module keeps the embeds and decides; `embed-overlay-view.ts` draws them. Nothing here touches the DOM.
  */
 
-import {
-  EMBED_KEY,
-  HOST_PROTOCOL,
-  MAX_EMBEDS,
-  SHELL_PARAMS,
-  adoptLegacyEnvelope,
-  embedOverlayOf,
-  pageEmbedOf,
-  shellToHostOf,
-  type EmbedEvent,
-  type EmbedOverlayMessage,
-  type EmbedRect,
-  type HostToShell,
-} from '@openartifactsai/protocol';
+import { EMBED_KEY, HOST_PROTOCOL, MAX_EMBEDS, SHELL_PARAMS, embedOverlayOf, pageEmbedOf, shellToHostOf, type EmbedEvent, type EmbedOverlayMessage, type EmbedRect, type HostToShell } from '@openhandoff/protocol';
 import { t, type MessageKey } from '../lib/i18n.ts';
 
 /** The narrowest an embed's shown part may be and still take the pointer, px. */
@@ -48,7 +35,7 @@ export const EMBED_SCROLL_MIDDLE = EMBED_SCROLL_ROOM / 2;
 /** How far from the middle a scroll may go before the proxy is put back at once (else when the scroll stops), px. */
 export const EMBED_SCROLL_RECENTER = 1000;
 
-type FrameMessage = Extract<EmbedOverlayMessage, { openArtifacts: 'embed_frame' }>;
+type FrameMessage = Extract<EmbedOverlayMessage, { openHandoff: 'embed_frame' }>;
 
 /** How an embed takes the pointer: `live` (its frame does), `shield` (a shield over the frame does), `none` (the page under it). */
 export type EmbedPointer = 'live' | 'shield' | 'none';
@@ -75,7 +62,7 @@ export interface EmbedPlaceIn {
  */
 export function embedFrameAddress(origin: string, id: string, at: EmbedPlaceIn, editable: boolean, embedder: string | null): string {
   const url = new URL(embedOpenAddress(origin, id, at));
-  url.search = `toolbar=0&ask=0&${SHELL_PARAMS.embed}=1${editable ? '' : '&open_artifacts_card=read'}`;
+  url.search = `toolbar=0&ask=0&${SHELL_PARAMS.embed}=1${editable ? '' : '&open_handoff_card=read'}`;
   if (embedder) url.searchParams.set(SHELL_PARAMS.embedder, embedder);
   if (at.path) url.searchParams.set(SHELL_PARAMS.path, at.path);
   return url.href;
@@ -321,14 +308,14 @@ export function createEmbedOverlays(env: OverlayEnv): EmbedOverlays {
   let view: OverlayView | null = null;
 
   const tell = (message: EmbedEvent): void => env.toPage(message);
-  const refuse = (key: string, reason: string): void => tell({ openArtifacts: 'embed_event', key, event: 'refused', reason });
+  const refuse = (key: string, reason: string): void => tell({ openHandoff: 'embed_event', key, event: 'refused', reason });
 
-  const post = (e: Embed, message: Extract<HostToShell, { openArtifacts: 'host_hello' | 'embed_input' }>): void => {
+  const post = (e: Embed, message: Extract<HostToShell, { openHandoff: 'host_hello' | 'embed_input' }>): void => {
     const win = view?.frameWindow(e.key) as OverlayWindow | null | undefined;
     win?.postMessage(message, env.origin);
   };
-  const sayHello = (e: Embed): void => post(e, { openArtifacts: 'host_hello', protocol: HOST_PROTOCOL, caps: {}, theme: { scheme: e.frame.scheme } });
-  const giveInput = (e: Embed): void => post(e, { openArtifacts: 'embed_input', input: e.frame.input });
+  const sayHello = (e: Embed): void => post(e, { openHandoff: 'host_hello', protocol: HOST_PROTOCOL, caps: {}, theme: { scheme: e.frame.scheme } });
+  const giveInput = (e: Embed): void => post(e, { openHandoff: 'embed_input', input: e.frame.input });
 
   function drop(key: string): void {
     const e = embeds.get(key);
@@ -423,14 +410,14 @@ export function createEmbedOverlays(env: OverlayEnv): EmbedOverlays {
       const message = embedOverlayOf(received);
       if (!message) {
         // An embed the Shell cannot draw as named: the page hears so, and what it showed under that key goes.
-        const value = adoptLegacyEnvelope(received);
-        if (isRecord(value) && value.openArtifacts === 'embed_frame' && typeof value.key === 'string' && EMBED_KEY.test(value.key)) {
+        const value = received;
+        if (isRecord(value) && value.openHandoff === 'embed_frame' && typeof value.key === 'string' && EMBED_KEY.test(value.key)) {
           drop(value.key);
           refuse(value.key, 'bad_call');
         }
         return false;
       }
-      switch (message.openArtifacts) {
+      switch (message.openHandoff) {
         case 'embed_frame':
           onFrame(message);
           break;
@@ -461,31 +448,31 @@ export function createEmbedOverlays(env: OverlayEnv): EmbedOverlays {
       if (!e) return false;
       // Its frame's window, showing a document of another origin (or an opaque one): nothing it says counts.
       if (origin !== env.origin) return true;
-      const value = adoptLegacyEnvelope(data);
+      const value = data;
       if (!isRecord(value)) return true;
-      if (value.openArtifacts === 'shell_hello') {
+      if (value.openHandoff === 'shell_hello') {
         const hello = shellToHostOf(value);
         // The frame shows the artifact it was made for (not another one it went on to): it gets the theme and the
         // input, and the page hears it is there.
-        e.heard = hello?.openArtifacts === 'shell_hello' && hello.id === e.frame.id;
+        e.heard = hello?.openHandoff === 'shell_hello' && hello.id === e.frame.id;
         if (!e.heard) return true;
         sayHello(e);
         giveInput(e);
-        tell({ openArtifacts: 'embed_event', key: e.key, event: 'hello' });
+        tell({ openHandoff: 'embed_event', key: e.key, event: 'hello' });
         return true;
       }
       if (!e.heard) return true;
       const said = pageEmbedOf(value);
-      if (said?.openArtifacts === 'embed_size') tell({ openArtifacts: 'embed_event', key: e.key, event: 'size', height: said.height, ...(said.fills ? { fills: true } : {}) });
-      else if (said?.openArtifacts === 'embed_emit') tell({ openArtifacts: 'embed_event', key: e.key, event: 'emit', data: said.data });
-      else if (said?.openArtifacts === 'embed_part') tell({ openArtifacts: 'embed_event', key: e.key, event: 'part', found: said.found });
+      if (said?.openHandoff === 'embed_size') tell({ openHandoff: 'embed_event', key: e.key, event: 'size', height: said.height, ...(said.fills ? { fills: true } : {}) });
+      else if (said?.openHandoff === 'embed_emit') tell({ openHandoff: 'embed_event', key: e.key, event: 'emit', data: said.data });
+      else if (said?.openHandoff === 'embed_part') tell({ openHandoff: 'embed_event', key: e.key, event: 'part', found: said.found });
       return true;
     },
 
     scrolled(key, dx, dy) {
       const e = embeds.get(key);
       if (!e || !Number.isFinite(dx) || !Number.isFinite(dy)) return;
-      tell({ openArtifacts: 'embed_event', key, event: 'scroll', dx, dy });
+      tell({ openHandoff: 'embed_event', key, event: 'scroll', dx, dy });
     },
 
     relayout() {

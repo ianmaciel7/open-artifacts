@@ -9,8 +9,8 @@
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { Check, ChevronRight, Search, X } from 'lucide-react';
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
-import { cn, isComposingKey } from '@openartifactsai/ui';
-import { COMMITTED_FIELD_ATTRIBUTE } from '@openartifactsai/ui/number-entry';
+import { cn, isComposingKey } from '@openhandoff/ui';
+import { COMMITTED_FIELD_ATTRIBUTE } from '@openhandoff/ui/number-entry';
 import { textSizeChoices, wholeSizeMessage } from '../lib/text-size-choices.ts';
 import { announce } from '../services/announce.ts';
 import { ChromePopover } from './chrome.tsx';

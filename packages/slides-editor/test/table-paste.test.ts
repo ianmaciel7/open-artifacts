@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { compileSlide, serializeNode, serializeRuns, type Run, type TableNode } from '@openartifactsai/slides-core';
+import { compileSlide, serializeNode, serializeRuns, type Run, type TableNode } from '@openhandoff/slides-core';
 import { runsToHtml } from '../src/lib/richtext.ts';
 import { cellWords, pastedCells, pastedTable, copyText, tableMarkup } from '../src/lib/table-paste.ts';
 

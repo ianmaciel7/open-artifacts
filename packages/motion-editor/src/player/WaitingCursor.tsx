@@ -4,7 +4,7 @@
  */
 
 import { useEffect, useMemo, useState, type ReactElement } from 'react';
-import type { ScenesFile } from '@openartifactsai/motion-core';
+import type { ScenesFile } from '@openhandoff/motion-core';
 import { editingShown, useWorking } from '../stores/working.ts';
 import { FIRST_LINE_MS, NEXT_LINE_MS, lineAt, nextLine, waitingLines, type FilmPlan, type LineStep } from './waiting-lines.ts';
 import * as words from './words.ts';

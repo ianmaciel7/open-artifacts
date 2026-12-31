@@ -1,4 +1,4 @@
-import type { TransitionDetails } from '@openartifactsai/slides-core';
+import type { TransitionDetails } from '@openhandoff/slides-core';
 
 /** Also embedded in offline presentations. Keep all runtime dependencies local. */
 export function slideEffect(

@@ -7,7 +7,7 @@
 
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it, test } from 'node:test';
-import { LINK_API_PREFIX, LINK_SHARE_SCOPE, type LinkDeviceStart, type LinkHello, type LinkToken, type ShareView } from '@openartifactsai/protocol';
+import { LINK_API_PREFIX, LINK_SHARE_SCOPE, type LinkDeviceStart, type LinkHello, type LinkToken, type ShareView } from '@openhandoff/protocol';
 import { appRouter, type AppCtx } from '../src/core/app/index.ts';
 import type { Router } from '../src/core/http.ts';
 import { linkApiRoutes } from '../src/core/link/routes.ts';
@@ -18,7 +18,7 @@ import { makeApp, type FakeOptions, type TestApp } from './app-fixture.ts';
 import { b64, makeLinkHost, type LinkHost } from './link-fixture.ts';
 
 const LINK_SHARE = `${LINK_API_PREFIX}share`;
-const SITE_SHARE = '/api/open-artifacts.artifact.share';
+const SITE_SHARE = '/api/open-handoff.artifact.share';
 
 // ---- tokens and scopes (the Link host) -----------------------------------------------------------------------------
 
@@ -259,8 +259,8 @@ describe('link.share is the Share panel, for the owner', () => {
     assert.equal(after.cloud!.members.some((m) => m.id === `user:${bob.user.id}`), false);
 
     // The change reaches people at once: Bob lost access, Eve has hers.
-    assert.equal((await app.fetch(`/api/open-artifacts.artifact?id=${board.id}`, { cookie: bob.cookie })).status, 404);
-    assert.equal(((await (await app.fetch(`/api/open-artifacts.artifact?id=${board.id}`, { cookie: eve.cookie })).json()) as { role: string }).role, 'commenter');
+    assert.equal((await app.fetch(`/api/open-handoff.artifact?id=${board.id}`, { cookie: bob.cookie })).status, 404);
+    assert.equal(((await (await app.fetch(`/api/open-handoff.artifact?id=${board.id}`, { cookie: eve.cookie })).json()) as { role: string }).role, 'commenter');
     assert.ok(app.refreshed.includes(board.id));
     assert.ok(app.heard['access-changed'].some((e) => e.id === board.id));
   });

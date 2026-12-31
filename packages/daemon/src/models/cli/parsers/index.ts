@@ -1,6 +1,6 @@
 /** The output reader of each `generate.output`. */
 
-import type { HarnessGenerateOutput } from '@openartifactsai/protocol';
+import type { HarnessGenerateOutput } from '@openhandoff/protocol';
 import { claudeStreamJsonParser } from './claude-stream-json.ts';
 import { codexJsonlParser } from './codex-jsonl.ts';
 import type { CliEvent, CliOutputParser } from './common.ts';

@@ -49,7 +49,7 @@
 
 import { installEmbedFrames, shotSize } from '../lib/embed-frames.ts';
 import { uiFormat, uiText } from '../i18n/locale.ts';
-import { EMBED_BOARD_LIMITS, MAX_HTML_STATE_CHARS } from '@openartifactsai/whiteboard-core';
+import { EMBED_BOARD_LIMITS, MAX_HTML_STATE_CHARS } from '@openhandoff/whiteboard-core';
 
 /** The Content Security Policy of every embed: inline code only, nothing from the network. */
 export const EMBED_CSP = [

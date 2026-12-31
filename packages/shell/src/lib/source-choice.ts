@@ -14,7 +14,7 @@ import {
   type ModelProviderView,
   type ModelsListResponse,
   type ModelsSetRequest,
-} from '@openartifactsai/protocol';
+} from '@openhandoff/protocol';
 import { harnessChoiceOf, harnessDraftOf } from './model-picker.ts';
 import { draftOfView, providerConfigOf } from './model-sources.ts';
 

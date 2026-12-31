@@ -6,7 +6,7 @@
  * the page's go beside them as a suggestion of the person's, for them to choose; what the page deleted and someone else
  * wrote in stays; and words whose place is gone go where the join puts them, or after the table whose cell they were in.
  */
-import { type ApartMerge, applyOps, type Block, blockText, type DocState, findBlock, type Inline, isAtom, isText, type LineClash, mergeApart, proposalIds, Refusal, type Session, type SuggestionInfo, subtreeIds, walk, type WordClash } from '@openartifactsai/docs-core';
+import { type ApartMerge, applyOps, type Block, blockText, type DocState, findBlock, type Inline, isAtom, isText, type LineClash, mergeApart, proposalIds, Refusal, type Session, type SuggestionInfo, subtreeIds, walk, type WordClash } from '@openhandoff/docs-core';
 import { blockToJson, blockToPage, itemOf, itemsToJson } from './page.ts';
 import { type Joining, type ToCheck, toCheck } from './to-check.ts';
 

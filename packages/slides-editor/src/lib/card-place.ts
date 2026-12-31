@@ -1,6 +1,6 @@
 /** Where an artifact put on a slide goes: the whole of an empty slide, else a frame clear of the live ones already there. */
 
-import { nodeText, SLIDE_HEIGHT, SLIDE_WIDTH, type NodePath, type Rect, type Slide, type SlideNode } from '@openartifactsai/slides-core';
+import { nodeText, SLIDE_HEIGHT, SLIDE_WIDTH, type NodePath, type Rect, type Slide, type SlideNode } from '@openhandoff/slides-core';
 
 /** The sizes a new frame is tried at, largest first. */
 export const FRAME_SIZES = [{ w: 1120, h: 630 }, { w: 808, h: 455 }, { w: 560, h: 420 }] as const;

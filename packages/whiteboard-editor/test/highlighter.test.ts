@@ -6,7 +6,7 @@
 
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { BoardElement, ElementsById, NoteElement, StrokeElement } from '@openartifactsai/whiteboard-core';
+import type { BoardElement, ElementsById, NoteElement, StrokeElement } from '@openhandoff/whiteboard-core';
 import { highlighterSwatches, namedInkSwatches } from '../src/lib/color-rows.ts';
 import { lonePicture, mostlyDrawn } from '../src/lib/copy-picture.ts';
 import { HIGHLIGHT_SMOOTHING, layHighlightOnLine, settleShare, settlingPoints, smoothedHighlightPoint } from '../src/lib/highlight-snap.ts';

@@ -1,6 +1,6 @@
 import type { Conversion } from 'mediabunny';
-import { EncoderSilent } from '@openartifactsai/editor-kit/video-codecs';
-import { MAX_PAGE_VIDEO_BYTES, VIDEO_ENCODE_TARGET_BYTES, VIDEO_ENCODE_ATTEMPTS, retryTextVideo, videoEncodePlan, type RecordingEncoding, type VideoEncodePlan } from '@openartifactsai/motion-core';
+import { EncoderSilent } from '@openhandoff/editor-kit/video-codecs';
+import { MAX_PAGE_VIDEO_BYTES, VIDEO_ENCODE_TARGET_BYTES, VIDEO_ENCODE_ATTEMPTS, retryTextVideo, videoEncodePlan, type RecordingEncoding, type VideoEncodePlan } from '@openhandoff/motion-core';
 import { VideoPartError, type VideoFileFacts, type VideoPart } from './problem.ts';
 
 export interface PartEncoding extends RecordingEncoding {

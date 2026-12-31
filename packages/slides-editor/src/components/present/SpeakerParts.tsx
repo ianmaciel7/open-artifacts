@@ -6,9 +6,9 @@
 
 import { useCallback, useLayoutEffect, useRef, type FocusEvent, type ReactNode, type Ref, type RefObject } from 'react';
 import { LayoutGrid, Pause, Play } from 'lucide-react';
-import { SLIDE_HEIGHT, SLIDE_WIDTH, slideTitle, type Slide } from '@openartifactsai/slides-core';
-import { IconButton, cn } from '@openartifactsai/ui';
-import type { DeckSteps } from '@openartifactsai/editor-kit/show-steps';
+import { SLIDE_HEIGHT, SLIDE_WIDTH, slideTitle, type Slide } from '@openhandoff/slides-core';
+import { IconButton, cn } from '@openhandoff/ui';
+import type { DeckSteps } from '@openhandoff/editor-kit/show-steps';
 import { pagerText } from '../../lib/inline-view.ts';
 import { blankScreenWords, type BlankScreen } from '../../lib/show-keys.ts';
 import type { ClockState } from '../../lib/present-controls.ts';

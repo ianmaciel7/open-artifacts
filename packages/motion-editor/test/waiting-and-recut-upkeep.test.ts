@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import type { AgentCapability, AgentStatus } from '@openartifactsai/runtime';
-import { buildClock, decodeFilm, filmSeconds, parseRecutRecord, type SceneBuildSummary } from '@openartifactsai/motion-core';
+import type { AgentCapability, AgentStatus } from '@openhandoff/runtime';
+import { buildClock, decodeFilm, filmSeconds, parseRecutRecord, type SceneBuildSummary } from '@openhandoff/motion-core';
 import { watchAgentActivity } from '../src/host/agent-activity.ts';
 import { seemsStopped, workingBarView } from '../src/player/waiting.ts';
 import { advanceEstimate, pauseEstimate } from '../src/player/work-estimate.ts';

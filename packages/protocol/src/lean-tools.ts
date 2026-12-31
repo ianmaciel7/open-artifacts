@@ -41,11 +41,11 @@ const LEAN_TOOLS: Record<ToolName, LeanTool> = {
     arguments: {
       action: '',
       intent: '',
-      type: 'The word after /open-artifacts as it is, also one not listed above (a template); else the type that fits',
+      type: 'The word after /open-handoff as it is, also one not listed above (a template); else the type that fits',
       scope: '',
       type_url: '',
       title: '',
-      url: 'open-artifacts://artifact/<id>',
+      url: 'open-handoff://artifact/<id>',
       path: '',
       files: '{path: text}, only without file tools of your own',
       name: 'call: the action to run; its arguments go in args',

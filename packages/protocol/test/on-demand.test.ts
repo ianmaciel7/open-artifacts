@@ -4,10 +4,10 @@ import { AGENT_PROMPT, agentPrompt, ENTRY_TOOL, ENTRY_TOOL_DEFINITION, entryTool
 
 describe('the tools on demand', () => {
   it('knows the words that cannot be answered without the tools', () => {
-    for (const text of ['/open-artifacts slides about Q3', '/open-artifacts', 'Please use\n/open-artifacts docs', '/skill:open-artifacts slides', 'Take over open-artifacts://artifact/a1', '(open-artifacts://type/slides)']) {
+    for (const text of ['/open-handoff slides about Q3', '/open-handoff', 'Please use\n/open-handoff docs', '/skill:open-handoff slides', 'Take over open-handoff://artifact/a1', '(open-handoff://type/slides)']) {
       assert.equal(needsArtifactTools(text), true, text);
     }
-    for (const text of ['', 'What is 2 + 2?', 'see packages/open-artifacts/README.md', '/open-artifacts-old', '/open-artifacts_x', 'https://github.com/openartifactsai/open-artifacts', 'make a deck']) {
+    for (const text of ['', 'What is 2 + 2?', 'see packages/open-handoff/README.md', '/open-handoff-old', '/open-handoff_x', 'https://github.com/ianmaciel7/open-handoff', 'make a deck']) {
       assert.equal(needsArtifactTools(text), false, text);
     }
   });
@@ -17,7 +17,7 @@ describe('the tools on demand', () => {
     assert.ok(entryToolAnswer(['Artifact'], AGENT_PROMPT).endsWith(`\n\n${AGENT_PROMPT}`));
     assert.match(entryToolAnswer(['Artifact'], 'given'), /given earlier in this conversation/);
     // Never the text about tools the session may not use.
-    assert.equal(entryToolAnswer([], AGENT_PROMPT), 'This session may not use the Open Artifacts tools.');
+    assert.equal(entryToolAnswer([], AGENT_PROMPT), 'This session may not use the Open Handoff tools.');
   });
 
   it('is small beside what it stands for, and says when to make one and with what', () => {
@@ -25,7 +25,7 @@ describe('the tools on demand', () => {
     assert.ok(short.includes(ENTRY_TOOL));
     assert.ok(short.length + JSON.stringify(ENTRY_TOOL_DEFINITION).length < 1_300, `${short.length} and the tool`);
     // What it decides by before the call: the types, when to make one, the command.
-    for (const said of [/slides/, /whiteboard/, /always means one, however small/, /asking for a deck, design,/, /\/open-artifacts <type or template>/, /in your reply/]) assert.match(short, said);
+    for (const said of [/slides/, /whiteboard/, /always means one, however small/, /asking for a deck, design,/, /\/open-handoff <type or template>/, /in your reply/]) assert.match(short, said);
   });
 
   it('names the templates the person installed, which the model cannot know of otherwise', () => {

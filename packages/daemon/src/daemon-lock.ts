@@ -12,7 +12,7 @@ import { randomBytes } from 'node:crypto';
 import { linkSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { connect } from 'node:net';
 import { setTimeout as pause } from 'node:timers/promises';
-import type { DaemonHealth, DaemonState } from '@openartifactsai/protocol';
+import type { DaemonHealth, DaemonState } from '@openhandoff/protocol';
 import { readJson } from './paths.ts';
 
 /** How long a daemon may take from its lock to its `daemon.json`, at most: it only finds a port between the two. */
@@ -170,9 +170,9 @@ function refused(port: number, timeoutMs = 1500): Promise<boolean> {
 /** The process id of the daemon that answers on this local port; null when none does in time, or it is too old to say. */
 async function answeringPid(port: number, timeoutMs = 1500): Promise<number | null> {
   try {
-    const response = await fetch(`http://127.0.0.1:${port}/__open-artifacts/health`, { signal: AbortSignal.timeout(timeoutMs) });
+    const response = await fetch(`http://127.0.0.1:${port}/__open-handoff/health`, { signal: AbortSignal.timeout(timeoutMs) });
     const health = (await response.json()) as Partial<DaemonHealth> | null;
-    return health?.openArtifacts === 1 && Number.isInteger(health.pid) ? health.pid! : null;
+    return health?.openHandoff === 1 && Number.isInteger(health.pid) ? health.pid! : null;
   } catch {
     return null;
   }

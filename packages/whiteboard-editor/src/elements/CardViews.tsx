@@ -24,7 +24,7 @@ import {
   Sheet,
   type LucideIcon,
 } from 'lucide-react';
-import { IconButton } from '@openartifactsai/ui';
+import { IconButton } from '@openhandoff/ui';
 import {
   DELETED_PAGE_NAME,
   PAGE_CARD_SIZE,
@@ -68,7 +68,7 @@ import {
   type TableCellPaint,
   type TableElement,
   type TimerElement,
-} from '@openartifactsai/whiteboard-core';
+} from '@openhandoff/whiteboard-core';
 import { cellDetails, colorKey } from '../lib/color-key.ts';
 import { cellPaintDescription, tableColorKey } from '../lib/table-heat.ts';
 import { TABLE_LINE_COLORS, TABLE_RADIUS, tableHeadColors, tableHeadWeight, tableTintDividers, type TableCellDividers } from '../export/look.ts';

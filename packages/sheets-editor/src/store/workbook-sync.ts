@@ -32,7 +32,7 @@ import type {
   ReceiveLinesOfTableFileRequest,
   ReceivePersonRequest,
   TableFileIsGoneRequest,
-} from '@openartifactsai/sheets-core';
+} from '@openhandoff/sheets-core';
 import { createOwnRowOrderSession } from '../tables/own-row-order.ts';
 import { createPagedLoader, createTableFileLoader } from './paged-load.ts';
 import { errorKindOf, type ErrorKind } from '../model/refusals.ts';

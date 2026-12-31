@@ -4,7 +4,7 @@
  * own ("Inter Medium"), which the font file itself gives.
  */
 
-import { FAMILY_PATTERN, faceOrigin, weightSpan, type DeckFace, type DeckFaceFile } from '@openartifactsai/slides-core';
+import { FAMILY_PATTERN, faceOrigin, weightSpan, type DeckFace, type DeckFaceFile } from '@openhandoff/slides-core';
 import { pptxFont, type FontChoice } from './css.ts';
 import { readFontTables, statedWeights, type FontTables } from './font-tables.ts';
 import { checkWoff2, fontDecoder } from './woff2.ts';

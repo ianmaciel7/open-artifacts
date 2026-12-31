@@ -1,4 +1,4 @@
-import type { CellContents, ColumnId, Reference, RowId, StoredFormula } from '@openartifactsai/sheets-core';
+import type { CellContents, ColumnId, Reference, RowId, StoredFormula } from '@openhandoff/sheets-core';
 
 /** A block of cells as the engine packs them: the lists of numbers they are read from, and the texts those point into. */
 export interface CellsPacked {

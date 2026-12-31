@@ -1,8 +1,8 @@
-import { committed } from '@openartifactsai/docs-core';
-import { announce } from '@openartifactsai/editor-kit';
-import { ChromeButton } from '@openartifactsai/editor-kit/react';
-import { Button, isComposingKey } from '@openartifactsai/ui';
-import { uiFormat, uiText } from '@openartifactsai/ui/language';
+import { committed } from '@openhandoff/docs-core';
+import { announce } from '@openhandoff/editor-kit';
+import { ChromeButton } from '@openhandoff/editor-kit/react';
+import { Button, isComposingKey } from '@openhandoff/ui';
+import { uiFormat, uiText } from '@openhandoff/ui/language';
 import { Sparkles, X } from 'lucide-react';
 import { closeHistory } from 'prosemirror-history';
 import { TextSelection } from 'prosemirror-state';

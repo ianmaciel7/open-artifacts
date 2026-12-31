@@ -1,10 +1,10 @@
 /** The three sandboxed preloads expose data-only APIs, shared with their pages and IPC handlers. */
-import type { EmbedSavedState } from '@openartifactsai/harness-kit/embed';
+import type { EmbedSavedState } from '@openhandoff/harness-kit/embed';
 import type { AgentsAnswer, AgentsRequest, AgentsView } from './agent-apps.ts';
 import type { AppUpdateAction, AppUpdateView } from './app-update.ts';
-import type { ArtifactList, DeleteAnswer, FolderCreateOptions, FolderList, FolderPatch, ImportedArtifact, PageArtifact, PageFolder, SettingsCall } from '@openartifactsai/library-page';
-import type { FolderProgressEvent, LibraryEvent, REPLICA_EVENT, ReplicaMode, ReplicaStatus, ReplicaSyncResult } from '@openartifactsai/protocol';
-import type { ChangelogAnswer } from '@openartifactsai/library-page/library';
+import type { ArtifactList, DeleteAnswer, FolderCreateOptions, FolderList, FolderPatch, ImportedArtifact, PageArtifact, PageFolder, SettingsCall } from '@openhandoff/library-page';
+import type { FolderProgressEvent, LibraryEvent, REPLICA_EVENT, ReplicaMode, ReplicaStatus, ReplicaSyncResult } from '@openhandoff/protocol';
+import type { ChangelogAnswer } from '@openhandoff/library-page/library';
 import type { ArtifactWindowSnapshot } from './artifact-window.ts';
 import type { InstallOutcome, InstalledAppState, RebuildOptions } from './installed-app-types.ts';
 import type { InstalledApps } from './installed-apps.ts';

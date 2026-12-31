@@ -290,7 +290,7 @@ describe('over a transport', () => {
 
 describe('the Shell broker', () => {
   const brokered = async (grant: boolean) => {
-    const posted: { openArtifacts: string; id?: string; cap?: string; method?: string; args?: unknown[] }[] = [];
+    const posted: { openHandoff: string; id?: string; cap?: string; method?: string; args?: unknown[] }[] = [];
     const handlers: ((event: MessageEvent) => void)[] = [];
     const parent = { postMessage: (message: (typeof posted)[number]) => posted.push(message) } as unknown as Window;
     Object.defineProperty(globalThis, 'window', { value: { parent, addEventListener: (_: string, fn: (event: MessageEvent) => void) => handlers.push(fn) }, configurable: true });
@@ -301,7 +301,7 @@ describe('the Shell broker', () => {
     };
     const pending = provider.get('sample') as Promise<SampleCapability | null>;
     await new Promise((r) => setTimeout(r, 0));
-    answer({ openArtifacts: 'cap_grant', cap: 'sample', ok: grant, gen: 0 });
+    answer({ openHandoff: 'cap_grant', cap: 'sample', ok: grant, gen: 0 });
     return { sample: await pending, posted, answer };
   };
   const realWindow = Object.getOwnPropertyDescriptor(globalThis, 'window');
@@ -325,56 +325,56 @@ describe('the Shell broker', () => {
     const updates: string[] = [];
     const call = sample('Hi?', { onText: (u) => void updates.push(u.text) });
     await new Promise((r) => setTimeout(r, 0));
-    const start = posted.find((m) => m.openArtifacts === 'cap' && m.method === 'start')!;
+    const start = posted.find((m) => m.openHandoff === 'cap' && m.method === 'start')!;
     const [id, input, tier, options] = start.args as [string, unknown, unknown, unknown];
     assert.deepEqual([start.cap, input, tier, options], ['sample', 'Hi?', 'default', { cache: { gcTime: 300000 } }]);
-    answer({ openArtifacts: 'cap_ev', cap: 'sample', event: 'event', data: { call: 'someone-else', event: { t: 'delta', text: 'No' } } });
-    answer({ openArtifacts: 'cap_ev', cap: 'sample', event: 'event', data: { call: id, event: { t: 'delta', text: 'Hello' } } });
-    answer({ openArtifacts: 'cap_r', id: start.id, result: { t: 'done', text: 'Hello', truncated: false, modelTierApplied: 'default' } });
+    answer({ openHandoff: 'cap_ev', cap: 'sample', event: 'event', data: { call: 'someone-else', event: { t: 'delta', text: 'No' } } });
+    answer({ openHandoff: 'cap_ev', cap: 'sample', event: 'event', data: { call: id, event: { t: 'delta', text: 'Hello' } } });
+    answer({ openHandoff: 'cap_r', id: start.id, result: { t: 'done', text: 'Hello', truncated: false, modelTierApplied: 'default' } });
     assert.deepEqual(await call, { text: 'Hello', truncated: false, modelTierApplied: 'default' });
     assert.deepEqual(updates, ['Hello']);
 
     const refused = sample('Again?');
     await new Promise((r) => setTimeout(r, 0));
-    const second = posted.filter((m) => m.openArtifacts === 'cap' && m.method === 'start')[1]!;
-    answer({ openArtifacts: 'cap_r', id: second.id, result: { t: 'error', code: 'not_granted', message: 'Declined.' } });
+    const second = posted.filter((m) => m.openHandoff === 'cap' && m.method === 'start')[1]!;
+    answer({ openHandoff: 'cap_r', id: second.id, result: { t: 'error', code: 'not_granted', message: 'Declined.' } });
     assert.deepEqual(await refused.catch((e: unknown) => e), { code: 'not_granted', message: 'Declined.' }, 'the code crosses the broker unchanged');
 
     const controller = new AbortController();
     const cut = sample('Long?', { signal: controller.signal });
     await new Promise((r) => setTimeout(r, 0));
-    const third = posted.filter((m) => m.openArtifacts === 'cap' && m.method === 'start')[2]!;
+    const third = posted.filter((m) => m.openHandoff === 'cap' && m.method === 'start')[2]!;
     controller.abort();
     assert.equal(((await cut.catch((e: unknown) => e)) as { code: string }).code, 'cancelled');
-    const cancel = posted.find((m) => m.openArtifacts === 'cap' && m.method === 'cancel')!;
+    const cancel = posted.find((m) => m.openHandoff === 'cap' && m.method === 'cancel')!;
     assert.deepEqual(cancel.args, [(third.args as unknown[])[0]]);
     // The Shell settles the cancelled start, as it does once the stream closes.
-    answer({ openArtifacts: 'cap_r', id: third.id, result: { t: 'error', code: 'cancelled', message: 'The call was cancelled.' } });
-    answer({ openArtifacts: 'cap_r', id: cancel.id, result: null });
+    answer({ openHandoff: 'cap_r', id: third.id, result: { t: 'error', code: 'cancelled', message: 'The call was cancelled.' } });
+    answer({ openHandoff: 'cap_r', id: cancel.id, result: null });
   });
 
   test('request(): the Shell asks the person (sample_permission), without a model call', async () => {
     const { sample, posted, answer } = await brokered(true);
     assert.ok(sample);
     const asked = sample.request();
-    const ask = posted.find((m) => m.openArtifacts === 'sample_permission') as unknown as { id: string; op: string };
+    const ask = posted.find((m) => m.openHandoff === 'sample_permission') as unknown as { id: string; op: string };
     assert.equal(ask.op, 'request');
-    answer({ openArtifacts: 'sample_permission_r', id: 'not-this-one', state: 'denied' });
-    answer({ openArtifacts: 'sample_permission_r', id: ask.id, state: 'granted' });
+    answer({ openHandoff: 'sample_permission_r', id: 'not-this-one', state: 'denied' });
+    answer({ openHandoff: 'sample_permission_r', id: ask.id, state: 'granted' });
     assert.equal(await asked, 'granted');
-    assert.ok(!posted.some((m) => m.openArtifacts === 'cap' && m.method === 'start'), 'no call starts');
+    assert.ok(!posted.some((m) => m.openHandoff === 'cap' && m.method === 'start'), 'no call starts');
 
     // Closed without an answer: a call would still ask.
     const closed = sample.request();
-    answer({ openArtifacts: 'sample_permission_r', id: (posted.filter((m) => m.openArtifacts === 'sample_permission').at(-1) as { id: string }).id, state: 'prompt' });
+    answer({ openHandoff: 'sample_permission_r', id: (posted.filter((m) => m.openHandoff === 'sample_permission').at(-1) as { id: string }).id, state: 'prompt' });
     assert.equal(await closed, 'none');
 
     // A Shell that cannot ask (`null`): what the grants say.
     const cannot = sample.request();
-    answer({ openArtifacts: 'sample_permission_r', id: (posted.filter((m) => m.openArtifacts === 'sample_permission').at(-1) as { id: string }).id, state: null });
+    answer({ openHandoff: 'sample_permission_r', id: (posted.filter((m) => m.openHandoff === 'sample_permission').at(-1) as { id: string }).id, state: null });
     await new Promise((r) => setTimeout(r, 0));
-    const read = posted.find((m) => m.openArtifacts === 'cap' && m.method === 'readState')!;
-    answer({ openArtifacts: 'cap_r', id: read.id, result: 'denied' });
+    const read = posted.find((m) => m.openHandoff === 'cap' && m.method === 'readState')!;
+    answer({ openHandoff: 'cap_r', id: read.id, result: 'denied' });
     assert.equal(await cannot, 'denied');
   });
 });

@@ -11,7 +11,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, symlink
 import { dirname, join } from 'node:path';
 import { after, afterEach, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { OpenArtifactsError, sendProviderOf, type SendArticle, type SendDocFacts, type SendFormat, type SendLibraryEvent, type SendProviderInfo, type SendRun } from '@openartifactsai/protocol';
+import { OpenHandoffError, sendProviderOf, type SendArticle, type SendDocFacts, type SendFormat, type SendLibraryEvent, type SendProviderInfo, type SendRun } from '@openhandoff/protocol';
 import { SendFailure, type SendContext, type SendJob, type SendOutcome, type SendProvider, type SendTokens } from '../src/send/provider.ts';
 import { micropubWith } from '../src/send/providers/micropub.ts';
 import { SendService, type SendServiceOptions, type SendSource } from '../src/send/service.ts';
@@ -70,7 +70,7 @@ const article = (over: Partial<SendArticle> = {}): SendArticle => ({
 const FACTS: SendDocFacts = { title: 'A trip', digest: 'We went. '.repeat(20), tabs: [{ id: 't1', name: 'One' }, { id: 't2', name: 'Two' }], pictures: [{ ref: `blob/${BLOB}`, alt: '', w: 1, h: 1 }] };
 
 function world(providers: SendProvider[], over: { source?: Partial<SendSource>; options?: Partial<SendServiceOptions>; article?: (folder: string) => void } = {}): World {
-  const dir = tempDir('open-artifacts-send-service-');
+  const dir = tempDir('open-handoff-send-service-');
   const events: SendLibraryEvent[] = [];
   const logs: string[] = [];
   const jobs: SendJob[] = [];
@@ -94,7 +94,7 @@ function world(providers: SendProvider[], over: { source?: Partial<SendSource>; 
       return { answer: { ok: true, out, notes: args.format === 'article' ? [] : [{ code: 'kept_as_text', what: 'math', count: 1 }] }, warnings: [] };
     },
     async picture(ref) {
-      if (ref !== `blob/${BLOB}`) throw new OpenArtifactsError('invalid_argument', `${ref} is not an upload of this artifact.`);
+      if (ref !== `blob/${BLOB}`) throw new OpenHandoffError('invalid_argument', `${ref} is not an upload of this artifact.`);
       return join(dir, 'blob.png');
     },
     ...over.source,
@@ -102,7 +102,7 @@ function world(providers: SendProvider[], over: { source?: Partial<SendSource>; 
   const service = new SendService({
     providers: providers.map((p) => ({ ...p, deliver: (job, ctx) => { jobs.push(job); return p.deliver(job, ctx); } })),
     source: async (id) => {
-      if (id !== ART) throw new OpenArtifactsError('not_found', `No artifact ${id}.`);
+      if (id !== ART) throw new OpenHandoffError('not_found', `No artifact ${id}.`);
       return source;
     },
     known: () => true,
@@ -153,7 +153,7 @@ test('a send: what is left out comes from the document, the type converts, the p
   const { out, ...convert } = w.exports[2]!;
   assert.deepEqual(convert, { format: 'article', title: 'A trip', pictures: sendProviderOf('wechat')!.article!.pictures, links: 'notes', tab: 't1' });
   await until(() => !existsSync(out as string));
-  assert.deepEqual(readdirSync(w.dir).filter((name) => name.startsWith('open-artifacts-send-')), [], 'nothing is left behind');
+  assert.deepEqual(readdirSync(w.dir).filter((name) => name.startsWith('open-handoff-send-')), [], 'nothing is left behind');
   const progress = w.events.filter((e) => e.type === 'send/progress');
   assert.equal(progress[0]!.run.state, 'running');
   assert.equal(progress.at(-1)!.run.state, 'done');
@@ -325,7 +325,7 @@ test('the time limit ends a send while the type converts; its folder goes once t
 });
 
 test('an export is not believed: files outside its folder, links, other files than pictures', async () => {
-  const secret = join(tempDir('open-artifacts-send-outside-'), 'secret.png');
+  const secret = join(tempDir('open-handoff-send-outside-'), 'secret.png');
   writeFileSync(secret, PNG);
   const picture = (file: string): string => JSON.stringify(article({ pictures: [{ ...article().pictures[0]!, file }] }));
   const cases: [string, (folder: string) => void][] = [
@@ -526,12 +526,12 @@ test('signing in: PKCE, a state that works once, tokens in no answer', async () 
   await assert.rejects(w.service.signIn({ name: 'fs' }), code('not_found'));
   await w.service.set(feishu);
   const view = async () => (await w.service.list()).targets[0]!;
-  assert.deepEqual([(await view()).ready, (await view()).signIn], [false, { state: 'out', callback: 'http://localhost:4800/api/open-artifacts.send.callback' }]);
+  assert.deepEqual([(await view()).ready, (await view()).signIn], [false, { state: 'out', callback: 'http://localhost:4800/api/open-handoff.send.callback' }]);
   assert.equal((await send(w, { to: 'fs' })).error?.code, 'needs_sign_in');
   const state = await signIn();
   assert.equal(asked.authorize!.challenge, createHash('sha256').update(asked.exchange!.verifier).digest('base64url'));
   assert.ok(asked.exchange!.verifier.length >= 43);
-  assert.deepEqual([asked.exchange!.redirectUri, asked.authorize!.redirectUri], Array(2).fill('http://localhost:4800/api/open-artifacts.send.callback'));
+  assert.deepEqual([asked.exchange!.redirectUri, asked.authorize!.redirectUri], Array(2).fill('http://localhost:4800/api/open-handoff.send.callback'));
   assert.deepEqual([(await view()).ready, (await view()).signIn?.state, (await view()).signIn?.account], [true, 'in', 'someone']);
   // Used up; made up; left out; of a sign-in that a later one replaced.
   assert.equal((await back({ state, code: 'again' })).page, 'stale');
@@ -636,7 +636,7 @@ test('an address is left whole though a key starts as it does, and one with the 
 });
 
 test('an artifact confined to a workspace is converted inside its own folder, and nothing stays there', async () => {
-  const folder = join(tempDir('open-artifacts-send-confined-'), 'exports');
+  const folder = join(tempDir('open-handoff-send-confined-'), 'exports');
   const w = world([provider('wechat', draft())], { source: { folder } });
   await w.service.set(mp);
   assert.equal((await send(w, { to: 'mp' })).state, 'done');
@@ -701,7 +701,7 @@ test('a site describes itself: its name, fields and limits stand over the usual 
   assert.deepEqual(view!.fields.map((field) => field.name), ['digest', 'tags', 'cover', 'slug', 'publish', 'series']);
   await w.service.list();
   assert.equal(asked(fake), 1);
-  fake.state.config = { 'open-artifacts': { v: 1, label: 'Renamed' } };
+  fake.state.config = { 'open-handoff': { v: 1, label: 'Renamed' } };
   assert.equal((await w.service.list()).targets[0]!.label, 'My blog');
   assert.deepEqual(await w.service.test({ name: 'blog' }), { ok: true, site: { label: 'Renamed', drafts: 'unknown', mediaHost: new URL(fake.origin).host } });
   assert.equal((await w.service.list()).targets[0]!.label, 'Renamed');
@@ -837,7 +837,7 @@ test('a check has a time limit of its own, and answers what it found until then'
 
 test('a site that repeats the token in its description and its words gets it shown nowhere', async () => {
   const { w, fake, blog } = await blogWorld();
-  fake.state.config = { 'open-artifacts': { v: 1, label: `Blog ${fake.token}`, properties: ['post-status'], fields: [{ name: 'a', label: fake.token, help: `Use ${fake.token}` }] } };
+  fake.state.config = { 'open-handoff': { v: 1, label: `Blog ${fake.token}`, properties: ['post-status'], fields: [{ name: 'a', label: fake.token, help: `Use ${fake.token}` }] } };
   await w.service.set(blog);
   const tested = await w.service.test({ name: 'blog' });
   fake.fail('/micropub', { error_description: `No ${fake.token}` }, { method: 'POST', status: 400 });

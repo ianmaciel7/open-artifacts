@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'node:test';
-import { normalizeTokens } from '@openartifactsai/design-system-core';
-import type { Slide } from '@openartifactsai/slides-core';
+import { normalizeTokens } from '@openhandoff/design-system-core';
+import type { Slide } from '@openhandoff/slides-core';
 import { useDesignSystems } from '../src/services/design-systems.ts';
 import { planLook, readThemeState, restyledDeck, restyleDeck, type ThemeState } from '../src/services/theme/look-plan.ts';
 import { editedTheme, endPaletteEdit, endPress, recolorMemory, recolorSlot, startPress } from '../src/services/theme/palette-edit.ts';

@@ -29,7 +29,7 @@ describe('the print shortcut in a page', () => {
 
   it('stays the browser’s where the page may not be exported, and in a page inside another', async () => {
     assert.deepEqual(hostKeys(await open({ session: { canExport: false } })), [COMMENT_KEY]);
-    assert.deepEqual(hostKeys(await open({ query: { open_artifacts_embed: '1' } })), [COMMENT_KEY]);
+    assert.deepEqual(hostKeys(await open({ query: { open_handoff_embed: '1' } })), [COMMENT_KEY]);
   });
 
   it('prints the page once, while the page has the keyboard', async () => {
@@ -50,12 +50,12 @@ describe('an Escape in the page', () => {
   it('ends comment mode, and only the next one is the board’s', async () => {
     const shell = await open();
     shell.focusFrame(true);
-    const left = (): number => shell.toOuter.filter((m) => m.openArtifacts === 'embed_escape').length;
+    const left = (): number => shell.toOuter.filter((m) => m.openHandoff === 'embed_escape').length;
     const escape = (): void => {
       shell.page({ __frame_embed_escape: true });
       shell.page({ __frame_escape: true });
     };
-    shell.outer({ openArtifacts: 'chrome_cmd', cmd: 'comments_mode', on: true });
+    shell.outer({ openHandoff: 'chrome_cmd', cmd: 'comments_mode', on: true });
     escape();
     assert.equal(left(), 0);
     escape();
@@ -91,14 +91,14 @@ describe('the page’s selection', () => {
     shell.page({ __frame_ready: true });
     await turns();
     assert.equal(asked(shell), true);
-    shell.outer({ openArtifacts: 'chrome_cmd', cmd: 'comments_mode', on: true });
+    shell.outer({ openHandoff: 'chrome_cmd', cmd: 'comments_mode', on: true });
     assert.equal(asked(shell), false, 'comment mode has its own way');
-    shell.outer({ openArtifacts: 'chrome_cmd', cmd: 'comments_mode', on: false });
+    shell.outer({ openHandoff: 'chrome_cmd', cmd: 'comments_mode', on: false });
     assert.equal(asked(shell), true);
   });
 
   it('is not in another type’s editor, without comments, or in a page inside another', async () => {
-    for (const opts of [{ session: { key: 'slides' } }, { session: { comments: { available: false, count: 0 } } }, { query: { open_artifacts_embed: '1' } }]) {
+    for (const opts of [{ session: { key: 'slides' } }, { session: { comments: { available: false, count: 0 } } }, { query: { open_handoff_embed: '1' } }]) {
       const shell = await open(opts);
       shell.page({ __frame_ready: true });
       await turns();

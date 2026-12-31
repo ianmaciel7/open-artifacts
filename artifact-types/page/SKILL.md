@@ -17,9 +17,9 @@ description: >-
 
 A page artifact is a folder, `<root>`, whose `index.html` is the page: a whole HTML document, written by you. Files
 next to it (`app.js`, `style.css`, `images/logo.svg`) are served beside it, by relative URL. Nothing else is needed:
-no build step, no framework, no template. Open Artifacts injects its runtime first in the page's `<head>`, so the page
-finds `window.openArtifacts` ready when its own scripts run (`window.claude` is the same object, for a page written for
-claude.ai, and so is `window.openArtifact`, the name before the rename).
+no build step, no framework, no template. Open Handoff injects its runtime first in the page's `<head>`, so the page
+finds `window.openHandoff` ready when its own scripts run (`window.claude` is the same object, for a page written for
+claude.ai, and so is `window.openHandoff`, the name before the rename).
 
 Say "your page" to the person (or the word they use: tool, game, widget), and refer to it by its title, never by ids
 or folders.
@@ -29,7 +29,7 @@ or folders.
 1. **Create it**, declaring what the page will use:
 
    ```json
-   Artifact {"action": "publish", "type_url": "open-artifacts://type/page", "title": "Team lunch poll",
+   Artifact {"action": "publish", "type_url": "open-handoff://type/page", "title": "Team lunch poll",
              "capabilities": {"db": true}, "open": "after_first_write"}
    ```
 
@@ -114,7 +114,7 @@ In the page, ask for each one with `use`, and handle `null` (not declared, or no
 ```html
 <script>
   (async () => {
-    const db = await window.openArtifacts.use('db');
+    const db = await window.openHandoff.use('db');
     if (!db) return showOffline();
     const votes = db.collection('votes');
     votes.onSnapshot((snap) => render(snap.docs.map((d) => d.data())));
@@ -146,11 +146,11 @@ In the page, ask for each one with `use`, and handle `null` (not declared, or no
 Each write reloads the open views. Give scroll boxes and text fields stable `id`s so the page can restore scroll
 positions, focus, and the draft and selection in the active text field. Sensitive fields are excluded, and a new
 default or a value the page supplies takes precedence. What the page's scripts hold (a game in progress, a form
-filled halfway, a chosen tab) is lost unless the page hands it over itself through `window.openArtifacts.hot`:
+filled halfway, a chosen tab) is lost unless the page hands it over itself through `window.openHandoff.hot`:
 
 ```html
 <script>
-  const hot = window.openArtifacts?.hot;
+  const hot = window.openHandoff?.hot;
   let state = { level: 1, score: 0 };
   hot?.snapshot(() => state);                      // plain JSON, at most 256 KB
   function start(saved) {
@@ -168,7 +168,7 @@ calculator, a sign-up) puts back the rest itself: when you build one, or make mo
 counts) to one that does not use `hot` yet, give each field an `id` and end the `<body>` with this, as it is:
 
 ```html
-<script type="module">const h=self.openArtifacts?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+<script type="module">const h=self.openHandoff?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 ```
 
 Leave out of its selector (`input,textarea,select`) only the fields for secrets (passwords, card numbers, keys) and
@@ -190,7 +190,7 @@ without passwords, card numbers or keys.
   clicks onto an element says what it is on (`target`): its `id`, else a selector that finds it, its kind, its words
   and its box in page pixels (`space`: the page's width then, `at.file`). Give the elements people will talk about
   (sections, cards, buttons, headings) an `id`, and keep it when you change the page.
-- `.artifact.json`, names starting with `.` or `_`, `db/`, `history/` and `comments.json` belong to Open Artifacts:
+- `.artifact.json`, names starting with `.` or `_`, `db/`, `history/` and `comments.json` belong to Open Handoff:
   never write them yourself.
 
 ## Rules for the page
@@ -200,10 +200,10 @@ without passwords, card numbers or keys.
   allows, and the person may be offline.
 - Write a new page's code as plain scripts or modules, neither bundled nor minified: whoever changes the page next
   edits these files. A project that already has a build step keeps it: build it and write the result into the folder.
-- The page can replace itself: `(await window.openArtifacts.use('artifact')).publish(html)` writes a new `index.html`, as long
+- The page can replace itself: `(await window.openHandoff.use('artifact')).publish(html)` writes a new `index.html`, as long
   as nobody changed the page since this view loaded it (otherwise it is refused with `conflict`). Every open view then
   reloads, this one too. `publish({"notes.txt": "…"})` writes other files and leaves the view running.
-- `openArtifacts` is a taken global name: a top-level `const`, `let`, `class` or `function openArtifacts` in a classic script is a SyntaxError.
+- `openHandoff` is a taken global name: a top-level `const`, `let`, `class` or `function openHandoff` in a classic script is a SyntaxError.
 - Keep state that must last or be shared in `db`, not in `localStorage` (which stays in one browser, and can be
   empty or refuse). `localStorage` is for one reader's conveniences (a remembered tab, a draft): wrap it in
   `try`/`catch`, and let the page work without it.
@@ -211,7 +211,7 @@ without passwords, card numbers or keys.
   things: keep the `db` collections, document shapes, `localStorage` keys and ids, or convert the old ones. A page stays open for hours: stamp a time
   when the thing is saved (unless the person edited the time), never keep the time the page loaded.
 - Pages are private to the person until they share them: on their network (guests have no models, connectors or
-  devices: end of `reference/capabilities.md`) or on a site (`open-artifacts publish`, the Share panel). Viewers get
+  devices: end of `reference/capabilities.md`) or on a site (`open-handoff publish`, the Share panel). Viewers get
   the level of their role; `db` rules decide who writes what. A site that does not run pages refuses it with
   `unsupported`: say so.
 - Never make a page that impersonates a real person or organization, or one that collects passwords or payment

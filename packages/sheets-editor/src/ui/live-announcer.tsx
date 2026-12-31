@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { namedRangeMessages } from '../messages/named-ranges.ts';
 import { autocompleteFunctionsHeading, autocompleteColumnsHeading } from '../messages/formula-autocomplete.ts';
-import { askTooLong } from '@openartifactsai/editor-kit';
+import { askTooLong } from '@openhandoff/editor-kit';
 import { cleanAskWords } from '../agent/ask-words.ts';
 import type { ChatWithAgent } from '../agent/chat-with-agent.ts';
 import type { SheetController } from '../state/controller.ts';

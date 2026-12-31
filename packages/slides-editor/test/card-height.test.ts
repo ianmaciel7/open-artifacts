@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { setSlideSize, type Rect } from '@openartifactsai/slides-core';
+import { setSlideSize, type Rect } from '@openhandoff/slides-core';
 import { fitFrame, heightStands } from '../src/lib/card-height.ts';
 import type { SlideObject } from '../src/lib/card-place.ts';
 

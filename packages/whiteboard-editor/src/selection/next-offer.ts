@@ -20,7 +20,7 @@
 
 import { uiText } from '../i18n/locale.ts';
 import { create } from 'zustand';
-import { isComposingKey } from '@openartifactsai/ui/keys';
+import { isComposingKey } from '@openhandoff/ui/keys';
 import {
   appendElement,
   arrowEndNextOffer,
@@ -35,7 +35,7 @@ import {
   type BoardElement,
   type ElementId,
   type NextItem,
-} from '@openartifactsai/whiteboard-core';
+} from '@openhandoff/whiteboard-core';
 import { cancelBoardGesture, surfaceRef } from '../canvas/surface.ts';
 import { screenToBoard } from '../lib/camera.ts';
 import { isApplePlatform, shownShapeKind } from '../lib/tools.ts';

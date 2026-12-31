@@ -3,7 +3,7 @@
  * laid out, what their styles come to, and what it paints.
  */
 
-import { drawingTags, type DrawingPage, type DrawnPart, type Rect } from '@openartifactsai/slides-core';
+import { drawingTags, type DrawingPage, type DrawnPart, type Rect } from '@openhandoff/slides-core';
 import { CLEAR_ALPHA } from '../../lib/press-ink.ts';
 import { unionRect } from './geometry.ts';
 

@@ -1,8 +1,8 @@
 /** Announce changes and offer Undo for reversible removals on every device. */
 
 import { uiFormat, uiText } from '../i18n/locale.ts';
-import { announce } from '@openartifactsai/editor-kit';
-import { toast } from '@openartifactsai/ui';
+import { announce } from '@openhandoff/editor-kit';
+import { toast } from '@openhandoff/ui';
 import { useFiles } from '../sync/files.ts';
 import { keepFocusThroughStep } from './history-focus.ts';
 import { fileNames } from '../files/file-names.ts';

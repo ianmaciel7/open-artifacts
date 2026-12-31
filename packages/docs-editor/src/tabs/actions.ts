@@ -1,9 +1,9 @@
 /** What the tab list does: each sends its call, then shows the tab it made or lands on, or says what went wrong. */
-import type { DiskDoc } from '@openartifactsai/docs-core';
-import { announce } from '@openartifactsai/editor-kit';
-import type { DocFile, DocMember } from '@openartifactsai/runtime/doc-api';
-import { toast } from '@openartifactsai/ui';
-import { uiFormat, uiText } from '@openartifactsai/ui/language';
+import type { DiskDoc } from '@openhandoff/docs-core';
+import { announce } from '@openhandoff/editor-kit';
+import type { DocFile, DocMember } from '@openhandoff/runtime/doc-api';
+import { toast } from '@openhandoff/ui';
+import { uiFormat, uiText } from '@openhandoff/ui/language';
 import { CallDenied, docClient } from '../app/doc-client.ts';
 import { session } from '../app/session.ts';
 import { linkNotCopied, writeText } from '../selbar/copy-link.ts';

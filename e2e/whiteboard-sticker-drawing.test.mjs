@@ -126,13 +126,13 @@ describe('the agent draws a sticker on a whiteboard', { skip: skip() }, () => {
     const tmp = tmpDir('whiteboard-sticker-drawing');
     const workspace = path.join(tmp, 'workspace');
     fs.mkdirSync(workspace, { recursive: true });
-    for (const name of ['OPEN_ARTIFACTS_EXTRA_TYPES', 'OPEN_ARTIFACTS_SHELL_DIR', 'OPEN_ARTIFACTS_HOME_DIR', 'OPEN_ARTIFACTS_REMOTE', 'OPEN_ARTIFACTS_REMOTE_TOKEN', 'OPEN_ARTIFACTS_HARNESS', 'OPEN_ARTIFACTS_SESSION']) delete process.env[name];
+    for (const name of ['OPEN_HANDOFF_EXTRA_TYPES', 'OPEN_HANDOFF_SHELL_DIR', 'OPEN_HANDOFF_HOME_DIR', 'OPEN_HANDOFF_REMOTE', 'OPEN_HANDOFF_REMOTE_TOKEN', 'OPEN_HANDOFF_HARNESS', 'OPEN_HANDOFF_SESSION']) delete process.env[name];
     Object.assign(process.env, {
       HOME: path.join(tmp, 'user-home'),
-      OPEN_ARTIFACTS_HOME: path.join(tmp, 'home'),
-      OPEN_ARTIFACTS_USER_TYPES: path.join(tmp, 'types'),
-      OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmp, 'servers'),
-      OPEN_ARTIFACTS_BROWSER: 'none',
+      OPEN_HANDOFF_HOME: path.join(tmp, 'home'),
+      OPEN_HANDOFF_USER_TYPES: path.join(tmp, 'types'),
+      OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmp, 'servers'),
+      OPEN_HANDOFF_BROWSER: 'none',
     });
     const { startFakeModel } = await import('../packages/model-gateway/testing/fake-model.ts');
     ctx.fake = await startFakeModel();
@@ -146,7 +146,7 @@ describe('the agent draws a sticker on a whiteboard', { skip: skip() }, () => {
       return libraryEvent(event);
     };
     const caller = { harness: 'dsh', session: 'e2e-whiteboard-sticker', workspace };
-    const made = await ctx.daemon.tools.call('Artifact', { action: 'publish', type_url: 'open-artifacts://type/whiteboard', title: 'Stickers', open: 'never' }, caller);
+    const made = await ctx.daemon.tools.call('Artifact', { action: 'publish', type_url: 'open-handoff://type/whiteboard', title: 'Stickers', open: 'never' }, caller);
     assert.equal(made.error, undefined, JSON.stringify(made.error));
     const note = { type: 'note', x: 0, y: 0, text: 'Plan the party', color: 'yellow' };
     const wrote = await ctx.daemon.tools.call('Artifact', { action: 'publish', url: made.url, files: { 'db/board/meta.json': JSON.stringify({ v: 1, title: 'Stickers', order: ['n1'] }), 'db/elements/n1.json': JSON.stringify(note) } }, caller);

@@ -2,7 +2,7 @@
  * The layouts an empty doc can start from ("Start with a layout"): each is a title and the blocks under it. Hints are
  * not text: they are the grey words an empty line shows under a layout's heading until something is typed there.
  */
-import { uiText } from '@openartifactsai/ui/language';
+import { uiText } from '@openhandoff/ui/language';
 import type { Node as PMNode } from 'prosemirror-model';
 import { type EditorState, Plugin, TextSelection, type Transaction } from 'prosemirror-state';
 import { Decoration, DecorationSet } from 'prosemirror-view';

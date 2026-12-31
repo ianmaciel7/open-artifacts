@@ -1,5 +1,5 @@
-import { findSpeechSpans, playSeconds, soundStem } from '@openartifactsai/motion-core';
-import type { ClipSoundUse, PlaySeconds, SpeechSpan } from '@openartifactsai/motion-core';
+import { findSpeechSpans, playSeconds, soundStem } from '@openhandoff/motion-core';
+import type { ClipSoundUse, PlaySeconds, SpeechSpan } from '@openhandoff/motion-core';
 import { duckEnvelope, sampleEnvelope } from '../narration/duck.ts';
 import type { DuckPoint } from '../narration/duck.ts';
 import { stretchChannels } from './stretch.ts';

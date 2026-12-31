@@ -1,5 +1,5 @@
-import { playSeconds } from '@openartifactsai/motion-core';
-import type { PlaySeconds, ScoreData } from '@openartifactsai/motion-core';
+import { playSeconds } from '@openhandoff/motion-core';
+import type { PlaySeconds, ScoreData } from '@openhandoff/motion-core';
 import type { Footage } from './clips/footage.ts';
 import { GainCache, gainKey } from './gain-cache.ts';
 import { loudnessGain, measureIntegratedLoudness } from './loudness.ts';

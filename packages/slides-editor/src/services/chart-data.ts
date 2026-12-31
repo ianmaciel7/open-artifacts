@@ -1,7 +1,7 @@
 /** Changes a chart's data on the slide on stage, and says when it would be too much. */
 
-import { LIMITS, chartEditFits, countSlideCells, nodeAt, updateNodeAt, type ChartSpec, type NodePath } from '@openartifactsai/slides-core';
-import { toast } from '@openartifactsai/ui';
+import { LIMITS, chartEditFits, countSlideCells, nodeAt, updateNodeAt, type ChartSpec, type NodePath } from '@openhandoff/slides-core';
+import { toast } from '@openhandoff/ui';
 import { uiText } from '../i18n/locale.ts';
 import { changeCurrent, currentSlide } from './commands.ts';
 

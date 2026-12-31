@@ -1,5 +1,5 @@
-import { LOOK_CONTROLS, MOVEMENT_CONTROLS, parseSceneBuilds } from '@openartifactsai/motion-core';
-import type { StageMeta } from '@openartifactsai/motion-stage';
+import { LOOK_CONTROLS, MOVEMENT_CONTROLS, parseSceneBuilds } from '@openhandoff/motion-core';
+import type { StageMeta } from '@openhandoff/motion-stage';
 
 const known = new Set([...MOVEMENT_CONTROLS, ...LOOK_CONTROLS].map(({ id }) => id));
 

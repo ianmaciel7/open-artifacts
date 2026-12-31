@@ -22,8 +22,8 @@ import {
   type LaidItem,
   type LaidPart,
   type LaidRecord,
-} from '@openartifactsai/motion-core';
-import { toast } from '@openartifactsai/ui';
+} from '@openhandoff/motion-core';
+import { toast } from '@openhandoff/ui';
 import { layOver } from '../laid/add.ts';
 import { laidNow } from '../laid/state.ts';
 import { NO_ROOM } from '../laid/words.ts';

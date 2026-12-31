@@ -1,6 +1,6 @@
 /** A preview control. Moving the playhead never edits the design. */
 import { useEffect, useState, type ReactNode } from 'react';
-import { SliderInput } from '@openartifactsai/ui';
+import { SliderInput } from '@openhandoff/ui';
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { clockTime, scrubRefusal } from '../lib/video-settings.ts';
 import { PRow } from './fields.tsx';

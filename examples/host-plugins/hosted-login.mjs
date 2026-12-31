@@ -17,7 +17,7 @@
  *
  * With `OA_AUTH=[]` this button is the only way in, and the site's sign-in page goes straight to it.
  */
-import { verifyJwt } from '@openartifactsai/host-plugin';
+import { verifyJwt } from '@openhandoff/host-plugin';
 
 /** The sentence a closed account sees, in the sign-in page's language (a host without `language` is English). */
 const CLOSED = {

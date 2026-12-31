@@ -1,7 +1,7 @@
 /** The cover of a live artifact that fills its slide, shown in the artifact's place while a person changes it. */
 
 import { create } from 'zustand';
-import { isLocked, nodeAt, samePath, type NodePath } from '@openartifactsai/slides-core';
+import { isLocked, nodeAt, samePath, type NodePath } from '@openhandoff/slides-core';
 import { FACE_TITLE, isStandardFace } from '../lib/card-face.ts';
 import { cardAt, coversSlide } from '../lib/cards.ts';
 import { useDeck } from '../state/deck.ts';

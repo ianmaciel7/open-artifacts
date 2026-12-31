@@ -12,7 +12,7 @@ import {
   type ChartPointSpec,
   type ChartSeriesSpec,
   type ChartSpec,
-} from '@openartifactsai/slides-core';
+} from '@openhandoff/slides-core';
 
 export interface ChartPart {
   series: number;

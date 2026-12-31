@@ -12,7 +12,7 @@
 
 import { uiFormat } from '../i18n/locale.ts';
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type RefObject } from 'react';
-import { announce } from '@openartifactsai/editor-kit';
+import { announce } from '@openhandoff/editor-kit';
 import { followThumbnails, thumbnailBand } from './thumbnail-gesture.ts';
 import { revealInList } from '../lib/reveal.ts';
 import { pickSlide, sweepPick, type SlidePick } from '../lib/slide-pick.ts';
@@ -32,8 +32,8 @@ export function applySlidePick(next: SlidePick, reveal = false): void {
   view.selectSlides(next.ids, next.anchor);
   if (reveal) {
     const index = order().indexOf(next.current);
-    const thumb = document.querySelector(`[data-open-artifacts-thumbs] [data-slide-index="${index}"]`);
-    const list = thumb?.closest('[data-open-artifacts-thumbs]');
+    const thumb = document.querySelector(`[data-open-handoff-thumbs] [data-slide-index="${index}"]`);
+    const list = thumb?.closest('[data-open-handoff-thumbs]');
     if (list && thumb) revealInList(list, thumb);
   }
 }

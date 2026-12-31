@@ -9,7 +9,7 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { dashboardThemeState } from '@openartifactsai/data-core';
+import { dashboardThemeState } from '@openhandoff/data-core';
 import { WORKING_GRACE_MS } from '../platform/agent-activity.ts';
 import { useDashboardPresence } from '../platform/presence.ts';
 import {

@@ -2,8 +2,8 @@
 
 [中文](library.zh-CN.md)
 
-The library page is where your artifacts are listed: Open Artifacts' home page (`open-artifacts open`, or the daemon's
-address `http://127.0.0.1:<port>/`), the home tab of Open Artifacts Desktop, the library in DeepSeek Harness, and the
+The library page is where your artifacts are listed: Open Handoff' home page (`open-handoff open`, or the daemon's
+address `http://127.0.0.1:<port>/`), the home tab of Open Handoff Desktop, the library in DeepSeek Harness, and the
 home page of a [site you run](hosting.md) are the same page. This guide covers **folders**, the
 way to sort a long list of artifacts into places, on your computer and [on a site](#folders-on-a-site), where a folder
 can also be shared with other people. For the page's **Settings** tab see [Settings](settings.md#settings-on-the-home-page);
@@ -19,7 +19,7 @@ and Traditional Chinese, Portuguese and nine others. Docs includes Simplified Ch
 Sheets includes Simplified Chinese and Korean.
 
 To use another language than the browser's, choose it in **Settings → Language**: English, Simplified Chinese,
-Brazilian Portuguese or Korean, for the home page, the toolbar and the editors. On your computer it is also `open-artifacts config
+Brazilian Portuguese or Korean, for the home page, the toolbar and the editors. On your computer it is also `open-handoff config
 set language zh-CN` (`config unset language` follows the browser again); on a site, the browser remembers it. To open
 one artifact in any language its editor has, add `?lang=ja-JP` to its address: the toolbar follows it too, in English
 when it has no words in that language. Your content stays as written.
@@ -34,8 +34,8 @@ A library folder is a way to organize the list. It is **not** a folder on your d
 - Putting an artifact in a folder, moving it, or deleting the folder moves, renames and deletes no file. An artifact's
   files stay where they were made (see [where a new artifact goes](settings.md#where-a-new-artifact-goes)), so a path an agent holds stays good.
 - An artifact is in one folder, or in none. Folders go inside folders.
-- The folders live in `folders.json` in your Open Artifacts home (`~/.agents/open-artifacts/`, or
-  `$OPEN_ARTIFACTS_HOME`); each artifact's own record says which folder it is in. Neither is in the artifact's folder,
+- The folders live in `folders.json` in your Open Handoff home (`~/.agents/open-handoff/`, or
+  `$OPEN_HANDOFF_HOME`); each artifact's own record says which folder it is in. Neither is in the artifact's folder,
   so an export or a copy of an artifact carries no folder. (On a site the site keeps them: see [Folders on a
   site](#folders-on-a-site).)
 
@@ -71,7 +71,7 @@ A site's library page has no **Duplicate**.
 Until an artifact has a picture, its card shows a drawing of its type.
 
 - **The first picture is taken for you**, of what the artifact shows when it opens: the first slide, the first artboard,
-  a film's first frame, the top of a doc or a page. Open Artifacts Desktop and the DeepSeek Harness app take it out of
+  a film's first frame, the top of a doc or a page. Open Handoff Desktop and the DeepSeek Harness app take it out of
   sight, without opening the artifact, once it has gone about a minute without a change. A library page in a browser
   takes none.
 - **An artifact with nothing in it gets none**, nor does one that does not open, or a page with only a line or so on it.
@@ -92,7 +92,7 @@ a computer, so every other artifact has the drawing of its type there. Only peop
 Your artifacts start near the top. What you can start is in the **New** menu, and a line of templates sits between the
 two.
 
-- **New**, at the right of the tabs, lists the built-in types (Open Artifacts Desktop groups them by how they start: the
+- **New**, at the right of the tabs, lists the built-in types (Open Handoff Desktop groups them by how they start: the
   ones you write yourself, then the ones an agent builds). Point at a type to read what it makes. Under them
   **Templates** opens a list of the ones you installed and your own, the ones you used last first, ending with
   **Browse templates…** (with none installed, **Browse templates…** is in the menu itself); then come **New folder** and
@@ -144,13 +144,13 @@ its start (as any type may), a form opens.
 
 **On the left is the template:** its picture (its pages turn as you move the pointer across it), the types it makes, its
 version (with **Update to <version>** when there is a newer one: [Updates](custom-types.md#updates)) and license, **Give it** (what to bring), **You get** (what it makes) and **About this template**, which opens its details in place of the form (what you filled in is not kept). Under them, **Or say it in any conversation** is one line to
-paste into any agent's chat instead of using the form, such as `/open-artifacts podcast-digest@open-artifacts <link>`. It follows the
+paste into any agent's chat instead of using the form, such as `/open-handoff podcast-digest@open-handoff <link>`. It follows the
 form as you fill it in, and leaves files behind: attach them in the chat.
 
 **On the right is what it takes to start:** your material (paste a link or text, or add files such as a PDF: drop them, paste them or pick them), **What to make** when
 the template offers several (defaulting to **Auto** so the agent decides unless you pick one), the **Language**, and
 **Anything else** for what you want in your own words. Optional choices wait under **More options** (defaulting to
-**Auto** unless you pin one down; so does **Make it as**, for a template that makes more than one kind of artifact), alongside the remembered **Include Open Artifacts template attribution and repo links**
+**Auto** unless you pin one down; so does **Make it as**, for a template that makes more than one kind of artifact), alongside the remembered **Include Open Handoff template attribution and repo links**
 toggle (synced with **Settings → Types** and `templateAttribution` in `settings.json`; unchecking it remembers the
 preference across templates and conversations, and adds an omit line to copied prompts). **What the agent is given**, closed, is one prompt carrying only what you filled in
 or selected—options left on **Auto** are omitted so the agent judges for itself. It changes as you type, and the agent
@@ -167,14 +167,14 @@ you to do:
 | --- | --- |
 | **Conversations already open** | Nothing more. The conversation takes the work when you press **Start**; a busy one, when it is done with what it is on. |
 | **New conversation, starts by itself** | Nothing more. For an app that lists its models, pick the model and the reasoning effort beside it. |
-| **New conversation, filled in for you** | Press Return there once. Open Artifacts opens the app with the message typed in: Claude Desktop, Claude Code in a terminal, or Codex, when this computer has it. |
+| **New conversation, filled in for you** | Press Return there once. Open Handoff opens the app with the message typed in: Claude Desktop, Claude Code in a terminal, or Codex, when this computer has it. |
 | **Any other app** (**Copy prompt**) | Paste it into any agent's conversation. The button turns to **Copy**. |
 
 Whichever you pick, the artifact is made first, with your files in its `sources/` folder and the prompt as its first
 request, so what you filled in is kept. The next form opens on the choice you made last. An open conversation is never
 picked for you: it may be in the middle of something else.
 
-An app to press Return in needs the Open Artifacts plugin. One that doesn't seem to have it says **Needs the plugin
+An app to press Return in needs the Open Handoff plugin. One that doesn't seem to have it says **Needs the plugin
 first** in the menu and links to how to add it. You can still pick it, but the form never does so for you.
 
 When an app was opened with the message typed in, the artifact's page waits for it, and changes by itself once the agent
@@ -184,7 +184,7 @@ takes over. Until then it can open the app again, give the work to another agent
 conversation** hands the work to the agent you are talking to. If the app does not take the message, the panel shows
 the words to copy.
 
-Open Artifacts Desktop and DeepSeek Harness have two buttons in place of **Hand to**. **Copy prompt** copies the prompt
+Open Handoff Desktop and DeepSeek Harness have two buttons in place of **Hand to**. **Copy prompt** copies the prompt
 and makes nothing; it never waits for a required field, as the prompt has the agent ask you for what is missing.
 **Start** makes the artifact: Desktop opens it, and you hand it to an agent from its page; DeepSeek Harness opens a new
 session for it.
@@ -236,7 +236,7 @@ repository. See [Templates: make, share and install](templates.md).
 When the page is narrower than 600 pixels, as in an agent app's side panel, it lays itself out for the panel. It goes
 by its own width, so it changes back as soon as it is wider again.
 
-- **The bar:** **Open Artifacts**, search and settings. There are no tabs. Desktop has no search button there (its
+- **The bar:** **Open Handoff**, search and settings. There are no tabs. Desktop has no search button there (its
   sidebar has the search), and a site's home page keeps its own buttons.
 - **Make something new:** four built-in types as chips (the ones you make most, in their usual order; Docs, Slides,
   Sheets and Design to begin with), and **More…**, which opens the whole **New** menu: every type and your installed
@@ -386,7 +386,7 @@ Past a limit the page says so and creates or moves nothing.
 
 ## Where it works
 
-- **The daemon's home page** in a browser, **Open Artifacts Desktop** and **DeepSeek Harness** show the same page, with
+- **The daemon's home page** in a browser, **Open Handoff Desktop** and **DeepSeek Harness** show the same page, with
   the same folders: they read the one `folders.json`.
 - Making something with **New** on a folder's page files it in that folder. On the home page and in Desktop the app makes the
   artifact itself; in DeepSeek Harness the agent makes it, and the prompt it gets names the folder.
@@ -415,12 +415,12 @@ A folder of your computer's library can carry more than a name. Each of these is
   An agent needs [full access](settings.md#agent-permissions) to set `auto`.
 
 ```bash
-open-artifacts folder create "Q3 review" --description "Numbers and the deck" --project .   # this project's artifacts
-open-artifacts folder create "Spike" --session <id> --harness claude-code --follow auto
-open-artifacts folder describe <id> "What it is for"     # empty text clears it
-open-artifacts folder home <id> <artifact>               # or: none
-open-artifacts folder follow <id> off|suggest|auto
-open-artifacts folder suggestions <id>                    # folder dismiss <id> <artifact>… passes over them
+open-handoff folder create "Q3 review" --description "Numbers and the deck" --project .   # this project's artifacts
+open-handoff folder create "Spike" --session <id> --harness claude-code --follow auto
+open-handoff folder describe <id> "What it is for"     # empty text clears it
+open-handoff folder home <id> <artifact>               # or: none
+open-handoff folder follow <id> off|suggest|auto
+open-handoff folder suggestions <id>                    # folder dismiss <id> <artifact>… passes over them
 ```
 
 On the library page:
@@ -479,14 +479,14 @@ A site that does not take folders says so (`folders_unsupported`) and nothing is
 [Allow sharing or Full access](settings.md#agent-permissions) to share a folder, update it or stop sharing it.
 
 ```bash
-open-artifacts folder share <id> --site <site>             # says what goes, then asks; --yes skips the question
-open-artifacts folder share <id> --site <site> --sync live --access link --role viewer
-open-artifacts folder share <id> --update                   # send what changed since
-open-artifacts folder share <id> --auto on|off              # automatic updates
-open-artifacts folder share <id> --exclude <artifact|folder>… [--site <site>]   # keep it here, leave it out there
-open-artifacts folder share <id> --include <artifact|folder>…
-open-artifacts folder share <id> --status [--fresh]
-open-artifacts folder share <id> --stop --site <site>
+open-handoff folder share <id> --site <site>             # says what goes, then asks; --yes skips the question
+open-handoff folder share <id> --site <site> --sync live --access link --role viewer
+open-handoff folder share <id> --update                   # send what changed since
+open-handoff folder share <id> --auto on|off              # automatic updates
+open-handoff folder share <id> --exclude <artifact|folder>… [--site <site>]   # keep it here, leave it out there
+open-handoff folder share <id> --include <artifact|folder>…
+open-handoff folder share <id> --status [--fresh]
+open-handoff folder share <id> --stop --site <site>
 ```
 
 - **What changed.** A shared folder is **behind** when its name, description, home page, tree or one of its artifacts
@@ -500,7 +500,7 @@ open-artifacts folder share <id> --stop --site <site>
 - **Leaving something out.** `--exclude` keeps an artifact or a subfolder in the folder here and out of the folder's
   share on that site, from the next send.
 - **An artifact's own Share panel** names the shared folders it is in ("In the folder …", which opens the folder here),
-  and its **Copy link** copies its own link. Stopping its share (**Stop everywhere**, or `open-artifacts share <id>
+  and its **Copy link** copies its own link. Stopping its share (**Stop everywhere**, or `open-handoff share <id>
   --stop`) stops it everywhere on that site: the folders' shares there leave it out from then on. See [An artifact in a
   shared folder](sharing.md#an-artifact-in-a-shared-folder).
 - **Taken down by the share service**, an artifact is left out of the folder's snapshot share there; restored with its
@@ -544,8 +544,8 @@ leaves a shared folder asks first: it names the sites and says, for each, whethe
 folder there. On the command line:
 
 ```bash
-open-artifacts folder move <artifact|folder> <folder>|top            # asks at the terminal
-open-artifacts folder move <artifact|folder> <folder> --yes           # moved, and what joins is sent now
+open-handoff folder move <artifact|folder> <folder>|top            # asks at the terminal
+open-handoff folder move <artifact|folder> <folder> --yes           # moved, and what joins is sent now
 ```
 
 - What leaves a shared folder is taken off its site at once (an artifact shared only through it ends there; one you
@@ -557,7 +557,7 @@ open-artifacts folder move <artifact|folder> <folder> --yes           # moved, a
 - An artifact in the **trash** leaves every shared copy. Restoring it adds it back. If a folder is already sending when
   you move or restore an artifact, the change goes in a follow-up send.
 - A folder that is shared, or holds a shared folder, cannot be deleted (`folder_shared`): stop its share first
-  (`open-artifacts folder share <id> --stop --site <site>`).
+  (`open-handoff folder share <id> --stop --site <site>`).
 
 On the library page the question is a dialog: **Move and share** moves and sends now, and **Cancel** moves nothing. **Delete** of a shared folder says it is shared and opens its
 sharing instead.
@@ -565,12 +565,12 @@ sharing instead.
 ## The command line
 
 ```bash
-open-artifacts folder list                                # every folder, as a tree
-open-artifacts folder show <id>                           # its artifacts, subfolders, shares and suggestions
-open-artifacts folder create <name> [--in <folder>] [<artifact>…]
-open-artifacts folder rename <id> <name>
-open-artifacts folder move <artifact|folder> <folder>|top
-open-artifacts folder delete <id> [--up]                  # --up: what it holds moves up a level
+open-handoff folder list                                # every folder, as a tree
+open-handoff folder show <id>                           # its artifacts, subfolders, shares and suggestions
+open-handoff folder create <name> [--in <folder>] [<artifact>…]
+open-handoff folder rename <id> <name>
+open-handoff folder move <artifact|folder> <folder>|top
+open-handoff folder delete <id> [--up]                  # --up: what it holds moves up a level
 ```
 
 Each takes `--json`.
@@ -751,8 +751,8 @@ or `top`; `from` makes it move only if the artifact is still where the agent thi
 named or whose page you made it from with `Artifact {action: "publish", type_url, title, library_folder}`. This is
 not where the files go (that is `folder`), and a folder that does not exist is refused before anything is made or
 moved. On a site the same calls work, with the limits above. Arranging (making, moving, renaming, describing folders) goes through
-`open-artifacts folder …` or the daemon's Library API (`folders`, `folders.create`, `folders.update`, `folders.delete`,
+`open-handoff folder …` or the daemon's Library API (`folders`, `folders.create`, `folders.update`, `folders.delete`,
 `folders.move`, `folders.suggestions`, and `folderId` of `artifacts.create`). An agent needs sharing or full access to change a
 folder share, including what it leaves out. `follow auto` requires full access. Moving an artifact into a shared
-folder still leaves it waiting for the next explicit update. See [How agents use Open Artifacts](agent-guide.md)
+folder still leaves it waiting for the next explicit update. See [How agents use Open Handoff](agent-guide.md)
 and the [Harness API](spec/harness-api.md#library-folders).

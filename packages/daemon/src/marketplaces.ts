@@ -1,5 +1,5 @@
 /**
- * Marketplaces on this computer: `open-artifacts marketplace add | list | update | remove`, `types search`,
+ * Marketplaces on this computer: `open-handoff marketplace add | list | update | remove`, `types search`,
  * `types install <slug>@<marketplace>`, and the `marketplaces*` routes of the home page's Templates.
  *
  * A marketplace is an index file (`marketplace.json`, protocol `marketplace.ts`) in a GitHub repository, at an
@@ -13,7 +13,7 @@
  * for an entry without a lock, the list of files (`GET {api}/repos/<o>/<r>/git/trees/<commit>?recursive=1`). The API
  * answers a network about 60 times an hour without signing in, shared by everyone on it: when it refuses to name the
  * commit, the repository's branches and tags as git lists them do (`GET {git}/<o>/<r>.git/info/refs`), which that limit
- * does not count. `OPEN_ARTIFACTS_GITHUB_API`, `OPEN_ARTIFACTS_GITHUB_RAW` and `OPEN_ARTIFACTS_GITHUB_GIT` move the three
+ * does not count. `OPEN_HANDOFF_GITHUB_API`, `OPEN_HANDOFF_GITHUB_RAW` and `OPEN_HANDOFF_GITHUB_GIT` move the three
  * (tests point them at this computer). The first list of the official marketplace has one more way: when GitHub does not
  * give it at all, the copy our website has (`officialCopy`); the files still come from GitHub, checked against its lock.
  *
@@ -23,7 +23,7 @@
  *
  * Everything a marketplace sends is someone else's: fetched over `https://` only (plain `http://` only from this
  * computer), without cookies or credentials, with limits on size and time; its words are cut and kept as plain text.
- * What was read is kept under `<OPEN_ARTIFACTS_HOME>/marketplaces/<name>/` (its entries, its state, the pictures the
+ * What was read is kept under `<OPEN_HANDOFF_HOME>/marketplaces/<name>/` (its entries, its state, the pictures the
  * gallery asked for), so the gallery and quickstart read it without the network. The daemon reads nothing on a timer:
  * only when the person adds, updates or opens a marketplace, searches it, installs from it, or, while the official one's
  * list is old, is shown the home page or Templates (the page asks for it) or has an agent use one of its templates
@@ -36,76 +36,9 @@
 import { createHash } from 'node:crypto';
 import { existsSync, lstatSync, readFileSync, realpathSync, rmSync, statSync } from 'node:fs';
 import { isAbsolute, join, relative, resolve, sep } from 'node:path';
-import {
-  BUILTIN_TYPE_IDS,
-  LIBRARY_ROUTES,
-  MARKETPLACE_ALT_DIR,
-  MARKETPLACE_ERROR_REASONS,
-  MARKETPLACE_FILE,
-  MARKETPLACE_LIMITS,
-  MARKETPLACE_LOCK_FILE,
-  MARKETPLACE_NAME,
-  MARKET_STALE_MS,
-  SIGNED_LIST_FILE,
-  SIGNED_LIST_LIMITS,
-  OFFICIAL_LIST_PATH,
-  OFFICIAL_MARKETPLACE,
-  OpenArtifactsError,
-  PREVIEW_EXTENSIONS,
-  TYPE_ID,
-  TYPE_PACKAGE_LIMITS,
-  adoptLegacyManifest,
-  catalogLine,
-  entryKey,
-  exactMatch,
-  freeMarketplaceName,
-  galleryOf,
-  inputsOf,
-  isLoopbackHostName,
-  isTemplateManifest,
-  marketplaceInstallSource,
-  marketplaceSourceText,
-  networkOrigins,
-  normalizeIntent,
-  packagePathProblem,
-  parseEntryKey,
-  parseMarketplaceSource,
-  readStaticDeclaration,
-  startPromptsOf,
-  templateBases,
-  templateI18nOf,
-  textWidth,
-  type ArtifactTypeManifest,
-  type GalleryEntry,
-  type InstalledTypeEntry,
-  type ManifestAuthor,
-  type ManifestI18n,
-  type MarketplaceAddPreview,
-  type MarketplaceAddResponse,
-  type MarketplaceEntriesResponse,
-  type MarketplaceEntryRef,
-  type MarketplaceErrorCode,
-  type MarketplaceErrorReason,
-  type MarketplaceIndex,
-  type MarketplaceLock,
-  type MarketplaceLockEntry,
-  type MarketplaceLockFile,
-  type MarketplaceSearchResponse,
-  type MarketplaceSetting,
-  type MarketplaceSource,
-  type MarketplacesResponse,
-  type MarketplaceView,
-  type OpenArtifactsSettings,
-  type SignedListPayload,
-  type QuickstartCandidate,
-  type TypeScope,
-  githubTypeSourceText,
-  type GithubTypeSource,
-  hostTitle,
-  type HostRefusal,
-} from '@openartifactsai/protocol';
-import { checkTypePackage, type CheckedTypePackage } from '@openartifactsai/server-sdk/type-package';
-import { unpackZipFile, zipBytes } from '@openartifactsai/server-sdk/zip';
+import { BUILTIN_TYPE_IDS, LIBRARY_ROUTES, MARKETPLACE_ALT_DIR, MARKETPLACE_ERROR_REASONS, MARKETPLACE_FILE, MARKETPLACE_LIMITS, MARKETPLACE_LOCK_FILE, MARKETPLACE_NAME, MARKET_STALE_MS, SIGNED_LIST_FILE, SIGNED_LIST_LIMITS, OFFICIAL_LIST_PATH, OFFICIAL_MARKETPLACE, OpenHandoffError, PREVIEW_EXTENSIONS, TYPE_ID, TYPE_PACKAGE_LIMITS, catalogLine, entryKey, exactMatch, freeMarketplaceName, galleryOf, inputsOf, isLoopbackHostName, isTemplateManifest, marketplaceInstallSource, marketplaceSourceText, networkOrigins, normalizeIntent, packagePathProblem, parseEntryKey, parseMarketplaceSource, readStaticDeclaration, startPromptsOf, templateBases, templateI18nOf, textWidth, type ArtifactTypeManifest, type GalleryEntry, type InstalledTypeEntry, type ManifestAuthor, type ManifestI18n, type MarketplaceAddPreview, type MarketplaceAddResponse, type MarketplaceEntriesResponse, type MarketplaceEntryRef, type MarketplaceErrorCode, type MarketplaceErrorReason, type MarketplaceIndex, type MarketplaceLock, type MarketplaceLockEntry, type MarketplaceLockFile, type MarketplaceSearchResponse, type MarketplaceSetting, type MarketplaceSource, type MarketplacesResponse, type MarketplaceView, type OpenHandoffSettings, type SignedListPayload, type QuickstartCandidate, type TypeScope, githubTypeSourceText, type GithubTypeSource, hostTitle, type HostRefusal } from '@openhandoff/protocol';
+import { checkTypePackage, type CheckedTypePackage } from '@openhandoff/server-sdk/type-package';
+import { unpackZipFile, zipBytes } from '@openhandoff/server-sdk/zip';
 import { agentInstallMarketplaces, bringsCode, currentHost, isHostMarketplace, offeredStarters, refusalHere, sameSourceOnly, templateHere } from './embedding-host.ts';
 import { expandHome, files, readJson, writeFileAtomic, writeJson } from './paths.ts';
 import { checkSignedList, isOfficialKey, isOfficialSource, keepSignedList, listDigest, officialListSigned, officialState, olderThanSeen, withdrawnVersion } from './official-list.ts';
@@ -119,16 +52,16 @@ import { within } from './wait.ts';
 
 // ---- where GitHub is, limits ----------------------------------------------------------------------------------------
 
-/** GitHub's API, or `OPEN_ARTIFACTS_GITHUB_API`. */
-export const githubApi = (): string => (process.env.OPEN_ARTIFACTS_GITHUB_API || 'https://api.github.com').replace(/\/+$/, '');
-/** GitHub's raw files, or `OPEN_ARTIFACTS_GITHUB_RAW`. */
-export const githubRaw = (): string => (process.env.OPEN_ARTIFACTS_GITHUB_RAW || 'https://raw.githubusercontent.com').replace(/\/+$/, '');
+/** GitHub's API, or `OPEN_HANDOFF_GITHUB_API`. */
+export const githubApi = (): string => (process.env.OPEN_HANDOFF_GITHUB_API || 'https://api.github.com').replace(/\/+$/, '');
+/** GitHub's raw files, or `OPEN_HANDOFF_GITHUB_RAW`. */
+export const githubRaw = (): string => (process.env.OPEN_HANDOFF_GITHUB_RAW || 'https://raw.githubusercontent.com').replace(/\/+$/, '');
 /**
- * Where GitHub's repositories are read as git reads them, or `OPEN_ARTIFACTS_GITHUB_GIT`. Null when the API or the raw
+ * Where GitHub's repositories are read as git reads them, or `OPEN_HANDOFF_GITHUB_GIT`. Null when the API or the raw
  * files were moved and this was not: a daemon pointed at a mirror (or a test's stand-in) asks the real GitHub nothing.
  */
 export const githubGit = (): string | null => {
-  const { OPEN_ARTIFACTS_GITHUB_GIT: git, OPEN_ARTIFACTS_GITHUB_API: api, OPEN_ARTIFACTS_GITHUB_RAW: raw } = process.env;
+  const { OPEN_HANDOFF_GITHUB_GIT: git, OPEN_HANDOFF_GITHUB_API: api, OPEN_HANDOFF_GITHUB_RAW: raw } = process.env;
   return git ? git.replace(/\/+$/, '') : api || raw ? null : 'https://github.com';
 };
 
@@ -160,7 +93,7 @@ export const DIRECT_CATALOG_BUDGET = 2400;
 
 /** What quickstart says beside official `available` entries. */
 export const OFFICIAL_AVAILABLE_NOTE =
-  'These official marketplace templates are not installed yet. To install and use one automatically, call Artifact {action: "quickstart", type: "<entry>"} or Artifact {action: "publish", type_url: "open-artifacts://type/<entry>", title}. Otherwise choose from catalog.';
+  'These official marketplace templates are not installed yet. To install and use one automatically, call Artifact {action: "quickstart", type: "<entry>"} or Artifact {action: "publish", type_url: "open-handoff://type/<entry>", title}. Otherwise choose from catalog.';
 
 // ---- someone else's words -------------------------------------------------------------------------------------------
 
@@ -199,17 +132,17 @@ const isObject = (value: unknown): value is Record<string, unknown> => !!value &
 const encodePath = (path: string): string => path.split('/').map(encodeURIComponent).join('/');
 
 /** A marketplace's failure: its stable code beside the words ({@link MarketplaceErrorCode}). */
-function failure(code: MarketplaceErrorCode, message: string, fix?: string | null): OpenArtifactsError {
-  return new OpenArtifactsError(code, message, { ...(fix ? { fix } : {}), status: code === 'not_found' ? 404 : code === 'conflict' ? 409 : code === 'unreachable' || code === 'timeout' ? 502 : 400 });
+function failure(code: MarketplaceErrorCode, message: string, fix?: string | null): OpenHandoffError {
+  return new OpenHandoffError(code, message, { ...(fix ? { fix } : {}), status: code === 'not_found' ? 404 : code === 'conflict' ? 409 : code === 'unreachable' || code === 'timeout' ? 502 : 400 });
 }
 
 /** A file larger than it may be (or than its lock lists): an `invalid` failure that says so. */
-function tooLarge(message: string): OpenArtifactsError {
+function tooLarge(message: string): OpenHandoffError {
   return Object.assign(failure('invalid', message), { tooLarge: true });
 }
 
 /** A `not_found` that says which thing is not there ({@link MarketplaceErrorReason}): the index, or the source itself. */
-function missing(reason: MarketplaceErrorReason, message: string, fix?: string): OpenArtifactsError {
+function missing(reason: MarketplaceErrorReason, message: string, fix?: string): OpenHandoffError {
   return Object.assign(failure('not_found', message, fix), { reason });
 }
 
@@ -237,17 +170,17 @@ function allowedUrl(address: string): URL {
   try {
     url = new URL(address);
   } catch {
-    throw new OpenArtifactsError('invalid_argument', `${address} is not an address.`);
+    throw new OpenHandoffError('invalid_argument', `${address} is not an address.`);
   }
-  if (url.username || url.password) throw new OpenArtifactsError('invalid_argument', `${address} carries a user name or password: a marketplace is read without credentials.`);
+  if (url.username || url.password) throw new OpenHandoffError('invalid_argument', `${address} carries a user name or password: a marketplace is read without credentials.`);
   if (url.protocol === 'https:') return url;
   if (url.protocol === 'http:' && isLoopbackHostName(url.hostname)) return url;
-  throw new OpenArtifactsError('invalid_argument', `${address}: a marketplace is read over https:// (plain http:// only from this computer).`);
+  throw new OpenHandoffError('invalid_argument', `${address}: a marketplace is read over https:// (plain http:// only from this computer).`);
 }
 
 /**
  * The bytes at `address`, or null when it answers 404 or 410: `https:` only (plain `http:` only to this computer),
- * redirects followed only to the same scheme (and the same origin, where the app that carries Open Artifacts keeps
+ * redirects followed only to the same scheme (and the same origin, where the app that carries Open Handoff keeps
  * marketplaces to one source: {@link sameSourceOnly}), no cookies or credentials, at most `maxBytes`, and
  * {@link MARKETPLACE_FETCH_MS} for all of it.
  */
@@ -300,7 +233,7 @@ export async function fetchLimited(address: string, o: { maxBytes: number; accep
       return Buffer.concat(chunks);
     }
   } catch (error) {
-    if (error instanceof OpenArtifactsError) throw error;
+    if (error instanceof OpenHandoffError) throw error;
     const name = (error as Error)?.name;
     if (name === 'TimeoutError' || name === 'AbortError') throw failure('timeout', `${address} did not answer within ${timeoutMs / 1000} s.`);
     throw failure('unreachable', `${address} could not be reached (${(error as Error)?.cause ? String(((error as Error).cause as Error)?.message ?? (error as Error).cause) : messageOf(error)}).`);
@@ -411,7 +344,7 @@ export function githubPlace(repo: string, commit: string, root?: string): Place 
     const body = parseJson(bytes, where);
     if (!isObject(body) || !Array.isArray(body.tree)) throw failure('invalid', `GitHub's list of ${where} is not a tree.`);
     if (body.truncated === true) {
-      throw failure('invalid', `${repo} has too many files for GitHub to list at once.`, 'Its publisher adds marketplace.lock.json (open-artifacts marketplace build): then each entry lists its own files.');
+      throw failure('invalid', `${repo} has too many files for GitHub to list at once.`, 'Its publisher adds marketplace.lock.json (open-handoff marketplace build): then each entry lists its own files.');
     }
     return body.tree.filter(isObject).map((t) => ({ path: String(t.path ?? ''), type: String(t.type ?? ''), mode: String(t.mode ?? ''), size: Number(t.size ?? 0) || 0 }));
   };
@@ -588,7 +521,7 @@ export function lockEntryOf(
   o: { capabilities: readonly string[]; paths: readonly string[] | null; files?: MarketplaceLockFile[]; digest?: string },
 ): MarketplaceLockEntry {
   if (!isObject(raw)) throw failure('invalid', 'Its artifact-type.json is not a JSON object.');
-  const m = adoptLegacyManifest(raw as ArtifactTypeManifest & Record<string, unknown>);
+  const m = raw as ArtifactTypeManifest & Record<string, unknown>;
   const slug = typeof m.slug === 'string' ? m.slug : '';
   if (!TYPE_ID.test(slug)) throw failure('invalid', `Its "slug" ${JSON.stringify(m.slug)} is not a type id.`);
   const uid = typeof m.uid === 'string' ? m.uid.trim() : '';
@@ -669,7 +602,7 @@ function lockedEntryOf(raw: unknown): MarketplaceLockEntry | null {
     inputs: raw.inputs,
     templates: raw.templates,
     i18n: raw.i18n,
-    openArtifacts: { network: raw.network },
+    openHandoff: { network: raw.network },
   };
   try {
     return lockEntryOf(ref, manifest, {
@@ -715,7 +648,7 @@ export function declaredCapabilities(html: Buffer | null): string[] {
 export async function loadPackageEntry(where: Extract<EntryWhere, { kind: 'package' }>): Promise<{ bytes: Uint8Array; pkg: CheckedTypePackage }> {
   const bytes = await fetchTypePackage(where.url, { maxBytes: PACKAGE_DOWNLOAD_MAX });
   const got = sha256(bytes);
-  if (got !== where.sha256) throw new OpenArtifactsError('checksum_mismatch', `${where.url} is not the package its marketplace lists: its sha256 is ${got}, not ${where.sha256}.`);
+  if (got !== where.sha256) throw new OpenHandoffError('checksum_mismatch', `${where.url} is not the package its marketplace lists: its sha256 is ${got}, not ${where.sha256}.`);
   return { bytes, pkg: await checkTypePackage(bytes, where.url) };
 }
 
@@ -847,8 +780,8 @@ export interface FetchedMarketplace {
 }
 
 /** A failure to take the official list as signed. What was read and installed before stays as it is. */
-const unsigned = (why: string): OpenArtifactsError =>
-  failure('signature', `The official template list was not taken: ${why}. Nothing was installed or updated from it.`, 'Templates that are here keep working. Try again later; if it stays, update Open Artifacts.');
+const unsigned = (why: string): OpenHandoffError =>
+  failure('signature', `The official template list was not taken: ${why}. Nothing was installed or updated from it.`, 'Templates that are here keep working. Try again later; if it stays, update Open Handoff.');
 
 /** The signed file `value`, checked: a key of ours signed it, and it is not older than one read here before. */
 function signedList(value: unknown): NonNullable<FetchedMarketplace['signed']> {
@@ -947,12 +880,12 @@ async function fetchSigned(source: Extract<MarketplaceSource, { source: 'github'
 
 /**
  * Where our website's copy of the official list is (`OfficialList`), or null when it is not asked: GitHub was moved and
- * the site was not (a mirror, a test's stand-in), or the app that carries Open Artifacts keeps marketplaces to their own
+ * the site was not (a mirror, a test's stand-in), or the app that carries Open Handoff keeps marketplaces to their own
  * source ({@link sameSourceOnly}).
  */
 export function officialListUrl(): string | null {
-  const { OPEN_ARTIFACTS_OFFICIAL_SITE_URL: site, OPEN_ARTIFACTS_GITHUB_API: api, OPEN_ARTIFACTS_GITHUB_RAW: raw } = process.env;
-  if (sameSourceOnly() || (!site && (api || raw))) return null;
+  const { OPEN_HANDOFF_OFFICIAL_SITE_URL: site, OPEN_HANDOFF_GITHUB_API: api, OPEN_HANDOFF_GITHUB_RAW: raw } = process.env;
+  if (!officialSiteUrl() || sameSourceOnly() || (!site && (api || raw))) return null;
   return `${officialSiteUrl()}${OFFICIAL_LIST_PATH}`;
 }
 
@@ -1076,7 +1009,7 @@ function settingOf(value: unknown): MarketplaceSetting | null {
 }
 
 /** The marketplaces `settings` names, each with its setting (those whose setting is not one are left out). */
-export function configuredMarketplaces(settings: Pick<OpenArtifactsSettings, 'marketplaces'>): Array<{ name: string; setting: MarketplaceSetting }> {
+export function configuredMarketplaces(settings: Pick<OpenHandoffSettings, 'marketplaces'>): Array<{ name: string; setting: MarketplaceSetting }> {
   const all = isObject(settings.marketplaces) ? settings.marketplaces : {};
   const out: Array<{ name: string; setting: MarketplaceSetting }> = [];
   for (const [name, value] of Object.entries(all)) {
@@ -1090,7 +1023,7 @@ export function configuredMarketplaces(settings: Pick<OpenArtifactsSettings, 'ma
  * Whether `source` may be used here: always, unless `allowedMarketplaces` is set; then only a source it names as
  * {@link marketplaceSourceText} writes it (a GitHub one with or without its `#ref`).
  */
-export function marketplaceAllowed(settings: Pick<OpenArtifactsSettings, 'allowedMarketplaces'>, source: MarketplaceSource): boolean {
+export function marketplaceAllowed(settings: Pick<OpenHandoffSettings, 'allowedMarketplaces'>, source: MarketplaceSource): boolean {
   const list = settings.allowedMarketplaces;
   if (!Array.isArray(list)) return true;
   const text = marketplaceSourceText(source);
@@ -1116,7 +1049,7 @@ export function isOfficial(name: string, source: MarketplaceSource): boolean {
 }
 
 /** Whether the genuine official marketplace is configured in `settings` and allowed by `allowedMarketplaces`. */
-export function officialMarketplaceAllowed(settings: Pick<OpenArtifactsSettings, 'marketplaces' | 'allowedMarketplaces'>): boolean {
+export function officialMarketplaceAllowed(settings: Pick<OpenHandoffSettings, 'marketplaces' | 'allowedMarketplaces'>): boolean {
   const found = configuredMarketplaces(settings).find((m) => m.name === OFFICIAL_MARKETPLACE.name);
   return !!found && isOfficial(found.name, found.setting.source) && marketplaceAllowed(settings, found.setting.source);
 }
@@ -1127,7 +1060,7 @@ const withoutHost = (marketplaces: unknown): Record<string, MarketplaceSetting> 
 
 /** A name a marketplace may be added under ({@link MARKETPLACE_NAME}), or why not. */
 function nameToAdd(name: string): string {
-  if (!MARKETPLACE_NAME.test(name)) throw new OpenArtifactsError('invalid_argument', `${JSON.stringify(name)} cannot name a marketplace: lower-case letters, digits and "-", at most 40.`);
+  if (!MARKETPLACE_NAME.test(name)) throw new OpenHandoffError('invalid_argument', `${JSON.stringify(name)} cannot name a marketplace: lower-case letters, digits and "-", at most 40.`);
   return name;
 }
 
@@ -1238,13 +1171,13 @@ export function availableFields(available: readonly AvailableEntry[], way: Insta
   else {
     const rest =
       way === 'install'
-        ? `Install ${one} only if the person explicitly requests that installation (open-artifacts types install <entry>).`
+        ? `Install ${one} only if the person explicitly requests that installation (open-handoff types install <entry>).`
         : way === 'ask'
           ? `To use ${one}, pass its entry as type_url to publish: the app then asks the person whether to install it.`
           : personStep(
               'templates',
               direct.length ? 'install the others' : 'install one',
-              `${direct.length ? `For ${one}` : 'To use one'}, ask the person to install it from Templates on the home page (or with open-artifacts types install <entry> in their own terminal); you cannot install it.`,
+              `${direct.length ? `For ${one}` : 'To use one'}, ask the person to install it from Templates on the home page (or with open-handoff types install <entry> in their own terminal); you cannot install it.`,
             );
     note = `${intro} ${direct.length ? auto : ''}${rest} Otherwise choose from catalog.`;
   }
@@ -1276,7 +1209,7 @@ export interface EntryPackage {
 /** What {@link Marketplaces} is made with. */
 export interface MarketplacesOptions {
   /** Reads the settings in effect (default: from disk). */
-  settings?: () => OpenArtifactsSettings;
+  settings?: () => OpenHandoffSettings;
   /** Called once the settings were written. */
   changed?: () => void;
   /** The types of this computer, for how each entry stands here. */
@@ -1297,16 +1230,16 @@ export class Marketplaces {
     this.o = o;
   }
 
-  private settings(): OpenArtifactsSettings {
+  private settings(): OpenHandoffSettings {
     return this.o.settings?.() ?? loadSettings();
   }
 
   /** `name`'s setting, refused when it is not added here or not allowed. */
   private setting(name: string): MarketplaceSetting {
     const found = configuredMarketplaces(this.settings()).find((m) => m.name === name);
-    if (!found) throw failure('not_found', `No marketplace ${name} here.`, oursOnly('open-artifacts marketplace list shows them; open-artifacts marketplace add <source> adds one.'));
+    if (!found) throw failure('not_found', `No marketplace ${name} here.`, oursOnly('open-handoff marketplace list shows them; open-handoff marketplace add <source> adds one.'));
     if (!marketplaceAllowed(this.settings(), found.setting.source)) {
-      throw new OpenArtifactsError('not_granted', `This computer's settings allow only the marketplaces in allowedMarketplaces: ${name} (${marketplaceSourceText(found.setting.source)}) is not one.`, { status: 403 });
+      throw new OpenHandoffError('not_granted', `This computer's settings allow only the marketplaces in allowedMarketplaces: ${name} (${marketplaceSourceText(found.setting.source)}) is not one.`, { status: 403 });
     }
     return found.setting;
   }
@@ -1411,17 +1344,17 @@ export class Marketplaces {
   async add(input: string, o: { as?: string | null } = {}): Promise<MarketplaceAddResponse> {
     const { source, settings, configured, same } = this.toAdd(input);
     if (same && o.as && o.as !== same.name) {
-      throw failure('conflict', `${marketplaceSourceText(source)} is added already, as ${same.name}.`, oursOnly(`Remove it first (open-artifacts marketplace remove ${same.name}) to add it under another name.`));
+      throw failure('conflict', `${marketplaceSourceText(source)} is added already, as ${same.name}.`, oursOnly(`Remove it first (open-handoff marketplace remove ${same.name}) to add it under another name.`));
     }
     if (same) return this.answer(same.name, await this.refresh(same.name));
     const fetched = await fetchMarketplace(source);
     const name = nameToAdd(o.as || fetched.index.name);
     const holder = nameHolder(name, source, configured);
     if (holder?.official) {
-      throw failure('conflict', `${OFFICIAL_MARKETPLACE.name} is the official marketplace's name: ${marketplaceSourceText(source)} is not it.`, oursOnly(`Add it under another name: open-artifacts marketplace add ${input} --as <name>.`));
+      throw failure('conflict', `${OFFICIAL_MARKETPLACE.name} is the official marketplace's name: ${marketplaceSourceText(source)} is not it.`, oursOnly(`Add it under another name: open-handoff marketplace add ${input} --as <name>.`));
     }
     if (holder) {
-      throw failure('conflict', `A marketplace named ${name} is added already (${holder.by}).`, oursOnly(`Add this one under another name: open-artifacts marketplace add ${input} --as <name>.`));
+      throw failure('conflict', `A marketplace named ${name} is added already (${holder.by}).`, oursOnly(`Add this one under another name: open-handoff marketplace add ${input} --as <name>.`));
     }
     // The host's own are not the person's settings: they come from its file, whatever order they were added in.
     const all = withoutHost(settings.marketplaces);
@@ -1487,25 +1420,25 @@ export class Marketplaces {
    * address one a marketplace may be read at), and refused when `allowedMarketplaces` does not name it; with the
    * settings, the marketplaces added here, and the one of the same source, if any.
    */
-  private toAdd(input: string): { source: MarketplaceSource; settings: OpenArtifactsSettings; configured: Array<{ name: string; setting: MarketplaceSetting }>; same: { name: string; setting: MarketplaceSetting } | undefined } {
+  private toAdd(input: string): { source: MarketplaceSource; settings: OpenHandoffSettings; configured: Array<{ name: string; setting: MarketplaceSetting }>; same: { name: string; setting: MarketplaceSetting } | undefined } {
     const source = parseMarketplaceSource(input);
     if (!source) {
-      throw new OpenArtifactsError('invalid_argument', `${JSON.stringify(input)} is not a marketplace: give owner/repo[/path][#ref], an https:// address of its marketplace.json, or a folder.`);
+      throw new OpenHandoffError('invalid_argument', `${JSON.stringify(input)} is not a marketplace: give owner/repo[/path][#ref], an https:// address of its marketplace.json, or a folder.`);
     }
     if (source.source === 'directory') {
       const path = expandHome(source.path);
-      if (!isAbsolute(path)) throw new OpenArtifactsError('invalid_argument', `${source.path}: a folder is given as an absolute path.`);
+      if (!isAbsolute(path)) throw new OpenHandoffError('invalid_argument', `${source.path}: a folder is given as an absolute path.`);
       source.path = resolve(path);
     }
     if (source.source === 'url') allowedUrl(source.url);
     const settings = this.settings();
     const host = currentHost();
     if (host?.marketplaces?.userAdded === false && !marketplaceAllowed(settings, source)) {
-      throw new OpenArtifactsError('not_granted', `${hostTitle(host)} does not let marketplaces be added.`, { status: 403, fix: 'Use the templates it offers.' });
+      throw new OpenHandoffError('not_granted', `${hostTitle(host)} does not let marketplaces be added.`, { status: 403, fix: 'Use the templates it offers.' });
     }
     if (!marketplaceAllowed(settings, source)) {
       const allowed = (settings.allowedMarketplaces ?? []).join(', ') || 'none';
-      throw new OpenArtifactsError('not_granted', `This computer's settings allow only the marketplaces in allowedMarketplaces (${allowed}): ${marketplaceSourceText(source)} is not one.`, {
+      throw new OpenHandoffError('not_granted', `This computer's settings allow only the marketplaces in allowedMarketplaces (${allowed}): ${marketplaceSourceText(source)} is not one.`, {
         status: 403,
         fix: "Ask whoever manages this computer's settings.json to add it to allowedMarketplaces.",
       });
@@ -1523,9 +1456,9 @@ export class Marketplaces {
   /** `marketplace remove <name>`: out of the settings, its cache gone. The types installed from it stay (named in the answer). */
   remove(name: string): { removed: string; installed: string[] } {
     const settings = this.settings();
-    if (isHostMarketplace(name)) throw new OpenArtifactsError('not_granted', `The marketplace ${name} comes with ${hostTitle(currentHost()!)}: it is not removed here.`, { status: 403 });
+    if (isHostMarketplace(name)) throw new OpenHandoffError('not_granted', `The marketplace ${name} comes with ${hostTitle(currentHost()!)}: it is not removed here.`, { status: 403 });
     const all = withoutHost(settings.marketplaces);
-    if (!Object.hasOwn(all, name)) throw failure('not_found', `No marketplace ${name} here.`, oursOnly('open-artifacts marketplace list shows them.'));
+    if (!Object.hasOwn(all, name)) throw failure('not_found', `No marketplace ${name} here.`, oursOnly('open-handoff marketplace list shows them.'));
     delete all[name];
     saveSettings({ marketplaces: all });
     this.o.changed?.();
@@ -1832,7 +1765,7 @@ export class Marketplaces {
    * way to them, for its pictures and its package alike, so the app's {@link sameSourceOnly} is asked here.
    */
   private async entryPlace(name: string, read: CachedRead, entry: CachedEntry): Promise<{ place: Place; packaged?: { bytes: Uint8Array; pkg: CheckedTypePackage } }> {
-    if (isElsewhere(entry.ref) && sameSourceOnly()) throw new OpenArtifactsError('unsupported', entryBlocked(entry)!.reason, { status: 403 });
+    if (isElsewhere(entry.ref) && sameSourceOnly()) throw new OpenHandoffError('unsupported', entryBlocked(entry)!.reason, { status: 403 });
     const where = entryWhere(entry.ref);
     if (where.kind === 'package') {
       const loaded = await loadPackageEntry(where);
@@ -1855,13 +1788,13 @@ export class Marketplaces {
    */
   async entryPackage(key: string, o: { fresh?: boolean } = {}): Promise<EntryPackage> {
     const parsed = parseEntryKey(key);
-    if (!parsed) throw new OpenArtifactsError('invalid_argument', `${JSON.stringify(key)} is not an entry: <slug>@<marketplace>, as open-artifacts types search lists them.`);
+    if (!parsed) throw new OpenHandoffError('invalid_argument', `${JSON.stringify(key)} is not an entry: <slug>@<marketplace>, as open-handoff types search lists them.`);
     const { slug, marketplace: name } = parsed;
     const setting = this.setting(name);
     const read = o.fresh ? await this.refresh(name) : await this.current(name);
     const entry = read.entries.find((e) => e.slug === slug);
     if (!entry) {
-      throw failure('not_found', `${name} has no entry ${slug}${o.fresh ? '' : ' (as last read)'}.`, oursOnly(`open-artifacts types search ${slug} lists what the marketplaces have; open-artifacts marketplace update ${name} reads it again.`));
+      throw failure('not_found', `${name} has no entry ${slug}${o.fresh ? '' : ' (as last read)'}.`, oursOnly(`open-handoff types search ${slug} lists what the marketplaces have; open-handoff marketplace update ${name} reads it again.`));
     }
     const { place, packaged } = await this.entryPlace(name, read, entry);
     let bytes: Uint8Array;
@@ -1911,7 +1844,7 @@ export class Marketplaces {
     const bytes = await place.read(path, MARKETPLACE_LIMITS.imageBytes);
     if (bytes === null) throw failure('not_found', `${place.where(path)} is not there.`);
     const listed = entry.files?.find((f) => f.path === path);
-    if (listed && sha256(bytes) !== listed.sha256) throw new OpenArtifactsError('checksum_mismatch', `${place.where(path)} is not the picture its marketplace's lock lists.`);
+    if (listed && sha256(bytes) !== listed.sha256) throw new OpenHandoffError('checksum_mismatch', `${place.where(path)} is not the picture its marketplace's lock lists.`);
     if (!looksLike(type, bytes)) throw failure('invalid', `${place.where(path)} is not the ${type} its name says.`);
     writeFileAtomic(cached, bytes);
     return { type, bytes };
@@ -2123,7 +2056,7 @@ async function packEntry(place: Place, entry: CachedEntry): Promise<{ bytes: Uin
   else {
     const listed = await place.list('');
     if (listed === null) {
-      throw failure('invalid', `${entry.slug}'s files cannot be listed at an address without a lock.`, "Its publisher adds marketplace.lock.json beside the marketplace's index (open-artifacts marketplace build).");
+      throw failure('invalid', `${entry.slug}'s files cannot be listed at an address without a lock.`, "Its publisher adds marketplace.lock.json beside the marketplace's index (open-handoff marketplace build).");
     }
     const link = listed.find((f) => f.kind !== 'file');
     if (link) throw failure('invalid', `${place.where(link.path)} is a link or not a plain file: a type to share has plain files only.`);
@@ -2144,12 +2077,12 @@ export async function githubTypePackage(source: GithubTypeSource): Promise<{ byt
   const commit = await githubCommit(source.repo, source.ref).catch((error: unknown) => {
     const reason = marketplaceReason(error);
     if (reason === 'no_source') {
-      throw new OpenArtifactsError('not_found', `GitHub has no ${source.repo}${source.ref ? ` at ${source.ref}` : ''}, or it is private: a repository is read without signing in.`, {
+      throw new OpenHandoffError('not_found', `GitHub has no ${source.repo}${source.ref ? ` at ${source.ref}` : ''}, or it is private: a repository is read without signing in.`, {
         status: 404,
         fix: 'Check the address. A private template is exported as a .zip and installed from that file.',
       });
     }
-    if (reason === 'no_index') throw new OpenArtifactsError('not_found', `GitHub's ${source.repo} is empty.`, { status: 404 });
+    if (reason === 'no_index') throw new OpenHandoffError('not_found', `GitHub's ${source.repo} is empty.`, { status: 404 });
     throw error;
   });
   const place = githubPlace(source.repo, commit, source.path);
@@ -2158,13 +2091,13 @@ export async function githubTypePackage(source: GithubTypeSource): Promise<{ byt
     const index = (await place.read(MARKETPLACE_FILE, MARKETPLACE_LIMITS.indexBytes)) ?? (await place.read(`${MARKETPLACE_ALT_DIR}/${MARKETPLACE_FILE}`, MARKETPLACE_LIMITS.indexBytes));
     if (index !== null) {
       const as = marketplaceSourceText({ source: 'github', repo: source.repo, ...(source.path ? { path: source.path } : {}), ...(source.ref ? { ref: source.ref } : {}) });
-      throw new OpenArtifactsError('is_marketplace', `${named} is a marketplace (it has ${MARKETPLACE_FILE}), not one template: add it as a marketplace, then install its templates from it.`, {
+      throw new OpenHandoffError('is_marketplace', `${named} is a marketplace (it has ${MARKETPLACE_FILE}), not one template: add it as a marketplace, then install its templates from it.`, {
         status: 400,
         current: { marketplace: as },
-        fix: personStep('marketplaces', `add ${as}`, `open-artifacts marketplace add ${as}, or Add marketplace in the home page's Templates.`),
+        fix: personStep('marketplaces', `add ${as}`, `open-handoff marketplace add ${as}, or Add marketplace in the home page's Templates.`),
       });
     }
-    throw new OpenArtifactsError('not_found', `${place.where('artifact-type.json')} is not there: ${named} is not a template or a type.`, {
+    throw new OpenHandoffError('not_found', `${place.where('artifact-type.json')} is not there: ${named} is not a template or a type.`, {
       status: 404,
       fix: 'Give the folder that holds its artifact-type.json: owner/repo/path/to/it.',
     });
@@ -2200,9 +2133,9 @@ async function packFiles(place: Place, slug: string, list: Array<{ path: string;
       const f = list[i]!;
       const bad = packagePathProblem(f.path);
       if (bad) throw failure('invalid', `${f.path}: a type to share has no path with ${bad}.`);
-      const mismatch = (): OpenArtifactsError =>
-        new OpenArtifactsError('checksum_mismatch', `${place.where(f.path)} is not the file its marketplace's lock lists (size or sha256): nothing was installed.`, {
-          fix: 'Its publisher runs open-artifacts marketplace build again; then open-artifacts marketplace update reads the new lock.',
+      const mismatch = (): OpenHandoffError =>
+        new OpenHandoffError('checksum_mismatch', `${place.where(f.path)} is not the file its marketplace's lock lists (size or sha256): nothing was installed.`, {
+          fix: 'Its publisher runs open-handoff marketplace build again; then open-handoff marketplace update reads the new lock.',
         });
       // A file larger than its lock lists is not read past that: it is not the file.
       const data = await place.read(f.path, f.sha256 ? f.size : TYPE_PACKAGE_LIMITS.fileBytes).catch((error: unknown) => {
@@ -2218,8 +2151,8 @@ async function packFiles(place: Place, slug: string, list: Array<{ path: string;
   await Promise.all(Array.from({ length: Math.min(FETCHES_AT_ONCE, list.length) }, worker));
   const digest = listingDigest(got.map((f) => ({ path: f.path, sha256: sha256(f.data) })));
   if (entry.digest && entry.digest !== digest) {
-    throw new OpenArtifactsError('checksum_mismatch', `${entry.slug}'s files are not the ones its marketplace's lock lists (their digest differs): nothing was installed.`, {
-      fix: 'Its publisher runs open-artifacts marketplace build again; then open-artifacts marketplace update reads the new lock.',
+    throw new OpenHandoffError('checksum_mismatch', `${entry.slug}'s files are not the ones its marketplace's lock lists (their digest differs): nothing was installed.`, {
+      fix: 'Its publisher runs open-handoff marketplace build again; then open-handoff marketplace update reads the new lock.',
     });
   }
   const bytes = await zipBytes(got.map((f) => ({ name: `${entry.slug}/${f.path}`, file: '', data: f.data, size: f.data.length, mode: 0o644, mtime: PACKED_AT })));

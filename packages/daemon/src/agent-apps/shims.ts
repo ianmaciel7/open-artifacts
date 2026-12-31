@@ -14,7 +14,7 @@
  *
  * A script runs with the shim's own `node.exe` (beside it) when there is one, as the shim does, else with the first
  * `node.exe` on the PATH it is given; flags the shim puts before the script (from the script's `#!`) are kept. Any other
- * `.cmd` (another interpreter, a wrapper someone wrote) is not run: `OPEN_ARTIFACTS_<PROGRAM>_BIN` names the program
+ * `.cmd` (another interpreter, a wrapper someone wrote) is not run: `OPEN_HANDOFF_<PROGRAM>_BIN` names the program
  * itself.
  */
 
@@ -92,7 +92,7 @@ export function shimCommand(file: string, args: readonly string[], env: NodeJS.P
   if (text === null) return { error: `${file} could not be read` };
   const dir = win32.dirname(file);
   const target = shimTarget(text, dir);
-  if (!target) return { error: `${file} is not an npm command shim for a Node.js script or an .exe, so it is not run (no shell is used); name the program it runs with OPEN_ARTIFACTS_<PROGRAM>_BIN` };
+  if (!target) return { error: `${file} is not an npm command shim for a Node.js script or an .exe, so it is not run (no shell is used); name the program it runs with OPEN_HANDOFF_<PROGRAM>_BIN` };
   if (!io.exists(target.path)) return { error: `${file} runs ${target.path}, which is not there` };
   if (target.kind === 'exe') return { file: target.path, args: [...args] };
   const own = win32.join(dir, 'node.exe');

@@ -27,9 +27,9 @@ export interface KeptPlace {
   marks?: PlaceMark[];
 }
 
-const TAB_KEY = tab ? `open-artifacts:scroll:${tab}` : 'open-artifacts:scroll';
+const TAB_KEY = tab ? `open-handoff:scroll:${tab}` : 'open-handoff:scroll';
 /** Where the person last was in this artifact, kept in their browser. */
-const LAST_KEY = named.keep === true && boot.id ? `open-artifacts:last-scroll:${boot.id}` : null;
+const LAST_KEY = named.keep === true && boot.id ? `open-handoff:last-scroll:${boot.id}` : null;
 const SAVE_MS = 150;
 /** The page's first half minute, in which its place is still put right. */
 const SETTLE_MS = 30_000;

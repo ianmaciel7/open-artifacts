@@ -5,9 +5,9 @@
  */
 
 import { uiText } from '../i18n/labels.ts';
-import { announce } from '@openartifactsai/editor-kit';
-import type { DocumentValue } from '@openartifactsai/live-store';
-import { toast } from '@openartifactsai/ui';
+import { announce } from '@openhandoff/editor-kit';
+import type { DocumentValue } from '@openhandoff/live-store';
+import { toast } from '@openhandoff/ui';
 import {
   HAND_TITLES_MODULE,
   LAID_MODULE,
@@ -29,7 +29,7 @@ import {
   trimClipScene,
   type ClipSceneTexts,
   type ClipSplitBlock,
-} from '@openartifactsai/motion-core';
+} from '@openhandoff/motion-core';
 import { pushUndo, type UndoDeclined } from '../engine/undo.ts';
 import { filmSource, writeFilmDocuments, type FilmDocuments } from '../host/live-film.ts';
 import { toastOnce } from '../player/toasts.ts';

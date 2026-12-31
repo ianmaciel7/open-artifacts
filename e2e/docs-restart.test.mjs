@@ -1,5 +1,5 @@
-// A doc left open in the Shell while the daemon restarts, on a real daemon (`open-artifacts daemon run`, from source, a
-// temporary OPEN_ARTIFACTS_HOME on a free port) with the built Docs type, in Chrome.
+// A doc left open in the Shell while the daemon restarts, on a real daemon (`open-handoff daemon run`, from source, a
+// temporary OPEN_HANDOFF_HOME on a free port) with the built Docs type, in Chrome.
 //
 // The restarted daemon starts the Docs server again on its old port. Started again as the same release, it gives the doc
 // its old address: the page says that its edits wait, and saves them once the server is back, by itself.
@@ -16,13 +16,13 @@ import fs from 'node:fs';
 import { createServer } from 'node:net';
 import path from 'node:path';
 import { after, before, describe, it } from 'node:test';
-import { createHarness, readDaemon } from '@openartifactsai/harness-kit';
+import { createHarness, readDaemon } from '@openhandoff/harness-kit';
 import { findChrome, launch } from './lib/browser.mjs';
 import { until } from './lib/http.mjs';
 import { browserOff, removeTmp, repoRoot, skipFor, tmpDir, typePath } from './lib/target.mjs';
 
 const T = { timeout: 120000 };
-const CLI = path.join(repoRoot, 'packages', 'daemon', 'src', 'bin', 'open-artifacts.ts');
+const CLI = path.join(repoRoot, 'packages', 'daemon', 'src', 'bin', 'open-handoff.ts');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 function skip() {
@@ -74,7 +74,7 @@ describe('a doc open in the Shell while the daemon restarts', { skip: skip() }, 
   /** The Docs server's address as the type list shows it. */
   const docsServer = async () => {
     const state = await readDaemon(ctx.home);
-    const listed = await (await fetch(`${state.url}/api/open-artifacts.types`, { headers: { authorization: `Bearer ${state.token}` } })).json();
+    const listed = await (await fetch(`${state.url}/api/open-handoff.types`, { headers: { authorization: `Bearer ${state.token}` } })).json();
     return listed.types.find(t => t.id === 'docs')?.server?.url ?? null;
   };
   /** The doc's first tab as markdown, as its server reads it. */
@@ -114,13 +114,13 @@ describe('a doc open in the Shell while the daemon restarts', { skip: skip() }, 
     fs.cpSync(typePath('docs'), path.join(builtin, 'docs'), { recursive: true });
     ctx.env = {
       ...process.env,
-      OPEN_ARTIFACTS_HOME: ctx.home,
-      OPEN_ARTIFACTS_USER_TYPES: user,
-      OPEN_ARTIFACTS_BUILTIN_TYPES: builtin,
-      OPEN_ARTIFACTS_BROWSER: 'none',
-      OPEN_ARTIFACTS_IDLE_MS: '0',
+      OPEN_HANDOFF_HOME: ctx.home,
+      OPEN_HANDOFF_USER_TYPES: user,
+      OPEN_HANDOFF_BUILTIN_TYPES: builtin,
+      OPEN_HANDOFF_BROWSER: 'none',
+      OPEN_HANDOFF_IDLE_MS: '0',
     };
-    for (const name of ['OPEN_ARTIFACTS_EXTRA_TYPES', 'OPEN_ARTIFACTS_SHELL_DIR', 'OPEN_ARTIFACTS_HOME_DIR', 'OPEN_ARTIFACTS_REMOTE', 'OPEN_ARTIFACTS_REMOTE_TOKEN', 'OPEN_ARTIFACTS_HARNESS', 'OPEN_ARTIFACTS_SESSION', 'OPEN_ARTIFACTS_DAEMON_BIN']) delete ctx.env[name];
+    for (const name of ['OPEN_HANDOFF_EXTRA_TYPES', 'OPEN_HANDOFF_SHELL_DIR', 'OPEN_HANDOFF_HOME_DIR', 'OPEN_HANDOFF_REMOTE', 'OPEN_HANDOFF_REMOTE_TOKEN', 'OPEN_HANDOFF_HARNESS', 'OPEN_HANDOFF_SESSION', 'OPEN_HANDOFF_DAEMON_BIN']) delete ctx.env[name];
     ctx.port = await freePort();
     ctx.kill = () => ctx.daemon?.exitCode === null && ctx.daemon.kill('SIGKILL');
     process.on('exit', ctx.kill);
@@ -137,7 +137,7 @@ describe('a doc open in the Shell while the daemon restarts', { skip: skip() }, 
 
   /** A new doc open in the Shell, and `type`, which types into it. */
   async function openDoc(title) {
-    const made = await call({ action: 'publish', type_url: 'open-artifacts://type/docs', title, open: 'never' });
+    const made = await call({ action: 'publish', type_url: 'open-handoff://type/docs', title, open: 'never' });
     const created = await call({ action: 'call', url: made.url, name: 'create', args: { call: { name: title, doc: { markdown: `# ${title}\n\nWritten before the restart.` } } } });
     assert.equal(created.ok, true, JSON.stringify(created).slice(0, 500));
     const opened = await call({ action: 'open', url: made.url });

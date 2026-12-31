@@ -1,7 +1,7 @@
-import type { ClipSoundUse } from '@openartifactsai/motion-core';
-import { loadFootage } from '@openartifactsai/motion-audio';
-import type { Footage } from '@openartifactsai/motion-audio';
-import { OFFLINE_DATA_ID, fromBase64, readOfflineData } from '@openartifactsai/motion-stage';
+import type { ClipSoundUse } from '@openhandoff/motion-core';
+import { loadFootage } from '@openhandoff/motion-audio';
+import type { Footage } from '@openhandoff/motion-audio';
+import { OFFLINE_DATA_ID, fromBase64, readOfflineData } from '@openhandoff/motion-stage';
 import { alignClipAudio } from '../clip/sound-clock.ts';
 
 /** The standalone page's video files by name: the bytes written into the page, or those of an inline `data:` address. */

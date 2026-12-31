@@ -4,7 +4,7 @@
  * that is a drawing already has no use for them; a page opened elsewhere may.
  */
 
-import { faceOrigin, familyList, isOfficeFont, typedMarkerSigns, type DeckFace, type Run, type Slide, type SlideNode, type StyleMap } from '@openartifactsai/slides-core';
+import { faceOrigin, familyList, isOfficeFont, typedMarkerSigns, type DeckFace, type Run, type Slide, type SlideNode, type StyleMap } from '@openhandoff/slides-core';
 import { faceNamed } from '../../lib/fonts.ts';
 import { officeFontName } from './css.ts';
 

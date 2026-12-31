@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import type { LayerLook, LayerOutline, LayerRow } from '@openartifactsai/motion-stage/protocol';
+import type { LayerLook, LayerOutline, LayerRow } from '@openhandoff/motion-stage/protocol';
 import { handleOwners, movePoint, pointOnFilm, pointsRow, pullsByOutline, pullsOf, roundPull, shownPoints, withPulls, writePulls } from '../src/layers/points.ts';
 
 // A curve from (0,0) to (10,0) with handles (2,5) and (8,5), then a line to (10,10); drawn at twice its size, 100 px in.

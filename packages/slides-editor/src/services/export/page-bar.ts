@@ -21,9 +21,9 @@ export function waysOn(at: { slide: number; slides: number; done: number; steps:
  */
 export function createPageBar(words: PageLabels, turn: (way: -1 | 1) => void) {
   const bar = document.createElement('div');
-  bar.className = 'open-artifacts-bar';
+  bar.className = 'open-handoff-bar';
   const notice = document.createElement('div');
-  notice.className = 'open-artifacts-notice';
+  notice.className = 'open-handoff-notice';
   notice.setAttribute('role', 'alert');
   const place = document.createElement('span');
   place.setAttribute('aria-hidden', 'true');
@@ -50,16 +50,16 @@ export function createPageBar(words: PageLabels, turn: (way: -1 | 1) => void) {
   }
   function hide() {
     clearTimeout(timer);
-    bar.classList.remove('open-artifacts-show');
+    bar.classList.remove('open-handoff-show');
   }
   function show(ms: number) {
     clearTimeout(timer);
-    bar.classList.add('open-artifacts-show');
-    document.body.classList.remove('open-artifacts-idle');
+    bar.classList.add('open-handoff-show');
+    document.body.classList.remove('open-handoff-idle');
     timer = window.setTimeout(() => {
       if (bar.matches(':hover')) return;
       hide();
-      document.body.classList.add('open-artifacts-idle');
+      document.body.classList.add('open-handoff-idle');
     }, ms);
   }
   // What the slide has under the bar stays in reach, unless the bar itself was just used there.
@@ -77,7 +77,7 @@ export function createPageBar(words: PageLabels, turn: (way: -1 | 1) => void) {
     event.preventDefault();
     pressed = true;
   });
-  bar.addEventListener('mouseleave', () => { if (bar.classList.contains('open-artifacts-show')) show(2000); });
+  bar.addEventListener('mouseleave', () => { if (bar.classList.contains('open-handoff-show')) show(2000); });
   document.addEventListener('mousemove', event => {
     if (!event.movementX && !event.movementY) return;
     if (covers(event.clientX, event.clientY)) hide();

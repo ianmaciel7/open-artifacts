@@ -1,6 +1,6 @@
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { AllComments, CommentComposer, CommentPopover, CommentsLayer, ThreadCard, type CardCorner } from '@openartifactsai/editor-kit/react';
+import { AllComments, CommentComposer, CommentPopover, CommentsLayer, ThreadCard, type CardCorner } from '@openhandoff/editor-kit/react';
 import { useToasts } from '../kit/toast.tsx';
 import { watchMarkingGrid } from './annotate.ts';
 import { COMMENT_CARD_WIDTH } from './card-places.ts';

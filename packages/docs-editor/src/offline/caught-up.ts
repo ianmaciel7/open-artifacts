@@ -1,5 +1,5 @@
 /** What others changed while the page was cut off, as the page lists it for a few minutes after: held per tab. */
-import { uiFormat, uiText } from '@openartifactsai/ui/language';
+import { uiFormat, uiText } from '@openhandoff/ui/language';
 import { create } from 'zustand';
 import { quote } from '../suggest/summary.ts';
 import type { Change, Changes, OthersWords } from './changes.ts';

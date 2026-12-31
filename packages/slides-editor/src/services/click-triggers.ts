@@ -6,7 +6,7 @@
  * leave their builds in the usual order.
  */
 
-import { walkNodes, type Slide } from '@openartifactsai/slides-core';
+import { walkNodes, type Slide } from '@openhandoff/slides-core';
 import { buildSteps, type BuildStep } from './present.ts';
 
 /** An element that plays builds when clicked. */

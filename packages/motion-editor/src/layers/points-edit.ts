@@ -1,6 +1,6 @@
 /** Reading and writing the points a person pulls on a shape: what the record holds, or what is being dragged. */
 
-import type { LayerRow } from '@openartifactsai/motion-stage/protocol';
+import type { LayerRow } from '@openhandoff/motion-stage/protocol';
 import { takesEntries } from './entry.ts';
 import { pullsOf, type PointsAt, type Pull, type Pulls, withPulls } from './points.ts';
 import { cancelLive, rowEntry, setLayerProperty, showLayerDrag } from './retouch.ts';

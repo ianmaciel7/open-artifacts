@@ -12,11 +12,11 @@ import {
   type RetouchProperty,
   type RetouchedRecord,
   type RetouchTarget,
-} from '@openartifactsai/motion-core';
+} from '@openhandoff/motion-core';
 
 /** What the stage says of how the film itself draws a thing, as far as entries go (a `LayerLook` or an `AskedLook`). */
 export interface EntryLook {
-  variants?: import('@openartifactsai/motion-stage/protocol').AskedLook['variants'];
+  variants?: import('@openhandoff/motion-stage/protocol').AskedLook['variants'];
   cls: string;
   kin: string | null;
   /** For a g in an svg: what a hide on it is also found by. */

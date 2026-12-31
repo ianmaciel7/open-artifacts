@@ -15,9 +15,9 @@ import type {
   SampleCapability,
   ShellConnection,
   Viewer,
-} from '@openartifactsai/runtime';
-import { connectHost, sessionSlot, type RoleAbilities } from '@openartifactsai/editor-kit';
-import { uiText } from '@openartifactsai/ui/language';
+} from '@openhandoff/runtime';
+import { connectHost, sessionSlot, type RoleAbilities } from '@openhandoff/editor-kit';
+import { uiText } from '@openhandoff/ui/language';
 
 export interface Session extends RoleAbilities {
   doc: DocCapability;

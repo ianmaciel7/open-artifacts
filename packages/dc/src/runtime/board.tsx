@@ -3,7 +3,7 @@
  * `window.__dc` to the editor. Bundled as the classic script `support.js`.
  */
 
-import { isComposingKey } from '@openartifactsai/ui/keys';
+import { isComposingKey } from '@openhandoff/ui/keys';
 import * as React from 'react';
 import { Component as ReactComponent, type ComponentType, type ErrorInfo, type ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';

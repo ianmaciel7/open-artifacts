@@ -9,7 +9,7 @@
  */
 
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
-import { cachedStrokePath, isWetBrush, type ColorScheme, type StrokeBrush, type StrokeElement, type WetBrush } from '@openartifactsai/whiteboard-core';
+import { cachedStrokePath, isWetBrush, type ColorScheme, type StrokeBrush, type StrokeElement, type WetBrush } from '@openhandoff/whiteboard-core';
 import { LINE_EDGE } from '../lib/line-edges.ts';
 import { inFrameCapture, paintsWet, recordingPreview, wetPreviewFits, wetStrokeKey } from '../lib/wet-strokes.ts';
 import { useDrawingLooks } from '../state/drawing-looks.ts';

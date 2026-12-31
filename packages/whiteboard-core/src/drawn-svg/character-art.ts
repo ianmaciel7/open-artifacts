@@ -1,7 +1,7 @@
 /** A compact cut-paper illustration assembled from a posed skeleton.
  * Keep each feature in the figure's local coordinates. That lets a drawing
  * resize as one layer, with the same line weight as its surroundings. */
-import { wbGeom } from '@openartifactsai/wasm-wb-geom';
+import { wbGeom } from '@openhandoff/wasm-wb-geom';
 import { fabricPaint, hangingCloth } from './fabric.ts';
 import { shortHash } from './refill.ts';
 import { shiftLch } from './look-color.ts';

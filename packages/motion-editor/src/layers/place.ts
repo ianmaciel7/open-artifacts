@@ -4,8 +4,8 @@
  * `per` turns into film pixels.
  */
 
-import { MAX_RETOUCH_MOVE, TALL_BOUNDS, TEXT_ALIGNS, type RetouchProperty } from '@openartifactsai/motion-core';
-import type { LayerPlace, LayerPoint, LayerRow, LayerWrap } from '@openartifactsai/motion-stage/protocol';
+import { MAX_RETOUCH_MOVE, TALL_BOUNDS, TEXT_ALIGNS, type RetouchProperty } from '@openhandoff/motion-core';
+import type { LayerPlace, LayerPoint, LayerRow, LayerWrap } from '@openhandoff/motion-stage/protocol';
 
 export interface FilmSize {
   width: number;

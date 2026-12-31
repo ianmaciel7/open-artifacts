@@ -4,16 +4,16 @@
 
 This page lists every method, notification, event, feature and error of the Harness API, protocol 1. The TypeScript
 types are in `packages/protocol/src/harness.ts` (`AdapterToDaemon`, `DaemonToAdapter`, `HarnessEvent`). For what to do
-with them, start at [Integrating Open Artifacts](../integrating.md).
+with them, start at [Integrating Open Handoff](../integrating.md).
 
 ## Transport
 
 | | |
 | --- | --- |
-| WebSocket | `ws://127.0.0.1:<port>/__harness`, subprotocol `open-artifacts-harness` |
+| WebSocket | `ws://127.0.0.1:<port>/__harness`, subprotocol `open-handoff-harness` |
 | Messages | JSON-RPC 2.0; both sides send requests |
 | Port and token | `<home>/daemon.json` (`port`, `token`, `pid`, `version`) |
-| stdio | `open-artifacts harness --stdio --harness <name>`: the same methods as JSON lines ([other languages](../integrating/non-node.md)) |
+| stdio | `open-handoff harness --stdio --harness <name>`: the same methods as JSON lines ([other languages](../integrating/non-node.md)) |
 | HTTP polling | [below](#http-polling) |
 
 The first request must be `hello`. Anything else before it is refused `unauthorized`.
@@ -32,16 +32,16 @@ an `### Integrators` section in [CHANGELOG.md](../../CHANGELOG.md) saying what c
 
 ### Names from before the rename
 
-Up to 0.22 the product was Open Artifact, and its names had no `s`. Use the names on this page. The daemon still
-answers an adapter built on 0.22: the subprotocol `open-artifact-harness`, the routes `/api/open-artifact.*` and
-`/__open-artifact/health` (which answers `openArtifact: 1` beside `openArtifacts: 1`), the headers `X-Open-Artifact-*`,
-and links `open-artifact://artifact/<id>` and `open-artifact://type/<id>` in tool arguments (answers give
-`open-artifacts://`). An adapter that asked for `open-artifact-harness` only, or attached at
-`/api/open-artifact.session.attach`, gets wakes whose `source.kind` is `open-artifact.event`; every other adapter gets
-`open-artifacts.event`. A connection by `open-artifact-harness` is also sent every `open-artifacts://` link as
-`open-artifact://`, the scheme a 0.22 kit's `owns()` knows. The kit asks for both subprotocols, the new one first; it
-still finds a 0.22 daemon that is running (by `/__open-artifact/health`) and calls its Library API at
-`/api/open-artifact.*`, so `ensureDaemon` replaces it with a newer runtime as it does any older daemon.
+Up to 0.22 the product was Open Handoff, and its names had no `s`. Use the names on this page. The daemon still
+answers an adapter built on 0.22: the subprotocol `open-handoff-harness`, the routes `/api/open-handoff.*` and
+`/__open-handoff/health` (which answers `openHandoff: 1` beside `openHandoff: 1`), the headers `X-Open-Handoff-*`,
+and links `open-handoff://artifact/<id>` and `open-handoff://type/<id>` in tool arguments (answers give
+`open-handoff://`). An adapter that asked for `open-handoff-harness` only, or attached at
+`/api/open-handoff.session.attach`, gets wakes whose `source.kind` is `open-handoff.event`; every other adapter gets
+`open-handoff.event`. A connection by `open-handoff-harness` is also sent every `open-handoff://` link as
+`open-handoff://`, the scheme a 0.22 kit's `owns()` knows. The kit asks for both subprotocols, the new one first; it
+still finds a 0.22 daemon that is running (by `/__open-handoff/health`) and calls its Library API at
+`/api/open-handoff.*`, so `ensureDaemon` replaces it with a newer runtime as it does any older daemon.
 
 ## Features
 
@@ -79,7 +79,7 @@ still finds a 0.22 daemon that is running (by `/__open-artifact/health`) and cal
 | `session.start` | calls `session.start` on an adapter whose caps declare `sessions.start`, when the person picks its app for an artifact no session owns |
 | `session.models` | calls `session.models` on an adapter whose caps declare `sessions.models` too, and `session.start` then carries the `model` and `effort` the person picked from its answer |
 | `media.create` | calls `media.create` on an adapter whose caps declare `media` (speech, transcripts, pictures, music, sound effects and video for artifacts), takes its `media.progress` notifications, sends `media.cancel`, and serves the call's one-time file addresses |
-| `install.request` | in the home of an app that [carries Open Artifacts](../integrating/host-app.md), calls `install.request` on that app's adapter when an agent needs a template the person decides about, and takes `install.requests` and `install.answer` |
+| `install.request` | in the home of an app that [carries Open Handoff](../integrating/host-app.md), calls `install.request` on that app's adapter when an agent needs a template the person decides about, and takes `install.requests` and `install.answer` |
 | `embed.language` | shows its pages in the language an app says: `lang` on their address, and `language` in [`host_hello`](embed.md#host--shell) |
 | `embed.shown` | plays nothing of a page an app has put away and keeps loaded: `shown: false` in [`host_hello`](embed.md#host--shell) |
 
@@ -120,7 +120,7 @@ Result: `{ protocol, daemon, connection, features }`.
 `publish` and `import`): it names an artifact by its title and gives no page address, since your app's card opens it. An
 `Artifact open` that was shown nowhere answers `{ opened: false, next }` without `view_url`, and `next` says that the
 artifact is ready and opens from its card. The other values change nothing. The daemon checks the value, records it,
-writes it in its log and in `GET /api/open-artifacts.harnesses`, and `doctor --session` prints it (`library (not said)` when it is left out).
+writes it in its log and in `GET /api/open-handoff.harnesses`, and `doctor --session` prints it (`library (not said)` when it is left out).
 Artifact events, the home page and `embedLibrary` work the same with any value or none. Leave it out when your app has
 no place that lists artifacts; there is no separate value for that.
 
@@ -148,7 +148,7 @@ no place that lists artifacts; there is no separate value for that.
 | `view.context` | `url`, `session?`, `workspace?` | `{ at, context, changed }`; owner session only |
 | `runtime.status` | — | `RuntimeStatus` |
 | `runtime.update` | `version?` | `{ installed, pending, message }` |
-| `view.open` | `url` (`open-artifacts://artifact/<id>`, or this daemon's `http://<host>:<port>/a/<id>`) | `{ url, view_url, title?, view?, embed_url?, remote? }`: what `host.open` carries, without `session` |
+| `view.open` | `url` (`open-handoff://artifact/<id>`, or this daemon's `http://<host>:<port>/a/<id>`) | `{ url, view_url, title?, view?, embed_url?, remote? }`: what `host.open` carries, without `session` |
 | `view.resume` | `view`, `url` (the view's `embed_url`), `session?` | `{ ok }` |
 | `install.requests` | — | `{ requests }`: what agents wait for and the person has not answered, as `install.request` carries it; feature `install.request` |
 | `install.answer` | `id`, `answer` (`install` \| `decline`) | `{ state: 'installed', type }`, `{ state: 'declined' }` or `{ state: 'failed', code, message }`; feature `install.request`, [below](#installrequest) |
@@ -373,14 +373,14 @@ whose `data.code` is one of `MEDIA_REFUSAL_CODES`: `rate_limited`, `unavailable`
 
 Start a new session of your app, sent only to a WebSocket adapter whose `hello` caps declare `sessions: { start: true }`
 (an adapter that polls is never asked). It is only ever sent because the person picked your app ("New session") in the
-page of an artifact no session owns (`POST /api/open-artifacts.artifacts.start`, [below](#other-http-routes-an-adapter-uses));
+page of an artifact no session owns (`POST /api/open-handoff.artifacts.start`, [below](#other-http-routes-an-adapter-uses));
 an agent's call of that route is refused. Declaring it is what gets your app offered there, also while none of its
 sessions is attached. A walk-through is in [wake](../integrating/wake.md#starting-a-new-session).
 
 | Param | |
 | --- | --- |
 | `text` | what the new session's first turn gets: what the person asked for, then how to take the artifact over (`Artifact {action: "adopt", url}`). Give it to the agent as it is |
-| `artifact` | the artifact the session is started for: `{ id, url, title, type, root }` (`url` is `open-artifacts://artifact/<id>`, `root` its folder) |
+| `artifact` | the artifact the session is started for: `{ id, url, title, type, root }` (`url` is `open-handoff://artifact/<id>`, `root` its folder) |
 | `model?` | the model the person picked: an `id` from your `session.models` answer ([below](#sessionmodels)). Only sent when your caps declare `sessions.models`; left out, the session runs on your app's default |
 | `effort?` | the reasoning effort the person picked: the `id` of one of that model's `efforts`. Only ever sent with `model` |
 
@@ -401,7 +401,7 @@ or an effort your app does not offer now (`{ started: false }` or an error) inst
 
 The models a new session of your app can run on, sent only to an adapter that takes `session.start` and whose caps
 also declare `sessions: { start: true, models: true }`. The daemon asks each time the person is about to pick your app
-for an artifact (`GET /api/open-artifacts.harnesses.models`, [below](#other-http-routes-an-adapter-uses)); the params are
+for an artifact (`GET /api/open-handoff.harnesses.models`, [below](#other-http-routes-an-adapter-uses)); the params are
 `{}`. Answer within `SESSION_MODELS_TIMEOUT_MS` (10 000 ms):
 
 ```json
@@ -434,7 +434,7 @@ default, and `session.start` carries no `model`.
 ### `install.request`
 
 An agent needs a template that is not installed and that it may not install by itself. Only in the home of an app that
-[carries Open Artifacts](../integrating/host-app.md) (`host.json`), and only to the adapter whose harness name that file
+[carries Open Handoff](../integrating/host-app.md) (`host.json`), and only to the adapter whose harness name that file
 gives and whose caps have `installs`.
 
 | Param | |
@@ -443,7 +443,7 @@ gives and whose caps have `installs`.
 | `entry` | `<slug>@<marketplace>` |
 | `name`, `summary` | the publisher's words: show them as text |
 | `base` | the types it makes artifacts of; `null` for a type with a page of its own |
-| `marketplace`, `official` | where it is from; `official` only for Open Artifacts' own marketplace |
+| `marketplace`, `official` | where it is from; `official` only for Open Handoff' own marketplace |
 | `at` | when it was first asked for (ISO) |
 | `sessions` | `[{ session, workspace }]`: those that wait for it |
 
@@ -482,7 +482,7 @@ A failure is a JSON-RPC error whose `data` is `{ code, message, fix? }`. `fix` i
 
 Decide by `data.code`, not by the JSON-RPC code.
 
-The WebSocket and the stdio bridge answer with the same numbers (`rpcErrorCode` in `@openartifactsai/protocol`); HTTP
+The WebSocket and the stdio bridge answer with the same numbers (`rpcErrorCode` in `@openhandoff/protocol`); HTTP
 polling answers with an HTTP status and the same `{ code, message, fix? }` body.
 
 | `data.code` | Meaning |
@@ -507,7 +507,7 @@ polling answers with an HTTP status and the same `{ code, message, fix? }` body.
 | `type_mismatch` | the artifact was made with another type of the same id (its `typeUid` differs): not opened or written |
 | `server_failed` | a type server or remote type failed |
 | `unavailable` | the service needed is not there right now |
-| `newer_release` | the artifact was written by a newer Open Artifacts; update first |
+| `newer_release` | the artifact was written by a newer Open Handoff; update first |
 | `redirected` | a link host answered with a redirect; nothing was sent on |
 | `download_failed`, `integrity_failed`, `bad_archive` | a runtime update or type package could not be fetched, did not match its integrity, or did not unpack safely (also an archive to import that is not one) |
 | `connect_failed`, `disconnected`, `timeout` | a connection could not be made, closed, or took too long; from the kit also: the app stopped the daemon (`harness.daemon.stop()`) and has not started it again |
@@ -520,16 +520,16 @@ error.
 ## HTTP polling
 
 For an adapter that cannot keep a WebSocket. Every route is `POST` with `Authorization: Bearer <token>` and
-`X-Open-Artifacts-Harness: <name>`; the body is JSON.
+`X-Open-Handoff-Harness: <name>`; the body is JSON.
 
 | Route | Body | Answer |
 | --- | --- | --- |
-| `/api/open-artifacts.session.attach` | attach params, `agentName?` | `{ key, inbox }` |
-| `/api/open-artifacts.session.wait` | `session`, `workspace`, `timeoutMs?` (default 25 s, 1 s to 60 s) | `{ messages }`, `[]` after the timeout |
-| `/api/open-artifacts.session.status` | `session`, `workspace`, `status` | `{ ok }` |
-| `/api/open-artifacts.session.detach` | `session`, `workspace` | `{ ok }` |
-| `/api/open-artifacts.tools` | `workspace?` (query) | `{ tools, instructions }`: `instructions` is the always-on prompt with that workspace's installed types and templates |
-| `/api/open-artifacts.tools.call` | `name`, `arguments`, `caller?` | the tool's result |
+| `/api/open-handoff.session.attach` | attach params, `agentName?` | `{ key, inbox }` |
+| `/api/open-handoff.session.wait` | `session`, `workspace`, `timeoutMs?` (default 25 s, 1 s to 60 s) | `{ messages }`, `[]` after the timeout |
+| `/api/open-handoff.session.status` | `session`, `workspace`, `status` | `{ ok }` |
+| `/api/open-handoff.session.detach` | `session`, `workspace` | `{ ok }` |
+| `/api/open-handoff.tools` | `workspace?` (query) | `{ tools, instructions }`: `instructions` is the always-on prompt with that workspace's installed types and templates |
+| `/api/open-handoff.tools.call` | `name`, `arguments`, `caller?` | the tool's result |
 
 One `session.wait` at a time per session; a new one ends the old with `[]`. A polling adapter not seen for 20 seconds
 counts as disconnected, and its wakes go to the inbox. Polling adapters get no events and no `host.open`, `shell.event`
@@ -539,32 +539,32 @@ or `wake.deliver`: their wakes arrive as `session.wait` messages.
 
 | Route | |
 | --- | --- |
-| `GET /__open-artifacts/health` | the daemon is up; `pid` is its process, as in `daemon.json` (a daemon up to 0.42.0 leaves it out) |
-| `GET /api/open-artifacts.harnesses` | adapters, their caps, the sessions (token). Also `starters`, left out when there are none: the apps the daemon can start a session of itself now, by the `start` command of their profile ([profile](profile.md#start)), each `{ id: "profile:<harness>", harness, title, models }` (`models`: it lists models to pick from). An app with a connected adapter that declares `caps.sessions.start` (not a polling one) is not among them: its adapter is asked. Then each agent of an app that hosts several that the daemon can start through that app's command line: `{ id: "host:<host>:<agent>", harness: "<host>:<agent>", title: "<App> · <agent's name>", models: true }`, `host` being `paseo` (the providers that Paseo's running daemon has enabled and available, `paseo provider ls --json`) or `orca` (`orca agent installed --json`, while Orca runs). What a host lists is kept a minute; when none is kept yet the route waits up to 1.5 seconds for it, and agents listed later show on the next call. The daemon finds `paseo` and `orca` on `PATH` or where the apps install them; `OPEN_ARTIFACTS_PASEO` and `OPEN_ARTIFACTS_ORCA` name another path, or `off` to leave the app out. Then the apps that can be opened with the message typed in, for the person to send there: `{ id: "link:<harness>:<link>", harness, title, models: false, mode: "link" }`, one for each `link` of a profile that this computer has an app for ([profile](profile.md#link)), with `pluginMissing: true` when the app's own files show neither the Open Artifacts plugin nor its skill and no session of it was heard from (it can still be opened); the other starters start by themselves and have no `mode` (`"auto"` means the same). Left out for an app that starts a session by itself, and for a page signed in from another device. With them comes `platform`, the system the daemon runs on (Node's `process.platform`): a page whose browser is on another system, through a forwarded port, does not offer them. And `recent`, left out when there are none: the sessions that are not attached but that the daemon can still start a turn in, each `{ key, harness, harnessTitle?, agentName?, session, workspace, title?, seenAt, waiting?, running? }` (`agentName`: what the profile says the app calls its agent, which `starters` have too; `title`: the one the app said, else the one its own records have, by the profile's `sessionInfo`; `waiting`: it is idle and a hook of its app waits for messages, so one starts a turn in it without the app's command; `running`: it runs a turn and used an artifact in the last 24 hours, and its app's hook takes the messages as the turn ends): ones it heard from in the last 24 hours (a hook, a tool call) of an app whose profile has a `nudge` that can run now ([profile](profile.md#nudge)), the latest first, at most 5 an app, and every one that is `waiting` or `running`. The person can hand an artifact no session owns to one of them: `POST /api/open-artifacts.artifacts.assign` `{ id, session: key }`, which also takes the key of a session that is online; for a session that is neither `waiting` nor `running` the daemon runs the nudge first, with how to take the artifact over as its message, and makes the session the owner only when the command succeeds (502 `unavailable` otherwise, and nothing changes). An artifact that has an owner is refused (`conflict`) unless `move: true` is sent, which moves it: what still waited with the session it leaves follows it |
-| `GET /api/open-artifacts.harnesses.models?adapter=<id>` | the models a new session of the app of adapter connection `adapter` (`adapters[].id` of `harnesses`) can run on: your `session.models` answer, cut down as [above](#sessionmodels), `{ models, default? }`. `{ models: [] }` for an adapter that does not declare `caps.sessions.start` and `caps.sessions.models`, is not connected, or did not answer. With `adapter=profile:<harness>` (a `starters[].id`): the models the running app lists when that profile's `start` has `modelsFrom`, else its `models`, each `{ id, label }`, with no efforts and no `default`. With `adapter=host:<host>:<agent>`: the models that host lists for that agent (`paseo provider models --json -- <provider>`, each with its thinking options as efforts; `orca agent models --agent=<agent> --json`, each with its efforts, and the model Orca marks as its default as `default`), kept a minute; none for an agent that takes no model at launch. From the Shell or the command line only (`not_granted`, 403, from another origin); `invalid_argument` without `adapter`, and for a `POST` (405) |
-| `POST /api/open-artifacts.artifacts.start` | the person's call, from the Shell or the command line (never from inside a session, never from another origin): `{ id, adapter, text?, model?, effort? }` has the app of the adapter connection `adapter` (`adapters[].id` of `harnesses`, with `caps.sessions.start`) start a session for artifact `id`, which no session owns. `text`: the first message (trimmed, at most 8,000 UTF-8 bytes); the take-over prompt is added unless the text names the artifact's link already, and is the whole message when `text` is left out. `model` and `effort`: what the person picked from `harnesses.models` (each trimmed, at most 200 characters), handed to `session.start` as they are; `invalid_argument` for `effort` without `model`, and for `model` when the adapter does not declare `caps.sessions.models`. Answers `{ artifact, started: true, session? }`; `not_found` when no such adapter can start a session, `conflict` when the artifact has an owner, unless `move: true` is sent: the person picked a new session for an artifact a session has, and the artifact leaves that one (`artifacts.assign` takes `move` the same way). `unavailable` (502) when the app did not start one, `timeout` (504) when it did not answer. `adapter` may also be a `starters[].id` (`profile:<harness>`): the daemon then runs that profile's `start` command itself, and the session id it prints, when it prints one, is the `session`. There `effort` is `invalid_argument` (the app takes a model, not a reasoning effort), and so is a `model` the profile does not list; `not_found` when the profile has no `start`; `unavailable` (502) when the app is not running or its program is not found (the fix: open the app and try again), and when the command fails or runs longer than 30 seconds. `adapter` may be a `host:<host>:<agent>` too: the daemon has that app start the agent, in the folder of the project the artifact was made for, else the artifact's own folder, with the person's text and the take-over prompt: `paseo run --no-wait --json --provider=<agent> [--model=<model>] [--thinking=<effort>] --cwd=<folder> --title=<title> -- <text>`, or `orca agent launch --agent=<agent> [--model=<model>] [--effort=<effort>] --prompt=<text> --json` run in the folder (a folder no Orca workspace contains is added first: `orca repo add --path=<folder> --kind=folder`). Neither says the new session's id, so the answer has no `session`: the session adopts the artifact itself. `not_found` when the app does not list that agent now; `invalid_argument` for a `model` or `effort` that agent's list (when the daemon has one) does not have, or one that begins with `-`; `unavailable` (502) when the app is not running or its command fails. And `adapter` may be a `link:<harness>:<link>`: the daemon opens that app with a message typed in, and the person sends it there. The message is the line `Open Artifacts · <type or template> · <title>`, then `text`, then the take-over prompt. Answers `{ artifact, started: false, opened: true }`: nothing changed hands, the artifact keeps its owner or none, and a start form's request keeps waiting for the session that adopts it. The artifact's record says which app was opened, `handedTo: { id, title, at }`, until a session owns it. With `move: true`, `release: true` has the artifact leave its owner as soon as the app opened, or started a session without saying which: the person picked it for a comment they are sending, which then waits for the session that adopts the artifact instead of waking the one it left. `handedTo` then also has `from`, the key of the session it left (that session's next write does not take the artifact back; its `adopt` does), and `started: true` when the app started a session by itself. When nothing opened or started, the owner stays. `not_found` when this computer has no app for the link now, or the page is on another device; `invalid_argument` for a `model` or an `effort`; `too_large` (413) when the message is longer than the app takes; `unavailable` (502) when the app could not be opened |
-| `GET /api/open-artifacts.embed` | the declared host origins (`hosts`) and `embed.origins` |
+| `GET /__open-handoff/health` | the daemon is up; `pid` is its process, as in `daemon.json` (a daemon up to 0.42.0 leaves it out) |
+| `GET /api/open-handoff.harnesses` | adapters, their caps, the sessions (token). Also `starters`, left out when there are none: the apps the daemon can start a session of itself now, by the `start` command of their profile ([profile](profile.md#start)), each `{ id: "profile:<harness>", harness, title, models }` (`models`: it lists models to pick from). An app with a connected adapter that declares `caps.sessions.start` (not a polling one) is not among them: its adapter is asked. Then each agent of an app that hosts several that the daemon can start through that app's command line: `{ id: "host:<host>:<agent>", harness: "<host>:<agent>", title: "<App> · <agent's name>", models: true }`, `host` being `paseo` (the providers that Paseo's running daemon has enabled and available, `paseo provider ls --json`) or `orca` (`orca agent installed --json`, while Orca runs). What a host lists is kept a minute; when none is kept yet the route waits up to 1.5 seconds for it, and agents listed later show on the next call. The daemon finds `paseo` and `orca` on `PATH` or where the apps install them; `OPEN_HANDOFF_PASEO` and `OPEN_HANDOFF_ORCA` name another path, or `off` to leave the app out. Then the apps that can be opened with the message typed in, for the person to send there: `{ id: "link:<harness>:<link>", harness, title, models: false, mode: "link" }`, one for each `link` of a profile that this computer has an app for ([profile](profile.md#link)), with `pluginMissing: true` when the app's own files show neither the Open Handoff plugin nor its skill and no session of it was heard from (it can still be opened); the other starters start by themselves and have no `mode` (`"auto"` means the same). Left out for an app that starts a session by itself, and for a page signed in from another device. With them comes `platform`, the system the daemon runs on (Node's `process.platform`): a page whose browser is on another system, through a forwarded port, does not offer them. And `recent`, left out when there are none: the sessions that are not attached but that the daemon can still start a turn in, each `{ key, harness, harnessTitle?, agentName?, session, workspace, title?, seenAt, waiting?, running? }` (`agentName`: what the profile says the app calls its agent, which `starters` have too; `title`: the one the app said, else the one its own records have, by the profile's `sessionInfo`; `waiting`: it is idle and a hook of its app waits for messages, so one starts a turn in it without the app's command; `running`: it runs a turn and used an artifact in the last 24 hours, and its app's hook takes the messages as the turn ends): ones it heard from in the last 24 hours (a hook, a tool call) of an app whose profile has a `nudge` that can run now ([profile](profile.md#nudge)), the latest first, at most 5 an app, and every one that is `waiting` or `running`. The person can hand an artifact no session owns to one of them: `POST /api/open-handoff.artifacts.assign` `{ id, session: key }`, which also takes the key of a session that is online; for a session that is neither `waiting` nor `running` the daemon runs the nudge first, with how to take the artifact over as its message, and makes the session the owner only when the command succeeds (502 `unavailable` otherwise, and nothing changes). An artifact that has an owner is refused (`conflict`) unless `move: true` is sent, which moves it: what still waited with the session it leaves follows it |
+| `GET /api/open-handoff.harnesses.models?adapter=<id>` | the models a new session of the app of adapter connection `adapter` (`adapters[].id` of `harnesses`) can run on: your `session.models` answer, cut down as [above](#sessionmodels), `{ models, default? }`. `{ models: [] }` for an adapter that does not declare `caps.sessions.start` and `caps.sessions.models`, is not connected, or did not answer. With `adapter=profile:<harness>` (a `starters[].id`): the models the running app lists when that profile's `start` has `modelsFrom`, else its `models`, each `{ id, label }`, with no efforts and no `default`. With `adapter=host:<host>:<agent>`: the models that host lists for that agent (`paseo provider models --json -- <provider>`, each with its thinking options as efforts; `orca agent models --agent=<agent> --json`, each with its efforts, and the model Orca marks as its default as `default`), kept a minute; none for an agent that takes no model at launch. From the Shell or the command line only (`not_granted`, 403, from another origin); `invalid_argument` without `adapter`, and for a `POST` (405) |
+| `POST /api/open-handoff.artifacts.start` | the person's call, from the Shell or the command line (never from inside a session, never from another origin): `{ id, adapter, text?, model?, effort? }` has the app of the adapter connection `adapter` (`adapters[].id` of `harnesses`, with `caps.sessions.start`) start a session for artifact `id`, which no session owns. `text`: the first message (trimmed, at most 8,000 UTF-8 bytes); the take-over prompt is added unless the text names the artifact's link already, and is the whole message when `text` is left out. `model` and `effort`: what the person picked from `harnesses.models` (each trimmed, at most 200 characters), handed to `session.start` as they are; `invalid_argument` for `effort` without `model`, and for `model` when the adapter does not declare `caps.sessions.models`. Answers `{ artifact, started: true, session? }`; `not_found` when no such adapter can start a session, `conflict` when the artifact has an owner, unless `move: true` is sent: the person picked a new session for an artifact a session has, and the artifact leaves that one (`artifacts.assign` takes `move` the same way). `unavailable` (502) when the app did not start one, `timeout` (504) when it did not answer. `adapter` may also be a `starters[].id` (`profile:<harness>`): the daemon then runs that profile's `start` command itself, and the session id it prints, when it prints one, is the `session`. There `effort` is `invalid_argument` (the app takes a model, not a reasoning effort), and so is a `model` the profile does not list; `not_found` when the profile has no `start`; `unavailable` (502) when the app is not running or its program is not found (the fix: open the app and try again), and when the command fails or runs longer than 30 seconds. `adapter` may be a `host:<host>:<agent>` too: the daemon has that app start the agent, in the folder of the project the artifact was made for, else the artifact's own folder, with the person's text and the take-over prompt: `paseo run --no-wait --json --provider=<agent> [--model=<model>] [--thinking=<effort>] --cwd=<folder> --title=<title> -- <text>`, or `orca agent launch --agent=<agent> [--model=<model>] [--effort=<effort>] --prompt=<text> --json` run in the folder (a folder no Orca workspace contains is added first: `orca repo add --path=<folder> --kind=folder`). Neither says the new session's id, so the answer has no `session`: the session adopts the artifact itself. `not_found` when the app does not list that agent now; `invalid_argument` for a `model` or `effort` that agent's list (when the daemon has one) does not have, or one that begins with `-`; `unavailable` (502) when the app is not running or its command fails. And `adapter` may be a `link:<harness>:<link>`: the daemon opens that app with a message typed in, and the person sends it there. The message is the line `Open Handoff · <type or template> · <title>`, then `text`, then the take-over prompt. Answers `{ artifact, started: false, opened: true }`: nothing changed hands, the artifact keeps its owner or none, and a start form's request keeps waiting for the session that adopts it. The artifact's record says which app was opened, `handedTo: { id, title, at }`, until a session owns it. With `move: true`, `release: true` has the artifact leave its owner as soon as the app opened, or started a session without saying which: the person picked it for a comment they are sending, which then waits for the session that adopts the artifact instead of waking the one it left. `handedTo` then also has `from`, the key of the session it left (that session's next write does not take the artifact back; its `adopt` does), and `started: true` when the app started a session by itself. When nothing opened or started, the owner stays. `not_found` when this computer has no app for the link now, or the page is on another device; `invalid_argument` for a `model` or an `effort`; `too_large` (413) when the message is longer than the app takes; `unavailable` (502) when the app could not be opened |
+| `GET /api/open-handoff.embed` | the declared host origins (`hosts`) and `embed.origins` |
 
 ## Library folders
 
 The person organizes the library into folders on the library page ([guide](../library.md)). A library folder is not a
 folder on disk: an artifact's files stay where they are (`ArtifactView.root`), the folders are kept in `folders.json` in
-the Open Artifacts home, and each artifact's record names the folder it is filed in. The routes below are the Library
-API's, called with `Authorization: Bearer <token>` (`daemon.json`), like the routes above. `GET /api/open-artifacts.folders`
+the Open Handoff home, and each artifact's record names the folder it is filed in. The routes below are the Library
+API's, called with `Authorization: Bearer <token>` (`daemon.json`), like the routes above. `GET /api/open-handoff.folders`
 is a `GET`; the others are `POST`s with a JSON body (a `GET` of one of them is refused with 405 `invalid_argument`). A
 folder id is `fld_` and 10 to 40 lowercase letters and digits.
 
 | Route | Body | Answers |
 | --- | --- | --- |
-| `GET /api/open-artifacts.folders` | | `{ folders, limits }`: every folder as a `FolderView`, and the limits `{ depth: 8, folders: 1000, children: 1000, name: 200 }` |
-| `POST /api/open-artifacts.folders.create` | `{ name, parentId?, description?, source?, follow?, artifacts? }` (`parentId` absent or `null`: the top level) | 201 `{ folder }` |
-| `POST /api/open-artifacts.folders.update` | `{ id, name?, pinned?, description?, home?, follow?, designSystem?, etag? }` | `{ folder }`; a name that is the same once checked changes nothing |
-| `POST /api/open-artifacts.folders.delete` | `{ id, etag?, contents? }` | `{ moved: { artifacts, folders } }`: how many moved up a level |
-| `POST /api/open-artifacts.folders.move` | `{ kind: "artifact" \| "folder", id, to, from?, confirm?, publish? }` (`to`: a folder id, or `null` for the top level) | `{ kind, id, folderId, folder? }`: where it is now, and a moved folder as it is now |
-| `GET /api/open-artifacts.folders.suggestions?id=` | | `{ id, suggestions }`: the artifacts of the folder's source in no folder, newest first, each `{ id, title, type, updatedAt, source }` |
-| `POST /api/open-artifacts.folders.suggestions.dismiss` | `{ id, artifacts }` | `{ id, suggestions }`: those passed over are not suggested again |
-| `GET /api/open-artifacts.design-systems.default` | | `{ you }`: the design system the person made their own default (an id, or `null`) |
-| `POST /api/open-artifacts.design-systems.default` | `{ id, level: "you", on }` | `{ you }`; `on: false` clears it only when it is that one. Refused (`403 not_granted`) to a caller that sends `X-Open-Artifacts-Agent`; anything but a design system is `design_system_invalid` |
+| `GET /api/open-handoff.folders` | | `{ folders, limits }`: every folder as a `FolderView`, and the limits `{ depth: 8, folders: 1000, children: 1000, name: 200 }` |
+| `POST /api/open-handoff.folders.create` | `{ name, parentId?, description?, source?, follow?, artifacts? }` (`parentId` absent or `null`: the top level) | 201 `{ folder }` |
+| `POST /api/open-handoff.folders.update` | `{ id, name?, pinned?, description?, home?, follow?, designSystem?, etag? }` | `{ folder }`; a name that is the same once checked changes nothing |
+| `POST /api/open-handoff.folders.delete` | `{ id, etag?, contents? }` | `{ moved: { artifacts, folders } }`: how many moved up a level |
+| `POST /api/open-handoff.folders.move` | `{ kind: "artifact" \| "folder", id, to, from?, confirm?, publish? }` (`to`: a folder id, or `null` for the top level) | `{ kind, id, folderId, folder? }`: where it is now, and a moved folder as it is now |
+| `GET /api/open-handoff.folders.suggestions?id=` | | `{ id, suggestions }`: the artifacts of the folder's source in no folder, newest first, each `{ id, title, type, updatedAt, source }` |
+| `POST /api/open-handoff.folders.suggestions.dismiss` | `{ id, artifacts }` | `{ id, suggestions }`: those passed over are not suggested again |
+| `GET /api/open-handoff.design-systems.default` | | `{ you }`: the design system the person made their own default (an id, or `null`) |
+| `POST /api/open-handoff.design-systems.default` | `{ id, level: "you", on }` | `{ you }`; `on: false` clears it only when it is that one. Refused (`403 not_granted`) to a caller that sends `X-Open-Handoff-Agent`; anything but a design system is `design_system_invalid` |
 
 A `FolderView` is `{ id, name, parentId, path, createdAt, updatedAt, pinned, etag, shared, can, description?, home,
 source?, follow, suggested?, shares?, sharedBy?, ended?, designSystem? }`. `parentId` is `null` at the top level. `path` is the folders
@@ -580,14 +580,14 @@ when sharing is on and some site takes folders. On this computer:
   that applies to new designs and decks in the folder: its own, else the nearest folder above's (`from` is the folder
   that chose it). One in the trash or moved out of that folder's chain is passed over. An artifact's view carries
   `designDefault: { you: true }` when it is the person's own default (`design-systems.default`, kept in
-  `design-systems.json` in the Open Artifacts folder).
+  `design-systems.json` in the Open Handoff folder).
 - `source` is `{ kind: "project", project }` (a folder on disk) or `{ kind: "session", harness, session }`. Its
   artifacts in no folder are `suggested` (a count; `folders.suggestions` lists them). `folders.create` with a `source`
   and no `artifacts` files the source's artifacts that are in no folder yet; `artifacts` (ids or URLs) are filed in the
   new folder, and one that is not there makes nothing (`not_found`).
 - `follow` is `suggest` (the default), `auto` (a new artifact of the source, made through the `Artifact` tool and in no
   folder, is filed in the oldest folder that follows its source with `auto`, an `audit:` line) or `off`. `auto` requires
-  `agentAccess: "full"` for a caller that sends `X-Open-Artifacts-Agent`.
+  `agentAccess: "full"` for a caller that sends `X-Open-Handoff-Agent`.
 - `shared` is true when a share of the folder, or of a folder above it, takes it. `shares` (by site) are the folder's
   own shares: `{ id, url, endpoint, sync, auto, allow_copy, updated_at, members, folders?, excluded?, behind?, behindBy?,
   unsent? }`. `sharedBy` lists the nearest share above it on each site, `{ site, id, name }`. `ended` (by site) says a
@@ -597,7 +597,7 @@ when sharing is on and some site takes folders. On this computer:
 
 These routes share a folder of this computer's library to a site, with everything in it (`packages/daemon/src/folder-shares.ts`).
 They are gated as `shares.*`: from the command line or the daemon's own pages only (another origin is `403 not_granted`),
-and writes from `X-Open-Artifacts-Agent` callers require [sharing or full access](../settings.md#agent-permissions). The daemon logs who asked for each change.
+and writes from `X-Open-Handoff-Agent` callers require [sharing or full access](../settings.md#agent-permissions). The daemon logs who asked for each change.
 
 | Route | Body | Answers |
 | --- | --- | --- |
@@ -628,7 +628,7 @@ those it leaves, and `digest`) beside `code` and `message`, until the request ca
 `confirm`; a `confirm` that is no longer the preview's is `move_preview_stale` with the preview as it is now. Such a
 move is refused from another origin. Confirmed, what leaves a share is taken off its site at once, and what joins one is
 sent now with `publish: true` (as the library page's Move and share and the command line always send it), else it
-waits, not sent. A move from a caller that sends `X-Open-Artifacts-Agent` is not
+waits, not sent. A move from a caller that sends `X-Open-Handoff-Agent` is not
 previewed and sends nothing. `folders.delete` of a folder that is shared, or holds one that is, is refused with 409
 `folder_shared`.
 

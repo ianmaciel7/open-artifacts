@@ -1,5 +1,5 @@
 /**
- * Library folders on the site, as the Library API answers them (`/api/open-artifacts.folders*`, the same names as on
+ * Library folders on the site, as the Library API answers them (`/api/open-handoff.folders*`, the same names as on
  * this computer's daemon): the folders a person sees, making, renaming, describing, pinning, deleting and moving them,
  * choosing a folder's home page, and moving an artifact into one.
  *
@@ -30,7 +30,7 @@ import {
   type FolderResponse,
   type DeleteFolderResult,
   type MoveToFolderResult,
-} from '@openartifactsai/protocol';
+} from '@openhandoff/protocol';
 import { loadPrincipal, principalRef } from '../authz/access.ts';
 import { checkArtifactMove, checkFolderCreate, checkFolderMove, checkFolderOwner, folderCan, folderRoles, folderViews, movePreview } from '../authz/folders.ts';
 import { grantActive } from '../authz/roles.ts';
@@ -55,7 +55,7 @@ export type FolderCtx = ShareCtx & Partial<Pick<AppServices, 'access'>>;
 export const FOLDER_BODY_BYTES = 64 * 1024;
 
 /** A Library API path. */
-export const libraryPath = (route: string): string => `/api/open-artifacts.${route}`;
+export const libraryPath = (route: string): string => `/api/open-handoff.${route}`;
 
 const isRecord = (value: unknown): value is Record<string, unknown> => !!value && typeof value === 'object' && !Array.isArray(value);
 const invalid = (message: string): Error => httpError('invalid_argument', message, { status: 400 });

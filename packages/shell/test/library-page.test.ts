@@ -1,13 +1,13 @@
 /**
- * The library page the daemon serves at `/` and `/_open-artifacts/home/library/` (src/home/library/): the shared
- * `@openartifactsai/library-page` over the daemon's Library API, the host protocol with the app that frames it, the
+ * The library page the daemon serves at `/` and `/_open-handoff/home/library/` (src/home/library/): the shared
+ * `@openhandoff/library-page` over the daemon's Library API, the host protocol with the app that frames it, the
  * runtime update panel, the settings view in the address, and the tokens its CSS reads.
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { PAGE_CSS, UPDATE_CSS } from '@openartifactsai/library-page/styles';
-import type { HomeToHost, RuntimeStatus } from '@openartifactsai/protocol';
-import type { StartTo } from '@openartifactsai/library-page';
+import { PAGE_CSS, UPDATE_CSS } from '@openhandoff/library-page/styles';
+import type { HomeToHost, RuntimeStatus } from '@openhandoff/protocol';
+import type { StartTo } from '@openhandoff/library-page';
 import { noteOpening, openingFolder, takeOpening } from '../src/home/folder-address.ts';
 import { leaveStartNote, takeStartNote } from '../src/home/start-note.ts';
 import {
@@ -45,7 +45,7 @@ function fakeFetch(answers: Record<string, unknown>) {
   const calls: Call[] = [];
   const fetcher = (async (url: string, init?: RequestInit) => {
     calls.push({ url, init });
-    const route = url.split('?')[0]!.replace('/api/open-artifacts.', '');
+    const route = url.split('?')[0]!.replace('/api/open-handoff.', '');
     const body = answers[route];
     return body === undefined
       ? new Response(JSON.stringify({ message: `no ${route}` }), { status: 404 })
@@ -89,7 +89,7 @@ const artifact = (id: string, harness?: string, workspace = '/work/a') =>
     id,
     title: id,
     type: 'slides',
-    root: `/home/me/Open Artifacts/${id}`,
+    root: `/home/me/Open Handoff/${id}`,
     createdAt: '2026-12-01T00:00:00Z',
     owner: harness ? { harness, session: `${harness}-session`, workspace, live: true } : null,
   }) as never;
@@ -99,7 +99,7 @@ describe('library page: daemon API', () => {
     const { fetcher, calls } = fakeFetch({ artifacts: { artifacts: [] }, types: { types: [] } });
     const list = await daemonApi(fetcher).list();
     assert.deepEqual(list.artifacts, []);
-    assert.deepEqual(calls.map((c) => c.url).sort(), ['/api/open-artifacts.artifacts', '/api/open-artifacts.types']);
+    assert.deepEqual(calls.map((c) => c.url).sort(), ['/api/open-handoff.artifacts', '/api/open-handoff.types']);
     for (const call of calls) {
       assert.equal(call.init?.method, undefined);
       assert.equal(call.init?.cache, 'no-store');
@@ -115,9 +115,9 @@ describe('library page: daemon API', () => {
     assert.deepEqual(
       calls.map((c) => [c.url, c.init?.method, c.init?.body]),
       [
-        ['/api/open-artifacts.artifacts.sync?id=art_1', undefined, undefined],
-        ['/api/open-artifacts.artifacts.sync', 'POST', '{"id":"art_1"}'],
-        ['/api/open-artifacts.artifacts.sync.mode', 'POST', '{"id":"art_1","mode":"live"}'],
+        ['/api/open-handoff.artifacts.sync?id=art_1', undefined, undefined],
+        ['/api/open-handoff.artifacts.sync', 'POST', '{"id":"art_1"}'],
+        ['/api/open-handoff.artifacts.sync.mode', 'POST', '{"id":"art_1","mode":"live"}'],
       ],
     );
   });
@@ -125,7 +125,7 @@ describe('library page: daemon API', () => {
   it('opens without the daemon showing it a second time, and says the daemon’s failure', async () => {
     const { fetcher, calls } = fakeFetch({ 'artifacts.open': { view_url: 'http://127.0.0.1:4800/a/art_1' } });
     await assert.rejects(daemonApi(fetcher).open('art_1'), /no artifact/);
-    const open = calls.find((c) => c.url === '/api/open-artifacts.artifacts.open')!;
+    const open = calls.find((c) => c.url === '/api/open-handoff.artifacts.open')!;
     assert.equal(open.init?.method, 'POST');
     assert.deepEqual(bodyOf(open), { id: 'art_1', host: false });
   });
@@ -163,21 +163,21 @@ describe('library page: daemon API', () => {
     const made = await daemonApi(fetcher).duplicate!('art_1');
     assert.equal(made.id, 'copy_1');
     assert.equal(made.type, 'slides');
-    assert.deepEqual(calls.map((c) => [c.url, c.init?.method]), [['/api/open-artifacts.artifacts.duplicate', 'POST']]);
+    assert.deepEqual(calls.map((c) => [c.url, c.init?.method]), [['/api/open-handoff.artifacts.duplicate', 'POST']]);
     assert.deepEqual(bodyOf(calls[0]!), { id: 'art_1' });
   });
 
   it('imports from a link: POSTs the url to artifacts.import, and answers with the copy in the page shape', async () => {
-    const { fetcher, calls } = fakeFetch({ 'artifacts.import': { ...(artifact('copy_1') as object), files: 3, bytes: 120, copied_from: 'https://openartifacts.net/a/x' } });
-    const made = await daemonApi(fetcher).importLink!('https://openartifacts.net/a/abcdefghij0123456789/copy');
+    const { fetcher, calls } = fakeFetch({ 'artifacts.import': { ...(artifact('copy_1') as object), files: 3, bytes: 120, copied_from: 'https://artifacts.example.com/a/x' } });
+    const made = await daemonApi(fetcher).importLink!('https://artifacts.example.com/a/abcdefghij0123456789/copy');
     assert.equal(made.id, 'copy_1');
     assert.equal(made.type, 'slides');
     assert.equal(made.sessionId, '');
     assert.deepEqual(
       calls.map((c) => [c.url, c.init?.method]),
-      [['/api/open-artifacts.artifacts.import', 'POST']],
+      [['/api/open-handoff.artifacts.import', 'POST']],
     );
-    assert.deepEqual(bodyOf(calls[0]!), { url: 'https://openartifacts.net/a/abcdefghij0123456789/copy' });
+    assert.deepEqual(bodyOf(calls[0]!), { url: 'https://artifacts.example.com/a/abcdefghij0123456789/copy' });
     assert.equal('notes' in made, false, 'a copy that left nothing out has no notes');
   });
 
@@ -200,18 +200,18 @@ describe('library page: daemon API', () => {
         status: 403,
         headers: { 'content-type': 'application/json' },
       })) as typeof fetch;
-    await assert.rejects(daemonApi(fetcher).importLink!('https://openartifacts.net/a/abcdefghij0123456789'), {
+    await assert.rejects(daemonApi(fetcher).importLink!('https://artifacts.example.com/a/abcdefghij0123456789'), {
       name: 'RouteError',
       code: 'copy_not_allowed',
       message: 'The owner does not allow copies.',
     });
     // An answer that is not JSON: the status, and no code.
     const bare = (async () => new Response('down', { status: 502 })) as typeof fetch;
-    await assert.rejects(daemonApi(bare).importLink!('https://openartifacts.net/a/abcdefghij0123456789'), { message: 'HTTP 502', code: undefined });
+    await assert.rejects(daemonApi(bare).importLink!('https://artifacts.example.com/a/abcdefghij0123456789'), { message: 'HTTP 502', code: undefined });
   });
 
   it('addresses thumbnails by id and version', () => {
-    assert.equal(daemonApi(fakeFetch({}).fetcher).thumbnailUrl('art_1', '7'), '/api/open-artifacts.artifacts.thumbnail?id=art_1&v=7');
+    assert.equal(daemonApi(fakeFetch({}).fetcher).thumbnailUrl('art_1', '7'), '/api/open-handoff.artifacts.thumbnail?id=art_1&v=7');
   });
 
   it('reads runtime.changelog with and without upcoming, and returns null when an older daemon lacks the route', async () => {
@@ -225,7 +225,7 @@ describe('library page: daemon API', () => {
     await read(true);
     assert.deepEqual(
       calls.map((c) => c.url),
-      ['/api/open-artifacts.runtime.changelog', '/api/open-artifacts.runtime.changelog?upcoming=1'],
+      ['/api/open-handoff.runtime.changelog', '/api/open-handoff.runtime.changelog?upcoming=1'],
     );
     assert.equal(await daemonChangelog(fakeFetch({}).fetcher)(false), null);
   });
@@ -249,11 +249,11 @@ describe('library page: daemon API', () => {
     assert.deepEqual(
       calls.map((c) => [c.url, c.init?.method ?? 'GET']),
       [
-        ['/api/open-artifacts.models.catalog?provider=work&refresh=1', 'GET'],
-        ['/api/open-artifacts.types.enable', 'POST'],
-        ['/api/open-artifacts.runtime.status', 'GET'],
-        ['/api/open-artifacts.runtime.check', 'POST'],
-        ['/api/open-artifacts.runtime.policy', 'POST'],
+        ['/api/open-handoff.models.catalog?provider=work&refresh=1', 'GET'],
+        ['/api/open-handoff.types.enable', 'POST'],
+        ['/api/open-handoff.runtime.status', 'GET'],
+        ['/api/open-handoff.runtime.check', 'POST'],
+        ['/api/open-handoff.runtime.policy', 'POST'],
       ],
     );
     assert.equal(calls[0]?.init?.cache, 'no-store');
@@ -274,7 +274,7 @@ describe('library page: daemon API', () => {
     assert.equal(settings.language!.current, null);
     await settings.language!.choose('zh-CN');
     await settings.language!.choose(null);
-    assert.deepEqual(calls.map((c) => c.url), ['/api/open-artifacts.config.set', '/api/open-artifacts.config.set']);
+    assert.deepEqual(calls.map((c) => c.url), ['/api/open-handoff.config.set', '/api/open-handoff.config.set']);
     assert.deepEqual(calls.map(bodyOf), [{ key: 'language', value: 'zh-CN' }, { key: 'language', value: null }]);
     assert.equal(loads, 2);
     // A choice that was not kept leaves the page as it is, with the reason.
@@ -297,7 +297,7 @@ describe('library page: daemon API', () => {
 
   it("loads the gallery's pictures from the daemon's own origin: the route is the picture's address", () => {
     const settings = daemonSettings(fakeFetch({}).fetcher);
-    assert.equal(settings.imageUrl!('marketplaces.image?name=team&slug=deck&path=preview%2F1.webp'), '/api/open-artifacts.marketplaces.image?name=team&slug=deck&path=preview%2F1.webp');
+    assert.equal(settings.imageUrl!('marketplaces.image?name=team&slug=deck&path=preview%2F1.webp'), '/api/open-handoff.marketplaces.image?name=team&slug=deck&path=preview%2F1.webp');
   });
 
   it("throws a marketplace failure's reason beside its code, for the add dialog to tell them apart", async () => {
@@ -310,7 +310,7 @@ describe('library page: daemon API', () => {
     const settings = daemonSettings(fetcher);
     await assert.rejects(settings.call('models.list'), { message: 'no models.list' });
     await assert.rejects(settings.call('artifacts.delete' as never, { body: { id: 'a' } }), /not a settings route/);
-    assert.deepEqual(calls.map((c) => c.url), ['/api/open-artifacts.models.list']);
+    assert.deepEqual(calls.map((c) => c.url), ['/api/open-handoff.models.list']);
   });
 });
 
@@ -323,7 +323,7 @@ describe('library page: host', () => {
     assert.deepEqual(bodyOf(calls[0]!), { type: 'slides', title: 'Untitled Slides', blank: true });
     assert.deepEqual(sent, [
       {
-        message: { openArtifacts: 'open_artifact', url: 'open-artifacts://artifact/art_9', id: 'art_9', title: 'Untitled Slides', type: 'Slides' },
+        message: { openHandoff: 'open_handoff', url: 'open-handoff://artifact/art_9', id: 'art_9', title: 'Untitled Slides', type: 'Slides' },
         origin: APP.origin,
       },
     ]);
@@ -351,8 +351,8 @@ describe('library page: host', () => {
     await until(() => went.length > 0);
     assert.deepEqual(bodyOf(calls[0]!), { type: 'talk-kit', title: 'Untitled Talk', folderId: 'fld_aaaaaaaaaa', base: 'slides', start: { prompt: 'talk', values: { topic: 'Rust' }, files: ['notes.md', 'notes.md'] } });
     assert.deepEqual(calls.slice(1).map((c) => [c.url, c.init?.method, (c.init?.headers as Record<string, string>)['content-type']]), [
-      ['/api/open-artifacts.artifacts.source?id=art_7&name=notes.md', 'POST', 'application/octet-stream'],
-      ['/api/open-artifacts.artifacts.source?id=art_7&name=notes+%282%29.md', 'POST', 'application/octet-stream'],
+      ['/api/open-handoff.artifacts.source?id=art_7&name=notes.md', 'POST', 'application/octet-stream'],
+      ['/api/open-handoff.artifacts.source?id=art_7&name=notes+%282%29.md', 'POST', 'application/octet-stream'],
     ]);
     assert.equal(calls[2]!.init?.body, files[1]);
     assert.deepEqual(went, ['/a/art_7'], 'shown once its files are in');
@@ -386,7 +386,7 @@ describe('library page: host', () => {
       const start = (to?: StartTo) => Promise.resolve(libraryHost(host.env).create({ id: 'talk-kit', title: 'Talk' }, null, { values: {}, files: [FILE()] }, to));
       return { ...host, left, said, copies, start };
     };
-    const routes = (calls: Call[]) => calls.map((c) => c.url.replace('/api/open-artifacts.', '').replace(/\?.*/, ''));
+    const routes = (calls: Call[]) => calls.map((c) => c.url.replace('/api/open-handoff.', '').replace(/\?.*/, ''));
 
     it('starts it in an app once its files are in, with the model picked and no message of its own', async () => {
       const { fetcher, calls } = fakeFetch({ 'artifacts.create': MADE, 'artifacts.source': {}, 'artifacts.start': { started: true, session: 's1', artifact: MADE } });
@@ -455,7 +455,7 @@ describe('library page: host', () => {
       await panel.start({ kind: 'here' });
       assert.deepEqual(routes(calls), ['artifacts.create', 'artifacts.source']);
       assert.deepEqual(panel.sent.map((s) => s.message), [
-        { openArtifacts: 'open_artifact', url: 'open-artifacts://artifact/art_5', id: 'art_5', title: 'Untitled Talk', type: 'Slides', message: 'Adopt art_5.' },
+        { openHandoff: 'open_handoff', url: 'open-handoff://artifact/art_5', id: 'art_5', title: 'Untitled Talk', type: 'Slides', message: 'Adopt art_5.' },
       ]);
       // The panel shows the artifact in this page's place: its own page says how it went.
       assert.deepEqual([panel.left, panel.said, panel.copies], [[['art_5', { message: '', failed: false, here: true }]], [], []]);
@@ -496,7 +496,7 @@ describe('library page: host', () => {
       env.platform = () => 'win32';
       assert.deepEqual(await names(), [['Antigravity'], []]);
       assert.deepEqual(await libraryHost(env).targets!.models('profile:antigravity'), { models: [{ id: 'm1', label: 'M1' }], default: { model: 'm1' } });
-      assert.equal(calls.at(-1)!.url, '/api/open-artifacts.harnesses.models?adapter=profile%3Aantigravity');
+      assert.equal(calls.at(-1)!.url, '/api/open-handoff.harnesses.models?adapter=profile%3Aantigravity');
       assert.deepEqual(await libraryHost(hostEnv(fakeFetch({}).fetcher, null).env).targets!.models('x'), { models: [] });
     });
   });
@@ -575,7 +575,7 @@ describe('library page: host', () => {
     const { env, sent } = hostEnv(fakeFetch({}).fetcher, APP);
     const out = await libraryHost(env).show({ url: 'http://127.0.0.1:4800/a/art_1', title: 'Deck' } as never, null as never);
     assert.deepEqual(out, { sessionGone: false });
-    assert.deepEqual(sent[0]!.message, { openArtifacts: 'open_artifact', url: 'open-artifacts://artifact/art_1', id: 'art_1', title: 'Deck', type: 'Slides' });
+    assert.deepEqual(sent[0]!.message, { openHandoff: 'open_handoff', url: 'open-handoff://artifact/art_1', id: 'art_1', title: 'Deck', type: 'Slides' });
   });
 
   it("opens one of the app's own sessions in the app first, then shows the artifact beside it", async () => {
@@ -586,8 +586,8 @@ describe('library page: host', () => {
     assert.deepEqual(
       sent.map((s) => [s.message, s.origin]),
       [
-        [{ openArtifacts: 'open_session', session: 'dsh-session', harness: 'dsh' }, app.origin],
-        [{ openArtifacts: 'open_artifact', url: 'open-artifacts://artifact/art_1', id: 'art_1', title: 'Deck', type: 'Slides' }, app.origin],
+        [{ openHandoff: 'open_session', session: 'dsh-session', harness: 'dsh' }, app.origin],
+        [{ openHandoff: 'open_handoff', url: 'open-handoff://artifact/art_1', id: 'art_1', title: 'Deck', type: 'Slides' }, app.origin],
       ],
     );
     assert.deepEqual(went, []);
@@ -598,7 +598,7 @@ describe('library page: host', () => {
     // The app shows artifacts but does not open sessions: as with no session.
     const shows = hostEnv(fakeFetch({}).fetcher, { ...APP, harness: 'dsh' });
     await libraryHost(shows.env).show(opened, null);
-    assert.deepEqual(shows.sent.map((s) => s.message.openArtifacts), ['open_artifact']);
+    assert.deepEqual(shows.sent.map((s) => s.message.openHandoff), ['open_handoff']);
     // Unframed: the Shell in the page's place.
     const alone = hostEnv(fakeFetch({}).fetcher, null);
     await libraryHost(alone.env).show(opened, null);
@@ -612,7 +612,7 @@ describe('library page: host', () => {
   });
 
   it('takes host_hello only, with its caps, harness, library filter and theme', () => {
-    assert.deepEqual(appOf({ openArtifacts: 'host_hello', protocol: 1, caps: { artifacts: true }, theme: { scheme: 'dark' } }, 'https://app.example'), {
+    assert.deepEqual(appOf({ openHandoff: 'host_hello', protocol: 1, caps: { artifacts: true }, theme: { scheme: 'dark' } }, 'https://app.example'), {
       origin: 'https://app.example',
       caps: { artifacts: true },
       harness: '',
@@ -622,16 +622,16 @@ describe('library page: host', () => {
     });
     assert.deepEqual(
       appOf(
-        { openArtifacts: 'host_hello', protocol: 1, caps: { sessions: true }, harness: 'dsh', library: { harness: 'dsh', workspace: '/work/a', other: 1 } },
+        { openHandoff: 'host_hello', protocol: 1, caps: { sessions: true }, harness: 'dsh', library: { harness: 'dsh', workspace: '/work/a', other: 1 } },
         'https://app.example',
       ),
       { origin: 'https://app.example', caps: { sessions: true }, harness: 'dsh', library: { harness: 'dsh', workspace: '/work/a' }, theme: null, language: null },
     );
-    assert.equal(appOf({ openArtifacts: 'host_hello', protocol: 1, caps: {}, language: 'zh_Hans' }, 'https://app.example')?.language, 'zh-Hans');
-    assert.equal(appOf({ openArtifacts: 'home_ready' }, 'https://app.example'), null);
-    // An app on an older harness-kit keys its hello `openArtifact` only.
-    assert.deepEqual(appOf({ openArtifacts: 'host_hello', protocol: 1, caps: { artifacts: true, message: true } }, 'https://app.example')?.caps, { artifacts: true, message: true });
-    assert.deepEqual(appOf({ openArtifact: 'host_hello', protocol: 1, caps: { artifacts: true } }, 'https://app.example')?.caps, { artifacts: true });
+    assert.equal(appOf({ openHandoff: 'host_hello', protocol: 1, caps: {}, language: 'zh_Hans' }, 'https://app.example')?.language, 'zh-Hans');
+    assert.equal(appOf({ openHandoff: 'home_ready' }, 'https://app.example'), null);
+    // An app on an older harness-kit keys its hello `openHandoff` only.
+    assert.deepEqual(appOf({ openHandoff: 'host_hello', protocol: 1, caps: { artifacts: true, message: true } }, 'https://app.example')?.caps, { artifacts: true, message: true });
+    assert.deepEqual(appOf({ openHandoff: 'host_hello', protocol: 1, caps: { artifacts: true } }, 'https://app.example')?.caps, { artifacts: true });
     assert.equal(appOf('host_hello', 'https://app.example'), null);
   });
 });
@@ -650,7 +650,7 @@ describe('library page: runtime update', () => {
   });
 
   it('offers a newer runtime while updates are the daemon’s to make', () => {
-    assert.deepEqual(updateStateOf(view({})).updates, [{ name: 'Open Artifacts', version: '0.19.0', latest: '0.20.0' }]);
+    assert.deepEqual(updateStateOf(view({})).updates, [{ name: 'Open Handoff', version: '0.19.0', latest: '0.20.0' }]);
     assert.deepEqual(updateStateOf(view({ status: status({ policy: { update: 'off', source: 'machine' } }) })).updates, []);
     assert.deepEqual(updateStateOf(view({ status: status({ policy: { update: 'bundled', source: 'adapter' } as never }) })).updates, []);
     assert.deepEqual(updateStateOf(view({ status: status({ check: { at: '', available: '0.18.0' } }) })).updates, []);
@@ -659,7 +659,7 @@ describe('library page: runtime update', () => {
 
   it('says a failure, a pending switch from status, and exposes check/policy metadata', () => {
     const failed = updateStateOf(view({ phase: 'failed', error: 'offline' }));
-    assert.deepEqual(failed.failure, { plugin: 'Open Artifacts', message: 'offline', left: 'kept' });
+    assert.deepEqual(failed.failure, { plugin: 'Open Handoff', message: 'offline', left: 'kept' });
     assert.equal(updateStateOf(view({ pending: true })).restart, true);
     // A newer runtime already downloaded (e.g. by auto or CLI) surfaces as ready to restart unless closed.
     const pending = updateStateOf(view({ status: status({ pending: '0.20.0' }) }));
@@ -948,15 +948,15 @@ describe('library page: settings in the address', () => {
 
   it('an address that names a card opens the gallery at it; the browser moves between the gallery and the settings', () => {
     const page = fakeGalleryStore();
-    const browser = fakeHistory('#gallery/deck%40open-artifacts');
+    const browser = fakeHistory('#gallery/deck%40open-handoff');
     syncSettingsHash(page.store, browser.address);
-    assert.equal(page.state().gallery, 'deck@open-artifacts');
+    assert.equal(page.state().gallery, 'deck@open-handoff');
     assert.equal(browser.entries().length, 1);
-    assert.equal(browser.at(), '#templates/deck%40open-artifacts', 'its first name is written as #templates');
+    assert.equal(browser.at(), '#templates/deck%40open-handoff', 'its first name is written as #templates');
     browser.type('#settings/types');
     assert.deepEqual([page.state().settings, page.state().gallery], ['types', null]);
     browser.goBack();
-    assert.deepEqual([page.state().settings, page.state().gallery], [null, 'deck@open-artifacts']);
+    assert.deepEqual([page.state().settings, page.state().gallery], [null, 'deck@open-handoff']);
     browser.type('#folder/f1');
     assert.deepEqual([page.state().settings, page.state().gallery], [null, null]);
     // A store without a gallery (a host that has none) leaves #templates as the library.
@@ -970,7 +970,7 @@ describe('library page: settings in the address', () => {
     const listeners = new Map<string, unknown>();
     let state: unknown = { other: 1 };
     const win = {
-      location: { pathname: '/_open-artifacts/home/library/', search: '?x=1', hash: '#settings/types' },
+      location: { pathname: '/_open-handoff/home/library/', search: '?x=1', hash: '#settings/types' },
       history: {
         get state() {
           return state;
@@ -989,8 +989,8 @@ describe('library page: settings in the address', () => {
     assert.equal(address.pushed(), true);
     address.replace('');
     assert.deepEqual(calls, [
-      ['push', { openArtifactsSettings: true }, '/_open-artifacts/home/library/?x=1#settings/models'],
-      ['replace', { openArtifactsSettings: true }, '/_open-artifacts/home/library/?x=1'],
+      ['push', { openHandoffSettings: true }, '/_open-handoff/home/library/?x=1#settings/models'],
+      ['replace', { openHandoffSettings: true }, '/_open-handoff/home/library/?x=1'],
     ]);
     const stop = address.listen(() => {});
     assert.deepEqual([...listeners.keys()].sort(), ['hashchange', 'popstate']);
@@ -1029,7 +1029,7 @@ describe('library page: folders', () => {
     });
     const folders = daemonApi(fetcher).folders!;
     assert.deepEqual((await folders.list()).folders.map((f) => f.name), ['Design']);
-    assert.equal(calls[0]!.url, '/api/open-artifacts.folders');
+    assert.equal(calls[0]!.url, '/api/open-handoff.folders');
     assert.equal((await folders.create('Design', null)).id, FOLDER.id);
     assert.deepEqual(bodyOf(calls[1]!), { name: 'Design', parentId: null });
     assert.equal((await folders.update(FOLDER.id, { name: 'Plans' }, '2')).name, 'Plans');
@@ -1055,7 +1055,7 @@ describe('library page: folders', () => {
     await folders.move({ kind: 'artifact', id: 'art_1' }, FOLDER.id, undefined, { confirm: 'd1', publish: false });
     assert.deepEqual(bodyOf(calls[1]!), { kind: 'artifact', id: 'art_1', to: FOLDER.id, confirm: 'd1', publish: false });
     await folders.call!('folders.share.status', { query: { id: FOLDER.id } });
-    assert.equal(calls[2]!.url, `/api/open-artifacts.folders.share.status?id=${FOLDER.id}`);
+    assert.equal(calls[2]!.url, `/api/open-handoff.folders.share.status?id=${FOLDER.id}`);
     assert.equal(calls[2]!.init?.method, undefined);
     await folders.call!('folders.share', { body: { id: FOLDER.id, site: 'a' } });
     assert.equal(calls[3]!.init?.method, 'POST');

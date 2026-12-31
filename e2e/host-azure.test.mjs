@@ -60,7 +60,7 @@ function startIngress(port, ctx) {
 
 const health = async port => {
   try {
-    return await (await fetch(`http://127.0.0.1:${port}/__open-artifacts/health`)).json();
+    return await (await fetch(`http://127.0.0.1:${port}/__open-handoff/health`)).json();
   } catch {
     return null;
   }

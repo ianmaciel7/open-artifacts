@@ -16,7 +16,7 @@ import {
   type NodePath,
   type Rect,
   type Slide,
-} from '@openartifactsai/slides-core';
+} from '@openhandoff/slides-core';
 import { shiftPaths, unionRect, uprightBounds, type Handle } from '../components/stage/geometry.ts';
 import type { ResizeMember } from './multi-resize.ts';
 

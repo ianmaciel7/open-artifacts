@@ -4,7 +4,7 @@
  * suits what the icon shows. Icons not listed hop.
  */
 
-import type { LineStickerMove } from '@openartifactsai/whiteboard-core';
+import type { LineStickerMove } from '@openhandoff/whiteboard-core';
 
 /** Icons (lucide names) by the move they make. */
 export const ICON_STICKER_MOVES: Readonly<Partial<Record<LineStickerMove, readonly string[]>>> = {

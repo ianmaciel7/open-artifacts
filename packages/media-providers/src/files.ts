@@ -2,7 +2,7 @@
 
 import { readFile, stat, writeFile } from 'node:fs/promises';
 import { basename, extname, join } from 'node:path';
-import { mediaExtension as extensionOf, sniffAudio, sniffImage, sniffVideo, type MediaCommandInput } from '@openartifactsai/protocol';
+import { mediaExtension as extensionOf, sniffAudio, sniffImage, sniffVideo, type MediaCommandInput } from '@openhandoff/protocol';
 import { base64ToBytes } from './base64.ts';
 import { MediaFailure } from './failure.ts';
 

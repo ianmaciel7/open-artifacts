@@ -6,7 +6,7 @@
 import {
   cardLink, contrastRatio, isLocked, normalizeRuns, patchStyle, toRgba, updateNodeAt, walkNodes,
   type BoxNode, type IconNode, type NodePath, type Slide, type SlideNode, type StylePatch, type TextNode,
-} from '@openartifactsai/slides-core';
+} from '@openhandoff/slides-core';
 
 export type CardShape = 'row' | 'frame' | 'slide';
 export type CardTone = 'light' | 'dark';

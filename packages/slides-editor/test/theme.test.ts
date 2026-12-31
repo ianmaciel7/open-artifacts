@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { normalizeTokens } from '@openartifactsai/design-system-core';
-import { allRuns, compileSlide, newDeckIndex, type Slide } from '@openartifactsai/slides-core';
+import { normalizeTokens } from '@openhandoff/design-system-core';
+import { allRuns, compileSlide, newDeckIndex, type Slide } from '@openhandoff/slides-core';
 import { contrast, statusBand } from '../src/services/theme/color.ts';
 import { analyzeDeck, deckFamilies } from '../src/services/theme/analysis.ts';
 import { carryFaces } from '../src/lib/fonts.ts';

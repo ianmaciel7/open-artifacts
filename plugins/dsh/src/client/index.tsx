@@ -1,13 +1,13 @@
 /**
- * The browser half of dsh-open-artifacts (`dsh.client` in package.json):
+ * The browser half of dsh-open-handoff (`dsh.client` in package.json):
  *
- * - the Open Artifacts page in the app's left sidebar, listing the daemon's library through the server half's routes
+ * - the Open Handoff page in the app's left sidebar, listing the daemon's library through the server half's routes
  *   (src/server/routes.ts);
  * - the chat cards of what a person sends to the agent from an artifact, a comment or a request (cards.ts);
  * - the artifacts the agent opens (`host.open`), shown in the conversation's right-sidebar Browser (host-open.ts);
  * - a newer release of the plugin, offered and installed from the page (updates.tsx).
  *
- * The page itself is `@openartifactsai/library-page`'s: this half hands it the routes (api.ts), the app (page-host.ts),
+ * The page itself is `@openhandoff/library-page`'s: this half hands it the routes (api.ts), the app (page-host.ts),
  * the update (update-state.ts), the app's tokens (styles.ts) and its look (dark, macOS) on the page's root.
  *
  * scripts/build.mjs bundles this file, the page with it, with React and the platform modules left to the app's module
@@ -25,7 +25,7 @@ import {
   translator,
   type PageEnv,
   type Translate,
-} from '@openartifactsai/library-page';
+} from '@openhandoff/library-page';
 import { useSyncExternalStore, type ComponentType } from 'react';
 import { httpApi, httpSettings, readChangelog } from './api.ts';
 import { cardDefinition, threadUrl, type CardData } from './cards.ts';
@@ -40,10 +40,10 @@ import { joinUpdates, UpdateMark, type UpdateContext } from './updates.tsx';
 import { dshTranslator, en, zh, type DshTranslate } from './words.ts';
 
 /** The package, as the app's module loader knows it. */
-const PLUGIN = 'dsh-open-artifacts';
+const PLUGIN = 'dsh-open-handoff';
 /** The page's panel id, and its locale namespace. */
-export const PANEL_ID = 'open-artifacts';
-const NS = 'open-artifacts';
+export const PANEL_ID = 'open-handoff';
+const NS = 'open-handoff';
 
 /** The services the browser half needs. */
 export const inject = ['slots', 'locale', 'uiConversation'];

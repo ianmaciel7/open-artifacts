@@ -1,14 +1,14 @@
 /**
  * The board's side of following the agent (the follower itself is
- * `createFollower` in `@openartifactsai/editor-kit`): which elements can be
+ * `createFollower` in `@openhandoff/editor-kit`): which elements can be
  * followed and their boxes (the agent's changes to existing items too), the
  * camera in the follower's terms, and the words of the banner and of the
  * announcements.
  */
 
 import { uiFormat, uiText } from '../i18n/locale.ts';
-import { arrowBoundsBox, elementBounds, elementsWithinBox, type Box, isPageMintedElementId, type BoardElement, type ElementMeasures, type ElementsById } from '@openartifactsai/whiteboard-core';
-import type { FollowCamera, FollowRect, Heading } from '@openartifactsai/editor-kit';
+import { arrowBoundsBox, elementBounds, elementsWithinBox, type Box, isPageMintedElementId, type BoardElement, type ElementMeasures, type ElementsById } from '@openhandoff/whiteboard-core';
+import type { FollowCamera, FollowRect, Heading } from '@openhandoff/editor-kit';
 import type { Camera } from './camera.ts';
 
 /** Arrow keys start with this, so arrows count as minor items. */

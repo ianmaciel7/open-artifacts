@@ -2,7 +2,7 @@
 
 Read this before you answer a request or a comment the person sent from the page: how it arrives, what its view
 context holds, what each kind of request asks for, and what a comment thread is anchored to. Revising is
-`reference/revising.md`; `open-artifacts wait`, `open-artifacts context` and the comment commands are in
+`reference/revising.md`; `open-handoff wait`, `open-handoff context` and the comment commands are in
 `reference/cli.md` (under a host, requests reach you by themselves).
 
 People ask for changes on the page: **Send to agent** with something selected (a token, type style, component,
@@ -13,10 +13,10 @@ its **Start by hand** only takes the person to the sections to add tokens themse
 **Under a host**, each request reaches your session by itself, as a message that starts
 `[Artifact edit request sent to agent]` and names the system by its `url`, with what was selected; a comment comes as
 an `[Artifact comment sent to agent]` message: handle it, then answer it with `ArtifactComments {action: "reply", url,
-thread_id, text, resolve: true}`. Do not run `open-artifacts wait` there.
+thread_id, text, resolve: true}`. Do not run `open-handoff wait` there.
 
 **Standalone**, each request goes to `<root>/_agent/inbox/` until an agent takes it. If you can keep running, wait for
-them with `open-artifacts wait <root>` (in the background if your environment allows; it exits when a request arrives,
+them with `open-handoff wait <root>` (in the background if your environment allows; it exits when a request arrives,
 exit 2 on timeout), act on each one, then start the wait again. It prints a block:
 
 ```
@@ -48,10 +48,10 @@ Make the accent warmer.
 | Build from connectors | Ask which available source to use. Follow `reference/from-design-tool.md` for design files. With no connected source, gather a brief and create a starter system. |
 | Create design system | Fonts landed in `fonts/`, with media and documents in asset groups: list them, take colors from the logos and imagery and type from the fonts (each file in `type.fonts`), write a small token set, README and cover, and say which values you inferred rather than read. |
 
-After each request: make the change, run `open-artifacts check <root>`, and answer the person in a sentence or two in
-your conversation with them (what changed, or why not), never in the files. `open-artifacts context <root>` shows what
+After each request: make the change, run `open-handoff check <root>`, and answer the person in a sentence or two in
+your conversation with them (what changed, or why not), never in the files. `open-handoff context <root>` shows what
 they are looking at now between requests. No background commands? Tell the person they can send requests from the
-page and that you pick them up with `open-artifacts wait <root>` when they ask you to look.
+page and that you pick them up with `open-handoff wait <root>` when they ask you to look.
 
 ## Comments
 

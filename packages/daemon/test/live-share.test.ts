@@ -8,7 +8,7 @@
  * - `shares.settings { sharing }` and `shares.start { access, role }` through `link.share`, the site's refusals passed
  *   on with their code and sentence, and refused inside an agent's session;
  * - connecting again (`sites.signin` on a connected site): `reconnect: 'share'`, the published artifacts stay linked,
- *   a cancelled or refused approval leaves the old token, and `open-artifacts site login` says why it asks again.
+ *   a cancelled or refused approval leaves the old token, and `open-handoff site login` says why it asks again.
  */
 
 import { tempDir, TEST_HOME, until } from './helpers.ts';
@@ -18,14 +18,14 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { after, before, test } from 'node:test';
-import { LIBRARY_ROUTES, SHARES_ROUTES, SITES_ROUTES, type ArtifactView, type DaemonState, type SharesView, type ShareSiteView, type SiteSignInResult, type SiteSignInStart, type SitesView } from '@openartifactsai/protocol';
+import { LIBRARY_ROUTES, SHARES_ROUTES, SITES_ROUTES, type ArtifactView, type DaemonState, type SharesView, type ShareSiteView, type SiteSignInResult, type SiteSignInStart, type SitesView } from '@openhandoff/protocol';
 import { api, readDaemon } from '../src/client.ts';
 import { shareCommand } from '../src/cli-share.ts';
 import { startDaemon, type Daemon } from '../src/daemon.ts';
 import { files } from '../src/paths.ts';
 import { FakeHost } from './fake-host.ts';
 
-const BIN = fileURLToPath(new URL('../src/bin/open-artifacts.ts', import.meta.url));
+const BIN = fileURLToPath(new URL('../src/bin/open-handoff.ts', import.meta.url));
 
 let lab: FakeHost;
 let old: FakeHost;
@@ -38,13 +38,13 @@ type Answer<T> = T & { code?: string; message?: string; fix?: string };
 const call = <T>(name: string, body?: unknown, query?: Record<string, string>, headers?: Record<string, string>): Promise<Answer<T>> =>
   api<Answer<T>>(state, name, body, { ...(query ? { query } : {}), ...(headers ? { headers } : {}) });
 
-const AGENT = { 'X-Open-Artifacts-Agent': 'claude-code%20session%20s1' };
+const AGENT = { 'X-Open-Handoff-Agent': 'claude-code%20session%20s1' };
 
 const log = (): string => readFileSync(join(files.logs(), 'daemon.log'), 'utf8');
 const remotes = (): Record<string, { refreshToken?: string | null }> => JSON.parse(readFileSync(files.remotes(), 'utf8')).remotes;
 
 function artifact(title: string): string {
-  const root = tempDir('open-artifacts-live-share-');
+  const root = tempDir('open-handoff-live-share-');
   writeFileSync(join(root, 'index.json'), JSON.stringify({ title }));
   return daemon.store.create({ root, type: 'slides', title }).id;
 }
@@ -82,7 +82,7 @@ before(async () => {
   before_.share = true;
   // Connected before the site offered sharing: its approval gave the `link` scope only.
   before_.deviceScopes = ['link'];
-  const shellDir = tempDir('open-artifacts-shell-');
+  const shellDir = tempDir('open-handoff-shell-');
   daemon = await startDaemon({ port: 0, quiet: true, shellDir, homeDir: `${shellDir}/no-home`, browse: () => true });
   state = (await readDaemon())!;
   await addSite(lab, 'lab');
@@ -207,7 +207,7 @@ test("the site's refusals are passed on with their code and sentence", async () 
   assert.equal((await call(SHARES_ROUTES.start, { id: onBefore, site: 'before' })).code, undefined);
   const missing = await call(SHARES_ROUTES.settings, { id: onBefore, site: 'before', sharing: { access: 'link' } });
   assert.equal(missing.code, 'scope_missing');
-  assert.match(missing.fix ?? '', /open-artifacts site login before/);
+  assert.match(missing.fix ?? '', /open-handoff site login before/);
 });
 
 test('shares.start prepares links before opening access and refuses before publishing where it cannot be done', async () => {
@@ -444,7 +444,7 @@ test('connecting again: published artifacts stay linked; a cancelled or refused 
   }
 });
 
-test('open-artifacts site login says it asks again so sharing can be changed from here', async () => {
+test('open-handoff site login says it asks again so sharing can be changed from here', async () => {
   // A fresh connection without the scope.
   const fresh = await new FakeHost().start();
   fresh.share = true;
@@ -453,7 +453,7 @@ test('open-artifacts site login says it asks again so sharing can be changed fro
     await addSite(fresh, 'fresh');
     fresh.deviceScopes = ['link', 'share'];
     const child = spawn(process.execPath, [BIN, 'site', 'login', 'fresh', '--no-browser'], {
-      env: { ...process.env, OPEN_ARTIFACTS_HOME: TEST_HOME, OPEN_ARTIFACTS_BROWSER: 'none' },
+      env: { ...process.env, OPEN_HANDOFF_HOME: TEST_HOME, OPEN_HANDOFF_BROWSER: 'none' },
       stdio: ['ignore', 'pipe', 'pipe'],
     });
     let stdout = '';

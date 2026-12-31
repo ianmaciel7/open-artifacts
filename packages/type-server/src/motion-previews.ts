@@ -1,5 +1,5 @@
 import { open } from 'node:fs/promises';
-import { previewTag, parseFilmAsset } from '@openartifactsai/motion-core';
+import { previewTag, parseFilmAsset } from '@openhandoff/motion-core';
 import { deleteAsset, blobIdOf } from './artifact-files.ts';
 import type { ArtifactStore } from './store.ts';
 import type { DbHost } from './db-host.ts';

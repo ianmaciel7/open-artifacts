@@ -12,17 +12,17 @@ pictures, tables, limits) is the same.
   `lists`:
   `{"v":5,"createdOnFiles":{"v":1,"at":"<now>"},"lists":"css","format":{"v":1,"shared":["project/deck.css"]},"title":"Q3 Review",…}`.
 - `project/deck.css` is sent in the same step as the index. **Never write `format` without
-  `project/deck.css`**: `open-artifacts check` errors and every slide reads unstyled. If you cannot send both,
+  `project/deck.css`**: `open-handoff check` errors and every slide reads unstyled. If you cannot send both,
   write the deck inline, with `"v":4` and no `format`.
-- `open-artifacts open` on an empty folder writes such an index and a starter `project/deck.css` (plain defaults
+- `open-handoff open` on an empty folder writes such an index and a starter `project/deck.css` (plain defaults
   on `section`): replace the stylesheet with the deck's look before the first slide.
 - A deck with slides and no `format` key is an inline deck, even with an empty `order`: revise it
   inline. Never add `format` to it, and never write classes, `var()` or fragments into its slides:
-  `open-artifacts check` warns that such a slide needs `project/deck.css`, and adding the key would change how the
+  `open-handoff check` warns that such a slide needs `project/deck.css`, and adding the key would change how the
   inline slides look. A `format` the page does not know (another `v`, another shared file) is an error.
 - Without `format` each slide is read the way it is written: one with inline styles as it is, one that uses classes
   or a `<style>` against `project/deck.css`. A `project/deck.css` that no slide is written for does nothing
-  (`open-artifacts check` says so).
+  (`open-handoff check` says so).
 
 ## A slide
 
@@ -117,7 +117,7 @@ it):
   bolder text (a regular phrase). A size, face, padding or pill → a block of its own.
 - Links accept HTTP(S) and `mailto:` addresses. A local fragment alone leaves only the words. Whole objects can link via `data-href` (including `#<slideId>`, `next`, `previous`, `first`, `last`). Preserve existing slide links and `<span data-words>` (including `data-words="math"`).
 - Tables supply clean horizontal rules by default, or full cell-level borders and merges via `<table data-cells>` (`format.md`).
-- Caps: the ranges in `format.md`'s table (`font-size` 2–1000 px, `border` up to 16 px / 32 px on `<img>`, `border-radius` up to 2048 px uniform, `gap` 512, `padding` 1920, `margin` ±1920, 24 grid tracks, 2–8 gradient stops, 8 shadow layers) hold here too: `open-artifacts check` names a value past one and what became of it.
+- Caps: the ranges in `format.md`'s table (`font-size` 2–1000 px, `border` up to 16 px / 32 px on `<img>`, `border-radius` up to 2048 px uniform, `gap` 512, `padding` 1920, `margin` ±1920, 24 grid tracks, 2–8 gradient stops, 8 shadow layers) hold here too: `open-handoff check` names a value past one and what became of it.
 
 ## Using motion and click steps
 

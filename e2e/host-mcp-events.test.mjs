@@ -128,7 +128,7 @@ describe('cloud host: feedback as MCP events', { skip: skip() }, () => {
 
   it("a comment sent to the agent reaches the connection that read the artifact, as one event, and not the other", T, async () => {
     const { owner, app, id } = ctx;
-    const url = `open-artifacts://artifact/${id}`;
+    const url = `open-handoff://artifact/${id}`;
 
     // 1. The owner signs in in Chrome; two MCP connections of theirs are approved with that session.
     const signIn = await owner.load(ctx.signIn, { ready: "document.getElementById('key')?.value.length > 0", ignore: IGNORE });
@@ -197,7 +197,7 @@ describe('cloud host: feedback as MCP events', { skip: skip() }, () => {
   it('by webhook: a subscription verified by its endpoint is POSTed the next comment, signed, and the request is taken', T, async () => {
     const { owner, app, id, session } = ctx;
     assert.ok(session, 'the first test signed in');
-    const url = `open-artifacts://artifact/${id}`;
+    const url = `open-handoff://artifact/${id}`;
     ctx.receiver = await webhookReceiver();
     const { receiver } = ctx;
 
@@ -239,7 +239,7 @@ describe('cloud host: feedback as MCP events', { skip: skip() }, () => {
     // 3. Taken: the artifact's requests say so (what the page's Ask pane reads), and C's log has it.
     let requests = [];
     const taken = await until(async () => {
-      const res = await fetch(`${app}/api/open-artifacts.artifact?id=${id}`, { headers: { cookie: `oa_session=${session}` } });
+      const res = await fetch(`${app}/api/open-handoff.artifact?id=${id}`, { headers: { cookie: `oa_session=${session}` } });
       requests = (await res.json()).requests ?? [];
       return requests.length >= 2 && requests.every(r => r.state === 'taken');
     }, 15000);
@@ -258,7 +258,7 @@ describe('cloud host: feedback as MCP events', { skip: skip() }, () => {
   it('a comment with marks reaches a connection with its number, the mark in words and the picture as a path under the artifact folder', T, async () => {
     const { owner, app, id, session } = ctx;
     assert.ok(session, 'the first test signed in');
-    const url = `open-artifacts://artifact/${id}`;
+    const url = `open-handoff://artifact/${id}`;
     // D reads the board and notes where its log stands.
     const d = mcpClient(app, await connect(app, session));
     assert.equal((await d.tool('Artifact', { action: 'read', url })).url, url);

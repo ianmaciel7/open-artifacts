@@ -1,7 +1,7 @@
 /** The note that offers back words of the person's that an agent's write took out. */
-import { toast } from '@openartifactsai/ui';
+import { toast } from '@openhandoff/ui';
 import { type OwnRun, type PutBack, quoteOf } from '../sync/kept-text.ts';
-import { uiText } from '@openartifactsai/ui/language';
+import { uiText } from '@openhandoff/ui/language';
 
 export const KEPT_WORDS = {
   removed: uiText('Agent’s edit removed text you added'),

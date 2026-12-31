@@ -10,9 +10,9 @@ import { ADD_CAPTIONS } from '../captions/words.ts';
 import { openTakeCaptions } from '../captions/open.ts';
 import { recordingSettings } from './settings.ts';
 import { useVoiceTake, type VoicePhase } from './state.ts';
-import { announce } from '@openartifactsai/editor-kit';
-import type { DocumentValue } from '@openartifactsai/live-store';
-import { toast } from '@openartifactsai/ui';
+import { announce } from '@openhandoff/editor-kit';
+import type { DocumentValue } from '@openhandoff/live-store';
+import { toast } from '@openhandoff/ui';
 import {
   LAID_MODULE,
   MAX_ASSETS,
@@ -37,8 +37,8 @@ import {
   type LaidPart,
   type LaidRecord,
   type TakeSpan,
-} from '@openartifactsai/motion-core';
-import { VideoPartError, convertVideoPart, readVideoFile } from '@openartifactsai/motion-export';
+} from '@openhandoff/motion-core';
+import { VideoPartError, convertVideoPart, readVideoFile } from '@openhandoff/motion-export';
 import { pause, play, seekTo, setMuted } from '../engine/actions.ts';
 import { filmSource } from '../host/live-film.ts';
 import { maybeSession } from '../host/session.ts';

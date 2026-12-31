@@ -7,7 +7,7 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createSampleFunction, type SampleCapability, type SampleEndEvent, type SampleTransport } from '@openartifactsai/runtime';
+import { createSampleFunction, type SampleCapability, type SampleEndEvent, type SampleTransport } from '@openhandoff/runtime';
 import { samplePermissions } from '../src/host/sample-permissions.ts';
 import { createAgentSampler, READ_DATA_TOOL_NAME } from '../src/agent/sampling.ts';
 import { makeAskForCommands, MAX_TOOL_SUGGESTIONS, MAX_TOOL_WORDS } from '../src/ui/ask-for-commands.ts';

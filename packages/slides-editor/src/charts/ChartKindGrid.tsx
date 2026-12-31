@@ -2,8 +2,8 @@
 
 import { useMemo, useRef, type KeyboardEvent, type ReactNode } from 'react';
 import { Menu } from '@base-ui/react/menu';
-import { chartDisplayKind, chartIsDense, switchChartKind, type ChartDisplayKind } from '@openartifactsai/slides-core';
-import { ChromeMenuItem, Tip, TipGroup } from '@openartifactsai/editor-kit/react';
+import { chartDisplayKind, chartIsDense, switchChartKind, type ChartDisplayKind } from '@openhandoff/slides-core';
+import { ChromeMenuItem, Tip, TipGroup } from '@openhandoff/editor-kit/react';
 import { ChoiceGrid, type PictureChoice } from '../components/ChoiceGrid.tsx';
 import { uiText } from '../i18n/locale.ts';
 import { chartKindOptions } from '../lib/chart-names.ts';

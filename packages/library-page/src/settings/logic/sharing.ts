@@ -5,7 +5,7 @@
  * `node --test`.
  */
 
-import { LOCAL_SITE, OFFICIAL_SITE, type ShareRole, type SiteCaps, type SiteLock, type SiteProbe, type SitesView, type SiteView, type SyncMode } from '@openartifactsai/protocol';
+import { LOCAL_SITE, OFFICIAL_SITE, type ShareRole, type SiteCaps, type SiteLock, type SiteProbe, type SitesView, type SiteView, type SyncMode } from '@openhandoff/protocol';
 import type { Say } from './usage.ts';
 
 const ROLE_WORD: Record<ShareRole, 'sharingRoleView' | 'sharingRoleComment' | 'sharingRoleEdit'> = {
@@ -214,7 +214,7 @@ export function mayAskPlainHttp(address: string): boolean {
   }
 }
 
-/** Whether the host of `address` is a subdomain of the host of `parent` (host names, ports aside): `app.open-artifacts.ai` of `open-artifacts.ai`. */
+/** Whether the host of `address` is a subdomain of the host of `parent` (host names, ports aside): `app.artifacts.example.com` of `artifacts.example.com`. */
 export function onSubdomainOf(address: string, parent: string | null): boolean {
   if (!parent) return false;
   try {

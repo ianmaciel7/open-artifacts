@@ -7,55 +7,9 @@
  * files its agent wrote, and the artifacts its sessions make.
  */
 
-import {
-  LIBRARY_ROUTES,
-  LEGACY_URL_SCHEME,
-  OpenArtifactsError,
-  leanToolDefinitions,
-  shortToolDefinitions,
-  toolDefinitions,
-  artifactIdOf,
-  artifactUrl,
-  type AdapterCaps,
-  type AdapterSampleCaps,
-  type ArtifactDetail,
-  type AttachParams,
-  type CommandEntry,
-  type EmbedOriginsResult,
-  type DaemonState,
-  type HarnessEvent,
-  type HarnessesResponse,
-  type HostToShell,
-  type ShellEventParams,
-  type HarnessPolicy,
-  type HarnessProfile,
-  type HarnessRuntime,
-  type HarnessSampleCreateParams,
-  type HarnessSampleCreateResult,
-  type HelloResult,
-  type HostOpenParams,
-  type InboxMessage,
-  type RuntimeStatus,
-  type RuntimeUpdateResult,
-  type SampleRoundStop,
-  type SessionModelsResult,
-  type SessionParams,
-  type SessionStartParams,
-  type SessionStartResult,
-  type SessionStatus,
-  type ToolCallResult,
-  type ToolDefinition,
-  type WakeDeliverParams,
-  type WakeDeliverResult,
-  type WakeDeliverStatus,
-  type WakeSource,
-  wakeSourceOf,
-  type InstallAnswer,
-  type InstallRequest,
-  hostBuiltins,
-} from '@openartifactsai/protocol';
+import { LIBRARY_ROUTES, OpenHandoffError, leanToolDefinitions, shortToolDefinitions, toolDefinitions, artifactIdOf, artifactUrl, type AdapterCaps, type AdapterSampleCaps, type ArtifactDetail, type AttachParams, type CommandEntry, type EmbedOriginsResult, type DaemonState, type HarnessEvent, type HarnessesResponse, type HostToShell, type ShellEventParams, type HarnessPolicy, type HarnessProfile, type HarnessRuntime, type HarnessSampleCreateParams, type HarnessSampleCreateResult, type HelloResult, type HostOpenParams, type InboxMessage, type RuntimeStatus, type RuntimeUpdateResult, type SampleRoundStop, type SessionModelsResult, type SessionParams, type SessionStartParams, type SessionStartResult, type SessionStatus, type ToolCallResult, type ToolDefinition, type WakeDeliverParams, type WakeDeliverResult, type WakeDeliverStatus, type WakeSource, wakeSourceOf, type InstallAnswer, type InstallRequest, hostBuiltins } from '@openhandoff/protocol';
 import { HarnessClient, NO_REPLY, type HarnessConnectionState } from './client.ts';
-import { api, ensureDaemon, openArtifactsHome, readDaemon, restartDaemon, stopDaemon, type EnsureDaemonOptions } from './daemon.ts';
+import { api, ensureDaemon, openHandoffHome, readDaemon, restartDaemon, stopDaemon, type EnsureDaemonOptions } from './daemon.ts';
 import { declareHost, type HostDeclaration } from './host.ts';
 import { harnessTemplates, type HarnessTemplates } from './templates.ts';
 import { ownTypes, realOrResolved } from './runtimes.ts';
@@ -68,7 +22,7 @@ import { mcpLender, type McpOptions } from './mcp.ts';
 import { mediaCapsOf, mediaMaker, type MediaOptions } from './media.ts';
 
 /** This kit's name and version, said in `hello` (`kit`). */
-export const KIT = { name: '@openartifactsai/harness-kit', version: (pkg as { version?: string }).version ?? '0.0.0' } as const;
+export const KIT = { name: '@openhandoff/harness-kit', version: (pkg as { version?: string }).version ?? '0.0.0' } as const;
 
 /** What the `wake` callback answers: a status, or a status with the session that took the message instead. */
 export type WakeAnswer = WakeDeliverStatus | WakeDeliverResult;
@@ -77,7 +31,7 @@ export type WakeAnswer = WakeDeliverStatus | WakeDeliverResult;
 export interface OpenRequest {
   /** The session that asked, or `null` when no session did. */
   session: string | null;
-  /** `open-artifacts://artifact/<id>`. */
+  /** `open-handoff://artifact/<id>`. */
   url: string;
   /** The Shell page. */
   viewUrl: string;
@@ -95,7 +49,7 @@ export interface OpenRequest {
 
 /** An artifact as `on('artifact')` reports it. */
 export interface HarnessArtifact {
-  /** `open-artifacts://artifact/<id>`: what to store in messages and cards (it does not change with the daemon's port). */
+  /** `open-handoff://artifact/<id>`: what to store in messages and cards (it does not change with the daemon's port). */
   url: string;
   id: string;
   title: string;
@@ -171,7 +125,7 @@ export const SAMPLE_REFUSAL_CODES = Object.freeze(['rate_limited', 'unavailable'
 
 const ROUND_STOPS: readonly SampleRoundStop[] = ['end', 'length', 'tools', 'refusal'];
 
-/** What an app that carries Open Artifacts says of itself ({@link HarnessOptions.host}). */
+/** What an app that carries Open Handoff says of itself ({@link HarnessOptions.host}). */
 export interface HostOptions extends HostDeclaration {
   /**
    * An agent needs a template it may not install by itself: ask the person. Return their answer (`install`: the kit has
@@ -200,7 +154,7 @@ export interface HarnessOptions {
   /** More of the harness's profile, reported in `hello` (`nudge` is never sent). */
   profile?: Omit<Partial<HarnessProfile>, 'nudge' | 'name' | 'source'>;
   /**
-   * The runtime the harness carries (`@openartifactsai/cli`): it starts the daemon when none runs. One declared
+   * The runtime the harness carries (`@openhandoff/cli`): it starts the daemon when none runs. One declared
    * `update: "bundled"` is in a folder the app's package manager replaces in place, so it starts from its copy in
    * `<home>/runtime/<version>/` (`OwnRuntime.copy`).
    */
@@ -213,10 +167,10 @@ export interface HarnessOptions {
   embed?: { origins: string[]; mode?: 'frame' | 'view'; remote?: RemotePagePolicy };
   /** Asked under `embed.remote: 'ask'` before a remote type's page is shown; without it the answer is no. */
   allowRemote?: AllowRemote;
-  /** An Open Artifacts home of the harness's own: its own daemon and library, apart from the other apps'. */
+  /** An Open Handoff home of the harness's own: its own daemon and library, apart from the other apps'. */
   home?: string;
   /**
-   * The app carries Open Artifacts as its own: what its product offers (types, whose templates, marketplaces, what is
+   * The app carries Open Handoff as its own: what its product offers (types, whose templates, marketplaces, what is
    * there from the start, where in its pages a person does things). Only with a {@link home} of the app's own; kept in
    * `<home>/host.json`, which the daemon, the command line and the agent tools go by and none of them changes. A daemon
    * that runs with an earlier one is restarted. A field left out changes nothing. Refused (`invalid_host`, thrown by
@@ -389,7 +343,7 @@ export interface Harness {
   wrote(paths: string[], caller?: SessionParams): Promise<{ ok: true; artifacts?: string[] }>;
   /** Shows an artifact for a session (through `open`, when the harness shows pages). */
   open(url: string, options?: SessionParams): Promise<{ opened: boolean; view_url?: string }>;
-  /** Whether a tool call is about an Open Artifacts link (`url` or `type_url` is `open-artifacts://…`). */
+  /** Whether a tool call is about an Open Handoff link (`url` or `type_url` is `open-handoff://…`). */
   owns(args: Record<string, unknown> | null | undefined): boolean;
   /**
    * The artifact's local Shell page (stable while the daemon keeps its port; also for a published artifact), or `null`
@@ -402,7 +356,7 @@ export interface Harness {
   embedOrigins(): Promise<EmbedOriginsResult>;
   /**
    * A view of one of the daemon's artifacts for the host to show on its own, with no tool call and no session (feature
-   * `view.open`): the person picked it in the host's own library. `url`: `open-artifacts://artifact/<id>` or the
+   * `view.open`): the person picked it in the host's own library. `url`: `open-handoff://artifact/<id>` or the
    * daemon's own `/a/<id>` address; any other address is refused (`invalid_argument`), an artifact it does not keep is
    * `not_found`. The answer is what `open` gets (`session: null`; `view` and the ticket on `embedUrl` for an
    * `embed.mode: 'view'` harness). A remote type's page passes the `embed.remote` policy first: refused, it throws
@@ -459,10 +413,10 @@ const WAKE_TIMEOUT_MS = 25_000;
 
 const sessionParams = (session: string | SessionParams): SessionParams => (typeof session === 'string' ? { session } : session);
 
-/** A string that is an Open Artifacts link (or one as written before the rename, `open-artifact://`, still in transcripts). */
-const isLink = (value: unknown): boolean => typeof value === 'string' && (value.trim().startsWith('open-artifacts://') || value.trim().startsWith(LEGACY_URL_SCHEME));
+/** A string that is an Open Handoff link (or one as written before the rename, `open-handoff://`, still in transcripts). */
+const isLink = (value: unknown): boolean => typeof value === 'string' && (value.trim().startsWith('open-handoff://'));
 
-/** Whether a tool call is about an Open Artifacts link (`url` or `type_url`), so a harness with its own tools can route it. */
+/** Whether a tool call is about an Open Handoff link (`url` or `type_url`), so a harness with its own tools can route it. */
 export function ownsCall(args: Record<string, unknown> | null | undefined): boolean {
   return !!args && (isLink(args.url) || isLink(args.type_url));
 }
@@ -592,7 +546,7 @@ export async function createHarness(options: HarnessOptions): Promise<Harness> {
     ...(options.home ? { home: options.home } : {}),
   };
   // The harness's runtime is one candidate: the newest compatible runtime on this computer starts (`runtimes.ts`);
-  // `daemon.bin` and $OPEN_ARTIFACTS_DAEMON_BIN override the choice.
+  // `daemon.bin` and $OPEN_HANDOFF_DAEMON_BIN override the choice.
   if (!daemon.bin && !daemon.own && options.runtime?.dir) daemon.own = { dir: options.runtime.dir.replace(/[\\/]+$/, ''), version: options.runtime.version };
   // The app's package manager updates a `bundled` runtime by replacing its folder: the daemon runs from a copy of it.
   if (daemon.own?.dir && daemon.own.copy === undefined && options.runtime?.update === 'bundled' && options.runtime.dir && realOrResolved(daemon.own.dir) === realOrResolved(options.runtime.dir.replace(/[\\/]+$/, ''))) {
@@ -603,12 +557,12 @@ export async function createHarness(options: HarnessOptions): Promise<Harness> {
   if (options.host) {
     const { onInstallRequest: _asked, ...declaration } = options.host;
     // Once: when another version of the app says something else later, a reconnect goes by the file as it is then.
-    declareHost(daemon.home ?? envValue(daemon.env, 'OPEN_ARTIFACTS_HOME') ?? undefined, options.harness, declaration);
+    declareHost(daemon.home ?? envValue(daemon.env, 'OPEN_HANDOFF_HOME') ?? undefined, options.harness, declaration);
   }
   // A runtime packaged with some of the types is this app's alone: the home that the person's agent apps share does not
   // start it, and is not told of it (a daemon from before `runtime pack` would keep it as a whole one).
   const packaged = ownTypes(daemon.own);
-  const notHere = !!packaged && isSharedHome(openArtifactsHome(daemon.home ?? envValue(daemon.env, 'OPEN_ARTIFACTS_HOME') ?? undefined));
+  const notHere = !!packaged && isSharedHome(openHandoffHome(daemon.home ?? envValue(daemon.env, 'OPEN_HANDOFF_HOME') ?? undefined));
   const builtins = hostBuiltins(options.host ? { schema: 1, harness: options.harness, ...options.host } : null, notHere ? undefined : packaged);
 
   const listeners = {
@@ -622,7 +576,7 @@ export async function createHarness(options: HarnessOptions): Promise<Harness> {
       try {
         listener(value);
       } catch (error) {
-        log(`open-artifacts ${kind} listener: ${(error as Error)?.message ?? error}`);
+        log(`open-handoff ${kind} listener: ${(error as Error)?.message ?? error}`);
       }
     }
   };
@@ -642,7 +596,7 @@ export async function createHarness(options: HarnessOptions): Promise<Harness> {
       // An older daemon's wake has no `reason` or `from`: they are read from its text, so the callback always has them.
       const filled: WakeDeliverParams = { ...params, source: wakeSourceOf(params.source, params.text) };
       const answer = await within(Promise.resolve(options.wake(filled)), timeout, () => {
-        log(`open-artifacts wake for ${params.session ?? params.workspace}: no answer in ${timeout} ms`);
+        log(`open-handoff wake for ${params.session ?? params.workspace}: no answer in ${timeout} ms`);
         return 'failed' as WakeAnswer;
       });
       const result = typeof answer === 'string' ? { status: answer } : answer;
@@ -651,7 +605,7 @@ export async function createHarness(options: HarnessOptions): Promise<Harness> {
       if (result.status === 'held' && !client.features.includes('wake.held')) return { status: 'failed' };
       return { status: result.status, ...(typeof result.session === 'string' && result.session ? { session: result.session } : {}) };
     } catch (error) {
-      log(`open-artifacts wake for ${params.session ?? params.workspace}: ${(error as Error)?.message ?? error}`);
+      log(`open-handoff wake for ${params.session ?? params.workspace}: ${(error as Error)?.message ?? error}`);
       return { status: 'failed' };
     }
   };
@@ -677,7 +631,7 @@ export async function createHarness(options: HarnessOptions): Promise<Harness> {
     const round = rounds.get(id);
     if (!round || round.cancelled) return;
     round.cancelled = true;
-    log(`open-artifacts sample ${id}: ${why}`);
+    log(`open-handoff sample ${id}: ${why}`);
     round.controller.abort();
   };
   const cancelAllRounds = (why: string): void => {
@@ -688,9 +642,9 @@ export async function createHarness(options: HarnessOptions): Promise<Harness> {
   const sampleCreate = async (params: HarnessSampleCreateParams): Promise<HarnessSampleCreateResult | typeof NO_REPLY> => {
     const sample = options.sample!;
     const id = params?.id;
-    if (typeof id !== 'string' || !id) throw new OpenArtifactsError('invalid_argument', 'sample.create: id is required.');
-    if (!Array.isArray(params.turns)) throw new OpenArtifactsError('invalid_argument', 'sample.create: turns is an array.');
-    if (rounds.has(id)) throw new OpenArtifactsError('invalid_argument', `sample.create: round ${id} is already running.`);
+    if (typeof id !== 'string' || !id) throw new OpenHandoffError('invalid_argument', 'sample.create: id is required.');
+    if (!Array.isArray(params.turns)) throw new OpenHandoffError('invalid_argument', 'sample.create: turns is an array.');
+    if (rounds.has(id)) throw new OpenHandoffError('invalid_argument', `sample.create: round ${id} is already running.`);
     const round = { controller: new AbortController(), cancelled: false };
     rounds.set(id, round);
     let open = true;
@@ -703,7 +657,7 @@ export async function createHarness(options: HarnessOptions): Promise<Harness> {
       const result = await sample.run(params, { onText, signal: round.controller.signal });
       if (round.cancelled) return NO_REPLY;
       if (!result || typeof result.text !== 'string' || !ROUND_STOPS.includes(result.stop)) {
-        throw new OpenArtifactsError('error', 'sample.create: run resolved without { text, stop }.');
+        throw new OpenHandoffError('error', 'sample.create: run resolved without { text, stop }.');
       }
       return {
         text: result.text,
@@ -716,9 +670,9 @@ export async function createHarness(options: HarnessOptions): Promise<Harness> {
       if (round.cancelled) return NO_REPLY;
       const code = (error as { code?: unknown } | null)?.code;
       const message = (error as Error)?.message || String(error);
-      log(`open-artifacts sample ${id}: ${message}`);
-      if (typeof code === 'string' && (SAMPLE_REFUSAL_CODES as readonly string[]).includes(code)) throw new OpenArtifactsError(code, message);
-      throw new OpenArtifactsError('error', message);
+      log(`open-handoff sample ${id}: ${message}`);
+      if (typeof code === 'string' && (SAMPLE_REFUSAL_CODES as readonly string[]).includes(code)) throw new OpenHandoffError(code, message);
+      throw new OpenHandoffError('error', message);
     } finally {
       open = false;
       rounds.delete(id);
@@ -739,7 +693,7 @@ export async function createHarness(options: HarnessOptions): Promise<Harness> {
       const workspace = answer && typeof answer.workspace === 'string' && answer.workspace ? answer.workspace : undefined;
       return { started: true, ...(session ? { session } : {}), ...(workspace ? { workspace } : {}) };
     } catch (error) {
-      log(`open-artifacts session.start for ${artifact?.url ?? 'an artifact'}: ${(error as Error)?.message ?? error}`);
+      log(`open-handoff session.start for ${artifact?.url ?? 'an artifact'}: ${(error as Error)?.message ?? error}`);
       return { started: false };
     }
   };
@@ -750,7 +704,7 @@ export async function createHarness(options: HarnessOptions): Promise<Harness> {
       const answer = await options.sessionModels!();
       return answer && typeof answer === 'object' && Array.isArray(answer.models) ? answer : { models: [] };
     } catch (error) {
-      log(`open-artifacts session.models: ${(error as Error)?.message ?? error}`);
+      log(`open-handoff session.models: ${(error as Error)?.message ?? error}`);
       return { models: [] };
     }
   };
@@ -771,9 +725,9 @@ export async function createHarness(options: HarnessOptions): Promise<Harness> {
         return;
       }
       const done = await client.request('install.answer', { id: request.id, answer });
-      if (done.state === 'failed') log(`open-artifacts install of ${request.entry}: ${done.message}`);
+      if (done.state === 'failed') log(`open-handoff install of ${request.entry}: ${done.message}`);
     } catch (error) {
-      log(`open-artifacts install request ${request.id} (${request.entry}): ${(error as Error)?.message ?? error}`);
+      log(`open-handoff install request ${request.id} (${request.entry}): ${(error as Error)?.message ?? error}`);
     } finally {
       asking.delete(request.id);
     }
@@ -811,7 +765,7 @@ export async function createHarness(options: HarnessOptions): Promise<Harness> {
       // The local Shell, also for a published artifact (its site's address is `publicUrl`).
       viewUrl: base ? `${base}/a/${encodeURIComponent(record.id)}` : record.view_url || null,
       publicUrl: record.remote?.url || null,
-      thumbnail: record.thumbnail ? `${base}/api/open-artifacts.${LIBRARY_ROUTES.thumbnail}?id=${encodeURIComponent(record.id)}&v=${encodeURIComponent(record.thumbnail)}` : null,
+      thumbnail: record.thumbnail ? `${base}/api/open-handoff.${LIBRARY_ROUTES.thumbnail}?id=${encodeURIComponent(record.id)}&v=${encodeURIComponent(record.thumbnail)}` : null,
       updatedAt: record.updatedAt,
     };
   };
@@ -850,7 +804,7 @@ export async function createHarness(options: HarnessOptions): Promise<Harness> {
       return;
     }
     queued.set(event.id, { removed: !!event.removed, ...(event.author ? { author: event.author } : {}), paths: new Set(event.paths ?? []) });
-    const next = (chains.get(event.id) ?? Promise.resolve()).then(() => report(event.id)).catch((error: Error) => log(`open-artifacts artifact ${event.id}: ${error.message}`));
+    const next = (chains.get(event.id) ?? Promise.resolve()).then(() => report(event.id)).catch((error: Error) => log(`open-handoff artifact ${event.id}: ${error.message}`));
     chains.set(event.id, next);
     void next.finally(() => {
       if (chains.get(event.id) === next) chains.delete(event.id);
@@ -879,7 +833,7 @@ export async function createHarness(options: HarnessOptions): Promise<Harness> {
     }
     return request;
   };
-  const viewEnded = (view: string, session: string | null): void => emit('shell', { view, session, event: { openArtifacts: 'view_ended' } });
+  const viewEnded = (view: string, session: string | null): void => emit('shell', { view, session, event: { openHandoff: 'view_ended' } });
   /** Connected again: the pages that are still open keep their host; the host asks for new ones for the rest. */
   const viewsBack = (): void => {
     const resumes = client.features.includes('view.resume');
@@ -900,7 +854,7 @@ export async function createHarness(options: HarnessOptions): Promise<Harness> {
             // Dropped again meanwhile: the next connection tries.
             if (openViews.get(view) !== now) return;
             openViews.delete(view);
-            log(`open-artifacts view.resume: ${error.message}`);
+            log(`open-handoff view.resume: ${error.message}`);
             viewEnded(view, was.session);
           },
         )
@@ -948,15 +902,15 @@ export async function createHarness(options: HarnessOptions): Promise<Harness> {
       if (client.features.includes('inbox.return')) {
         try {
           await client.request('inbox.return', { session: params.session ?? null, workspace: params.workspace ?? null, messages: left });
-          log(`open-artifacts: ${left.length} message(s) for ${who} were not taken; they wait in its inbox again`);
+          log(`open-handoff: ${left.length} message(s) for ${who} were not taken; they wait in its inbox again`);
           return;
         } catch (error) {
-          log(`open-artifacts inbox.return for ${who}: ${(error as Error)?.message ?? error}`);
+          log(`open-handoff inbox.return for ${who}: ${(error as Error)?.message ?? error}`);
         }
       }
       const key = sessionKey(params);
       leftovers.set(key, [...(leftovers.get(key) ?? []), ...left]);
-      log(`open-artifacts: ${left.length} message(s) for ${who} were not taken; the session's next call or attach returns them`);
+      log(`open-handoff: ${left.length} message(s) for ${who} were not taken; the session's next call or attach returns them`);
     },
     handlers: {
       ...(options.wake ? { 'wake.deliver': (params: WakeDeliverParams) => wake(params) } : {}),
@@ -976,7 +930,7 @@ export async function createHarness(options: HarnessOptions): Promise<Harness> {
         : {}),
       'shell.event': (params: ShellEventParams) => {
         const view = openViews.get(params.view);
-        if (params.event.openArtifacts === 'view_ended') openViews.delete(params.view);
+        if (params.event.openHandoff === 'view_ended') openViews.delete(params.view);
         else if (view) view.heard = true;
         emit('shell', params);
         return { ok: true } as const;
@@ -987,7 +941,7 @@ export async function createHarness(options: HarnessOptions): Promise<Harness> {
               const remote = remotePageOf(params.remote);
               try {
                 if (!(await remoteOk(remote, params.title))) {
-                  log(`open-artifacts open ${params.url}: a page from ${remote!.origins.join(', ')} (another computer) was not allowed`);
+                  log(`open-handoff open ${params.url}: a page from ${remote!.origins.join(', ')} (another computer) was not allowed`);
                   return { opened: false };
                 }
               } catch {
@@ -997,7 +951,7 @@ export async function createHarness(options: HarnessOptions): Promise<Harness> {
               try {
                 return { opened: (await options.open!(request)) !== false };
               } catch (error) {
-                log(`open-artifacts open ${params.url}: ${(error as Error)?.message ?? error}`);
+                log(`open-handoff open ${params.url}: ${(error as Error)?.message ?? error}`);
                 return { opened: false };
               }
             },
@@ -1011,7 +965,7 @@ export async function createHarness(options: HarnessOptions): Promise<Harness> {
   try {
     await client.connect();
   } catch (error) {
-    log(`open-artifacts connect: ${(error as Error)?.message ?? error}`);
+    log(`open-handoff connect: ${(error as Error)?.message ?? error}`);
     client.reconnect();
   }
 
@@ -1024,7 +978,7 @@ export async function createHarness(options: HarnessOptions): Promise<Harness> {
     lifecycle = next.catch(() => undefined);
     return next;
   };
-  const homeOf = (): string | undefined => daemon.home ?? envValue(daemon.env, 'OPEN_ARTIFACTS_HOME') ?? undefined;
+  const homeOf = (): string | undefined => daemon.home ?? envValue(daemon.env, 'OPEN_HANDOFF_HOME') ?? undefined;
   const withoutToken = ({ token: _token, ...state }: DaemonState): Omit<DaemonState, 'token'> => state;
   /** The other connections of a running daemon (`harnesses`), this harness's own left out; `null` when unreadable. */
   const peersOf = async (state: DaemonState): Promise<HarnessDaemonPeer[] | null> => {
@@ -1037,7 +991,7 @@ export async function createHarness(options: HarnessOptions): Promise<Harness> {
         .filter((a) => a && typeof a.id === 'string' && a.id !== own)
         .map((a) => ({ connection: a.id, harness: a.harness, title: titles.get(a.harness) || a.harness, polling: a.polling === true, sessions: Array.isArray(a.sessions) ? a.sessions.length : 0 }));
     } catch (error) {
-      log(`open-artifacts harnesses: ${(error as Error)?.message ?? error}`);
+      log(`open-handoff harnesses: ${(error as Error)?.message ?? error}`);
       return null;
     }
   };
@@ -1047,7 +1001,7 @@ export async function createHarness(options: HarnessOptions): Promise<Harness> {
   const needs = async (feature: string, method: string): Promise<void> => {
     if (!client.connected) await client.connect();
     if (!client.features.includes(feature)) {
-      throw new OpenArtifactsError('unsupported', `${method} needs feature ${feature}, which daemon ${client.hello?.daemon ?? '(unknown)'} does not list.`, { fix: 'Update the Open Artifacts runtime this computer runs.' });
+      throw new OpenHandoffError('unsupported', `${method} needs feature ${feature}, which daemon ${client.hello?.daemon ?? '(unknown)'} does not list.`, { fix: 'Update the Open Handoff runtime this computer runs.' });
     }
   };
 
@@ -1085,7 +1039,7 @@ export async function createHarness(options: HarnessOptions): Promise<Harness> {
         try {
           return await client.tools(asked);
         } catch (error) {
-          log(`open-artifacts tools.list: ${(error as Error)?.message ?? error}`);
+          log(`open-handoff tools.list: ${(error as Error)?.message ?? error}`);
         }
       }
       const definitions = toolDefinitions(undefined, builtins);
@@ -1116,13 +1070,13 @@ export async function createHarness(options: HarnessOptions): Promise<Harness> {
     owns: ownsCall,
     async viewUrl(url) {
       const id = artifactIdOf(url);
-      if (!id) throw new OpenArtifactsError('invalid_argument', `Not an artifact: ${url}`);
+      if (!id) throw new OpenHandoffError('invalid_argument', `Not an artifact: ${url}`);
       const record = await lookup(id);
       return record ? toArtifact(record).viewUrl : null;
     },
     async publicUrl(url) {
       const id = artifactIdOf(url);
-      if (!id) throw new OpenArtifactsError('invalid_argument', `Not an artifact: ${url}`);
+      if (!id) throw new OpenHandoffError('invalid_argument', `Not an artifact: ${url}`);
       const record = await lookup(id);
       return record?.remote?.url || null;
     },
@@ -1132,7 +1086,7 @@ export async function createHarness(options: HarnessOptions): Promise<Harness> {
       const params = await client.request('view.open', { url });
       const remote = remotePageOf(params.remote);
       if (remote && !(await remoteOk(remote, params.title).catch(() => false))) {
-        throw new OpenArtifactsError('not_granted', `The page of ${params.url} comes from ${remote.origins.join(', ')} (another computer), which this app does not let in.`);
+        throw new OpenHandoffError('not_granted', `The page of ${params.url} comes from ${remote.origins.join(', ')} (another computer), which this app does not let in.`);
       }
       return viewOpened(openRequestOf(params, remote));
     },
@@ -1144,15 +1098,15 @@ export async function createHarness(options: HarnessOptions): Promise<Harness> {
     contextBlock,
     async saveThumbnail(url, jpeg) {
       const id = artifactIdOf(url);
-      if (!id) throw new OpenArtifactsError('invalid_argument', `Not an artifact: ${url}`);
+      if (!id) throw new OpenHandoffError('invalid_argument', `Not an artifact: ${url}`);
       const state = client.state ?? (await client.connect().then(() => client.state));
-      if (!state) throw new OpenArtifactsError('no_daemon', 'Not connected to the daemon.');
-      const target = new URL(`/api/open-artifacts.${LIBRARY_ROUTES.thumbnail}`, state.url);
+      if (!state) throw new OpenHandoffError('no_daemon', 'Not connected to the daemon.');
+      const target = new URL(`/api/open-handoff.${LIBRARY_ROUTES.thumbnail}`, state.url);
       target.searchParams.set('id', id);
       const response = await fetch(target, { method: 'POST', headers: { Authorization: `Bearer ${state.token}`, 'Content-Type': 'image/jpeg' }, body: new Blob([new Uint8Array(jpeg)]) });
       if (!response.ok) {
         const body = (await response.json().catch(() => ({}))) as { code?: string; message?: string };
-        throw new OpenArtifactsError((body.code as never) ?? 'error', body.message ?? `thumbnail: HTTP ${response.status}`);
+        throw new OpenHandoffError((body.code as never) ?? 'error', body.message ?? `thumbnail: HTTP ${response.status}`);
       }
     },
     on(kind: 'artifact' | 'event' | 'state' | 'shell', listener: (value: never) => void) {
@@ -1162,7 +1116,7 @@ export async function createHarness(options: HarnessOptions): Promise<Harness> {
       set.add(listener);
       if (!before && wantsEvents()) {
         since = Date.now();
-        void client.subscribe(true).catch((error: Error) => log(`open-artifacts subscribe: ${error.message}`));
+        void client.subscribe(true).catch((error: Error) => log(`open-handoff subscribe: ${error.message}`));
       }
       return () => {
         if (!set.delete(listener)) return;
@@ -1193,7 +1147,7 @@ export async function createHarness(options: HarnessOptions): Promise<Harness> {
     templates: harnessTemplates({
       async state() {
         const state = client.connected ? client.state : (await client.connect(), client.state);
-        if (!state) throw new OpenArtifactsError('no_daemon', 'Not connected to the daemon.');
+        if (!state) throw new OpenHandoffError('no_daemon', 'Not connected to the daemon.');
         return state;
       },
       async requests() {

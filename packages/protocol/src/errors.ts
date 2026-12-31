@@ -10,9 +10,9 @@
  * Error codes used across the protocol: every code the daemon, the Harness API, the stdio bridge, the kit and the
  * cloud host answer with. Types may add their own (their servers' codes pass through as they are).
  */
-export type OpenArtifactsErrorCode =
+export type OpenHandoffErrorCode =
   | 'invalid_argument'
-  /** What an app that carries Open Artifacts says it offers (`host.json`) does not read, or is not for this home. */
+  /** What an app that carries Open Handoff says it offers (`host.json`) does not read, or is not for this home. */
   | 'invalid_host'
   | 'not_found'
   | 'unauthorized'
@@ -54,7 +54,7 @@ export type OpenArtifactsErrorCode =
   /** An agent app's refusal of a lent MCP server's call (`mcp.callTool`): the server is down, or wants signing in again. */
   | 'server_unavailable'
   | 'needs_reauth'
-  /** An artifact was last written by a newer Open Artifacts than this one (a write is refused, a read is noted). */
+  /** An artifact was last written by a newer Open Handoff than this one (a write is refused, a read is noted). */
   | 'newer_release'
   /** A cloud host answered with a redirect: nothing is sent anywhere else. */
   | 'redirected'
@@ -74,7 +74,7 @@ export type OpenArtifactsErrorCode =
   | 'expired'
   | 'invalid_request'
   /**
-   * A copy of an artifact shared to the web (`Artifact import`, `open-artifacts import <copy link>`): the service took
+   * A copy of an artifact shared to the web (`Artifact import`, `open-handoff import <copy link>`): the service took
    * the share down, its owner does not allow copies, or a file did not have the size or sha256 its manifest lists.
    */
   | 'removed'
@@ -132,8 +132,8 @@ export type OpenArtifactsErrorCode =
   | (string & {});
 
 /** A failure as it travels. */
-export interface OpenArtifactsErrorBody {
-  code: OpenArtifactsErrorCode;
+export interface OpenHandoffErrorBody {
+  code: OpenHandoffErrorCode;
   message: string;
   /** What the caller can do about it, for agents. */
   fix?: string;
@@ -144,8 +144,8 @@ export interface OpenArtifactsErrorBody {
 }
 
 /** A thrown error that carries a protocol code. */
-export class OpenArtifactsError extends Error {
-  readonly code: OpenArtifactsErrorCode;
+export class OpenHandoffError extends Error {
+  readonly code: OpenHandoffErrorCode;
   readonly fix?: string;
   /** HTTP status to answer with, when thrown inside an HTTP handler. */
   readonly status?: number;
@@ -154,9 +154,9 @@ export class OpenArtifactsError extends Error {
   /** The type's own word for why it refused the call. */
   readonly refusal?: string;
 
-  constructor(code: OpenArtifactsErrorCode, message: string, options: { fix?: string; status?: number; current?: unknown; refusal?: string } = {}) {
+  constructor(code: OpenHandoffErrorCode, message: string, options: { fix?: string; status?: number; current?: unknown; refusal?: string } = {}) {
     super(message);
-    this.name = 'OpenArtifactsError';
+    this.name = 'OpenHandoffError';
     this.code = code;
     if (options.fix !== undefined) this.fix = options.fix;
     if (options.status !== undefined) this.status = options.status;
@@ -165,7 +165,7 @@ export class OpenArtifactsError extends Error {
   }
 
   /** The wire form. */
-  toJSON(): OpenArtifactsErrorBody {
+  toJSON(): OpenHandoffErrorBody {
     return {
       code: this.code,
       message: this.message,
@@ -177,8 +177,8 @@ export class OpenArtifactsError extends Error {
 }
 
 /** Any thrown value → its wire form. */
-export function errorBody(error: unknown): OpenArtifactsErrorBody {
-  if (error instanceof OpenArtifactsError) return error.toJSON();
+export function errorBody(error: unknown): OpenHandoffErrorBody {
+  if (error instanceof OpenHandoffError) return error.toJSON();
   // `extra` is where server-sdk's FrameError keeps its fix and current.
   const e = error as { code?: unknown; message?: unknown; fix?: unknown; current?: unknown; extra?: { fix?: unknown; current?: unknown } } | null;
   const fix = e?.fix ?? e?.extra?.fix;

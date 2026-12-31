@@ -5,7 +5,7 @@
 
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { forwardRef, type ButtonHTMLAttributes, type ReactNode, type Ref } from 'react';
-import { IconButton, cn } from '@openartifactsai/ui';
+import { IconButton, cn } from '@openhandoff/ui';
 import { t } from '../../../lib/i18n.ts';
 import { useShell } from '../../store.ts';
 

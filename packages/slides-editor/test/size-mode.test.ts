@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { compileSlide, nodeAt, patchStyle, type SlideNode, type StyleMap } from '@openartifactsai/slides-core';
+import { compileSlide, nodeAt, patchStyle, type SlideNode, type StyleMap } from '@openhandoff/slides-core';
 import { parentLayout, sizeModeOf, sizeModePatch, type Dimension, type ParentLayout, type SizeMode } from '../src/lib/size-mode.ts';
 
 /** The one child of a container styled `box`, itself styled `style`. */

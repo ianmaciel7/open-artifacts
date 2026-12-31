@@ -1,8 +1,8 @@
 /** What the host tells of the artifacts the text links to, and the pages that show them here. */
-import { type ArtifactLink, artifactLink } from '@openartifactsai/docs-core';
-import { editorInCard, type LinkedArtifacts, NO_LINKED_ARTIFACTS, watchLinkedArtifacts } from '@openartifactsai/editor-kit';
-import { type LinkedFrame, linkedFrame } from '@openartifactsai/editor-kit/linked-frame';
-import { artifactUrl } from '@openartifactsai/protocol';
+import { type ArtifactLink, artifactLink } from '@openhandoff/docs-core';
+import { editorInCard, type LinkedArtifacts, NO_LINKED_ARTIFACTS, watchLinkedArtifacts } from '@openhandoff/editor-kit';
+import { type LinkedFrame, linkedFrame } from '@openhandoff/editor-kit/linked-frame';
+import { artifactUrl } from '@openhandoff/protocol';
 import type { Node as PMNode } from 'prosemirror-model';
 import { create } from 'zustand';
 import { maybeSession } from '../app/session.ts';

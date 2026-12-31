@@ -8,9 +8,9 @@
  * | `GET /auth/:provider/start?return_to=` | starts a redirect sign-in |
  * | `GET /auth/:provider/callback` | the provider's callback |
  * | `POST /auth/sign-out` | ends the session (same origin only) |
- * | `GET /api/open-artifacts.auth.me` | who is asking, the providers, the sign-in and sign-out addresses |
- * | `GET /api/open-artifacts.auth.sessions` | the signed-in user's sessions |
- * | `POST /api/open-artifacts.auth.sessions.revoke` | `{id}` ends one of them, `{all: true}` every one |
+ * | `GET /api/open-handoff.auth.me` | who is asking, the providers, the sign-in and sign-out addresses |
+ * | `GET /api/open-handoff.auth.sessions` | the signed-in user's sessions |
+ * | `POST /api/open-handoff.auth.sessions.revoke` | `{id}` ends one of them, `{all: true}` every one |
  *
  * A successful sign-in answers 303 to `return_to` (a same-origin path,
  * default `/`) with the session cookie; a script on the page adds the place the address named to it
@@ -48,7 +48,7 @@ import { siteUi } from '../plugins/hooks.ts';
 import { pageSite } from '../site-identity.ts';
 import { useOnce } from '../plugins/kv.ts';
 import { DESKTOP_SIGN_IN_PATH, desktopAuthRoutes } from './desktop.ts';
-import type { CloudSiteUi } from '@openartifactsai/protocol';
+import type { CloudSiteUi } from '@openhandoff/protocol';
 
 export const SIGN_IN_PATH = '/auth/sign-in';
 export const SIGN_OUT_PATH = '/auth/sign-out';
@@ -73,7 +73,7 @@ export interface AuthMe {
   providers: AuthProviderView[];
   signInUrl: string;
   signOutUrl: string;
-  /** Where Open Artifacts Desktop opens the system browser to hand a session back via PKCE + loopback. */
+  /** Where Open Handoff Desktop opens the system browser to hand a session back via PKCE + loopback. */
   desktopSignInUrl: string;
   /**
    * Behind Cloudflare Access only: the team's logout address. Signing out of the host leaves the Access session, so a
@@ -478,7 +478,7 @@ export function authRoutes<C extends BaseCtx>(router: Router<C>, deps: ProviderD
     return json({ signedOut: true }, { headers });
   });
 
-  router.get('/api/open-artifacts.auth.me', async (request, ctx) => {
+  router.get('/api/open-handoff.auth.me', async (request, ctx) => {
     const auth = await authenticate(request, ctx);
     if (auth.invalid.includes('bearer')) return bearerRefused();
     const me: AuthMe = {
@@ -512,7 +512,7 @@ export function authRoutes<C extends BaseCtx>(router: Router<C>, deps: ProviderD
     return { userId: auth.principal.id, sessionId: auth.sessionId };
   }
 
-  router.get('/api/open-artifacts.auth.sessions', async (request, ctx) => {
+  router.get('/api/open-handoff.auth.sessions', async (request, ctx) => {
     const { userId, sessionId } = await sessionUser(request, ctx);
     const sessions: AuthSessionView[] = (await ctx.catalog.listSessions(userId)).map((s) => ({
       id: s.idHash,
@@ -525,7 +525,7 @@ export function authRoutes<C extends BaseCtx>(router: Router<C>, deps: ProviderD
     return json({ sessions });
   });
 
-  router.post('/api/open-artifacts.auth.sessions.revoke', async (request, ctx) => {
+  router.post('/api/open-handoff.auth.sessions.revoke', async (request, ctx) => {
     assertSameOrigin(request, ctx.config);
     const { userId, sessionId } = await sessionUser(request, ctx);
     const body = await readJson<{ id?: unknown; all?: unknown }>(request);

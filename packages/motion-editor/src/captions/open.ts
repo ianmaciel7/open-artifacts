@@ -1,4 +1,4 @@
-import { visibleCaptionIndices } from '@openartifactsai/motion-core';
+import { visibleCaptionIndices } from '@openhandoff/motion-core';
 import { goTo, pause } from '../engine/actions.ts';
 import { useFilm } from '../stores/film.ts';
 import { usePlayback } from '../stores/playback.ts';

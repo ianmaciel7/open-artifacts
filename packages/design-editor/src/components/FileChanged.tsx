@@ -1,7 +1,7 @@
 /** Asks what to do with unsaved edits to an artboard that changed outside the editor. */
 
 import { useEffect, useId, useState, type ReactNode } from 'react';
-import { Button, Dialog, cn } from '@openartifactsai/ui';
+import { Button, Dialog, cn } from '@openhandoff/ui';
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { unsavedEdits, useDocument } from '../state/document.ts';
 import { answerFileChanged, useFileChanged, type FileChangedChoice } from '../services/file-changed.ts';

@@ -4,11 +4,11 @@
  * each load of the page. Pure (the windows are `send`).
  */
 
-import { cardGestureOf, cardKeyOf, cardTakesOf, type CardTakes, type ShellToHost, type ShellToPage } from '@openartifactsai/protocol';
+import { cardGestureOf, cardKeyOf, cardTakesOf, type CardTakes, type ShellToHost, type ShellToPage } from '@openhandoff/protocol';
 
 export interface CardInputSend {
-  toBoard(message: Extract<ShellToHost, { openArtifacts: 'card_ready' | 'card_key' | 'card_gesture' }>): void;
-  toPage(message: Extract<ShellToPage, { openArtifacts: 'card_takes' }>): void;
+  toBoard(message: Extract<ShellToHost, { openHandoff: 'card_ready' | 'card_key' | 'card_gesture' }>): void;
+  toPage(message: Extract<ShellToPage, { openHandoff: 'card_takes' }>): void;
 }
 
 export interface CardInput {
@@ -23,10 +23,10 @@ export interface CardInput {
 export function createCardInput(send: CardInputSend): CardInput {
   let takes: CardTakes | null = null;
   const tellPage = (): void => {
-    if (takes) send.toPage({ openArtifacts: 'card_takes', takes });
+    if (takes) send.toPage({ openHandoff: 'card_takes', takes });
   };
   return {
-    ready: () => send.toBoard({ openArtifacts: 'card_ready' }),
+    ready: () => send.toBoard({ openHandoff: 'card_ready' }),
     fromBoard(said) {
       takes = cardTakesOf(said);
       tellPage();
@@ -34,12 +34,12 @@ export function createCardInput(send: CardInputSend): CardInput {
     pageLoaded: tellPage,
     fromPage(message) {
       const key = cardKeyOf(message.key);
-      if (key && takes?.keys) send.toBoard({ openArtifacts: 'card_key', key });
+      if (key && takes?.keys) send.toBoard({ openHandoff: 'card_key', key });
       const gesture = cardGestureOf(message.gesture);
       if (!gesture || !takes) return;
       const taken = gesture.kind === 'wheel' ? takes.wheel : gesture.kind === 'zoom' ? takes.zoom : takes.drag;
       // A drag that began goes on to its end: the board may stop taking them while it moves the card.
-      if (taken || gesture.kind === 'drag-end' || gesture.kind === 'drag-cancel') send.toBoard({ openArtifacts: 'card_gesture', gesture });
+      if (taken || gesture.kind === 'drag-end' || gesture.kind === 'drag-cancel') send.toBoard({ openHandoff: 'card_gesture', gesture });
     },
   };
 }

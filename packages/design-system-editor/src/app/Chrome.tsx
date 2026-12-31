@@ -7,7 +7,7 @@ import { itemLabel, sectionName } from '../i18n/items.ts';
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { Bot, ChevronDown, GitCompare, Keyboard, Loader2, Lock, Redo2, RefreshCw, Send, Undo2, Wrench, Workflow, X } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
-import { Button, Dialog, IconButton, Menu, MenuItem, ScrollBody, cn, diffLines, isComposingKey } from '@openartifactsai/ui';
+import { Button, Dialog, IconButton, Menu, MenuItem, ScrollBody, cn, diffLines, isComposingKey } from '@openhandoff/ui';
 import { stepHistory } from '../history/announce.ts';
 import { useTransfer } from '../sync/transfer.ts';
 import { isDirty, useFiles } from '../sync/files.ts';
@@ -20,8 +20,8 @@ import { canComment, systemComments, useComments } from '../comments/comments.ts
 import { changesSinceSync, useHistory, type SyncChange } from '../history/history.ts';
 import { AgentIndicator } from '../agent/Activity.tsx';
 import { HistoryButton, PeerAvatars } from '../collab/Collab.tsx';
-import { ALT, MOD, SHIFT, storedJson } from '@openartifactsai/editor-kit';
-import { CommentsButton, ShortcutsSheet, useShellDraw, type SheetGroup } from '@openartifactsai/editor-kit/react';
+import { ALT, MOD, SHIFT, storedJson } from '@openhandoff/editor-kit';
+import { CommentsButton, ShortcutsSheet, useShellDraw, type SheetGroup } from '@openhandoff/editor-kit/react';
 
 const SAVE_LABEL = {
   saved: uiText('Saved'),
@@ -323,7 +323,7 @@ export function SetupNotice() {
   const busy = useAgent((s) => s.status.busy);
   const [sent, setSent] = useState(false);
   const caution = useId();
-  const store = storedJson(`open-artifacts:design-system:${owner?.artifact.id}:setup`, (value) => value === true, () => window.sessionStorage);
+  const store = storedJson(`open-handoff:design-system:${owner?.artifact.id}:setup`, (value) => value === true, () => window.sessionStorage);
   const [dismissed, setDismissed] = useState(() => store.read());
   const source = index.source as { app?: unknown; upgradedAt?: unknown } | undefined;
   const imported = typeof source?.app === 'string' && source.app.length > 0;

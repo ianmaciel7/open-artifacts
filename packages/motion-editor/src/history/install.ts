@@ -1,8 +1,8 @@
 import { uiText } from '../i18n/labels.ts';
 import { createElement } from 'react';
 import { create } from 'zustand';
-import { wireVersionHistory } from '@openartifactsai/editor-kit';
-import { MenuItem } from '@openartifactsai/ui';
+import { wireVersionHistory } from '@openhandoff/editor-kit';
+import { MenuItem } from '@openhandoff/ui';
 import { pause } from '../engine/actions.ts';
 import { session } from '../host/session.ts';
 import { onShellCommand, setShellReport } from '../host/shell.ts';

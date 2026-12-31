@@ -25,7 +25,7 @@ import {
   type Rect,
   type Slide,
   type SlideNode,
-} from '@openartifactsai/slides-core';
+} from '@openhandoff/slides-core';
 import type { SlideEntry } from '../state/deck.ts';
 
 /** `node` with `change` made to it and to everything in it. */

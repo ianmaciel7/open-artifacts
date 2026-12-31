@@ -1,4 +1,4 @@
-import { MISC_SETTINGS, playSeconds } from '@openartifactsai/motion-core';
+import { MISC_SETTINGS, playSeconds } from '@openhandoff/motion-core';
 import { useComments } from '../comments/comments.ts';
 import { editWasGesture } from '../engine/edit-origin.ts';
 import { topUndo, nextRedo, useUndo } from '../engine/undo.ts';

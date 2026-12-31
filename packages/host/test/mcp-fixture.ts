@@ -9,7 +9,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { OpenArtifactsError } from '@openartifactsai/protocol';
+import { OpenHandoffError } from '@openhandoff/protocol';
 import { AccessCache } from '../src/core/authz/access.ts';
 import { Catalog } from '../src/core/catalog/catalog.ts';
 import { parseConfig } from '../src/core/config.ts';
@@ -147,7 +147,7 @@ export interface McpHost {
 export async function makeMcpHost(
   options: { env?: Record<string, string>; types?: McpTypeInfo[]; waitCapMs?: number; registrationRate?: { limit: number; windowMs: number }; eventHeartbeat?: { minMs: number; maxMs: number; defaultMs: number } } = {},
 ): Promise<McpHost> {
-  const dir = await mkdtemp(join(tmpdir(), 'open-artifacts-host-mcp-'));
+  const dir = await mkdtemp(join(tmpdir(), 'open-handoff-host-mcp-'));
   const dataDir = join(dir, 'data');
   await mkdir(join(dataDir, 'artifacts'), { recursive: true });
   const driver = openSqlite(join(dir, 'catalog.db'));
@@ -202,39 +202,39 @@ export async function makeMcpHost(
           return { problems: 0 };
         case 'tidy':
           return { tidied: true };
-        case 'open-artifacts.comments.read':
+        case 'open-handoff.comments.read':
           return { threads: args.all ? list : list.filter((t) => t.status !== 'resolved'), sent_tracked: true };
-        case 'open-artifacts.comments.reply': {
+        case 'open-handoff.comments.reply': {
           const thread = list.find((t) => t.id === args.thread_id);
-          if (!thread) throw new OpenArtifactsError('not_found', 'No thread.', { status: 404 });
+          if (!thread) throw new OpenHandoffError('not_found', 'No thread.', { status: 404 });
           thread.messages.push({ from: 'agent', text: String(args.text), at: clock.toISOString() });
           if (args.resolve) thread.status = 'resolved';
           return { thread_id: thread.id };
         }
-        case 'open-artifacts.comments.resolve': {
+        case 'open-handoff.comments.resolve': {
           const thread = list.find((t) => t.id === args.thread_id);
-          if (!thread) throw new OpenArtifactsError('not_found', 'No thread.', { status: 404 });
+          if (!thread) throw new OpenHandoffError('not_found', 'No thread.', { status: 404 });
           thread.status = args.reopen ? 'open' : 'resolved';
           return { thread_id: thread.id, status: thread.status };
         }
-        case 'open-artifacts.history.list':
+        case 'open-handoff.history.list':
           return { versions: [{ n: 2, first: clock.toISOString(), at: clock.toISOString(), author: { kind: 'agent', id: 'a', name: 'Agent' }, files: [{ path: 'project/board.json', op: 'edited' }], current: true }] };
-        case 'open-artifacts.history.read':
-          if (args.n === 999) throw new OpenArtifactsError('not_found', 'There is no version 999: the versions kept are 1 to 2.', { status: 404, fix: 'Artifact {action: "history", url} lists the versions kept.' });
+        case 'open-handoff.history.read':
+          if (args.n === 999) throw new OpenHandoffError('not_found', 'There is no version 999: the versions kept are 1 to 2.', { status: 404, fix: 'Artifact {action: "history", url} lists the versions kept.' });
           return { n: args.n, files: ((args.paths as string[] | undefined) ?? ['project/board.json']).map((path) => (path === 'project/board.json' ? { path, sha256: 'b'.repeat(64), size: 17, content: '{"title":"Then"}\n' } : { path, sha256: null })) };
-        case 'open-artifacts.history.start':
+        case 'open-handoff.history.start':
           return { started: false };
-        case 'open-artifacts.history.record':
+        case 'open-handoff.history.record':
           // A history that fails to record never fails the write.
-          if ((args.paths as string[]).includes('project/unrecorded.json')) throw new OpenArtifactsError('server_failed', 'The history is unwritable.', { status: 500 });
+          if ((args.paths as string[]).includes('project/unrecorded.json')) throw new OpenHandoffError('server_failed', 'The history is unwritable.', { status: 500 });
           return { n: 3 };
-        case 'open-artifacts.db.read': {
+        case 'open-handoff.db.read': {
           const store = docs.get(id) ?? new Map();
           const path = String(args.path ?? '');
           if (store.has(path)) return { path, exists: true, data: store.get(path), sha256: 'a'.repeat(64) };
           return { docs: [...store].filter(([p]) => p.startsWith(path)).map(([p, data]) => ({ path: p, data, sha256: 'a'.repeat(64) })), query: true };
         }
-        case 'open-artifacts.db.write': {
+        case 'open-handoff.db.write': {
           const store = docs.get(id) ?? new Map();
           docs.set(id, store);
           const writes = (args.writes as Array<Record<string, unknown>>).map((w) => {
@@ -245,7 +245,7 @@ export async function makeMcpHost(
           return { writes };
         }
         default:
-          throw new OpenArtifactsError('unknown_action', `No action ${name}.`, { status: 404 });
+          throw new OpenHandoffError('unknown_action', `No action ${name}.`, { status: 404 });
       }
     },
     contentTitle: async () => undefined,

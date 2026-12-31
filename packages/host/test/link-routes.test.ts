@@ -3,8 +3,8 @@ import { readFile, symlink, mkdir, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { createHash } from 'node:crypto';
-import { LINK_API_PREFIX, type LinkArtifact, type LinkArtifactsResult, type LinkFilesResult, type LinkHello, type LinkManifest } from '@openartifactsai/protocol';
-import { archiveEntries } from '@openartifactsai/type-server';
+import { LINK_API_PREFIX, type LinkArtifact, type LinkArtifactsResult, type LinkFilesResult, type LinkHello, type LinkManifest } from '@openhandoff/protocol';
+import { archiveEntries } from '@openhandoff/type-server';
 import { LinkDelivery } from '../src/core/link/delivery.ts';
 import { linkEventOf, queueAgentSession } from '../src/core/link/outbox.ts';
 import { b64, makeLinkHost } from './link-fixture.ts';
@@ -73,7 +73,7 @@ test('every Link route wants a Link token, and reaches only the token user\'s ow
   assert.equal((await host.catalog.getArtifact(bobs.id))!.trashedAt, null);
 
   // The site records its own writes in the version history (#190): a Link names no author of a version.
-  for (const action of ['open-artifacts.history.start', 'open-artifacts.history.record']) {
+  for (const action of ['open-handoff.history.start', 'open-handoff.history.record']) {
     const refused = await host.fetch(url('call'), { method: 'POST', body: { id: mine.id, action, args: { paths: ['project/a.json'], author: { id: 'x', name: 'Someone else' } } }, token: token.access });
     assert.equal(refused.status, 400, action);
     assert.equal(((await refused.json()) as { code: string }).code, 'invalid_argument');
@@ -81,7 +81,7 @@ test('every Link route wants a Link token, and reaches only the token user\'s ow
   assert.equal(host.actions.length, 0);
 
   const hello = (await (await host.fetch(url('hello'), { token: token.access })).json()) as LinkHello;
-  assert.equal(hello.openArtifacts, 1);
+  assert.equal(hello.openHandoff, 1);
   assert.equal(hello.user.id, ada.id);
   assert.ok(hello.limits.maxBodyBytes > hello.limits.maxFileBytes);
 
@@ -334,10 +334,10 @@ test('call forwards actions and refuses the ones a host cannot run; unpublish tr
   const token = await host.token(ada);
   const art = await host.artifact(ada);
 
-  let response = await host.call('call', token.access, { id: art.id, action: 'open-artifacts.comments.reply', args: { thread: 't1', text: 'Done' } });
+  let response = await host.call('call', token.access, { id: art.id, action: 'open-handoff.comments.reply', args: { thread: 't1', text: 'Done' } });
   assert.equal(response.status, 200);
-  assert.deepEqual(await response.json(), { ok: true, name: 'open-artifacts.comments.reply' });
-  assert.deepEqual(host.actions.at(-1), { id: art.id, name: 'open-artifacts.comments.reply', args: { thread: 't1', text: 'Done' } });
+  assert.deepEqual(await response.json(), { ok: true, name: 'open-handoff.comments.reply' });
+  assert.deepEqual(host.actions.at(-1), { id: art.id, name: 'open-handoff.comments.reply', args: { thread: 't1', text: 'Done' } });
 
   response = await host.call('call', token.access, { id: art.id, action: 'context' });
   assert.equal(response.status, 200);

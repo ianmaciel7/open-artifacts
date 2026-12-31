@@ -35,7 +35,7 @@ import {
   type TableNode,
   type TextBoxNode,
   type TextNode,
-} from '@openartifactsai/slides-core';
+} from '@openhandoff/slides-core';
 import { toReactStyle, withItemMargin } from '../render/css.ts';
 import { alignTabs, tabsAttribute } from '../render/tab-stops.ts';
 import { drawableLabel } from '../services/missing-font.ts';
@@ -49,7 +49,7 @@ import { keptLines, touchedLines } from '../lib/caret-lines.ts';
 import { cellBoxStyle, cellReadsRtl, columnsStyle } from '../lib/text-lines.ts';
 import { cellEdgeChange } from '../lib/cell-edge.ts';
 import { pressBesideWords } from '../lib/cell-press.ts';
-import { isComposingKey, shortcutLetter, toast } from '@openartifactsai/ui';
+import { isComposingKey, shortcutLetter, toast } from '@openhandoff/ui';
 import { linkAround, linkMissed, linkRange } from '../lib/editor-link.ts';
 import { changeWords, holdsWholeText, isBackward, linkUnderline, sizeWords, toggleLinkUnderline, toggleWordsBold, toggleWordsHighlight, touchesPlainLink, unformatted, wordAppearance, wordsAreBold, wordsAreHighlighted } from '../lib/edit-words.ts';
 import { paintedMarks } from '../lib/copied-style.ts';
@@ -77,7 +77,7 @@ import { watchWordDrag } from '../lib/word-drag.ts';
 import { isCoarsePointer } from '../services/pointer.ts';
 import { alignSelectionText, clearSelectionFormat, replaceTypedCell, startTypedList, stepSelectionTextSize, toggleSelectionList, toggleSelectionMark, travelTypedList } from '../services/text-commands.ts';
 import { shownFontSize } from './properties/resolve.ts';
-import { announce, isApplePlatform } from '@openartifactsai/editor-kit';
+import { announce, isApplePlatform } from '@openhandoff/editor-kit';
 import { useUi } from '../state/ui.ts';
 import { useView } from '../state/view.ts';
 import { cellHistory, changeSlide, currentSlide, leaveReentry, noteEditorMounted, reentryKey, settleFreshTextBox } from '../services/commands.ts';
@@ -279,7 +279,7 @@ function shownList(el: HTMLElement, node: SlideNode, list: HTMLElement): ListNod
 
 /** Puts right what the browser leaves to us: the items of lists, the tabs, and the room of a text with no words. */
 function dress(el: HTMLElement, node: SlideNode): void {
-  if (node.kind !== 'table') el.toggleAttribute('data-open-artifacts-empty', !el.textContent);
+  if (node.kind !== 'table') el.toggleAttribute('data-open-handoff-empty', !el.textContent);
   const byLine = drawnByLine(el);
   for (const list of node.kind === 'list' ? [el] : el.querySelectorAll<HTMLElement>(':scope > ul,:scope > ol')) {
     const shown = shownList(el, node, list);
@@ -413,7 +413,7 @@ export function editorHasMark(command: 'bold' | 'italic' | 'underline' | 'strike
 }
 
 /** Marks the card of the link the caret is in (`TextLinkCard`). */
-export const LINK_CARD = 'data-open-artifacts-link-card';
+export const LINK_CARD = 'data-open-handoff-link-card';
 
 /** Moves the focus to the link card, when one is showing. */
 function focusLinkCard(): boolean {
@@ -424,7 +424,7 @@ function focusLinkCard(): boolean {
 
 /** True when a focus change stays within the editing session (format bar, its popovers, the link card). */
 function staysInSession(target: EventTarget | null): boolean {
-  return target instanceof Element && Boolean(target.closest(`[data-open-artifacts-format-bar],[${LINK_CARD}]`));
+  return target instanceof Element && Boolean(target.closest(`[data-open-handoff-format-bar],[${LINK_CARD}]`));
 }
 
 /* -------------------------------------------------------------------------- */
@@ -469,7 +469,7 @@ function readNode(node: SlideNode, el: HTMLElement, cell?: readonly [number, num
     case 'table': {
       if (!cell) return null;
       // The cell's own editor is the cell, or the layer of its words.
-      const mark = `[data-open-artifacts-cell="${cell[0]}:${cell[1]}"]`;
+      const mark = `[data-open-handoff-cell="${cell[0]}:${cell[1]}"]`;
       const target = el.closest(mark) ? el : el.querySelector<HTMLElement>(mark);
       const current = node.rows[cell[0]]?.cells[cell[1]];
       if (!target || !current) return null;
@@ -952,7 +952,7 @@ const editableProps = {
   contentEditable: true,
   suppressContentEditableWarning: true,
   spellCheck: true,
-  'data-open-artifacts-editing': '',
+  'data-open-handoff-editing': '',
 } as const;
 
 function TextNodeEditor(props: TextEditorProps & { node: TextNode }): ReactNode {
@@ -968,7 +968,7 @@ function TextNodeEditor(props: TextEditorProps & { node: TextNode }): ReactNode 
   Object.assign(style, columnsStyle(node.columns));
   if (!props.insideShape) Object.assign(style, uprightSize(node.style, path.length === 1));
   if (setsOwnBreaks(node)) style.textWrap = 'wrap';
-  return <Tag ref={ref as RefObject<HTMLHeadingElement>} lang={node.lang} dir={node.dir} className="open-artifacts-text" data-open-artifacts-path={props.insideShape ? undefined : pathKey(path)} data-open-artifacts-kind={props.insideShape ? undefined : 'text'} {...tabsAttribute(node.tabs)} style={style} {...editableProps} />;
+  return <Tag ref={ref as RefObject<HTMLHeadingElement>} lang={node.lang} dir={node.dir} className="open-handoff-text" data-open-handoff-path={props.insideShape ? undefined : pathKey(path)} data-open-handoff-kind={props.insideShape ? undefined : 'text'} {...tabsAttribute(node.tabs)} style={style} {...editableProps} />;
 }
 
 function ListEditor(props: TextEditorProps & { node: ListNode }): ReactNode {
@@ -982,7 +982,7 @@ function ListEditor(props: TextEditorProps & { node: ListNode }): ReactNode {
   if (node.fit === 'grow') style.flexShrink = 0;
   Object.assign(style, columnsStyle(node.columns));
   if (setsOwnBreaks(node)) style.textWrap = 'wrap';
-  return <Tag ref={ref as RefObject<never>} lang={node.lang} className="open-artifacts-list" data-open-artifacts-path={props.insideShape ? undefined : pathKey(path)} data-open-artifacts-kind={props.insideShape ? undefined : 'list'} {...tabsAttribute(node.tabs)} style={style} start={node.start} reversed={node.reversed} {...editableProps} />;
+  return <Tag ref={ref as RefObject<never>} lang={node.lang} className="open-handoff-list" data-open-handoff-path={props.insideShape ? undefined : pathKey(path)} data-open-handoff-kind={props.insideShape ? undefined : 'list'} {...tabsAttribute(node.tabs)} style={style} start={node.start} reversed={node.reversed} {...editableProps} />;
 }
 
 function TextBoxEditor(props: TextEditorProps & { node: TextBoxNode }): ReactNode {
@@ -992,11 +992,11 @@ function TextBoxEditor(props: TextEditorProps & { node: TextBoxNode }): ReactNod
   useEditable(ref, props, () => textHtml(node), { lineBreakOnEnter: false, placeholder: isPlaceholder(node) });
   useTextFit(ref, fitOf(node), [node]);
   const style = toReactStyle(node.style, { resolveUrl: options.resolveSrc }) as CSSProperties & Record<string, string | number>;
-  if (node.indent !== undefined) style['--open-artifacts-indent'] = `${node.indent}px`;
+  if (node.indent !== undefined) style['--open-handoff-indent'] = `${node.indent}px`;
   if (node.fit === 'grow') style.flexShrink = 0;
   Object.assign(style, columnsStyle(node.columns), uprightSize(node.style, path.length === 1));
   if (setsOwnBreaks(node)) style.textWrap = 'wrap';
-  return <div ref={ref} lang={node.lang} dir={node.dir} className="open-artifacts-textbox" data-open-artifacts-path={pathKey(path)} data-open-artifacts-kind="textbox" {...tabsAttribute(node.tabs)} style={style} {...editableProps} />;
+  return <div ref={ref} lang={node.lang} dir={node.dir} className="open-handoff-textbox" data-open-handoff-path={pathKey(path)} data-open-handoff-kind="textbox" {...tabsAttribute(node.tabs)} style={style} {...editableProps} />;
 }
 
 function mergedSpan({ colspan = 1, rowspan = 1 }: TableCell): { colSpan?: number; rowSpan?: number } {
@@ -1014,7 +1014,7 @@ function CellEditor(props: TextEditorProps & { resolved: StyleMap; node: TableNo
   useEditable(ref, props, () => cellHtml(data), { lineBreakOnEnter: true, placeholder: false });
   const Cell = data.tag;
   const reads = cellReadsRtl(data, resolved, rtl);
-  const frame = { ...mergedSpan(data), dir: reads === rtl ? undefined : 'rtl', 'data-open-artifacts-cell': `${cell[0]}:${cell[1]}`, style: { ...cellBoxStyle(resolved, reads), ...typedCellStyle } };
+  const frame = { ...mergedSpan(data), dir: reads === rtl ? undefined : 'rtl', 'data-open-handoff-cell': `${cell[0]}:${cell[1]}`, style: { ...cellBoxStyle(resolved, reads), ...typedCellStyle } };
   if (!cellPictures(data).length) return <Cell ref={ref as RefObject<HTMLTableCellElement>} {...frame} {...editableProps} />;
   return (
     <Cell
@@ -1039,8 +1039,8 @@ function TableEditor(props: TextEditorProps & { node: TableNode }): ReactNode {
   const style = toReactStyle(node.style, { resolveUrl: options.resolveSrc });
   if (node.fit === 'grow') style.flexShrink = 0;
   return (
-    <div ref={ref} className="open-artifacts-tablebox" data-open-artifacts-path={pathKey(path)} data-open-artifacts-kind="table" style={style}>
-      <table className="open-artifacts-table" data-cells={node.ownCells ? '' : undefined}>
+    <div ref={ref} className="open-handoff-tablebox" data-open-handoff-path={pathKey(path)} data-open-handoff-kind="table" style={style}>
+      <table className="open-handoff-table" data-cells={node.ownCells ? '' : undefined}>
         {node.colWidths?.length ? <colgroup>{node.colWidths.map((width, i) => <col key={i} style={{ width }} />)}</colgroup> : null}
         <tbody>
           {node.rows.map((row, r) => (
@@ -1054,7 +1054,7 @@ function TableEditor(props: TextEditorProps & { node: TableNode }): ReactNode {
                 const Cell = c.tag;
                 const reads = cellReadsRtl(c, styles(r, k), rtl);
                 return (
-                  <Cell key={`view-${r}-${k}`} {...mergedSpan(c)} dir={reads === rtl ? undefined : 'rtl'} data-open-artifacts-cell={`${r}:${k}`} style={cellBoxStyle(styles(r, k), reads)}>
+                  <Cell key={`view-${r}-${k}`} {...mergedSpan(c)} dir={reads === rtl ? undefined : 'rtl'} data-open-handoff-cell={`${r}:${k}`} style={cellBoxStyle(styles(r, k), reads)}>
                     <CellBody cell={c} style={styles(r, k)} />
                   </Cell>
                 );

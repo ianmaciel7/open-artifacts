@@ -20,13 +20,13 @@ function copyFilm(root) {
 it('Motion version history previews a saved film and restores it for both open pages', { skip: skipFor('motion') || chromeSkip(), timeout: 90000 }, async () => {
   const { dir, work } = install(typePath('motion'));
   const home = tmpDir('motion-history');
-  const run = cli(dir, { HOME: home, OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(home, 'state') });
+  const run = cli(dir, { HOME: home, OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(home, 'state') });
   const root = path.join(home, 'film');
   const browser = await launch({ width: 1320, height: 870 });
   const env = {
-    HOME: home, OPEN_ARTIFACTS_HOME: path.join(home, 'oa'), OPEN_ARTIFACTS_APP_HOME: home,
-    OPEN_ARTIFACTS_HOME_WORKSPACE: path.join(home, 'workspace'), OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(home, 'server'),
-    OPEN_ARTIFACTS_BROWSER: 'none', OPEN_ARTIFACTS_USER_TYPES: path.join(home, 'types'),
+    HOME: home, OPEN_HANDOFF_HOME: path.join(home, 'oa'), OPEN_HANDOFF_APP_HOME: home,
+    OPEN_HANDOFF_HOME_WORKSPACE: path.join(home, 'workspace'), OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(home, 'server'),
+    OPEN_HANDOFF_BROWSER: 'none', OPEN_HANDOFF_USER_TYPES: path.join(home, 'types'),
   };
   const previous = Object.fromEntries(Object.keys(env).map(key => [key, process.env[key]]));
   Object.assign(process.env, env);
@@ -102,7 +102,7 @@ it('Motion version history previews a saved film and restores it for both open p
 it('standalone Motion offers saved versions in More without a Shell', { skip: skipFor('motion') || chromeSkip(), timeout: 60000 }, async () => {
   const { dir } = install(typePath('motion'));
   const home = tmpDir('motion-history-standalone');
-  const run = cli(dir, { HOME: home, OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(home, 'state') });
+  const run = cli(dir, { HOME: home, OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(home, 'state') });
   const root = path.join(home, 'film');
   const browser = await launch();
   try {

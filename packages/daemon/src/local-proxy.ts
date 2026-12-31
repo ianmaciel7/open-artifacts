@@ -1,11 +1,11 @@
 /**
  * The daemon's port carries the type servers too: a request on `<label>.type.localhost` or `<id>.frame.localhost`
- * (`@openartifactsai/protocol/local-names`) is passed to that type's server on this computer as it came: same Host,
+ * (`@openhandoff/protocol/local-names`) is passed to that type's server on this computer as it came: same Host,
  * Origin, Referer and fetch metadata, so the server's own checks (same origin, the Shell's broker, who framed the
  * page) see what the browser sent. Answers stream back as they come (event streams, downloads); a WebSocket is joined
  * to the server's once the server has accepted it.
  *
- * The routes the daemon itself calls a server by (`/__open-artifacts/*`, guarded by the server's secret) are never
+ * The routes the daemon itself calls a server by (`/__open-handoff/*`, guarded by the server's secret) are never
  * passed on: through here a request comes from loopback like the daemon's own.
  */
 
@@ -25,7 +25,7 @@ const agent = new Agent({ keepAlive: true, maxSockets: Infinity });
 const HOP_BY_HOP = new Set(['connection', 'keep-alive', 'proxy-authenticate', 'proxy-authorization', 'proxy-connection', 'te', 'trailer', 'transfer-encoding', 'upgrade']);
 
 /** A path under the daemon's routes on a server, current or from before the rename. */
-const CONTROL_PATH = /^\/+__open-artifacts?(?:\/|$)/i;
+const CONTROL_PATH = /^\/+__open-handoff(?:\/|$)/i;
 
 /** A path decoded until it stops changing (a server may decode once more than its router); null when it cannot be. */
 function decodedPath(path: string): string | null {

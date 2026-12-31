@@ -1,6 +1,6 @@
 /** The undo steps of one visit to the speaker notes. */
 
-import type { NotesState } from '@openartifactsai/slides-core';
+import type { NotesState } from '@openhandoff/slides-core';
 
 const MAX_STEPS = 200;
 

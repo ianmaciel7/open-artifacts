@@ -3,7 +3,7 @@ import { it } from 'node:test';
 import { archiveName, archiveSummary, readArchive } from '../src/lib/archive.ts';
 
 it('uses only a bounded numeric summary and a plain zip name for downloads', () => {
-  const summary = (header: string) => archiveSummary(new Headers({ 'x-open-artifacts-zip': header }));
+  const summary = (header: string) => archiveSummary(new Headers({ 'x-open-handoff-zip': header }));
   assert.deepEqual(summary('81,65121,2'), { files: 81, bound: 65121, omitted: 2 });
   for (const header of ['a,1,2', '-12,34,1', '1,22,path', '65536,88191,2', '1,4294967296,2']) assert.equal(summary(header), null);
   assert.equal(archiveName('books/May.zip'), 'books_May.zip');

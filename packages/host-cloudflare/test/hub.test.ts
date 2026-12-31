@@ -7,8 +7,8 @@
  */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { Catalog, HostEvents, MCP_PATH, McpStore, McpWebhooks, WEBHOOK_LEASE_MS, WEBHOOK_RETRY_MS, WEBHOOK_RUN_RETRY_MS, WEBHOOK_TTL, parseMcpConfig, type HostConfig, type WebhookFetch } from '@openartifactsai/host';
-import { FEEDBACK_EVENT, MCP_EVENTS_EXTENSION, MCP_META, modernRequestHeaders, verifyWebhook, type McpMessage } from '@openartifactsai/protocol';
+import { Catalog, HostEvents, MCP_PATH, McpStore, McpWebhooks, WEBHOOK_LEASE_MS, WEBHOOK_RETRY_MS, WEBHOOK_RUN_RETRY_MS, WEBHOOK_TTL, parseMcpConfig, type HostConfig, type WebhookFetch } from '@openhandoff/host';
+import { FEEDBACK_EVENT, MCP_EVENTS_EXTENSION, MCP_META, modernRequestHeaders, verifyWebhook, type McpMessage } from '@openhandoff/protocol';
 import { d1Driver, ensureMigrated } from '../src/d1.ts';
 import { EVENTS_PATH, ForwardingEvents, HUB_CALL_HEADER, HubClient, LINK_EVENTS_PATH, SiteHub, WEBHOOK_USERS_TABLE, type HubStorage } from '../src/hub.ts';
 import { fakeD1 } from './d1-fake.ts';

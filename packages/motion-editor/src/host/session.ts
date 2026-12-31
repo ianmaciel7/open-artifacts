@@ -1,5 +1,5 @@
 /**
- * The page's connection to its host (`window.openartifacts`). Only `db` is required: the film lives in the store.
+ * The page's connection to its host (`window.openhandoff`). Only `db` is required: the film lives in the store.
  * Without `agent`, `comments`, `room`, `assets`, `history` or `downloads` the matching features are hidden. Shown inline
  * (`display-mode.ts`), the page runs on a view-only host (`view-only.ts`): the store read live, nothing else.
  */
@@ -17,8 +17,8 @@ import {
   type RoomCapability,
   type ShellConnection,
   type Viewer,
-} from '@openartifactsai/runtime';
-import { connectHost, sessionSlot, type RoleAbilities } from '@openartifactsai/editor-kit';
+} from '@openhandoff/runtime';
+import { connectHost, sessionSlot, type RoleAbilities } from '@openhandoff/editor-kit';
 import { isInlineDisplay } from './display-mode.ts';
 import { viewOnlyProvider } from './view-only.ts';
 import { STORE_UNREACHABLE } from './words.ts';

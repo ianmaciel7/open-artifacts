@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
-import type { ArtifactRecord, ArtifactView } from '@openartifactsai/protocol';
+import type { ArtifactRecord, ArtifactView } from '@openhandoff/protocol';
 import { readDaemon } from '../src/client.ts';
 import { startDaemon, type Daemon } from '../src/daemon.ts';
 
@@ -17,8 +17,8 @@ let daemon: Daemon;
 const made: ArtifactRecord[] = [];
 
 before(async () => {
-  daemon = await startDaemon({ port: 0, quiet: true, shellDir: tempDir('open-artifacts-shell-'), homeDir: tempDir('open-artifacts-no-home-') });
-  const works = tempDir('open-artifacts-many-');
+  daemon = await startDaemon({ port: 0, quiet: true, shellDir: tempDir('open-handoff-shell-'), homeDir: tempDir('open-handoff-no-home-') });
+  const works = tempDir('open-handoff-many-');
   for (let i = 0; i < MANY; i++) {
     const root = join(works, String(i));
     mkdirSync(root);
@@ -30,7 +30,7 @@ after(() => daemon.close());
 
 async function list(): Promise<ArtifactView[]> {
   const state = (await readDaemon())!;
-  const answer = await fetch(`${state.url}/api/open-artifacts.artifacts`, { headers: { Authorization: `Bearer ${state.token}` } });
+  const answer = await fetch(`${state.url}/api/open-handoff.artifacts`, { headers: { Authorization: `Bearer ${state.token}` } });
   assert.equal(answer.status, 200);
   return ((await answer.json()) as { artifacts: ArtifactView[] }).artifacts;
 }

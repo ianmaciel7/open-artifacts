@@ -1,5 +1,5 @@
 
-import type { CommentMessage, CommentThread } from '@openartifactsai/runtime';
+import type { CommentMessage, CommentThread } from '@openhandoff/runtime';
 import { assignNotes } from './assign.ts';
 import { AGENT_KEY } from './mentions.ts';
 

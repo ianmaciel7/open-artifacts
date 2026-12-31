@@ -1,4 +1,4 @@
-import type { PropsSpec } from '@openartifactsai/dc';
+import type { PropsSpec } from '@openhandoff/dc';
 
 function sameValue(a: unknown, b: unknown): boolean {
   if (a === b) return true;

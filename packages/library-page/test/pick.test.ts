@@ -5,7 +5,7 @@
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { FOLDER_LIMITS } from '@openartifactsai/protocol';
+import { FOLDER_LIMITS } from '@openhandoff/protocol';
 import type { FolderApi, PageApi } from '../src/api.ts';
 import { NO_FILTERS } from '../src/filters.ts';
 import { listing, moveOptions, refusalWords, type Listing } from '../src/folders.ts';
@@ -331,9 +331,9 @@ describe('folders open in place in the list', () => {
   it('nothing kept, or something else under the key: none are open', () => {
     const storage = memory();
     assert.deepEqual(fakeStore({ storage }).store.getState().expanded, []);
-    storage.kept.set('open-artifacts.folders.open', '{"f1":true}');
+    storage.kept.set('open-handoff.folders.open', '{"f1":true}');
     assert.deepEqual(fakeStore({ storage }).store.getState().expanded, []);
-    storage.kept.set('open-artifacts.folders.open', 'not json');
+    storage.kept.set('open-handoff.folders.open', 'not json');
     assert.deepEqual(fakeStore({ storage }).store.getState().expanded, []);
   });
 });

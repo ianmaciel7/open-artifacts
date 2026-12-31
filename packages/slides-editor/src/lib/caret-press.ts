@@ -1,6 +1,6 @@
 /** Where a press in edited text puts the caret or the selection. */
 
-import { TAP_MAX_MOVE_PX, TAP_MAX_MS } from '@openartifactsai/ui/link-card';
+import { TAP_MAX_MOVE_PX, TAP_MAX_MS } from '@openhandoff/ui/link-card';
 
 interface Point {
   node: Node;

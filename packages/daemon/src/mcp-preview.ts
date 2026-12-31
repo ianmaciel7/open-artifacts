@@ -3,7 +3,7 @@
  * (`mcp-pane.ts`). Its pictures and chart values arrive on demand, separately from the agent's ShowArtifact result.
  * ChatGPT on the web gets the same card through the connector (`chatgpt.ts`).
  */
-import { CARD_COPY_HTML, CARD_THEME_CSS, cardKitJs } from '@openartifactsai/protocol';
+import { CARD_COPY_HTML, CARD_THEME_CSS, cardKitJs } from '@openhandoff/protocol';
 import { MCP_APP_MIME, SHOW_TOOL } from './mcp-app.ts';
 import { PANE_CSS, PANE_HTML, PANE_JS } from './mcp-pane.ts';
 
@@ -11,12 +11,12 @@ import { PANE_CSS, PANE_HTML, PANE_JS } from './mcp-pane.ts';
 export const PREVIEW_NOTE = 'After making or changing an artifact, call ShowArtifact {url} (a read-only preview), open view_url in the built-in browser if any, and give it in your reply.';
 
 /** Cards in existing Copilot conversations can still request the original address. */
-export const LEGACY_COPILOT_URI = 'ui://open-artifacts/copilot.html';
+export const LEGACY_COPILOT_URI = 'ui://open-handoff/copilot.html';
 
 export const PREVIEW_VIEW = {
-  uri: 'ui://open-artifacts/preview.html',
-  name: 'open-artifacts-preview',
-  title: 'Open Artifacts',
+  uri: 'ui://open-handoff/preview.html',
+  name: 'open-handoff-preview',
+  title: 'Open Handoff',
   mimeType: MCP_APP_MIME,
   _meta: { ui: { prefersBorder: false, csp: { connectDomains: [], resourceDomains: [], frameDomains: [] } } },
 };
@@ -35,7 +35,7 @@ export const PREVIEW_SHOW = {
  */
 export const PREVIEW_TOOL = {
   name: 'ArtifactPreview',
-  description: 'Load a read-only preview, or one page of it, for the Open Artifacts card.',
+  description: 'Load a read-only preview, or one page of it, for the Open Handoff card.',
   inputSchema: {
     type: 'object',
     properties: { url: { type: 'string' }, page: { type: 'integer', minimum: 1 }, since: { type: 'string', maxLength: 64 }, comments: { type: 'boolean' }, open: { type: 'string', maxLength: 400 } },
@@ -51,7 +51,7 @@ export const PREVIEW_TOOL = {
  * host that decides on each of the card's calls ({@link PreviewCard.callsChecked}): a card in Claude Code waited 24
  * seconds for its first call to be allowed, with nothing to show. The model does not see a result's `_meta`.
  */
-export const FIRST_PREVIEW_META = 'open-artifacts/preview';
+export const FIRST_PREVIEW_META = 'open-handoff/preview';
 
 /** How long a `ShowArtifact` result waits for its first picture. Without it the card asks by itself. */
 export const FIRST_PREVIEW_MS = 8000;
@@ -125,7 +125,7 @@ ${PANE_CSS}
 </style></head>
 <body><article>
 <header>
-<h1 id="title">Open Artifacts</h1>
+<h1 id="title">Open Handoff</h1>
 <button id="refresh" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M17 8a7.2 7.2 0 1 0-.4 5M17 3v5h-5"/></svg></button>
 <button id="send" hidden></button>
 <button id="open" hidden><span id="openText"></span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M11 3h6v6M17 3l-9 9M7 4H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-3"/></svg></button>
@@ -154,7 +154,7 @@ function show(result, first) {
   if (!result?.view_url) return pane.unavailable();
   if (data && data.view_url === result.view_url && data.url === result.url) return;
   data = result;
-  $('title').textContent = $('title').title = data.title || 'Open Artifacts';
+  $('title').textContent = $('title').title = data.title || 'Open Handoff';
   $('open').hidden = !/^https?:\/\//i.test(data.view_url);
   $('refresh').hidden = $('send').hidden = !data.url;
   offerCopy('', null);

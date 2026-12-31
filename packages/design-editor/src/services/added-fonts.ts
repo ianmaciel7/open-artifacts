@@ -6,8 +6,8 @@
  */
 
 import { create } from 'zustand';
-import { createInstalledFonts, fontFormat, localFontAccess, sharedRefusal, splitRefusals, storeFontFile, type FontRefusal, type LocalFontAccess, type StoredFontFace } from '@openartifactsai/editor-kit';
-import { toast } from '@openartifactsai/ui';
+import { createInstalledFonts, fontFormat, localFontAccess, sharedRefusal, splitRefusals, storeFontFile, type FontRefusal, type LocalFontAccess, type StoredFontFace } from '@openhandoff/editor-kit';
+import { toast } from '@openhandoff/ui';
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { changedFamilies, FONT_DIRECTORY, ADDED_FONTS_FILE, addedFamilies, facesOf, fontFaceRule, fontRulesFor, readAddedFonts, withAddedFaces, writeAddedFonts, type AddedFace } from '../lib/font-files.ts';
 import { artifactPath, maybeSession } from './session.ts';

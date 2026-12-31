@@ -13,7 +13,7 @@ import {
   styleMap,
   walkElements,
   type HtmlElement,
-} from '@openartifactsai/dc';
+} from '@openhandoff/dc';
 import { fillStyleHoles } from './style-holes.ts';
 
 /** Attributes of an instance that are not props. */

@@ -5,7 +5,7 @@
  * pages, and standalone type-server shells where no app-origin `/sw.js` exists.
  */
 
-import { PWA_SW_PATH } from '@openartifactsai/protocol';
+import { PWA_SW_PATH } from '@openhandoff/protocol';
 
 export interface PwaRegistrationOptions {
   /** Skip registration (e.g. a standalone type server without the daemon or cloud host). */

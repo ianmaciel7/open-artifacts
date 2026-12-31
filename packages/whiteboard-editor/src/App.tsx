@@ -24,9 +24,9 @@
 import { useCardInUse } from './state/card-in-use.ts';
 import { uiText } from './i18n/locale.ts';
 import { useEffect, useState, type ReactNode } from 'react';
-import { ExportDeliveryDialog, ExportNotesDialog } from '@openartifactsai/editor-kit/react';
-import { VideoShrinkNotice } from '@openartifactsai/editor-kit/video-shrink/notice';
-import { EmptyState } from '@openartifactsai/ui';
+import { ExportDeliveryDialog, ExportNotesDialog } from '@openhandoff/editor-kit/react';
+import { VideoShrinkNotice } from '@openhandoff/editor-kit/video-shrink/notice';
+import { EmptyState } from '@openhandoff/ui';
 import { LoaderCircle, TriangleAlert } from 'lucide-react';
 import { BoardSurface } from './canvas/BoardSurface.tsx';
 import { BoardStop } from './canvas/BoardStop.tsx';

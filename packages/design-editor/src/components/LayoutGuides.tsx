@@ -1,7 +1,7 @@
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import type { CSSProperties } from 'react';
 import { Eye, EyeOff, Plus, Trash2 } from 'lucide-react';
-import { MAX_GUIDES, type BoardEntry, type BoardGuide, boardRadiusCss } from '@openartifactsai/design-core';
+import { MAX_GUIDES, type BoardEntry, type BoardGuide, boardRadiusCss } from '@openhandoff/design-core';
 import { useView } from '../state/view.ts';
 import { announce } from '../services/announce.ts';
 import { PButton, PIconButton, PInput, PRow, PSection, PSelect } from './fields.tsx';

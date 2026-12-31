@@ -1,6 +1,6 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { adoptSystemTextSize, Toaster, TooltipProvider } from '@openartifactsai/ui';
+import { adoptSystemTextSize, Toaster, TooltipProvider } from '@openhandoff/ui';
 import { App } from './App.tsx';
 import './styles.css';
 

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it, mock } from 'node:test';
-import { playSeconds } from '@openartifactsai/motion-core';
+import { playSeconds } from '@openhandoff/motion-core';
 import { OFFLINE_CHUNK_STALL_MS, OFFLINE_RENDER_CHUNK_SECONDS, renderInChunks, taperExcerpt } from '../src/offline.ts';
 import type { ChunkWatch, ChunkedContext, ScheduleHeard } from '../src/offline.ts';
 import type { VoiceBus } from '../src/synth/nodes.ts';

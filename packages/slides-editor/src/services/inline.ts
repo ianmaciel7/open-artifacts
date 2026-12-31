@@ -7,9 +7,9 @@
  */
 
 import { uiText } from '../i18n/locale.ts';
-import { asksAgain, frameHeight } from '@openartifactsai/editor-kit/frame-height';
-import type { ShellConnection } from '@openartifactsai/runtime';
-import { SLIDE_HEIGHT, SLIDE_WIDTH, slideTitle, type Slide } from '@openartifactsai/slides-core';
+import { asksAgain, frameHeight } from '@openhandoff/editor-kit/frame-height';
+import type { ShellConnection } from '@openhandoff/runtime';
+import { SLIDE_HEIGHT, SLIDE_WIDTH, slideTitle, type Slide } from '@openhandoff/slides-core';
 import { deckOrder, useDeck } from '../state/deck.ts';
 import { useInlineView } from '../state/inline.ts';
 import { useView } from '../state/view.ts';

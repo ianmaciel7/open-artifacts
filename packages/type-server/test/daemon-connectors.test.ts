@@ -5,8 +5,8 @@
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { DaemonConnectors, daemonMcpApiOf, type DaemonMcpApi } from '@openartifactsai/server-sdk/connectors/daemon';
-import type { ConnectorsHost } from '@openartifactsai/server-sdk/connectors';
+import { DaemonConnectors, daemonMcpApiOf, type DaemonMcpApi } from '@openhandoff/server-sdk/connectors/daemon';
+import type { ConnectorsHost } from '@openhandoff/server-sdk/connectors';
 
 const failure = (code: string, message = code) => Object.assign(new Error(message), { code });
 

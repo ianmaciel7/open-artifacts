@@ -10,12 +10,12 @@
  */
 
 import { uiFormat, uiText } from '../i18n/locale.ts';
-import { boardsOnPage } from '@openartifactsai/design-core';
+import { boardsOnPage } from '@openhandoff/design-core';
 import { BookOpen, Bot } from 'lucide-react';
 import { flush } from '../services/sync.ts';
 import { useEffect, useState } from 'react';
-import type { SystemCopyStatus } from '@openartifactsai/runtime';
-import { Button, Dialog, SwitchInput, cn } from '@openartifactsai/ui';
+import type { SystemCopyStatus } from '@openhandoff/runtime';
+import { Button, Dialog, SwitchInput, cn } from '@openhandoff/ui';
 import { useDocument } from '../state/document.ts';
 import { useView } from '../state/view.ts';
 import { sendToAgent, useAgent } from '../services/agent.ts';
@@ -28,7 +28,7 @@ import { PButton, PNote, PRow, PSection, PSegments } from './fields.tsx';
 import { ColorsSection, LookSection } from './ThemeLooks.tsx';
 import { pickThemeLook } from '../services/theme.ts';
 import { withRole } from '../lib/theme/look.ts';
-import { Tip, useSystemCopy, type SystemCopy } from '@openartifactsai/editor-kit/react';
+import { Tip, useSystemCopy, type SystemCopy } from '@openhandoff/editor-kit/react';
 import { boardsReached, elementGroupsOf } from '../lib/selection.ts';
 
 type Target = 'fill' | 'text' | 'border';

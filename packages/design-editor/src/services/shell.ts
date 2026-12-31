@@ -1,13 +1,13 @@
 /**
- * The bridge to an Open Artifacts Shell framing this page: the editor
+ * The bridge to an Open Handoff Shell framing this page: the editor
  * reports its agent status and export formats, runs the exports the Shell's
  * Export page asks for, and tells the Shell it applies file changes itself
  * (so the Shell never reloads the frame under the viewer).
  */
 
 import { uiFormat, uiText } from '../i18n/locale.ts';
-import type { ChromeReport, ShellConnection } from '@openartifactsai/runtime';
-import { agentChrome, chromeReporter, mayExportHere } from '@openartifactsai/editor-kit';
+import type { ChromeReport, ShellConnection } from '@openhandoff/runtime';
+import { agentChrome, chromeReporter, mayExportHere } from '@openhandoff/editor-kit';
 import { exportFormats, exportJob, selectedArtboard, type ExportScene } from '../lib/export-formats.ts';
 import { isDirty, useDocument, type SaveState } from '../state/document.ts';
 import { useView } from '../state/view.ts';

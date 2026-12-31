@@ -1,9 +1,9 @@
 /**
  * The WorkBuddy plugin (`plugins/workbuddy`): its manifest, MCP server and hooks agree with the `workbuddy` harness
- * profile, and run the launcher of the skill it carries at its root (`scripts/open-artifacts.mjs`, no `skills/`
+ * profile, and run the launcher of the skill it carries at its root (`scripts/open-handoff.mjs`, no `skills/`
  * folder); the MCP server runs without a channel (WorkBuddy's desktop app registers none, and stops the server after a
  * turn), so nothing wakes an idle task; its hooks are shell command strings (WorkBuddy runs a hook's `command` through
- * a shell and reads no `args`); and `open-artifacts hook … --harness workbuddy` reads WorkBuddy's input (no folder in
+ * a shell and reads no `args`); and `open-handoff hook … --harness workbuddy` reads WorkBuddy's input (no folder in
  * its SessionStart: `CODEBUDDY_PROJECT_DIR` names the task's) and answers in Claude Code's shape.
  */
 
@@ -19,24 +19,24 @@ import { startDaemon, type Daemon } from '../src/daemon.ts';
 import { harnessProfile } from '../src/harness-profiles.ts';
 import { sessionKeyOf } from '../src/store.ts';
 
-const BIN = fileURLToPath(new URL('../src/bin/open-artifacts.ts', import.meta.url));
+const BIN = fileURLToPath(new URL('../src/bin/open-handoff.ts', import.meta.url));
 const PLUGIN = resolve(import.meta.dirname, '..', '..', '..', 'plugins', 'workbuddy');
 const SHIPPED = [resolve(import.meta.dirname, '..', 'harnesses')];
-const SCRIPT = '${CODEBUDDY_PLUGIN_ROOT}/scripts/open-artifacts.mjs';
+const SCRIPT = '${CODEBUDDY_PLUGIN_ROOT}/scripts/open-handoff.mjs';
 const json = (file: string): Record<string, unknown> => JSON.parse(readFileSync(resolve(PLUGIN, file), 'utf8')) as Record<string, unknown>;
 
 let daemon: Daemon;
 before(async () => {
-  daemon = await startDaemon({ port: 0, quiet: true, shellDir: tempDir('open-artifacts-shell-'), homeDir: tempDir('open-artifacts-no-home-') });
+  daemon = await startDaemon({ port: 0, quiet: true, shellDir: tempDir('open-handoff-shell-'), homeDir: tempDir('open-handoff-no-home-') });
 });
 after(() => daemon.close());
 
-/** Runs `open-artifacts hook <event> --harness workbuddy` the way WorkBuddy does: its input on stdin, its variables set. */
+/** Runs `open-handoff hook <event> --harness workbuddy` the way WorkBuddy does: its input on stdin, its variables set. */
 function hook(event: string, input: object, cwd: string, env: Record<string, string>): Promise<{ code: number | null; stdout: string; stderr: string }> {
   return new Promise((done, fail) => {
     const child = spawn(process.execPath, [BIN, 'hook', event, '--harness', 'workbuddy'], {
       cwd,
-      env: { ...process.env, OPEN_ARTIFACTS_HOME: TEST_HOME, ...env },
+      env: { ...process.env, OPEN_HANDOFF_HOME: TEST_HOME, ...env },
       stdio: ['pipe', 'pipe', 'pipe'],
     });
     let stdout = '';
@@ -54,17 +54,17 @@ function hook(event: string, input: object, cwd: string, env: Record<string, str
 
 test('the plugin is a CodeBuddy plugin folder, and its MCP server is the profile\'s', () => {
   const manifest = json('.codebuddy-plugin/plugin.json');
-  assert.equal(manifest.name, 'open-artifacts');
+  assert.equal(manifest.name, 'open-handoff');
   const version = (JSON.parse(readFileSync(resolve(PLUGIN, '..', 'claude-code', '.claude-plugin', 'plugin.json'), 'utf8')) as { version: string }).version;
   assert.equal(manifest.version, version, 'one version for every plugin');
   assert.equal((manifest.userConfig as Record<string, { default: string }>).remote?.default, '', 'an unset remote is empty, not a missing value');
-  const server = (json('.mcp.json').mcpServers as Record<string, { command: string; args: string[]; env: Record<string, string> }>)['open-artifacts']!;
+  const server = (json('.mcp.json').mcpServers as Record<string, { command: string; args: string[]; env: Record<string, string> }>)['open-handoff']!;
   const profile = harnessProfile('workbuddy');
   assert.equal(server.command, profile.mcp?.command);
   assert.deepEqual(server.args, profile.mcp?.args);
   // No --channel: WorkBuddy's desktop app takes no plugin server for a channel, and stops it 30 s after a turn.
   assert.deepEqual(server.args, [SCRIPT, 'mcp', '--harness', 'workbuddy']);
-  assert.equal(server.env.OPEN_ARTIFACTS_PLUGIN_REMOTE, '${user_config.remote}');
+  assert.equal(server.env.OPEN_HANDOFF_PLUGIN_REMOTE, '${user_config.remote}');
   assert.equal(profile.title, 'WorkBuddy');
   assert.equal(profile.hookDialect, 'claude-code');
   assert.equal(profile.sessionEnv, 'CODEBUDDY_SESSION_ID');
@@ -92,8 +92,8 @@ test('hooks.json installs SessionStart, UserPromptSubmit and Stop as shell comma
 
 test('the marketplace catalog WorkBuddy reads first (.codebuddy-plugin) points at the plugin folder', () => {
   const market = JSON.parse(readFileSync(resolve(PLUGIN, '..', '_marketplace', '.codebuddy-plugin', 'marketplace.json'), 'utf8')) as { name: string; plugins: Array<{ name: string; source: string }> };
-  assert.equal(market.name, 'open-artifacts');
-  assert.deepEqual(market.plugins.map((p) => [p.name, p.source]), [['open-artifacts', './workbuddy']]);
+  assert.equal(market.name, 'open-handoff');
+  assert.deepEqual(market.plugins.map((p) => [p.name, p.source]), [['open-handoff', './workbuddy']]);
 });
 
 test('a command WorkBuddy\'s agent runs is the workbuddy harness\'s, with its session', () => {
@@ -101,8 +101,8 @@ test('a command WorkBuddy\'s agent runs is the workbuddy harness\'s, with its se
 });
 
 test('hook --harness workbuddy: the session from session_id, the folder from CODEBUDDY_PROJECT_DIR, the messages as context', async () => {
-  const project = tempDir('open-artifacts-workbuddy-ws-');
-  const root = tempDir('open-artifacts-workbuddy-plugin-');
+  const project = tempDir('open-handoff-workbuddy-ws-');
+  const root = tempDir('open-handoff-workbuddy-plugin-');
   const env = { CODEBUDDY_PLUGIN_ROOT: root, CLAUDE_PLUGIN_ROOT: root, CODEBUDDY_PROJECT_DIR: project, CODEBUDDY_SESSION_ID: 'wb-s1' };
   const key = sessionKeyOf({ harness: 'workbuddy', session: 'wb-s1', workspace: project })!;
   daemon.inbox.append(key, { kind: 'wake', text: 'Rename the board' });
@@ -129,11 +129,11 @@ test('hook --harness workbuddy: the session from session_id, the folder from COD
 
 test('hook --harness workbuddy: a ps that refuses -o (Git Bash on Windows) is not heard, and the task is there once its hook ran', async () => {
   // Issue #144: under Git Bash every hook printed "ps: unknown option -- o"; the session's page said offline all along.
-  const project = tempDir('open-artifacts-workbuddy-ps-ws-');
-  const bin = tempDir('open-artifacts-workbuddy-ps-bin-');
+  const project = tempDir('open-handoff-workbuddy-ps-ws-');
+  const bin = tempDir('open-handoff-workbuddy-ps-bin-');
   writeFileSync(join(bin, 'ps'), '#!/bin/sh\necho "ps: unknown option -- o" >&2\nexit 1\n');
   chmodSync(join(bin, 'ps'), 0o755);
-  const env = { PATH: `${bin}${delimiter}${process.env.PATH ?? ''}`, CODEBUDDY_PLUGIN_ROOT: tempDir('open-artifacts-workbuddy-plugin-'), CODEBUDDY_PROJECT_DIR: project, CODEBUDDY_SESSION_ID: 'wb-ps' };
+  const env = { PATH: `${bin}${delimiter}${process.env.PATH ?? ''}`, CODEBUDDY_PLUGIN_ROOT: tempDir('open-handoff-workbuddy-plugin-'), CODEBUDDY_PROJECT_DIR: project, CODEBUDDY_SESSION_ID: 'wb-ps' };
   const ref = { harness: 'workbuddy', session: 'wb-ps', workspace: project };
   assert.equal(daemon.harnesses.statusOf(ref).status, 'offline');
   const started = await hook('SessionStart', { hook_event_name: 'SessionStart', session_id: 'wb-ps', source: 'startup', transcript_path: '' }, project, env);

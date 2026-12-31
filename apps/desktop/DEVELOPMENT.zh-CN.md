@@ -27,16 +27,16 @@ runtime 也不会替换它：开发配置目录的 `runtime.pin` 跟随当前源
 - 默认持久化配置目录为 `<仓库>/.desktop-dev/`（已加入 gitignore），daemon 端口为 4890。可用
   `npm run desktop -- --home /tmp/oa-desktop --port 4891` 覆盖。拒绝使用默认 home 和端口 4800。
   同一配置目录只能由一个启动器管理。其他应用参数（如 `--open <id>`）会转发给 Electron。
-  新作品放在这个配置自己的 Open Artifacts 文件夹 `<配置目录>-workspace/artifacts/`，不会放进你的 `~/OpenArtifacts`。
+  新作品放在这个配置自己的 Open Handoff 文件夹 `<配置目录>-workspace/artifacts/`，不会放进你的 `~/OpenHandoff`。
   你的 agent 用的是另一个 daemon（默认 home 的），所以从这里复制的接管提示到不了它们：agent 会说找不到这个作品。
   要让 agent 来做作品，请用 `--shared-home`。
-- `npm run desktop -- --shared-home` 改用你自己的作品库：默认 home `~/.agents/open-artifacts`，以及各个 agent
+- `npm run desktop -- --shared-home` 改用你自己的作品库：默认 home `~/.agents/open-handoff`，以及各个 agent
   应用共用的 daemon（默认端口 4800），首页因此会列出它们做过的全部作品。应用直接使用正在运行的那个 daemon：
   不会用本次源码的 runtime 替换它，不会停止它，也不会写入 `runtime.pin`；没有 daemon 在运行时，按 agent 应用
   的方式，从它们登记过的 runtime 中启动一个。本次源码的 runtime 只在启动时为应用构建一次，不会登记到这个 home；
   之后的 runtime 改动什么都不重新构建，因为它们进不了共享 daemon，要试 runtime 改动请去掉 `--shared-home`。
   但 `packages/daemon/` 下的改动仍会重新构建这份 runtime 并复制进来（共享 daemon 不动），因为 Desktop 自己会运行它的命令行（Agent 插件、运行时状态）。Electron 的目录放在
-  `~/.agents/open-artifacts/desktop/`。与之同时指定其他 `--home` 或使用测试模式会被拒绝。
+  `~/.agents/open-handoff/desktop/`。与之同时指定其他 `--home` 或使用测试模式会被拒绝。
 - 构建失败时保留运行中的应用，下次保存后重试。重启沿用现有的未保存内容退出确认；取消后应用继续运行，
   保存后再输入 `r` 即可重试。关闭 Desktop 或按 Ctrl+C 会停止监听、Vite 和开发 daemon（共享 home 的 daemon 继续运行），保留配置与作品。
 
@@ -83,7 +83,7 @@ Windows 命令若报 `ERR_NO_BUFFER_SPACE`，测试会在清理前记录各 TCP 
 窗口里页面自己退出全屏，以及启动器的测试（`dev-runner`）：在那里第一个应用启动的守护进程会继承这个应用的 DevTools
 套接字，所以输入 `r` 后重启的应用没法在同一个 `--devtools-port` 上监听。打包（`npm run package`、`package:release`）和 `npm run test:packaged` 在 Windows 上也能运行（x64），只是那里不跑把作品装成应用的打包版测试。低于 22.18 的 Node.js 运行不了 `.ts` 脚本。从 `apps/desktop/resources/runtime` 启动的守护进程会一直打开里面的文件，而 Windows 删不掉
 有文件被打开的文件夹：如果它是你自己 `electron .` 启动的（应用退出后它还在运行），`npm run build` 和 `npm test` 会在删掉
-那个文件夹的一部分之后报 `EPERM` 失败。先用 `open-artifacts daemon stop` 停掉它（`OPEN_ARTIFACTS_HOME` 设为它的
+那个文件夹的一部分之后报 `EPERM` 失败。先用 `open-handoff daemon stop` 停掉它（`OPEN_HANDOFF_HOME` 设为它的
 home）。`npm run desktop` 在复制重新构建的 runtime 之前会自己停掉它的开发守护进程。
 
 `tsconfig.json` 包含 `vite.config.ts`，继承仓库的严格类型配置，并开启 `erasableSyntaxOnly`。Node 直接运行 `.ts` 脚本和测试，

@@ -8,7 +8,7 @@ import { storedJson } from './stash.ts';
 /** This editor is inside a card on another page, not on the artifact's own page. */
 export function editorInCard(): boolean {
   if (typeof window === 'undefined' || window.parent === window) return false;
-  return window.parent !== window.top || new URLSearchParams(location.search).get('open_artifacts_card') === 'edit';
+  return window.parent !== window.top || new URLSearchParams(location.search).get('open_handoff_card') === 'edit';
 }
 
 /** One artifact's memory of one kind of place. */
@@ -23,7 +23,7 @@ export interface LastSeen {
  */
 export function lastSeen(kind: string, scope: string | null | undefined, storage: () => Storage | undefined = () => globalThis.localStorage): LastSeen {
   const store = scope
-    ? storedJson<string>(`open-artifacts:last-${kind}:${scope}`, value => typeof value === 'string' && value ? value : null, storage)
+    ? storedJson<string>(`open-handoff:last-${kind}:${scope}`, value => typeof value === 'string' && value ? value : null, storage)
     : null;
   return {
     read: () => (editorInCard() ? null : store?.read() ?? null),

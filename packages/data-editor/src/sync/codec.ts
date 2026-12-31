@@ -5,10 +5,10 @@
  */
 
 import { uiFormat } from '../i18n/locale.ts';
-import { DASH_COLLECTION, DASH_META_PATH, DATASETS_COLLECTION, FILES_COLLECTION, USER_DATA_COLLECTION, type UnknownRecord } from '@openartifactsai/data-core';
-import type { LiveCodec } from '@openartifactsai/live-store';
-import { jsonValueDepth } from '@openartifactsai/live-store/json';
-import { DB_LIMITS } from '@openartifactsai/runtime/capabilities';
+import { DASH_COLLECTION, DASH_META_PATH, DATASETS_COLLECTION, FILES_COLLECTION, USER_DATA_COLLECTION, type UnknownRecord } from '@openhandoff/data-core';
+import type { LiveCodec } from '@openhandoff/live-store';
+import { jsonValueDepth } from '@openhandoff/live-store/json';
+import { DB_LIMITS } from '@openhandoff/runtime/capabilities';
 
 /** Documents by store path. */
 export type DataDocuments = ReadonlyMap<string, UnknownRecord>;

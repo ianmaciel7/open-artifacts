@@ -1,4 +1,4 @@
-import { DEFAULT_TEXT_PROFILE as profile } from '@openartifactsai/whiteboard-core';
+import { DEFAULT_TEXT_PROFILE as profile } from '@openhandoff/whiteboard-core';
 import { markCoverage, withUniformMark } from './mark-across.ts';
 import { textListChoice } from './rich-text.ts';
 

@@ -20,8 +20,8 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { after, before, describe, it } from 'node:test';
-import { LINK_API_PREFIX, type LinkArtifact, type LinkArtifactsResult, type LinkChanges, type LinkDeviceStart, type LinkFilesResult, type LinkHello, type LinkManifest, type LinkToken } from '@openartifactsai/protocol';
-import { archiveEntries, writeZip, TYPES, TITLE_FROM, contentDirOf, readArtifactTitle, type TypeName } from '@openartifactsai/type-server';
+import { LINK_API_PREFIX, type LinkArtifact, type LinkArtifactsResult, type LinkChanges, type LinkDeviceStart, type LinkFilesResult, type LinkHello, type LinkManifest, type LinkToken } from '@openhandoff/protocol';
+import { archiveEntries, writeZip, TYPES, TITLE_FROM, contentDirOf, readArtifactTitle, type TypeName } from '@openhandoff/type-server';
 import { APP_MAX_BODY_BYTES, appRouter, createAppHandler, type AppCtx } from '../src/core/app/index.ts';
 import type { Catalog } from '../src/core/catalog/catalog.ts';
 import { parseConfig } from '../src/core/config.ts';
@@ -133,13 +133,13 @@ describe('Link on a Node host, end to end', () => {
     fetch(link(name), { method: 'POST', headers: bearer(token, { 'content-type': 'application/json' }), body: JSON.stringify(body) });
 
   before(async () => {
-    dir = await mkdtemp(join(tmpdir(), 'open-artifacts-host-link-e2e-'));
+    dir = await mkdtemp(join(tmpdir(), 'open-handoff-host-link-e2e-'));
     const assets = join(dir, 'assets');
     await mkdir(join(assets, 'editors', 'whiteboard', 'assets'), { recursive: true });
     await writeFile(join(assets, 'editors', 'whiteboard', 'index.html'), '<!doctype html><html><head><script src="./assets/index-Ab12Cd34.js"></script></head><body></body></html>');
     await writeFile(join(assets, 'editors', 'whiteboard', 'assets', 'index-Ab12Cd34.js'), '/* editor */');
     await mkdir(join(assets, 'shell'), { recursive: true });
-    await writeFile(join(assets, 'shell', 'index.html'), '<!doctype html><script>window.boot=/*__OPEN_ARTIFACTS_BOOT__*/null;</script>');
+    await writeFile(join(assets, 'shell', 'index.html'), '<!doctype html><script>window.boot=/*__OPEN_HANDOFF_BOOT__*/null;</script>');
     await writeFile(join(assets, 'support.js'), '/* runtime */');
     const uiDir = join(dir, 'ui');
     await mkdir(join(uiDir, 'shell'), { recursive: true });
@@ -214,9 +214,9 @@ describe('Link on a Node host, end to end', () => {
     const hello = (await (await fetch(link('hello'), { headers: bearer(access) })).json()) as LinkHello;
     assert.equal(hello.user.id, ada.id);
     assert.equal(hello.version, HOST_VERSION);
-    // Both markers: a daemon from before the rename checks `openArtifact === 1`.
-    assert.equal(hello.openArtifacts, 1);
-    assert.equal((hello as unknown as { openArtifact?: number }).openArtifact, 1);
+    // Both markers: a daemon from before the rename checks `openHandoff === 1`.
+    assert.equal(hello.openHandoff, 1);
+    assert.equal((hello as unknown as { openHandoff?: number }).openHandoff, 1);
     assert.equal(hello.features?.sync, 1);
     // What a computer that only syncs from time to time asks: which artifacts changed since `since`.
     const changedSince = async (since: number | string): Promise<LinkChanges> => (await (await fetch(link('changes', `?since=${since}`), { headers: bearer(access) })).json()) as LinkChanges;
@@ -261,7 +261,7 @@ describe('Link on a Node host, end to end', () => {
     assert.equal((await rooms.typeApi.presence(id)).presence, 'online');
     // The Shell hears it too (its Library stream gets `artifacts/changed`) and reads the agent from the artifact.
     assert.deepEqual(agentChanges, [ada.id]);
-    const detail = (await (await fetch(`${app}/api/open-artifacts.artifact?id=${id}`, { headers: { cookie } })).json()) as { agent?: { state: string } };
+    const detail = (await (await fetch(`${app}/api/open-handoff.artifact?id=${id}`, { headers: { cookie } })).json()) as { agent?: { state: string } };
     assert.equal(detail.agent?.state, 'online');
 
     // A page is open (its socket starts the room's watcher).
@@ -303,18 +303,18 @@ describe('Link on a Node host, end to end', () => {
     // 8. Actions through call: a comment and its reply, a db write; a host-unsupported action is refused.
     const created = await call(port, 'POST', `${page.pageUrl}_api/comments/create`, { input: { anchor: '{"element":"linkpushed"}', label: 'Note', text: 'Looks good' } });
     assert.equal(created.status, 200, created.body);
-    const threads = (await (await post('call', access, { id, action: 'open-artifacts.comments.read', args: {} })).json()) as { threads: Array<{ id: string }> };
+    const threads = (await (await post('call', access, { id, action: 'open-handoff.comments.read', args: {} })).json()) as { threads: Array<{ id: string }> };
     assert.ok(threads.threads.length >= 1);
     seen = await changed(id, seen, 'the comment');
-    response = await post('call', access, { id, action: 'open-artifacts.comments.reply', args: { thread_id: threads.threads[0]!.id, text: 'Done' } });
+    response = await post('call', access, { id, action: 'open-handoff.comments.reply', args: { thread_id: threads.threads[0]!.id, text: 'Done' } });
     assert.equal(response.status, 200, await response.clone().text());
     seen = await changed(id, seen, "the agent's reply");
-    response = await post('call', access, { id, action: 'open-artifacts.db.write', args: { writes: [{ op: 'set', path: 'elements/bycall', data: { type: 'note', x: 5, y: 5, text: 'By call', color: 'green' } }] } });
+    response = await post('call', access, { id, action: 'open-handoff.db.write', args: { writes: [{ op: 'set', path: 'elements/bycall', data: { type: 'note', x: 5, y: 5, text: 'By call', color: 'green' } }] } });
     assert.equal(response.status, 200, await response.clone().text());
     assert.match(await readFile(join(rooms.rootOf(id), 'db', 'elements', 'bycall.json'), 'utf8'), /By call/);
     seen = await changed(id, seen, 'a document written through call');
     // A daemon from before the rename names the reserved actions the older way.
-    response = await post('call', access, { id, action: 'open-artifact.db.write', args: { writes: [{ op: 'set', path: 'elements/byoldcall', data: { type: 'note', x: 9, y: 9, text: 'By older call', color: 'green' } }] } });
+    response = await post('call', access, { id, action: 'open-handoff.db.write', args: { writes: [{ op: 'set', path: 'elements/byoldcall', data: { type: 'note', x: 9, y: 9, text: 'By older call', color: 'green' } }] } });
     assert.equal(response.status, 200, await response.clone().text());
     assert.match(await readFile(join(rooms.rootOf(id), 'db', 'elements', 'byoldcall.json'), 'utf8'), /By older call/);
     response = await post('call', access, { id, action: 'upload', args: { file: '/etc/hosts' } });
@@ -368,7 +368,7 @@ describe('Link on a Node host, end to end', () => {
   });
 
   const libraryRename = (id: string, title: string): Promise<Response> =>
-    fetch(`${app}/api/open-artifacts.artifacts.update`, {
+    fetch(`${app}/api/open-handoff.artifacts.update`, {
       method: 'POST', headers: { 'content-type': 'application/json', cookie, origin: app }, body: JSON.stringify({ id, title }),
     });
 

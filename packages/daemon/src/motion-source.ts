@@ -1,6 +1,6 @@
 /**
- * A Motion film's source ZIP made into an artifact archive of the `motion` type (`open-artifacts import <file.zip>`,
- * and the `artifacts.import` route with a zip, which Open Artifacts Desktop's Import sends too), which the caller
+ * A Motion film's source ZIP made into an artifact archive of the `motion` type (`open-handoff import <file.zip>`,
+ * and the `artifacts.import` route with a zip, which Open Handoff Desktop's Import sends too), which the caller
  * imports as it imports any archive (`artifact-import.ts`).
  *
  * Two exports write one: the Motion type's own (its page's Export, `motion-export`'s `source/layout.ts`: `cut.js`,
@@ -8,7 +8,7 @@
  * Motion on claude.ai (`film/meta.json`, `film/script.js`, `modules/`, `README.md`). A zip is one when its one folder
  * holds `modules/scenes.json` and `film/meta.json`, or `modules/scenes.json`, `film.json` and `cut.js`, and no
  * `.artifact.json`. Its files become the documents the film is stored as (`docs/types/motion.md`, Storage model), by
- * the type's own names, shapes and split (`@openartifactsai/motion-core/film-store`), each written as the store writes
+ * the type's own names, shapes and split (`@openhandoff/motion-core/film-store`), each written as the store writes
  * it (its JSON on one line, then a line break):
  *
  *   film/meta.json, or film.json's title and created   db/film/meta.json     {"v": 1, "title", "updatedAt"}
@@ -28,8 +28,8 @@
  */
 
 import { createHash } from 'node:crypto';
-import { MEDIA_TYPES, OpenArtifactsError } from '@openartifactsai/protocol';
-import { checkZip, unpackZipFile, zipBytes, ZipRefusal, type ArchiveEntry, type CheckedZipFile } from '@openartifactsai/server-sdk/zip';
+import { MEDIA_TYPES, OpenHandoffError } from '@openhandoff/protocol';
+import { checkZip, unpackZipFile, zipBytes, ZipRefusal, type ArchiveEntry, type CheckedZipFile } from '@openhandoff/server-sdk/zip';
 import {
   ASSETS_COLLECTION,
   FILM_META_PATH,
@@ -47,7 +47,7 @@ import {
   splitModule,
   storeBytes,
   type JsonObject,
-} from '@openartifactsai/motion-core/film-store';
+} from '@openhandoff/motion-core/film-store';
 import { ARTIFACT_IMPORT_LIMITS } from './artifact-import.ts';
 
 /** The type a source ZIP becomes. */
@@ -103,13 +103,13 @@ export async function motionSourceArchive(bytes: Uint8Array, source: string): Pr
   const layout = LAYOUTS.find((one) => byPath.has(one.meta) && (one.meta === 'film/meta.json' || byPath.has(one.script)));
   if (byPath.has('.artifact.json') || !byPath.has(`${MODULES_COLLECTION}/${SCENES_MODULE}`) || !layout) return null;
 
-  const invalid = (message: string): OpenArtifactsError => new OpenArtifactsError('invalid_argument', `${source}: ${message}`);
-  const tooLarge = (message: string): OpenArtifactsError => new OpenArtifactsError('too_large', `${source}: ${message}`, { status: 413 });
+  const invalid = (message: string): OpenHandoffError => new OpenHandoffError('invalid_argument', `${source}: ${message}`);
+  const tooLarge = (message: string): OpenHandoffError => new OpenHandoffError('too_large', `${source}: ${message}`, { status: 413 });
   const read = async (file: CheckedZipFile): Promise<Buffer> => {
     try {
       return await unpackZipFile(bytes, file);
     } catch (error) {
-      if (error instanceof ZipRefusal) throw new OpenArtifactsError('bad_archive', `${source}: ${error.message}`);
+      if (error instanceof ZipRefusal) throw new OpenHandoffError('bad_archive', `${source}: ${error.message}`);
       throw error;
     }
   };
@@ -138,7 +138,7 @@ export async function motionSourceArchive(bytes: Uint8Array, source: string): Pr
   try {
     meta = JSON.parse(await text(byPath.get(layout.meta)!));
   } catch (error) {
-    if (error instanceof OpenArtifactsError) throw error;
+    if (error instanceof OpenHandoffError) throw error;
   }
   if (!isPlainObject(meta)) throw invalid(`${layout.meta} is not a JSON object.`);
   if (typeof meta.title !== 'string' || !meta.title.trim()) throw invalid(`${layout.meta} has no title: it is what people call the film.`);

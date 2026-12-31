@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { normalizeChartSpec } from '@openartifactsai/slides-core';
+import { normalizeChartSpec } from '@openhandoff/slides-core';
 import { buildChartXml } from '../src/services/export/chart-pptx.ts';
 
 describe('numbers of an exported chart', () => {

@@ -1,6 +1,6 @@
 /** Key presses that type into the selected text box or shape and so open it for editing. */
 
-import { SLIDE_HEIGHT, SLIDE_WIDTH, type Rect } from '@openartifactsai/slides-core';
+import { SLIDE_HEIGHT, SLIDE_WIDTH, type Rect } from '@openhandoff/slides-core';
 import { isTouchApple, type TouchDevice } from './touch-apple.ts';
 
 interface PressedKey {

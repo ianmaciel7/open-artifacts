@@ -4,7 +4,7 @@
  * clusters of partials. Some last as long as their note; swells and risers peak at its end.
  */
 
-import type { BandEffectName } from '@openartifactsai/motion-core';
+import type { BandEffectName } from '@openhandoff/motion-core';
 import { Biquad, Oscillator, midiHz } from './dsp.ts';
 
 export interface Cue {

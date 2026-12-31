@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { compileSlide, type CellPicture, type IconName, type Slide, type SlideNode, type TableCell, type TableNode } from '@openartifactsai/slides-core';
+import { compileSlide, type CellPicture, type IconName, type Slide, type SlideNode, type TableCell, type TableNode } from '@openhandoff/slides-core';
 import { buildSteps } from '../src/services/present.ts';
 import { cellWords, partKey, revealedWords, stepWords, tableSentences, wordsBroughtIn } from '../src/services/words-brought-in.ts';
 

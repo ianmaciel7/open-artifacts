@@ -1,4 +1,4 @@
-import { languageDirection } from '@openartifactsai/ui/language';
+import { languageDirection } from '@openhandoff/ui/language';
 
 /** Locale selection is scoped to this editor. The contents of the project, its
  * file names and data passed to the host never go through the dictionary. */
@@ -112,7 +112,7 @@ export function contrastFigure(ratio: number, lang = current.lang): string {
 }
 
 export async function loadLanguage(): Promise<void> {
-  const host = (window as Window & { openArtifactsDesignSystemLanguage?: HostLanguage }).openArtifactsDesignSystemLanguage;
+  const host = (window as Window & { openHandoffDesignSystemLanguage?: HostLanguage }).openHandoffDesignSystemLanguage;
   const request = { search: location.search, ...(host && { host }), ...(window.parent !== window && { frameName: window.name }) };
   current = await dictionaryFor(request, async (language, signal) => {
     const response = await fetch(`./locales/${language}.json`, { signal, credentials: 'same-origin' });

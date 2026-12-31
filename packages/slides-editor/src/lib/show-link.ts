@@ -1,6 +1,6 @@
 /** Links of a slide in a show: where each leads, what it is called, and which clicks open it. Pure. */
 
-import { isInternalSlideLink, nodeText, type SlideNode } from '@openartifactsai/slides-core';
+import { isInternalSlideLink, nodeText, type SlideNode } from '@openhandoff/slides-core';
 
 /**
  * Where a link leads: the index of a slide in the show, or `web`, out of the

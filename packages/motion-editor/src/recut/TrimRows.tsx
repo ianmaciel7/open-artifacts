@@ -1,8 +1,8 @@
 import { videoFlags } from '../host/flags.ts';
 import type { ReactElement } from 'react';
 import { ArrowLeftToLine, ArrowRightToLine, RotateCcw, Scissors } from 'lucide-react';
-import { ChromeButton, Tip, ToolButton } from '@openartifactsai/editor-kit/react';
-import { ScrubNumberField } from '@openartifactsai/ui';
+import { ChromeButton, Tip, ToolButton } from '@openhandoff/editor-kit/react';
+import { ScrubNumberField } from '@openhandoff/ui';
 import { useFilm } from '../stores/film.ts';
 import { usePlayback } from '../stores/playback.ts';
 import { PanelRow } from '../tweaks/PanelSection.tsx';

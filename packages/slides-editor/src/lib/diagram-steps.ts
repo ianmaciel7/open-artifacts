@@ -3,7 +3,7 @@
 import {
   editDiagram, isDiagramNode, lastStep, nodeAt, nodeText, removeNodes, slideElementIds, stepOfChild, updateNodeAt,
   type BoxNode, type DiagramEdit, type DiagramSetting, type EditedDiagram, type NodePath, type Rect, type Slide, type StepPlace,
-} from '@openartifactsai/slides-core';
+} from '@openhandoff/slides-core';
 import { linesLeftOver } from './connections.ts';
 import { pageColors } from './ink-colors.ts';
 

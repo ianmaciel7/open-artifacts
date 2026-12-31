@@ -3,7 +3,7 @@
  * no use for happens again on the card's frame, so the board answers it as one of its own; a key goes to `onKey`.
  */
 
-import { cardGestureOf, cardKeyOf, type CardGesture, type CardKey, type CardTakes } from '@openartifactsai/runtime';
+import { cardGestureOf, cardKeyOf, type CardGesture, type CardKey, type CardTakes } from '@openhandoff/runtime';
 
 type Step<Kind extends CardGesture['kind']> = Extract<CardGesture, { kind: Kind }>;
 
@@ -107,15 +107,15 @@ export function watchCardInput(frame: HTMLIFrameElement, url: string, takes: Car
   const asked: CardTakes = { ...takes, drag: takes.drag && !navigator.vendor?.startsWith('Apple') };
   watchMouse();
   // To whatever the frame holds by now: it is no secret, and a page that is no card does not know the message.
-  const tell = (): void => frame.contentWindow?.postMessage({ openArtifacts: 'card_takes', takes: asked }, '*');
-  const onMessage = (event: MessageEvent<{ openArtifacts?: unknown; key?: unknown; gesture?: unknown } | null>): void => {
+  const tell = (): void => frame.contentWindow?.postMessage({ openHandoff: 'card_takes', takes: asked }, '*');
+  const onMessage = (event: MessageEvent<{ openHandoff?: unknown; key?: unknown; gesture?: unknown } | null>): void => {
     if (event.source !== frame.contentWindow || event.origin !== origin) return;
-    if (event.data?.openArtifacts === 'card_ready') return tell();
-    if (event.data?.openArtifacts === 'card_key') {
+    if (event.data?.openHandoff === 'card_ready') return tell();
+    if (event.data?.openHandoff === 'card_key') {
       const key = cardKeyOf(event.data.key);
       if (key) onKey?.(key);
     }
-    if (event.data?.openArtifacts !== 'card_gesture') return;
+    if (event.data?.openHandoff !== 'card_gesture') return;
     const gesture = cardGestureOf(event.data.gesture);
     if (gesture?.kind === 'wheel' || gesture?.kind === 'zoom') turnAgain(frame, gesture);
     else if (gesture) drag.step(gesture);

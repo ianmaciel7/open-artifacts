@@ -4,10 +4,10 @@
  * A type server's own Shell (no daemon) shows this network's sharing only, through its `sharePath`.
  */
 
-import type { ShareRole, ShareView, WebShareAccountView, WebShareFacts, WebShareProgress, WebShareStatusView } from '@openartifactsai/protocol';
+import type { ShareRole, ShareView, WebShareAccountView, WebShareFacts, WebShareProgress, WebShareStatusView } from '@openhandoff/protocol';
 import { Check, ChevronDown, ChevronRight, Cloud, CloudOff, ExternalLink, Globe, LoaderCircle, Lock, TriangleAlert } from 'lucide-react';
 import { useContext, useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import { IconButton, SelectInput, SwitchInput, TextInput, cn } from '@openartifactsai/ui';
+import { IconButton, SelectInput, SwitchInput, TextInput, cn } from '@openhandoff/ui';
 import { ago } from '../../../lib/format.ts';
 import { locale, t, type MessageKey } from '../../../lib/i18n.ts';
 import {

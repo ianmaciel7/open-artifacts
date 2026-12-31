@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { normalizeChartSpec, type ChartSeriesSpec, type ChartSpec } from '@openartifactsai/slides-core';
+import { normalizeChartSpec, type ChartSeriesSpec, type ChartSpec } from '@openhandoff/slides-core';
 import { buildChartXml } from '../src/services/export/chart-pptx.ts';
 
 type Raw = Partial<ChartSpec>;

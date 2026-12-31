@@ -4,7 +4,7 @@
  * Claude Code then starts a turn, whose `UserPromptSubmit` hook hands the message over.
  *
  * The commands are the ones in `plugins/claude-code/hooks/hooks.json`, run from source against an in-process daemon in a
- * temporary OPEN_ARTIFACTS_HOME; the test stands in for Claude Code.
+ * temporary OPEN_HANDOFF_HOME; the test stands in for Claude Code.
  *
  *  (a) A request from the page: the hook ends with 2 and names the artifact, and the next hook has the request.
  *  (b) In the terminal, in `claude -p`, and in a session that owns and used no artifact, the hook ends at once with 0.
@@ -28,14 +28,14 @@ import { createServer as createNetServer, type AddressInfo } from 'node:net';
 import path from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { api, readDaemon } from '@openartifactsai/harness-kit';
-import type { DaemonState } from '@openartifactsai/protocol';
+import { api, readDaemon } from '@openhandoff/harness-kit';
+import type { DaemonState } from '@openhandoff/protocol';
 import { startDaemon, type Daemon } from '../src/daemon.ts';
 import { tempDir, TEST_HOME } from './helpers.ts';
 
 const T = { timeout: 120_000 };
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
-const CLI = path.join(REPO, 'packages', 'daemon', 'src', 'bin', 'open-artifacts.ts');
+const CLI = path.join(REPO, 'packages', 'daemon', 'src', 'bin', 'open-handoff.ts');
 const { hooks } = JSON.parse(fs.readFileSync(path.join(REPO, 'plugins', 'claude-code', 'hooks', 'hooks.json'), 'utf8')) as {
   hooks: Record<string, Array<{ hooks: Array<{ asyncRewake?: boolean; args: string[] }> }>>;
 };
@@ -151,40 +151,40 @@ describe('a comment wakes an idle session of the Claude desktop app', () => {
 
   /** Whether the artifact's page is told that its session is woken (`TypeApiPresence.wakesIdle`). */
   const wakes = async (id: string): Promise<boolean | undefined> => {
-    const res = await fetch(`${state!.url}/api/open-artifacts.type.presence?id=${id}`, { headers: { Authorization: `Bearer ${daemon!.typeToken('note')}` } });
+    const res = await fetch(`${state!.url}/api/open-handoff.type.presence?id=${id}`, { headers: { Authorization: `Bearer ${daemon!.typeToken('note')}` } });
     return ((await res.json()) as { wakesIdle?: boolean }).wakesIdle;
   };
 
   const ask = (id: string, text: string) => api<{ via: string; nudged: boolean }>(state!, 'artifacts.ask', { id, text });
 
-  const urlOf = (id: string): string => `open-artifacts://artifact/${id}`;
+  const urlOf = (id: string): string => `open-handoff://artifact/${id}`;
 
-  /** What a command line call prints in the session's shell (`open-artifacts artifact '{…}'`), as a script there reads it. */
+  /** What a command line call prints in the session's shell (`open-handoff artifact '{…}'`), as a script there reads it. */
   const command = async (session: string, name: string, args: Record<string, unknown>) => {
-    const env = { OPEN_ARTIFACTS_HARNESS: 'claude-code', CLAUDE_CODE_SESSION_ID: session };
+    const env = { OPEN_HANDOFF_HARNESS: 'claude-code', CLAUDE_CODE_SESSION_ID: session };
     return JSON.parse((await run([name, JSON.stringify(args)], session, 'claude-desktop', env).ended).stdout) as { messages?: string[] };
   };
 
   const publish = async (session: string, title: string): Promise<string> => {
     const result = await api<{ url?: string; error?: unknown }>(state!, 'tools.call', {
       name: 'Artifact',
-      arguments: { action: 'publish', type_url: 'open-artifacts://type/note', title, open: 'never' },
+      arguments: { action: 'publish', type_url: 'open-handoff://type/note', title, open: 'never' },
       caller: { harness: 'claude-code', session, workspace },
     });
-    assert.match(String(result.url), /^open-artifacts:\/\/artifact\/art_/, JSON.stringify(result.error));
+    assert.match(String(result.url), /^open-handoff:\/\/artifact\/art_/, JSON.stringify(result.error));
     return result.url!.split('/').pop()!;
   };
 
   before(async () => {
     workspace = tempDir('rewake-ws-');
-    const type = path.join(process.env.OPEN_ARTIFACTS_USER_TYPES!, 'note');
+    const type = path.join(process.env.OPEN_HANDOFF_USER_TYPES!, 'note');
     fs.mkdirSync(type, { recursive: true });
     fs.writeFileSync(path.join(type, 'artifact-type.json'), JSON.stringify({ schema: 1, id: 'note', title: 'Note', server: { kind: 'static', entry: 'index.html' } }));
     fs.writeFileSync(path.join(type, 'index.html'), '<!doctype html><title>Note</title>');
     fs.writeFileSync(path.join(type, 'SKILL.md'), '---\nname: note\ndescription: A note.\n---\nWrite index.html.\n');
     port = await freePort();
-    hookEnv = { ...process.env, OPEN_ARTIFACTS_HOME: TEST_HOME, OPEN_ARTIFACTS_APP_HOME: TEST_HOME };
-    for (const name of ['CLAUDE_CODE_SESSION_ID', 'OPEN_ARTIFACTS_SESSION', 'OPEN_ARTIFACTS_HARNESS', 'ORCA_PANE_KEY']) {
+    hookEnv = { ...process.env, OPEN_HANDOFF_HOME: TEST_HOME, OPEN_HANDOFF_APP_HOME: TEST_HOME };
+    for (const name of ['CLAUDE_CODE_SESSION_ID', 'OPEN_HANDOFF_SESSION', 'OPEN_HANDOFF_HARNESS', 'ORCA_PANE_KEY']) {
       delete hookEnv[name];
     }
     await start();
@@ -211,7 +211,7 @@ describe('a comment wakes an idle session of the Claude desktop app', () => {
     const { code, stdout, stderr } = await hook.ended;
     assert.equal(code, 2);
     assert.equal(stdout, '');
-    assert.match(stderr, new RegExp(`^Open Artifacts: The person sent comments or requests from the artifact "Trends"\\. .*open-artifacts://artifact/${id}`));
+    assert.match(stderr, new RegExp(`^Open Handoff: The person sent comments or requests from the artifact "Trends"\\. .*open-handoff://artifact/${id}`));
     assert.doesNotMatch(stderr, /hopeful/, 'the notice says nothing a page wrote but the title');
     const turn = JSON.parse((await run(handOver, 'desk-a').ended).stdout) as {
       hookSpecificOutput: { hookEventName: string; additionalContext: string };
@@ -290,7 +290,7 @@ describe('a comment wakes an idle session of the Claude desktop app', () => {
     const term = await publish('term-f', 'In the terminal');
     assert.equal(await wakes(term), false);
     const [monitor] = JSON.parse(fs.readFileSync(path.join(REPO, 'plugins', 'claude-code', 'monitors', 'monitors.json'), 'utf8')) as Array<{ command: string }>;
-    const watch = run(monitor!.command.split('open-artifacts.mjs" ')[1]!.split(' '), 'term-f', 'cli', { CLAUDE_CODE_SESSION_ID: 'term-f' });
+    const watch = run(monitor!.command.split('open-handoff.mjs" ')[1]!.split(' '), 'term-f', 'cli', { CLAUDE_CODE_SESSION_ID: 'term-f' });
     assert.ok(await until(async () => (await wakes(term)) === true, 15_000), 'the monitor does not count');
     await ask(term, 'Bigger');
     assert.ok(await until(() => watch.stdout().includes('In the terminal'), 15_000), 'the monitor said nothing');
@@ -343,9 +343,9 @@ describe('a comment wakes an idle session of the Claude desktop app', () => {
       headers: {
         Authorization: `Bearer ${state!.token}`,
         'Content-Type': 'application/json',
-        'X-Open-Artifacts-UI': '1',
-        'X-Open-Artifacts-Harness': 'claude-code',
-        'X-Open-Artifacts-Session': 'desk-i',
+        'X-Open-Handoff-UI': '1',
+        'X-Open-Handoff-Harness': 'claude-code',
+        'X-Open-Handoff-Session': 'desk-i',
       },
       body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'ShowArtifact', arguments: { url: urlOf(id) } } }),
     });

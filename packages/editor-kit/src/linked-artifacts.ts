@@ -5,7 +5,7 @@
  * is asked once and then left alone.
  */
 
-import type { ArtifactCapability, LinkedArtifact } from '@openartifactsai/runtime';
+import type { ArtifactCapability, LinkedArtifact } from '@openhandoff/runtime';
 
 /** The most links asked about at once. */
 export const LINKED_ARTIFACTS_BATCH = 200;

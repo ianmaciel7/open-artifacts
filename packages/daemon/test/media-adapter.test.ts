@@ -15,8 +15,8 @@ import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
-import { createHarness, type Harness } from '@openartifactsai/harness-kit';
-import { MEDIA_RUN_TIMEOUT_MS, MEDIA_VIDEO_RUN_TIMEOUT_MS, OpenArtifactsError, type AdapterMediaCaps, type HarnessMediaCreateParams, type ImageResult, type MediaConfig, type MusicResult, type SampleUsageRecord, type TranscriptResult, type VideoResult } from '@openartifactsai/protocol';
+import { createHarness, type Harness } from '@openhandoff/harness-kit';
+import { MEDIA_RUN_TIMEOUT_MS, MEDIA_VIDEO_RUN_TIMEOUT_MS, OpenHandoffError, type AdapterMediaCaps, type HarnessMediaCreateParams, type ImageResult, type MediaConfig, type MusicResult, type SampleUsageRecord, type TranscriptResult, type VideoResult } from '@openhandoff/protocol';
 import { MediaFailure } from '../src/media/command.ts';
 import { MediaLinks } from '../src/media/links.ts';
 import { adapterMediaFailure, MediaService, silentWav, type MediaAdapter, type MediaCallContext } from '../src/media/service.ts';
@@ -43,7 +43,7 @@ function fakeAdapter(harness: string, caps: AdapterMediaCaps, asked: HarnessMedi
 }
 
 function service(options: { config?: MediaConfig; adapters?: MediaAdapter[]; artifactSource?: Record<string, string>; owner?: string } = {}) {
-  const dir = tempDir('open-artifacts-media-adapter-');
+  const dir = tempDir('open-handoff-media-adapter-');
   const file = join(dir, 'models.json');
   writeModels({ providers: {}, media: options.config ?? { sources: {} } }, file);
   const usage = new UsageLog({ file: join(dir, 'usage', 'models.jsonl') });
@@ -245,7 +245,7 @@ test('refusals: a missing app, unsupported asks, and the codes an adapter answer
   await assert.rejects(strict.media.call(strict.context(), { kind: 'image', prompt: 'x', background: 'transparent' }), (e: MediaFailure) => e.code === 'unsupported');
 
   const signal = new AbortController().signal;
-  const map = (code: string) => adapterMediaFailure(new OpenArtifactsError(code, `said ${code}`), 'Kite App', signal);
+  const map = (code: string) => adapterMediaFailure(new OpenHandoffError(code, `said ${code}`), 'Kite App', signal);
   assert.equal(map('rate_limited').code, 'rate_limited');
   assert.equal(map('unsupported').code, 'unsupported');
   assert.equal(map('invalid_request').code, 'invalid_request');
@@ -258,7 +258,7 @@ test('refusals: a missing app, unsupported asks, and the codes an adapter answer
 });
 
 test('one-time addresses: inputs read, files put, nothing else; gone once closed', async () => {
-  const dir = tempDir('open-artifacts-media-links-');
+  const dir = tempDir('open-handoff-media-links-');
   const input = join(dir, 'talk.wav');
   writeFileSync(input, silentWav(0.1));
   const out = join(dir, 'out');
@@ -295,11 +295,11 @@ test('one-time addresses: inputs read, files put, nothing else; gone once closed
 
 let daemon: Daemon;
 const hosts: Harness[] = [];
-const workspace = tempDir('open-artifacts-media-adapter-ws-');
+const workspace = tempDir('open-handoff-media-adapter-ws-');
 let n = 0;
 
 before(async () => {
-  daemon = await startDaemon({ port: 0, quiet: true, shellDir: tempDir('open-artifacts-shell-'), homeDir: tempDir('open-artifacts-no-home-') });
+  daemon = await startDaemon({ port: 0, quiet: true, shellDir: tempDir('open-handoff-shell-'), homeDir: tempDir('open-handoff-no-home-') });
 });
 
 after(async () => {

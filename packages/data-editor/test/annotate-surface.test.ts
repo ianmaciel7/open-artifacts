@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
-import type { AnnotationSpace } from '@openartifactsai/editor-kit';
+import type { AnnotationSpace } from '@openhandoff/editor-kit';
 import { holderOf, overlapShare, sameDashboardSpace } from '../src/app/annotate.ts';
 
 const thing = (name: string, x: number, y: number, w: number, h: number) => ({ name, box: { x, y, w, h } });

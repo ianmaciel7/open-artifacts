@@ -1,8 +1,8 @@
 import { uiText } from '../i18n/labels.ts';
 import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { Check, ChevronDown, Play, Square } from 'lucide-react';
-import { SAMPLE_VOICES, changeNarrator, type Narrator } from '@openartifactsai/motion-core';
-import { Button, Menu, MenuItem, MenuSeparator, toast } from '@openartifactsai/ui';
+import { SAMPLE_VOICES, changeNarrator, type Narrator } from '@openhandoff/motion-core';
+import { Button, Menu, MenuItem, MenuSeparator, toast } from '@openhandoff/ui';
 import { sendAgentRequest } from '../agent/send.ts';
 import { pause } from '../engine/actions.ts';
 import { assetUrl } from '../host/assets.ts';

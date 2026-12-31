@@ -4,8 +4,8 @@
  * plain block has its language, with Word wrap and Copy at the right. The rest is in the menu of the dots beside the
  * block (dots/BlockDots.tsx).
  */
-import { Tip } from '@openartifactsai/editor-kit/react';
-import { uiText } from '@openartifactsai/ui/language';
+import { Tip } from '@openhandoff/editor-kit/react';
+import { uiText } from '@openhandoff/ui/language';
 import { Check, ChevronRight, Copy, Expand } from 'lucide-react';
 import { type KeyboardEvent, type ReactNode, useEffect, useLayoutEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';

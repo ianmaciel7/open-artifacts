@@ -5,13 +5,13 @@ import { mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { test, type TestContext } from 'node:test';
 import { setImmediate } from 'node:timers/promises';
-import { DEFAULT_SETTINGS } from '@openartifactsai/protocol';
+import { DEFAULT_SETTINGS } from '@openhandoff/protocol';
 import { Inbox } from '../src/inbox.ts';
 import { LinkHub } from '../src/link.ts';
 import { ArtifactStore } from '../src/store.ts';
 
-process.env.OPEN_ARTIFACTS_LINK_RETRY_MS = '1000';
-process.env.OPEN_ARTIFACTS_LINK_RESCAN_MS = '250';
+process.env.OPEN_HANDOFF_LINK_RETRY_MS = '1000';
+process.env.OPEN_HANDOFF_LINK_RESCAN_MS = '250';
 
 /** A real pull with a directory in the way of the final rename, on every OS. Only the site and clock are fakes. */
 function blockedPull(t: TestContext) {

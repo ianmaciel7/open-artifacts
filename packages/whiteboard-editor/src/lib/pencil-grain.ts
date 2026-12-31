@@ -4,7 +4,7 @@
  * as a pattern image, the picture export as a canvas pattern.
  */
 
-import { PENCIL_GRAIN_TILE, parseRgbaColor, pencilGrainCover } from '@openartifactsai/whiteboard-core';
+import { PENCIL_GRAIN_TILE, parseRgbaColor, pencilGrainCover } from '@openhandoff/whiteboard-core';
 
 const tiles = new Map<string, HTMLCanvasElement>();
 const urls = new Map<string, string>();

@@ -1,6 +1,6 @@
 /** Lines typed as a list, with a dash or a number of their own, and the list they become. */
 
-import { editTextSubject, normalizeRuns, setListKind, sliceRuns, type ListItem, type Run, type SlideNode, type TextBlock, type TextBoxNode, type TextNode } from '@openartifactsai/slides-core';
+import { editTextSubject, normalizeRuns, setListKind, sliceRuns, type ListItem, type Run, type SlideNode, type TextBlock, type TextBoxNode, type TextNode } from '@openhandoff/slides-core';
 import { splitRunsByLine } from './text-lines.ts';
 
 export type ListTag = 'ul' | 'ol';

@@ -5,9 +5,9 @@
  * artboard's `<helmet>` so the page loads it wherever it opens.
  */
 
-import { cleanFamily, isPostScriptName, type FontFileFace } from '@openartifactsai/editor-kit';
+import { cleanFamily, isPostScriptName, type FontFileFace } from '@openhandoff/editor-kit';
 
-export { cleanFamily, faceFromFileName, faceFromFontTables, fontMime, sharedRefusal } from '@openartifactsai/editor-kit';
+export { cleanFamily, faceFromFileName, faceFromFontTables, fontMime, sharedRefusal } from '@openhandoff/editor-kit';
 
 /** The project file that lists every added face, one rule a line. */
 export const ADDED_FONTS_FILE = 'added-fonts.css';

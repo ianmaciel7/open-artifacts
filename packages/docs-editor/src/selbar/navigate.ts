@@ -1,10 +1,10 @@
 /** Following a link inside the doc: to a tab, a heading or another block, and the address that names one. */
-import { artifactLink } from '@openartifactsai/docs-core';
-import { startPartReport } from '@openartifactsai/editor-kit/part-report';
-import { LEGACY_SHELL_PARAMS } from '@openartifactsai/runtime';
-import { toast } from '@openartifactsai/ui';
+import { artifactLink } from '@openhandoff/docs-core';
+import { startPartReport } from '@openhandoff/editor-kit/part-report';
+
+import { toast } from '@openhandoff/ui';
 import { TextSelection } from 'prosemirror-state';
-import { uiText } from '@openartifactsai/ui/language';
+import { uiText } from '@openhandoff/ui/language';
 import type { EditorView } from 'prosemirror-view';
 import { docClient } from '../app/doc-client.ts';
 import { inCard } from '../app/embedded.ts';
@@ -123,14 +123,14 @@ async function goTo(place: DocPlace): Promise<void> {
 }
 
 /**
- * The `#…` a link inside the doc stands for; null for any other link. An `open-artifacts:` address of the doc counts
+ * The `#…` a link inside the doc stands for; null for any other link. An `open-handoff:` address of the doc counts
  * without a place too (''), the address of its page only with a tab the doc has; one to a comment does not.
  */
 export function hashInDoc(href: string): string | null {
   if (parseDocHref(href)) return href;
   const link = artifactLink(href, pagesOrigin());
   if (!link || link.id !== maybeSession()?.shell?.artifactId || link.hash.startsWith('#comment-')) return null;
-  if (/^open-artifacts?:/.test(href)) return link.hash;
+  if (/^open-handoff:/.test(href)) return link.hash;
   const tab = parseDocHref(link.hash)?.tab;
   return tab && tabExists(tab) ? link.hash : null;
 }
@@ -154,10 +154,8 @@ export function docLinkBase(): URL {
       if (/^https?:$/.test(url.protocol)) return url;
     } catch { /* Older hosts supply only the frame address. */ }
   }
-  here.searchParams.delete('open_artifacts_shell');
-  here.searchParams.delete('open_artifacts_id');
-  here.searchParams.delete(LEGACY_SHELL_PARAMS.shell);
-  here.searchParams.delete(LEGACY_SHELL_PARAMS.id);
+  here.searchParams.delete('open_handoff_shell');
+  here.searchParams.delete('open_handoff_id');
   here.searchParams.delete('doc_link_base');
   return here;
 }

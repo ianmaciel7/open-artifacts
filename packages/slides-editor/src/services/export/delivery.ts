@@ -1,7 +1,7 @@
 /** Saving a finished file, and what the person hears when the host does not take it. */
 
-import { DOWNLOADS_WITHHELD_MESSAGE, downloadFailedWords, handOverExport, saveExport, saveRefusal, type HostSaveAnswer, type SaveRefusal } from '@openartifactsai/editor-kit';
-import type { DownloadsCapability } from '@openartifactsai/runtime';
+import { DOWNLOADS_WITHHELD_MESSAGE, downloadFailedWords, handOverExport, saveExport, saveRefusal, type HostSaveAnswer, type SaveRefusal } from '@openhandoff/editor-kit';
+import type { DownloadsCapability } from '@openhandoff/runtime';
 import { uiFormat } from '../../i18n/locale.ts';
 import { BROWSER_LIMIT, formatBytes, savesThroughHost } from './files.ts';
 

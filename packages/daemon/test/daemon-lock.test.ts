@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { setTimeout as pause } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { afterEach, test } from 'node:test';
-import type { DaemonState } from '@openartifactsai/protocol';
+import type { DaemonState } from '@openhandoff/protocol';
 import { startDaemon, type Daemon } from '../src/daemon.ts';
 import { files } from '../src/paths.ts';
 
@@ -76,13 +76,13 @@ test('a daemon starts when its lock names a process that took over the id of a d
 test('a daemon that listens where daemon.json says keeps its lock', async () => {
   const other = await otherProcess(true);
   leftBehind(other.pid, other.port);
-  await assert.rejects(start(), /Another open-artifacts daemon \(pid \d+\) runs/);
+  await assert.rejects(start(), /Another open-handoff daemon \(pid \d+\) runs/);
   assert.equal(readFileSync(files.lock(), 'utf8'), String(other.pid));
 });
 
 test('a daemon starts when its lock names another program and the port in daemon.json is another home\'s daemon now', async () => {
   const other = await otherProcess();
-  const elsewhere = createHttpServer((_req, res) => res.end(JSON.stringify({ openArtifacts: 1, version: '0.0.0', pid: process.ppid })));
+  const elsewhere = createHttpServer((_req, res) => res.end(JSON.stringify({ openHandoff: 1, version: '0.0.0', pid: process.ppid })));
   await new Promise<void>((resolve) => elsewhere.listen(0, '127.0.0.1', resolve));
   try {
     leftBehind(other.pid, (elsewhere.address() as { port: number }).port);
@@ -98,7 +98,7 @@ test('a daemon starts when its lock names another program and the port in daemon
 test('a daemon still starting (a fresh lock, no daemon.json yet) keeps its lock', async () => {
   const other = await otherProcess();
   leftBehind(other.pid, 0, false);
-  await assert.rejects(start(), /Another open-artifacts daemon \(pid \d+\) runs/);
+  await assert.rejects(start(), /Another open-handoff daemon \(pid \d+\) runs/);
   assert.equal(readFileSync(files.lock(), 'utf8'), String(other.pid));
   assert.equal(existsSync(files.daemon()), false);
 });
@@ -116,7 +116,7 @@ test('a lock just made, whose process id is not written yet, is not taken for on
   const other = await otherProcess();
   mkdirSync(TEST_HOME, { recursive: true });
   writeFileSync(files.lock(), '');
-  const starting = assert.rejects(start(), /Another open-artifacts daemon \(pid \d+\) runs/);
+  const starting = assert.rejects(start(), /Another open-handoff daemon \(pid \d+\) runs/);
   await pause(300);
   writeFileSync(files.lock(), String(other.pid));
   await starting;
@@ -181,7 +181,7 @@ for (const [what, prepare] of [
       const said = await startTogether(6);
       const running = said.flatMap((one) => one.pid ?? []);
       assert.equal(running.length, 1, JSON.stringify(said));
-      for (const { refused } of said) if (refused) assert.match(refused, /Another open-artifacts daemon \(pid \d+\) runs/);
+      for (const { refused } of said) if (refused) assert.match(refused, /Another open-handoff daemon \(pid \d+\) runs/);
       assert.equal(readFileSync(files.lock(), 'utf8'), String(running[0]));
       assert.equal((JSON.parse(readFileSync(files.daemon(), 'utf8')) as DaemonState).pid, running[0]);
       const gone = others.splice(0).map((child) => child.exitCode !== null || new Promise((resolve) => (child.once('exit', resolve), child.kill('SIGKILL'))));

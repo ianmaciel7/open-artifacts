@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { normalizeTokens, setThemedValue } from '@openartifactsai/design-system-core';
+import { normalizeTokens, setThemedValue } from '@openhandoff/design-system-core';
 import { checkTokenChanges, planTokenChanges, referenceFile } from '../src/tokens/token-edits.ts';
 
 const book = {

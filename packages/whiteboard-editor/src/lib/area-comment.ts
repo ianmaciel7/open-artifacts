@@ -6,7 +6,7 @@
  */
 
 import { uiFormat, uiText } from '../i18n/locale.ts';
-import type { Box } from '@openartifactsai/whiteboard-core';
+import type { Box } from '@openhandoff/whiteboard-core';
 import { screenToBoard, type Camera, type Point } from './camera.ts';
 import { hintKeyNames } from './item-hints.ts';
 

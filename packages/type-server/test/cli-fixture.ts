@@ -20,10 +20,10 @@ export interface CliAnswer {
  * systems beside the folders it is given.
  */
 export function useOwnState(dir: string): void {
-  delete process.env.OPEN_ARTIFACTS_DESIGN_SYSTEMS;
-  process.env.OPEN_ARTIFACTS_TYPE_SERVER_HOME = join(dir, 'state');
-  process.env.OPEN_ARTIFACTS_CONNECTORS = join(dir, 'connectors.json');
-  process.env.OPEN_ARTIFACTS_USER = 'Ada';
+  delete process.env.OPEN_HANDOFF_DESIGN_SYSTEMS;
+  process.env.OPEN_HANDOFF_TYPE_SERVER_HOME = join(dir, 'state');
+  process.env.OPEN_HANDOFF_CONNECTORS = join(dir, 'connectors.json');
+  process.env.OPEN_HANDOFF_USER = 'Ada';
 }
 
 /** Runs one command and gives what it printed. One at a time: two at once would share their output. */

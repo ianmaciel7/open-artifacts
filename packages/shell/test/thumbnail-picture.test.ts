@@ -94,7 +94,7 @@ describe('thumbnail picture', () => {
     const api = createLibraryApi({ fetch });
     const view = await api.pickThumbnail('art_1', 'data:image/jpeg;base64,/9j/2Q==');
     assert.equal(view.thumbnailPicked, true);
-    assert.equal(calls[0]!.url, '/api/open-artifacts.artifacts.thumbnail.pick');
+    assert.equal(calls[0]!.url, '/api/open-handoff.artifacts.thumbnail.pick');
     assert.equal(calls[0]!.init?.method, 'POST');
     assert.equal(new Headers(calls[0]!.init?.headers).get('Content-Type'), 'application/json');
     assert.deepEqual(JSON.parse(String(calls[0]!.init?.body)), { id: 'art_1', picture: 'data:image/jpeg;base64,/9j/2Q==' });

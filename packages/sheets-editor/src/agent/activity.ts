@@ -1,4 +1,4 @@
-import type { AgentStatus } from '@openartifactsai/runtime';
+import type { AgentStatus } from '@openhandoff/runtime';
 import { ACTIVITY_SETTLE_MS } from '../debug/start.ts';
 
 export interface AgentStatusSource {

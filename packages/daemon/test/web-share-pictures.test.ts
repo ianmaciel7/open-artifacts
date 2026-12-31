@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { existsSync, mkdirSync, readdirSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { after, test } from 'node:test';
-import { DEFAULT_SETTINGS, type ArtifactRecord } from '@openartifactsai/protocol';
+import { DEFAULT_SETTINGS, type ArtifactRecord } from '@openhandoff/protocol';
 import { ArtifactStore } from '../src/store.ts';
 import type { TypeInfo } from '../src/types.ts';
 import { WebShareHub, type WebShareHubOptions } from '../src/web-share.ts';
@@ -30,7 +30,7 @@ after(async () => {
 });
 
 function folder(files: Record<string, string>): string {
-  const root = tempDir('open-artifacts-share-pictures-');
+  const root = tempDir('open-handoff-share-pictures-');
   for (const [path, text] of Object.entries(files)) {
     mkdirSync(dirname(join(root, path)), { recursive: true });
     writeFileSync(join(root, path), text);
@@ -161,7 +161,7 @@ test('the type makes them, into a folder this computer keeps; a type with no suc
   assert.deepEqual(pictures.map((f) => [f.path, f.size]), [[`_pictures/${KEY}.png`, KEY.length]]);
   const kept = pictureFolder(record, record.root);
   assert.equal(pictures[0]!.file, join(kept, `${KEY}.png`));
-  assert.deepEqual(docs.calls.map(({ path, args }) => [path, args]), [['/__open-artifacts/actions/export', { format: 'article', pictures: { types: ['image/png'], made: kept } }]]);
+  assert.deepEqual(docs.calls.map(({ path, args }) => [path, args]), [['/__open-handoff/actions/export', { format: 'article', pictures: { types: ['image/png'], made: kept } }]]);
   assert.ok(docs.calls[0]!.timeout! <= 60_000);
   assert.ok(!kept.startsWith(record.root), 'beside the settings, not in the artifact');
 

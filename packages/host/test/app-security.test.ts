@@ -7,7 +7,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { after, before, describe, it, test } from 'node:test';
-import type { ArtifactView, ShellBoot } from '@openartifactsai/protocol';
+import type { ArtifactView, ShellBoot } from '@openhandoff/protocol';
 import { APP_OPENER_POLICY, PLAIN_CSP, inlineScripts, isPotentiallyTrustworthyOrigin, scriptJson } from '../src/core/app/security.ts';
 import { guestCookie } from '../src/core/auth/session.ts';
 import type { ArtifactRow, UserRecord } from '../src/core/types.ts';
@@ -49,9 +49,9 @@ test('a portal can frame just the artifact the visitor may open, with their exis
 
   // Asked for as an embed (another artifact's Shell draws it over its page): the site's own pages too, and the portals,
   // since the Shell that draws it may itself be in one. Any other value of the parameter changes nothing.
-  const embed = `${path}?toolbar=0&ask=0&open_artifacts_embed=1`;
+  const embed = `${path}?toolbar=0&ask=0&open_handoff_embed=1`;
   policy(await app.fetch(embed, { cookie: owner.cookie, headers }), 200, `'self' ${portal} ${second}`);
-  policy(await app.fetch(`${path}?open_artifacts_embed=true`, { cookie: owner.cookie, headers }), 200, `${portal} ${second}`);
+  policy(await app.fetch(`${path}?open_handoff_embed=true`, { cookie: owner.cookie, headers }), 200, `${portal} ${second}`);
 
   const { cookie } = await app.person('Invited');
   const { token } = await app.catalog.createLink(board.id, 'viewer');
@@ -62,7 +62,7 @@ test('a portal can frame just the artifact the visitor may open, with their exis
   policy(await app.fetch(embed, { headers }), 303);
   policy(await app.fetch('/auth/sign-in', { headers }), 200);
   policy(await app.fetch('/', { cookie: owner.cookie, headers }), 200);
-  policy(await app.fetch('/api/open-artifacts.artifacts.update', { cookie: owner.cookie, origin: portal, body: { id: board.id, title: 'Other' } }), 403);
+  policy(await app.fetch('/api/open-handoff.artifacts.update', { cookie: owner.cookie, origin: portal, body: { id: board.id, title: 'Other' } }), 403);
   await app.catalog.trashArtifact(board.id);
   app.events.emit('access-changed', { id: board.id });
   policy(await app.fetch(path, { cookie: owner.cookie, headers }), 404);
@@ -93,11 +93,11 @@ describe('app origin rules', () => {
 
   it('every answer has the app headers; JSON, redirects and errors load nothing', async () => {
     for (const [path, cookie] of [
-      [`/api/open-artifacts.artifact?id=${board.id}`, ada.cookie],
-      [`/api/open-artifacts.artifact?id=${board.id}`, sam.cookie],
-      ['/api/open-artifacts.nothing', ada.cookie],
+      [`/api/open-handoff.artifact?id=${board.id}`, ada.cookie],
+      [`/api/open-handoff.artifact?id=${board.id}`, sam.cookie],
+      ['/api/open-handoff.nothing', ada.cookie],
       ['/', undefined],
-      ['/_open-artifacts/shell/missing.js', undefined],
+      ['/_open-handoff/shell/missing.js', undefined],
     ] as const) {
       const response = await app.fetch(path, cookie ? { cookie } : {});
       assertAppHeaders(response);
@@ -114,13 +114,13 @@ describe('app origin rules', () => {
   // Issue #157: a worker takes its CSP from its own answer, and the plain one kept the events worker from opening the
   // event stream, so the pages of a plain-http LAN site that share it through the worker heard nothing.
   it("the events worker's script may connect to the site and nothing else; the other assets load nothing", async () => {
-    const worker = await app.fetch('/_open-artifacts/shell/assets/events-worker-0123456789ab.js');
+    const worker = await app.fetch('/_open-handoff/shell/assets/events-worker-0123456789ab.js');
     assert.equal(worker.status, 200);
     assertAppHeaders(worker);
     assert.equal(worker.headers.get('content-security-policy'), "default-src 'none'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'");
     assert.equal(worker.headers.get('cache-control'), 'public, max-age=31536000, immutable');
     assert.equal(await worker.text(), '/* events worker */');
-    const other = await app.fetch('/_open-artifacts/shell/assets/index-Ab12.js');
+    const other = await app.fetch('/_open-handoff/shell/assets/index-Ab12.js');
     assert.equal(other.headers.get('content-security-policy'), PLAIN_CSP);
   });
 
@@ -143,7 +143,7 @@ describe('app origin rules', () => {
     const fetched = await app.fetch('/auth/owner-key', { body: 'key=x', origin: 'https://evil.example', headers: { 'sec-fetch-mode': 'cors', 'sec-fetch-site': 'cross-site', 'content-type': 'application/x-www-form-urlencoded' } });
     assert.equal(fetched.status, 403);
     assert.equal(((await fetched.json()) as { code: string }).code, 'not_granted');
-    const api = await app.fetch('/api/open-artifacts.artifacts.update', { cookie: ada.cookie, body: { id: board.id, title: 'x' }, origin: 'https://evil.example', headers: navigate });
+    const api = await app.fetch('/api/open-handoff.artifacts.update', { cookie: ada.cookie, body: { id: board.id, title: 'x' }, origin: 'https://evil.example', headers: navigate });
     assert.equal(api.status, 403);
     assert.match(api.headers.get('content-type') ?? '', /json/);
   });
@@ -176,7 +176,7 @@ describe('app origin rules', () => {
 
   it("an artifact's own Shell asked for as an embed may be framed by the site's own pages; no other answer may", async () => {
     const ancestors = (response: Response): string[] => (response.headers.get('content-security-policy') ?? '').split('; ').filter((s) => s.startsWith('frame-ancestors '));
-    const embed = `/a/${board.id}?toolbar=0&ask=0&open_artifacts_embed=1&open_artifacts_card=read`;
+    const embed = `/a/${board.id}?toolbar=0&ask=0&open_handoff_embed=1&open_handoff_card=read`;
     for (const who of [ada, eve]) {
       const shell = await app.fetch(embed, { cookie: who.cookie });
       assert.equal(shell.status, 200);
@@ -191,7 +191,7 @@ describe('app origin rules', () => {
     const anonymous = await app.fetch(embed);
     assert.equal(anonymous.status, 303);
     assert.equal(anonymous.headers.get('content-security-policy'), PLAIN_CSP);
-    const home = await app.fetch('/?open_artifacts_embed=1', { cookie: ada.cookie });
+    const home = await app.fetch('/?open_handoff_embed=1', { cookie: ada.cookie });
     assert.deepEqual(ancestors(home), ["frame-ancestors 'none'"]);
     assert.match(home.headers.get('content-security-policy') ?? '', /frame-src 'none'/);
   });
@@ -209,14 +209,14 @@ describe('app origin rules', () => {
 
   it('cross-site writes are refused before they reach a route', async () => {
     const rename = (headers: Record<string, string>, origin?: string | null): Promise<Response> =>
-      app.fetch('/api/open-artifacts.artifacts.update', { cookie: ada.cookie, body: { id: board.id, title: 'Pwned' }, headers, ...(origin === undefined ? {} : { origin }) });
+      app.fetch('/api/open-handoff.artifacts.update', { cookie: ada.cookie, body: { id: board.id, title: 'Pwned' }, headers, ...(origin === undefined ? {} : { origin }) });
     const evil = await rename({}, 'https://evil.example');
     assert.equal(evil.status, 403);
     assertAppHeaders(evil);
     assert.equal((await rename({ 'sec-fetch-site': 'cross-site' }, null)).status, 403);
     // A content origin is another site too.
     assert.equal((await rename({}, `http://${board.id.replace('_', '-')}.content.localhost:4900`)).status, 403);
-    assert.equal((await app.fetch('/api/open-artifacts.artifacts.import', { cookie: ada.cookie, body: '{}', headers: { 'content-type': 'application/zip' }, origin: 'https://evil.example' })).status, 403);
+    assert.equal((await app.fetch('/api/open-handoff.artifacts.import', { cookie: ada.cookie, body: '{}', headers: { 'content-type': 'application/zip' }, origin: 'https://evil.example' })).status, 403);
     assert.equal((await app.fetch('/auth/sign-out', { cookie: ada.cookie, body: '', origin: 'https://evil.example' })).status, 403);
     assert.equal((await app.catalog.getArtifact(board.id))?.title, 'Retro');
     // Reads from anywhere are fine; a same-origin write is fine.
@@ -256,18 +256,18 @@ describe('app origin rules', () => {
     assert.doesNotMatch(theirs, /Unpublished board|trash/i);
   });
 
-  it("serves the built Shell's files under /_open-artifacts/, and 404s anything else", async () => {
-    const file = await app.fetch('/_open-artifacts/shell/assets/index-Ab12.js');
+  it("serves the built Shell's files under /_open-handoff/, and 404s anything else", async () => {
+    const file = await app.fetch('/_open-handoff/shell/assets/index-Ab12.js');
     assert.equal(file.status, 200);
     assert.equal(file.headers.get('cache-control'), 'public, max-age=31536000, immutable');
     assertAppHeaders(file);
-    assert.equal((await app.fetch('/_open-artifacts/shell/index.html')).status, 404);
+    assert.equal((await app.fetch('/_open-handoff/shell/index.html')).status, 404);
     assert.equal((await app.fetch('/nope')).status, 404);
   });
 
   describe('import', () => {
     const upload = (cookie: string | undefined, body: string | Uint8Array, type = 'application/zip'): Promise<Response> =>
-      app.fetch('/api/open-artifacts.artifacts.import', { ...(cookie ? { cookie } : {}), body, headers: { 'content-type': type } });
+      app.fetch('/api/open-handoff.artifacts.import', { ...(cookie ? { cookie } : {}), body, headers: { 'content-type': type } });
 
     it('makes the uploader the owner of a new artifact', async () => {
       const response = await upload(sam.cookie, JSON.stringify({ type: 'design', title: '  Poster  ' }));
@@ -295,7 +295,7 @@ describe('app origin rules', () => {
       const missing = await upload(sam.cookie, JSON.stringify({ type: 'spreadsheet' }));
       assert.equal(missing.status, 400);
       assert.match(((await missing.json()) as { message: string }).message, /spreadsheet type is not installed/);
-      const big = await app.fetch('/api/open-artifacts.artifacts.import', { cookie: sam.cookie, body: 'x', headers: { 'content-type': 'application/zip', 'content-length': String(101 * 1024 * 1024) } });
+      const big = await app.fetch('/api/open-handoff.artifacts.import', { cookie: sam.cookie, body: 'x', headers: { 'content-type': 'application/zip', 'content-length': String(101 * 1024 * 1024) } });
       assert.equal(big.status, 413);
       assert.equal((await app.catalog.listArtifactsFor({ id: sam.user.id, email: null, emailVerified: false })).length, before);
     });
@@ -305,7 +305,7 @@ describe('app origin rules', () => {
     /** Opens the stream; `next` waits for text containing `needle`, `quiet` checks nothing more arrives. */
     const open = async (cookie?: string): Promise<{ next(needle: string): Promise<string>; quiet(ms?: number): Promise<string>; close(): void; response: Response }> => {
       const abort = new AbortController();
-      const response = await app.fetch('/api/open-artifacts.events', { ...(cookie ? { cookie } : {}), signal: abort.signal });
+      const response = await app.fetch('/api/open-handoff.events', { ...(cookie ? { cookie } : {}), signal: abort.signal });
       assert.equal(response.status, 200);
       const reader = response.body!.getReader();
       const decoder = new TextDecoder();
@@ -415,7 +415,7 @@ describe('app origin rules', () => {
     });
 
     it('a bad Bearer is a 401, not an anonymous stream', async () => {
-      const response = await app.fetch('/api/open-artifacts.events', { headers: { authorization: 'Bearer nope' } });
+      const response = await app.fetch('/api/open-handoff.events', { headers: { authorization: 'Bearer nope' } });
       assert.equal(response.status, 401);
     });
   });
@@ -460,7 +460,7 @@ async function appAnswers(env: Record<string, string>): Promise<Record<'api' | '
   try {
     const ada = await app.person('Ada');
     const board = await app.artifact(ada.user);
-    const api = await app.fetch(`/api/open-artifacts.artifact?id=${board.id}`, { cookie: ada.cookie });
+    const api = await app.fetch(`/api/open-handoff.artifact?id=${board.id}`, { cookie: ada.cookie });
     const missing = await app.fetch('/nothing-here');
     const shell = await app.fetch(`/a/${board.id}`, { cookie: ada.cookie });
     assert.equal(shell.status, 200, `${env.OA_APP_ORIGIN}: the Shell page`);

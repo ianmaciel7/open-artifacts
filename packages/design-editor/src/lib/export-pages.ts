@@ -1,7 +1,7 @@
 /** What an export of every page holds: its pages, their folders in a .zip, and how far it goes. */
 
 import { uiFormat } from '../i18n/locale.ts';
-import { boardsOnPage, pageOf, type Canvas } from '@openartifactsai/design-core';
+import { boardsOnPage, pageOf, type Canvas } from '@openhandoff/design-core';
 import { exportStem } from './export-names.ts';
 
 /** A page with artboards to export. */

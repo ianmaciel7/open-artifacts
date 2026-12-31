@@ -17,7 +17,7 @@
  * this computer, with everything in it ({@link EndedCopy}).
  *
  * The daemon answers these over its own API ({@link REPLICA_ROUTES}); `Artifact {action: "sync"}` and
- * `open-artifacts sync` give the same views.
+ * `open-handoff sync` give the same views.
  */
 
 import type { RemoteErrorCode } from './library.ts';
@@ -156,7 +156,7 @@ export interface ReplicaVersionText {
 /** The longest version of a conflict a page is given as text, bytes. */
 export const REPLICA_TEXT_BYTES = 256 * 1024;
 
-/** The daemon's routes, after `/api/open-artifacts.`. All take `?id=` or `{id}`; writes are the person's or their agent's. */
+/** The daemon's routes, after `/api/open-handoff.`. All take `?id=` or `{id}`; writes are the person's or their agent's. */
 export const REPLICA_ROUTES = {
   /**
    * `GET ?id=` → {@link ReplicaStatus}; 404 `not_found` for an artifact that is not published. Asks the site nothing, but
@@ -191,7 +191,7 @@ export const REPLICA_ROUTES = {
 /** What {@link REPLICA_ROUTES.pull} made. */
 export interface ReplicaPulled {
   id: string;
-  /** `open-artifacts://artifact/<id>`, and its page here. */
+  /** `open-handoff://artifact/<id>`, and its page here. */
   url: string;
   view_url: string;
   /** `false`: the copy was here already. */

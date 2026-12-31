@@ -6,9 +6,9 @@
  */
 
 import { uiFormat, uiText } from '../i18n/locale.ts';
-import { DEFAULT_DASHBOARD_TITLE, type Dataset } from '@openartifactsai/data-core';
-import { assertMayExport, downloadCancelled, saveRefusal, type SavedFile } from '@openartifactsai/editor-kit';
-import { toast } from '@openartifactsai/ui';
+import { DEFAULT_DASHBOARD_TITLE, type Dataset } from '@openhandoff/data-core';
+import { assertMayExport, downloadCancelled, saveRefusal, type SavedFile } from '@openhandoff/editor-kit';
+import { toast } from '@openhandoff/ui';
 import { announceDownload, deliverFile } from './delivery.ts';
 import { maybeDataEngine, type DataEngine } from '../data/engine.ts';
 import { partitionUsedDatasets } from '../data/status.ts';

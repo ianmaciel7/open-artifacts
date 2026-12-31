@@ -33,7 +33,7 @@ import {
   type ElementId,
   type ElementMeasures,
   type ElementsById,
-} from '@openartifactsai/whiteboard-core';
+} from '@openhandoff/whiteboard-core';
 import { visibleRect, type Point, type Rect } from '../lib/camera.ts';
 import { useBoard } from '../state/board.ts';
 import { useCamera } from '../state/camera.ts';

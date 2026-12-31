@@ -14,7 +14,7 @@
  */
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import type { StickerDrawing } from '@openartifactsai/whiteboard-core';
+import type { StickerDrawing } from '@openhandoff/whiteboard-core';
 import { betweenEyes } from '../lib/sticker-eyes.ts';
 import { drawnStickerMove, markPathData, stickerPicture, type PictureMark, type StickerPicture } from '../lib/sticker-picture.ts';
 import { createGazer, gazeStill, watchGaze, type GazePlace, type Gazer } from '../services/sticker-gaze.ts';

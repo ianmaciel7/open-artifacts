@@ -2,17 +2,17 @@ import type { TestApp as DesktopTestApp } from './lib/app.ts';
 import { present } from './lib/assertions.ts';
 import type { TestProfile } from './lib/env.ts';
 /**
- * One app per profile, and `open-artifacts://` links:
+ * One app per profile, and `open-handoff://` links:
  *
  * - A second start in the same home hands its arguments to the app running and exits 0 at once: its `--open <id>`
- *   and its `open-artifacts://artifact/<id>` open as tabs in the first; the first says it would come to the front (test
+ *   and its `open-handoff://artifact/<id>` open as tabs in the first; the first says it would come to the front (test
  *   mode leaves the screen alone). A link of another form is refused and logged, and nothing opens.
  * - Two apps in different homes run side by side.
  * - A link as a start's argument opens its artifact; macOS's `open-url` (called as the system would, test mode's
  *   `desktop.test.openUrl`) and the named command `open-url` do too; links of other forms are refused.
  * - Nothing registers the scheme: the app's log never says it did, and the source has no `setAsDefaultProtocolClient`
  *   or `lsregister` (the unit tests check the source).
- * - The names of before the rename (`legacy.ts`): `open-artifact://artifact/<id>` links open as the links of now, from
+ * - The names of before the rename (`legacy.ts`): `open-handoff://artifact/<id>` links open as the links of now, from
  *   a second start, `open-url` and the command; a partition folder of before takes its new name when the app starts,
  *   and the session folder says which keychain item its cookies use (`safe-storage.json`, the name of now for a new
  *   one).
@@ -28,16 +28,16 @@ import { daemonState, freePort, leftovers, makeProfile, stopDaemon, until } from
 
 const T = { timeout: 120_000 };
 const js = (value: unknown) => JSON.stringify(value);
-const link = (id: string) => `open-artifacts://artifact/${id}`;
+const link = (id: string) => `open-handoff://artifact/${id}`;
 /** A link as it was written before the rename. */
-const legacyLink = (id: string) => `open-artifact://artifact/${id}`;
+const legacyLink = (id: string) => `open-handoff://artifact/${id}`;
 /**
  * A start's arguments with links in them. Electron on Windows refuses a start where anything follows a link unless the
  * arguments come after `--` (so that no switch can be slipped in behind a link): there they are passed that way.
  */
 const withLinks = (args: string[]) => (process.platform === 'win32' ? ['--', ...args] : args);
 
-describe('one app per profile; open-artifacts:// links (and open-artifact://, of before the rename)', () => {
+describe('one app per profile; open-handoff:// links (and open-handoff://, of before the rename)', () => {
   let profile: TestProfile;
   let other: TestProfile;
   let port: number;
@@ -109,9 +109,9 @@ describe('one app per profile; open-artifacts:// links (and open-artifact://, of
     await secondStart(withLinks([link(ids.Beacon)]));
     assert.ok(await until(async () => (await tabIds(first)).includes(ids.Beacon), 15_000), js(await first.state()));
     const before = await tabIds(first);
-    await secondStart(withLinks([`open-artifacts://artifact/${ids.Cobalt}/extra`, `open-artifacts://type/docs`]));
-    await first.line(new RegExp(`link refused \\(second start\\): open-artifacts://artifact/${ids.Cobalt}/extra`));
-    await first.line(/link refused \(second start\): open-artifacts:\/\/type\/docs/);
+    await secondStart(withLinks([`open-handoff://artifact/${ids.Cobalt}/extra`, `open-handoff://type/docs`]));
+    await first.line(new RegExp(`link refused \\(second start\\): open-handoff://artifact/${ids.Cobalt}/extra`));
+    await first.line(/link refused \(second start\): open-handoff:\/\/type\/docs/);
     assert.deepEqual(await tabIds(first), before, 'a refused link opened something');
   });
 
@@ -127,9 +127,9 @@ describe('one app per profile; open-artifacts:// links (and open-artifact://, of
     const before = await tabIds(first);
     for (const bad of [
       `https://example.com/artifact/${ids.Ember}`,
-      `open-artifacts://artifact/${ids.Ember}?x=1`,
-      'open-artifacts://artifact/../../etc',
-      'open-artifacts://',
+      `open-handoff://artifact/${ids.Ember}?x=1`,
+      'open-handoff://artifact/../../etc',
+      'open-handoff://',
     ]) {
       assert.equal(await first.chrome.evaluate<boolean>(`desktop.test.openUrl(${js(bad)})`), false, bad);
       await first.line(new RegExp(`link refused \\(open-url\\): ${bad.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}`));
@@ -137,20 +137,6 @@ describe('one app per profile; open-artifacts:// links (and open-artifact://, of
     assert.deepEqual(await tabIds(first), before, 'a refused link opened something');
   });
 
-  it('links of before the rename (open-artifact://) open as the links of now; their other forms are refused', T, async () => {
-    await secondStart(withLinks([legacyLink(ids.Glacier)]));
-    assert.ok(await until(async () => (await tabIds(first)).includes(ids.Glacier), 15_000), js(await first.state()));
-    assert.equal(await first.chrome.evaluate<boolean>(`desktop.test.openUrl(${js(legacyLink(ids.Harbor))})`), true);
-    assert.ok(await until(async () => (await tabIds(first)).includes(ids.Harbor), 15_000));
-    await first.line(new RegExp(`link \\(open-url\\): ${ids.Harbor}`));
-    const out = await first.command('open-url', legacyLink(ids.Iris));
-    assert.ok(out.ok, js(out));
-    assert.ok(await until(async () => (await tabIds(first)).includes(ids.Iris), 15_000));
-    const before = await tabIds(first);
-    assert.equal(await first.chrome.evaluate<boolean>(`desktop.test.openUrl(${js('open-artifact://type/docs')})`), false);
-    await first.line(/link refused \(open-url\): open-artifact:\/\/type\/docs/);
-    assert.deepEqual(await tabIds(first), before, 'a refused link opened something');
-  });
 
   it('two apps in different homes run at the same time', T, async () => {
     elsewhere = await launchApp(other, otherPort);
@@ -176,12 +162,12 @@ describe('one app per profile; open-artifacts:// links (and open-artifact://, of
     await first.quit({ force: true });
     // The session folder of this profile: the keychain item said once, the name of now (a folder made after the rename).
     const session = join(profile.oaHome, 'desktop', 'session');
-    assert.deepEqual(JSON.parse(readFileSync(join(session, 'safe-storage.json'), 'utf8')), { name: 'open-artifacts-desktop' });
+    assert.deepEqual(JSON.parse(readFileSync(join(session, 'safe-storage.json'), 'utf8')), { name: 'open-handoff-desktop' });
     // A partition folder of before the rename (an app updated from 0.19.x): it takes the new name at the next start.
-    rmSync(join(session, 'Partitions', 'open-artifacts-servers'), { recursive: true, force: true });
-    mkdirSync(join(session, 'Partitions', 'open-artifact-servers'), { recursive: true });
-    writeFileSync(join(session, 'Partitions', 'open-artifact-servers', 'probe.txt'), 'kept');
-    first = await launchApp(profile, port, { args: withLinks([link(ids.Ember), 'open-artifacts://nope', '--open', ids.Fjord]) });
+    rmSync(join(session, 'Partitions', 'open-handoff-servers'), { recursive: true, force: true });
+    mkdirSync(join(session, 'Partitions', 'open-handoff-servers'), { recursive: true });
+    writeFileSync(join(session, 'Partitions', 'open-handoff-servers', 'probe.txt'), 'kept');
+    first = await launchApp(profile, port, { args: withLinks([link(ids.Ember), 'open-handoff://nope', '--open', ids.Fjord]) });
     await first.line(/\[desktop\] ready /);
     await first.connect();
     assert.ok(
@@ -191,13 +177,13 @@ describe('one app per profile; open-artifacts:// links (and open-artifact://, of
       }, 20_000),
       js(await first.state()),
     );
-    await first.line(/link refused \(arguments\): open-artifacts:\/\/nope/);
-    await first.line(/partition renamed: persist:open-artifact-servers → persist:open-artifacts-servers/);
-    assert.equal(readFileSync(join(session, 'Partitions', 'open-artifacts-servers', 'probe.txt'), 'utf8'), 'kept');
-    assert.ok(!existsSync(join(session, 'Partitions', 'open-artifact-servers')));
+    await first.line(/link refused \(arguments\): open-handoff:\/\/nope/);
+    await first.line(/partition renamed: persist:open-handoff-servers → persist:open-handoff-servers/);
+    assert.equal(readFileSync(join(session, 'Partitions', 'open-handoff-servers', 'probe.txt'), 'utf8'), 'kept');
+    assert.ok(!existsSync(join(session, 'Partitions', 'open-handoff-servers')));
     assert.equal(first.lines.some((l) => /keychain: /.test(l)), false, 'the session folder keeps the name it said');
     assert.equal(
-      first.lines.some((l) => /protocol client|lsregister|registered .*open-artifacts/i.test(l)),
+      first.lines.some((l) => /protocol client|lsregister|registered .*open-handoff/i.test(l)),
       false,
     );
   });

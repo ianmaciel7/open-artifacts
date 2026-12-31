@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 import { before, describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import type { MediaListResponse, MediaSourceView } from '@openartifactsai/protocol';
+import type { MediaListResponse, MediaSourceView } from '@openhandoff/protocol';
 import { transformSync } from 'esbuild';
 import type { PageApi, SettingsApi, SettingsCall } from '../src/api.ts';
 import { SETTINGS_ROUTES } from '../src/library/index.ts';

@@ -3,9 +3,9 @@
  * remembered per doc in this browser; only someone who may edit the doc suggests (a commenter's page writes nothing).
  * The page also keeps the suggestions it started, so their cards are the person's before the tab is read again.
  */
-import { announce } from '@openartifactsai/editor-kit';
-import type { DocState } from '@openartifactsai/docs-core';
-import { uiText } from '@openartifactsai/ui/language';
+import { announce } from '@openhandoff/editor-kit';
+import type { DocState } from '@openhandoff/docs-core';
+import { uiText } from '@openhandoff/ui/language';
 import { create } from 'zustand';
 import { getDocs, useDocs } from '../app/store.ts';
 
@@ -48,7 +48,7 @@ interface ModeState {
 
 export const useSuggestMode = create<ModeState>(() => ({ doc: null, suggesting: false, viewing: false, finalText: false }));
 
-const keyOf = (doc: string) => `open-artifacts.docs.suggesting.${doc}`;
+const keyOf = (doc: string) => `open-handoff.docs.suggesting.${doc}`;
 
 function remembered(doc: string): boolean {
   try {

@@ -1,6 +1,6 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { ControlLanguage, Toaster, TooltipProvider } from '@openartifactsai/ui';
+import { ControlLanguage, Toaster, TooltipProvider } from '@openhandoff/ui';
 import { uiFormat, uiLocale, uiText } from './i18n/locale.ts';
 import { App } from './App.tsx';
 import { bootDataApp } from './app/start.ts';

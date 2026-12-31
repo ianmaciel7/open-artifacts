@@ -3,8 +3,8 @@
  * keeps it, and where exports and the agent read it) and says how that went.
  */
 
-import { FILM_META_PATH, isPlainObject, newFilmMeta } from '@openartifactsai/motion-core';
-import type { ChromeCommand, ChromeRenameState } from '@openartifactsai/runtime';
+import { FILM_META_PATH, isPlainObject, newFilmMeta } from '@openhandoff/motion-core';
+import type { ChromeCommand, ChromeRenameState } from '@openhandoff/runtime';
 import { useWorking } from '../stores/working.ts';
 import { storedFilmDocuments, whenFilmWritten, writeStoredFilmDocuments } from './live-film.ts';
 import { maybeSession } from './session.ts';

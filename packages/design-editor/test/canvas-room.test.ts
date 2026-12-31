@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizeCanvas } from '@openartifactsai/design-core';
+import { normalizeCanvas } from '@openhandoff/design-core';
 import { roomForNotes, roomRefusal } from '../src/lib/canvas-room.ts';
 import { historyRoomMessage, useDocument } from '../src/state/document.ts';
 

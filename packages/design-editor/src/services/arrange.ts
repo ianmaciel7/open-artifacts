@@ -4,7 +4,7 @@
  */
 
 import { uiFormat, uiText } from '../i18n/locale.ts';
-import { MAX_PAGES, addNoteCopies, freshId, pageOf, unlockedObjects, withoutLock, type Canvas, type CanvasPage } from '@openartifactsai/design-core';
+import { MAX_PAGES, addNoteCopies, freshId, pageOf, unlockedObjects, withoutLock, type Canvas, type CanvasPage } from '@openhandoff/design-core';
 import { useDocument } from '../state/document.ts';
 import { useView } from '../state/view.ts';
 import { applyArrangement, canTidy, moveToPage, tidyBoards } from '../lib/board-arrange.ts';
@@ -12,7 +12,7 @@ import { freeBoardName } from '../lib/frame.ts';
 import { canAddNotes } from './canvas-room.ts';
 import { pageCopyName, retargetCopy } from '../lib/page-copy.ts';
 import { drawnNote } from './note-metrics.ts';
-import { toast } from '@openartifactsai/ui';
+import { toast } from '@openhandoff/ui';
 import { announce } from './announce.ts';
 import { zoomToFit } from './viewport.ts';
 

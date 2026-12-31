@@ -1,8 +1,8 @@
 /** Resolve local links through the active host. An address alone never creates a frame. */
 import { create } from 'zustand';
-import { NO_LINKED_ARTIFACTS, watchLinkedArtifacts, type LinkedArtifacts } from '@openartifactsai/editor-kit';
-import { artifactAddressParts, isArtifactLink, isLinkKind, type BoardElement, type LinkElement, type LinkKind } from '@openartifactsai/whiteboard-core';
-import type { LinkedArtifact } from '@openartifactsai/runtime';
+import { NO_LINKED_ARTIFACTS, watchLinkedArtifacts, type LinkedArtifacts } from '@openhandoff/editor-kit';
+import { artifactAddressParts, isArtifactLink, isLinkKind, type BoardElement, type LinkElement, type LinkKind } from '@openhandoff/whiteboard-core';
+import type { LinkedArtifact } from '@openhandoff/runtime';
 import { localCardHost } from '../lib/card-size.ts';
 import { canEditInCard } from '../lib/link-connection.ts';
 import { useBoard } from '../state/board.ts';
@@ -80,10 +80,10 @@ export function cardSource(item: LinkElement, info: LinkedArtifact | undefined, 
     url.searchParams.set('ask', '0');
     url.searchParams.set('toolbar', '0');
     if (fit && canEdit && info.type === 'page' && localCardHost(url)) {
-      url.searchParams.set('open_artifacts_card_fit', '1');
+      url.searchParams.set('open_handoff_card_fit', '1');
     }
     // A page keeps what people enter in it with their own access to it: there is no editor to hold back.
-    url.searchParams.set('open_artifacts_card', editing || info.type === 'page' ? 'edit' : 'read');
+    url.searchParams.set('open_handoff_card', editing || info.type === 'page' ? 'edit' : 'read');
     url.hash = address.place || (!editing && ['slides', 'data'].includes(info.type) ? '#view-inline' : '');
     return { url: url.href, page: page.href, editing };
   } catch {

@@ -1,4 +1,4 @@
-import { isFiniteNumber, type CardBook, type CardPage } from '@openartifactsai/motion-core';
+import { isFiniteNumber, type CardBook, type CardPage } from '@openhandoff/motion-core';
 import { assetUrl } from '../assets.ts';
 import { el } from '../kit/dom.ts';
 import { decorate, type CardLayers } from './art.ts';

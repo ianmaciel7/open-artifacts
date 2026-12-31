@@ -149,7 +149,7 @@ test('a template package has no programs, and JavaScript only in its starter', (
 });
 
 test('marketplace sources, entry keys and install sources', () => {
-  assert.deepEqual(parseMarketplaceSource('JimLiu/oa-templates'), { source: 'github', repo: 'JimLiu/oa-templates' });
+  assert.deepEqual(parseMarketplaceSource('ianmaciel7/open-handoff'), { source: 'github', repo: 'ianmaciel7/open-handoff' });
   assert.deepEqual(parseMarketplaceSource('github:a/b/gallery#v1'), { source: 'github', repo: 'a/b', path: 'gallery', ref: 'v1' });
   assert.deepEqual(parseMarketplaceSource('https://github.com/a/b/tree/main/gallery'), { source: 'github', repo: 'a/b', path: 'gallery', ref: 'main' });
   assert.deepEqual(parseMarketplaceSource('https://example.com/marketplace.json'), { source: 'url', url: 'https://example.com/marketplace.json' });
@@ -157,20 +157,20 @@ test('marketplace sources, entry keys and install sources', () => {
   assert.deepEqual(parseMarketplaceSource('github.com/a/b'), { source: 'github', repo: 'a/b' });
   assert.deepEqual(parseMarketplaceSource('https://www.github.com/a/b.git/'), { source: 'github', repo: 'a/b' });
   assert.deepEqual(parseMarketplaceSource('https://github.com/a/b/blob/main/marketplace.json'), { source: 'github', repo: 'a/b', ref: 'main' });
-  assert.deepEqual(parseMarketplaceSource('https://github.com/a/b/blob/dev/gallery/.open-artifacts/marketplace.json'), { source: 'github', repo: 'a/b', path: 'gallery', ref: 'dev' });
+  assert.deepEqual(parseMarketplaceSource('https://github.com/a/b/blob/dev/gallery/.open-handoff/marketplace.json'), { source: 'github', repo: 'a/b', path: 'gallery', ref: 'dev' });
   assert.equal(parseMarketplaceSource('https://github.com/a/b/blob/main/README.md'), null);
   assert.deepEqual(parseMarketplaceSource('github.com/a/b/gallery#v2'), { source: 'github', repo: 'a/b', path: 'gallery', ref: 'v2' });
   assert.deepEqual(parseMarketplaceSource('https://github.com/a/b/gallery/'), { source: 'github', repo: 'a/b', path: 'gallery' });
   assert.equal(parseMarketplaceSource('github.com/a'), null);
-  assert.deepEqual(parseMarketplaceSource('https://github.com/a/b/blob/v1/.open-artifacts/marketplace.json'), { source: 'github', repo: 'a/b', ref: 'v1' });
+  assert.deepEqual(parseMarketplaceSource('https://github.com/a/b/blob/v1/.open-handoff/marketplace.json'), { source: 'github', repo: 'a/b', ref: 'v1' });
   assert.deepEqual(parseMarketplaceSource('./my-templates'), { source: 'directory', path: './my-templates' });
   assert.equal(parseMarketplaceSource('a/b/../c'), null);
   assert.equal(parseMarketplaceSource('not a source'), null);
   assert.equal(marketplaceSourceText({ source: 'github', repo: 'a/b', path: 'g', ref: 'main' }), 'a/b/g#main');
-  assert.deepEqual(parseEntryKey('translate@baoyu'), { slug: 'translate', marketplace: 'baoyu' });
+  assert.deepEqual(parseEntryKey('translate@sample'), { slug: 'translate', marketplace: 'sample' });
   assert.equal(parseEntryKey('translate'), null);
-  const src = marketplaceInstallSource('baoyu', 'translate', '0123abcd');
-  assert.deepEqual(parseMarketplaceInstallSource(src), { marketplace: 'baoyu', slug: 'translate', at: '0123abcd' });
+  const src = marketplaceInstallSource('sample', 'translate', '0123abcd');
+  assert.deepEqual(parseMarketplaceInstallSource(src), { marketplace: 'sample', slug: 'translate', at: '0123abcd' });
   assert.equal(parseMarketplaceInstallSource('/Users/me/x.oatype'), null);
   assert.equal(digestListing([{ path: 'b', sha256: 'BB' }, { path: 'a', sha256: 'aa' }]), 'a\0aa\nb\0bb\n');
 });
@@ -181,7 +181,7 @@ test('a free name for a marketplace whose name is taken: its GitHub owner first,
   assert.equal(freeMarketplaceName('posters', github, ['posters', 'posters-ann-lee']), 'posters-2');
   assert.equal(freeMarketplaceName('posters-ann-lee', github, ['posters-ann-lee']), 'posters-ann-lee-2', 'not its owner twice');
   assert.equal(freeMarketplaceName('kits', { source: 'directory', path: '/x' }, ['kits', 'kits-2']), 'kits-3');
-  assert.equal(freeMarketplaceName('open-artifacts', { source: 'url', url: 'https://example.com/marketplace.json' }, []), 'open-artifacts-2');
+  assert.equal(freeMarketplaceName('open-handoff', { source: 'url', url: 'https://example.com/marketplace.json' }, []), 'open-handoff-2');
   const long = 'a'.repeat(40);
   assert.equal(freeMarketplaceName(long, { source: 'directory', path: '/x' }, [long]), `${'a'.repeat(38)}-2`);
 });

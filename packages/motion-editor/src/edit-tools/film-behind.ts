@@ -1,4 +1,4 @@
-import { isModuleDocument, moduleDocumentPath, RECUT_MODULE, SCENES_MODULE } from '@openartifactsai/motion-core';
+import { isModuleDocument, moduleDocumentPath, RECUT_MODULE, SCENES_MODULE } from '@openhandoff/motion-core';
 import { filmSource } from '../host/live-film.ts';
 import { useFilm } from '../stores/film.ts';
 import { partsBehind } from './when-ready.ts';

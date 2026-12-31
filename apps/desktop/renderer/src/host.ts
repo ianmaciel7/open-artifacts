@@ -1,4 +1,4 @@
-import { RouteError, type PageApi, type PageHost, type SettingsApi, type SettingsCall, type StartRequest } from '@openartifactsai/library-page';
+import { RouteError, type PageApi, type PageHost, type SettingsApi, type SettingsCall, type StartRequest } from '@openhandoff/library-page';
 import { errorInfo } from '../../src/errors.ts';
 import type { DesktopStart } from '../../src/contracts.ts';
 import type { Reply } from '../../src/types.ts';
@@ -6,7 +6,7 @@ import type { Translate } from './words.ts';
 // The home page's `PageApi` and `PageHost` over the preload's bridge (`window.desktop`). The page never reaches the
 // daemon itself: every call goes to the main process, which answers it with the daemon's token. Opening an artifact
 // opens its tab; making one goes through the main process too, which opens its tab once it is made.
-import { BUILTIN_START } from '@openartifactsai/protocol';
+import { BUILTIN_START } from '@openhandoff/protocol';
 
 const bridge = () => window.desktop;
 

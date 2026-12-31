@@ -8,7 +8,7 @@ import type {
   Reference,
   SheetId,
   ViewElement,
-} from '@openartifactsai/sheets-core';
+} from '@openhandoff/sheets-core';
 import type { CellId, InputRow, SheetSummary, ViewWithInputs, WorkbookReads } from '../model/workbook.ts';
 import type { CellArea, CellPosition, CellSelection, RangeWalked } from '../selection/model.ts';
 import type { PageState, SavedPlace } from './initial-state.ts';
@@ -356,7 +356,7 @@ export interface ScenarioHeld {
 /** How a press in an interactive changes its scenarios: switches between them, or changes a control one of them lists, or one none lists. */
 export type PressOnScenarios = 'switch' | 'listed' | 'unlisted';
 /** What made an edit of an interactive: the person's sitting at it, and their press in it. */
-export type { MadeBy } from '@openartifactsai/sheets-core';
+export type { MadeBy } from '@openhandoff/sheets-core';
 /** The presses in one interactive sheet close together, undone together. */
 export interface SittingInInteractive {
   viewId: string;

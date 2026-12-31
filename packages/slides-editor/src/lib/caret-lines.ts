@@ -1,6 +1,6 @@
 /** The lines of a text being typed into, as they are drawn: which ones a selection touches, and where each is in the text that is kept. */
 
-import type { LineSpan } from '@openartifactsai/slides-core';
+import type { LineSpan } from '@openhandoff/slides-core';
 import type { TextTree } from './caret-offset.ts';
 
 const BLOCKS = new Set(['P', 'DIV', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'UL', 'OL', 'BLOCKQUOTE', 'PRE']);

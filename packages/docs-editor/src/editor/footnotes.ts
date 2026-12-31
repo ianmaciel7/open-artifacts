@@ -3,9 +3,9 @@
  * same key. The page numbers them in the order the numbers appear, keeps each number paired with one note as people
  * type, cut and paste, and moves between a number and its note from the keyboard.
  */
-import { isComposingKey } from '@openartifactsai/ui/keys';
-import { footnoteKeyFrom, footnoteKeyOf } from '@openartifactsai/docs-core';
-import { announce } from '@openartifactsai/editor-kit';
+import { isComposingKey } from '@openhandoff/ui/keys';
+import { footnoteKeyFrom, footnoteKeyOf } from '@openhandoff/docs-core';
+import { announce } from '@openhandoff/editor-kit';
 import { Fragment, type Node as PMNode } from 'prosemirror-model';
 import { type Command, type EditorState, NodeSelection, Plugin, PluginKey, Selection, TextSelection, type Transaction } from 'prosemirror-state';
 import { Decoration, DecorationSet, type EditorView } from 'prosemirror-view';
@@ -13,7 +13,7 @@ import { formatChord } from '../selbar/chords.ts';
 import { isSyncedTransaction } from './binding.ts';
 import { schema } from './schema.ts';
 import { suggesting } from './style-keys.ts';
-import { uiText, uiFormat } from '@openartifactsai/ui/language';
+import { uiText, uiFormat } from '@openhandoff/ui/language';
 
 const { nodes } = schema;
 

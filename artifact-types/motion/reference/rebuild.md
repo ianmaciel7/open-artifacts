@@ -28,7 +28,7 @@ of a larger film goes through the questions as usual; measure once the film exis
 1. Copy the video under a plain name into a folder of your own (your scratch folder, else a new `mktemp -d` one), the
    way footage.md §1 copies a clip. One that is already in the film is `<root>/_blobs/<id>.<ext>`. Tell the person
    that the words in it will be readable by anyone who can open the film.
-2. Run `open-artifacts measure '<copy>' '<folder>'`, where `open-artifacts` is `node <this skill's
+2. Run `open-handoff measure '<copy>' '<folder>'`, where `open-handoff` is `node <this skill's
    folder>/scripts/cli.mjs` and `<folder>` is a new folder beside the copy; give it ten minutes where you set a
    timeout. For one stretch add `--from <s>` and `--to <s>` in seconds of the recording. It measures at most 120 s a
    run and says where to start the next one; a run takes about as long as the stretch it measures.
@@ -93,10 +93,10 @@ decide.
 ## 4. Check it
 
 Once the last batch is written, give the whole film look.md's first look and fix what it finds in errors, flashing and
-meaning. Then take two more looks at full size, each on a different screen: `open-artifacts stills <root> --at <film
+meaning. Then take two more looks at full size, each on a different screen: `open-handoff stills <root> --at <film
 second> --scale 2`. Compare each with the recording:
 
-`open-artifacts measure-compare '<folder>' '<still.png>' <recording second>`
+`open-handoff measure-compare '<folder>' '<still.png>' <recording second>`
 
 `<folder>` is the one your `measure` run wrote this turn, and `<recording second>` is the second of the recording that
 the still shows (the film's second minus where the rebuild starts, plus `--from`). When the camera has moved or the

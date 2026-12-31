@@ -12,7 +12,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { after, before, describe, it } from 'node:test';
-import type { DaemonState, ToolCallResult } from '@openartifactsai/protocol';
+import type { DaemonState, ToolCallResult } from '@openhandoff/protocol';
 import { api, readDaemon } from '../src/client.ts';
 import { startDaemon, type Daemon } from '../src/daemon.ts';
 
@@ -71,14 +71,14 @@ describe('speech, transcripts, pictures, music, sound effects and video through 
   };
 
   before(async () => {
-    const root = tempDir('open-artifacts-media-e2e-');
+    const root = tempDir('open-handoff-media-e2e-');
     workspace = path.join(root, 'work');
     fs.mkdirSync(workspace, { recursive: true });
-    process.env.OPEN_ARTIFACTS_BUILTIN_TYPES = BUILTIN_TYPES;
-    process.env.OPEN_ARTIFACTS_TYPE_SERVER_HOME = path.join(root, 'type-servers');
+    process.env.OPEN_HANDOFF_BUILTIN_TYPES = BUILTIN_TYPES;
+    process.env.OPEN_HANDOFF_TYPE_SERVER_HOME = path.join(root, 'type-servers');
     process.env.XDG_CACHE_HOME = path.join(root, 'cache');
     process.env.npm_config_registry = 'http://127.0.0.1:9/';
-    for (const name of ['OPEN_ARTIFACTS_MODELS', 'OPEN_ARTIFACTS_MEDIA_PROVIDERS']) delete process.env[name];
+    for (const name of ['OPEN_HANDOFF_MODELS', 'OPEN_HANDOFF_MEDIA_PROVIDERS']) delete process.env[name];
     for (const name of Object.keys(process.env)) if (/_API_KEY$|^OPENAI_|^ELEVENLABS_|^GEMINI_|^GOOGLE_/.test(name)) delete process.env[name];
 
     const shellDir = path.join(root, 'shell');
@@ -94,7 +94,7 @@ describe('speech, transcripts, pictures, music, sound effects and video through 
   });
 
   it('(a) with nothing set up: the create result and media say so, and a call is refused no_source', async () => {
-    film = await tool('Artifact', { action: 'publish', type_url: 'open-artifacts://type/motion', title: 'Dawn', folder: 'dawn', open: 'never' });
+    film = await tool('Artifact', { action: 'publish', type_url: 'open-handoff://type/motion', title: 'Dawn', folder: 'dawn', open: 'never' });
     assert.equal(film.error, undefined, JSON.stringify(film.error));
     assert.deepEqual(
       statusLines(film),
@@ -109,12 +109,12 @@ describe('speech, transcripts, pictures, music, sound effects and video through 
     assert.match(offers.media.setup, /Settings/);
     const refused = await media(film.url, { kind: 'speech', lines: [{ text: 'The furnace is lit.' }] });
     assert.equal(refused.error?.code, 'no_source', JSON.stringify(refused));
-    assert.match(String(refused.error?.fix), /Settings → Models|open-artifacts media add/);
+    assert.match(String(refused.error?.fix), /Settings → Models|open-handoff media add/);
     assert.equal(fs.existsSync(path.join(film.root, '_blobs')), false, 'nothing was made');
   });
 
   it('(b) the person adds, tests and sets the default as the Settings page does; an agent session may not', async () => {
-    const agentHeaders = { headers: { 'X-Open-Artifacts-Agent': 'e2e' } };
+    const agentHeaders = { headers: { 'X-Open-Handoff-Agent': 'e2e' } };
     const fromAgent = await api<Record<string, any>>(state, 'media.set', { name: 'sneaky', source: { command: ['node', FIXTURE], kinds: ['speech'] } }, agentHeaders);
     assert.equal(fromAgent.code, 'not_granted', JSON.stringify(fromAgent));
     const testFromAgent = await api<Record<string, any>>(state, 'media.test', { name: 'sneaky', kind: 'speech' }, agentHeaders);
@@ -180,7 +180,7 @@ describe('speech, transcripts, pictures, music, sound effects and video through 
     assert.equal(refused.executionStatus, 'not_executed');
     assert.equal((await media(film.url)).media.transcript.hour.calls, 1);
 
-    const board = await tool('Artifact', { action: 'publish', type_url: 'open-artifacts://type/whiteboard', title: 'Picture board', folder: 'board', open: 'never' });
+    const board = await tool('Artifact', { action: 'publish', type_url: 'open-handoff://type/whiteboard', title: 'Picture board', folder: 'board', open: 'never' });
     assert.equal(board.error, undefined, JSON.stringify(board.error));
     assert.equal(board.media?.image?.name, 'painter');
     assert.equal(board.media?.image?.available, true);
@@ -189,7 +189,7 @@ describe('speech, transcripts, pictures, music, sound effects and video through 
     assert.match(boardLines[1]!, /^- transcript: [^.]+\. word timings; languages en\.$/);
     assert.match(boardLines[2]!, /^- speech: [^.]+\. Voice "Fixture voice" unless you name another \(1 more\); word timings; takes a speaking style\.$/);
     assert.ok(!JSON.stringify(board).includes(KEY.slice(-10)), 'no key in a create answer');
-    const page = await tool('Artifact', { action: 'publish', type_url: 'open-artifacts://type/page', title: 'Plain page', folder: 'plain-page', open: 'never' });
+    const page = await tool('Artifact', { action: 'publish', type_url: 'open-handoff://type/page', title: 'Plain page', folder: 'plain-page', open: 'never' });
     assert.equal(page.error, undefined, JSON.stringify(page.error));
     assert.equal(statusLines(page).length, 6);
     assert.equal(page.media?.speech?.name, 'local');
@@ -206,7 +206,7 @@ describe('speech, transcripts, pictures, music, sound effects and video through 
     assert.deepEqual(records[0].units, { chars: 'The furnace is lit before dawn.'.length + 'By six, the market is open.'.length, seconds: 2 });
     assert.ok(!usage.includes('furnace') && !usage.includes('lighthouse') && !usage.includes('SECRET'), 'no words and no key in the usage log');
 
-    const system = await tool('Artifact', { action: 'publish', type_url: 'open-artifacts://type/design-system', title: 'Brand', folder: 'brand', open: 'never' });
+    const system = await tool('Artifact', { action: 'publish', type_url: 'open-handoff://type/design-system', title: 'Brand', folder: 'brand', open: 'never' });
     assert.equal(system.error, undefined, JSON.stringify(system.error));
     fs.mkdirSync(path.join(system.root, 'project'), { recursive: true });
     fs.writeFileSync(path.join(system.root, 'project', 'design-system.json'), JSON.stringify({ title: 'Brand' }));
@@ -252,17 +252,17 @@ describe('speech, transcripts, pictures, music, sound effects and video through 
     const imageLine = (made: Record<string, any>) => statusLines(made).find((line) => line.startsWith('- image:'));
     const codex = { harness: 'codex', session: 'media-codex', workspace };
     const asCodex = (args: Record<string, unknown>) => api<Record<string, any>>(state, 'tools.call', { name: 'Artifact', arguments: args, caller: codex });
-    const made = await asCodex({ action: 'publish', type_url: 'open-artifacts://type/slides', title: 'Own pictures', folder: 'own-pictures', open: 'never' });
+    const made = await asCodex({ action: 'publish', type_url: 'open-handoff://type/slides', title: 'Own pictures', folder: 'own-pictures', open: 'never' });
     assert.equal(made.error, undefined, JSON.stringify(made.error));
     assert.equal(imageLine(made)?.match(OWN)?.[1], 'Codex', imageLine(made));
     assert.equal(made.media?.first?.image, 'app');
     assert.equal(made.media?.app?.name, 'codex');
     assert.equal(made.media?.image?.name, 'local', 'the source is still there, for what the own tool cannot do');
-    const plain = await tool('Artifact', { action: 'read', type_url: 'open-artifacts://type/slides' });
+    const plain = await tool('Artifact', { action: 'read', type_url: 'open-handoff://type/slides' });
     assert.match(imageLine(plain)!, /^- image: Local fixture\./);
     assert.match(String(plain.instructions), /\nIf your app has its own tool for image, transcript, video, speech, music or sfx \(built into the app, not an API billed per call\), use it first/);
 
-    const read = JSON.parse((await okCli(['artifact', JSON.stringify({ action: 'read', type_url: 'open-artifacts://type/slides' })], { OPEN_ARTIFACTS_HARNESS: 'doubao' })).stdout);
+    const read = JSON.parse((await okCli(['artifact', JSON.stringify({ action: 'read', type_url: 'open-handoff://type/slides' })], { OPEN_HANDOFF_HARNESS: 'doubao' })).stdout);
     assert.equal(imageLine(read)?.match(OWN)?.[1], 'Doubao Work', imageLine(read));
 
     const refused = await cli(['media', 'prefer', 'image', 'source'], { CLAUDECODE: '1' });
@@ -271,7 +271,7 @@ describe('speech, transcripts, pictures, music, sound effects and video through 
     assert.equal(JSON.parse((await okCli(['media', 'list', '--json'])).stdout).prefer.image, 'app');
     const pinned = await okCli(['media', 'prefer', 'image', 'source']);
     assert.match(pinned.stdout, /image\s+local, always this source/);
-    const again = await asCodex({ action: 'read', type_url: 'open-artifacts://type/slides' });
+    const again = await asCodex({ action: 'read', type_url: 'open-handoff://type/slides' });
     assert.match(imageLine(again)!, /^- image: always Local fixture \(the person wants every picture from it, not from your own tool\)\./);
     assert.equal(again.media?.first?.image, 'source');
     assert.deepEqual(JSON.parse(fs.readFileSync(path.join(TEST_HOME, 'models.json'), 'utf8')).media.prefer, { image: 'source' });
@@ -292,7 +292,7 @@ describe('speech, transcripts, pictures, music, sound effects and video through 
     assert.match(String(described.message), /No test clip is made/);
     assert.equal(described.video, undefined);
 
-    const read = await tool('Artifact', { action: 'read', type_url: 'open-artifacts://type/motion' });
+    const read = await tool('Artifact', { action: 'read', type_url: 'open-handoff://type/motion' });
     const lines = statusLines(read);
     assert.deepEqual(
       lines.slice(3),

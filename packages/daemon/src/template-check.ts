@@ -18,7 +18,7 @@ import {
   templateManifestProblems,
   type ArtifactTypeManifest,
   type TypeCheckProblem,
-} from '@openartifactsai/protocol';
+} from '@openhandoff/protocol';
 import { FILE_STARTER_BASES, STARTER_BASES, starterFiles } from './template-files.ts';
 import type { TypeRegistry } from './types.ts';
 

@@ -1,5 +1,5 @@
 /**
- * Sharing on the host: `GET`/`POST /api/open-artifacts.artifact.share` (the Share panel) and `/s/<token>` (a role
+ * Sharing on the host: `GET`/`POST /api/open-handoff.artifact.share` (the Share panel) and `/s/<token>` (a role
  * link, decisions 18 and 20).
  *
  * Every role may read the share view (the export rule reads its settings); only a manager (the owner or a site
@@ -10,8 +10,8 @@
  * computer (the Link token's agent principal) as who acted.
  */
 
-import type { CloudMember, GeneralAccess, ShareCloudView, ShareGuest, ShareRequest, ShareRole, ShareView } from '@openartifactsai/protocol';
-import { DESIGN_SYSTEM_TYPE, shellPath } from '@openartifactsai/protocol';
+import type { CloudMember, GeneralAccess, ShareCloudView, ShareGuest, ShareRequest, ShareRole, ShareView } from '@openhandoff/protocol';
+import { DESIGN_SYSTEM_TYPE, shellPath } from '@openhandoff/protocol';
 import { openToEveryone } from '../design-defaults.ts';
 import { parseGroupSubject } from '../auth/groups.ts';
 import { principalRef, refKey, type CachedAccess } from '../authz/access.ts';
@@ -25,7 +25,7 @@ import { authenticate, guestCookie, guestsOn } from '../auth/session.ts';
 import { SIGN_IN_PATH } from '../auth/routes.ts';
 import { fetchSite, httpError, isTopLevelNavigation, json, readJson, serializeCookie, type Router } from '../http.ts';
 import type { AgentPrincipal, ArtifactRole, ArtifactRow, GrantRecord, GrantSubjectKind, LinkRecord, Principal, UserPrincipal, UserRecord } from '../types.ts';
-import type { ShareChanges } from '@openartifactsai/host-plugin';
+import type { ShareChanges } from '@openhandoff/host-plugin';
 import type { BaseCtx } from '../http.ts';
 import { emitEvent, eventBase, guards } from '../plugins/hooks.ts';
 import { pageSite } from '../site-identity.ts';
@@ -625,15 +625,15 @@ export async function changeShare(ctx: ShareCtx, artifact: ArtifactRow, by: Shar
   if (changes) await announceChange(ctx, artifact, by.principal, steps, changes, before);
 }
 
-/** Registers `GET`/`POST /api/open-artifacts.artifact.share`. */
+/** Registers `GET`/`POST /api/open-handoff.artifact.share`. */
 export function shareRoutes(router: Router<AppCtx>): void {
-  router.get('/api/open-artifacts.artifact.share', async (request, ctx) => {
+  router.get('/api/open-handoff.artifact.share', async (request, ctx) => {
     const id = new URL(request.url).searchParams.get('id') ?? '';
     const { access, principal } = await reach(request, ctx, id);
     return json(await shareView(ctx, access, principal));
   });
 
-  router.post('/api/open-artifacts.artifact.share', async (request, ctx) => {
+  router.post('/api/open-handoff.artifact.share', async (request, ctx) => {
     const body = await readJson<unknown>(request, SHARE_BODY_BYTES);
     if (!isRecord(body) || typeof body.id !== 'string') throw invalid('The body is {id, …changes}.');
     const { access, principal } = await reach(request, ctx, body.id);

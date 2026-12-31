@@ -3,14 +3,14 @@
  * daemon and the in-process command line, against the fake share service (`e2e/lib/fake-share-server.mjs`); nothing
  * reaches the real one.
  *
- * The deck is shared the way a person shares it (`open-artifacts account login`, `open-artifacts share <id> --yes`), so
+ * The deck is shared the way a person shares it (`open-handoff account login`, `open-handoff share <id> --yes`), so
  * the copy is made from what the daemon itself uploaded: a slide, a picture whose name has a space, and an upload in
  * `_blobs/` (listed at `_blob/<id>`, with its folder path as `source`).
  *
- *  (a) `open-artifacts import <copy link>`: a new artifact with the deck's files, byte for byte, a marker of its own (a
+ *  (a) `open-handoff import <copy link>`: a new artifact with the deck's files, byte for byte, a marker of its own (a
  *      new id), nothing of the share's; every file was read from the content origin with `sec-fetch-dest: empty` and no
  *      token or cookie; its page answers.
- *  (b) `open-artifacts import <share page link> --folder <dir>`: the copy is made in that folder; a second time, the
+ *  (b) `open-handoff import <share page link> --folder <dir>`: the copy is made in that folder; a second time, the
  *      folder exists and nothing is written.
  *  (c) `Artifact {action: "import"}` over `/mcp`, in a session of an app that shows pages (`createHarness` with `open`):
  *      the copy is owned by the session and opens in the app (`host.open`) at its view_url.
@@ -27,8 +27,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { after, before, describe, it } from 'node:test';
-import { createHarness, type Harness } from '@openartifactsai/harness-kit';
-import { artifactIdOf } from '@openartifactsai/protocol';
+import { createHarness, type Harness } from '@openhandoff/harness-kit';
+import { artifactIdOf } from '@openhandoff/protocol';
 import { startFakeShareServer, type FakeShareServer } from '../../../e2e/lib/fake-share-server.mjs';
 
 const BUILTIN_TYPES = path.join(import.meta.dirname, '..', '..', '..', 'artifact-types');
@@ -71,7 +71,7 @@ describe('making a local copy of an artifact shared to the web', { skip }, () =>
 
   before(async () => {
     fake = await startFakeShareServer({ autoApprove: true });
-    c = newComputer({ OPEN_ARTIFACTS_BUILTIN_TYPES: BUILTIN_TYPES, OPEN_ARTIFACTS_OFFICIAL_SITE_URL: 'http://127.0.0.1:9' });
+    c = newComputer({ OPEN_HANDOFF_BUILTIN_TYPES: BUILTIN_TYPES, OPEN_HANDOFF_OFFICIAL_SITE_URL: 'http://127.0.0.1:9' });
     // The share service is the fake: never the official one.
     fs.writeFileSync(path.join(c.home, 'settings.json'), JSON.stringify({ homeWorkspace: c.workspace, share: { endpoint: fake.origin } }));
     fs.writeFileSync(path.join(c.root, 'shell', 'index.html'), '<!doctype html><title>The Shell</title>');
@@ -82,7 +82,7 @@ describe('making a local copy of an artifact shared to the web', { skip }, () =>
     await host.attach({ session, workspace: c.cwd, title: 'Copy chat', status: 'idle' });
 
     // The deck to share: a slide, a picture with a space in its name, and an upload.
-    const made = await call({ action: 'publish', type_url: 'open-artifacts://type/slides', title: 'Quarterly deck', open: 'never' });
+    const made = await call({ action: 'publish', type_url: 'open-handoff://type/slides', title: 'Quarterly deck', open: 'never' });
     // Opening it starts the type's server, which writes the deck's first files.
     await call({ action: 'open', url: made.url });
     const deckFile = path.join(made.root, 'project', 'deck.json');
@@ -110,9 +110,9 @@ describe('making a local copy of an artifact shared to the web', { skip }, () =>
         'Content-Type': 'application/json',
         Accept: 'application/json, text/event-stream',
         Authorization: `Bearer ${c.daemon!.token}`,
-        'X-Open-Artifacts-Harness': 'copy-app',
-        'X-Open-Artifacts-Session': session,
-        'X-Open-Artifacts-Workspace': encodeURIComponent(c.cwd),
+        'X-Open-Handoff-Harness': 'copy-app',
+        'X-Open-Handoff-Session': session,
+        'X-Open-Handoff-Workspace': encodeURIComponent(c.cwd),
       },
       body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'Artifact', arguments: args } }),
     });
@@ -166,16 +166,16 @@ describe('making a local copy of an artifact shared to the web', { skip }, () =>
     const status = await cli(c, ['share', deck.id, '--status', '--site', String(site.id)]);
     assert.equal(status.code, 0, status.stderr);
     assert.match(status.stdout, new RegExp(`${escape(String(site.id))}\tsnapshot\tshared\t${escape(pageLink)}`));
-    const answer = await fetch(`${c.daemon!.origin}/api/open-artifacts.artifacts?sharing=shared`, { headers: { Authorization: `Bearer ${c.daemon!.token}` } });
+    const answer = await fetch(`${c.daemon!.origin}/api/open-handoff.artifacts?sharing=shared`, { headers: { Authorization: `Bearer ${c.daemon!.token}` } });
     const here = ((await answer.json()) as { artifacts: Array<Record<string, any>> }).artifacts.find((a) => a.id === deck.id);
     assert.deepEqual(here?.shares?.map((s: Record<string, unknown>) => [s.site, s.sync, s.url]), [[site.id, 'snapshot', pageLink]]);
-    // The copy link answers for whoever opens it without Open Artifacts, too.
+    // The copy link answers for whoever opens it without Open Handoff, too.
     const text = await fetch(copyLink);
     assert.equal(text.status, 200);
     assert.match(await text.text(), /Artifact \{action: "import", source: /);
   });
 
-  it('(a) open-artifacts import <copy link> makes a new artifact with the deck’s files', T, async () => {
+  it('(a) open-handoff import <copy link> makes a new artifact with the deck’s files', T, async () => {
     assert.ok(copyLink, 'the deck is shared');
     const before = fake.contentRequests.length;
     const run = await cli(c, ['import', copyLink]);
@@ -236,7 +236,7 @@ describe('making a local copy of an artifact shared to the web', { skip }, () =>
     assert.ok(copyLink, 'the deck is shared');
     assert.equal((await cli(c, ['share', deck.id, '--no-copy'])).code, 0);
     const count = fake.contentRequests.length;
-    // Where a copy could go: the session's workspace, or the Open Artifacts folder.
+    // Where a copy could go: the session's workspace, or the Open Handoff folder.
     const placed = () => [c.cwd, c.workspace].reduce((count, dir) => count + fs.readdirSync(dir, { recursive: true }).length, 0);
     const were = placed();
     const { isError, result } = await mcp({ action: 'import', source: copyLink });

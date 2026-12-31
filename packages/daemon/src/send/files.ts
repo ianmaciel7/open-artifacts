@@ -7,7 +7,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { closeSync, copyFileSync, lstatSync, mkdtempSync, openSync, readFileSync, readSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
-import { sniffImage, sniffVideo, type SendArticle, type SendArticlePicture, type SendArticleVideo, type SendFormat, type SendNote } from '@openartifactsai/protocol';
+import { sniffImage, sniffVideo, type SendArticle, type SendArticlePicture, type SendArticleVideo, type SendFormat, type SendNote } from '@openhandoff/protocol';
 import { inside, realInside } from '../paths.ts';
 import { SendFailure, type SendJob, type SendPictureFile } from './provider.ts';
 
@@ -202,7 +202,7 @@ export class SendUploads {
     // A form that uploads again and again keeps its last ones.
     let total = bytes.length;
     for (const [id, kept] of [...this.#kept].reverse()) if ((total += kept.bytes) > 10 * PICTURE_MAX_BYTES) this.#drop(id);
-    this.#dir ??= realpathSync(mkdtempSync(join(this.#root, 'open-artifacts-send-uploads-')));
+    this.#dir ??= realpathSync(mkdtempSync(join(this.#root, 'open-handoff-send-uploads-')));
     const id = randomBytes(16).toString('hex');
     const path = join(this.#dir, `${id}${EXTENSIONS[mime]}`);
     writeFileSync(path, bytes, { mode: 0o600 });
@@ -228,7 +228,7 @@ export class SendUploads {
 
   close(): void {
     this.#kept.clear();
-    if (this.#dir && basename(this.#dir).startsWith('open-artifacts-send-uploads-')) rmSync(this.#dir, { recursive: true, force: true });
+    if (this.#dir && basename(this.#dir).startsWith('open-handoff-send-uploads-')) rmSync(this.#dir, { recursive: true, force: true });
     this.#dir = null;
   }
 }

@@ -12,6 +12,6 @@
   "when": "The person wants a small interactive page that no other installed type fits: a widget or tool, a calculator, a mini game, an explainer page, a poll, checklist or sign-up sheet that remembers what people do on it. Also a web page the person gives by URL to translate, rebuild or keep a copy of, carried over with its own markup, stylesheets, pictures and scripts.",
   "titleFrom": "index.html",
   "media": ["image", "speech", "transcript", "music", "sfx", "video"],
-  "engines": { "openArtifacts": ">=1" },
-  "openArtifacts": { "style": "page" }
+  "engines": { "openHandoff": ">=1" },
+  "openHandoff": { "style": "page" }
 }

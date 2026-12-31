@@ -1,4 +1,4 @@
-import type { Edit } from '@openartifactsai/sheets-core';
+import type { Edit } from '@openhandoff/sheets-core';
 import type { CellId, WorkbookReads } from '../model/workbook.ts';
 import type { FilledByFingerOffer, MoveReplacedCellsOffer, PageState } from '../state/initial-state.ts';
 import type { PageContext, PointerPressed } from '../state/event-reducer.ts';

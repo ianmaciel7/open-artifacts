@@ -4,7 +4,7 @@ import { exportVisibility, visiblePart } from '../src/lib/export-visibility.ts';
 import { withAuthoredMotion } from '../src/lib/reduced-motion.ts';
 import { savedPreview } from '../src/lib/saved-preview.ts';
 import { useExportNotes } from '../src/state/export-notes.ts';
-import type { BoardBoot } from '@openartifactsai/dc';
+import type { BoardBoot } from '@openhandoff/dc';
 
 function previewClock() {
   let clock = 0, focused = false;

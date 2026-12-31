@@ -1,15 +1,15 @@
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { CaseSensitive } from 'lucide-react';
-import { isApplePlatform, stepIndex } from '@openartifactsai/editor-kit';
-import { ChromeButton, FindBar, Tip } from '@openartifactsai/editor-kit/react';
-import { isComposingKey, shortcutLetter } from '@openartifactsai/ui/keys';
+import { isApplePlatform, stepIndex } from '@openhandoff/editor-kit';
+import { ChromeButton, FindBar, Tip } from '@openhandoff/editor-kit/react';
+import { isComposingKey, shortcutLetter } from '@openhandoff/ui/keys';
 import { hasOpenOverlay } from '../edit/marks.tsx';
 import { usePageRuntime } from './runtime.ts';
 import { highlightHits, searchPage, showHit, type SearchResult } from './find-page.ts';
 import { runOnceUncovered } from './uncover.ts';
 
-const focus = 'open-artifacts-data:focus-find';
+const focus = 'open-handoff-data:focus-find';
 const maxLength = 200;
 type Results = SearchResult & { index: number; query: string; exact: boolean };
 const initial: Results = { hits: [], clipped: false, index: -1, query: '', exact: false };

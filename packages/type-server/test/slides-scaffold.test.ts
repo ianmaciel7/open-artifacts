@@ -8,7 +8,7 @@ import { TYPES } from '../src/types.ts';
 describe('slides scaffold', () => {
   let dir: string;
   before(async () => {
-    dir = await mkdtemp(join(tmpdir(), 'open-artifacts-slides-scaffold-'));
+    dir = await mkdtemp(join(tmpdir(), 'open-handoff-slides-scaffold-'));
   });
   after(async () => {
     await rm(dir, { recursive: true, force: true });

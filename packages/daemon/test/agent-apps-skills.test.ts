@@ -22,24 +22,24 @@ const RUNTIME_VERSION = (JSON.parse(readFileSync(new URL('../package.json', impo
 
 /** A light SKILL.md the way `installSkillFile` writes one (front matter with generated-by), without rendering. */
 const renderLight = (version: string) => ({ dir, cli }: { dir: string; cli: string; workspace: string }): void => {
-  mkdirSync(join(dir, 'open-artifacts'), { recursive: true });
-  writeFileSync(join(dir, 'open-artifacts', 'SKILL.md'), `---\nname: open-artifacts\ngenerated-by: open-artifacts ${version}\netag: x\n---\n\nRun \`${cli} artifact '<json>'\`.\n`);
+  mkdirSync(join(dir, 'open-handoff'), { recursive: true });
+  writeFileSync(join(dir, 'open-handoff', 'SKILL.md'), `---\nname: open-handoff\ngenerated-by: open-handoff ${version}\netag: x\n---\n\nRun \`${cli} artifact '<json>'\`.\n`);
 };
 
-const globalPath = (w: World): string => join(w.userHome, '.agents', 'skills', 'open-artifacts');
+const globalPath = (w: World): string => join(w.userHome, '.agents', 'skills', 'open-handoff');
 
 test('skill install --global: a whole copy, found by the list, with its MCP entry', async () => {
   const w = world();
   const result = await installSkill(w.ctx, { global: true });
   assert.equal(result.ok, true, JSON.stringify(result.error));
   assert.equal(result.app, null);
-  assert.deepEqual(result.skill, { path: globalPath(w), form: 'full', scope: 'global', version: '0.25.0', state: 'current', managed: true, display: '~/.agents/skills/open-artifacts', project: null });
-  assert.deepEqual(filesUnder(globalPath(w)).filter((f) => !f.startsWith('vendor/agent-plugins/')), ['SKILL.md', 'reference/notes.json', 'scripts/open-artifacts.mjs', 'vendor/runtime.json']);
+  assert.deepEqual(result.skill, { path: globalPath(w), form: 'full', scope: 'global', version: '0.25.0', state: 'current', managed: true, display: '~/.agents/skills/open-handoff', project: null });
+  assert.deepEqual(filesUnder(globalPath(w)).filter((f) => !f.startsWith('vendor/agent-plugins/')), ['SKILL.md', 'reference/notes.json', 'scripts/open-handoff.mjs', 'vendor/runtime.json']);
   const report = skillsReport(w.ctx, []);
   assert.equal(report.skills.length, 1);
   assert.deepEqual(report.skillTargets, [{ id: 'default', dir: join(w.userHome, '.agents', 'skills'), label: '~/.agents/skills', display: '~/.agents/skills', title: null, skill: 0 }]);
   assert.equal(report.skillUpdates, 0);
-  assert.deepEqual(report.mcp?.args, [join(globalPath(w), 'scripts', 'open-artifacts.mjs'), 'mcp']);
+  assert.deepEqual(report.mcp?.args, [join(globalPath(w), 'scripts', 'open-handoff.mjs'), 'mcp']);
   assert.match(report.mcp!.json, /"mcpServers"/);
   assert.equal(readLedger(w.ctx).skills[0]?.path, globalPath(w));
 });
@@ -49,7 +49,7 @@ test('skill install --project: a light SKILL.md that runs the global copy by a ~
   const project = join(w.userHome, 'work', 'app');
   const result = await installSkill(w.ctx, { global: false, light: true, project }, { renderLight: renderLight('0.25.0') });
   assert.equal(result.ok, true, JSON.stringify(result.error));
-  const path = join(project, '.agents', 'skills', 'open-artifacts');
+  const path = join(project, '.agents', 'skills', 'open-handoff');
   assert.deepEqual(result.skill, {
     path,
     form: 'light',
@@ -57,15 +57,15 @@ test('skill install --project: a light SKILL.md that runs the global copy by a ~
     version: '0.25.0',
     state: 'current',
     managed: true,
-    display: '~/work/app/.agents/skills/open-artifacts',
+    display: '~/work/app/.agents/skills/open-handoff',
     project: { dir: project, display: '~/work/app', subdir: '.agents/skills' },
   });
-  assert.match(readFileSync(join(path, 'SKILL.md'), 'utf8'), /node "\$HOME\/\.agents\/skills\/open-artifacts\/scripts\/open-artifacts\.mjs" artifact/);
+  assert.match(readFileSync(join(path, 'SKILL.md'), 'utf8'), /node "\$HOME\/\.agents\/skills\/open-handoff\/scripts\/open-handoff\.mjs" artifact/);
   assert.ok(existsSync(join(globalPath(w), 'vendor', 'runtime.json')), 'the global copy is installed first');
   assert.deepEqual(result.next, [{ code: 'install-global-first', args: { path: globalPath(w) } }]);
   const ledger = readLedger(w.ctx).skills;
   assert.deepEqual(ledger.map((s) => [s.scope, s.form]), [['global', 'full'], ['project', 'light']]);
-  assert.equal(ledger[1]?.cli, 'node "$HOME/.agents/skills/open-artifacts/scripts/open-artifacts.mjs"');
+  assert.equal(ledger[1]?.cli, 'node "$HOME/.agents/skills/open-handoff/scripts/open-handoff.mjs"');
   assert.equal(ledger[1]?.project, project);
   // The project copy is found only through the ledger.
   assert.deepEqual(skillsReport(w.ctx, []).skills.map((s) => s.scope), ['global', 'project']);
@@ -78,7 +78,7 @@ test('skill install --project: a whole copy by default, with its runtime, needin
   const project = join(w.userHome, 'work', 'app');
   const result = await installSkill(w.ctx, { global: false, project });
   assert.equal(result.ok, true, JSON.stringify(result.error));
-  const path = join(project, '.agents', 'skills', 'open-artifacts');
+  const path = join(project, '.agents', 'skills', 'open-handoff');
   assert.deepEqual([result.skill?.form, result.skill?.scope, result.skill?.version], ['full', 'project', '0.25.0']);
   assert.ok(existsSync(join(path, 'vendor', 'runtime.json')), 'no runtime in the project copy');
   assert.equal(existsSync(globalPath(w)), false, 'a global copy was installed');
@@ -92,47 +92,46 @@ test('skill install --project with the real renderer keeps the $HOME path litera
   const project = join(w.userHome, 'repo');
   const result = await installSkill(w.ctx, { global: false, light: true, project, subdir: join('.claude', 'skills') });
   assert.equal(result.ok, true, JSON.stringify(result.error));
-  const text = readFileSync(join(project, '.claude', 'skills', 'open-artifacts', 'SKILL.md'), 'utf8');
-  assert.match(text, /^generated-by: open-artifacts /m);
-  assert.ok(text.includes('node "$HOME/.agents/skills/open-artifacts/scripts/open-artifacts.mjs"'));
+  const text = readFileSync(join(project, '.claude', 'skills', 'open-handoff', 'SKILL.md'), 'utf8');
+  assert.match(text, /^generated-by: open-handoff /m);
+  assert.ok(text.includes('node "$HOME/.agents/skills/open-handoff/scripts/open-handoff.mjs"'));
   assert.ok(!text.includes(w.userHome), 'no home folder path is written');
 });
 
 test('a light copy runs the global copy by "$HOME/…" (what every shell expands), else by its path, quoted, with /', () => {
   const w = world();
-  assert.equal(lightCli(w.ctx, join(w.userHome, '.agents', 'skills', 'open-artifacts')), 'node "$HOME/.agents/skills/open-artifacts/scripts/open-artifacts.mjs"');
-  const outside = join(w.home, 'skills', 'open-artifacts');
-  assert.equal(lightCli(w.ctx, outside), `node "${join(outside, 'scripts', 'open-artifacts.mjs').split(sep).join('/')}"`);
+  assert.equal(lightCli(w.ctx, join(w.userHome, '.agents', 'skills', 'open-handoff')), 'node "$HOME/.agents/skills/open-handoff/scripts/open-handoff.mjs"');
+  const outside = join(w.home, 'skills', 'open-handoff');
+  assert.equal(lightCli(w.ctx, outside), `node "${join(outside, 'scripts', 'open-handoff.mjs').split(sep).join('/')}"`);
 });
 
 test('the list finds copies made elsewhere (npx skills add), the old name, and links; update and remove', async () => {
   const w = world();
   const claudeSkills = join(w.userHome, '.claude', 'skills');
-  writeJsonAt(join(claudeSkills, 'open-artifacts', 'vendor', 'runtime.json'), { version: '0.24.0' });
-  writeJsonAt(join(claudeSkills, 'open-artifact', 'vendor', 'runtime.json'), { version: '0.21.0' });
+  writeJsonAt(join(claudeSkills, 'open-handoff', 'vendor', 'runtime.json'), { version: '0.24.0' });
   const profiles = [{ name: 'claude-code', title: 'Claude Code', skillsDir: '~/.claude/skills' }];
   const ctx = { ...w.ctx, profiles: () => profiles };
   const report = skillsReport(ctx, profiles);
   assert.deepEqual(report.skillTargets.map((t) => t.id), ['default', 'claude-code']);
-  assert.deepEqual(report.skills.map((s) => [s.state, s.version, s.managed]), [['outdated', '0.24.0', false], ['legacy', '0.21.0', false]]);
+  assert.deepEqual(report.skills.map((s) => [s.state, s.version, s.managed]), [['outdated', '0.24.0', false]]);
   // Every global folder, with the copy in it (the current name's before the old name's) or none.
   assert.deepEqual(report.skillTargets.map((t) => [t.id, t.display, t.title, t.skill]), [['default', '~/.agents/skills', null, null], ['claude-code', '~/.claude/skills', 'Claude Code', 0]]);
-  assert.equal(report.skillUpdates, 2);
+  assert.equal(report.skillUpdates, 1);
   assert.equal(report.mcp, null, 'no global copy in the default folder');
-  const updated = await updateSkill(ctx, join(claudeSkills, 'open-artifacts'));
+  const updated = await updateSkill(ctx, join(claudeSkills, 'open-handoff'));
   assert.equal(updated.ok, true, JSON.stringify(updated.error));
   assert.equal(updated.skill?.version, '0.25.0');
   const removed = await removeSkill(ctx, claudeSkills);
   assert.equal(removed.ok, true, JSON.stringify(removed.error));
   assert.equal(removed.skill, null);
-  assert.equal(existsSync(join(claudeSkills, 'open-artifacts')), false);
+  assert.equal(existsSync(join(claudeSkills, 'open-handoff')), false);
   assert.equal(readLedger(w.ctx).skills.length, 0);
 });
 
 test('a folder of the name that is not ours is refused', async () => {
   const w = world();
   mkdirSync(globalPath(w), { recursive: true });
-  writeFileSync(join(globalPath(w), 'SKILL.md'), '---\nname: open-artifacts\n---\nsomeone else’s\n');
+  writeFileSync(join(globalPath(w), 'SKILL.md'), '---\nname: open-handoff\n---\nsomeone else’s\n');
   const result = await installSkill(w.ctx, { global: true });
   assert.equal(result.error?.code, 'foreign_folder');
   assert.deepEqual(filesUnder(globalPath(w)), ['SKILL.md']);
@@ -173,33 +172,15 @@ test('agents: list, guide and skill list are anyone’s; every change is the per
   await assert.rejects(run('skill', 'install', '--global'), /refused/);
   await assert.rejects(run('skill', 'remove', '/x'), /refused/);
   assert.deepEqual(asked, [
-    ['agent-plugin', 'open-artifacts agents install cursor --replace'],
-    ['agent-plugin', 'open-artifacts agents update --all'],
-    ['agent-skill', 'open-artifacts agents skill install --global'],
-    ['agent-skill', 'open-artifacts agents skill remove /x'],
+    ['agent-plugin', 'open-handoff agents install cursor --replace'],
+    ['agent-plugin', 'open-handoff agents update --all'],
+    ['agent-skill', 'open-handoff agents skill install --global'],
+    ['agent-skill', 'open-handoff agents skill remove /x'],
   ]);
   assert.equal(existsSync(w.home), false, 'nothing was done');
   await assert.rejects(run('frobnicate'), /unknown agents command/);
 });
 
-test('a copy under the old name is updated to the new name beside it, and the old folder goes', async () => {
-  const w = world();
-  const claudeSkills = join(w.userHome, '.claude', 'skills');
-  writeJsonAt(join(claudeSkills, 'open-artifact', 'vendor', 'runtime.json'), { version: '0.21.0' });
-  const profiles = [{ name: 'claude-code', title: 'Claude Code', skillsDir: '~/.claude/skills' }];
-  const ctx = { ...w.ctx, profiles: () => profiles };
-  assert.deepEqual(skillsReport(ctx, profiles).skillTargets.map((t) => t.skill), [null, 0]);
-  const updated = await updateSkill(ctx, join(claudeSkills, 'open-artifact'));
-  assert.equal(updated.ok, true, JSON.stringify(updated.error));
-  assert.equal(updated.skill?.path, join(claudeSkills, 'open-artifacts'));
-  assert.equal(updated.skill?.state, 'current');
-  assert.equal(existsSync(join(claudeSkills, 'open-artifact')), false, 'the old folder is still there');
-  assert.deepEqual(updated.steps.map((s) => s.label), ['step-write-skill', 'step-remove-legacy-folder']);
-  const report = skillsReport(ctx, profiles);
-  assert.deepEqual(report.skills.map((s) => [s.path, s.state]), [[join(claudeSkills, 'open-artifacts'), 'current']]);
-  assert.equal(report.skillUpdates, 0);
-  assert.deepEqual(readLedger(w.ctx).skills.map((s) => s.path), [join(claudeSkills, 'open-artifacts')]);
-});
 
 test('a project that already has a copy is brought to this version; an update keeps its project', async () => {
   const w = world();
@@ -256,12 +237,12 @@ test('skill install --project --link: one copy, a relative link to it from anoth
   const project = join(w.userHome, 'work', 'app');
   const result = await installSkill(w.ctx, { global: false, light: true, project, links: ['.claude/skills'] }, { renderLight: renderLight('0.25.0') });
   assert.equal(result.ok, true, JSON.stringify(result.error));
-  const path = join(project, '.agents', 'skills', 'open-artifacts');
-  const link = join(project, '.claude', 'skills', 'open-artifacts');
+  const path = join(project, '.agents', 'skills', 'open-handoff');
+  const link = join(project, '.claude', 'skills', 'open-handoff');
   assert.equal(isLinkAt(link), true);
   if (process.platform !== 'win32') assert.equal(isAbsolute(readlinkSync(link)), false, 'the link is relative, so it moves with the repository');
   assert.equal(realpathSync(link), realpathSync(path));
-  assert.ok(readFileSync(join(link, 'SKILL.md'), 'utf8').includes('generated-by: open-artifacts 0.25.0'));
+  assert.ok(readFileSync(join(link, 'SKILL.md'), 'utf8').includes('generated-by: open-handoff 0.25.0'));
   assert.equal(result.skill?.path, path);
   assert.deepEqual(result.skill?.links, ['.claude/skills']);
   assert.deepEqual(result.steps.map((s) => s.label), ['step-write-skill', 'step-write-skill', 'step-link-skill']);
@@ -273,12 +254,12 @@ test('skill install --project --link: one copy, a relative link to it from anoth
   await agentsCommand('skill', { args: ['list'], out: (value) => (printed = String(value)), personOnly: () => undefined, context: () => w.ctx });
   assert.match(printed, /^Projects:\n {2}~\/work\/app \(\.agents\/skills, linked from \.claude\/skills\) {2}current 0\.25\.0, light$/m);
   // Again, with one more: the link there is kept, the new one made, both recorded.
-  const again = await installSkill(w.ctx, { global: false, light: true, project, links: ['.github/skills/', '.claude\\skills\\open-artifacts', '.agents/skills'] }, { renderLight: renderLight('0.25.0') });
+  const again = await installSkill(w.ctx, { global: false, light: true, project, links: ['.github/skills/', '.claude\\skills\\open-handoff', '.agents/skills'] }, { renderLight: renderLight('0.25.0') });
   assert.equal(again.ok, true, JSON.stringify(again.error));
   assert.deepEqual(again.steps.map((s) => s.label), ['step-write-skill', 'step-link-skill', 'step-link-skill']);
   assert.deepEqual(again.skill?.links, ['.claude/skills', '.github/skills']);
   assert.deepEqual(readLedger(w.ctx).skills.find((s) => s.scope === 'project')?.links, ['.claude/skills', '.github/skills']);
-  assert.deepEqual(readdirSync(join(project, '.claude', 'skills')), ['open-artifacts'], 'nothing is left beside the link');
+  assert.deepEqual(readdirSync(join(project, '.claude', 'skills')), ['open-handoff'], 'nothing is left beside the link');
 });
 
 test('a link from a folder that is itself a link still leads to the copy', async () => {
@@ -289,7 +270,7 @@ test('a link from a folder that is itself a link still leads to the copy', async
   const result = await installSkill(w.ctx, { global: false, light: true, project, links: ['.claude/skills'] }, { renderLight: renderLight('0.25.0') });
   assert.equal(result.ok, true, JSON.stringify(result.error));
   assert.deepEqual(result.skill?.links, ['.claude/skills']);
-  assert.equal(realpathSync(join(project, 'config', 'claude', 'skills', 'open-artifacts')), realpathSync(join(project, '.agents', 'skills', 'open-artifacts')));
+  assert.equal(realpathSync(join(project, 'config', 'claude', 'skills', 'open-handoff')), realpathSync(join(project, '.agents', 'skills', 'open-handoff')));
 });
 
 test('a copy installed on its own in a linked folder is replaced by the link, and its record goes', async () => {
@@ -299,13 +280,13 @@ test('a copy installed on its own in a linked folder is replaced by the link, an
   assert.equal(separate.ok, true, JSON.stringify(separate.error));
   const result = await installSkill(w.ctx, { global: false, light: true, project, links: ['.claude/skills'] }, { renderLight: renderLight('0.25.0') });
   assert.equal(result.ok, true, JSON.stringify(result.error));
-  const link = join(project, '.claude', 'skills', 'open-artifacts');
+  const link = join(project, '.claude', 'skills', 'open-handoff');
   assert.equal(isLinkAt(link), true);
-  assert.equal(realpathSync(link), realpathSync(join(project, '.agents', 'skills', 'open-artifacts')));
-  assert.deepEqual(readdirSync(join(project, '.claude', 'skills')), ['open-artifacts'], 'the old copy is deleted');
+  assert.equal(realpathSync(link), realpathSync(join(project, '.agents', 'skills', 'open-handoff')));
+  assert.deepEqual(readdirSync(join(project, '.claude', 'skills')), ['open-handoff'], 'the old copy is deleted');
   assert.deepEqual(readLedger(w.ctx).skills.map((s) => [s.scope, s.form, s.path, s.links]), [
     ['global', 'full', globalPath(w), undefined],
-    ['project', 'light', join(project, '.agents', 'skills', 'open-artifacts'), ['.claude/skills']],
+    ['project', 'light', join(project, '.agents', 'skills', 'open-handoff'), ['.claude/skills']],
   ]);
   assert.equal(skillsReport(w.ctx, []).skills.length, 2);
 });
@@ -313,13 +294,13 @@ test('a copy installed on its own in a linked folder is replaced by the link, an
 test('a link to a folder that is not ours, or to elsewhere, fails the install and undoes all of it', async () => {
   const w = world();
   const project = join(w.userHome, 'repo');
-  const path = join(project, '.agents', 'skills', 'open-artifacts');
+  const path = join(project, '.agents', 'skills', 'open-handoff');
   const before = await installSkill(w.ctx, { global: false, light: true, project }, { renderLight: renderLight('0.25.0') });
   assert.equal(before.ok, true, JSON.stringify(before.error));
   writeFileSync(join(path, 'mine.txt'), 'kept\n');
-  const foreign = join(project, '.github', 'skills', 'open-artifacts');
+  const foreign = join(project, '.github', 'skills', 'open-handoff');
   mkdirSync(foreign, { recursive: true });
-  writeFileSync(join(foreign, 'SKILL.md'), '---\nname: open-artifacts\n---\nsomeone else’s\n');
+  writeFileSync(join(foreign, 'SKILL.md'), '---\nname: open-handoff\n---\nsomeone else’s\n');
   const ledger = readLedger(w.ctx);
   const refused = await installSkill(w.ctx, { global: false, light: true, project, links: ['.claude/skills', '.github/skills'] }, { renderLight: renderLight('0.25.0') });
   assert.equal(refused.ok, false);
@@ -328,19 +309,19 @@ test('a link to a folder that is not ours, or to elsewhere, fails the install an
   assert.ok(refused.steps[2]!.tail.includes(foreign), 'the failed step names the folder');
   assert.equal(readFileSync(join(path, 'mine.txt'), 'utf8'), 'kept\n', 'the copy is the one before');
   assert.equal(existsSync(join(project, '.claude')), false, 'the link made first is undone, with its folders');
-  assert.deepEqual(filesUnder(join(project, '.github')), ['skills/open-artifacts/SKILL.md']);
-  assert.deepEqual(readdirSync(join(project, '.agents', 'skills')), ['open-artifacts']);
+  assert.deepEqual(filesUnder(join(project, '.github')), ['skills/open-handoff/SKILL.md']);
+  assert.deepEqual(readdirSync(join(project, '.agents', 'skills')), ['open-handoff']);
   assert.deepEqual(readLedger(w.ctx), ledger);
   assert.equal(refused.skill?.links, undefined);
 
   // A link to a folder elsewhere is never changed.
   const elsewhere = join(w.other, 'skill');
   writeJsonAt(join(elsewhere, 'vendor', 'runtime.json'), { version: '0.26.0' });
-  linkByHand(elsewhere, join(project, '.claude', 'skills', 'open-artifacts'));
+  linkByHand(elsewhere, join(project, '.claude', 'skills', 'open-handoff'));
   const linked = await installSkill(w.ctx, { global: false, light: true, project, links: ['.claude/skills'] }, { renderLight: renderLight('0.25.0') });
   assert.equal(linked.error?.code, 'dev_install');
   assert.match(linked.error!.message, /Leave this folder out, or remove the link\.$/);
-  assert.equal(realpathSync(join(project, '.claude', 'skills', 'open-artifacts')), realpathSync(elsewhere));
+  assert.equal(realpathSync(join(project, '.claude', 'skills', 'open-handoff')), realpathSync(elsewhere));
   assert.equal(readFileSync(join(path, 'mine.txt'), 'utf8'), 'kept\n');
   assert.deepEqual(readLedger(w.ctx), ledger);
 });
@@ -348,7 +329,7 @@ test('a link to a folder that is not ours, or to elsewhere, fails the install an
 test('a skills folder that is not one inside the project is refused before anything is written', async () => {
   const w = world();
   const project = join(w.userHome, 'repo');
-  for (const place of [{ subdir: '../x' }, { subdir: '/abs' }, { links: ['a/../b'] }, { links: ['/abs'] }, { links: ['~/.claude/skills'] }, { links: ['C:\\skills'] }, { links: ['.agents/skills/open-artifacts/x'] }]) {
+  for (const place of [{ subdir: '../x' }, { subdir: '/abs' }, { links: ['a/../b'] }, { links: ['/abs'] }, { links: ['~/.claude/skills'] }, { links: ['C:\\skills'] }, { links: ['.agents/skills/open-handoff/x'] }]) {
     const result = await installSkill(w.ctx, { global: false, light: true, project, ...place }, { renderLight: renderLight('0.25.0') });
     assert.equal(result.ok, false, JSON.stringify(place));
     assert.equal(result.error?.code, 'invalid_argument', JSON.stringify(place));
@@ -358,7 +339,7 @@ test('a skills folder that is not one inside the project is refused before anyth
   assert.equal(existsSync(w.home), false, 'not even the global copy');
   assert.equal(existsSync(join(w.userHome, '.agents')), false);
   assert.equal(projectDirOf('.claude\\skills\\'), '.claude/skills');
-  assert.equal(projectDirOf(' .claude/skills/open-artifacts/ '), '.claude/skills');
+  assert.equal(projectDirOf(' .claude/skills/open-handoff/ '), '.claude/skills');
   for (const bad of ['', '.', 'a/./b', '..', 'a//b', 'a b', 'a/b/c/d/e/f/g', 'D:x']) assert.equal(projectDirOf(bad), null, bad);
 });
 
@@ -368,19 +349,19 @@ test('an update keeps the links; update and remove by a link act on its copy; re
   const old = w.withVersion('0.24.0');
   const installed = await installSkill(old, { global: false, light: true, project, links: ['.claude/skills', '.github/skills'] }, { renderLight: renderLight('0.24.0') });
   assert.equal(installed.ok, true, JSON.stringify(installed.error));
-  const path = join(project, '.agents', 'skills', 'open-artifacts');
-  const link = join(project, '.claude', 'skills', 'open-artifacts');
+  const path = join(project, '.agents', 'skills', 'open-handoff');
+  const link = join(project, '.claude', 'skills', 'open-handoff');
   // By the folder that holds the link: the copy is updated, and the links lead to it still.
   const updated = await updateSkill(w.ctx, join(project, '.claude', 'skills'), { renderLight: renderLight('0.25.0') });
   assert.equal(updated.ok, true, JSON.stringify(updated.error));
   assert.equal(updated.skill?.path, path);
   assert.equal(updated.skill?.version, '0.25.0');
   assert.deepEqual(updated.skill?.links, ['.claude/skills', '.github/skills']);
-  assert.ok(readFileSync(join(link, 'SKILL.md'), 'utf8').includes('generated-by: open-artifacts 0.25.0'));
+  assert.ok(readFileSync(join(link, 'SKILL.md'), 'utf8').includes('generated-by: open-handoff 0.25.0'));
   assert.deepEqual(readLedger(w.ctx).skills.find((s) => s.scope === 'project')?.links, ['.claude/skills', '.github/skills']);
   // A link made by hand to the same copy is not one of its links: it is never changed here.
-  linkByHand(path, join(project, '.cursor', 'skills', 'open-artifacts'));
-  assert.equal((await removeSkill(w.ctx, join(project, '.cursor', 'skills', 'open-artifacts'))).error?.code, 'dev_install');
+  linkByHand(path, join(project, '.cursor', 'skills', 'open-handoff'));
+  assert.equal((await removeSkill(w.ctx, join(project, '.cursor', 'skills', 'open-handoff'))).error?.code, 'dev_install');
   assert.deepEqual(skillsReport(w.ctx, []).skills.find((s) => s.scope === 'project')?.links, ['.claude/skills', '.github/skills']);
   // Removed by a link: the copy and its links go; the link made by hand is left, leading nowhere.
   const removed = await removeSkill(w.ctx, link);
@@ -395,7 +376,7 @@ test('removing or undoing a link never deletes what it leads to', () => {
   const w = world();
   const target = join(w.other, 'skill');
   writeJsonAt(join(target, 'vendor', 'runtime.json'), { version: '0.25.0' });
-  const link = join(w.userHome, 'repo', '.claude', 'skills', 'open-artifacts');
+  const link = join(w.userHome, 'repo', '.claude', 'skills', 'open-handoff');
   const made = linkFolder(w.ctx, link, target);
   assert.equal(realpathSync(link), realpathSync(target));
   made.rollback();
@@ -425,9 +406,9 @@ test('agents skill install --project: a whole copy unless --light; --full is sti
   assert.equal(await run('install', '--project', join(w.userHome, 'c'), '--light', '--json'), 0);
   assert.equal(skill().form, 'light');
   assert.deepEqual(asked, [
-    `open-artifacts agents skill install --project ${join(w.userHome, 'a')}`,
-    `open-artifacts agents skill install --project ${join(w.userHome, 'b')}`,
-    `open-artifacts agents skill install --project ${join(w.userHome, 'c')} --light`,
+    `open-handoff agents skill install --project ${join(w.userHome, 'a')}`,
+    `open-handoff agents skill install --project ${join(w.userHome, 'b')}`,
+    `open-handoff agents skill install --project ${join(w.userHome, 'c')} --light`,
   ]);
 });
 
@@ -439,7 +420,7 @@ test('agents skill install takes --link more than once, only with --project', as
     agentsCommand('skill', { args, out: (value) => (printed = value), personOnly: (_act, command) => void asked.push(command), context: () => w.ctx });
   const project = join(w.userHome, 'repo');
   assert.equal(await run('install', '--project', project, '--link', '.claude/skills', '--subdir', '.agents/skills', '--link', '.github/skills', '--json'), 0);
-  assert.deepEqual(asked, [`open-artifacts agents skill install --project ${project} --subdir .agents/skills --link .claude/skills --link .github/skills`]);
+  assert.deepEqual(asked, [`open-handoff agents skill install --project ${project} --subdir .agents/skills --link .claude/skills --link .github/skills`]);
   assert.deepEqual((printed as { skill: { links: string[] } }).skill.links, ['.claude/skills', '.github/skills']);
   await assert.rejects(run('install', '--global', '--link', '.claude/skills'), /--link .*--project/);
   await assert.rejects(run('install', '--global', '--light'), /--light .*--project/);

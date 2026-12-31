@@ -6,7 +6,7 @@
 
 import assert from 'node:assert/strict';
 import { after, afterEach, before, beforeEach, describe, it } from 'node:test';
-import type { ArtifactView, ShareView } from '@openartifactsai/protocol';
+import type { ArtifactView, ShareView } from '@openhandoff/protocol';
 import { cleanGuestName } from '../src/core/app/share.ts';
 import { signInWith } from '../src/core/auth/accounts.ts';
 import { guestCookie } from '../src/core/auth/session.ts';
@@ -15,7 +15,7 @@ import { cookiesSet, makeApp, type TestApp } from './app-fixture.ts';
 
 type Person = { user: UserRecord; cookie: string };
 
-const SHARE = '/api/open-artifacts.artifact.share';
+const SHARE = '/api/open-handoff.artifact.share';
 
 describe('share view and changes', () => {
   let app: TestApp;
@@ -44,7 +44,7 @@ describe('share view and changes', () => {
     const artist = await app.person('Artist');
     const member = 'group:oidc:corp_sso:Design Team';
     await app.catalog.setUserGroups(artist.user.id, 'oidc:corp_sso', ['oidc:corp_sso:Design Team']);
-    const read = () => app.fetch(`/api/open-artifacts.artifact?id=${board.id}`, { cookie: artist.cookie });
+    const read = () => app.fetch(`/api/open-handoff.artifact?id=${board.id}`, { cookie: artist.cookie });
     for (const role of ['viewer', 'editor'] as const) {
       const changed = await change(ada.cookie, { members: { [member]: role } });
       assert.equal(changed.status, 200, await changed.clone().text());
@@ -73,7 +73,7 @@ describe('share view and changes', () => {
       const member = ((await response.json()) as ShareView).cloud?.members.find(m => m.id === id);
       assert.equal(member?.label, label);
       assert.equal(member?.provider, provider);
-      const read = await app.fetch(`/api/open-artifacts.artifact?id=${board.id}`, { cookie: artist.cookie });
+      const read = await app.fetch(`/api/open-handoff.artifact?id=${board.id}`, { cookie: artist.cookie });
       assert.equal(read.status, id === 'group:plugin:teams:role:admin' ? 200 : 404);
       assert.equal((await change(ada.cookie, { members: { [id]: null } })).status, 200);
     }
@@ -175,7 +175,7 @@ describe('share view and changes', () => {
     const audit = await app.catalog.listAudit({ artifactId: board.id });
     assert.ok(audit.some((a) => a.action === 'share.change' && a.actorId === ada.user.id));
     // Vic lost access at once (the change bumped the grants version).
-    assert.equal((await app.fetch(`/api/open-artifacts.artifact?id=${board.id}`, { cookie: vic.cookie })).status, 404);
+    assert.equal((await app.fetch(`/api/open-handoff.artifact?id=${board.id}`, { cookie: vic.cookie })).status, 404);
   });
 
   it('an address invited before someone proved it: the row names them, and a new role changes that grant, not a second one', async () => {
@@ -183,7 +183,7 @@ describe('share view and changes', () => {
     assert.equal(invited.status, 200);
     // Ann signs in proving the address: she reaches the artifact through the address's grant.
     const ann = await app.person('Ann', 'ann@example.com');
-    const read = async () => ((await (await app.fetch(`/api/open-artifacts.artifact?id=${board.id}`, { cookie: ann.cookie })).json()) as ArtifactView).role;
+    const read = async () => ((await (await app.fetch(`/api/open-handoff.artifact?id=${board.id}`, { cookie: ann.cookie })).json()) as ArtifactView).role;
     assert.equal(await read(), 'commenter');
     const row = (await view(ada.cookie)).cloud!.members.find((m) => m.id === 'email:ann@example.com');
     assert.equal(row?.label, 'Ann');
@@ -198,7 +198,7 @@ describe('share view and changes', () => {
     assert.equal((await view(eve.cookie)).cloud!.members.some((m) => m.id === 'email:ann@example.com'), false);
     // Removed through the row: she has no access.
     assert.equal((await change(ada.cookie, { members: { 'email:ann@example.com': null } })).status, 200);
-    assert.equal((await app.fetch(`/api/open-artifacts.artifact?id=${board.id}`, { cookie: ann.cookie })).status, 404);
+    assert.equal((await app.fetch(`/api/open-handoff.artifact?id=${board.id}`, { cookie: ann.cookie })).status, 404);
   });
 
   it('a person with a grant of their own, added again by address: that grant changes', async () => {
@@ -232,14 +232,14 @@ describe('share view and changes', () => {
       // Nothing of a refused change applied; the old domain share is still listed, but gives Kim nothing.
       let members = (((await (await site.fetch(`${SHARE}?id=${art.id}`, { cookie: owner.cookie })).json()) as ShareView).cloud!.members).map((m) => m.id);
       assert.deepEqual(members, ['domain:acme.org']);
-      assert.equal((await site.fetch(`/api/open-artifacts.artifact?id=${art.id}`, { cookie: kim.cookie })).status, 404);
+      assert.equal((await site.fetch(`/api/open-handoff.artifact?id=${art.id}`, { cookie: kim.cookie })).status, 404);
       // Nor can it be given another role; it can be removed, and an email share still works.
       assert.equal((await send({ members: { 'domain:acme.org': 'viewer' } })).status, 403);
       const done = await send({ members: { 'domain:acme.org': null, 'email:kim@acme.org': 'commenter' } });
       assert.equal(done.status, 200);
       members = ((await done.json()) as ShareView).cloud!.members.map((m) => m.id);
       assert.deepEqual(members, [`user:${kim.user.id}`]);
-      assert.equal((await site.fetch(`/api/open-artifacts.artifact?id=${art.id}`, { cookie: kim.cookie })).status, 200);
+      assert.equal((await site.fetch(`/api/open-handoff.artifact?id=${art.id}`, { cookie: kim.cookie })).status, 200);
     } finally {
       await site.close();
     }
@@ -250,7 +250,7 @@ describe('share view and changes', () => {
       const kim = await open.person('Kim', 'kim@acme.org');
       const art = await open.artifact(owner.user);
       await open.catalog.upsertGrant({ artifactId: art.id, subjectKind: 'domain', subject: 'acme.org', role: 'editor', createdBy: owner.user.id });
-      assert.equal((await open.fetch(`/api/open-artifacts.artifact?id=${art.id}`, { cookie: kim.cookie })).status, 200);
+      assert.equal((await open.fetch(`/api/open-handoff.artifact?id=${art.id}`, { cookie: kim.cookie })).status, 200);
     } finally {
       await open.close();
     }
@@ -401,14 +401,14 @@ describe('share links', () => {
     const guests = await app.catalog.listGuests(board.id);
     assert.equal(guests.length, 1);
     assert.equal(guests[0]!.name, 'bGus/b the guest');
-    assert.equal((await (await app.fetch(`/api/open-artifacts.artifact?id=${board.id}`, { cookie })).json() as ArtifactView).role, 'commenter');
+    assert.equal((await (await app.fetch(`/api/open-handoff.artifact?id=${board.id}`, { cookie })).json() as ArtifactView).role, 'commenter');
     // Back through the link: straight in.
     const again = await app.fetch(`/s/${tokens.commenter}`, { cookie });
     assert.equal(again.status, 303);
     // Through another link: the form (a different role is a different join).
     assert.equal((await app.fetch(`/s/${tokens.viewer}`, { cookie })).status, 200);
     const other = await app.artifact(ada.user, { generalAccess: 'link' });
-    assert.equal((await app.fetch(`/api/open-artifacts.artifact?id=${other.id}`, { cookie })).status, 401);
+    assert.equal((await app.fetch(`/api/open-handoff.artifact?id=${other.id}`, { cookie })).status, 401);
   });
 
   // #212: kept on a phone's home screen from the name form, a design's preview opens as an app of its own. The script
@@ -436,7 +436,7 @@ describe('share links', () => {
     assert.deepEqual(response.headers.getSetCookie(), []);
     assert.equal((await app.fetch(`/s/${tokens.commenter}`, { cookie: sam.cookie })).status, 303);
     assert.equal((await app.catalog.listUserGuests(sam.user.id, board.id)).length, 1);
-    const list = ((await (await app.fetch('/api/open-artifacts.artifacts', { cookie: sam.cookie })).json()) as { artifacts: ArtifactView[] }).artifacts;
+    const list = ((await (await app.fetch('/api/open-handoff.artifacts', { cookie: sam.cookie })).json()) as { artifacts: ArtifactView[] }).artifacts;
     assert.equal(list.find((a) => a.id === board.id)?.role, 'commenter');
     assert.ok(app.heard['access-changed'].some((e) => e.id === board.id));
     // The share panel shows them as a guest with their user ref.
@@ -493,16 +493,16 @@ describe('share links', () => {
     const joined = await join(tokens.commenter, 'Gus');
     const cookie = Object.entries(cookiesSet(joined)).map(([k, v]) => `${k}=${v}`).join('; ');
     await app.fetch(`/s/${tokens.commenter}`, { cookie: sam.cookie });
-    assert.equal((await app.fetch(`/api/open-artifacts.artifact?id=${board.id}`, { cookie })).status, 200);
+    assert.equal((await app.fetch(`/api/open-handoff.artifact?id=${board.id}`, { cookie })).status, 200);
     assert.equal((await app.fetch(SHARE, { cookie: ada.cookie, body: { id: board.id, access: 'restricted' } })).status, 200);
     // The guest still is who they were (their row stays), but they reach nothing.
-    assert.equal((await app.fetch(`/api/open-artifacts.artifact?id=${board.id}`, { cookie })).status, 404);
+    assert.equal((await app.fetch(`/api/open-handoff.artifact?id=${board.id}`, { cookie })).status, 404);
     assert.equal((await app.fetch(`/a/${board.id}`, { cookie })).status, 403);
-    assert.equal((await app.fetch(`/api/open-artifacts.artifact?id=${board.id}`, { cookie: sam.cookie })).status, 404);
-    const list = ((await (await app.fetch('/api/open-artifacts.artifacts', { cookie: sam.cookie })).json()) as { artifacts: ArtifactView[] }).artifacts;
+    assert.equal((await app.fetch(`/api/open-handoff.artifact?id=${board.id}`, { cookie: sam.cookie })).status, 404);
+    const list = ((await (await app.fetch('/api/open-handoff.artifacts', { cookie: sam.cookie })).json()) as { artifacts: ArtifactView[] }).artifacts;
     assert.ok(!list.some((a) => a.id === board.id));
     assert.equal((await app.fetch(SHARE, { cookie: ada.cookie, body: { id: board.id, access: 'link' } })).status, 200);
-    assert.equal((await app.fetch(`/api/open-artifacts.artifact?id=${board.id}`, { cookie: sam.cookie })).status, 200);
+    assert.equal((await app.fetch(`/api/open-handoff.artifact?id=${board.id}`, { cookie: sam.cookie })).status, 200);
   });
 
   it('a reset drops both kinds of guest at once', async () => {
@@ -510,9 +510,9 @@ describe('share links', () => {
     const cookie = Object.entries(cookiesSet(joined)).map(([k, v]) => `${k}=${v}`).join('; ');
     await app.fetch(`/s/${tokens.commenter}`, { cookie: sam.cookie });
     assert.equal((await app.fetch(SHARE, { cookie: ada.cookie, body: { id: board.id, reset: 'commenter' } })).status, 200);
-    assert.equal((await app.fetch(`/api/open-artifacts.artifact?id=${board.id}`, { cookie })).status, 401);
+    assert.equal((await app.fetch(`/api/open-handoff.artifact?id=${board.id}`, { cookie })).status, 401);
     assert.equal((await app.fetch(`/a/${board.id}`, { cookie })).status, 303);
-    assert.equal((await app.fetch(`/api/open-artifacts.artifact?id=${board.id}`, { cookie: sam.cookie })).status, 404);
+    assert.equal((await app.fetch(`/api/open-handoff.artifact?id=${board.id}`, { cookie: sam.cookie })).status, 404);
     assert.equal((await app.fetch(`/s/${tokens.commenter}`)).status, 404, 'the old address is dead');
   });
 

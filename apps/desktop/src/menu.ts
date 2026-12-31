@@ -38,7 +38,7 @@ export interface MenuSnapshot {
  * `enabled(name)` says whether a command can run now (no artifact in front: Show in Finder, Move Files To…, Close Tab and
  * Reload are greyed out); the menu is built again when that changes (`menuKey`), and when the types change.
  */
-import { BUILTIN_START, builtinStartOf } from '@openartifactsai/protocol';
+import { BUILTIN_START, builtinStartOf } from '@openhandoff/protocol';
 import { typeName } from '../renderer/src/words.ts';
 
 const order = (list: readonly string[]) => (a: MenuType, b: MenuType) => {
@@ -123,7 +123,7 @@ export function menuTemplate({
   types = [],
   run,
   enabled = () => true,
-  appName = 'Open Artifacts',
+  appName = 'Open Handoff',
   platform = process.platform,
 }: MenuOptions): DesktopMenuItem[] {
   const command = commandMaker(run, enabled);

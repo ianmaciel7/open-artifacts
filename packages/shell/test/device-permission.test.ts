@@ -1,7 +1,7 @@
 /** What the Shell decides about a page's devices, and where it keeps it. */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { DeviceConsentUnit, DeviceStates } from '@openartifactsai/protocol';
+import type { DeviceConsentUnit, DeviceStates } from '@openhandoff/protocol';
 import { browserDeviceConsent, daemonDeviceConsent, deviceConsentOf, memoryDeviceConsent } from '../src/lib/device-consent.ts';
 import { COOLDOWN_MS, SETTLE_MS, createDevicePermissions, type DeviceAnswer, type DeviceRow, type DevicePermissionsOptions } from '../src/shell/device-permission.ts';
 

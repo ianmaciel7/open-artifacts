@@ -9,7 +9,7 @@
 import { videoFlags } from '../host/flags.ts';
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { create } from 'zustand';
-import { TIMELINE_SETTINGS, TOOLBAR_SETTINGS } from '@openartifactsai/motion-core';
+import { TIMELINE_SETTINGS, TOOLBAR_SETTINGS } from '@openhandoff/motion-core';
 
 export type StripForm = 'full' | 'low' | 'plain';
 

@@ -1,7 +1,7 @@
-# An app that carries Open Artifacts
+# An app that carries Open Handoff
 
-My App offers Open Artifacts as a part of its own product. It has an Open Artifacts home of its own, offers two of the
-built-in types, brings its own templates, and has its own page for them. The person never sees the Open Artifacts home
+My App offers Open Handoff as a part of its own product. It has an Open Handoff home of its own, offers two of the
+built-in types, brings its own templates, and has its own page for them. The person never sees the Open Handoff home
 page. The agent is a scripted stand-in: a real app has its model there.
 
 ```bash
@@ -9,7 +9,7 @@ node examples/host-app/main.mjs [--data <folder>] [--port <port>]
 ```
 
 It needs Node 22.18 or later, the repository's dependencies (`npm install` at the root) and a runtime to start: the
-installed `@openartifactsai/cli` package, or in this repository the built skill (`npm run build`, then
+installed `@openhandoff/cli` package, or in this repository the built skill (`npm run build`, then
 `node scripts/build-skill.mjs`). Everything it keeps is in the data folder (default `.my-app`).
 
 Open the address it prints, and try:
@@ -36,4 +36,4 @@ It uses the agent, tools and wake modules of [`harness-node`](../harness-node/RE
 `node --test examples/host-app/host-app.test.mjs` runs it against a real daemon (part of `npm test`), and
 `e2e/host-app.test.mjs` runs its page in Chrome.
 
-The guide is [Carry Open Artifacts as part of your app](../../docs/integrating/host-app.md).
+The guide is [Carry Open Handoff as part of your app](../../docs/integrating/host-app.md).

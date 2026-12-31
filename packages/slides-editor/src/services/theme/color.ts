@@ -5,7 +5,7 @@
  * colour keeps its alpha).
  */
 
-import { contrastRatio, rgbaToHex, toRgba, type Rgba } from '@openartifactsai/slides-core';
+import { contrastRatio, rgbaToHex, toRgba, type Rgba } from '@openhandoff/slides-core';
 import { readableShade, rgbaToOklch } from '../../lib/colorspace.ts';
 
 /** `#rrggbb` of any subset colour, or null (transparent and unknown values included). */

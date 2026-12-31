@@ -160,7 +160,7 @@ describe('whenProcessGone', () => {
       writeFileSync(join(type, 'index.html'), '<script>\n// artifact.json\n({ "name": "gone", "title": "Gone" })\n</script>\n');
       const script = `import { serve } from ${JSON.stringify(new URL('../src/serve.ts', import.meta.url).href)}; await serve({ type: 'gone', mountSite: () => { throw new Error('none'); } });`;
       const server = spawn(process.execPath, ['--input-type=module', '-e', script], {
-        env: { ...process.env, OPEN_ARTIFACTS_PORT: '0', OPEN_ARTIFACTS_TYPE_DIR: type, OPEN_ARTIFACTS_DAEMON_PID: String(daemon.pid) },
+        env: { ...process.env, OPEN_HANDOFF_PORT: '0', OPEN_HANDOFF_TYPE_DIR: type, OPEN_HANDOFF_DAEMON_PID: String(daemon.pid) },
         stdio: ['ignore', 'pipe', 'inherit'],
       });
       server.stdout!.setEncoding('utf8');

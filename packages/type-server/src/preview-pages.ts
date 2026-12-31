@@ -11,14 +11,14 @@
  */
 import {
   boardsOnPage, normalizeCanvas, parseCanvas, readingOrder, type Canvas,
-} from '@openartifactsai/design-core';
+} from '@openhandoff/design-core';
 import {
   FILM_SCRIPT_PATH, MODULES_COLLECTION, RECUT_MODULE, buildClock, filmScenesText, filmSeconds, goneSceneIds, moduleDocumentPath,
   momentFragment, parseRecutRecord, parseScenesFile, partRecut, splitScenes, trimSpan, trimmedLength,
   type ClockPartInput, type JsonObject,
-} from '@openartifactsai/motion-core';
-import { BOARD_COLLECTIONS, boardPages, composeBoard, parseBoardContent, type DocumentMap } from '@openartifactsai/whiteboard-core';
-import type { SnapshotRequest } from '@openartifactsai/server-sdk/snapshot';
+} from '@openhandoff/motion-core';
+import { BOARD_COLLECTIONS, boardPages, composeBoard, parseBoardContent, type DocumentMap } from '@openhandoff/whiteboard-core';
+import type { SnapshotRequest } from '@openhandoff/server-sdk/snapshot';
 import type { DbHost } from './db-host.ts';
 import type { DocStore } from './docs/store.ts';
 import { HttpError } from './http.ts';

@@ -1,6 +1,6 @@
-import { announce } from '@openartifactsai/editor-kit';
-import { ChromeButton, ChromeMenu, ChromeMenuItem, ChromeMenuLabel, ChromeMenuSeparator, ChromeSubmenu } from '@openartifactsai/editor-kit/react';
-import { uiFormat, uiText } from '@openartifactsai/ui/language';
+import { announce } from '@openhandoff/editor-kit';
+import { ChromeButton, ChromeMenu, ChromeMenuItem, ChromeMenuLabel, ChromeMenuSeparator, ChromeSubmenu } from '@openhandoff/editor-kit/react';
+import { uiFormat, uiText } from '@openhandoff/ui/language';
 import { BookOpenCheck, Sparkles } from 'lucide-react';
 import { TextSelection } from 'prosemirror-state';
 import { type ReactNode } from 'react';

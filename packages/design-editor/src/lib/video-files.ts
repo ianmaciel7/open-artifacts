@@ -6,7 +6,7 @@
  */
 
 import { uiText } from '../i18n/locale.ts';
-import { shrinkFailureMessage } from '@openartifactsai/editor-kit/video-shrink';
+import { shrinkFailureMessage } from '@openhandoff/editor-kit/video-shrink';
 
 /** How long reading a video's size and length may take. */
 export const VIDEO_READ_MS = 6000;

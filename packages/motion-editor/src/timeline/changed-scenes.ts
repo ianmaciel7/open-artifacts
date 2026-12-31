@@ -5,7 +5,7 @@
  */
 
 import { create } from 'zustand';
-import type { ClockPart } from '@openartifactsai/motion-core';
+import type { ClockPart } from '@openhandoff/motion-core';
 import type { FilmEngine } from '../engine/film-engine.ts';
 import { stillRevisions } from '../engine/still-revisions.ts';
 import { useFilm } from '../stores/film.ts';

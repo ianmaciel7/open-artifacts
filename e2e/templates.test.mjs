@@ -1,7 +1,7 @@
 // What someone else's templates make, in Chrome: a daemon from source (its own process, with its own temporary home, types
 // folders, home workspace and port) with two templates installed from their folders. An artifact made with the one on
 // Slides opens in the slides editor with the starter's slides. A page made with the one on Page, which declares one
-// origin, runs restricted: Chrome stops it (Content-Security-Policy) from reaching another origin; once `open-artifacts
+// origin, runs restricted: Chrome stops it (Content-Security-Policy) from reaching another origin; once `open-handoff
 // unrestrict` has lifted that, the page reaches out as the person's own pages do.
 //
 // The command line (`types new --base`, `check --for-share`, `pack`, `install`, `unrestrict`), and what the artifact's
@@ -20,7 +20,7 @@ import { findChrome, launch } from './lib/browser.mjs';
 import { browserOff, removeTmp, repoRoot, tmpDir } from './lib/target.mjs';
 
 const T = { timeout: 120000 };
-const BIN = path.join(repoRoot, 'packages', 'daemon', 'src', 'bin', 'open-artifacts.ts');
+const BIN = path.join(repoRoot, 'packages', 'daemon', 'src', 'bin', 'open-handoff.ts');
 const DECK = path.join(repoRoot, 'test-artifacts', 'slides', 'locks');
 const IN_PAGE = "location.hostname.endsWith('.frame.localhost')";
 const DECLARED = 'https://declared.invalid';
@@ -53,21 +53,21 @@ async function computer(root, agentVariables) {
   fs.writeFileSync(path.join(c.home, 'settings.json'), JSON.stringify({ homeWorkspace: c.workspace }));
   c.port = await freePort();
   const env = { ...process.env };
-  for (const name of ['NODE_TEST_CONTEXT', 'NODE_OPTIONS', 'OPEN_ARTIFACTS_EXTRA_TYPES', 'OPEN_ARTIFACTS_SHELL_DIR', 'OPEN_ARTIFACTS_HOME_DIR', 'OPEN_ARTIFACTS_REMOTE', 'OPEN_ARTIFACTS_REMOTE_TOKEN', 'OPEN_ARTIFACTS_HARNESS', 'OPEN_ARTIFACTS_SESSION', 'OPEN_ARTIFACTS_TRUST_PROJECTS', ...agentVariables]) delete env[name];
+  for (const name of ['NODE_TEST_CONTEXT', 'NODE_OPTIONS', 'OPEN_HANDOFF_EXTRA_TYPES', 'OPEN_HANDOFF_SHELL_DIR', 'OPEN_HANDOFF_HOME_DIR', 'OPEN_HANDOFF_REMOTE', 'OPEN_HANDOFF_REMOTE_TOKEN', 'OPEN_HANDOFF_HARNESS', 'OPEN_HANDOFF_SESSION', 'OPEN_HANDOFF_TRUST_PROJECTS', ...agentVariables]) delete env[name];
   Object.assign(env, {
-    OPEN_ARTIFACTS_HOME: c.home,
-    OPEN_ARTIFACTS_USER_TYPES: c.types,
-    OPEN_ARTIFACTS_INSTALLED_TYPES: c.installed,
-    OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(root, 'servers'),
-    OPEN_ARTIFACTS_PORT: String(c.port),
-    OPEN_ARTIFACTS_IDLE_MS: '0',
-    OPEN_ARTIFACTS_BROWSER: 'none',
+    OPEN_HANDOFF_HOME: c.home,
+    OPEN_HANDOFF_USER_TYPES: c.types,
+    OPEN_HANDOFF_INSTALLED_TYPES: c.installed,
+    OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(root, 'servers'),
+    OPEN_HANDOFF_PORT: String(c.port),
+    OPEN_HANDOFF_IDLE_MS: '0',
+    OPEN_HANDOFF_BROWSER: 'none',
   });
   c.env = env;
   return c;
 }
 
-/** Starts `c`'s daemon (`open-artifacts daemon run`) and waits for its daemon.json. */
+/** Starts `c`'s daemon (`open-handoff daemon run`) and waits for its daemon.json. */
 async function startDaemon(c) {
   c.child = spawn(process.execPath, [BIN, 'daemon', 'run', '--port', String(c.port)], { cwd: c.cwd, env: c.env, stdio: ['ignore', 'ignore', 'pipe'] });
   let stderr = '';
@@ -76,7 +76,7 @@ async function startDaemon(c) {
   for (;;) {
     try {
       c.state = JSON.parse(fs.readFileSync(path.join(c.home, 'daemon.json'), 'utf8'));
-      const r = await fetch(`${c.state.url}/api/open-artifacts.types`, { headers: { Authorization: `Bearer ${c.state.token}` } });
+      const r = await fetch(`${c.state.url}/api/open-handoff.types`, { headers: { Authorization: `Bearer ${c.state.token}` } });
       if (r.ok) return;
     } catch {}
     if (c.child.exitCode !== null || Date.now() > end) throw new Error(`the daemon of ${c.root} did not start: ${stderr}`);
@@ -93,10 +93,10 @@ function stopDaemon(c) {
   });
 }
 
-/** `open-artifacts …` from source as the person of `c`; it has to work. */
+/** `open-handoff …` from source as the person of `c`; it has to work. */
 const cli = (c, ...args) => promisify(execFile)(process.execPath, [BIN, ...args], { cwd: c.cwd, env: c.env, timeout: 90000 });
 const call = async (c, name, body) => {
-  const r = await fetch(`${c.state.url}/api/open-artifacts.${name}`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${c.state.token}` }, body: JSON.stringify(body) });
+  const r = await fetch(`${c.state.url}/api/open-handoff.${name}`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${c.state.token}` }, body: JSON.stringify(body) });
   return r.json();
 };
 const tool = async (c, args) => {
@@ -108,7 +108,7 @@ const tool = async (c, args) => {
 /** A template at `dir`: its manifest, its SKILL.md and an empty starter/. */
 function writeTemplate(dir, { slug, name, base, ...extra }) {
   fs.mkdirSync(path.join(dir, 'starter'), { recursive: true });
-  fs.writeFileSync(path.join(dir, 'artifact-type.json'), JSON.stringify({ slug, uid: randomUUID(), name, title: name, description: `${name}, a template.`, version: '0.1.0', skill: 'SKILL.md', base, intents: [slug], engines: { openArtifacts: '>=1' }, ...extra }));
+  fs.writeFileSync(path.join(dir, 'artifact-type.json'), JSON.stringify({ slug, uid: randomUUID(), name, title: name, description: `${name}, a template.`, version: '0.1.0', skill: 'SKILL.md', base, intents: [slug], engines: { openHandoff: '>=1' }, ...extra }));
   fs.writeFileSync(path.join(dir, 'SKILL.md'), `---\nname: ${slug}\ndescription: ${name}, a template.\n---\n\n# ${name}\n`);
 }
 
@@ -133,7 +133,7 @@ describe("what someone else's templates make", { skip: skip() }, () => {
     writeTemplate(path.join(shared, 'deck-kit'), { slug: 'deck-kit', name: 'Deck kit', base: 'slides' });
     // Opening the fixture locally can leave editor history and a library marker beside the deck.
     fs.cpSync(path.join(DECK, 'project'), path.join(shared, 'deck-kit', 'starter', 'project'), { recursive: true });
-    writeTemplate(path.join(shared, 'page-kit'), { slug: 'page-kit', name: 'Page kit', base: 'page', openArtifacts: { network: [DECLARED], capabilities: ['db'] } });
+    writeTemplate(path.join(shared, 'page-kit'), { slug: 'page-kit', name: 'Page kit', base: 'page', openHandoff: { network: [DECLARED], capabilities: ['db'] } });
     fs.writeFileSync(path.join(shared, 'page-kit', 'starter', 'index.html'), '<!doctype html><html><head><meta charset="utf-8"><title>Kit page</title></head><body><p id="kit">kit</p></body></html>\n');
     await startDaemon(ctx.c);
     for (const id of ['deck-kit', 'page-kit']) await cli(ctx.c, 'types', 'install', path.join(shared, id), '--yes');
@@ -147,20 +147,20 @@ describe("what someone else's templates make", { skip: skip() }, () => {
   });
 
   it("an artifact made with the template on Slides opens in the slides editor with the starter's slides", T, async () => {
-    const made = await tool(ctx.c, { action: 'publish', type_url: 'open-artifacts://type/deck-kit', title: 'Q3 review', open: 'never' });
+    const made = await tool(ctx.c, { action: 'publish', type_url: 'open-handoff://type/deck-kit', title: 'Q3 review', open: 'never' });
     // The Shell opens it in the slides editor, with the starter's two slides.
-    const rail = '[data-open-artifacts-thumbs] [data-slide-index]';
+    const rail = '[data-open-handoff-thumbs] [data-slide-index]';
     const page = await ctx.browser.load(`${ctx.c.state.url}/a/${idOf(made.url)}`, { ready: `document.querySelectorAll('${rail}').length === 2`, timeout: 45000, ignore: [/favicon\.ico/] });
     try {
       assert.deepEqual(page.problems, []);
-      assert.ok(await page.waitFor(`document.querySelector('[data-open-artifacts-mode="edit"][data-open-artifacts-slide="elements"]')`, 10000), 'the first slide on the stage');
+      assert.ok(await page.waitFor(`document.querySelector('[data-open-handoff-mode="edit"][data-open-handoff-slide="elements"]')`, 10000), 'the first slide on the stage');
     } finally {
       await page.close();
     }
   });
 
   it("a page made with someone else's page template reaches only its origin until the person lifts it", T, async () => {
-    const made = await tool(ctx.c, { action: 'publish', type_url: 'open-artifacts://type/page-kit', title: 'Kit page', open: 'never' });
+    const made = await tool(ctx.c, { action: 'publish', type_url: 'open-handoff://type/page-kit', title: 'Kit page', open: 'never' });
     const id = idOf(made.url);
 
     const probe = async () => {

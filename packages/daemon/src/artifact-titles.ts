@@ -1,8 +1,8 @@
 /** A name chosen in the library, and the title a type reports when its content changes. */
 import { readFileSync, readdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
-import { OpenArtifactsError, TYPE_SERVER_ROUTES, parseTitleFrom, titleInFile, type ArtifactRecord } from '@openartifactsai/protocol';
-import { WorkspaceDirectory } from '@openartifactsai/protocol/workspace-files';
+import { OpenHandoffError, TYPE_SERVER_ROUTES, parseTitleFrom, titleInFile, type ArtifactRecord } from '@openhandoff/protocol';
+import { WorkspaceDirectory } from '@openhandoff/protocol/workspace-files';
 import type { LinkHub } from './link.ts';
 import { files, readJson, writeJson } from './paths.ts';
 import { newerReleaseError, releaseView } from './release-guard.ts';
@@ -69,8 +69,8 @@ export class ArtifactTitles {
   /** Keep each artifact's file write and its library update together, including when the server starts on demand. */
   async rename(id: string, name: string): Promise<void> {
     const title = typeof name === 'string' && name.trim();
-    if (!title) throw new OpenArtifactsError('invalid_argument', 'Enter an artifact name.', { status: 400 });
-    if (title.length > 200) throw new OpenArtifactsError('invalid_argument', 'The title is too long.', { status: 400 });
+    if (!title) throw new OpenHandoffError('invalid_argument', 'Enter an artifact name.', { status: 400 });
+    if (title.length > 200) throw new OpenHandoffError('invalid_argument', 'The title is too long.', { status: 400 });
     const previous = this.writing.get(id) ?? Promise.resolve();
     const next = previous.catch(() => {}).then(() => this.save(this.services.store.require(id), title));
     this.writing.set(id, next);
@@ -87,7 +87,7 @@ export class ArtifactTitles {
     if (isEditedOnSite(record)) return link.rename(record, title);
     const type = typeOf(record);
     if (!type && BUILTIN_TYPE_IDS.includes(record.type)) {
-      throw new OpenArtifactsError('type_missing', `The type ${record.type} is not installed.`);
+      throw new OpenHandoffError('type_missing', `The type ${record.type} is not installed.`);
     }
     const mismatch = typeMismatch(record, type);
     if (mismatch) throw mismatch;
@@ -102,10 +102,10 @@ export class ArtifactTitles {
     const release = releaseView(record, type.version);
     if (release.read_only) {
       const problem = newerReleaseError(record, release.type_release!, release.type_version!);
-      throw new OpenArtifactsError(problem.code, problem.message, { status: 403, fix: problem.fix });
+      throw new OpenHandoffError(problem.code, problem.message, { status: 403, fix: problem.fix });
     }
     const marker = type.titleFrom && parseTitleFrom(type.titleFrom);
-    if (!marker) throw new OpenArtifactsError('unsupported', 'This editor cannot save an artifact name.');
+    if (!marker) throw new OpenHandoffError('unsupported', 'This editor cannot save an artifact name.');
     // The file and library are separate atomic writes. A restart in between can finish just the library update.
     const pending = store.fileOf(id) + '.rename';
     writeJson(pending, { previous: record.title, title } satisfies RenameIntent, 0o600);
@@ -123,7 +123,7 @@ export class ArtifactTitles {
         (current.title !== record.title && current.title !== title) ||
         contentTitle(new WorkspaceDirectory(store.authorizedRoot(current)), type.titleFrom) !== title) {
       rmSync(pending, { force: true });
-      throw new OpenArtifactsError('conflict', 'The title changed while the artifact was being renamed. Try again.', { status: 409 });
+      throw new OpenHandoffError('conflict', 'The title changed while the artifact was being renamed. Try again.', { status: 409 });
     }
     const at = new Date().toISOString();
     store.update(id, {

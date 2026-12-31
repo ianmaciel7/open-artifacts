@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync, readFileSync, utimesSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
-import type { ArtifactView, DaemonState, HarnessStart, HarnessesResponse, SessionModelsResult, StartSessionResult } from '@openartifactsai/protocol';
+import type { ArtifactView, DaemonState, HarnessStart, HarnessesResponse, SessionModelsResult, StartSessionResult } from '@openhandoff/protocol';
 import { readDaemon } from '../src/client.ts';
 import { startDaemon, type Daemon } from '../src/daemon.ts';
 import { addUserProfile, sanitizeAdapterProfile, shippedProfilesDir, startOf, validStart } from '../src/harness-profiles.ts';
@@ -32,18 +32,18 @@ import {
 // The profiles that ship, read before the daemon below is pointed at this test's own.
 const SHIPPED = shippedProfilesDir();
 const shippedStart = (): HarnessStart => {
-  process.env.OPEN_ARTIFACTS_HARNESS_PROFILES = SHIPPED;
+  process.env.OPEN_HANDOFF_HARNESS_PROFILES = SHIPPED;
   try {
     return startOf('antigravity')!;
   } finally {
-    process.env.OPEN_ARTIFACTS_HARNESS_PROFILES = profiles;
+    process.env.OPEN_HANDOFF_HARNESS_PROFILES = profiles;
   }
 };
 
 // ---- a fake app: a profile whose start is a script that records its arguments and prints a session id ----
 
-const profiles = tempDir('open-artifacts-start-profiles-');
-const scripts = tempDir('open-artifacts-start-scripts-');
+const profiles = tempDir('open-handoff-start-profiles-');
+const scripts = tempDir('open-handoff-start-scripts-');
 const record = join(scripts, 'ran.json');
 const script = join(scripts, 'fake-app.mjs');
 writeFileSync(
@@ -70,7 +70,7 @@ writeFileSync(
   join(profiles, 'sleeping.json'),
   JSON.stringify({ name: 'sleeping', title: 'Sleeping', start: { ...fakeStart, envFile: { dir: join(scripts, 'no-hub'), pattern: '^hub\\.json$', pid: 'pid' }, env: { FAKE_APP_TOKEN: '${file.token}' } } }),
 );
-process.env.OPEN_ARTIFACTS_HARNESS_PROFILES = profiles;
+process.env.OPEN_HANDOFF_HARNESS_PROFILES = profiles;
 
 const ran = (): { args: string[]; token: string | null } => JSON.parse(readFileSync(record, 'utf8'));
 
@@ -154,36 +154,36 @@ test('profileStarters: an app is offered while its program is found and its app 
   assert.equal(profileStarterHarness('c12'), null);
 });
 
-test('OPEN_ARTIFACTS_APP_HOME: an Antigravity running in the person\'s home is neither offered nor woken while the variable names a folder without it', () => {
+test('OPEN_HANDOFF_APP_HOME: an Antigravity running in the person\'s home is neither offered nor woken while the variable names a folder without it', () => {
   // The person's home, where Antigravity runs: its command line, and the hub file of a live process.
-  const person = tempDir('open-artifacts-person-home-');
+  const person = tempDir('open-handoff-person-home-');
   const antigravity = join(person, '.gemini', 'antigravity');
   mkdirSync(join(antigravity, 'bin'), { recursive: true });
   writeFileSync(join(antigravity, 'bin', 'agentapi'), '');
   mkdirSync(join(antigravity, 'daemon'), { recursive: true });
   writeFileSync(join(antigravity, 'daemon', 'hub_1.json'), JSON.stringify({ pid: process.pid, httpPort: 1, csrfToken: 'tok' }));
   // What the tests point the variable at: a folder with no app in it.
-  const empty = tempDir('open-artifacts-app-home-');
-  const names = ['HOME', 'USERPROFILE', 'OPEN_ARTIFACTS_APP_HOME', 'OPEN_ARTIFACTS_ANTIGRAVITY_AGENTAPI', 'OPEN_ARTIFACTS_HARNESS_PROFILES'] as const;
+  const empty = tempDir('open-handoff-app-home-');
+  const names = ['HOME', 'USERPROFILE', 'OPEN_HANDOFF_APP_HOME', 'OPEN_HANDOFF_ANTIGRAVITY_AGENTAPI', 'OPEN_HANDOFF_HARNESS_PROFILES'] as const;
   const saved = Object.fromEntries(names.map((name) => [name, process.env[name]]));
   const offered = (): string[] => profileStarters(new Set(), { harnesses: () => ['antigravity'] }).map((s) => s.id);
   try {
     // os.homedir() reads HOME (USERPROFILE on Windows): this is the person's home now. The shipped profile.
     process.env.HOME = process.env.USERPROFILE = person;
-    process.env.OPEN_ARTIFACTS_HARNESS_PROFILES = SHIPPED;
-    delete process.env.OPEN_ARTIFACTS_ANTIGRAVITY_AGENTAPI;
+    process.env.OPEN_HANDOFF_HARNESS_PROFILES = SHIPPED;
+    delete process.env.OPEN_HANDOFF_ANTIGRAVITY_AGENTAPI;
     // Not set: `~/` is the person's home, so the running app is offered and its sessions can be woken.
-    delete process.env.OPEN_ARTIFACTS_APP_HOME;
+    delete process.env.OPEN_HANDOFF_APP_HOME;
     assert.equal(appHome(), person);
     assert.deepEqual(offered(), ['profile:antigravity']);
     assert.equal(nudgeReady('antigravity'), true);
     // Set: `~/` is that folder, and nothing of the person's home is looked at, wherever else the app is installed.
-    process.env.OPEN_ARTIFACTS_APP_HOME = empty;
+    process.env.OPEN_HANDOFF_APP_HOME = empty;
     assert.equal(appHome(), empty);
     assert.deepEqual(offered(), []);
     assert.equal(nudgeReady('antigravity'), false);
     // A test that needs the app gives it a home of its own.
-    process.env.OPEN_ARTIFACTS_APP_HOME = person;
+    process.env.OPEN_HANDOFF_APP_HOME = person;
     process.env.HOME = process.env.USERPROFILE = empty;
     assert.deepEqual(offered(), ['profile:antigravity']);
   } finally {
@@ -274,7 +274,7 @@ test('pathValues and modelsFromAnswer: ids in order, each once, plain words; lab
 });
 
 test('profileSessionModels and startProfileSession: the running app\'s models, asked once a minute; the profile\'s when it does not answer', async () => {
-  const hubs = tempDir('open-artifacts-start-hubs-');
+  const hubs = tempDir('open-handoff-start-hubs-');
   let calls: Array<{ method: string; url: string; token: string | null; body: string }> = [];
   let status = 200;
   const server: Server = createServer((req, res) => {
@@ -326,7 +326,7 @@ test('profileSessionModels and startProfileSession: the running app\'s models, a
 
     // A stale hub file with a recycled PID (older mtime, dead port) does not shadow a newer live hub file, and a
     // newer unreachable hub falls through to an older live one.
-    const multiHubs = tempDir('open-artifacts-start-multi-hubs-');
+    const multiHubs = tempDir('open-handoff-start-multi-hubs-');
     writeFileSync(join(multiHubs, 'hub_1.json'), JSON.stringify({ pid: process.pid, httpPort: 1, token: 'stale' }));
     writeFileSync(join(multiHubs, 'hub_2.json'), JSON.stringify({ pid: process.pid, httpPort: port, token: 'secret' }));
     utimesSync(join(multiHubs, 'hub_1.json'), 1_750_000_000, 1_750_000_000);
@@ -355,21 +355,21 @@ test('a start is the person\'s or shipped, never an adapter\'s', () => {
 
 let daemon: Daemon;
 let state: DaemonState;
-const home = tempDir('open-artifacts-start-profile-ws-');
+const home = tempDir('open-handoff-start-profile-ws-');
 let n = 0;
 
 before(async () => {
-  daemon = await startDaemon({ port: 0, quiet: true, shellDir: tempDir('open-artifacts-shell-'), homeDir: tempDir('open-artifacts-no-home-') });
+  daemon = await startDaemon({ port: 0, quiet: true, shellDir: tempDir('open-handoff-shell-'), homeDir: tempDir('open-handoff-no-home-') });
   state = (await readDaemon())!;
 });
 after(() => daemon.close());
 
 async function post<T>(name: string, body: unknown, headers: Record<string, string> = { origin: state.url }): Promise<{ status: number; body: T }> {
-  const response = await fetch(`${state.url}/api/open-artifacts.${name}`, { method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body: JSON.stringify(body) });
+  const response = await fetch(`${state.url}/api/open-handoff.${name}`, { method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body: JSON.stringify(body) });
   return { status: response.status, body: (await response.json()) as T };
 }
 async function get<T>(name: string, query = ''): Promise<T> {
-  return (await (await fetch(`${state.url}/api/open-artifacts.${name}${query}`)).json()) as T;
+  return (await (await fetch(`${state.url}/api/open-handoff.${name}${query}`)).json()) as T;
 }
 async function made(title: string): Promise<ArtifactView> {
   const out = await post<ArtifactView>('artifacts.create', { type: 'design', title, folder: join(home, `a-${++n}`) });
@@ -389,7 +389,7 @@ test('GET harnesses lists the app, harnesses.models its models, and artifacts.st
   const { args } = ran();
   assert.deepEqual(args.slice(0, 4), ['new-conversation', '--model=deep', '--title=Launch poster', '--']);
   assert.equal(args.length, 5);
-  assert.match(args[4]!, /^- a poster for the launch\n\nTake over artifact open-artifacts:\/\/artifact\//);
+  assert.match(args[4]!, /^- a poster for the launch\n\nTake over artifact open-handoff:\/\/artifact\//);
   assert.deepEqual([out.body.started, out.body.session], [true, 'conv-5']);
   assert.deepEqual(daemon.store.require(artifact.id).owner, { harness: 'fakeapp', session: 'conv-5', workspace: null });
 });
@@ -412,7 +412,7 @@ test('artifacts.start for a profile: no id printed leaves the artifact for the s
   assert.equal((await post('artifacts.start', { id: artifact.id, adapter: 'profile:nobody' })).status, 404);
   // The person's only, as for a connected app.
   assert.equal((await post('artifacts.start', { id: artifact.id, adapter: 'profile:fakeapp' }, { origin: 'https://evil.example' })).status, 403);
-  assert.equal((await post('artifacts.start', { id: artifact.id, adapter: 'profile:fakeapp' }, { origin: state.url, 'x-open-artifacts-agent': '1' })).status, 403);
+  assert.equal((await post('artifacts.start', { id: artifact.id, adapter: 'profile:fakeapp' }, { origin: state.url, 'x-open-handoff-agent': '1' })).status, 403);
   assert.equal(daemon.store.require(artifact.id).owner, null);
 });
 
@@ -426,7 +426,7 @@ test('artifacts.start for an artifact that has an owner: refused unless the pers
   const moved = await post<StartSessionResult>('artifacts.start', { id: artifact.id, adapter: 'profile:fakeapp', text: 'Try another take', move: true });
   assert.deepEqual([moved.status, moved.body.started, moved.body.session], [200, true, 'conv-4'], JSON.stringify(moved.body));
   assert.deepEqual(daemon.store.require(artifact.id).owner, { harness: 'fakeapp', session: 'conv-4', workspace: null });
-  assert.match(ran().args.at(-1)!, /^Try another take\n\nTake over artifact open-artifacts:\/\/artifact\//);
+  assert.match(ran().args.at(-1)!, /^Try another take\n\nTake over artifact open-handoff:\/\/artifact\//);
 });
 
 test('artifacts.start on a hook-driven app marks it working at once, and a session-less shared MCP adopt preserves owner.session', async () => {

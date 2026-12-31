@@ -1,5 +1,5 @@
 /** The narrow layout's marks beside lines with suggestions: which suggestions share a line, and what a mark says. */
-import { uiFormat, uiText } from '@openartifactsai/ui/language';
+import { uiFormat, uiText } from '@openhandoff/ui/language';
 
 /** Suggestions whose words start within this many pixels of each other share a line. */
 const SAME_LINE = 6;

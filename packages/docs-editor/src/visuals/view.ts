@@ -1,7 +1,7 @@
-import { renderVisual, standaloneSvg } from '@openartifactsai/docs-core';
-import { announce } from '@openartifactsai/editor-kit';
-import { isComposingKey, toast } from '@openartifactsai/ui';
-import { uiText } from '@openartifactsai/ui/language';
+import { renderVisual, standaloneSvg } from '@openhandoff/docs-core';
+import { announce } from '@openhandoff/editor-kit';
+import { isComposingKey, toast } from '@openhandoff/ui';
+import { uiText } from '@openhandoff/ui/language';
 import type { Node as PMNode } from 'prosemirror-model';
 import { NodeSelection, Plugin } from 'prosemirror-state';
 import type { Decoration, EditorView, NodeView } from 'prosemirror-view';

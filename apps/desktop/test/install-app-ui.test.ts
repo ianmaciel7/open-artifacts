@@ -37,7 +37,7 @@ describe("install as app: the ways in, and a development run's dialog", () => {
     );
     assert.equal(await run<string | undefined>(`document.querySelector('[data-testid=install-app-dialog]').dataset.artifact`), id);
     const reason = await run<string>(`document.querySelector('[data-testid=install-app-reason]').textContent`);
-    assert.match(reason, /Only the packaged Open Artifacts can install/);
+    assert.match(reason, /Only the packaged Open Handoff can install/);
     // Only Close: nothing to install with.
     assert.deepEqual(
       await run<(string | undefined)[]>(`[...document.querySelectorAll('[data-testid=install-app-dialog] button')].map((b) => b.dataset.testid)`),

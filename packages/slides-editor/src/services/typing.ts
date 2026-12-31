@@ -1,8 +1,8 @@
 /** The editable element owns typing until its next commit. A file change
  * must include those words, or wait for an input method to commit them. */
 import { uiText } from '../i18n/locale.ts';
-import { acceptsLabel, isTextual, nodeAt, shapeText, walkNodes, type NodePath, type Slide, type SlideNode } from '@openartifactsai/slides-core';
-import { toast } from '@openartifactsai/ui';
+import { acceptsLabel, isTextual, nodeAt, shapeText, walkNodes, type NodePath, type Slide, type SlideNode } from '@openhandoff/slides-core';
+import { toast } from '@openhandoff/ui';
 import type { TextSpan } from '../lib/caret-offset.ts';
 import { cellWithSameWords } from '../lib/cell-reentry.ts';
 import { useView, type TextEdit } from '../state/view.ts';

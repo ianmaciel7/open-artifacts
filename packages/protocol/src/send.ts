@@ -416,7 +416,7 @@ export interface SendTargetView {
  * process group of its own that a cancel or the time limit ends whole, never through a shell.
  */
 export const SEND_COMMAND = Object.freeze({ describe: 'describe', run: 'run', version: 1 } as const);
-export const SEND_KEY_ENV = 'OPEN_ARTIFACTS_SEND_KEY';
+export const SEND_KEY_ENV = 'OPEN_HANDOFF_SEND_KEY';
 
 /** What `<command> describe` answers; all of it optional. */
 export interface SendCommandDescription {
@@ -451,7 +451,7 @@ export type SendCommandLine =
 // ---- a blog or website ----------------------------------------------------------------------------------------------
 
 /** Where a site's answer to `q=config` holds its {@link SendSiteDescription}. */
-export const SEND_SITE_KEY = 'open-artifacts';
+export const SEND_SITE_KEY = 'open-handoff';
 
 /** The Micropub properties a site may say it honours ({@link SendSiteDescription.properties}): what the form then shows. */
 export const SEND_SITE_PROPERTIES = Object.freeze(['summary', 'category', 'featured', 'mp-slug', 'post-status'] as const);
@@ -496,7 +496,7 @@ export interface SendCheckStep {
 /** The action the agent calls (`Artifact {action: "call", url, name: "send"}`), answered by the daemon. */
 export const SEND_ACTION = 'send';
 
-/** `POST /api/open-artifacts.send.start`. The agent's `send` action takes the same without `artifact`. */
+/** `POST /api/open-handoff.send.start`. The agent's `send` action takes the same without `artifact`. */
 export interface SendRequest {
   artifact: string;
   /** The target's name. */
@@ -590,7 +590,7 @@ export type SendLibraryEvent = { type: 'send/progress'; artifactId: string; run:
 // ---- the person's routes --------------------------------------------------------------------------------------------
 
 /**
- * After `/api/open-artifacts.`, also in `LIBRARY_ROUTES`. Setting a target up, testing it, signing in and letting agents
+ * After `/api/open-handoff.`, also in `LIBRARY_ROUTES`. Setting a target up, testing it, signing in and letting agents
  * send there are the person's at every agent access level: refused from another origin and inside an agent's session.
  * Starting a send is delegated as {@link SendAgentLeave} says. Each write is an `audit:` line, and no answer carries a
  * secret.

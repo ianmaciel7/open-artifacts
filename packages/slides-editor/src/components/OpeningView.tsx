@@ -1,7 +1,7 @@
 import { uiText } from '../i18n/locale.ts';
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { CrashBoundary, cn } from '@openartifactsai/ui';
-import { SLIDE_HEIGHT, SLIDE_WIDTH, type Slide } from '@openartifactsai/slides-core';
+import { CrashBoundary, cn } from '@openhandoff/ui';
+import { SLIDE_HEIGHT, SLIDE_WIDTH, type Slide } from '@openhandoff/slides-core';
 import { useOpening } from '../services/opening.ts';
 import { resolveSrc } from '../services/session.ts';
 import { propertiesWanted, railWanted, useView } from '../state/view.ts';

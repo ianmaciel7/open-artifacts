@@ -7,11 +7,11 @@ and which reads find the place to change. How to write the change is in `referen
 
 | Command | Does |
 |---|---|
-| `open-artifacts read <root>` | The doc: its `name`, its tabs (`files`: `id`, `name`, `order`, `subtabOf`, `rev`, and `content.id`, the tab's body), its dropdown lists (`enums`) and how the page shows it (`display`, once set). |
-| `open-artifacts read <root> <tab> --view` / `--parent <id>` | The whole tab, or one block, in full: every text run with its id. |
-| `open-artifacts read <root> <tab> --search <text>` | Every place the words stand (any case): block, text, and the range of char ids. |
-| `open-artifacts read <root> <tab> --markdown` / `--since <rev>` | The tab as markdown / what changed since that rev (here: `unchanged`, or the whole tab again with `full`). |
-| `open-artifacts delete <root> '{"ref": {"object": "file", "id": "<tab>"}}'` | Removes a tab (a doc keeps at least one). |
+| `open-handoff read <root>` | The doc: its `name`, its tabs (`files`: `id`, `name`, `order`, `subtabOf`, `rev`, and `content.id`, the tab's body), its dropdown lists (`enums`) and how the page shows it (`display`, once set). |
+| `open-handoff read <root> <tab> --view` / `--parent <id>` | The whole tab, or one block, in full: every text run with its id. |
+| `open-handoff read <root> <tab> --search <text>` | Every place the words stand (any case): block, text, and the range of char ids. |
+| `open-handoff read <root> <tab> --markdown` / `--since <rev>` | The tab as markdown / what changed since that rev (here: `unchanged`, or the whole tab again with `full`). |
+| `open-handoff delete <root> '{"ref": {"object": "file", "id": "<tab>"}}'` | Removes a tab (a doc keeps at least one). |
 
 The other reads of a tab are in `SKILL.md`, The calls. The long form of a tab's call, `{"ref": {"object": "node",
 "id": "<tab>"}, "payload": {"ops": [...], "ifRev"?: n}}` for `update` and `{"ref": …, "payload": {"kind": "outline" |

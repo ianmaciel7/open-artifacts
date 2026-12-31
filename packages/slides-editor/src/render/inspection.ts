@@ -2,7 +2,7 @@
 import { uiText } from '../i18n/locale.ts';
 import { awaitedFont } from '../lib/awaited-fonts.ts';
 import { drawnFormulaText } from '../services/export/formula-text.ts';
-import { composite, contrastRatio, nodeAt, parsePathKey, pathKey, slideNotShownParts, slideSourceLines, toRgba, type NodePath, type Slide } from '@openartifactsai/slides-core';
+import { composite, contrastRatio, nodeAt, parsePathKey, pathKey, slideNotShownParts, slideSourceLines, toRgba, type NodePath, type Slide } from '@openhandoff/slides-core';
 
 export const LAYOUT_MESSAGES = {
   edge: uiText('Text is too close to the edge'),
@@ -61,10 +61,10 @@ export function unexpectedWrap(word: string, rects: readonly Box[]): boolean {
   return !/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\p{Script=Lao}\p{Script=Thai}\p{Script=Khmer}\p{Script=Myanmar}]/u.test(word);
 }
 
-const key = '[data-open-artifacts-path]';
-const cell = '[data-open-artifacts-cell]';
-const face = '.open-artifacts-shape,.open-artifacts-img,.open-artifacts-svg,.open-artifacts-box';
-const paint = '.open-artifacts-text,.open-artifacts-list,.open-artifacts-textbox,.open-artifacts-table';
+const key = '[data-open-handoff-path]';
+const cell = '[data-open-handoff-cell]';
+const face = '.open-handoff-shape,.open-handoff-img,.open-handoff-svg,.open-handoff-box';
+const paint = '.open-handoff-text,.open-handoff-list,.open-handoff-textbox,.open-handoff-table';
 
 function readSite(slide: Slide, source: string): (el: Element) => LayoutSite {
   const lines = slideSourceLines(source);
@@ -73,10 +73,10 @@ function readSite(slide: Slide, source: string): (el: Element) => LayoutSite {
     const owner = el.closest(cell) ?? el.closest(key) ?? el;
     const saved = sites.get(owner);
     if (saved) return saved;
-    const path = parsePathKey(owner.closest(key)?.getAttribute('data-open-artifacts-path') ?? '');
+    const path = parsePathKey(owner.closest(key)?.getAttribute('data-open-handoff-path') ?? '');
     const node = nodeAt(slide, path);
     const site: LayoutSite = { path, line: lines(path, node?.origin) };
-    const at = owner.getAttribute('data-open-artifacts-cell')?.split(':').map(Number);
+    const at = owner.getAttribute('data-open-handoff-cell')?.split(':').map(Number);
     if (at && at.length === 2) {
       site.row = at[0]! + 1;
       site.column = at[1]! + 1;
@@ -138,9 +138,9 @@ export function inspectLayout(root: HTMLElement, slide: Slide, source: string, b
   };
   const shapes = Array.from(root.querySelectorAll(face)).filter((el) => {
     if (!el.getClientRects().length || Number(style(el).opacity) < 0.1) return false;
-    return !el.matches('.open-artifacts-box') || style(el).backgroundColor !== 'rgba(0, 0, 0, 0)' || parseFloat(style(el).borderTopWidth) > 0;
+    return !el.matches('.open-handoff-box') || style(el).backgroundColor !== 'rgba(0, 0, 0, 0)' || parseFloat(style(el).borderTopWidth) > 0;
   });
-  const lines = Array.from(root.querySelectorAll<SVGGeometryElement>('.open-artifacts-connector > path:first-child,.open-artifacts-shape > line')).flatMap((line) => {
+  const lines = Array.from(root.querySelectorAll<SVGGeometryElement>('.open-handoff-connector > path:first-child,.open-handoff-shape > line')).flatMap((line) => {
     const matrix = line.getScreenCTM();
     if (!matrix) return [];
     const len = line.getTotalLength();
@@ -201,7 +201,7 @@ export function inspectLayout(root: HTMLElement, slide: Slide, source: string, b
     // composite() expects an opaque backing. Start with paper, then paint in order.
     let ground = light;
     for (const p of layers) {
-      if (style(p).backgroundImage !== 'none' || p.matches('.open-artifacts-img,.open-artifacts-svg') || p.querySelector(':scope > [data-shape-paint]')) return false;
+      if (style(p).backgroundImage !== 'none' || p.matches('.open-handoff-img,.open-handoff-svg') || p.querySelector(':scope > [data-shape-paint]')) return false;
       const polygon = p.querySelector(':scope > [data-shape-face] > polygon,:scope > polygon');
       const fill = toRgba(polygon ? style(polygon).fill : style(p).backgroundColor);
       if (fill?.a) ground = composite(fill, ground);
@@ -236,7 +236,7 @@ export function inspectLayout(root: HTMLElement, slide: Slide, source: string, b
       if (gap > needed || owner === target.owner || !overlaps(box, target.box, -needed)) continue;
       if (Math.min(box.right, target.box.right) - Math.max(box.left, target.box.left) > 2) note(word, 'collision', needed - gap, target.element);
     }
-    const holder = el.closest('[data-shape-label]') ?? el.closest(cell) ?? owner.parentElement?.closest('.open-artifacts-box');
+    const holder = el.closest('[data-shape-label]') ?? el.closest(cell) ?? owner.parentElement?.closest('.open-handoff-box');
     if (holder) {
       const d = overflowOf(box, rect(holder));
       if (d > (holder.hasAttribute('data-shape-label') ? 2 : 4)) note(word, 'spill', d, holder);
@@ -246,7 +246,7 @@ export function inspectLayout(root: HTMLElement, slide: Slide, source: string, b
       if (shape.contains(el) || owner.contains(shape) || !overlaps(box, rect(shape), 2)) continue;
       const above = Boolean(owner.compareDocumentPosition(shape) & Node.DOCUMENT_POSITION_FOLLOWING);
       const background = toRgba(style(shape).backgroundColor);
-      const solid = Boolean(background && background.a > 0.7) || shape.matches('.open-artifacts-img,.open-artifacts-svg') ||
+      const solid = Boolean(background && background.a > 0.7) || shape.matches('.open-handoff-img,.open-handoff-svg') ||
         Boolean(shape.querySelector('polygon')) || style(shape).backgroundImage !== 'none';
       const distance = overflowOf(box, rect(shape));
       if (above && solid) note(word, 'covered', box.bottom - box.top, shape);

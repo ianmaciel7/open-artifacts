@@ -1,6 +1,6 @@
 /** What objects copied in another deck leave behind when they come into this one. */
 
-import { patchStyle, type ImageNode, type SlideNode, type StyleMap } from '@openartifactsai/slides-core';
+import { patchStyle, type ImageNode, type SlideNode, type StyleMap } from '@openhandoff/slides-core';
 import { LONGEST_INLINE_PICTURE } from './frame-picture.ts';
 
 const isUploadedClip = (node: SlideNode): boolean => node.kind === 'image' && node.video?.src !== undefined;

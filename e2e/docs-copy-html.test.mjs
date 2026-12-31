@@ -261,7 +261,7 @@ describe('Copy HTML of a doc', { skip: skip() }, () => {
 
   it('is not offered for a doc on this computer', T, async () => {
     const state = path.join(ctx.root, 'type-state');
-    ctx.type = cli(typePath('docs'), { OPEN_ARTIFACTS_TYPE_SERVER_HOME: state, HOME: path.join(ctx.root, 'user-home'), OPEN_ARTIFACTS_USER: 'E2E' });
+    ctx.type = cli(typePath('docs'), { OPEN_HANDOFF_TYPE_SERVER_HOME: state, HOME: path.join(ctx.root, 'user-home'), OPEN_HANDOFF_USER: 'E2E' });
     fs.mkdirSync(path.join(ctx.root, 'user-home'), { recursive: true });
     // A copy: the snapshot's page reads it too, whatever happens to the shared one.
     const local = path.join(ctx.root, 'local', 'pictures');

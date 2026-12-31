@@ -31,7 +31,7 @@ import {
   type LaidRecord,
   type LaidShape,
   type TitleInk,
-} from '@openartifactsai/motion-core';
+} from '@openhandoff/motion-core';
 import { keepRatio } from '../layers/place.ts';
 import * as words from './words.ts';
 

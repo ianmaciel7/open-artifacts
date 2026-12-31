@@ -41,13 +41,13 @@ const say = (value) => process.stdout.write(`${JSON.stringify(value)}\n`);
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 if (settings.dump) {
-  writeFileSync(settings.dump, JSON.stringify({ verb, message, env: Object.keys(process.env).sort(), cwd: process.cwd(), hasKey: !!process.env.OPEN_ARTIFACTS_MEDIA_KEY }));
+  writeFileSync(settings.dump, JSON.stringify({ verb, message, env: Object.keys(process.env).sort(), cwd: process.cwd(), hasKey: !!process.env.OPEN_HANDOFF_MEDIA_KEY }));
 }
 
 if (verb === 'describe') {
   say({
     kinds: ['speech', 'transcript', 'image', 'music', 'sfx', 'video'],
-    label: settings.fixture === 'echo-result' ? `Fixture ${process.env.OPEN_ARTIFACTS_MEDIA_KEY}` : settings.label ?? 'Fixture',
+    label: settings.fixture === 'echo-result' ? `Fixture ${process.env.OPEN_HANDOFF_MEDIA_KEY}` : settings.label ?? 'Fixture',
     remote: false,
     speech: { voices: [{ id: 'v1', name: 'Fixture voice' }, { id: 'v2', name: 'Other voice' }], defaultVoice: 'v1', timestamps: settings.words !== false, formats: ['wav'], instructions: true },
     transcript: settings.segments === false ? { words: false, segments: false, languages: ['en'] } : { words: true, languages: ['en'] },
@@ -72,7 +72,7 @@ if (mode === 'slow') await sleep(30_000);
 if (mode === 'pause') await sleep(Number(message.options?.pauseMs ?? settings.pauseMs ?? 600));
 if (mode === 'nothing') process.exit(3);
 if (mode === 'echo-key') {
-  const key = process.env.OPEN_ARTIFACTS_MEDIA_KEY ?? '';
+  const key = process.env.OPEN_HANDOFF_MEDIA_KEY ?? '';
   process.stderr.write(`the service said: bad key ${key}\n`);
   say({ error: { code: 'upstream_error', message: `The service refused ${key} for this request.` } });
   process.exit(1);
@@ -187,7 +187,7 @@ if (request.kind === 'speech') {
     files.push({ path: name, mime: 'audio/wav', n: i + 1, ...(words ? { words } : {}) });
     say({ progress: { done: i + 1, total: lines.length } });
   }
-  const model = mode === 'echo-result' ? `TTS ${process.env.OPEN_ARTIFACTS_MEDIA_KEY}` : 'fixture-tts';
+  const model = mode === 'echo-result' ? `TTS ${process.env.OPEN_HANDOFF_MEDIA_KEY}` : 'fixture-tts';
   say({ result: { files, model, voice: request.voice ?? 'v1' } });
 } else if (request.kind === 'transcript') {
   const audio = (message.inputs ?? []).find((i) => i.name === request.audio);

@@ -2,11 +2,11 @@
  * The prompt a start form makes (`start-prompt.ts` of the protocol, shared with apps that draw the form themselves), and
  * the one line the page says of its closed More options.
  */
-import { baseName, isAutoOption } from '@openartifactsai/protocol';
+import { baseName, isAutoOption } from '@openhandoff/protocol';
 import type { Translate } from './i18n.ts';
 import { baseLeftToAgent, startFormLayout, type StartFormState, type StartFormView } from './start-form.ts';
 
-export { baseName, isLong, startPromptText } from '@openartifactsai/protocol';
+export { baseName, isLong, startPromptText } from '@openhandoff/protocol';
 
 /** What More options is set to, in one line, while it is closed. */
 export function startMoreText(t: Translate, view: StartFormView, state: StartFormState): string {

@@ -17,7 +17,7 @@ import assert from 'node:assert/strict';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
-import { COMMENT_HEADER, REQUEST_HEADER, artifactIdOf, type ArtifactRequest, type DaemonState, type LibraryEvent, type ShellBoot, type ToolCallResult } from '@openartifactsai/protocol';
+import { COMMENT_HEADER, REQUEST_HEADER, artifactIdOf, type ArtifactRequest, type DaemonState, type LibraryEvent, type ShellBoot, type ToolCallResult } from '@openhandoff/protocol';
 import type { UserRecord } from '../../host/src/core/types.ts';
 import type { RunningHost } from '../../host/src/node/host.ts';
 import { api, readDaemon } from '../src/client.ts';
@@ -26,9 +26,9 @@ import type { RemoteStatus } from '../src/link.ts';
 import { sessionKeyOf } from '../src/store.ts';
 import { call, startRealHost, type Answer, type RealHost } from './real-host.ts';
 
-process.env.OPEN_ARTIFACTS_LINK_RETRY_MS = '100';
+process.env.OPEN_HANDOFF_LINK_RETRY_MS = '100';
 // No rescan timer: every pull here must come from the host's events (or the daemon's own forwarded writes).
-process.env.OPEN_ARTIFACTS_LINK_RESCAN_MS = '0';
+process.env.OPEN_HANDOFF_LINK_RESCAN_MS = '0';
 
 let real: RealHost;
 let host: RunningHost;
@@ -41,8 +41,8 @@ let bobCookie: string;
 let daemon: Daemon;
 let state: DaemonState;
 
-const shellDir = tempDir('open-artifacts-shell-');
-const caller = { harness: 'dsh', session: 'cloud-1', workspace: tempDir('open-artifacts-ws-') };
+const shellDir = tempDir('open-handoff-shell-');
+const caller = { harness: 'dsh', session: 'cloud-1', workspace: tempDir('open-handoff-ws-') };
 const ownerKey = sessionKeyOf(caller)!;
 
 async function bootDaemon(): Promise<void> {
@@ -85,7 +85,7 @@ async function page<T>(pageUrl: string, route: string, body?: unknown): Promise<
 
 /** The page address the Shell would frame for a person. */
 async function pageOf(cookie: string, id: string): Promise<string> {
-  const answer = await asPerson(cookie, 'GET', `/api/open-artifacts.artifacts.boot?id=${id}`);
+  const answer = await asPerson(cookie, 'GET', `/api/open-handoff.artifacts.boot?id=${id}`);
   assert.equal(answer.status, 200, answer.body);
   const boot = JSON.parse(answer.body) as ShellBoot;
   assert.ok(boot.pageUrl);
@@ -129,7 +129,7 @@ test('the person links the daemon: device flow approved on the host with their s
   // The approval page shows the code to a signed-in person; the person approves.
   const shown = await call(port, 'GET', start.verification_uri_complete, { cookie: adaCookie });
   assert.equal(shown.status, 200);
-  assert.match(shown.body, /Open Artifacts daemon/);
+  assert.match(shown.body, /Open Handoff daemon/);
   const approved = await real.decide(adaCookie, start.user_code);
   assert.equal(approved.status, 200, approved.body);
   const done = await api<{ status: string; user: { id: string; name: string } }>(state, 'remotes.add.wait', { name: 'cloud', ms: 20_000 });
@@ -143,10 +143,10 @@ test('the person links the daemon: device flow approved on the host with their s
 });
 
 test('publish a whiteboard and a doc; tools give the cloud address', async () => {
-  const madeBoard = await tool('Artifact', { action: 'publish', type_url: 'open-artifacts://type/whiteboard', title: 'Plan board' });
+  const madeBoard = await tool('Artifact', { action: 'publish', type_url: 'open-handoff://type/whiteboard', title: 'Plan board' });
   assert.equal(madeBoard.error, undefined, JSON.stringify(madeBoard.error));
   board = artifactIdOf(String(madeBoard.url))!;
-  const madeDoc = await tool('Artifact', { action: 'publish', type_url: 'open-artifacts://type/docs', title: 'Plan doc' });
+  const madeDoc = await tool('Artifact', { action: 'publish', type_url: 'open-handoff://type/docs', title: 'Plan doc' });
   assert.equal(madeDoc.error, undefined, JSON.stringify(madeDoc.error));
   doc = artifactIdOf(String(madeDoc.url))!;
   const created = await tool('Artifact', { action: 'call', url: madeDoc.url, name: 'create', args: { call: { name: 'Plan doc', doc: { markdown: '# Plan\n\nFirst draft.' } } } });
@@ -156,7 +156,7 @@ test('publish a whiteboard and a doc; tools give the cloud address', async () =>
     const out = await api<{ view_url: string; code?: string; message?: string }>(state, 'artifacts.publish', { id, remote: 'cloud' });
     assert.equal(out.code, undefined, JSON.stringify(out));
     assert.equal(out.view_url, `${app}/a/${id}`);
-    const read = await tool('Artifact', { action: 'read', url: `open-artifacts://artifact/${id}` });
+    const read = await tool('Artifact', { action: 'read', url: `open-handoff://artifact/${id}` });
     assert.equal(read.view_url, `${app}/a/${id}`);
     const row = await host.catalog.getArtifact(id);
     assert.equal(row?.ownerUser, ada.id);
@@ -168,7 +168,7 @@ test('publish a whiteboard and a doc; tools give the cloud address', async () =>
 
   // Ada opens the cloud page; Bob gets it as an editor.
   boardPage = await pageOf(adaCookie, board);
-  const shared = await asPerson(adaCookie, 'POST', '/api/open-artifacts.artifact.share', { id: board, members: { 'email:bob@example.com': 'editor' } });
+  const shared = await asPerson(adaCookie, 'POST', '/api/open-handoff.artifact.share', { id: board, members: { 'email:bob@example.com': 'editor' } });
   assert.equal(shared.status, 200, shared.body);
   bobPage = await pageOf(bobCookie, board);
   const session = await page<{ viewer: { role: string } }>(bobPage, 'session');
@@ -182,7 +182,7 @@ test('renaming a linked doc writes it on the site and brings the confirmed file 
   assert.equal(JSON.parse(onHost(doc, 'doc/doc.json')!).name, 'Revised plan');
   assert.equal(JSON.parse(local(doc, 'doc/doc.json')!).name, 'Revised plan');
 
-  const back = await asPerson(adaCookie, 'POST', '/api/open-artifacts.artifacts.update', { id: doc, title: 'Plan doc' });
+  const back = await asPerson(adaCookie, 'POST', '/api/open-handoff.artifacts.update', { id: doc, title: 'Plan doc' });
   assert.equal(back.status, 200, back.body);
   await waitFor(() => daemon.store.require(doc).title === 'Plan doc' && JSON.parse(local(doc, 'doc/doc.json')!).name === 'Plan doc');
 });
@@ -208,7 +208,7 @@ test('a local write is pushed and the cloud page sees it', async () => {
 });
 
 test('an edit on the cloud page is pulled into the working copy and listed in changed_files', async () => {
-  const url = `open-artifacts://artifact/${board}`;
+  const url = `open-handoff://artifact/${board}`;
   await tool('Artifact', { action: 'read', url });
   const write = { client: 'bob-tab', writes: [{ op: 'set', path: 'elements/bybob', data: { type: 'note', x: 0, y: 0, text: 'From Bob', color: 'blue' } }] };
   const wrote = await page(bobPage, 'db/write', write);
@@ -236,7 +236,7 @@ test('a comment sent to the agent on the cloud page reaches the owning session, 
   assert.equal(got.length, 1, JSON.stringify(got));
   assert.ok(got[0]!.startsWith(COMMENT_HEADER) || got[0]!.startsWith(REQUEST_HEADER), got[0]);
   assert.match(got[0]!, /Please make it blue/);
-  assert.match(got[0]!, new RegExp(`open-artifacts://artifact/${board}`));
+  assert.match(got[0]!, new RegExp(`open-handoff://artifact/${board}`));
   // Acknowledged on the host; nothing comes twice.
   await waitFor(async () => (await host.catalog.listOutbox(ada.id, 0, 100)).every((row) => row.ackedAt !== null || row.kind !== 'wake'));
   await new Promise((done) => setTimeout(done, 300));
@@ -247,14 +247,14 @@ test('a comment sent to the agent on the cloud page reaches the owning session, 
 // computer and nothing after that. The computer now says where it stands, and the site's pages read it by its id.
 test('a request sent on the site is followed there by its id: waiting, taken by the session, done when its turn ends', async () => {
   await messages();
-  const asked = await asPerson(adaCookie, 'POST', '/api/open-artifacts.artifacts.ask', { id: board, text: 'Tidy the board' });
+  const asked = await asPerson(adaCookie, 'POST', '/api/open-handoff.artifacts.ask', { id: board, text: 'Tidy the board' });
   assert.equal(asked.status, 200, asked.body);
   const { id: requestId } = JSON.parse(asked.body) as { id: string };
   assert.match(requestId, /^ask_/);
   const onSite = async (): Promise<string | undefined> => (await host.catalog.requestsOf(board)).find((r) => r.id === requestId)?.state;
   /** What the Shell reads: the artifact as the site gives it to its owner. */
   const inView = async (): Promise<string | undefined> => {
-    const answer = await asPerson(adaCookie, 'GET', `/api/open-artifacts.artifact?id=${board}`);
+    const answer = await asPerson(adaCookie, 'GET', `/api/open-handoff.artifact?id=${board}`);
     return (JSON.parse(answer.body) as { requests?: Array<{ id: string; state: string }> }).requests?.find((r) => r.id === requestId)?.state;
   };
   /** What a page reads: its type server's word, from the site's record. */
@@ -275,7 +275,7 @@ test('a request sent on the site is followed there by its id: waiting, taken by 
   assert.deepEqual([await inView(), await onPage()], ['taken', 'taken']);
 
   // Its turn ends.
-  const stop = await fetch(`${state.url}/api/open-artifacts.hook`, {
+  const stop = await fetch(`${state.url}/api/open-handoff.hook`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', authorization: `Bearer ${state.token}` },
     body: JSON.stringify({ event: 'Stop', harness: caller.harness, session: caller.session, workspace: caller.workspace, pids: [] }),
@@ -287,7 +287,7 @@ test('a request sent on the site is followed there by its id: waiting, taken by 
 
 /** Ends the session's turn, as its `Stop` hook does, with the turn's last words when it has any. */
 async function endTurn(reply?: string): Promise<void> {
-  const stop = await fetch(`${state.url}/api/open-artifacts.hook`, {
+  const stop = await fetch(`${state.url}/api/open-handoff.hook`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', authorization: `Bearer ${state.token}` },
     body: JSON.stringify({ event: 'Stop', harness: caller.harness, session: caller.session, workspace: caller.workspace, pids: [], ...(reply ? { reply } : {}) }),
@@ -297,7 +297,7 @@ async function endTurn(reply?: string): Promise<void> {
 
 /** What the site's Ask pane reads of its messages: the artifact as the site gives it to `cookie`'s person. */
 async function askedOnSite(cookie: string, id: string): Promise<ArtifactRequest[]> {
-  const answer = await asPerson(cookie, 'GET', `/api/open-artifacts.artifact?id=${id}`);
+  const answer = await asPerson(cookie, 'GET', `/api/open-handoff.artifact?id=${id}`);
   assert.equal(answer.status, 200, answer.body);
   return (JSON.parse(answer.body) as { requests?: ArtifactRequest[] }).requests ?? [];
 }
@@ -305,7 +305,7 @@ async function askedOnSite(cookie: string, id: string): Promise<ArtifactRequest[
 /** The `request/state` events the site's stream sends `cookie`'s person. */
 async function requestEvents(cookie: string): Promise<{ events: Array<Extract<LibraryEvent, { type: 'request/state' }>>; close(): void }> {
   const abort = new AbortController();
-  const res = await fetch(`${app}/api/open-artifacts.events`, { headers: { cookie }, signal: abort.signal });
+  const res = await fetch(`${app}/api/open-handoff.events`, { headers: { cookie }, signal: abort.signal });
   assert.equal(res.status, 200);
   const events: Array<Extract<LibraryEvent, { type: 'request/state' }>> = [];
   void (async () => {
@@ -331,7 +331,7 @@ test('an answer to what the owner asked on the site shows in its Ask pane: to th
   const owner = await requestEvents(adaCookie);
   const editor = await requestEvents(bobCookie);
   const ask = async (text: string): Promise<string> => {
-    const asked = await asPerson(adaCookie, 'POST', '/api/open-artifacts.artifacts.ask', { id: board, text });
+    const asked = await asPerson(adaCookie, 'POST', '/api/open-handoff.artifacts.ask', { id: board, text });
     assert.equal(asked.status, 200, asked.body);
     await waitFor(async () => (await messages()).some((message) => message.includes(text)));
     return (JSON.parse(asked.body) as { id: string }).id;
@@ -350,7 +350,7 @@ test('an answer to what the owner asked on the site shows in its Ask pane: to th
   // Answered with ArtifactComments while the turn goes on: the state stays, the answer is there at once.
   const first = await ask('What is on the board?');
   await waitFor(async () => (await shown(first))[0] === 'taken');
-  const replied = await tool('ArtifactComments', { action: 'reply', url: `open-artifacts://artifact/${board}`, thread_id: first, text: 'A plan.' });
+  const replied = await tool('ArtifactComments', { action: 'reply', url: `open-handoff://artifact/${board}`, thread_id: first, text: 'A plan.' });
   assert.equal(replied.replied, true, JSON.stringify(replied));
   await waitFor(async () => (await shown(first))[2] === 'A plan.');
   assert.deepEqual(await shown(first), ['taken', 'What is on the board?', 'A plan.']);
@@ -372,14 +372,14 @@ test('an answer to what the owner asked on the site shows in its Ask pane: to th
 // 2026-12-29 (#228): the same for an artifact kept as a local copy, which tells its site something only when it syncs.
 test('an answer to what was asked on the site goes there with the copy’s next sync, also after the daemon restarted', async () => {
   daemon.link.newMode = 'local';
-  const made = await tool('Artifact', { action: 'publish', type_url: 'open-artifacts://type/whiteboard', title: 'Copied board' });
+  const made = await tool('Artifact', { action: 'publish', type_url: 'open-handoff://type/whiteboard', title: 'Copied board' });
   const id = artifactIdOf(String(made.url))!;
   const out = await api<{ code?: string }>(state, 'artifacts.publish', { id, remote: 'cloud' });
   assert.equal(out.code, undefined, JSON.stringify(out));
   const sync = (): Promise<unknown> => api(state, 'artifacts.sync', { id });
   await sync();
   await messages();
-  const asked = await asPerson(adaCookie, 'POST', '/api/open-artifacts.artifacts.ask', { id, text: 'Is it a copy?' });
+  const asked = await asPerson(adaCookie, 'POST', '/api/open-handoff.artifacts.ask', { id, text: 'Is it a copy?' });
   assert.equal(asked.status, 200, asked.body);
   const { id: requestId } = JSON.parse(asked.body) as { id: string };
   await sync();
@@ -395,7 +395,7 @@ test('an answer to what was asked on the site goes there with the copy’s next 
 });
 
 test('the agent replies from the daemon and the reply shows on the cloud page', async () => {
-  const url = `open-artifacts://artifact/${board}`;
+  const url = `open-handoff://artifact/${board}`;
   const read = await tool('ArtifactComments', { action: 'read', url });
   assert.equal(read.error, undefined, JSON.stringify(read.error));
   const threads = read.threads as Array<{ id: string; messages: Array<{ text: string }> }>;
@@ -409,7 +409,7 @@ test('the agent replies from the daemon and the reply shows on the cloud page', 
 });
 
 test('an ArtifactData write reaches the host and comes home as the agent’s own', async () => {
-  const url = `open-artifacts://artifact/${board}`;
+  const url = `open-handoff://artifact/${board}`;
   await tool('Artifact', { action: 'read', url });
   const wrote = await tool('ArtifactData', { action: 'set', url, collection: 'elements', doc_id: 'byagent', data: { type: 'note', x: 40, y: 40, text: 'By the agent', color: 'green' } });
   assert.equal(wrote.error, undefined, JSON.stringify(wrote.error));
@@ -421,7 +421,7 @@ test('an ArtifactData write reaches the host and comes home as the agent’s own
 });
 
 test('a Docs action is forwarded to the host, and the doc comes home', async () => {
-  const url = `open-artifacts://artifact/${doc}`;
+  const url = `open-handoff://artifact/${doc}`;
   const read = await tool('Artifact', { action: 'call', url, name: 'read', args: {} });
   assert.equal(read.error, undefined, JSON.stringify(read.error));
   assert.match(JSON.stringify(read), /Plan doc/);
@@ -433,14 +433,14 @@ test('a Docs action is forwarded to the host, and the doc comes home', async () 
 });
 
 test('a published doc exports here, on the working copy brought up to date first; renders are never forwarded', async () => {
-  const url = `open-artifacts://artifact/${doc}`;
+  const url = `open-handoff://artifact/${doc}`;
   // A tab written on the host only (its server is the doc's one writer), not yet pulled here.
   const made = (await host.rooms.action(doc, 'batch', { call: { batch: [{ verb: 'create', object: 'file', payload: { name: 'Fresh' } }] } })) as { acks: { minted: string }[] };
   const tab = made.acks[0]!.minted;
   const insert = { op: 'insert', target: { kind: 'root' }, side: 'end', with: { as: 'markdown', from: { kind: 'inline', content: 'Written on the host just now.' } } };
   await host.rooms.action(doc, 'batch', { call: { batch: [{ verb: 'update', ref: { object: 'node', id: tab }, payload: { ops: [insert] } }] } });
   // With `out` the host would refuse the export (it writes no files for an agent): this runs here, after a sync.
-  const out = join(tempDir('open-artifacts-export-'), 'plan.md');
+  const out = join(tempDir('open-handoff-export-'), 'plan.md');
   const exported = await tool('Artifact', { action: 'call', url, name: 'export', args: { format: 'markdown', out } });
   assert.equal(exported.error, undefined, JSON.stringify(exported.error));
   assert.equal(exported.out, out);
@@ -458,7 +458,7 @@ test('a published doc exports here, on the working copy brought up to date first
 
 test('with the daemon off, the cloud page answers, reads its agent offline, and what was sent meanwhile arrives once', async () => {
   await messages();
-  const url = `open-artifacts://artifact/${board}`;
+  const url = `open-handoff://artifact/${board}`;
   // A sync that scanned the folder before shutdown can get its answer after both sides have changed.
   const client = daemon.link.client('cloud');
   const manifest = client.manifest.bind(client);

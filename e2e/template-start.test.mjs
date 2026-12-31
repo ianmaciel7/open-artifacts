@@ -19,14 +19,14 @@ import net from 'node:net';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import { after, before, describe, it } from 'node:test';
-import { createHarness } from '@openartifactsai/harness-kit';
+import { createHarness } from '@openhandoff/harness-kit';
 import { findChrome, launch } from './lib/browser.mjs';
 import { HOME_READY, homeTemplate } from './lib/home.mjs';
 import { until } from './lib/http.mjs';
 import { browserOff, removeTmp, repoRoot, tmpDir } from './lib/target.mjs';
 
 const T = { timeout: 90000 };
-const CLI = path.join(repoRoot, 'packages', 'daemon', 'src', 'bin', 'open-artifacts.ts');
+const CLI = path.join(repoRoot, 'packages', 'daemon', 'src', 'bin', 'open-handoff.ts');
 const FIXTURE = path.join(repoRoot, 'e2e', 'fixtures', 'template-start', 'talk-brief');
 const DECLARED = 'https://declared.invalid';
 /** The Ask pane's card with the first request, once the page is up. */
@@ -91,7 +91,7 @@ describe('starting from a template on the home page', { skip: skip() }, () => {
     assert.ok(box, `nothing matches ${selector}`);
     await page.click(box.x, box.y);
   };
-  /** `open-artifacts …` from source in the person's terminal (no agent session's variables): JSON out when it is JSON. */
+  /** `open-handoff …` from source in the person's terminal (no agent session's variables): JSON out when it is JSON. */
   const cli = async (args) => {
     try {
       const { stdout } = await promisify(execFile)(process.execPath, [CLI, ...args], { cwd: ctx.tmp, env: ctx.personEnv, timeout: 60000 });
@@ -114,18 +114,18 @@ describe('starting from a template on the home page', { skip: skip() }, () => {
     ctx.userTypes = path.join(tmp, 'types');
     fs.mkdirSync(ctx.home, { recursive: true });
     fs.writeFileSync(path.join(ctx.home, 'settings.json'), JSON.stringify({ homeWorkspace: ctx.workspace }));
-    for (const name of ['OPEN_ARTIFACTS_EXTRA_TYPES', 'OPEN_ARTIFACTS_SHELL_DIR', 'OPEN_ARTIFACTS_HOME_DIR', 'OPEN_ARTIFACTS_REMOTE', 'OPEN_ARTIFACTS_REMOTE_TOKEN', 'OPEN_ARTIFACTS_HARNESS', 'OPEN_ARTIFACTS_SESSION', 'OPEN_ARTIFACTS_TRUST_PROJECTS']) delete process.env[name];
+    for (const name of ['OPEN_HANDOFF_EXTRA_TYPES', 'OPEN_HANDOFF_SHELL_DIR', 'OPEN_HANDOFF_HOME_DIR', 'OPEN_HANDOFF_REMOTE', 'OPEN_HANDOFF_REMOTE_TOKEN', 'OPEN_HANDOFF_HARNESS', 'OPEN_HANDOFF_SESSION', 'OPEN_HANDOFF_TRUST_PROJECTS']) delete process.env[name];
     const port = await freePort();
     Object.assign(process.env, {
-      OPEN_ARTIFACTS_HOME: ctx.home,
-      OPEN_ARTIFACTS_USER_TYPES: ctx.userTypes,
-      OPEN_ARTIFACTS_INSTALLED_TYPES: path.join(tmp, 'installed-types'),
-      OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmp, 'servers'),
-      OPEN_ARTIFACTS_PORT: String(port),
+      OPEN_HANDOFF_HOME: ctx.home,
+      OPEN_HANDOFF_USER_TYPES: ctx.userTypes,
+      OPEN_HANDOFF_INSTALLED_TYPES: path.join(tmp, 'installed-types'),
+      OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmp, 'servers'),
+      OPEN_HANDOFF_PORT: String(port),
     });
     // The person's terminal: none of an agent app's session variables (installing a type is theirs to do).
     const { agentVariables } = await import('../packages/daemon/src/agent-session.ts');
-    ctx.personEnv = { ...process.env, OPEN_ARTIFACTS_BROWSER: 'none' };
+    ctx.personEnv = { ...process.env, OPEN_HANDOFF_BROWSER: 'none' };
     for (const name of [...agentVariables([path.join(repoRoot, 'packages', 'daemon', 'harnesses')]).keys(), 'NODE_TEST_CONTEXT', 'NODE_OPTIONS']) delete ctx.personEnv[name];
     const { startDaemon } = await import('../packages/daemon/src/daemon.ts');
     ctx.daemon = await startDaemon({ port, idleMs: 0, quiet: true, browse: null });
@@ -226,7 +226,7 @@ describe('starting from a template on the home page', { skip: skip() }, () => {
       assert.equal(
         form.prompt,
         [
-          '请用 Open Artifacts 模板「分享简报」（open-artifacts://type/talk-brief）。',
+          '请用 Open Handoff 模板「分享简报」（open-handoff://type/talk-brief）。',
           '',
           '- 语言：整份作品和回复都用我平时和你交流的语言，不要按这段提示词或素材的语言来；拿不准就问我',
           '- 时长：20 分钟 (20)',
@@ -357,7 +357,7 @@ describe('starting from a template on the home page', { skip: skip() }, () => {
       assert.equal(
         text,
         [
-          'Use the Open Artifacts template “Talk brief” (open-artifacts://type/talk-brief).',
+          'Use the Open Handoff template “Talk brief” (open-handoff://type/talk-brief).',
           '',
           '- What to make: Just the outline [outline]',
           '- Language: 日本語, for the entire artifact and your reply',
@@ -395,7 +395,7 @@ describe('starting from a template on the home page', { skip: skip() }, () => {
       await clickOn(page, '[data-testid=start-request-copy]');
       assert.ok(await page.waitFor('typeof window.copied === "string"', 5000), 'nothing was copied');
       const copied = await page.evaluate('window.copied');
-      assert.match(copied, new RegExp(`^Take over artifact open-artifacts://artifact/${ctx.id} .*call Artifact \\{action: "adopt"`));
+      assert.match(copied, new RegExp(`^Take over artifact open-handoff://artifact/${ctx.id} .*call Artifact \\{action: "adopt"`));
       assert.equal(copied.includes('Moving our builds'), false, 'adopting hands the agent the request: it is not in the prompt twice');
       // Restricted, and to which site.
       assert.match(await page.evaluate("document.querySelector('[data-testid=restricted-notice]').textContent"), /Runs restricted: .*declared\.invalid/);
@@ -431,7 +431,7 @@ describe('starting from a template on the home page', { skip: skip() }, () => {
       await clickOn(page, '[data-testid=assign-button]');
       assert.ok(await until(() => starts.length === 1, 10000), 'the app was not asked to start a session');
       assert.ok(starts[0].text.startsWith(`${ctx.request}\n\n`), `the first words are not the request: ${starts[0].text.slice(0, 200)}`);
-      assert.match(starts[0].text, /Take over artifact open-artifacts:\/\/artifact\/.*call Artifact \{action: "adopt"/s);
+      assert.match(starts[0].text, /Take over artifact open-handoff:\/\/artifact\/.*call Artifact \{action: "adopt"/s);
       assert.equal(starts[0].artifact.id, ctx.id);
       // The session has it, the request no longer waits, and the card says it went.
       assert.ok(await until(() => ctx.daemon.store.require(ctx.id).owner?.session === 'from-template', 10000), JSON.stringify(ctx.daemon.store.require(ctx.id).owner));
@@ -446,9 +446,9 @@ describe('starting from a template on the home page', { skip: skip() }, () => {
 
   it('Lift restriction asks first, then the page runs as a page of your own; the daemon refuses it from an agent', T, async () => {
     // Not from inside an agent's session.
-    const refused = await fetch(`${ctx.daemon.origin}/api/open-artifacts.artifacts.unrestrict`, {
+    const refused = await fetch(`${ctx.daemon.origin}/api/open-handoff.artifacts.unrestrict`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', Origin: ctx.daemon.origin, 'X-Open-Artifacts-Agent': 'e2e' },
+      headers: { 'Content-Type': 'application/json', Origin: ctx.daemon.origin, 'X-Open-Handoff-Agent': 'e2e' },
       body: JSON.stringify({ id: ctx.id }),
     });
     assert.equal(refused.status, 403);
@@ -457,7 +457,7 @@ describe('starting from a template on the home page', { skip: skip() }, () => {
     const other = await open();
     const page = await open();
     try {
-      const frame = `document.querySelector('iframe[name="open-artifacts-shell"]')`;
+      const frame = `document.querySelector('iframe[name="open-handoff-shell"]')`;
       const views = [page, other];
       const addresses = await Promise.all(views.map((view) => view.evaluate(`${frame}.src`)));
       await clickOn(page, '[data-testid=restricted-lift]');
@@ -515,7 +515,7 @@ describe('starting from a template on the home page', { skip: skip() }, () => {
       const dir = path.join(ctx.userTypes, 'cache-talk');
       assert.ok(done.includes(dir), done);
       // The next step: check it.
-      assert.equal(await page.evaluate(`${DIALOG}.querySelector('code').textContent`), 'open-artifacts types check cache-talk --for-share');
+      assert.equal(await page.evaluate(`${DIALOG}.querySelector('code').textContent`), 'open-handoff types check cache-talk --for-share');
       const manifest = JSON.parse(fs.readFileSync(path.join(dir, 'artifact-type.json'), 'utf8'));
       assert.equal(manifest.name, 'Cache talk');
       assert.equal(manifest.base, 'page');
@@ -633,11 +633,11 @@ describe('starting from a template on the home page', { skip: skip() }, () => {
     const opened = path.join(ctx.tmp, 'opened.txt');
     const opener = path.join(ctx.tmp, 'opener.sh');
     fs.writeFileSync(opener, '#!/bin/sh\nprintf "%s\\n" "$1" >> "$(dirname "$0")/opened.txt"\n', { mode: 0o755 });
-    const before = process.env.OPEN_ARTIFACTS_APP_LINKS;
-    process.env.OPEN_ARTIFACTS_APP_LINKS = opener;
+    const before = process.env.OPEN_HANDOFF_APP_LINKS;
+    process.env.OPEN_HANDOFF_APP_LINKS = opener;
     const page = await loadHome();
     try {
-      await page.evaluate("localStorage.setItem('open-artifacts.start-target', 'copy')");
+      await page.evaluate("localStorage.setItem('open-handoff.start-target', 'copy')");
       await clickOn(page, USE);
       assert.ok(await page.waitFor("!!document.querySelector('[data-testid=start-target]')", 10000), 'the start form did not open');
       // The one used last is the one it is on; the apps that can be opened are in the menu.
@@ -649,7 +649,7 @@ describe('starting from a template on the home page', { skip: skip() }, () => {
       assert.match(await page.evaluate("document.querySelector('[data-testid=start-target-option][data-target=\"link:claude-code:desktop\"]').innerText"), /Needs the plugin first/);
       if (process.env.OA_E2E_SHOTS) await page.screenshot(path.join(process.env.OA_E2E_SHOTS, 'target-no-plugin-menu.png'));
       await clickOn(page, '[data-testid=start-target-option][data-target="link:claude-code:desktop"]');
-      assert.match(await page.evaluate("document.querySelector('[data-testid=start-target-note]').textContent"), /^Claude Desktop doesn’t seem to have the Open Artifacts plugin/);
+      assert.match(await page.evaluate("document.querySelector('[data-testid=start-target-note]').textContent"), /^Claude Desktop doesn’t seem to have the Open Handoff plugin/);
       // Its prompt can be copied beside Start, for any other agent; nothing is made by that.
       assert.deepEqual(await page.evaluate("[...document.querySelectorAll('.oa-start-go > .oa-btn')].map(b => b.dataset.testid)"), ['template-prompt-copy', 'start-submit']);
       assert.equal(await page.evaluate("document.querySelectorAll('[data-testid=start-dialog] [data-testid=template-prompt-copy]').length"), 1, 'once is enough: none in what the agent is given');
@@ -673,7 +673,7 @@ describe('starting from a template on the home page', { skip: skip() }, () => {
       assert.equal(urls.length, 1, urls.join('\n'));
       assert.match(urls[0], /^claude:\/\/code\/new\?q=/);
       const said = decodeURIComponent(urls[0].slice(urls[0].indexOf('=') + 1));
-      assert.match(said, /^Open Artifacts · /);
+      assert.match(said, /^Open Handoff · /);
       assert.ok(said.includes(id), said);
       // The person's words wait with the artifact, whatever the link could carry.
       assert.ok(waitingFor(id)[0].source.requests[0].text.includes('Tides & the moon: 100% of them'));
@@ -689,18 +689,18 @@ describe('starting from a template on the home page', { skip: skip() }, () => {
       assert.equal(words(fs.readFileSync(opened, 'utf8').trim().split('\n')[1]), words(urls[0]), 'other words the second time');
       assert.equal(waitingFor(id).length, 1, 'the request is queued twice');
       assert.deepEqual(page.problems.filter((p) => !IGNORE.some((re) => re.test(p))), []);
-      assert.equal(await page.evaluate("localStorage.getItem('open-artifacts.start-target')"), 'link:claude-code:desktop', 'the next form does not open on it');
+      assert.equal(await page.evaluate("localStorage.getItem('open-handoff.start-target')"), 'link:claude-code:desktop', 'the next form does not open on it');
       if (process.env.OA_E2E_SHOTS) await page.screenshot(path.join(process.env.OA_E2E_SHOTS, 'handed-to.png'));
     } finally {
-      process.env.OPEN_ARTIFACTS_APP_LINKS = before;
-      await page.evaluate("localStorage.removeItem('open-artifacts.start-target')").catch(() => {});
+      process.env.OPEN_HANDOFF_APP_LINKS = before;
+      await page.evaluate("localStorage.removeItem('open-handoff.start-target')").catch(() => {});
       await page.close();
     }
   });
 
   it('template attribution can be turned off in More options, is remembered across templates and reloads, and stays in sync with Settings → Types', T, async () => {
     const openUse = USE.replace('talk-brief', 'open-brief');
-    const typesState = async () => (await (await fetch(`${ctx.daemon.origin}/api/open-artifacts.types`, { headers: { Authorization: `Bearer ${ctx.daemon.token}` } })).json()).templateAttribution;
+    const typesState = async () => (await (await fetch(`${ctx.daemon.origin}/api/open-handoff.types`, { headers: { Authorization: `Bearer ${ctx.daemon.token}` } })).json()).templateAttribution;
     const page = await loadHome();
     try {
       assert.equal(await typesState(), true);
@@ -711,7 +711,7 @@ describe('starting from a template on the home page', { skip: skip() }, () => {
       await clickOn(page, '[data-testid=start-attribution]');
       assert.ok(await page.waitFor("document.querySelector('[data-testid=start-attribution]')?.checked === false", 5000));
       assert.ok(await until(async () => (await typesState()) === false, 5000), 'persisted to daemon settings');
-      assert.equal(await page.evaluate("localStorage.getItem('open-artifacts.template-prompt.attribution')"), 'false');
+      assert.equal(await page.evaluate("localStorage.getItem('open-handoff.template-prompt.attribution')"), 'false');
       assert.match(await page.evaluate("document.querySelector('[data-testid=start-prompt-text]').textContent"), /- Template attribution: Do not include template attribution or repository links in metadata/);
       // Closing More options shows the off state in the collapsed summary.
       await clickOn(page, '[data-testid=start-more] > summary');
@@ -737,7 +737,7 @@ describe('starting from a template on the home page', { skip: skip() }, () => {
       assert.ok(await until(async () => (await typesState()) === true, 5000), 're-enabled in daemon settings');
       assert.deepEqual(page2.problems.filter((p) => !IGNORE.some((re) => re.test(p))), []);
     } finally {
-      await fetch(`${ctx.daemon.origin}/api/open-artifacts.config.set`, {
+      await fetch(`${ctx.daemon.origin}/api/open-handoff.config.set`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${ctx.daemon.token}` },
         body: JSON.stringify({ key: 'templateAttribution', value: null }),

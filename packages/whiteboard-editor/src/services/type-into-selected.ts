@@ -7,7 +7,7 @@
  */
 
 import { flushSync } from 'react-dom';
-import { isElementLocked, type BoardElement } from '@openartifactsai/whiteboard-core';
+import { isElementLocked, type BoardElement } from '@openhandoff/whiteboard-core';
 import { isRichTextItem } from '../elements/mark-across.ts';
 import { firstTypingKey } from '../lib/composing-keys.ts';
 import { losesFirstKey } from '../lib/first-key.ts';

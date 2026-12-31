@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import type { ShareView, ShellBoot } from '@openartifactsai/protocol';
+import type { ShareView, ShellBoot } from '@openhandoff/protocol';
 import { appManifest, HOME_SCREEN_ATTRIBUTE, homeScreen, homeScreenInvitation, homeScreenStart } from '../src/shell/home-screen.ts';
 
 type Tag = Record<string, string> & { tag: string };

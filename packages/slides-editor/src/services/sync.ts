@@ -14,9 +14,9 @@
  */
 
 import { uiFormat, uiText } from '../i18n/locale.ts';
-import { createProjectSync, readProject, type KeptReads, type RemoteFile, type RemoteOptions } from '@openartifactsai/editor-kit';
-import { DECK_PATH, DECK_STYLESHEET_PATH, parseDeckIndex, SCENE_PATH, slideIdFromPath, slidePath, withDesignColors, type DesignColors } from '@openartifactsai/slides-core';
-import { toast } from '@openartifactsai/ui';
+import { createProjectSync, readProject, type KeptReads, type RemoteFile, type RemoteOptions } from '@openhandoff/editor-kit';
+import { DECK_PATH, DECK_STYLESHEET_PATH, parseDeckIndex, SCENE_PATH, slideIdFromPath, slidePath, withDesignColors, type DesignColors } from '@openhandoff/slides-core';
+import { toast } from '@openhandoff/ui';
 import { configureDeck, deckOrder, hasUnsavedWork, isDirty, saveBatch, savedSlideFiles, useDeck, type SentBatch } from '../state/deck.ts';
 import { useView } from '../state/view.ts';
 import { noteRemoteSlides } from './creation.ts';

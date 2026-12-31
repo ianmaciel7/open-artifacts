@@ -23,7 +23,7 @@ import {
   type BoardElement,
   type Box,
   type ElementId,
-} from '@openartifactsai/whiteboard-core';
+} from '@openhandoff/whiteboard-core';
 import type { Point } from '../lib/camera.ts';
 import { arrowEndAt, type HitContext } from './hit.ts';
 

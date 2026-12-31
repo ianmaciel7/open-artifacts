@@ -2,7 +2,7 @@
  * Pictures still uploading: a shimmering box where each will go, and a dimmed picture being replaced. They are
  * decorations, so they never reach the doc, other people or the undo history; they move with the edits around them.
  */
-import { uiText } from '@openartifactsai/ui/language';
+import { uiText } from '@openhandoff/ui/language';
 import type { Node as PMNode } from 'prosemirror-model';
 import { type EditorState, Plugin, PluginKey, type Transaction } from 'prosemirror-state';
 import { Decoration, DecorationSet } from 'prosemirror-view';

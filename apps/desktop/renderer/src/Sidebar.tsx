@@ -1,12 +1,12 @@
-import type { PageArtifact, PageFolder } from '@openartifactsai/library-page';
+import type { PageArtifact, PageFolder } from '@openhandoff/library-page';
 import type { ArtifactAction, ArtifactMenu, DialogProps, InstallApp, WindowProps, WordsProps } from './types.ts';
 // The sidebar: the window's controls (room for the macOS window buttons, collapse, back, forward), New, Search, the
 // library, Templates (the library page's Templates view), the pinned folders and artifacts, the artifacts changed last,
 // and at the bottom Agent plugins (the home tab's page of that name, with a dot while something there can be updated)
 // above Settings. Its lists are the home page's store: they follow every change the page sees (made, renamed, pinned,
 // moved, deleted), at once.
-import { ArtifactsIcon, TypeIcon, folderLabel, typeStyle, usePage } from '@openartifactsai/library-page';
-import { compareFolders } from '@openartifactsai/protocol';
+import { ArtifactsIcon, TypeIcon, folderLabel, typeStyle, usePage } from '@openhandoff/library-page';
+import { compareFolders } from '@openhandoff/protocol';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AgentsIcon, BackIcon, ChevronIcon, FolderIcon, ForwardIcon, PlusIcon, SearchIcon, SettingsIcon, SidebarIcon, TemplatesIcon } from './icons.tsx';
 import { SidebarUpdateButton } from './AppUpdate.tsx';

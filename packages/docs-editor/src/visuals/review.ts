@@ -1,5 +1,5 @@
-import type { DocState } from '@openartifactsai/docs-core';
-import { uiText } from '@openartifactsai/ui/language';
+import type { DocState } from '@openhandoff/docs-core';
+import { uiText } from '@openhandoff/ui/language';
 import { create } from 'zustand';
 import { docClient } from '../app/doc-client.ts';
 import { publication, proposedVisuals, type Publication } from './model.ts';

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
-import { announce } from '@openartifactsai/editor-kit';
-import { ToolButton } from '@openartifactsai/editor-kit/react';
+import { announce } from '@openhandoff/editor-kit';
+import { ToolButton } from '@openhandoff/editor-kit/react';
 import { contentHash } from '../drafts/draft-state.ts';
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { usePageRuntime } from '../page/runtime.ts';

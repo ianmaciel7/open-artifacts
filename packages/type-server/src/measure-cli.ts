@@ -38,7 +38,7 @@ import {
   pointerAt,
   stitchScroll,
   writeReport,
-} from '@openartifactsai/motion-core/measure';
+} from '@openhandoff/motion-core/measure';
 
 export const MEASURE_USAGE = 'measure <video> <folder> [--from s] [--to s] [--density n]';
 /** Whether `s` starts with a scheme of two letters or more (`https:`, `file:`), as a link does and a path never. */

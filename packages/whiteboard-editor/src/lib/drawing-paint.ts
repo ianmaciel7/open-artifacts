@@ -33,7 +33,7 @@ import {
   type FillShape,
   type ImageElement,
   type SvgMatrix,
-} from '@openartifactsai/whiteboard-core';
+} from '@openhandoff/whiteboard-core';
 import { chooseUnderlays, lineDistance, type CutPath, type UnderlayKeys } from './eraser-cuts.ts';
 import { oklch } from './color-names.ts';
 

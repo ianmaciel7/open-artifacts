@@ -1,5 +1,5 @@
 /**
- * Test setup, imported first by every test file: a temporary `OPEN_ARTIFACTS_HOME`, no
+ * Test setup, imported first by every test file: a temporary `OPEN_HANDOFF_HOME`, no
  * user or installed types, a short wake merge window and no idle exit.
  */
 
@@ -21,55 +21,55 @@ process.once('exit', () => {
   }
 });
 
-export function tempDir(prefix = 'open-artifacts-test-'): string {
+export function tempDir(prefix = 'open-handoff-test-'): string {
   const dir = realpathSync(mkdtempSync(join(tmpdir(), prefix)));
   made.push(dir);
   return dir;
 }
 
-/** The temporary Open Artifacts home of this test process. */
-export const TEST_HOME = tempDir('open-artifacts-home-');
+/** The temporary Open Handoff home of this test process. */
+export const TEST_HOME = tempDir('open-handoff-home-');
 
-// Our variables by their names before 0.23 (OPEN_ARTIFACT_*, from an older plugin's session or a shell profile): every
+// Our variables by their names before 0.23 (OPEN_HANDOFF_*, from an older plugin's session or a shell profile): every
 // process still reads them, so one would point a test at this computer's own home or daemon.
-for (const name of Object.keys(process.env)) if (name.startsWith('OPEN_ARTIFACT_')) delete process.env[name];
-process.env.OPEN_ARTIFACTS_HOME = TEST_HOME;
-// The person's Open Artifacts folder (`homeWorkspace`), where a session's artifacts go by default: never the real one.
-process.env.OPEN_ARTIFACTS_HOME_WORKSPACE = tempDir('open-artifacts-home-workspace-');
-process.env.OPEN_ARTIFACTS_USER_TYPES = tempDir('open-artifacts-user-types-');
-process.env.OPEN_ARTIFACTS_INSTALLED_TYPES = tempDir('open-artifacts-installed-types-');
-process.env.OPEN_ARTIFACTS_WAKE_MERGE_MS = '40';
-process.env.OPEN_ARTIFACTS_IDLE_MS = '0';
-process.env.OPEN_ARTIFACTS_BROWSER = 'none';
-process.env.OPEN_ARTIFACTS_DESKTOP_LAUNCH = 'off';
+for (const name of Object.keys(process.env)) if (name.startsWith('OPEN_HANDOFF_')) delete process.env[name];
+process.env.OPEN_HANDOFF_HOME = TEST_HOME;
+// The person's Open Handoff folder (`homeWorkspace`), where a session's artifacts go by default: never the real one.
+process.env.OPEN_HANDOFF_HOME_WORKSPACE = tempDir('open-handoff-home-workspace-');
+process.env.OPEN_HANDOFF_USER_TYPES = tempDir('open-handoff-user-types-');
+process.env.OPEN_HANDOFF_INSTALLED_TYPES = tempDir('open-handoff-installed-types-');
+process.env.OPEN_HANDOFF_WAKE_MERGE_MS = '40';
+process.env.OPEN_HANDOFF_IDLE_MS = '0';
+process.env.OPEN_HANDOFF_BROWSER = 'none';
+process.env.OPEN_HANDOFF_DESKTOP_LAUNCH = 'off';
 // Paseo's and Orca's command lines: a daemon under test never offers or starts a session in an app running here.
-process.env.OPEN_ARTIFACTS_PASEO = 'off';
-process.env.OPEN_ARTIFACTS_ORCA = 'off';
+process.env.OPEN_HANDOFF_PASEO = 'off';
+process.env.OPEN_HANDOFF_ORCA = 'off';
 // Agent apps installed here (Claude, Codex) are never opened by their links; a test of them brings its own opener.
-process.env.OPEN_ARTIFACTS_APP_LINKS = 'off';
+process.env.OPEN_HANDOFF_APP_LINKS = 'off';
 // Runtime updates (runtime.ts) never reach the network or this computer's policy: a registry nothing listens on
 // (tests that update start their own), no machine policy file, no user .npmrc.
-process.env.OPEN_ARTIFACTS_REGISTRY = 'http://127.0.0.1:9/';
+process.env.OPEN_HANDOFF_REGISTRY = 'http://127.0.0.1:9/';
 // The official site (`sites.ts`): an address nothing listens on, so reading what a site offers never reaches the web.
-process.env.OPEN_ARTIFACTS_OFFICIAL_SITE_URL = 'http://127.0.0.1:9';
+process.env.OPEN_HANDOFF_OFFICIAL_SITE_URL = 'http://127.0.0.1:9';
 // GitHub, where the official marketplace is read (`marketplaces.ts`): addresses nothing listens on, so no test reads
 // the real one. A test of marketplaces points them at a server of its own.
-process.env.OPEN_ARTIFACTS_GITHUB_API = 'http://127.0.0.1:9';
-process.env.OPEN_ARTIFACTS_GITHUB_RAW = 'http://127.0.0.1:9';
+process.env.OPEN_HANDOFF_GITHUB_API = 'http://127.0.0.1:9';
+process.env.OPEN_HANDOFF_GITHUB_RAW = 'http://127.0.0.1:9';
 // The suites' own official lists carry no signature: the ones about signatures set their keys (official-signed.test.ts).
-process.env.OPEN_ARTIFACTS_OFFICIAL_KEYS = '[]';
+process.env.OPEN_HANDOFF_OFFICIAL_KEYS = '[]';
 // Anonymous statistics (`statistics.ts`): off, so no test counts anything or reaches the service. A test of them takes
 // this out and names a server of its own.
-process.env.OPEN_ARTIFACTS_STATISTICS = 'off';
-delete process.env.OPEN_ARTIFACTS_STATISTICS_ENDPOINT;
-process.env.OPEN_ARTIFACTS_MACHINE_POLICY = join(TEST_HOME, 'no-machine-policy.json');
+process.env.OPEN_HANDOFF_STATISTICS = 'off';
+delete process.env.OPEN_HANDOFF_STATISTICS_ENDPOINT;
+process.env.OPEN_HANDOFF_MACHINE_POLICY = join(TEST_HOME, 'no-machine-policy.json');
 process.env.NPM_CONFIG_USERCONFIG = join(TEST_HOME, 'no-npmrc');
-delete process.env.OPEN_ARTIFACTS_RUNTIME_UPDATE;
-delete process.env.OPEN_ARTIFACTS_DAEMON_BIN;
-delete process.env.OPEN_ARTIFACTS_EXTRA_TYPES;
-delete process.env.OPEN_ARTIFACTS_BUILTIN_TYPES;
-delete process.env.OPEN_ARTIFACTS_SHELL_DIR;
-delete process.env.OPEN_ARTIFACTS_HOME_DIR;
+delete process.env.OPEN_HANDOFF_RUNTIME_UPDATE;
+delete process.env.OPEN_HANDOFF_DAEMON_BIN;
+delete process.env.OPEN_HANDOFF_EXTRA_TYPES;
+delete process.env.OPEN_HANDOFF_BUILTIN_TYPES;
+delete process.env.OPEN_HANDOFF_SHELL_DIR;
+delete process.env.OPEN_HANDOFF_HOME_DIR;
 // These tests may themselves run inside an agent's session (CLAUDECODE, CODEX_THREAD_ID, …): the command lines they
 // start stand for a person's own terminal, where the publishing guard (`agent-session.ts`) lets everything through.
 for (const variable of agentVariables([resolve(import.meta.dirname, '..', 'harnesses')]).keys()) delete process.env[variable];

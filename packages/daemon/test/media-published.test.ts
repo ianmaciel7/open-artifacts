@@ -12,7 +12,7 @@ import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { after, before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { linkSynced, MEDIA_PROVENANCE_FILE, type MediaProvenance, type SessionRef } from '@openartifactsai/protocol';
+import { linkSynced, MEDIA_PROVENANCE_FILE, type MediaProvenance, type SessionRef } from '@openhandoff/protocol';
 import { startDaemon, type Daemon } from '../src/daemon.ts';
 import { modelsFile, writeModels } from '../src/models/config.ts';
 
@@ -20,11 +20,11 @@ void TEST_HOME;
 const FIXTURE = join(dirname(fileURLToPath(import.meta.url)), 'fixtures', 'media-source.mjs');
 
 let daemon: Daemon;
-const workspace = tempDir('open-artifacts-media-published-ws-');
+const workspace = tempDir('open-handoff-media-published-ws-');
 const caller: SessionRef = { harness: 'claude-code', session: 'media-published', workspace };
 
 before(async () => {
-  daemon = await startDaemon({ port: 0, quiet: true, shellDir: tempDir('open-artifacts-shell-'), homeDir: tempDir('open-artifacts-no-home-') });
+  daemon = await startDaemon({ port: 0, quiet: true, shellDir: tempDir('open-handoff-shell-'), homeDir: tempDir('open-handoff-no-home-') });
   writeModels(
     { providers: {}, media: { sources: { fix: { command: ['node', FIXTURE], kinds: ['speech', 'transcript', 'image'], label: 'Fixture' } }, default: { speech: 'fix', transcript: 'fix', image: 'fix' } } },
     modelsFile(),
@@ -43,7 +43,7 @@ test('media on a published artifact is made here and kept in the working copy, i
   const id = daemon.store.create({ root, type: 'page', owner: caller, title: 'Poster' }).id;
   // Published to a site nothing answers at: an action forwarded there would fail with connect_failed.
   daemon.store.update(id, { remote: { name: 'team', host: 'http://127.0.0.1:9', url: `http://127.0.0.1:9/a/${id}`, publishedAt: new Date().toISOString() } } as never);
-  const url = `open-artifacts://artifact/${id}`;
+  const url = `open-handoff://artifact/${id}`;
 
   const made = (await call({ action: 'call', url, name: 'media', args: { kind: 'image', prompt: 'A lighthouse at dusk', aspect: '1:1' } })) as { images?: Array<{ ref: string }>; error?: unknown };
   assert.equal(made.error, undefined, JSON.stringify(made.error));
@@ -67,7 +67,7 @@ test('media without kind on a published artifact says who makes each kind here',
   mkdirSync(root, { recursive: true });
   const id = daemon.store.create({ root, type: 'page', owner: caller, title: 'Notes' }).id;
   daemon.store.update(id, { remote: { name: 'team', host: 'http://127.0.0.1:9', url: `http://127.0.0.1:9/a/${id}`, publishedAt: new Date().toISOString() } } as never);
-  const offers = (await call({ action: 'call', url: `open-artifacts://artifact/${id}`, name: 'media' })) as { media?: { image?: { name?: string } }; error?: unknown };
+  const offers = (await call({ action: 'call', url: `open-handoff://artifact/${id}`, name: 'media' })) as { media?: { image?: { name?: string } }; error?: unknown };
   assert.equal(offers.error, undefined, JSON.stringify(offers.error));
   assert.equal(offers.media?.image?.name, 'fix', "this computer's source");
 });

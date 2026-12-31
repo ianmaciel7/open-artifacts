@@ -1,7 +1,7 @@
 /** Every note of the last export, listed; Done or Escape closes it. */
 
 import { uiText } from '../i18n/locale.ts';
-import { Button, Dialog } from '@openartifactsai/ui';
+import { Button, Dialog } from '@openhandoff/ui';
 import { useLayoutEffect, type ReactNode } from 'react';
 import { useExportProgress } from '../state/export-progress.ts';
 import { useExportNotes } from '../state/export-notes.ts';

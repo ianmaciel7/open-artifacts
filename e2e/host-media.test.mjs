@@ -1,6 +1,6 @@
 // End-to-end test of a page's `media` on the Node site (`packages/host`), in Chrome: the real host on a free port (its
 // app on `localhost`, each artifact on its own `*.content.localhost` origins), the page-media fixture imported into it
-// (`open-artifacts-host import`), a fake OpenAI-compatible picture service (CORS on) that the browser calls straight
+// (`open-handoff-host import`), a fake OpenAI-compatible picture service (CORS on) that the browser calls straight
 // from the outer Shell (and answering ElevenLabs' music and sound-effect routes with silent WAVs), and a host plugin as
 // the site's own source (`e2e/fixtures/host-plugins/media-house.mjs`).
 //
@@ -57,7 +57,7 @@ const SOUND = `(() => {
   window.runs.push(run);
   (async () => {
     try {
-      const media = await window.openArtifacts.use('media');
+      const media = await window.openHandoff.use('media');
       const result = await media.sfx({ prompt: 'A soft click', seconds: 1 }, { onProgress: (p) => run.progress.push(p) });
       run.result = JSON.parse(JSON.stringify(result));
       const ref = result.clips[0].ref;
@@ -494,14 +494,14 @@ describe('media on the site', { skip: skip() }, () => {
     assert.match(String(video.error?.message), NO_VIDEO);
     assert.equal(await dialogShown(page), false, 'no dialog');
     // The error carries what to do instead.
-    const fix = await inPage(page, "window.openArtifacts.use('media').then(m => m.video({ prompt: 'Waves' })).then(() => 'made', e => String(e && e.fix))");
+    const fix = await inPage(page, "window.openHandoff.use('media').then(m => m.video({ prompt: 'Waves' })).then(() => 'made', e => String(e && e.fix))");
     assert.match(String(fix), /make the clip on a computer: an artifact published with Link brings it here when it syncs/);
     assert.equal(fake.requests.length, from + 2, 'nothing called');
     await page.close();
   });
 
   it('a visitor who cannot edit is refused with the fixed sentence; nothing is asked or sent', T, async () => {
-    const made = await ctx.page.evaluate(`fetch('/api/open-artifacts.artifact.share', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: ${JSON.stringify(ctx.site.ids.page)}, access: 'public' }) }).then(r => r.status)`);
+    const made = await ctx.page.evaluate(`fetch('/api/open-handoff.artifact.share', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: ${JSON.stringify(ctx.site.ids.page)}, access: 'public' }) }).then(r => r.status)`);
     assert.equal(made, 200, 'made public');
     const page = await openPage(ctx.visitor, ctx.site, ctx.site.ids.page);
     const before = ctx.fake.requests.length;

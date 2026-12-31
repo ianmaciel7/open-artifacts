@@ -4,8 +4,8 @@
  * letters that brings it to the width it had, as long as no line is added.
  */
 
-import { isOfficeFont, toRgba } from '@openartifactsai/slides-core';
-import { isFontAvailable } from '@openartifactsai/ui/font-probe';
+import { isOfficeFont, toRgba } from '@openhandoff/slides-core';
+import { isFontAvailable } from '@openhandoff/ui/font-probe';
 import { FIT_VAR } from '../../render/fit.ts';
 import type { MountedSlide } from '../capture.ts';
 import { fontClass, fontFamilies, isGenericFont, pptxFont, px } from './css.ts';
@@ -109,9 +109,9 @@ function pageLineWidth(doc: Document): { widthOf: LineWidth; done(): void } {
   };
 }
 
-const UNITS = '.open-artifacts-text, .open-artifacts-list, [data-open-artifacts-block]';
+const UNITS = '.open-handoff-text, .open-handoff-list, [data-open-handoff-block]';
 /** What a text holds that is not set in its font. */
-const NOT_WORDS = 'svg, [aria-hidden="true"], [data-math-source], [data-open-artifacts-cell-picture]';
+const NOT_WORDS = 'svg, [aria-hidden="true"], [data-math-source], [data-open-handoff-cell-picture]';
 
 /** The elements that hold the words of a text themselves, with those words. */
 function wordsIn(unit: Element): { holder: Element; text: string }[] {
@@ -141,7 +141,7 @@ function paintsOver(unit: Element, holders: readonly Element[], root: Element): 
     clear(unit, root.parentElement) ||
     holders.some((holder) => seeThrough(getComputedStyle(holder).color) || clear(holder, unit)) ||
     [...unit.querySelectorAll('li')].some((item) => seeThrough(getComputedStyle(item, '::marker').color)) ||
-    [...unit.querySelectorAll('[data-open-artifacts-line-marker]')].some((item) => seeThrough(getComputedStyle(item, '::before').color))
+    [...unit.querySelectorAll('[data-open-handoff-line-marker]')].some((item) => seeThrough(getComputedStyle(item, '::before').color))
   );
 }
 

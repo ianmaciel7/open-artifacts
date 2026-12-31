@@ -6,7 +6,7 @@
  * the Trash. Nobody else learns that it exists.
  */
 
-import { ARTIFACT_ID, SHELL_PARAMS, shellPath, withWorkHere, workHereOf } from '@openartifactsai/protocol';
+import { ARTIFACT_ID, SHELL_PARAMS, shellPath, withWorkHere, workHereOf } from '@openhandoff/protocol';
 import { escapeHtml, htmlPage, pageLanguage, type PageSite } from '../auth/pages.ts';
 import { redirect } from '../auth/flow.ts';
 import { KEEP_PLACE, KEEP_PLACE_SCRIPT } from '../auth/return-place.ts';
@@ -19,9 +19,9 @@ import type { AppCtx } from './services.ts';
 import { CHECK_FAILED_SENTENCE, homeBoot, live, personOf, shellBoot, visit } from './views.ts';
 
 /** What the built Shell's `index.html` holds where the boot goes (as the daemon replaces it). */
-export const SHELL_BOOT_PLACEHOLDER = '/*__OPEN_ARTIFACTS_BOOT__*/null';
+export const SHELL_BOOT_PLACEHOLDER = '/*__OPEN_HANDOFF_BOOT__*/null';
 /** What the built home page's `index.html` holds where its boot goes. */
-export const HOME_BOOT_PLACEHOLDER = '/*__OPEN_ARTIFACTS_HOME__*/null';
+export const HOME_BOOT_PLACEHOLDER = '/*__OPEN_HANDOFF_HOME__*/null';
 
 const WORDS = {
   en: {

@@ -1,4 +1,4 @@
-import type { CommentThread } from '@openartifactsai/runtime';
+import type { CommentThread } from '@openhandoff/runtime';
 import { involvesMe, isOwn, isReactionThread } from '../comments/threads.ts';
 
 export interface Visit {

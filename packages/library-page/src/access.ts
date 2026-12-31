@@ -5,7 +5,7 @@
  * this computer's own sends none of them, and then everything is allowed and nothing is said. Pure functions, no DOM
  * or React, so the tests run them in Node.
  */
-import type { FolderMovePreview } from '@openartifactsai/protocol';
+import type { FolderMovePreview } from '@openhandoff/protocol';
 import { sitePreviewWords } from './folder-sharing.ts';
 import type { Translate } from './i18n.ts';
 import type { PageArtifact, PageFolder } from './library/routes.ts';

@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-import { uiText } from '@openartifactsai/ui/language';
+import { uiText } from '@openhandoff/ui/language';
 import { FONT_MARKS } from '../../editor/text-looks.ts';
 import type { FormatCommand } from '../../format/format-commands.ts';
 import { HORIZONTAL_ALIGNMENTS } from '../../format/toolbar-choices.ts';

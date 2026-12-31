@@ -1,6 +1,6 @@
 {
   "extraKnownMarketplaces": {
-    "open-artifacts": {
+    "open-handoff": {
       "source": {
         "source": "directory",
         "path": "<MARKET>"
@@ -8,6 +8,6 @@
     }
   },
   "enabledPlugins": {
-    "open-artifacts@open-artifacts": true
+    "open-handoff@open-handoff": true
   }
 }

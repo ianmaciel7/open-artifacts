@@ -1,4 +1,4 @@
-import type { NarrationLine } from '@openartifactsai/motion-core';
+import type { NarrationLine } from '@openhandoff/motion-core';
 import { stretchChannels } from '../clips/stretch.ts';
 import { measureSpeechGain } from '../offline.ts';
 import { parsePcmWave } from '../wave.ts';

@@ -1,6 +1,6 @@
 /** Layout groups: elements that only hold others in place. */
 
-import { elementChildren, type HtmlElement } from '@openartifactsai/dc';
+import { elementChildren, type HtmlElement } from '@openhandoff/dc';
 import { readAlignment } from './border-align.ts';
 import { isClearColor } from './paint.ts';
 

@@ -5,7 +5,7 @@
  */
 
 import { useLayoutEffect, type HTMLAttributes, type ReactNode } from 'react';
-import { cn } from '@openartifactsai/ui';
+import { cn } from '@openhandoff/ui';
 import { useMediaQuery } from './hooks.ts';
 
 /** A phone-sized touch screen, where the bars at the top make room for the tab. */

@@ -1,10 +1,10 @@
 /**
  * Artifact cards: `on('artifact')` reports each artifact a session created, changed or removed, and the host keeps one
- * card per artifact in that session's chat — the stable `open-artifacts://` link is the key, since the page address
+ * card per artifact in that session's chat — the stable `open-handoff://` link is the key, since the page address
  * changes with the daemon's port.
  */
 
-import { templateNameIn } from '@openartifactsai/harness-kit';
+import { templateNameIn } from '@openhandoff/harness-kit';
 
 /** The card a report draws, or `null` for a removed artifact. `language` is the one your app shows. */
 export function cardOf(report, language = 'en') {

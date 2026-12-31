@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent as ReactMouseEvent, type ReactElement } from 'react';
-import type { FilmRect } from '@openartifactsai/motion-stage';
-import { cn, isComposingKey } from '@openartifactsai/ui';
+import type { FilmRect } from '@openhandoff/motion-stage';
+import { cn, isComposingKey } from '@openhandoff/ui';
 import { registerFieldEdit } from '../engine/field-edits.ts';
 import { redo, undo, useUndo } from '../engine/undo.ts';
 import type { StageOverlayContext } from '../player/overlays.ts';

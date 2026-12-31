@@ -4,8 +4,8 @@
  */
 
 import { uiFormat, uiText } from '../i18n/locale.ts';
-import type { ZMove } from '@openartifactsai/slides-core';
-import { shortcutLetter, type ShortcutKeyLike } from '@openartifactsai/ui/keys';
+import type { ZMove } from '@openhandoff/slides-core';
+import { shortcutLetter, type ShortcutKeyLike } from '@openhandoff/ui/keys';
 
 /** The fields of a keydown these functions read. */
 export interface ModifiedKey extends ShortcutKeyLike {

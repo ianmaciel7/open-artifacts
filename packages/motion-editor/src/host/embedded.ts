@@ -1,7 +1,7 @@
-import { asksAgain } from '@openartifactsai/editor-kit/frame-height';
-import { createPartReport, watchOperating } from '@openartifactsai/editor-kit/part-report';
-import { pageLinkTarget, readFilmVersions, readMoment, withinVersion } from '@openartifactsai/motion-core';
-import type { ShellConnection } from '@openartifactsai/runtime';
+import { asksAgain } from '@openhandoff/editor-kit/frame-height';
+import { createPartReport, watchOperating } from '@openhandoff/editor-kit/part-report';
+import { pageLinkTarget, readFilmVersions, readMoment, withinVersion } from '@openhandoff/motion-core';
+import type { ShellConnection } from '@openhandoff/runtime';
 import { pause } from '../engine/actions.ts';
 import { goToMoment } from '../review/moment.ts';
 import { selectDuration, useFilm } from '../stores/film.ts';

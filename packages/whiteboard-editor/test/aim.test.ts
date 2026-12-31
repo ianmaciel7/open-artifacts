@@ -6,7 +6,7 @@
 
 import assert from 'node:assert/strict';
 import { afterEach, describe, it } from 'node:test';
-import { arrowEndIds, type ArrowElement, type Board, type BoardElement, type ShapeElement } from '@openartifactsai/whiteboard-core';
+import { arrowEndIds, type ArrowElement, type Board, type BoardElement, type ShapeElement } from '@openhandoff/whiteboard-core';
 import { aimCommandsFor, grabOffset, nextAimTarget, placeBy, smallestStep, steppedDrop, OFF_ITEM_DISTANCE, PLACE_GAP } from '../src/lib/aim.ts';
 import { columnMessage, shownAngle, sizeFieldsAt, sizeFieldsName, unchangedMessage } from '../src/lib/size-fields.ts';
 import { onAnnouncement } from '../src/services/announce.ts';

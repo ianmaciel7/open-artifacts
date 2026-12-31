@@ -1,13 +1,13 @@
 /**
  * What the plugin's Host routes (src/server/routes.ts) and the Artifacts page (src/client) share: the route paths, and
  * the plugin's own shapes (its update, the host.open requests). The routes carry the page's calls to the daemon's
- * Library API with its token and answer in the page's shapes, which are `@openartifactsai/library-page/library`'s
+ * Library API with its token and answer in the page's shapes, which are `@openhandoff/library-page/library`'s
  * (re-exported here). No Node or DOM code here, so both bundles can import it.
  */
-export { isNewer, type ArtifactList, type DeleteAnswer, type ImportedArtifact, type OpenAnswer, type PageArtifact, type TypeTile } from '@openartifactsai/library-page/library';
+export { isNewer, type ArtifactList, type DeleteAnswer, type ImportedArtifact, type OpenAnswer, type PageArtifact, type TypeTile } from '@openhandoff/library-page/library';
 
 /** The prefix of every route the page calls. */
-export const ROUTE_BASE = '/api/open-artifacts.artifacts';
+export const ROUTE_BASE = '/api/open-handoff.artifacts';
 
 /** The Host routes, by what they do. */
 export const PATHS = Object.freeze({
@@ -47,11 +47,11 @@ export const PATHS = Object.freeze({
   shellCommand: `${ROUTE_BASE}.shell-command`,
   /** GET: whether this plugin has a newer release on its registry ({@link UpdateCheck}). */
   updates: `${ROUTE_BASE}.updates`,
-  /** GET `?upcoming=1`: the release notes of the version installed and the ones before it, and with `upcoming` of a newer release offered (`ChangelogAnswer`, `@openartifactsai/library-page/library`). */
+  /** GET `?upcoming=1`: the release notes of the version installed and the ones before it, and with `upcoming` of a newer release offered (`ChangelogAnswer`, `@openhandoff/library-page/library`). */
   changelog: `${ROUTE_BASE}.changelog`,
   /**
    * POST `?route=<name>` with `{ query?, body? }`: one of the settings view's daemon routes (`SETTINGS_ROUTES`,
-   * `@openartifactsai/library-page/library`), forwarded with the method the table gives; the daemon's JSON answer.
+   * `@openhandoff/library-page/library`), forwarded with the method the table gives; the daemon's JSON answer.
    */
   settings: `${ROUTE_BASE}.settings`,
   /**
@@ -63,7 +63,7 @@ export const PATHS = Object.freeze({
   importLink: `${ROUTE_BASE}.import-link`,
   /** POST `?id=` with `{ on }`: makes a design system the person's own default, or stops it being theirs. */
   designDefault: `${ROUTE_BASE}.design-default`,
-  /** GET: the library's folders and the limits (`FolderList`, `@openartifactsai/library-page/library`). */
+  /** GET: the library's folders and the limits (`FolderList`, `@openhandoff/library-page/library`). */
   folders: `${ROUTE_BASE}.folders`,
   /**
    * POST with `{ name, parentId?, description?, source?, follow?, artifacts? }`: a new folder (`PageFolder`). A failure
@@ -81,7 +81,7 @@ export const PATHS = Object.freeze({
   foldersMove: `${ROUTE_BASE}.folders-move`,
   /**
    * POST `?route=<name>` with `{ query?, body? }`: one of a folder's suggestion and sharing routes (`FOLDER_ROUTES`,
-   * `@openartifactsai/library-page/library`), forwarded with the method the table gives; the daemon's JSON answer.
+   * `@openhandoff/library-page/library`), forwarded with the method the table gives; the daemon's JSON answer.
    */
   folderCall: `${ROUTE_BASE}.folder-call`,
 });

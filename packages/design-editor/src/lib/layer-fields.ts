@@ -2,7 +2,7 @@ import {
   applySplices, attributeValue, buildStartTag, decodeEntities, escapeAttribute, escapeText, evaluateHole, getAttribute,
   holeRanges, parseDcDocument, parseHole, parseTemplate, wholeHole,
   type HtmlElement, type HtmlNode, type Scope, type Splice,
-} from '@openartifactsai/dc';
+} from '@openhandoff/dc';
 
 type Scalar = string | boolean | number | null;
 interface ListCopy {

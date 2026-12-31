@@ -1,45 +1,45 @@
 /**
  * Finding and starting the local daemon, and calling its Library API.
  *
- * One daemon runs per Open Artifacts home (`~/.agents/open-artifacts`, or `$OPEN_ARTIFACTS_HOME`); it writes where it
+ * One daemon runs per Open Handoff home (`~/.agents/open-handoff`, or `$OPEN_HANDOFF_HOME`); it writes where it
  * listens and its token to `daemon.json` there. Uses the global `fetch` (Node ≥ 22, Electron's Node).
  *
  * Which runtime starts it is chosen in `runtimes.ts` (design 10.1): the newest compatible one among the caller's own,
- * the ones adapters registered and the shared ones. `$OPEN_ARTIFACTS_DAEMON_BIN` and an explicit `bin` skip the choice.
+ * the ones adapters registered and the shared ones. `$OPEN_HANDOFF_DAEMON_BIN` and an explicit `bin` skip the choice.
  */
 
 import { spawn, spawnSync, type ChildProcess } from 'node:child_process';
 import { appendFileSync, closeSync, mkdirSync, openSync, readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { join } from 'node:path';
-import { OpenArtifactsError, PROTOCOL_MAX, PROTOCOL_MIN, hostBuiltins, type DaemonHealth, type DaemonState, type ProtocolRange } from '@openartifactsai/protocol';
-import { fetchCurrentOrLegacy, legacyUrl, markerOf, withLegacyHeaderNames, type PeerNames } from '@openartifactsai/protocol/legacy-wire';
+import { OpenHandoffError, PROTOCOL_MAX, PROTOCOL_MIN, hostBuiltins, type DaemonHealth, type DaemonState, type ProtocolRange } from '@openhandoff/protocol';
+import { markerOf } from '@openhandoff/protocol/wire';
 import { hostDigest, readHost, servesHost } from './host.ts';
-import { adoptLegacyEnv, homeFromEnv, isSharedHome, resolveHome, withLegacyEnv } from './legacy.ts';
+import { homeFromEnv, isSharedHome, resolveHome } from './legacy.ts';
 import { isWholeRuntime, keepRuntimeCopy } from './runtime-copy.ts';
 import { compareVersions, coversTypes, ownTypes, rankRuntimes, readRuntimePin, realOrResolved, runtimeCandidates, runtimeEnv, within, type OwnRuntime, type RuntimeCandidate } from './runtimes.ts';
 
 /**
- * The Open Artifacts home: `home` when given, else `$OPEN_ARTIFACTS_HOME`, else `~/.agents/open-artifacts`. A leading `~`
- * is the home folder. A home from before 0.23 (`~/.agents/open-artifact`) is moved there once (see `resolveHome`).
+ * The Open Handoff home: `home` when given, else `$OPEN_HANDOFF_HOME`, else `~/.agents/open-handoff`. A leading `~`
+ * is the home folder. A home from before 0.23 (`~/.agents/open-handoff`) is moved there once (see `resolveHome`).
  */
-export function openArtifactsHome(home?: string): string {
+export function openHandoffHome(home?: string): string {
   return resolveHome(home ? { home } : {});
 }
 
 /**
  * The environment a daemon is started with: both spellings of every variable (the runtime may be older than 0.23),
- * and the old `OPEN_ARTIFACT_HOME` naming the home this kit found when no home is named, so an older runtime uses
+ * and the old `OPEN_HANDOFF_HOME` naming the home this kit found when no home is named, so an older runtime uses
  * that one too.
  */
 function daemonEnv(env: NodeJS.ProcessEnv, home: string | undefined): NodeJS.ProcessEnv {
-  const out = withLegacyEnv(home ? { ...env, OPEN_ARTIFACTS_HOME: home } : env);
-  if (!homeFromEnv(out)) out.OPEN_ARTIFACT_HOME = resolveHome({ env: out });
+  const out = home ? { ...env, OPEN_HANDOFF_HOME: home } : { ...env };
+  if (!homeFromEnv(out)) out.OPEN_HANDOFF_HOME = resolveHome({ env: out });
   return out;
 }
 
 /** The process id of the app a daemon ends with (see {@link EnsureDaemonOptions.endWithApp}), in its environment. */
-export const APP_PID_VARIABLE = 'OPEN_ARTIFACTS_APP_PID';
+export const APP_PID_VARIABLE = 'OPEN_HANDOFF_APP_PID';
 
 /**
  * `env` for a daemon that ends with this process, or with none. A value already there belongs to the daemon this
@@ -53,7 +53,6 @@ function withApp(env: NodeJS.ProcessEnv, endWithApp: boolean | undefined): NodeJ
 /** `env` with the old names of its variables adopted, as a copy (the caller's object is left alone). */
 function adopted(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
   const copy = { ...env };
-  adoptLegacyEnv(copy);
   return copy;
 }
 
@@ -67,11 +66,11 @@ export function isOlderVersion(a: string, b: string): boolean {
 }
 
 /**
- * The `open-artifacts` entry to start when no daemon runs, as far as the kit knows it: `$OPEN_ARTIFACTS_DAEMON_BIN`.
+ * The `open-handoff` entry to start when no daemon runs, as far as the kit knows it: `$OPEN_HANDOFF_DAEMON_BIN`.
  * `undefined` when it is not set; a host then passes `bin` (or `runtime.dir` to `createHarness`).
  */
 export function defaultDaemonBin(): string | undefined {
-  return process.env.OPEN_ARTIFACTS_DAEMON_BIN || undefined;
+  return process.env.OPEN_HANDOFF_DAEMON_BIN || undefined;
 }
 
 /** True when a process with this id is alive. */
@@ -127,7 +126,7 @@ interface FoundDaemon {
 async function lookForDaemon(home: string | undefined, timeoutMs: number): Promise<FoundDaemon | null> {
   let state: DaemonState | null = null;
   try {
-    state = JSON.parse(readFileSync(join(openArtifactsHome(home), 'daemon.json'), 'utf8')) as DaemonState;
+    state = JSON.parse(readFileSync(join(openHandoffHome(home), 'daemon.json'), 'utf8')) as DaemonState;
   } catch {
     return null;
   }
@@ -150,7 +149,7 @@ async function readDaemonWithHealth(home?: string): Promise<{ state: DaemonState
 }
 
 /**
- * `daemon.json` of the home (see {@link openArtifactsHome}) when its process is alive and answers health; `null`
+ * `daemon.json` of the home (see {@link openHandoffHome}) when its process is alive and answers health; `null`
  * otherwise.
  */
 export async function readDaemon(home?: string): Promise<DaemonState | null> {
@@ -167,42 +166,19 @@ export async function findDaemon(home?: string, timeoutMs = 1500): Promise<{ sta
 }
 
 /** The error for a daemon that runs and does not answer: what was not done for it, and what the person can do. */
-function silentDaemon(state: DaemonState, consequence: string): OpenArtifactsError {
-  return new OpenArtifactsError('daemon_failed', `The open-artifacts daemon (pid ${state.pid}) is running but does not answer${consequence}.`, {
+function silentDaemon(state: DaemonState, consequence: string): OpenHandoffError {
+  return new OpenHandoffError('daemon_failed', `The open-handoff daemon (pid ${state.pid}) is running but does not answer${consequence}.`, {
     fix: `Try again in a moment. If it still does not answer, check that process ${state.pid} is the daemon (its command line has "daemon run") and end it yourself.`,
   });
 }
 
-/**
- * What each daemon this process talked to answers to (by address and process): a daemon from before 0.23 answers only
- * `/__open-artifact/*` and `/api/open-artifact.*`. Such a daemon is still found (so a newer runtime replaces it, as any
- * older daemon) and still called while it runs.
- */
-const peers = new Map<string, PeerNames>();
-function peerOf(state: DaemonState): PeerNames {
-  const key = `${state.url} ${state.pid}`;
-  let peer = peers.get(key);
-  if (!peer) peers.set(key, (peer = {}));
-  return peer;
-}
-
-/**
- * A fetch of the daemon at the path given, or at its name before 0.23 when that daemon is older; the older path is sent
- * the request headers by their older names too (`X-Open-Artifact-*`).
- */
 function daemonFetch(state: DaemonState, url: string, init: RequestInit & { headers?: Record<string, string> }): Promise<Response> {
-  return fetchCurrentOrLegacy(
-    (target, options) => fetch(target, target === url ? options : { ...options, headers: withLegacyHeaderNames((options?.headers ?? {}) as Record<string, string>) }),
-    url,
-    init,
-    peerOf(state),
-    legacyUrl,
-  );
+  return fetch(url, init);
 }
 
-/** The daemon's health answer (`/__open-artifacts/health`; a daemon before 0.23: `/__open-artifact/health`). */
+/** The daemon's health answer (`/__open-handoff/health`; a daemon before 0.23: `/__open-handoff/health`). */
 export async function daemonHealth(state: DaemonState, timeoutMs = 3000): Promise<Partial<DaemonHealth>> {
-  const response = await daemonFetch(state, `${state.url}/__open-artifacts/health`, { signal: AbortSignal.timeout(timeoutMs) });
+  const response = await daemonFetch(state, `${state.url}/__open-handoff/health`, { signal: AbortSignal.timeout(timeoutMs) });
   return (await response.json()) as Partial<DaemonHealth>;
 }
 
@@ -213,7 +189,7 @@ export interface EnsureDaemonOptions {
   /** Environment of the started daemon. */
   env?: NodeJS.ProcessEnv;
   /**
-   * The `open-artifacts` entry to run, skipping the choice of runtime (as `$OPEN_ARTIFACTS_DAEMON_BIN` does). Left out:
+   * The `open-handoff` entry to run, skipping the choice of runtime (as `$OPEN_HANDOFF_DAEMON_BIN` does). Left out:
    * the newest compatible runtime starts (see {@link own}).
    */
   bin?: string;
@@ -232,7 +208,7 @@ export interface EnsureDaemonOptions {
   /** The Harness API versions the caller speaks (default this kit's): a runtime that speaks none of them is not started. */
   protocols?: ProtocolRange;
   /**
-   * The Open Artifacts home (default `$OPEN_ARTIFACTS_HOME` of `env`, then of this process): a home of its own gives the
+   * The Open Handoff home (default `$OPEN_HANDOFF_HOME` of `env`, then of this process): a home of its own gives the
    * harness its own daemon and library.
    */
   home?: string;
@@ -256,12 +232,12 @@ export interface EnsureDaemonOptions {
 
 /** What {@link EnsureDaemonOptions.spawn} is given: one daemon to start. */
 export interface DaemonStart {
-  /** The `open-artifacts` entry script to run (`scripts/open-artifacts.mjs` of a runtime). */
+  /** The `open-handoff` entry script to run (`scripts/open-handoff.mjs` of a runtime). */
   bin: string;
   /** What follows the entry on the command line: `['daemon', 'run']`. */
   args: string[];
   /**
-   * The environment to start it with: the kit's choice for this runtime (`OPEN_ARTIFACTS_HOME` included when a home was
+   * The environment to start it with: the kit's choice for this runtime (`OPEN_HANDOFF_HOME` included when a home was
    * given). `ELECTRON_RUN_AS_NODE` is not in it: a host that runs `bin` with Node by other means does not need it.
    */
   env: NodeJS.ProcessEnv;
@@ -287,13 +263,13 @@ export interface DaemonStartPlan {
   tries: Array<{ bin: string; version?: string; env: NodeJS.ProcessEnv; candidate?: RuntimeCandidate }>;
   /** A running daemon older than this is replaced; `undefined`: any running daemon is used. */
   floor?: string;
-  /** Whether the choice was overridden (`bin`, `$OPEN_ARTIFACTS_DAEMON_BIN`). */
+  /** Whether the choice was overridden (`bin`, `$OPEN_HANDOFF_DAEMON_BIN`). */
   override: boolean;
 }
 
 /** The entry override in `env`, unless it is the caller's own runtime (a launcher names itself there). */
 function envOverride(env: NodeJS.ProcessEnv, own: OwnRuntime | undefined): string | undefined {
-  const named = env.OPEN_ARTIFACTS_DAEMON_BIN;
+  const named = env.OPEN_HANDOFF_DAEMON_BIN;
   if (!named) return undefined;
   if (own?.bin && realOrResolved(own.bin) === realOrResolved(named)) return undefined;
   if (own?.dir && within(own.dir, named)) return undefined;
@@ -319,7 +295,7 @@ function hasTypes(running: DaemonState, plan: DaemonStartPlan, home: string, own
  */
 export function daemonStartPlan(options: EnsureDaemonOptions = {}): DaemonStartPlan {
   const env = adopted(options.env ?? process.env);
-  const home = openArtifactsHome(options.home ?? env.OPEN_ARTIFACTS_HOME ?? undefined);
+  const home = openHandoffHome(options.home ?? env.OPEN_HANDOFF_HOME ?? undefined);
   const override = options.bin ?? envOverride(env, options.own);
   if (override) {
     const version = options.version ?? (options.own?.bin && realOrResolved(options.own.bin) === realOrResolved(override) ? options.own.version : undefined);
@@ -368,7 +344,7 @@ function portFree(port: number | undefined): Promise<boolean> {
  */
 export function startDaemonProcess(bin: string, options: { env?: NodeJS.ProcessEnv; home?: string } = {}): ChildProcess {
   const env = adopted(options.env ?? process.env);
-  const logs = join(openArtifactsHome(options.home ?? env.OPEN_ARTIFACTS_HOME ?? undefined), 'logs');
+  const logs = join(openHandoffHome(options.home ?? env.OPEN_HANDOFF_HOME ?? undefined), 'logs');
   mkdirSync(logs, { recursive: true });
   const fd = openSync(join(logs, 'daemon.out'), 'a');
   try {
@@ -392,29 +368,29 @@ export function startDaemonProcess(bin: string, options: { env?: NodeJS.ProcessE
  * connected to it reconnect. A newer runtime that is only on disk does not replace a running daemon: the daemon
  * switches to it by itself once idle.
  *
- * In the home of an app that carries Open Artifacts (`host.json`, `host.ts`) the daemon goes by that file as it is now: a
+ * In the home of an app that carries Open Handoff (`host.json`, `host.ts`) the daemon goes by that file as it is now: a
  * running one of another file is replaced, and a runtime too old to know the file is refused (`unsupported`).
  */
 export async function ensureDaemon(options: EnsureDaemonOptions = {}): Promise<DaemonState> {
   const { timeoutMs = 15_000 } = options;
   const env = withApp(adopted(options.env ?? process.env), options.endWithApp);
-  const home = options.home ?? env.OPEN_ARTIFACTS_HOME ?? undefined;
+  const home = options.home ?? env.OPEN_HANDOFF_HOME ?? undefined;
   const found = await readDaemonWithHealth(home);
   const running = found?.state ?? null;
   let plan = daemonStartPlan({ ...options, env });
   if (
     running &&
     (!plan.floor || !isOlderVersion(running.version ?? '0.0.0', plan.floor)) &&
-    servesHost(running, openArtifactsHome(home)) &&
-    hasTypes(running, plan, openArtifactsHome(home), options.own) &&
+    servesHost(running, openHandoffHome(home)) &&
+    hasTypes(running, plan, openHandoffHome(home), options.own) &&
     usableDaemonSession(running, found!.health)
   ) {
     return running;
   }
   if (running?.pid === process.pid) {
     // Not one to replace: it ends with this process. Its newer runtime can wait; the app's limits cannot.
-    if (servesHost(running, openArtifactsHome(home))) return running;
-    throw new OpenArtifactsError('unsupported', 'The open-artifacts daemon in this process does not go by this home\'s host.json as it is now.', {
+    if (servesHost(running, openHandoffHome(home))) return running;
+    throw new OpenHandoffError('unsupported', 'The open-handoff daemon in this process does not go by this home\'s host.json as it is now.', {
       fix: 'Declare host (declareHost, or createHarness) before you start the daemon in your process; to change it, close that daemon and start it again.',
     });
   }
@@ -423,26 +399,26 @@ export async function ensureDaemon(options: EnsureDaemonOptions = {}): Promise<D
   const first = plan.tries[0]?.candidate;
   if (first?.source === 'own' && first.copy && first.dir && isWholeRuntime(first.dir)) {
     try {
-      await keepRuntimeCopy(openArtifactsHome(home), first.dir, first.version);
+      await keepRuntimeCopy(openHandoffHome(home), first.dir, first.version);
       plan = daemonStartPlan({ ...options, env });
     } catch (error) {
-      startLog(home, `open-artifacts: could not copy ${first.dir} to the shared runtimes (${(error as Error)?.message ?? error}); starting it where it is`);
+      startLog(home, `open-handoff: could not copy ${first.dir} to the shared runtimes (${(error as Error)?.message ?? error}); starting it where it is`);
     }
   }
-  if (!plan.tries.length && notHere(openArtifactsHome(home), options.own)) {
-    throw new OpenArtifactsError('no_daemon', `${options.own!.dir} was packaged with ${ownTypes(options.own)!.join(', ')} only, and ${openArtifactsHome(home)} is the home the person's agent apps share: it takes a whole runtime.`, {
-      fix: 'Give the app a home of its own (createHarness: home), or carry the whole @openartifactsai/cli.',
+  if (!plan.tries.length && notHere(openHandoffHome(home), options.own)) {
+    throw new OpenHandoffError('no_daemon', `${options.own!.dir} was packaged with ${ownTypes(options.own)!.join(', ')} only, and ${openHandoffHome(home)} is the home the person's agent apps share: it takes a whole runtime.`, {
+      fix: 'Give the app a home of its own (createHarness: home), or carry the whole @openhandoff/cli.',
     });
   }
   if (!plan.tries.length) {
-    throw new OpenArtifactsError('no_daemon', 'No open-artifacts daemon is running, and there is no runtime to start one.', {
-      fix: 'Set OPEN_ARTIFACTS_DAEMON_BIN to the open-artifacts entry, or pass bin (createHarness: runtime.dir).',
+    throw new OpenHandoffError('no_daemon', 'No open-handoff daemon is running, and there is no runtime to start one.', {
+      fix: 'Set OPEN_HANDOFF_DAEMON_BIN to the open-handoff entry, or pass bin (createHarness: runtime.dir).',
     });
   }
   if (running) await replaceDaemon(running, 5_000);
   /** Runtimes that started without the app's limits, by version. */
   const tooOld: string[] = [];
-  const logFile = join(openArtifactsHome(home), 'logs', 'daemon.out');
+  const logFile = join(openHandoffHome(home), 'logs', 'daemon.out');
   const deadline = Date.now() + timeoutMs;
   // What the host's own start threw, per runtime: the error names them when no daemon came up.
   const thrown: string[] = [];
@@ -455,7 +431,7 @@ export async function ensureDaemon(options: EnsureDaemonOptions = {}): Promise<D
       const start: DaemonStart = { bin: attempt.bin, args: ['daemon', 'run'], env: daemonEnv(attempt.env, home), logFile };
       delete start.env.ELECTRON_RUN_AS_NODE;
       try {
-        mkdirSync(join(openArtifactsHome(home), 'logs'), { recursive: true });
+        mkdirSync(join(openHandoffHome(home), 'logs'), { recursive: true });
         const started = await options.spawn(start);
         if (started && typeof started.once === 'function') started.once('exit', onExit);
       } catch (error) {
@@ -468,7 +444,7 @@ export async function ensureDaemon(options: EnsureDaemonOptions = {}): Promise<D
     while (Date.now() < deadline) {
       await new Promise((done) => setTimeout(done, 150));
       const state = await readDaemon(home);
-      if (state && servesHost(state, openArtifactsHome(home))) return state;
+      if (state && servesHost(state, openHandoffHome(home))) return state;
       if (state) {
         // It knows no `host.json`, so it would offer what the app ruled out: not even for a moment.
         tooOld.push(state.version);
@@ -483,19 +459,19 @@ export async function ensureDaemon(options: EnsureDaemonOptions = {}): Promise<D
     if (!exited) break;
   }
   const state = await readDaemon(home);
-  if (state && servesHost(state, openArtifactsHome(home))) return state;
+  if (state && servesHost(state, openHandoffHome(home))) return state;
   if (tooOld.length) {
-    throw new OpenArtifactsError('unsupported', `This home has a host.json (sha256 ${hostDigest(openArtifactsHome(home))}), and the runtime that started does not go by it (${tooOld.join(', ')}).`, {
-      fix: 'Carry a newer @openartifactsai/cli in the app (createHarness: runtime).',
+    throw new OpenHandoffError('unsupported', `This home has a host.json (sha256 ${hostDigest(openHandoffHome(home))}), and the runtime that started does not go by it (${tooOld.join(', ')}).`, {
+      fix: 'Carry a newer @openhandoff/cli in the app (createHarness: runtime).',
     });
   }
   // The one that has the home's lock keeps another from starting.
   const holder = await findDaemon(home);
   if (holder && !holder.answers) throw silentDaemon(holder.state, '');
-  const { problem } = readHost(openArtifactsHome(home));
-  if (problem) throw new OpenArtifactsError('invalid_host', `The open-artifacts daemon did not start: ${problem}`);
+  const { problem } = readHost(openHandoffHome(home));
+  if (problem) throw new OpenHandoffError('invalid_host', `The open-handoff daemon did not start: ${problem}`);
   const why = thrown.length ? ` The host's start failed: ${thrown.join('; ')}.` : '';
-  throw new OpenArtifactsError('daemon_failed', `The open-artifacts daemon did not start; see ${logFile}.${why}`);
+  throw new OpenHandoffError('daemon_failed', `The open-handoff daemon did not start; see ${logFile}.${why}`);
 }
 
 /**
@@ -503,7 +479,7 @@ export async function ensureDaemon(options: EnsureDaemonOptions = {}): Promise<D
  * (what the daemon itself allows a start, `LOCK_START_MS`). The daemon this process started has ended when this is asked.
  */
 function othersStart(home: string | undefined): boolean {
-  const lock = join(openArtifactsHome(home), 'daemon.lock');
+  const lock = join(openHandoffHome(home), 'daemon.lock');
   try {
     const pid = Number(readFileSync(lock, 'utf8'));
     return Number.isInteger(pid) && pid > 0 && Date.now() - statSync(lock).mtimeMs < 60_000 && alive(pid);
@@ -515,7 +491,7 @@ function othersStart(home: string | undefined): boolean {
 /** A line in `<home>/logs/daemon.out`, where the daemon's start goes; nothing when it cannot be written. */
 function startLog(home: string | undefined, line: string): void {
   try {
-    const logs = join(openArtifactsHome(home), 'logs');
+    const logs = join(openHandoffHome(home), 'logs');
     mkdirSync(logs, { recursive: true });
     appendFileSync(join(logs, 'daemon.out'), `${line}\n`);
   } catch {
@@ -525,7 +501,7 @@ function startLog(home: string | undefined, line: string): void {
 
 /** Options of {@link stopDaemon}. */
 export interface StopDaemonOptions {
-  /** The Open Artifacts home (default `$OPEN_ARTIFACTS_HOME` of `env`, then of this process). */
+  /** The Open Handoff home (default `$OPEN_HANDOFF_HOME` of `env`, then of this process). */
   home?: string;
   env?: NodeJS.ProcessEnv;
   /** How long to wait for the running daemon to answer, and then to exit, ms each. Default 10 s. */
@@ -533,7 +509,7 @@ export interface StopDaemonOptions {
 }
 
 /**
- * Stops the home's daemon (`SIGTERM`, as `open-artifacts daemon stop`) and waits until its process has exited (on
+ * Stops the home's daemon (`SIGTERM`, as `open-handoff daemon stop`) and waits until its process has exited (on
  * Windows, until its port is free too, so a daemon started next listens where it did). Resolves with the daemon it
  * stopped, or `null` when none ran. Only a daemon that answers health is stopped; one that runs in this very process is
  * refused (`invalid_argument`), and one that runs without answering, or does not exit in time, fails (`daemon_failed`).
@@ -545,12 +521,12 @@ export async function stopDaemon(options: StopDaemonOptions = {}): Promise<Daemo
   const found = await findDaemon(home, stopTimeoutMs);
   if (!found) return null;
   const running = found.state;
-  if (running.pid === process.pid) throw new OpenArtifactsError('invalid_argument', 'The daemon runs in this process: it cannot be stopped from here.');
+  if (running.pid === process.pid) throw new OpenHandoffError('invalid_argument', 'The daemon runs in this process: it cannot be stopped from here.');
   // Whether its process is the daemon is known only from its answer: a silent one is not signalled.
   if (!found.answers) throw silentDaemon(running, ', so it was not stopped');
   await replaceDaemon(running, stopTimeoutMs);
   if (alive(running.pid)) {
-    throw new OpenArtifactsError('daemon_failed', `The open-artifacts daemon (pid ${running.pid}) did not exit in time.`, { fix: 'Run `open-artifacts daemon status`, then try again.' });
+    throw new OpenHandoffError('daemon_failed', `The open-handoff daemon (pid ${running.pid}) did not exit in time.`, { fix: 'Run `open-handoff daemon status`, then try again.' });
   }
   return running;
 }
@@ -568,7 +544,7 @@ export interface RestartDaemonResult {
 }
 
 /**
- * Restarts the home's daemon: stops the running one (`SIGTERM`, as `open-artifacts daemon stop`), waits until its
+ * Restarts the home's daemon: stops the running one (`SIGTERM`, as `open-handoff daemon stop`), waits until its
  * process has exited, then starts one as {@link ensureDaemon} does (the newest compatible runtime). With no daemon
  * running it only starts one. The harnesses connected to the old one reconnect to the new one. Only a daemon that
  * answers health is stopped; one that runs in this very process is refused (`invalid_argument`), and one that does not
@@ -587,16 +563,16 @@ export interface ApiOptions {
   /** Query parameters. */
   query?: Record<string, string | undefined>;
   signal?: AbortSignal;
-  /** More request headers (the CLI says who it is: `X-Open-Artifacts-Client`, `X-Open-Artifacts-Agent`). */
+  /** More request headers (the CLI says who it is: `X-Open-Handoff-Client`, `X-Open-Handoff-Agent`). */
   headers?: Record<string, string>;
 }
 
 /**
- * One Library API call (`/api/open-artifacts.<name>`) with the daemon token. Returns the parsed JSON body. A daemon from
- * before 0.23 still running is called at `/api/open-artifact.<name>`.
+ * One Library API call (`/api/open-handoff.<name>`) with the daemon token. Returns the parsed JSON body. A daemon from
+ * before 0.23 still running is called at `/api/open-handoff.<name>`.
  */
 export async function api<T = unknown>(state: DaemonState, name: string, body?: unknown, options: ApiOptions = {}): Promise<T> {
-  const url = new URL(`/api/open-artifacts.${name}`, state.url);
+  const url = new URL(`/api/open-handoff.${name}`, state.url);
   for (const [key, value] of Object.entries(options.query ?? {})) if (value !== undefined) url.searchParams.set(key, value);
   const response = await daemonFetch(state, url.href, {
     method: options.method ?? (body === undefined ? 'GET' : 'POST'),

@@ -5,8 +5,8 @@
  * and a stretch's levels are given in dB against the power of the whole band averaged over the film.
  */
 
-import { BAND_TRACKS } from '@openartifactsai/motion-core';
-import type { BandTrack, PlaySeconds } from '@openartifactsai/motion-core';
+import { BAND_TRACKS } from '@openhandoff/motion-core';
+import type { BandTrack, PlaySeconds } from '@openhandoff/motion-core';
 import { createBandMix } from './band-mix.ts';
 import type { PlayedScore } from './played-score.ts';
 import type { BandInputs, VoiceBus } from './synth/nodes.ts';

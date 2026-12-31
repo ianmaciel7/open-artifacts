@@ -3,7 +3,7 @@ import { present } from './lib/assertions.ts';
 import type { TestProfile } from './lib/env.ts';
 /**
  * Agent plugins, end to end: the carried command line's `agents` run by the app over a throwaway HOME and a fake
- * Applications folder (`OPEN_ARTIFACTS_AGENTS_APP_DIRS`, with no command-line folder and no login shell), so nothing of
+ * Applications folder (`OPEN_HANDOFF_AGENTS_APP_DIRS`, with no command-line folder and no login shell), so nothing of
  * this computer's agent apps is read or changed. Cursor, Antigravity and DeepSeek Harness are "installed" as empty
  * `.app` folders. The sidebar's Agent plugins row opens its page on the home tab (that row in front, not Library or
  * Settings; no such section in Settings), and the Library and Settings rows leave it; the app menu's Agent Plugins… opens
@@ -71,7 +71,7 @@ function fakeApps(profile: TestProfile) {
   for (const name of ['Cursor.app', 'Antigravity.app', 'DeepSeek Harness.app']) mkdirSync(join(apps, name, 'Contents'), { recursive: true });
   if (process.platform === 'win32') for (const dir of [['.cursor'], ['.gemini', 'config'], ['.dsh']]) mkdirSync(join(profile.home, ...dir), { recursive: true });
   mkdirSync(bin, { recursive: true });
-  return { OPEN_ARTIFACTS_AGENTS_APP_DIRS: apps, OPEN_ARTIFACTS_AGENTS_BIN_DIRS: bin, OPEN_ARTIFACTS_AGENTS_LOGIN_SHELL: 'off' };
+  return { OPEN_HANDOFF_AGENTS_APP_DIRS: apps, OPEN_HANDOFF_AGENTS_BIN_DIRS: bin, OPEN_HANDOFF_AGENTS_LOGIN_SHELL: 'off' };
 }
 /** A fake command line at `file` that answers as `app` does (`e2e/lib/fake-agent-apps.mjs`), under the HOME it is run with. */
 function fakeProgram(file: string, app: string) {
@@ -79,11 +79,11 @@ function fakeProgram(file: string, app: string) {
   writeFileSync(file, `#!/bin/sh\nexec ${js(process.execPath)} ${js(join(APP, '..', '..', 'e2e', 'lib', 'fake-agent-bin.mjs'))} ${app} "$@"\n`);
   chmodSync(file, 0o755);
 }
-/** Cursor's plugin folder under the old name, as Open Artifact 0.22 put it. */
+/** Cursor's plugin folder under the old name, as Open Handoff 0.22 put it. */
 function legacyCursor(profile: TestProfile) {
-  const dir = join(profile.home, '.cursor', 'plugins', 'local', 'open-artifact');
+  const dir = join(profile.home, '.cursor', 'plugins', 'local', 'open-handoff');
   mkdirSync(join(dir, '.cursor-plugin'), { recursive: true });
-  writeFileSync(join(dir, '.cursor-plugin', 'plugin.json'), js({ name: 'open-artifact', version: '0.22.0' }));
+  writeFileSync(join(dir, '.cursor-plugin', 'plugin.json'), js({ name: 'open-handoff', version: '0.22.0' }));
   return dir;
 }
 
@@ -213,7 +213,7 @@ describe('Agent plugins', () => {
   });
 
   it('Install puts the plugin in Cursor’s plugin folder of the throwaway HOME; Uninstall asks first', T, async () => {
-    const folder = join(profile.home, '.cursor', 'plugins', 'local', 'open-artifacts');
+    const folder = join(profile.home, '.cursor', 'plugins', 'local', 'open-handoff');
     const busy = await ui.watchBusy();
     assert.equal(await ui.click(`${ui.row('cursor')} [data-testid=agent-primary]`), true);
     assert.ok(await ui.waitFor(`document.querySelector(${js(ui.row('cursor'))})?.dataset.state === 'current'`), await ui.text('[data-testid=agents-result]') ?? '');
@@ -262,7 +262,7 @@ describe('Agent plugins', () => {
     await ui.yes();
     assert.ok(await ui.waitFor(`document.querySelector(${js(ui.row('cursor'))})?.dataset.state === 'current'`), await ui.text('[data-testid=agents-result]') ?? '');
     assert.equal(existsSync(old), false, 'the old folder is still there');
-    assert.ok(existsSync(join(profile.home, '.cursor', 'plugins', 'local', 'open-artifacts', '.cursor-plugin', 'plugin.json')));
+    assert.ok(existsSync(join(profile.home, '.cursor', 'plugins', 'local', 'open-handoff', '.cursor-plugin', 'plugin.json')));
     assert.ok(await ui.waitFor(`!document.querySelector('[data-testid=agents-dot]')`), 'the dot stayed');
   });
 
@@ -307,7 +307,7 @@ describe('Agent plugins', () => {
     assert.equal(await ui.click('[data-testid=agents-redetect]'), true);
     const row = ui.row('grok-bot');
     assert.ok(await ui.waitFor(`document.querySelector(${js(`${row} [data-testid=agent-primary]`)})?.dataset.action === 'send'`), 'Grok Bot offers no Install or Update');
-    // This profile's Open Artifacts home is not in its HOME, which is all a Bot copies from.
+    // This profile's Open Handoff home is not in its HOME, which is all a Bot copies from.
     assert.equal(await ui.click(`${row} [data-testid=agent-primary]`), true);
     assert.ok(await ui.waitFor(`!!document.querySelector(${js(`${ui.under(row)} [data-testid=agents-request-error]`)})`), 'it says nothing');
     assert.match(present(await ui.text(`${ui.under(row)} [data-testid=agents-request-error]`)), /files from your home folder only/);
@@ -322,7 +322,7 @@ describe('Agent plugins', () => {
     assert.equal(await ui.text('[data-testid=agents-prompt]'), GROK_BOT_PROMPT);
     assert.equal(await ui.click('[data-testid=agents-zip-download]'), true);
     assert.ok(await ui.waitFor(`!!document.querySelector('[data-testid=agents-zip-saved]')`), 'the ZIP was not saved');
-    const saved = join(profile.home, 'Downloads', `open-artifacts-grok-bot-${VERSION}.zip`);
+    const saved = join(profile.home, 'Downloads', `open-handoff-grok-bot-${VERSION}.zip`);
     assert.ok(present(await ui.text('[data-testid=agents-zip-saved]')).includes(saved), 'it says where');
     assert.deepEqual(grokBotZipProblems(readFileSync(saved)), []);
     assert.equal(await ui.run<boolean>(`![...document.querySelectorAll('[data-testid=agents-step]')].some((s) => /guide-grok-bot|agents\\./.test(s.textContent))`), true, 'every step has words');
@@ -349,7 +349,7 @@ describe('Agent plugins', () => {
     assert.ok(await ui.waitFor(`document.querySelector(${js(`${ui.under(ui.row('pi'))} [data-testid=agents-result]`)})?.dataset.ok === 'true'`), 'no result under Pi');
     assert.deepEqual(await ui.badge(ui.row('pi')), { state: 'current', text: 'Up to date' });
     const settings = JSON.parse(readFileSync(join(profile.home, '.pi', 'agent', 'settings.json'), 'utf8')) as { packages: string[] };
-    assert.deepEqual(settings.packages, [`npm:pi-open-artifacts@${VERSION}`]);
+    assert.deepEqual(settings.packages, [`npm:pi-open-handoff@${VERSION}`]);
 
     // OpenCode: the same one click; its command line is OpenCode 2's (the fake prints `opencode v2.5.1`).
     assert.ok(await ui.waitFor(`document.querySelector(${js(`${ui.row('opencode')} [data-testid=agent-primary]`)})?.dataset.action === 'install'`), 'OpenCode offers no Install');
@@ -357,7 +357,7 @@ describe('Agent plugins', () => {
     assert.ok(await ui.waitFor(`document.querySelector(${js(ui.row('opencode'))})?.dataset.state === 'current'`), (await ui.text(`${ui.under(ui.row('opencode'))} [data-testid=agents-result]`)) ?? 'OpenCode was not installed');
     assert.deepEqual(await ui.badge(ui.row('opencode')), { state: 'current', text: 'Up to date' });
     const opencode = JSON.parse(readFileSync(join(profile.home, '.config', 'opencode', 'opencode.json'), 'utf8')) as { plugins: string[] };
-    assert.deepEqual(opencode.plugins, [`opencode-open-artifacts@${VERSION}`]);
+    assert.deepEqual(opencode.plugins, [`opencode-open-handoff@${VERSION}`]);
     if (!orca) return;
 
     // Orca: the first install asks; the question names what the plugin may do, and Approve installs it.
@@ -372,7 +372,7 @@ describe('Agent plugins', () => {
     await ui.yes();
     assert.ok(await ui.waitFor(`document.querySelector(${js(ui.row('orca'))})?.dataset.state === 'current'`), (await ui.text(`${ui.under(ui.row('orca'))} [data-testid=agents-result]`)) ?? 'Orca was not installed');
     const lock = JSON.parse(readFileSync(join(profile.home, 'Library', 'Application Support', 'orca', 'plugins', 'plugins.lock.json'), 'utf8')) as { plugins: Record<string, { approved?: boolean }> };
-    assert.equal(lock.plugins['openartifactsai.open-artifacts']?.approved, true);
+    assert.equal(lock.plugins['ianmaciel7.open-handoff']?.approved, true);
   });
 
   it('the skill for other agents: every global folder, installed or not; Install in ~/.agents/skills', T, async () => {
@@ -390,17 +390,17 @@ describe('Agent plugins', () => {
     assert.ok(await ui.run<boolean>(`!!document.querySelector('[data-testid=agents-no-projects]')`));
     assert.equal(await ui.click(`${ui.place({ target: 'default' })} [data-testid=agent-skill-install]`), true);
     assert.ok(await ui.waitFor(`document.querySelector(${js(ui.place({ target: 'default' }))})?.dataset.state === 'current'`), (await ui.text('[data-testid=agents-result]')) ?? '');
-    assert.ok(existsSync(join(profile.home, '.agents', 'skills', 'open-artifacts', 'SKILL.md')));
+    assert.ok(existsSync(join(profile.home, '.agents', 'skills', 'open-handoff', 'SKILL.md')));
     assert.ok(await ui.waitFor(`!!document.querySelector(${js(`${ui.under(ui.place({ target: 'default' }))} [data-testid=agents-result][data-ok=true]`)})`), 'no result under the folder');
     // The MCP entry to paste, once a global copy is there, in the form each client takes; Copy is only logged.
     assert.ok(await ui.waitFor(`!!document.querySelector('[data-testid=agents-mcp-text]') && !document.querySelector('[data-testid=agents-mcp-missing]')`));
     const entry = () => ui.text('[data-testid=agents-mcp-text]');
-    assert.match(present(await entry()), /"mcpServers"[\s\S]*"open-artifacts"[\s\S]*"mcp"/);
+    assert.match(present(await entry()), /"mcpServers"[\s\S]*"open-handoff"[\s\S]*"mcp"/);
     for (const [format, shape] of [
       ['vscode', /"servers"[\s\S]*"type": "stdio"/],
-      ['toml', /^\[mcp_servers\.open-artifacts\]\ncommand = "/],
+      ['toml', /^\[mcp_servers\.open-handoff\]\ncommand = "/],
       // Quoted when the path needs it ('…' on macOS, "…" on Windows, where a short 8.3 name such as RUNNER~1 has a ~).
-      ['command', /open-artifacts\.mjs['"]? mcp$/],
+      ['command', /open-handoff\.mjs['"]? mcp$/],
     ] as const) {
       assert.equal(await ui.click(`[data-testid=agents-mcp-format] [data-value=${format}]`), true);
       assert.ok(await ui.waitFor(`${js(shape.source)} && new RegExp(${js(shape.source)}, ${js(shape.flags)}).test(document.querySelector('[data-testid=agents-mcp-text]').textContent)`), `${format}: ${await entry()}`);
@@ -411,7 +411,7 @@ describe('Agent plugins', () => {
   });
 
   it('an older copy in ~/.claude/skills puts the dot on Agent plugins; Update brings it to this version and the dot goes', T, async () => {
-    const copy = join(profile.home, '.claude', 'skills', 'open-artifacts');
+    const copy = join(profile.home, '.claude', 'skills', 'open-handoff');
     mkdirSync(join(copy, 'vendor'), { recursive: true });
     writeFileSync(join(copy, 'vendor', 'runtime.json'), js({ version: '0.0.1' }));
     await ui.idle();
@@ -450,9 +450,9 @@ describe('Agent plugins', () => {
     // How it went, for each folder.
     assert.ok(await ui.waitFor(`document.querySelectorAll('[data-testid=agents-batch] [data-testid=agents-batch-item][data-ok=true]').length === 2`));
     for (const project of projects) {
-      const copy = join(project, '.agents', 'skills', 'open-artifacts');
+      const copy = join(project, '.agents', 'skills', 'open-handoff');
       assert.ok(existsSync(join(copy, 'SKILL.md')), project);
-      assert.ok(linksTo(join(project, '.claude', 'skills', 'open-artifacts'), copy), `${project}: .claude/skills has no link to the copy`);
+      assert.ok(linksTo(join(project, '.claude', 'skills', 'open-handoff'), copy), `${project}: .claude/skills has no link to the copy`);
       assert.equal(there(join(project, '.github', 'skills')), false);
       const row = ui.place({ project: project.split(/[\\/]/).pop() ?? '' });
       assert.equal(await ui.run(`document.querySelector(${js(row)})?.dataset.state`), 'current');
@@ -470,11 +470,11 @@ describe('Agent plugins', () => {
     assert.ok(await ui.waitFor(`document.querySelector('[data-testid=agents-confirm-reason]')?.dataset.code === 'remove-skill'`));
     await ui.yes();
     assert.ok(await ui.waitFor(`document.querySelectorAll('[data-testid=agent-skill-place][data-kind=project]').length === 1`));
-    assert.equal(existsSync(join(projects[0], '.agents', 'skills', 'open-artifacts')), false, 'the copy is still there');
-    assert.equal(there(join(projects[0], '.claude', 'skills', 'open-artifacts')), false, 'the link is still there');
-    assert.ok(linksTo(join(projects[1], '.claude', 'skills', 'open-artifacts'), join(projects[1], '.agents', 'skills', 'open-artifacts')), 'the other project lost its link');
-    assert.ok(existsSync(join(projects[1], '.agents', 'skills', 'open-artifacts', 'SKILL.md')), 'the other project lost its copy');
-    assert.ok(existsSync(join(profile.home, '.agents', 'skills', 'open-artifacts', 'SKILL.md')), 'the global copy went too');
+    assert.equal(existsSync(join(projects[0], '.agents', 'skills', 'open-handoff')), false, 'the copy is still there');
+    assert.equal(there(join(projects[0], '.claude', 'skills', 'open-handoff')), false, 'the link is still there');
+    assert.ok(linksTo(join(projects[1], '.claude', 'skills', 'open-handoff'), join(projects[1], '.agents', 'skills', 'open-handoff')), 'the other project lost its link');
+    assert.ok(existsSync(join(projects[1], '.agents', 'skills', 'open-handoff', 'SKILL.md')), 'the other project lost its copy');
+    assert.ok(existsSync(join(profile.home, '.agents', 'skills', 'open-handoff', 'SKILL.md')), 'the global copy went too');
   });
 
   it('Add Projects: the copy in .claude/skills, linked from a folder added in the dialog; the result shows under its row; the choice is kept', T, async () => {
@@ -502,9 +502,9 @@ describe('Agent plugins', () => {
     assert.equal(await ui.click('[data-testid=agents-project-choose]'), true);
     const row = ui.place({ project: 'quay-project' });
     assert.ok(await ui.waitFor(`document.querySelector(${js(row)})?.dataset.state === 'current'`), (await ui.text('[data-testid=agents-result]')) ?? '');
-    const copy = join(project, '.claude', 'skills', 'open-artifacts');
+    const copy = join(project, '.claude', 'skills', 'open-handoff');
     assert.ok(existsSync(join(copy, 'SKILL.md')), 'no copy in .claude/skills');
-    assert.ok(linksTo(join(project, '.windsurf', 'skills', 'open-artifacts'), copy), '.windsurf/skills has no link to the copy');
+    assert.ok(linksTo(join(project, '.windsurf', 'skills', 'open-handoff'), copy), '.windsurf/skills has no link to the copy');
     assert.equal(there(join(project, '.agents')), false, 'something went in .agents/skills');
     assert.equal(await ui.run(`document.querySelector(${js(row)}).closest('.agents-item')?.dataset.links`), '.windsurf/skills');
     // One project picked: how it went shows under its row, not as a list under the heading.
@@ -555,7 +555,7 @@ describe('Agent plugins', () => {
     assert.ok(await ui.waitFor(`!!window.__second`, 20_000), 'Antigravity never showed it was under way');
     assert.deepEqual(await ui.run(`window.__second`), { enabled: true, others: true }, 'the other rows were locked while one ran');
     assert.ok(await ui.waitFor(`document.querySelector(${js(ui.row('antigravity'))})?.dataset.state === 'current' && document.querySelector(${js(folder)})?.dataset.state === 'current'`), (await ui.text('[data-testid=agents-list]')) ?? '');
-    assert.ok(existsSync(join(profile.home, '.cursor', 'skills', 'open-artifacts', 'SKILL.md')));
+    assert.ok(existsSync(join(profile.home, '.cursor', 'skills', 'open-handoff', 'SKILL.md')));
     // Both results stay, each under its own row; no request was refused.
     assert.ok(await ui.waitFor(`!!document.querySelector(${js(`${ui.under(ui.row('antigravity'))} [data-testid=agents-result][data-ok=true]`)}) && !!document.querySelector(${js(`${ui.under(folder)} [data-testid=agents-result][data-ok=true]`)})`), 'a result is missing');
     assert.equal(await ui.run<boolean>(`!!document.querySelector('[data-testid=agents-request-error]')`), false);
@@ -574,9 +574,9 @@ describe('Agent plugins', () => {
     assert.equal(await ui.run(`document.querySelector(${js(button)}).dataset.variant`), 'default');
     assert.equal(await ui.text(hint), `All up to date, ${VERSION}`);
     // Two older plugins: the manifest and the runtime of the skill in each say 0.0.1.
-    const folders = [join(profile.home, '.cursor', 'plugins', 'local', 'open-artifacts'), join(profile.home, '.gemini', 'config', 'plugins', 'open-artifacts')];
+    const folders = [join(profile.home, '.cursor', 'plugins', 'local', 'open-handoff'), join(profile.home, '.gemini', 'config', 'plugins', 'open-handoff')];
     const manifests = [join(folders[0], '.cursor-plugin', 'plugin.json'), join(folders[1], 'plugin.json')];
-    const runtimes = folders.map((folder) => join(folder, 'skills', 'open-artifacts', 'vendor', 'runtime.json'));
+    const runtimes = folders.map((folder) => join(folder, 'skills', 'open-handoff', 'vendor', 'runtime.json'));
     const versionOf = (file: string) => (JSON.parse(readFileSync(file, 'utf8')) as { version: string }).version;
     for (const file of [...manifests, ...runtimes]) writeFileSync(file, js({ ...(JSON.parse(readFileSync(file, 'utf8')) as object), version: '0.0.1' }));
     assert.equal(await ui.click('[data-testid=agents-redetect]'), true);
@@ -615,7 +615,7 @@ describe('Agent plugins', () => {
   it('Gemini adds a connector after approval, reuses it on Repair and removes it with the launcher on Uninstall', { ...T, skip: process.platform !== 'darwin' }, async () => {
     const { DatabaseSync } = await import('node:sqlite');
     const file = join(profile.home, 'Library', 'Application Support', 'com.google.GeminiMacOS', 'Data', 'custom-local-mcp-servers.store');
-    const folder = join(profile.oaHome, 'gemini', 'open-artifacts');
+    const folder = join(profile.oaHome, 'gemini', 'open-handoff');
     const script = join(folder, 'mcp.sh');
     mkdirSync(join(profile.root, 'Applications', 'Gemini.app', 'Contents'), { recursive: true });
     mkdirSync(dirname(file), { recursive: true });
@@ -658,7 +658,7 @@ describe('Agent plugins', () => {
     const rows = connectors();
     assert.equal(rows.length, 1);
     const connector = rows[0];
-    assert.deepEqual([connector.ZNAME, connector.ZCOMMAND, connector.ZISBUNDLED], ['Open Artifacts', `/bin/sh ${script}`, 0]);
+    assert.deepEqual([connector.ZNAME, connector.ZCOMMAND, connector.ZISBUNDLED], ['Open Handoff', `/bin/sh ${script}`, 0]);
     const access = JSON.parse(String(connector.access));
     assert.deepEqual([access.allowAllFileReads, access.allowAllFileWrites, access.allowAllFileExecutes, access.allowNetwork], [true, true, true, true]);
     const tools = JSON.parse(String(connector.tools)) as Array<{ name: string; inputSchemaJSON: string }>;
@@ -687,16 +687,16 @@ describe('Agent plugins', () => {
   });
 });
 
-describe('Agent plugins: Grok Bot, with the Open Artifacts home in the home folder', () => {
+describe('Agent plugins: Grok Bot, with the Open Handoff home in the home folder', () => {
   let profile: TestProfile;
   let app: DesktopTestApp | null = null;
   let ui: ReturnType<typeof on>;
 
   before(async () => {
     profile = makeProfile('oa-desktop-agents-grok-bot-');
-    // In a hidden folder of the home folder, as on a person's computer (not `.agents/open-artifacts` itself, the default
+    // In a hidden folder of the home folder, as on a person's computer (not `.agents/open-handoff` itself, the default
     // home, which a test run refuses).
-    profile.oaHome = join(profile.home, '.agents', 'open-artifacts-test');
+    profile.oaHome = join(profile.home, '.agents', 'open-handoff-test');
     mkdirSync(profile.oaHome, { recursive: true });
     mkdirSync(join(profile.home, '.grokbot'), { recursive: true });
     app = await launchApp(profile, await freePort(), { env: fakeApps(profile) });
@@ -710,7 +710,7 @@ describe('Agent plugins: Grok Bot, with the Open Artifacts home in the home fold
 
   after(() => finish(app, profile));
 
-  const zip = () => join(profile.oaHome, 'agent-plugins', 'grok-bot', 'open-artifacts-grok-bot.zip');
+  const zip = () => join(profile.oaHome, 'agent-plugins', 'grok-bot', 'open-handoff-grok-bot.zip');
   /** The messages copied so far, as test mode logs them (their first 400 characters). */
   const copies = () => present(app).lines.filter((line) => line.includes('agents: copy ')).map((line) => JSON.parse(line.slice(line.indexOf('): ') + 3)) as string);
 

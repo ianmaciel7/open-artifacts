@@ -1,7 +1,7 @@
 /** Ties the frame of a deck that is a whole slide to the show around it (`lib/live-show.ts` says which decks). */
 
 import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
-import { watchDeckWalk, type DeckSteps, type DeckWalk } from '@openartifactsai/editor-kit/show-steps';
+import { watchDeckWalk, type DeckSteps, type DeckWalk } from '@openhandoff/editor-kit/show-steps';
 
 /** What the show gives a deck it walks. */
 export interface WalkedDeck {

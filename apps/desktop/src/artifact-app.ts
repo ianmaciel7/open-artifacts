@@ -1,4 +1,4 @@
-import type { Harness } from '@openartifactsai/harness-kit';
+import type { Harness } from '@openhandoff/harness-kit';
 import type { IpcMainInvokeEvent } from 'electron';
 import type { ArtifactAppIpc, Handoff, QuestionKind } from './contracts.ts';
 import { errorInfo } from './errors.ts';
@@ -22,15 +22,15 @@ interface ArtifactStartOptions {
  * desktop app (`main.ts`) when that file is there. One window, one artifact (`artifact-window.ts`), no sidebar, no
  * tabs, no library.
  *
- * - **Its profile** (`resolveArtifactAppProfile`): the home is the file's, never `--home` or `$OPEN_ARTIFACTS_HOME`;
+ * - **Its profile** (`resolveArtifactAppProfile`): the home is the file's, never `--home` or `$OPEN_HANDOFF_HOME`;
  *   Electron's folders are `<home>/desktop/apps/<installId>/` in every run, so its single-instance lock is its own (a
  *   second start of it exits; the desktop app and other artifacts' apps run beside it). Test mode's guards are the
  *   desktop app's (`--test-mode` needs a home of its own and a port that is not 4800).
  * - **Before it connects**, its install record is checked (`checkLaunch`: there, `installed`, the same `installId` and
  *   `artifactId`, for this very package): otherwise the window says it needs repair and nothing is started. Once
  *   connected, the artifact must still be in the library with its folder: otherwise the window says which.
- *   - Renamed in the Finder (still directly in `~/Applications/Open Artifacts Apps/`, or in the folder of before
- *     the rename, `~/Applications/Open Artifact Apps/`, where the apps installed then stay; its record's package gone,
+ *   - Renamed in the Finder (still directly in `~/Applications/Open Handoff Apps/`, or in the folder of before
+ *     the rename, `~/Applications/Open Handoff Apps/`, where the apps installed then stay; its record's package gone,
  *     and it the only package there of its record, its signature checking): it claims its record (`claimPackage`: the record
  *     takes its path and name) and starts as usual. The desktop app's reconcile does the same.
  *   - Moved out of that folder: never claimed; the window says where it belongs (move it back, or install it again)
@@ -42,25 +42,25 @@ interface ArtifactStartOptions {
  *   about; kept if the person says so, and the desktop app then gives the uninstall up).
  * - **The daemon** is the home's, shared with the desktop app and the agents. When none runs, it is started with a
  *   desktop app's own executable and runtime: the package the record names (`templatePath`), else the one another
- *   record of this home names, else `/Applications/Open Artifacts.app` or `~/Applications/Open Artifacts.app` (or
- *   `Open Artifact.app` there: an app updated from before the rename keeps that name; never in test mode: a test never
+ *   record of this home names, else `/Applications/Open Handoff.app` or `~/Applications/Open Handoff.app` (or
+ *   `Open Handoff.app` there: an app updated from before the rename keeps that name; never in test mode: a test never
  *   runs an app installed on the computer), each only with a runtime it carries; else this
  *   package's own: `ELECTRON_RUN_AS_NODE=1`, detached, its output appended to `<home>/logs/daemon.out`, as the kit
  *   itself would. A daemon started from this package is said in `<home>/desktop/daemon-host.json`
  *   (`daemon-host.ts`), so the desktop app restarts it from its own before it moves or removes this package. Once
  *   connected, a daemon that lives in files that are gone (a package renamed, moved or removed since it started: it
  *   can no longer load a type it has not loaded yet) is restarted before the artifact opens.
- * - **The harness** is `open-artifacts-app`: the daemon gives it views (`embed: 'view'`, an `open` that never shows
- *   anything), and never hands it an agent's open (the daemon hands those only to `open-artifacts-desktop`).
+ * - **The harness** is `open-handoff-app`: the daemon gives it views (`embed: 'view'`, an `open` that never shows
+ *   anything), and never hands it an agent's open (the daemon hands those only to `open-handoff-desktop`).
  * - **Leaving the artifact** (another artifact's link, Duplicate's new artifact, the library, the menu's "Open Library")
  *   is the desktop app's: it is started (or the running one asked) with `--home` and `--open`. Test mode only logs it
  *   (`hand-off {…}`) and keeps it for the test (`test.info().handoffs`).
  * - **The look and the language** are the desktop app's settings (its `settings.json`), read when the app starts.
- * - **The menu bar's bold name** stays "Open Artifacts" (the package's `CFBundleName`, which Electron needs to find its
+ * - **The menu bar's bold name** stays "Open Handoff" (the package's `CFBundleName`, which Electron needs to find its
  *   helpers). The Finder shows the artifact's name (`CFBundleDisplayName` and the package's file name); whether the
- *   Dock and ⌘Tab show it too, or "Open Artifacts", has not been checked (test mode shows no Dock icon).
+ *   Dock and ⌘Tab show it too, or "Open Handoff", has not been checked (test mode shows no Dock icon).
  */
-import { createHarness, readDaemon, runtimeInfo } from '@openartifactsai/harness-kit';
+import { createHarness, readDaemon, runtimeInfo } from '@openhandoff/harness-kit';
 import { app, BrowserWindow, dialog, Menu, nativeTheme, session, shell, systemPreferences } from 'electron';
 import { execFileSync, spawn as spawnChild } from 'node:child_process';
 import { closeSync, existsSync, mkdirSync, mkdtempSync, openSync, readFileSync, realpathSync } from 'node:fs';
@@ -84,7 +84,7 @@ import {
   readRecord,
   readRecords,
 } from './installed-apps.ts';
-import { adoptLegacyPartitions, desktopUserDataOf, LEGACY_DESKTOP_EXECUTABLE, legacyDesktopBundles, legacyInstallDirOf, PRODUCT_NAME, useSafeStorageName } from './legacy.ts';
+const PRODUCT_NAME = 'Open Handoff';
 import { libraryClient } from './library.ts';
 import { linkedArtifact } from './links.ts';
 import { openExternal as openExternalLink } from './external.ts';
@@ -97,7 +97,7 @@ import { serverHosts } from './servers.ts';
 import { chromiumLang, Settings } from './settings.ts';
 
 /** The harness an artifact's app is to the daemon (not the desktop app's: agents' opens never come here). */
-export const ARTIFACT_APP_HARNESS = 'open-artifacts-app';
+export const ARTIFACT_APP_HARNESS = 'open-handoff-app';
 /** How long a close or a quit waits for unsaved work to be saved before it asks, ms (the desktop app's). */
 const SAVE_WAIT_MS = 3000;
 
@@ -114,7 +114,7 @@ function refuse(lines: string[], testMode: boolean) {
     process.exit(2);
   }
   // A folder of its own for this run: never the desktop app's (no lock is taken, nothing is kept).
-  app.setPath('userData', mkdtempSync(join(tmpdir(), 'open-artifacts-app-')));
+  app.setPath('userData', mkdtempSync(join(tmpdir(), 'open-handoff-app-')));
   void app.whenReady().then(() => {
     dialog.showErrorBox('This app cannot open', lines.join('\n'));
     app.exit(2);
@@ -131,12 +131,10 @@ export function run(found: NonNullable<ReturnType<typeof readArtifactApp>>) {
   if (profile.problems.length) return refuse(profile.problems, profile.testMode);
 
   // The desktop app's settings folder, before this app's own folders are set (Electron's default is the desktop app's:
-  // both packages are "Open Artifacts"). Worked out without asking Electron, which would make the folder; while the
-  // desktop app has not renamed its folder of before the rename yet, that one (`legacy.ts`).
   const settingsDir = desktopSettingsDir({
     home: profile.home,
     guarded: profile.guarded,
-    defaultUserData: desktopUserDataOf(join(app.getPath('appData'), app.name)),
+    defaultUserData: join(app.getPath('appData'), app.name),
   });
   for (const dir of Object.values(profile.paths)) mkdirSync(dir, { recursive: true });
   app.setPath('userData', profile.paths.userData);
@@ -148,14 +146,6 @@ export function run(found: NonNullable<ReturnType<typeof readArtifactApp>>) {
     app.exit(0);
     process.exit(0);
   }
-  // An app installed before the rename and rebuilt since: its partitions take the new names, and its sign-ins stay
-  // encrypted with the keychain item they were made with (`legacy.ts`). Before ready, before any session opens.
-  {
-    const partitions = adoptLegacyPartitions(profile.paths.sessionData);
-    for (const line of partitions.moved) log(`partition renamed: ${line}`);
-    for (const line of partitions.failed) log(`partition not renamed: ${line}`);
-    useSafeStorageName(app, profile.paths.sessionData, log);
-  }
   // Running, for the desktop app (an uninstall or a rebuild waits for it): this process's pid, until it exits.
   try {
     markRunning(profile.home, profile.installId, { bundlePath: bundleOfExecutable(process.execPath) });
@@ -163,7 +153,7 @@ export function run(found: NonNullable<ReturnType<typeof readArtifactApp>>) {
   } catch (error) {
     log(`running.json: ${errorInfo(error).message ?? error}`);
   }
-  if (profile.ignoredHome) log(`--home / OPEN_ARTIFACTS_HOME ${profile.ignoredHome} ignored: this app's home is ${profile.home}`);
+  if (profile.ignoredHome) log(`--home / OPEN_HANDOFF_HOME ${profile.ignoredHome} ignored: this app's home is ${profile.home}`);
 
   let toFront = () => {};
   app.on('second-instance', () => {
@@ -221,7 +211,7 @@ async function start({ manifest, profile, settings, startLocale, settingsDir, se
   // ---- the install record: this very package, installed, of this artifact ----
   const installDir = installDirOf(homedir());
   // The install folders: this one, and the one of before the rename, where the apps installed then stay (`legacy.ts`).
-  const installDirs = [installDir, legacyInstallDirOf(installDir)];
+  const installDirs = [installDir];
   let launch = checkLaunch({ manifest, bundlePath: bundlePath ?? '' });
   if (!launch.ok && bundlePath && !installDirs.some((dir) => inInstallDir(bundlePath, dir))) {
     // Moved out of the install folder: never claimed, whatever its record says.
@@ -238,14 +228,14 @@ async function start({ manifest, profile, settings, startLocale, settingsDir, se
     // The desktop app is uninstalling or rebuilding it: this start ends here.
     log(`ready ${JSON.stringify({ problem: launch.reason })}`);
     if (!profile.testMode && launch.reason === 'refreshing')
-      dialog.showMessageBoxSync({ type: 'info', message: launch.record?.displayName ?? 'Open Artifacts', detail: t('artifactApp.refreshingBody') });
+      dialog.showMessageBoxSync({ type: 'info', message: launch.record?.displayName ?? 'Open Handoff', detail: t('artifactApp.refreshingBody') });
     app.exit(0);
     return;
   }
   const record = launch.ok ? launch.record : null;
   // The desktop app the record names (its executable starts the daemon and takes what leaves this artifact), else this one.
   // Its executable is named as this package's (a copy of a desktop app), else as a desktop app's now or before the rename.
-  const exeNames = [...new Set([basename(process.execPath), PRODUCT_NAME, LEGACY_DESKTOP_EXECUTABLE])];
+  const exeNames = [...new Set([basename(process.execPath), PRODUCT_NAME])];
   const exeOf = (bundle: string | null | undefined) =>
     (bundle && exeNames.map((name) => join(bundle, 'Contents', 'MacOS', name)).find((exe) => existsSync(exe))) || null;
   const templateExe = exeOf(record?.templatePath);
@@ -261,7 +251,7 @@ async function start({ manifest, profile, settings, startLocale, settingsDir, se
       ...readRecords(profile.home).map(({ record: other }) => other.templatePath),
       ...(profile.testMode
         ? []
-        : ['/Applications/Open Artifacts.app', join(homedir(), 'Applications', 'Open Artifacts.app'), ...legacyDesktopBundles(homedir())]),
+        : ['/Applications/Open Handoff.app', join(homedir(), 'Applications', 'Open Handoff.app')]),
     ]),
   ].filter((bundle): bundle is string => typeof bundle === 'string' && isDesktop(bundle));
   // What leaves this artifact goes to the first of them that is there (only whether it is there is looked at).
@@ -289,7 +279,7 @@ async function start({ manifest, profile, settings, startLocale, settingsDir, se
     height: 800,
     minWidth: 480,
     minHeight: 320,
-    title: record?.displayName ?? 'Open Artifacts',
+    title: record?.displayName ?? 'Open Handoff',
     show: !profile.testMode,
     backgroundColor: nativeTheme.shouldUseDarkColors ? '#1c1c1e' : '#ffffff',
     webPreferences: {
@@ -407,7 +397,7 @@ async function start({ manifest, profile, settings, startLocale, settingsDir, se
     const snap = aw?.snapshot() ?? { status: 'connecting' as const, problem: null, title: record?.displayName ?? '' };
     const out: ArtifactAppState = { status: snap.status, busy: false, title: '', body: '', actions: [], ask: null, lang: locale === 'zh' ? 'zh-CN' : 'en' };
     const open = { id: 'open-desktop', label: t('artifactApp.openDesktop') };
-    const openArtifactInDesktop = { id: 'open-artifact', label: t('artifactApp.openInDesktop'), primary: true };
+    const openHandoffInDesktop = { id: 'open-handoff', label: t('artifactApp.openInDesktop'), primary: true };
     switch (snap.status) {
       case 'connecting':
         Object.assign(out, { busy: true, body: t('artifactApp.connecting') });
@@ -442,13 +432,13 @@ async function start({ manifest, profile, settings, startLocale, settingsDir, se
           Object.assign(out, {
             title: t('artifactApp.movedOutTitle'),
             body: t('artifactApp.movedOutBody', { folder: installDir }),
-            actions: [openArtifactInDesktop],
+            actions: [openHandoffInDesktop],
           });
         else if (kind === 'needs-repair')
           Object.assign(out, {
             title: t('artifactApp.needsRepairTitle'),
             body: t('artifactApp.needsRepairBody', { reason: reasonWords(detail) }),
-            actions: [openArtifactInDesktop],
+            actions: [openHandoffInDesktop],
           });
         else
           Object.assign(out, {
@@ -648,7 +638,7 @@ async function start({ manifest, profile, settings, startLocale, settingsDir, se
   };
   /** Checks the artifact and opens it (at start, and the page's Try Again). */
   let opened = false;
-  const openArtifact = async () => {
+  const openHandoff = async () => {
     const artifact = aw;
     if (!artifact) return false;
     artifact.clearProblem();
@@ -675,7 +665,7 @@ async function start({ manifest, profile, settings, startLocale, settingsDir, se
   send();
   try {
     const runtimeVersion = runtimeInfo(runtimeDir)?.version;
-    if (!runtimeVersion) throw new Error(`No Open Artifacts runtime in ${runtimeDir}`);
+    if (!runtimeVersion) throw new Error(`No Open Handoff runtime in ${runtimeDir}`);
     harness = await createHarness({
       harness: ARTIFACT_APP_HARNESS,
       runtime: { dir: runtimeDir, version: runtimeVersion, update: 'prompt' },
@@ -737,7 +727,7 @@ async function start({ manifest, profile, settings, startLocale, settingsDir, se
       void noteDaemonHost();
       void refreshOrigins().then((ok) => {
         if (!ok) return;
-        if (!opened && !aw.problem) void openArtifact();
+        if (!opened && !aw.problem) void openHandoff();
         else aw.setConnected(true);
       });
     } else aw.setConnected(false, { stopped: state === 'stopped' });
@@ -754,7 +744,7 @@ async function start({ manifest, profile, settings, startLocale, settingsDir, se
   startDone = true;
   if (harness.connected && !(await refreshOrigins())) return;
   aw.connected = harness.connected;
-  if (harness.connected) await openArtifact();
+  if (harness.connected) await openHandoff();
   finishSetup(aw);
   const state = harness.client.state;
   log(
@@ -833,7 +823,7 @@ async function start({ manifest, profile, settings, startLocale, settingsDir, se
         t,
         run: (name: string, arg) => void runCommand(name, arg).catch((error: unknown) => log(`command ${name}: ${errorInfo(error).message ?? error}`)),
         enabled,
-        appName: record?.displayName ?? aw?.tab.title ?? 'Open Artifacts',
+        appName: record?.displayName ?? aw?.tab.title ?? 'Open Handoff',
       });
       for (const name of templateCommands(template)) if (!Object.hasOwn(commands, name)) log(`menu: no command ${name}`);
       Menu.setApplicationMenu(Menu.buildFromTemplate(template));
@@ -864,8 +854,8 @@ async function start({ manifest, profile, settings, startLocale, settingsDir, se
     handle('artifact-app:act', async (id) => {
       log(`act ${id}`);
       if (id === 'open-desktop') return handOff('library', null);
-      if (id === 'open-artifact') return handOff('artifact', manifest.artifactId);
-      if (id === 'retry') return harness?.connected ? openArtifact() : false;
+      if (id === 'open-handoff') return handOff('artifact', manifest.artifactId);
+      if (id === 'retry') return harness?.connected ? openHandoff() : false;
       if (id === 'reload') return reloadArtifact();
       throw new Error(`not an action: ${id}`);
     });

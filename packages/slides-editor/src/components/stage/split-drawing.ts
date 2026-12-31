@@ -1,8 +1,8 @@
 /** A double click on a drawing takes it apart: words open to type in, anything else is lifted out of it and selected. */
 
 import { flushSync } from 'react-dom';
-import { toast } from '@openartifactsai/ui';
-import { isLocked, liftLabels, liftShape, nodeAt, type DrawingPress, type DrawingSplit, type NodePath, type Slide } from '@openartifactsai/slides-core';
+import { toast } from '@openhandoff/ui';
+import { isLocked, liftLabels, liftShape, nodeAt, type DrawingPress, type DrawingSplit, type NodePath, type Slide } from '@openhandoff/slides-core';
 import { uiText } from '../../i18n/locale.ts';
 import { wordsAt } from '../../lib/words-at.ts';
 import { changeSlide, editableEntry } from '../../services/commands.ts';

@@ -2,7 +2,7 @@
 
 import { ScrollArea as BaseScrollArea } from '@base-ui/react/scroll-area';
 import type { ReactNode } from 'react';
-import { cn } from '@openartifactsai/ui';
+import { cn } from '@openhandoff/ui';
 
 export interface ScrollAreaProps {
   /** Classes of the area itself. */

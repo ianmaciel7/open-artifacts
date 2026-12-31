@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Mp4OutputFormat } from 'mediabunny';
-import { MAX_PAGE_VIDEO_BYTES } from '@openartifactsai/motion-core';
-import { EncoderSilent } from '@openartifactsai/editor-kit/video-codecs';
+import { MAX_PAGE_VIDEO_BYTES } from '@openhandoff/motion-core';
+import { EncoderSilent } from '@openhandoff/editor-kit/video-codecs';
 import { encodePart, encodeRecording, prepareConversion, probeClipEncoder, type PartEncoding } from '../src/clip/codec-fallback.ts';
 import { VideoPartError, type VideoFileFacts, type VideoPart } from '../src/clip/problem.ts';
 import { convertVideoPart } from '../src/clip/part.ts';

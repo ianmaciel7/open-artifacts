@@ -1,8 +1,8 @@
-import type { DocumentValue } from '@openartifactsai/live-store';
+import type { DocumentValue } from '@openhandoff/live-store';
 import {
   ASSETS_COLLECTION, MAX_ASSETS, MAX_MODULES, RECUT_MODULE, VOICE_SETTINGS, assetDocumentPath, decodeFilm, isModuleDocument, moduleDocumentPath,
   parseFilmAsset, parseRecutRecord, playSeconds, recordVersion, routeVersionWrites, serializeRecutRecord, setRecutScene, type ClockPart, type SceneEntry,
-} from '@openartifactsai/motion-core';
+} from '@openhandoff/motion-core';
 import type { FilmDocuments } from '../host/live-film.ts';
 import { recutParts } from '../recut/lapsed.ts';
 import { checkedLine, recordedLines, type LineRecording } from './narration-code.ts';

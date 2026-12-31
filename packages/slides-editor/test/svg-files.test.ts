@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { compileSlide, type ImageNode, type Slide } from '@openartifactsai/slides-core';
+import { compileSlide, type ImageNode, type Slide } from '@openhandoff/slides-core';
 import { cropRefusal } from '../src/components/stage/crop.ts';
 import { pictureSources } from '../src/lib/shown-pictures.ts';
 import { artifactFile, notePictureType, shownCrop, svgPicture } from '../src/lib/svg-files.ts';

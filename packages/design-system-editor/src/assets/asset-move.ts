@@ -1,5 +1,5 @@
 /** Plan one batch for tiles picked from any number of groups. */
-import { assetGroupKey, isAssetGroupName, pathProblem, type AssetGroup, type AssetItem } from '@openartifactsai/design-system-core';
+import { assetGroupKey, isAssetGroupName, pathProblem, type AssetGroup, type AssetItem } from '@openhandoff/design-system-core';
 
 interface CurrentGroup {
   name: string;

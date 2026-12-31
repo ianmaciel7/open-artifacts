@@ -10,8 +10,8 @@
  */
 
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import type { WorkspaceDirectory } from '@openartifactsai/protocol/workspace-files';
-import type { ShareRole } from '@openartifactsai/protocol';
+import type { WorkspaceDirectory } from '@openhandoff/protocol/workspace-files';
+import type { ShareRole } from '@openhandoff/protocol';
 import type { SiteNetwork } from '../lan.ts';
 import type { SiteShare } from '../serve.ts';
 import { LanSharing, type ShareChange, type SharePerson, type ShareTarget, type ShareViewFull } from '../sharing.ts';

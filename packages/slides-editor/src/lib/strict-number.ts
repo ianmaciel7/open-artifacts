@@ -3,8 +3,8 @@
  * anything else (`3em`, `10pt`, `abc`) changes nothing, and the field says so.
  */
 
-import { evaluateNumberInput } from '@openartifactsai/ui/numbers';
-import { plainDigits, readTypedNumber } from '@openartifactsai/ui/number-entry';
+import { evaluateNumberInput } from '@openhandoff/ui/numbers';
+import { plainDigits, readTypedNumber } from '@openhandoff/ui/number-entry';
 
 /** Keep expressions, unit suffixes and localized input intact until Enter, stepping, or blur. */
 const EXTRA = /[\p{L}\s%\uff05\u00b0+\u00d7\u00f7*/()\uff0b\uff0a\uff0f\uff08\uff09\u0660-\u0669\u06f0-\u06f9\uff10-\uff19\u066b]/u;

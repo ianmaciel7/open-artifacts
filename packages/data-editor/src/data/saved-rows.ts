@@ -5,7 +5,7 @@
  */
 
 import { uiText } from '../i18n/locale.ts';
-import type { DbCapability, DbChangeEvent, JsonRecord } from '@openartifactsai/runtime';
+import type { DbCapability, DbChangeEvent, JsonRecord } from '@openhandoff/runtime';
 import {
   SAVED_ROWS_FIRST_ANSWER_MS,
   SYSTEM_CLOCK,
@@ -15,7 +15,7 @@ import {
   type PollClock,
   type SavedRowsShape,
   type Table,
-} from '@openartifactsai/data-core';
+} from '@openhandoff/data-core';
 
 export interface SavedRowsReader {
   /** Reads `path` from the store (again), keeping what changed while the read was out. */

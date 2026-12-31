@@ -7,7 +7,7 @@
  */
 
 import { useLayoutEffect } from 'react';
-import { relativeLuminance, toRgba, type Rgba } from '@openartifactsai/ui';
+import { relativeLuminance, toRgba, type Rgba } from '@openhandoff/ui';
 import { MARK_SOURCE_ATTRIBUTE, getMarkedSourceIds } from '../page/sources.ts';
 import { LINED_RULE_ATTRIBUTE } from './pieces.ts';
 import { collectSourceChartTargets, CONTROL_SELECTOR, INTERACTIVE_SELECTOR, updateSourceStops } from './source-stops.ts';

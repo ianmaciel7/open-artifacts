@@ -1,7 +1,7 @@
 /** The export dialog's state: what is picked, the estimate for it, and where an export stands. */
 
-import type { ExportFormat, ExportProblem } from '@openartifactsai/motion-core';
-import type { ExportEstimate, ExportedFile, GifPresetName, HeldFrames } from '@openartifactsai/motion-export';
+import type { ExportFormat, ExportProblem } from '@openhandoff/motion-core';
+import type { ExportEstimate, ExportedFile, GifPresetName, HeldFrames } from '@openhandoff/motion-export';
 import { create } from 'zustand';
 import type { MovieSelection } from './selection.ts';
 import type { Delivery } from './deliver.ts';

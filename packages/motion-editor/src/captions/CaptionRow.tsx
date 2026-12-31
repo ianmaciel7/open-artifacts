@@ -7,9 +7,9 @@
 import { memo, useEffect, useId, useMemo, useRef, useState, type MouseEvent as ReactMouseEvent, type ReactElement } from 'react';
 import { create } from 'zustand';
 import { Captions, Loader2, X } from 'lucide-react';
-import { announce } from '@openartifactsai/editor-kit';
-import { Button, IconButton, Popover, cn } from '@openartifactsai/ui';
-import { CAPTION_THE_EDIT_SAY, captionTheEditRequest, type ClipSoundUse } from '@openartifactsai/motion-core';
+import { announce } from '@openhandoff/editor-kit';
+import { Button, IconButton, Popover, cn } from '@openhandoff/ui';
+import { CAPTION_THE_EDIT_SAY, captionTheEditRequest, type ClipSoundUse } from '@openhandoff/motion-core';
 import { sendAgentRequest } from '../agent/send.ts';
 import { useFilmDocuments } from '../clips/scene-clip.ts';
 import { filmSource } from '../host/live-film.ts';

@@ -1,6 +1,6 @@
 import { builtInName, uiText } from '../i18n/labels.ts';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactElement, type PointerEvent } from 'react';
-import { makePointCommentAnchor, makeRangeCommentAnchor, playSeconds, trackName } from '@openartifactsai/motion-core';
+import { makePointCommentAnchor, makeRangeCommentAnchor, playSeconds, trackName } from '@openhandoff/motion-core';
 import { goTo, pause, seekTo } from '../engine/actions.ts';
 import { usePlayback } from '../stores/playback.ts';
 import { selectDuration, useFilm } from '../stores/film.ts';

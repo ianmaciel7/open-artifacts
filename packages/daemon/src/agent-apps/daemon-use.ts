@@ -1,12 +1,12 @@
 /**
  * Whether the running daemon runs from a folder an action is about to replace or remove.
  *
- * The daemon runs from the runtime folder that started it, often a plugin's own `skills/open-artifacts/` (an app's
+ * The daemon runs from the runtime folder that started it, often a plugin's own `skills/open-handoff/` (an app's
  * MCP server or hook started it), and reads its Shell, built-in types and frame-host from there by absolute path, file
  * by file. Swapping or deleting that folder under it breaks it. It says where it runs nowhere in `daemon.json`, but at
  * start it records its folder in `<home>/runtimes.json` (`harness: "daemon"`, its version, `seenAt`): the latest such
  * record of the running version, written around the time it started, is its folder. An action also reads the
- * process's command line (`ps`), which names the bundle it runs (`<runtime>/vendor/open-artifacts.mjs`).
+ * process's command line (`ps`), which names the bundle it runs (`<runtime>/vendor/open-handoff.mjs`).
  */
 
 import { existsSync, readFileSync, realpathSync } from 'node:fs';
@@ -47,12 +47,12 @@ export function daemonFolderFromFiles(ctx: AgentsContext): string | null {
 }
 
 /**
- * The runtime folder a daemon's command line runs (`… <runtime>/vendor/open-artifacts.mjs daemon run`, or
- * `<runtime>/scripts/open-artifacts.mjs`), or `null`. A path in a command line may hold spaces, so every way of
+ * The runtime folder a daemon's command line runs (`… <runtime>/vendor/open-handoff.mjs daemon run`, or
+ * `<runtime>/scripts/open-handoff.mjs`), or `null`. A path in a command line may hold spaces, so every way of
  * cutting it is tried and the one that exists wins.
  */
 export function runtimeOfCommandLine(line: string, exists: (path: string) => boolean = existsSync): string | null {
-  const match = /[\\/](?:vendor|scripts)[\\/]open-artifacts?\.mjs/.exec(line);
+  const match = /[\\/](?:vendor|scripts)[\\/]open-handoff\.mjs/.exec(line);
   if (!match) return null;
   const end = match.index + match[0].length;
   for (let start = 0; start < match.index; start++) {

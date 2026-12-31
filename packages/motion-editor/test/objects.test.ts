@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { LaidItem, LaidRecord } from '@openartifactsai/motion-core';
-import { canMoveRow, laidStack, movedRows, shownRows, titleOfStackId } from '@openartifactsai/motion-core';
+import type { LaidItem, LaidRecord } from '@openhandoff/motion-core';
+import { canMoveRow, laidStack, movedRows, shownRows, titleOfStackId } from '@openhandoff/motion-core';
 import { arrangeEdge, arranged, type ArrangeCommand, type RowMoves } from '../src/objects/arrange.ts';
 
 const item = (id: string, layer?: 'front' | 'back', kind: LaidItem['kind'] = 'shape'): LaidItem => ({ id, kind, scene: 'a', at: 0, dur: 1, ...(layer ? { layer } : {}) });
@@ -81,7 +81,7 @@ test('up and down a row join a row the thing fits on', () => {
 });
 
 test('laid items and titles keep hidden, locked and how loud a muted one was', async () => {
-  const { parseLaidRecord, serializeLaidRecord, parseHandTitles, serializeHandTitles } = await import('@openartifactsai/motion-core');
+  const { parseLaidRecord, serializeLaidRecord, parseHandTitles, serializeHandTitles } = await import('@openhandoff/motion-core');
   const laid = parseLaidRecord(
     JSON.parse(
       JSON.stringify({

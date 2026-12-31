@@ -19,8 +19,8 @@ import type {
   SitesView,
   SiteView,
   SyncMode,
-} from '@openartifactsai/protocol';
-import { folderSyncModesOf, viewerInvite } from '@openartifactsai/protocol';
+} from '@openhandoff/protocol';
+import { folderSyncModesOf, viewerInvite } from '@openhandoff/protocol';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { SettingsApi } from '../api.ts';
 import { usePageEnv } from '../env.tsx';

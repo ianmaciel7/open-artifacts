@@ -2,7 +2,7 @@ import { isCellShownBlank } from '../format/shown-text.ts';
 import { activeAnchorCell } from '../selection/model.ts';
 import { ownFilterAtCell, isOwnFilterDrawn, filterTableAtCell, saidOfSortColumn } from './own-filters.ts';
 import type { SaidOfSortColumn, TableToFilter } from './own-filters.ts';
-import type { ColumnId } from '@openartifactsai/sheets-core';
+import type { ColumnId } from '@openhandoff/sheets-core';
 import { filterValueOfCell, isOneCellSelected, isCellInFilterRecords, ownFilterRecordsArea } from './own-filter-actions.ts';
 import { cellShownText } from '../clipboard/text-escaping.ts';
 import { hasOtherRanges } from '../selection/several-ranges.ts';

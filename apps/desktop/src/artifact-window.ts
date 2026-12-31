@@ -1,5 +1,5 @@
-import type { Harness } from '@openartifactsai/harness-kit';
-import type { EmbedSavedState } from '@openartifactsai/harness-kit/embed';
+import type { Harness } from '@openhandoff/harness-kit';
+import type { EmbedSavedState } from '@openhandoff/harness-kit/embed';
 import type { BrowserWindow } from 'electron';
 import { errorInfo } from './errors.ts';
 import type { DeviceGate } from './devices.ts';
@@ -242,7 +242,7 @@ export class ArtifactWindow {
   async load(work?: string) {
     const tab = this.tab;
     const harness = this.harness;
-    if (!harness) throw new Error('not connected to Open Artifacts');
+    if (!harness) throw new Error('not connected to Open Handoff');
     const request = await requestView(harness, this.allowlist, tab.id);
     if (request.title) this.setTitle(request.title);
     if (tab.view && tab.kind !== 'local') this.dropView();

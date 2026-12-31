@@ -5,7 +5,7 @@
  * an archive ({@link ABOUT_PATH}).
  */
 
-import type { ConflictAnswer } from '@openartifactsai/protocol';
+import type { ConflictAnswer } from '@openhandoff/protocol';
 import type { MergeConflict } from './types.ts';
 
 /** The path that conflict is answered by. */

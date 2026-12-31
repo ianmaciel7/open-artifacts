@@ -12,7 +12,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 /** In the page's own frame, and in the frame that draws its comments. */
 export const IN_PAGE = "location.hostname.endsWith('.frame.localhost') && !document.getElementById('comments-ui')";
 const IN_SHELL = "!!document.getElementById('comments-ui')";
-const OUTER_ENV = ['OPEN_ARTIFACTS_EXTRA_TYPES', 'OPEN_ARTIFACTS_SHELL_DIR', 'OPEN_ARTIFACTS_HOME_DIR', 'OPEN_ARTIFACTS_REMOTE', 'OPEN_ARTIFACTS_REMOTE_TOKEN', 'OPEN_ARTIFACTS_HARNESS', 'OPEN_ARTIFACTS_SESSION'];
+const OUTER_ENV = ['OPEN_HANDOFF_EXTRA_TYPES', 'OPEN_HANDOFF_SHELL_DIR', 'OPEN_HANDOFF_HOME_DIR', 'OPEN_HANDOFF_REMOTE', 'OPEN_HANDOFF_REMOTE_TOKEN', 'OPEN_HANDOFF_HARNESS', 'OPEN_HANDOFF_SESSION'];
 
 const freePort = () => new Promise((resolve, reject) => {
   const server = net.createServer();
@@ -32,9 +32,9 @@ export async function openCommentedPage(name, { capabilities = { comments: true 
   fs.mkdirSync(workspace, { recursive: true });
   for (const variable of OUTER_ENV) delete process.env[variable];
   Object.assign(process.env, {
-    OPEN_ARTIFACTS_HOME: path.join(tmp, 'home'),
-    OPEN_ARTIFACTS_USER_TYPES: path.join(tmp, 'types'),
-    OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmp, 'servers'),
+    OPEN_HANDOFF_HOME: path.join(tmp, 'home'),
+    OPEN_HANDOFF_USER_TYPES: path.join(tmp, 'types'),
+    OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmp, 'servers'),
   });
   const { startDaemon } = await import('../../packages/daemon/src/daemon.ts');
   const daemon = await startDaemon({ port: await freePort(), idleMs: 0, quiet: true, browse: null });
@@ -44,7 +44,7 @@ export async function openCommentedPage(name, { capabilities = { comments: true 
     assert.equal(out.error, undefined, JSON.stringify(out.error));
     return out;
   };
-  const made = await call('Artifact', { action: 'publish', type_url: 'open-artifacts://type/page', title: 'Test page', capabilities, open: 'never' });
+  const made = await call('Artifact', { action: 'publish', type_url: 'open-handoff://type/page', title: 'Test page', capabilities, open: 'never' });
   await call('Artifact', { action: 'publish', url: made.url, files: { 'index.html': html } });
   const { id } = daemon.store.require(made.url);
   const browser = await launch({ width: 1100, height: 760 });

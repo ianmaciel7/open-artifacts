@@ -11,12 +11,12 @@
  *   the viewer wrote both survive. Where both changed the same field, or one
  *   changed what the other removed, the version saved first wins: theirs.
  * - Any other text file: line by line (`mergeLines` from
- *   `@openartifactsai/editor-kit`). Changes to different lines merge, even
+ *   `@openhandoff/editor-kit`). Changes to different lines merge, even
  *   adjacent ones; changes to the same lines conflict, and the caller shows
  *   the conflict bar.
  */
 
-import { mergeLines } from '@openartifactsai/editor-kit';
+import { mergeLines } from '@openhandoff/editor-kit';
 import { indexText } from './index-text.ts';
 
 type Json = Record<string, unknown>;

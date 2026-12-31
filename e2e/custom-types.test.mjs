@@ -4,7 +4,7 @@
 // template adds a record through `db`). Then Settings → Types on the home page (the library page) makes a type from its
 // "New type" dialog and turns a type off and on with its switch.
 //
-// `open-artifacts types new`, `check` and `list` are checked without a browser in
+// `open-handoff types new`, `check` and `list` are checked without a browser in
 // packages/daemon/test/type-packages-cli.test.ts and type-authoring.test.ts.
 //
 import assert from 'node:assert/strict';
@@ -72,21 +72,21 @@ describe('types people make', { skip: skip() }, () => {
     ctx.home = path.join(tmp, 'home');
     ctx.types = path.join(tmp, 'types');
     fs.mkdirSync(ctx.workspace, { recursive: true });
-    // The home page creates in the home workspace: here, not ~/OpenArtifacts.
+    // The home page creates in the home workspace: here, not ~/OpenHandoff.
     fs.mkdirSync(ctx.home, { recursive: true });
     fs.writeFileSync(path.join(ctx.home, 'settings.json'), JSON.stringify({ homeWorkspace: path.join(tmp, 'home-workspace') }));
-    for (const name of ['OPEN_ARTIFACTS_EXTRA_TYPES', 'OPEN_ARTIFACTS_SHELL_DIR', 'OPEN_ARTIFACTS_HOME_DIR', 'OPEN_ARTIFACTS_REMOTE', 'OPEN_ARTIFACTS_REMOTE_TOKEN', 'OPEN_ARTIFACTS_HARNESS', 'OPEN_ARTIFACTS_SESSION', 'OPEN_ARTIFACTS_TRUST_PROJECTS']) delete process.env[name];
+    for (const name of ['OPEN_HANDOFF_EXTRA_TYPES', 'OPEN_HANDOFF_SHELL_DIR', 'OPEN_HANDOFF_HOME_DIR', 'OPEN_HANDOFF_REMOTE', 'OPEN_HANDOFF_REMOTE_TOKEN', 'OPEN_HANDOFF_HARNESS', 'OPEN_HANDOFF_SESSION', 'OPEN_HANDOFF_TRUST_PROJECTS']) delete process.env[name];
     Object.assign(process.env, {
-      OPEN_ARTIFACTS_HOME: ctx.home,
-      OPEN_ARTIFACTS_USER_TYPES: ctx.types,
-      OPEN_ARTIFACTS_INSTALLED_TYPES: path.join(tmp, 'installed-types'),
-      OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmp, 'servers'),
+      OPEN_HANDOFF_HOME: ctx.home,
+      OPEN_HANDOFF_USER_TYPES: ctx.types,
+      OPEN_HANDOFF_INSTALLED_TYPES: path.join(tmp, 'installed-types'),
+      OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmp, 'servers'),
     });
     const { startDaemon } = await import('../packages/daemon/src/daemon.ts');
     ctx.daemon = await startDaemon({ port: 0, idleMs: 0, quiet: true, browse: null });
     ctx.caller = { harness: 'dsh', session: 'e2e-custom-types', workspace: ctx.workspace };
     for (const type of [{ id: 'trip-notes', name: 'Trip notes' }, { id: 'chores', template: 'data' }]) {
-      const r = await fetch(`${ctx.daemon.origin}/api/open-artifacts.types.new`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${ctx.daemon.token}` }, body: JSON.stringify(type) });
+      const r = await fetch(`${ctx.daemon.origin}/api/open-handoff.types.new`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${ctx.daemon.token}` }, body: JSON.stringify(type) });
       assert.ok(r.ok, await r.text());
     }
     ctx.browser = await launch({ width: 1100, height: 800 });
@@ -99,7 +99,7 @@ describe('types people make', { skip: skip() }, () => {
   });
 
   it('a page-template artifact renders its content.json and saves the person\'s edit through artifact', T, async () => {
-    const made = await tool({ action: 'publish', type_url: 'open-artifacts://type/trip-notes', title: 'Lisbon', open: 'never' });
+    const made = await tool({ action: 'publish', type_url: 'open-handoff://type/trip-notes', title: 'Lisbon', open: 'never' });
     await tool({ action: 'publish', url: made.url, files: { 'content.json': fs.readFileSync(CONTENT, 'utf8') } });
     const id = ctx.daemon.store.require(made.url).id;
     const page = await ctx.browser.load(`${ctx.daemon.origin}/a/${id}`, {
@@ -123,7 +123,7 @@ describe('types people make', { skip: skip() }, () => {
   });
 
   it('a data-template artifact adds a record through db', T, async () => {
-    const made = await tool({ action: 'publish', type_url: 'open-artifacts://type/chores', title: 'Chores', open: 'never' });
+    const made = await tool({ action: 'publish', type_url: 'open-handoff://type/chores', title: 'Chores', open: 'never' });
     const id = ctx.daemon.store.require(made.url).id;
     const page = await ctx.browser.load(`${ctx.daemon.origin}/a/${id}`, {
       ready: `${IN_PAGE} && !document.getElementById('empty').hidden`,
@@ -164,7 +164,7 @@ describe('types people make', { skip: skip() }, () => {
       const dir = path.join(ctx.types, 'reading-log');
       assert.equal(await page.evaluate("document.querySelector('[data-testid=type-made-dir] code').textContent"), dir);
       assert.match(await page.evaluate("document.querySelector('[data-testid=type-made-prompt] code').textContent"), /types check reading-log/);
-      assert.equal(JSON.parse(fs.readFileSync(path.join(dir, 'artifact-type.json'), 'utf8')).openArtifacts.store, 'db', 'the Data template');
+      assert.equal(JSON.parse(fs.readFileSync(path.join(dir, 'artifact-type.json'), 'utf8')).openHandoff.store, 'db', 'the Data template');
       await clickOn(page, '[data-testid=type-made-done]');
       assert.ok(await page.waitFor("!document.querySelector('[data-testid=type-made]') && !!document.querySelector('[data-type-id=\"reading-log\"]')", 10000), 'the new type is listed');
 
@@ -173,7 +173,7 @@ describe('types people make', { skip: skip() }, () => {
       await clickOn(page, toggle);
       assert.ok(await page.waitFor(`document.querySelector(${JSON.stringify(toggle)})?.getAttribute('aria-checked') === 'false'`, 10000), 'switched off');
       assert.deepEqual(settings().disabledTypes, ['reading-log']);
-      const refused = await ctx.daemon.tools.call('Artifact', { action: 'publish', type_url: 'open-artifacts://type/reading-log', title: 'x', open: 'never' }, ctx.caller);
+      const refused = await ctx.daemon.tools.call('Artifact', { action: 'publish', type_url: 'open-handoff://type/reading-log', title: 'x', open: 'never' }, ctx.caller);
       assert.equal(refused.error?.code, 'unsupported');
       assert.equal(await page.evaluate("[...document.querySelectorAll('[data-type-id=\"reading-log\"] button')].some(b => b.textContent.startsWith('New '))"), false, 'no "New" while off');
       // On again.
@@ -181,7 +181,7 @@ describe('types people make', { skip: skip() }, () => {
       assert.ok(await page.waitFor(`document.querySelector(${JSON.stringify(toggle)})?.getAttribute('aria-checked') === 'true'`, 10000), 'switched on');
       assert.deepEqual(settings().disabledTypes, []);
       // "New Reading log" on the home page: `artifacts.create`, from the home page's own origin, makes one.
-      const created = await page.evaluate(`fetch('/api/open-artifacts.artifacts.create', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'reading-log', title: 'Books' }) }).then(async r => ({ status: r.status, body: await r.json() }))`);
+      const created = await page.evaluate(`fetch('/api/open-handoff.artifacts.create', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'reading-log', title: 'Books' }) }).then(async r => ({ status: r.status, body: await r.json() }))`);
       assert.equal(created.status, 201, JSON.stringify(created.body));
       assert.equal(created.body.type, 'reading-log');
       assert.equal(ctx.daemon.store.require(created.body.id).type, 'reading-log');

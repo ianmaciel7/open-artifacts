@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { ChromeCommand } from '@openartifactsai/protocol';
+import type { ChromeCommand } from '@openhandoff/protocol';
 import { createEarlyGoto, EARLY_GOTO_MS } from '../src/shell/early-goto.ts';
 import { gotoCommand } from '../src/shell/place.ts';
 

@@ -5,8 +5,8 @@
  * clipboard, drops, the text editor's host). Returns a function that stops everything.
  */
 
-import { guardFileDrops, keepPageScale, lastSeen } from '@openartifactsai/editor-kit';
-import { connectShell, type ShellConnection } from '@openartifactsai/runtime';
+import { guardFileDrops, keepPageScale, lastSeen } from '@openhandoff/editor-kit';
+import { connectShell, type ShellConnection } from '@openhandoff/runtime';
 import { surfaceRef } from '../canvas/BoardSurface.tsx';
 import { startCollab } from '../collab/index.ts';
 import { startEmbedBoard } from './embed-board.ts';

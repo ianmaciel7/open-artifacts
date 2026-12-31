@@ -17,9 +17,9 @@
 
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { itemLabel } from '../i18n/items.ts';
-import { canSendComment, createComments } from '@openartifactsai/editor-kit';
-import type { CommentThread, JsonRecord } from '@openartifactsai/runtime';
-import { toast } from '@openartifactsai/ui';
+import { canSendComment, createComments } from '@openhandoff/editor-kit';
+import type { CommentThread, JsonRecord } from '@openhandoff/runtime';
+import { toast } from '@openhandoff/ui';
 import { anchorLabel, parseAnchor, serializeAnchor, type SystemAnchor } from './comment-anchors.ts';
 import { useFiles } from '../sync/files.ts';
 import { deriveModel } from '../model/model.ts';

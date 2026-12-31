@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { ArtifactError } from '@openartifactsai/runtime';
+import { ArtifactError } from '@openhandoff/runtime';
 import { autoRetry, saveProblem, shellSaved } from '../src/services/save-state.ts';
 
 describe('the save badge the deck reports to the Shell', () => {

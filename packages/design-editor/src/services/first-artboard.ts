@@ -21,7 +21,7 @@ import { startTextEdit } from './commands.ts';
 import { frameOf } from './frames.ts';
 import { subscribeRemoteChanges } from './remote-changes.ts';
 import { zoomToBoards } from './viewport.ts';
-import { elementPath } from '@openartifactsai/dc';
+import { elementPath } from '@openhandoff/dc';
 
 /** A person starting alongside the agent sets the size and background of a blank page.
  * When working alone, they get a sample heading to type over. */

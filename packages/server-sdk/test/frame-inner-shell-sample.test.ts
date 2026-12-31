@@ -1,7 +1,7 @@
 /**
  * The inner shell's side of `sample` (client/shell.ts), in a vm with a stand-in DOM (`inner-shell-vm.ts`): how a
  * page's `sample` envelope becomes `POST api/frame/sample`, and how the NDJSON lines that answer become the page's
- * messages (`wait` and `ask` an ack, `ask` the "Allow in Open Artifacts" link, `delta` and `tool` progress, `done` and
+ * messages (`wait` and `ask` an ack, `ask` the "Allow in Open Handoff" link, `delta` and `tool` progress, `done` and
  * `error` the answer, a stream that stops early an upstream_error). Then a page's permissions: `state` read from
  * frame-host, `request` and `manage` handed to the outer Shell (`sample_permission`), or, with no Shell, the same link a
  * call's ask shows.
@@ -100,7 +100,7 @@ describe('the inner shell turns a page’s sample call into the stream and back'
     await turns();
     assert.deepEqual(shell.repliesTo('k1'), [{ __frame_cap_ack: true, id: 'k1' }]);
     assert.equal(shell.link()?.href, 'http://127.0.0.1:4100/a/art_x');
-    assert.equal(shell.link()?.textContent, 'Allow in Open Artifacts');
+    assert.equal(shell.link()?.textContent, 'Allow in Open Handoff');
     release(new Response());
     await turns();
     assert.equal(shell.repliesTo('k1').at(-1).result.text, 'ok');
@@ -155,7 +155,7 @@ describe('the inner shell answers a page’s permissions for sample', () => {
     shell.page(call('p4', 'state'));
     await turns();
     assert.equal(shell.repliesTo('p4')[0].result, 'denied');
-    assert.equal(shell.toOuter.filter((m) => m.openArtifacts === 'sample_permission').length, 0, 'no question asked');
+    assert.equal(shell.toOuter.filter((m) => m.openHandoff === 'sample_permission').length, 0, 'no question asked');
   });
 
   it('request with a Shell: decided is answered at once; undecided asks the Shell and waits for its answer', async () => {
@@ -168,15 +168,15 @@ describe('the inner shell answers a page’s permissions for sample', () => {
     shell.page(call('r2', 'request'));
     await turns();
     assert.deepEqual(shell.repliesTo('r2'), [{ __frame_cap_ack: true, id: 'r2' }], 'acked: the person may take a while');
-    assert.deepEqual(shell.toOuter.filter((m) => m.openArtifacts === 'sample_permission'), [{ openArtifacts: 'sample_permission', id: 'r2', op: 'request', openArtifact: 'sample_permission' }]);
-    shell.outer({ openArtifacts: 'sample_permission_r', id: 'r2', state: 'granted' });
+    assert.deepEqual(shell.toOuter.filter((m) => m.openHandoff === 'sample_permission'), [{ openHandoff: 'sample_permission', id: 'r2', op: 'request' }]);
+    shell.outer({ openHandoff: 'sample_permission_r', id: 'r2', state: 'granted' });
     await turns();
     assert.deepEqual(shell.repliesTo('r2').at(-1), { __frame_cap_r: true, id: 'r2', result: 'granted' });
     // A "Don't allow" holds in this view, as a call's does.
     shell.page(call('r3', 'request'));
     await turns();
-    shell.outer({ openArtifacts: 'sample_permission_r', id: 'r3', state: 'denied' });
-    shell.outer({ openArtifacts: 'sample_permission_r', id: 'r3', state: 'granted' });
+    shell.outer({ openHandoff: 'sample_permission_r', id: 'r3', state: 'denied' });
+    shell.outer({ openHandoff: 'sample_permission_r', id: 'r3', state: 'granted' });
     await turns();
     assert.equal(shell.repliesTo('r3').at(-1).result, 'denied', 'answered once');
     shell.page(call('r4', 'state'));
@@ -188,13 +188,13 @@ describe('the inner shell answers a page’s permissions for sample', () => {
     const shell = await innerShell({ 'sample/state': () => json({ state: 'granted' }) }, { outer: true });
     shell.page(call('m1', 'manage'));
     await turns();
-    assert.deepEqual(shell.toOuter.filter((m) => m.openArtifacts === 'sample_permission'), [{ openArtifacts: 'sample_permission', id: 'm1', op: 'manage', openArtifact: 'sample_permission' }]);
-    shell.outer({ openArtifacts: 'sample_permission_r', id: 'm1', state: null });
+    assert.deepEqual(shell.toOuter.filter((m) => m.openHandoff === 'sample_permission'), [{ openHandoff: 'sample_permission', id: 'm1', op: 'manage' }]);
+    shell.outer({ openHandoff: 'sample_permission_r', id: 'm1', state: null });
     await turns();
     assert.deepEqual(shell.repliesTo('m1'), [{ __frame_cap_r: true, id: 'm1', result: null }]);
   });
 
-  it('request and manage with no Shell: the "Allow in Open Artifacts" link, gone once it is followed', async () => {
+  it('request and manage with no Shell: the "Allow in Open Handoff" link, gone once it is followed', async () => {
     const shell = await innerShell({ 'sample/state': () => json({ state: 'prompt', url: 'http://127.0.0.1:4100/a/art_x' }) });
     shell.page(call('n1', 'request'));
     await turns();

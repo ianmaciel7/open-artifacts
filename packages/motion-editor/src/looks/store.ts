@@ -1,7 +1,7 @@
 /** The looks sketched before the film, while there are any: read from the film, shown over the stage until one is picked. */
 
 import { create } from 'zustand';
-import { lookPickRequest, lookPickWords, readFirstLooks, type FirstLooks } from '@openartifactsai/motion-core';
+import { lookPickRequest, lookPickWords, readFirstLooks, type FirstLooks } from '@openhandoff/motion-core';
 import { sendAgentRequest } from '../agent/send.ts';
 import { useFilm } from '../stores/film.ts';
 import { useWorking } from '../stores/working.ts';

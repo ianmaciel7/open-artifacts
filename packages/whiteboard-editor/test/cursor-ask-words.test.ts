@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { afterEach, describe, it } from 'node:test';
-import type { BoardElement } from '@openartifactsai/whiteboard-core';
+import type { BoardElement } from '@openhandoff/whiteboard-core';
 import { ASK_HINT_SHOWINGS, cursorAskItems, cursorAskPlaceholder, cursorAskSendHint, cursorAsksSent } from '../src/lib/cursor-ask.ts';
 
 const note = (id: string, x: number, groups?: string[]): BoardElement => ({ type: 'note', id, x, y: 0, w: 100, h: 100, color: 'yellow', text: id, tilt: 0, ...(groups ? { groups } : {}) });

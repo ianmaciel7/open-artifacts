@@ -1,4 +1,4 @@
-import type { DecimalSignName, DropdownOption } from '@openartifactsai/sheets-core';
+import type { DecimalSignName, DropdownOption } from '@openhandoff/sheets-core';
 import type { CellOnShow } from './workbook.ts';
 import { parsePlainNumber } from '../format/number-signs.ts';
 

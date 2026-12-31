@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { compileSlide, insertTableColumn, updateNodeAt, type TableNode } from '@openartifactsai/slides-core';
+import { compileSlide, insertTableColumn, updateNodeAt, type TableNode } from '@openhandoff/slides-core';
 import { tableTarget } from '../src/lib/table-target.ts';
 import { cellSelector, outlinedCell } from '../src/lib/menu-cell.ts';
 
@@ -25,6 +25,6 @@ describe('the cell outlined under a table menu', () => {
   });
 
   it('finds the cell by its row and column', () => {
-    assert.equal(cellSelector([1, 0]), '[data-open-artifacts-cell="1:0"]');
+    assert.equal(cellSelector([1, 0]), '[data-open-handoff-cell="1:0"]');
   });
 });

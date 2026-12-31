@@ -2,8 +2,8 @@
  * `models.json`: the person's key sources for a page's `sample` calls (OpenAI-, Anthropic- and Gemini-compatible
  * endpoints), the default one, the limits, and the model and effort chosen for agent apps' command lines (`harness`).
  *
- * It lives beside `settings.json` (`$OPEN_ARTIFACTS_MODELS`, else `$OPEN_ARTIFACTS_HOME/models.json`, else
- * `~/.agents/open-artifacts/models.json`), is written atomically with mode `0600`, and is read by nothing that reads
+ * It lives beside `settings.json` (`$OPEN_HANDOFF_MODELS`, else `$OPEN_HANDOFF_HOME/models.json`, else
+ * `~/.agents/open-handoff/models.json`), is written atomically with mode `0600`, and is read by nothing that reads
  * settings: it holds keys. An `apiKey` is a literal, `${NAME}` (`${NAME:-default}`), read from the environment when a
  * call is made, or a reference to this computer's key store, which the key keeper reads (`key-keeper.ts`). No view built
  * here carries a key: lists show a long key's last four characters, or which variable a `${NAME}` key names and whether
@@ -15,7 +15,7 @@
  */
 
 import { join, resolve } from 'node:path';
-import type { ModelProviderConfig, ModelProviderView, ModelsFile } from '@openartifactsai/protocol';
+import type { ModelProviderConfig, ModelProviderView, ModelsFile } from '@openhandoff/protocol';
 import {
   expandVariables as expandWith,
   keyOf as keyWith,
@@ -24,15 +24,15 @@ import {
   providerView as viewWith,
   type FetchLike,
   type ResolvedSource,
-} from '@openartifactsai/model-gateway';
-import { expandHome, openArtifactsHome, readJson, writeJson } from '../paths.ts';
+} from '@openhandoff/model-gateway';
+import { expandHome, openHandoffHome, readJson, writeJson } from '../paths.ts';
 
-export { applyModelsSet, baseUrlOf, carryKey, KIND_LABELS, labelOf, limitsOf, providerFrom, removeSource, sourceName, type HarnessChoiceCheck, type ModelsSetChange } from '@openartifactsai/model-gateway';
+export { applyModelsSet, baseUrlOf, carryKey, KIND_LABELS, labelOf, limitsOf, providerFrom, removeSource, sourceName, type HarnessChoiceCheck, type ModelsSetChange } from '@openhandoff/model-gateway';
 
 /** Where `models.json` is. */
 export function modelsFile(env: NodeJS.ProcessEnv = process.env): string {
-  if (env.OPEN_ARTIFACTS_MODELS) return resolve(expandHome(env.OPEN_ARTIFACTS_MODELS));
-  return join(openArtifactsHome(), 'models.json');
+  if (env.OPEN_HANDOFF_MODELS) return resolve(expandHome(env.OPEN_HANDOFF_MODELS));
+  return join(openHandoffHome(), 'models.json');
 }
 
 /** Replaces `${NAME}` and `${NAME:-default}` with the environment's values (as `connectors.json` reads its strings). */

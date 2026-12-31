@@ -2,8 +2,8 @@
  * What becomes of what a person wrote in a tab that was deleted: whether the tab comes back for it, else the tab of its
  * own it goes in (its name, what it holds), and what the page says. Pure.
  */
-import type { Block, Marks } from '@openartifactsai/docs-core';
-import { uiFormat, uiText } from '@openartifactsai/ui/language';
+import type { Block, Marks } from '@openhandoff/docs-core';
+import { uiFormat, uiText } from '@openhandoff/ui/language';
 import { dateLocale } from '../i18n/dates.ts';
 import type { LeftBehind } from '../sync/left-behind.ts';
 

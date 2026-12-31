@@ -13,7 +13,7 @@ import { DEFAULT_WAKE_LINE } from '../src/agents.mjs';
 import { createWorker } from '../src/worker.mjs';
 
 /** `npm test` preloads scripts/test-env.mjs, which sets this. */
-const inRepo = !!process.env.OPEN_ARTIFACTS_HOME_WORKSPACE;
+const inRepo = !!process.env.OPEN_HANDOFF_HOME_WORKSPACE;
 const skip = !inRepo && 'runs under npm test';
 
 let daemon;
@@ -27,15 +27,15 @@ const ok = (result) => ({ ok: true, stdout: JSON.stringify({ ok: true, result })
 
 before(async () => {
   if (!inRepo) return;
-  kit = await import('@openartifactsai/harness-kit');
+  kit = await import('@openhandoff/harness-kit');
   helpers = await import('../../../packages/daemon/test/helpers.ts');
   ({ sessionKeyOf } = await import('../../../packages/daemon/src/store.ts'));
   const { startDaemon } = await import('../../../packages/daemon/src/daemon.ts');
   daemon = await startDaemon({
     port: 0,
     quiet: true,
-    shellDir: helpers.tempDir('open-artifacts-shell-'),
-    homeDir: helpers.tempDir('open-artifacts-no-home-'),
+    shellDir: helpers.tempDir('open-handoff-shell-'),
+    homeDir: helpers.tempDir('open-handoff-no-home-'),
     nudge: () => undefined,
     orcaWake: {
       program: () => '/opt/orca',
@@ -121,7 +121,7 @@ const ws = (id, path, extra = {}) => ({ id, kind: 'worktree', name: id, path, br
 const artifactOf = (owner, title) => daemon.store.create({ root: join(owner.workspace, title.toLowerCase().replace(/\W+/g, '-')), type: 'greeter', owner, title });
 
 test('two harnesses at once; a message waits in the inbox and the idle Codex terminal gets the line', { skip }, async () => {
-  const workspace = helpers.tempDir('open-artifacts-orca-ws-');
+  const workspace = helpers.tempDir('open-handoff-orca-ws-');
   const claude = { harness: 'claude-code', session: 'cc-1', workspace };
   const codex = { harness: 'codex', session: 'thread-1', workspace };
   rows = [row('t1', 'claude', 'working'), row('t2', 'codex')];
@@ -143,7 +143,7 @@ test('two harnesses at once; a message waits in the inbox and the idle Codex ter
 // 2026-12-28 (issue #225): attaching a session took what waited in its inbox out of the daemon, and the plugin only
 // logged how much it was: the agent was woken, and its hook found nothing to hand over.
 test('messages that wait when the plugin attaches a session stay in its inbox, and its idle agent is woken for them', { skip }, async () => {
-  const workspace = helpers.tempDir('open-artifacts-orca-ws-');
+  const workspace = helpers.tempDir('open-handoff-orca-ws-');
   const cursor = { harness: 'cursor', session: 'waited-1', workspace };
   const id = artifactOf(cursor, 'Waiting deck').id;
   await daemon.wake.deliver(id, [], [{ id: 'r1', text: 'Sent before Orca was open' }]);
@@ -163,7 +163,7 @@ test('messages that wait when the plugin attaches a session stay in its inbox, a
 // 2026-12-28 (issue #225): with "Wake idle agents" off, or in a chat, nothing even woke the agent, and the messages
 // were gone all the same.
 test('with waking off in Orca, what waits stays in the inbox too, and nothing is typed', { skip }, async () => {
-  const workspace = helpers.tempDir('open-artifacts-orca-ws-');
+  const workspace = helpers.tempDir('open-handoff-orca-ws-');
   const cursor = { harness: 'cursor', session: 'off-1', workspace };
   const id = artifactOf(cursor, 'Quiet deck').id;
   await daemon.wake.deliver(id, [], [{ id: 'r1', text: 'First' }]);
@@ -184,8 +184,8 @@ test('with waking off in Orca, what waits stays in the inbox too, and nothing is
 // 2026-12-28 (issue #225): Orca lets a plugin type only into the workspace in front. A message for an agent in another
 // one was refused there, and never tried again.
 test('an idle agent in a workspace that is not in front is woken', { skip }, async () => {
-  const front = helpers.tempDir('open-artifacts-orca-front-');
-  const behind = helpers.tempDir('open-artifacts-orca-behind-');
+  const front = helpers.tempDir('open-handoff-orca-front-');
+  const behind = helpers.tempDir('open-handoff-orca-behind-');
   const cursor = { harness: 'cursor', session: 'behind-1', workspace: behind };
   rows = [row('t8', 'cursor')];
   const { worker } = await startWorker({ workspaces: [ws('w1', front), ws('w2', behind)], agents: { w1: [], w2: [agent('cursor', 'behind-1', 't8')] }, front: 'w1' });
@@ -198,7 +198,7 @@ test('an idle agent in a workspace that is not in front is woken', { skip }, asy
 // 2026-12-28 (issue #225): a workspace whose agents are all in chats has no terminals, and the plugin took that for no
 // agents: each read of the list detached the chat that its last status had attached.
 test('a workspace with only chats: its session stays attached', { skip }, async () => {
-  const workspace = helpers.tempDir('open-artifacts-orca-ws-');
+  const workspace = helpers.tempDir('open-handoff-orca-ws-');
   const status = { state: 'inactive', unread: false, terminalCount: 0, lastActivityAt: null };
   const { worker, emit } = await startWorker({ workspaces: [ws('w1', workspace, { status })], agents: { w1: [agent('antigravity', 'chat-1', null)] } });
   emit('agent.status.changed', { workspaceId: 'w1', paneKey: 'structured-agent-session-abcdefgh:0', state: 'done', receivedAt: 1, sessionId: 'chat-1' });

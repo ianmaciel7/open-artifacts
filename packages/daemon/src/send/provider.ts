@@ -27,7 +27,7 @@ import type {
   SendResult,
   SendSiteFacts,
   SendStep,
-} from '@openartifactsai/protocol';
+} from '@openhandoff/protocol';
 
 /** A send that failed, in the protocol's codes. `log` is for the daemon's log only. */
 export class SendFailure extends Error {
@@ -117,7 +117,7 @@ export interface SendOutcome {
 
 /** An authorization-code sign-in with PKCE (S256). The service makes `state` and the verifier, and checks both. */
 export interface SendSignIn {
-  /** The host the service wants in the callback address: `http://<host>:<port>/api/open-artifacts.send.callback`. */
+  /** The host the service wants in the callback address: `http://<host>:<port>/api/open-handoff.send.callback`. */
   callbackHost: 'localhost' | '127.0.0.1';
   authorizeUrl(input: { settings: Record<string, string>; redirectUri: string; state: string; challenge: string }): string;
   exchange(input: { settings: Record<string, string>; secrets: Record<string, string>; redirectUri: string; code: string; verifier: string; signal: AbortSignal }): Promise<SendTokens>;

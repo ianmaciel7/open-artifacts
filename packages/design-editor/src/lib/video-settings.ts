@@ -6,7 +6,7 @@
  */
 
 import { uiFormat, uiText } from '../i18n/locale.ts';
-import { videoOptions, type CanvasNote } from '@openartifactsai/design-core';
+import { videoOptions, type CanvasNote } from '@openhandoff/design-core';
 import { PLAY_SLOTS } from './play-slots.ts';
 
 export type VideoToggle = 'autoplay' | 'loop' | 'sound';

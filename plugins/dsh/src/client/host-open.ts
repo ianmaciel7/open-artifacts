@@ -10,8 +10,8 @@
  * transport mode: "Ask the agent" in a new session starts one with the person's words in its input, the owner's
  * session is brought to the front, and a comment sent shows the conversation it went to.
  */
-import { embedArtifact, type EmbeddedArtifact, type EmbedTransport } from '@openartifactsai/harness-kit/embed';
-import type { HostToShell, ShellEventParams } from '@openartifactsai/protocol';
+import { embedArtifact, type EmbeddedArtifact, type EmbedTransport } from '@openhandoff/harness-kit/embed';
+import type { HostToShell, ShellEventParams } from '@openhandoff/protocol';
 import { PATHS, SHELL_EVENT, type HostOpenRequest } from '../shared/routes.ts';
 import { routeUrl } from './api.ts';
 import { followEvents } from './events.ts';

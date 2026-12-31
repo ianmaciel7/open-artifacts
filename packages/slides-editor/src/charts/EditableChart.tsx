@@ -1,7 +1,7 @@
 /** A chart on the stage: while it is all that is selected, its marks can be picked and its words typed over. */
 
 import { useEffect, useLayoutEffect, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
-import type { ChartLabelHit, NodePath } from '@openartifactsai/slides-core';
+import type { ChartLabelHit, NodePath } from '@openhandoff/slides-core';
 import { useChartFocus, usePickedPart, useSelectedAlone } from '../state/chart-focus.ts';
 import { stageScale, useView } from '../state/view.ts';
 import { canWorkOnChart } from '../services/charts.ts';

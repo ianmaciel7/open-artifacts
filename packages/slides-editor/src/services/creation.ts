@@ -10,9 +10,9 @@
  * keep arriving count as writing until nothing has arrived for a while.
  */
 
-import { toast } from '@openartifactsai/ui';
+import { toast } from '@openhandoff/ui';
 import { create } from 'zustand';
-import type { Slide } from '@openartifactsai/slides-core';
+import type { Slide } from '@openhandoff/slides-core';
 import { importPending, useImportStage } from '../import/import-progress.ts';
 import { slidesAddedWords } from '../lib/arrival-words.ts';
 import { useDeck } from '../state/deck.ts';

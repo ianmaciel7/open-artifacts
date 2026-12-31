@@ -2,14 +2,14 @@
  * The find bar (⌘F): searches the text of every artboard and note, page by
  * page. Enter or F3 goes to the next match, ⇧Enter or ⇧F3 to the previous
  * one, Escape closes. (⌘G is Group in this editor.)
- * The bar itself is `FindBar` of `@openartifactsai/editor-kit`.
+ * The bar itself is `FindBar` of `@openhandoff/editor-kit`.
  */
 
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { useEffect } from 'react';
 import { CaseSensitive, ChevronDown, ChevronRight } from 'lucide-react';
-import { isComposingKey } from '@openartifactsai/ui';
-import { ChromeButton, Tip, FindBar as KitFindBar } from '@openartifactsai/editor-kit/react';
+import { isComposingKey } from '@openhandoff/ui';
+import { ChromeButton, Tip, FindBar as KitFindBar } from '@openhandoff/editor-kit/react';
 import { undo } from '../services/commands.ts';
 import { useDocument } from '../state/document.ts';
 import { useView } from '../state/view.ts';
@@ -60,7 +60,7 @@ export function FindBar() {
       goOnEnter
       closeLabel={uiText("Close find")}
       // ⌘F while open focuses the field again (F3 elsewhere is keyboard.ts).
-      focusEvent="open-artifacts-design:focus-find"
+      focusEvent="open-handoff-design:focus-find"
       f3
       stopEscape
       className="w-[560px] max-w-full flex-wrap! gap-1 px-2 py-1.5 [&>input]:min-w-24 [&>input]:flex-1"

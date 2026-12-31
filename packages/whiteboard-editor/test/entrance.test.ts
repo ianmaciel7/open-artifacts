@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { entrances } from '../src/lib/entrance.ts';
-import type { BoardElement } from '@openartifactsai/whiteboard-core';
+import type { BoardElement } from '@openhandoff/whiteboard-core';
 
 const title = (id: string, x: number): BoardElement => ({ type: 'text', size: 'title', color: 'ink', text: id, id, x, y: 100, wrap: 140 });
 describe('showing incoming work', () => {

@@ -1,9 +1,9 @@
 /** Tab-scoped unsaved changes and recovery of interrupted saves. */
 import { uiText } from '../i18n/locale.ts';
 import { create } from 'zustand';
-import { normalizeJson } from '@openartifactsai/editor-kit';
-import { editableDeckIndex, serializeDeckIndex, type Slide } from '@openartifactsai/slides-core';
-import { toast } from '@openartifactsai/ui';
+import { normalizeJson } from '@openhandoff/editor-kit';
+import { editableDeckIndex, serializeDeckIndex, type Slide } from '@openhandoff/slides-core';
+import { toast } from '@openhandoff/ui';
 import { hasUnsavedWork, readSlide, deckFaces, slideText, useDeck, type SlideEntry } from '../state/deck.ts';
 import { offeredSlideChanged, type OfferedSlide } from '../lib/recovery-offer.ts';
 import { combineCopies, forgetCopies, RecoverySlots, type Recovery, type StoredCopy } from '../lib/recovery-copy.ts';
@@ -27,7 +27,7 @@ let restored: Pick<RecoveryOffer, 'sources' | 'later'> | null = null;
 function storage(): RecoverySlots {
   if (!slots) {
     const { viewer, artifact } = session();
-    const old = !viewer.kind ? `open-artifacts-slides:recovery:${location.pathname}` : undefined;
+    const old = !viewer.kind ? `open-handoff-slides:recovery:${location.pathname}` : undefined;
     const tab = crypto.randomUUID?.() ?? crypto.getRandomValues(new Uint32Array(4)).join('-');
     slots = new RecoverySlots(artifact.id, viewer.id, tab, old);
     const owner = slots;

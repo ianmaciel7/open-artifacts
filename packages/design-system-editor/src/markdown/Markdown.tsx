@@ -6,7 +6,7 @@
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { Bold, Check, ChevronDown, Code, Heading1, Heading2, Heading3, Italic, Link, List, ListChecks, ListOrdered, Pencil, Quote, Strikethrough, Unlink, X } from 'lucide-react';
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type FocusEvent, type ReactNode } from 'react';
-import { Button, IconButton, Menu, MenuItem, blurredWithWindow, cn, isComposingKey, shortcutLetter, toast } from '@openartifactsai/ui';
+import { Button, IconButton, Menu, MenuItem, blurredWithWindow, cn, isComposingKey, shortcutLetter, toast } from '@openhandoff/ui';
 import { CommandHistory } from '../history/command-history.ts';
 import { formattedPaste, pasteText, plainPaste, trimBlockSelection } from './markdown-clipboard.ts';
 import { tablesAsRows } from './pasted-tables.ts';
@@ -14,12 +14,12 @@ import { BlockShortcuts, paragraphStyles, styleAt, styleMenuOffset, styleSelecti
 import { caretPoint, caretSpot, dropCopiedNumbers, markdownOf, type CaretSpot } from './markdown-dom.ts';
 import { parseMarkdown, type Block, type Inline } from './markdown.ts';
 import { resolveProjectLink } from '../colors/color.ts';
-import { MOD, announce, getToolbarKeyTarget, isApplePlatform } from '@openartifactsai/editor-kit';
+import { MOD, announce, getToolbarKeyTarget, isApplePlatform } from '@openhandoff/editor-kit';
 import { LinkDrafts, linkDraftKey, type LinkFieldEnd } from './link-drafts.ts';
 import { OutsideWrites, keptBlock, sourceBlocks } from './outside-writes.ts';
 import { FORMAT_KEYS, applyBlock, applyInline, continueOnEnter, indentList, type BlockFormat, type InlineFormat, type TextEdit } from './markdown-edit.ts';
 import { isWebLink, normalizeTypedLink } from './link-card.ts';
-import { useStillPicture } from '@openartifactsai/editor-kit/react';
+import { useStillPicture } from '@openhandoff/editor-kit/react';
 import { useComments } from '../comments/comments.ts';
 import { useView } from '../app/view.ts';
 import { LinkCard, linkTarget } from './LinkCard.tsx';

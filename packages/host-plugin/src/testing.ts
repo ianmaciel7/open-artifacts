@@ -1,10 +1,10 @@
 /**
- * `@openartifactsai/host-plugin/testing`: run a plugin's hooks in a unit test, with no host.
+ * `@openhandoff/host-plugin/testing`: run a plugin's hooks in a unit test, with no host.
  *
  * ```js
  * import { test } from 'node:test';
  * import assert from 'node:assert/strict';
- * import { createPluginHarness } from '@openartifactsai/host-plugin/testing';
+ * import { createPluginHarness } from '@openhandoff/host-plugin/testing';
  * import plugin from './my-plugin.mjs';
  *
  * test('editors from the directory', async () => {
@@ -52,7 +52,7 @@ import {
   type CheckedRoute,
   type HookOutcome,
 } from './contract.ts';
-import type { MediaMade } from '@openartifactsai/protocol/media-site';
+import type { MediaMade } from '@openhandoff/protocol/media-site';
 import type {
   ArtifactInfo,
   ArtifactRole,

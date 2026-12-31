@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'node:test';
-import { createProjectSync, type ProjectSyncOptions } from '@openartifactsai/editor-kit';
-import { ArtifactError, type PublishBatch } from '@openartifactsai/runtime';
-import { compileSlide, DECK_PATH, slideIdFromPath, type Slide } from '@openartifactsai/slides-core';
+import { createProjectSync, type ProjectSyncOptions } from '@openhandoff/editor-kit';
+import { ArtifactError, type PublishBatch } from '@openhandoff/runtime';
+import { compileSlide, DECK_PATH, slideIdFromPath, type Slide } from '@openhandoff/slides-core';
 import { isDirty, saveBatch, useDeck, type RemoteOutcome, type SentBatch } from '../src/state/deck.ts';
 
 /* What this tab wrote itself is not someone else's change, whether or not the host's answer arrived. */

@@ -1,5 +1,5 @@
-import { getToolbarKeyTarget } from '@openartifactsai/editor-kit';
-import { isComposingKey } from '@openartifactsai/ui';
+import { getToolbarKeyTarget } from '@openhandoff/editor-kit';
+import { isComposingKey } from '@openhandoff/ui';
 
 /** Forms get their usual Tab sequence. Popup sentinels are managed by their own focus scope. */
 const skip = 'form, [inert], [hidden], [aria-hidden="true"], [data-focus-guard], [data-base-ui-focus-guard], [data-floating-ui-focus-guard]';

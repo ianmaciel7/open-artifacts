@@ -1,6 +1,6 @@
 
 import { uiText } from '../i18n/locale.ts';
-import { arrowEndIds, elementsWithinBox, type BoardElement, type ElementMeasures } from '@openartifactsai/whiteboard-core';
+import { arrowEndIds, elementsWithinBox, type BoardElement, type ElementMeasures } from '@openhandoff/whiteboard-core';
 
 export type Subject = 'flow' | 'pictures' | 'table' | 'words';
 export type Format = 'slides' | 'docs' | 'sheets' | 'design' | 'data' | 'motion';

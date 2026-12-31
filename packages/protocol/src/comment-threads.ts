@@ -1,8 +1,8 @@
-import { OpenArtifactsError } from './errors.ts';
+import { OpenHandoffError } from './errors.ts';
 
 type LookupError = (code: 'not_found' | 'invalid_argument', message: string, status: number) => Error;
 const toolError: LookupError = (code, message, status) =>
-  new OpenArtifactsError(code, message, { status, fix: 'ArtifactComments {action: "read", url, all: true} lists every thread.' });
+  new OpenHandoffError(code, message, { status, fix: 'ArtifactComments {action: "read", url, all: true} lists every thread.' });
 
 /** A thread's number as the person and the agent write it: `#12` (or `#12` with spaces around), else `null`. */
 export function commentNumberOf(id: unknown): number | null {

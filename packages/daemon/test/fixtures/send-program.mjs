@@ -22,7 +22,7 @@ import { basename, join } from 'node:path';
 const verb = process.argv.at(-1);
 const request = JSON.parse(readFileSync(0, 'utf8'));
 const { config } = request;
-const key = process.env.OPEN_ARTIFACTS_SEND_KEY;
+const key = process.env.OPEN_HANDOFF_SEND_KEY;
 const say = (value) => process.stdout.write(`${JSON.stringify(value)}\n`);
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 

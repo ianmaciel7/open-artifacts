@@ -1,9 +1,9 @@
 {
   "mcpServers": {
-    "open-artifacts": {
+    "open-handoff": {
       "command": "node",
-      "args": ["${CODEBUDDY_PLUGIN_ROOT}/scripts/open-artifacts.mjs", "mcp", "--harness", "workbuddy"],
-      "env": { "OPEN_ARTIFACTS_PLUGIN_REMOTE": "${user_config.remote}" }
+      "args": ["${CODEBUDDY_PLUGIN_ROOT}/scripts/open-handoff.mjs", "mcp", "--harness", "workbuddy"],
+      "env": { "OPEN_HANDOFF_PLUGIN_REMOTE": "${user_config.remote}" }
     }
   }
 }

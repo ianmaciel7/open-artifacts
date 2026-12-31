@@ -19,8 +19,8 @@ import {
   type ToolCallResult,
   type WakeDeliverParams,
   TAKE_OVER_OTHER_HOME,
-} from '@openartifactsai/protocol';
-import { WorkspaceDirectory } from '@openartifactsai/protocol/workspace-files';
+} from '@openhandoff/protocol';
+import { WorkspaceDirectory } from '@openhandoff/protocol/workspace-files';
 import { History } from '../../type-server/src/history.ts';
 import { HarnessClient, api, readDaemon } from '../src/client.ts';
 import { BOOT_PLACEHOLDER, LIBRARY_PATH, startDaemon, type Daemon } from '../src/daemon.ts';
@@ -33,11 +33,11 @@ import { sessionKeyOf } from '../src/store.ts';
 let daemon: Daemon;
 const nudges = new Map<string, string | null>();
 let state: DaemonState;
-const shellDir = tempDir('open-artifacts-shell-');
-const workspace = tempDir('open-artifacts-ws-');
+const shellDir = tempDir('open-handoff-shell-');
+const workspace = tempDir('open-handoff-ws-');
 
 before(async () => {
-  writeFileSync(join(shellDir, 'index.html'), `<!doctype html><title>shell</title><script>window.__OPEN_ARTIFACTS_BOOT__ = ${BOOT_PLACEHOLDER};</script>`);
+  writeFileSync(join(shellDir, 'index.html'), `<!doctype html><title>shell</title><script>window.__OPEN_HANDOFF_BOOT__ = ${BOOT_PLACEHOLDER};</script>`);
   daemon = await startDaemon({
     port: 0, quiet: true, shellDir, homeDir: join(shellDir, 'no-home'),
     nudge: (ref, payload) => { if (payload.artifactId) nudges.set(payload.artifactId, sessionKeyOf(ref)); },
@@ -60,7 +60,7 @@ async function mcp(body: unknown, headers: Record<string, string> = {}): Promise
 async function createDesign(title: string, session: string, harness = 'dsh', into = workspace): Promise<string> {
   const made = await api<ToolCallResult>(state, 'tools.call', {
     name: 'Artifact',
-    arguments: { action: 'publish', type_url: 'open-artifacts://type/design', title },
+    arguments: { action: 'publish', type_url: 'open-handoff://type/design', title },
     caller: { harness, session, workspace: into },
   });
   assert.equal(made.error, undefined, JSON.stringify(made.error));
@@ -71,10 +71,10 @@ test('daemon.json and health', async () => {
   const written = JSON.parse(readFileSync(files.daemon(), 'utf8')) as DaemonState;
   assert.equal(written.port, daemon.port);
   assert.ok(files.daemon().startsWith(TEST_HOME));
-  const health = await (await fetch(`${state.url}/__open-artifacts/health`)).json();
-  // nodeChildren: how type servers run; plain Node runs child processes. `openArtifact` is the marker from before the
+  const health = await (await fetch(`${state.url}/__open-handoff/health`)).json();
+  // nodeChildren: how type servers run; plain Node runs child processes. `openHandoff` is the marker from before the
   // rename, for adapters of that time.
-  assert.deepEqual(health, { openArtifacts: 1, version: written.version, pid: written.pid, nodeChildren: { mode: 'process', reason: 'node', detail: 'plain Node.js runs child processes' }, openArtifact: 1 });
+  assert.deepEqual(health, { openHandoff: 1, version: written.version, pid: written.pid, nodeChildren: { mode: 'process', reason: 'node', detail: 'plain Node.js runs child processes' } });
 });
 
 test('MCP: tools/list needs the token and lists the tools', async () => {
@@ -97,24 +97,24 @@ test('MCP: tools/list needs the token and lists the tools', async () => {
 test('MCP: every app gets the short tools, which fit what Codex gives its model; the whole ones when asked', async () => {
   type Listed = { name: string; description: string; inputSchema: { properties: Record<string, { description?: string }> } };
   const list = async (harness: string, headers: Record<string, string> = {}): Promise<Listed[]> => {
-    const response = await mcp({ jsonrpc: '2.0', id: 1, method: 'tools/list' }, { 'X-Open-Artifacts-Harness': harness, ...headers });
+    const response = await mcp({ jsonrpc: '2.0', id: 1, method: 'tools/list' }, { 'X-Open-Handoff-Harness': harness, ...headers });
     return ((await response.json()) as { result: { tools: Listed[] } }).result.tools;
   };
   const bytes = (value: unknown): number => Buffer.byteLength(typeof value === 'string' ? value : JSON.stringify(value));
   const tools = await list('codex');
   assert.deepEqual(tools.map((tool) => tool.name), ['Artifact', 'ArtifactData', 'ArtifactComments']);
   for (const { name, description, inputSchema } of tools) {
-    const said = `${description} This tool is part of plugin \`Open Artifacts\`.`;
+    const said = `${description} This tool is part of plugin \`Open Handoff\`.`;
     assert.ok(bytes(said) <= 1_000, `${name}: the description is ${bytes(said)} bytes, Codex keeps 1000`);
     assert.ok(bytes(inputSchema) + bytes('"properties":{},') * (JSON.stringify(inputSchema).split('"additionalProperties"').length - 1) <= 5_000, `${name}: the arguments are ${bytes(inputSchema)} bytes, over 5000 Codex drops their texts`);
     assert.ok(bytes({ type: 'function', name, description: said, strict: false, parameters: inputSchema }) <= 8_000, `${name}: over 8000 bytes Codex drops the arguments`);
   }
   for (const harness of ['claude-code', 'cursor', 'some-other-app']) assert.deepEqual(await list(harness), tools, harness);
-  // `OPEN_ARTIFACTS_LOADING=always`, which the app's bridge passes on. The same arguments; Codex would cut the texts.
-  const always = { 'X-Open-Artifacts-Loading': 'always' };
+  // `OPEN_HANDOFF_LOADING=always`, which the app's bridge passes on. The same arguments; Codex would cut the texts.
+  const always = { 'X-Open-Handoff-Loading': 'always' };
   const whole = await list('claude-code', always);
   assert.deepEqual(await list('codex', always), tools);
-  assert.deepEqual(await list('claude-code', { 'X-Open-Artifacts-Loading': 'on-demand' }), tools);
+  assert.deepEqual(await list('claude-code', { 'X-Open-Handoff-Loading': 'on-demand' }), tools);
   for (const [i, tool] of tools.entries()) {
     assert.deepEqual(Object.keys(tool.inputSchema.properties), Object.keys(whole[i]!.inputSchema.properties), tool.name);
   }
@@ -123,15 +123,15 @@ test('MCP: every app gets the short tools, which fit what Codex gives its model;
 
 test('MCP: an app that sends its model every tool whole gets the lean ones, and the whole ones when asked', async () => {
   const ask = async (method: string, params: Record<string, unknown>, headers: Record<string, string> = {}) =>
-    ((await (await mcp({ jsonrpc: '2.0', id: 1, method, params }, { 'X-Open-Artifacts-Harness': 'copilot', ...headers })).json()) as { result: { tools: Array<Record<string, unknown>>; instructions: string } }).result;
+    ((await (await mcp({ jsonrpc: '2.0', id: 1, method, params }, { 'X-Open-Handoff-Harness': 'copilot', ...headers })).json()) as { result: { tools: Array<Record<string, unknown>>; instructions: string } }).result;
   const { tools } = await ask('tools/list', {});
   const seen = tools.map(({ name, description, inputSchema }) => ({ name, description, inputSchema }));
   assert.ok(JSON.stringify(seen).length <= 3_600, `${JSON.stringify(seen).length} characters in every request`);
-  assert.match(String(tools[0]!.description), /\/open-artifacts <type or template>/);
+  assert.match(String(tools[0]!.description), /\/open-handoff <type or template>/);
   assert.match(JSON.stringify(tools[0]!.inputSchema), /"help"/);
   const { instructions } = await ask('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'github-copilot', version: '1' } });
   assert.ok(instructions.length <= 600 && instructions.includes('agentAccess: protected'), instructions);
-  const whole = await ask('tools/list', {}, { 'X-Open-Artifacts-Loading': 'always' });
+  const whole = await ask('tools/list', {}, { 'X-Open-Handoff-Loading': 'always' });
   assert.ok(JSON.stringify(whole.tools).length > 15_000);
   // Those declare every argument, so none goes in args.
   assert.ok('library_folder' in (whole.tools[0]!.inputSchema as { properties: object }).properties);
@@ -140,18 +140,18 @@ test('MCP: an app that sends its model every tool whole gets the lean ones, and 
 test('MCP: every app gets the short instructions, whole within what it keeps; the whole ones when asked', async () => {
   const given = async (harness: string, capabilities: Record<string, unknown> = {}, headers: Record<string, string> = {}): Promise<string> => {
     const params = { protocolVersion: '2025-06-18', capabilities, clientInfo: { name: 'codex-mcp-client', version: '1' } };
-    const response = await mcp({ jsonrpc: '2.0', id: 1, method: 'initialize', params }, { 'X-Open-Artifacts-Harness': harness, ...headers });
+    const response = await mcp({ jsonrpc: '2.0', id: 1, method: 'initialize', params }, { 'X-Open-Handoff-Harness': harness, ...headers });
     return ((await response.json()) as { result: { instructions: string } }).result.instructions;
   };
   const apps = { extensions: { 'io.modelcontextprotocol/ui': { mimeTypes: ['text/html;profile=mcp-app'] } } };
   const short = await given('claude-code');
-  assert.match(short, /^<open_artifacts>[\s\S]*<\/open_artifacts>$/);
+  assert.match(short, /^<open_handoff>[\s\S]*<\/open_handoff>$/);
   assert.ok(short.length <= 1_000, `${short.length}: in every request of every session`);
   // Claude Code cuts the instructions of a server at 2,048 characters.
   for (const harness of ['claude-code', 'cursor', 'kimi', 'some-other-app']) {
     for (const capabilities of [{}, apps]) assert.ok((await given(harness, capabilities)).length <= 2_048, `${harness}: ${(await given(harness, capabilities)).length}`);
   }
-  const whole = await given('claude-code', {}, { 'X-Open-Artifacts-Loading': 'always' });
+  const whole = await given('claude-code', {}, { 'X-Open-Handoff-Loading': 'always' });
   assert.ok(whole.length > 10_000 && whole.includes('<making_artifacts>'));
   for (const capabilities of [{}, apps]) {
     const text = await given('codex', capabilities);
@@ -163,9 +163,9 @@ test('MCP: every app gets the short instructions, whole within what it keeps; th
     for (const type of daemon.types.list(workspace).filter((t) => t.enabled && t.runnable && t.scope === 'builtin')) {
       assert.match(kept, new RegExp(`[ ,]${type.id}[,.]`), `the type ${type.id}`);
     }
-    assert.match(kept.trimEnd(), /<\/open_artifacts>$/, 'whole');
+    assert.match(kept.trimEnd(), /<\/open_handoff>$/, 'whole');
     // What the app is told besides comes after it, for a server written in config.toml, which is not cut.
-    assert.equal(text.split('<open_artifacts>').length, 2, 'said once');
+    assert.equal(text.split('<open_handoff>').length, 2, 'said once');
   }
 });
 
@@ -198,12 +198,12 @@ test('MCP Apps: a client that shows them gets ShowArtifact and the view of the l
   const agInit = await rpc(
     'initialize',
     { protocolVersion: '2025-06-18', capabilities: apps },
-    { 'X-Open-Artifacts-Harness': 'antigravity', 'X-Open-Artifacts-Session': 'ag-apps-1' },
+    { 'X-Open-Handoff-Harness': 'antigravity', 'X-Open-Handoff-Session': 'ag-apps-1' },
   );
   assert.match(agInit.result.instructions, /^The rules of Antigravity.*built-in Browser pane/s);
-  assert.ok(agInit.result.instructions.indexOf('built-in Browser pane') < agInit.result.instructions.indexOf('<open_artifacts>'));
+  assert.ok(agInit.result.instructions.indexOf('built-in Browser pane') < agInit.result.instructions.indexOf('<open_handoff>'));
 
-  const ui = { 'X-Open-Artifacts-UI': '1', 'X-Open-Artifacts-Harness': 'dsh', 'X-Open-Artifacts-Session': 'apps-1' };
+  const ui = { 'X-Open-Handoff-UI': '1', 'X-Open-Handoff-Harness': 'dsh', 'X-Open-Handoff-Session': 'apps-1' };
   const tools = (await rpc('tools/list', {}, ui)).result.tools as Array<{
     name: string;
     inputSchema?: { required?: string[] };
@@ -213,16 +213,16 @@ test('MCP Apps: a client that shows them gets ShowArtifact and the view of the l
     };
   }>;
   const show = tools.find((t) => t.name === 'ShowArtifact');
-  assert.equal(show?._meta?.ui?.resourceUri, 'ui://open-artifacts/view.html');
+  assert.equal(show?._meta?.ui?.resourceUri, 'ui://open-handoff/view.html');
   assert.equal(show?.inputSchema?.required, undefined, 'url is optional so sidebar/pane entrypoints can launch with {}');
   assert.deepEqual(show?._meta?.['com.google.antigravity/ui']?.entrypoints, [
-    { type: 'aux_pane', title: 'Open Artifacts' },
-    { type: 'global', title: 'Open Artifacts' },
+    { type: 'aux_pane', title: 'Open Handoff' },
+    { type: 'global', title: 'Open Handoff' },
   ]);
 
   const listed = (await rpc('resources/list', {}, ui)).result.resources as Array<{ uri: string; mimeType: string }>;
-  assert.deepEqual(listed.map((r) => [r.uri, r.mimeType]), [['ui://open-artifacts/view.html', 'text/html;profile=mcp-app']]);
-  const view = (await rpc('resources/read', { uri: 'ui://open-artifacts/view.html' }, ui)).result.contents[0];
+  assert.deepEqual(listed.map((r) => [r.uri, r.mimeType]), [['ui://open-handoff/view.html', 'text/html;profile=mcp-app']]);
+  const view = (await rpc('resources/read', { uri: 'ui://open-handoff/view.html' }, ui)).result.contents[0];
   assert.equal(view.mimeType, 'text/html;profile=mcp-app');
   assert.deepEqual(view._meta.ui.csp.frameDomains, [state.url], 'the view frames the daemon origin, nothing else');
   assert.deepEqual(view._meta['openai/ui'], { permissions: { loopbackNetwork: {} } }, 'a host on a public origin may frame this computer');
@@ -232,13 +232,13 @@ test('MCP Apps: a client that shows them gets ShowArtifact and the view of the l
   assert.match(view.text, /securitypolicyviolation/, 'the view knows when the host refuses to frame the page');
   assert.match(view.text, /ui\/initialize/);
   assert.match(view.text, /ui\/notifications\/tool-result/);
-  assert.doesNotMatch(view.text, /__OPEN_ARTIFACTS_VERSION__/);
+  assert.doesNotMatch(view.text, /__OPEN_HANDOFF_VERSION__/);
   assert.match((await mcp({ jsonrpc: '2.0', id: 2, method: 'resources/read', params: { uri: 'ui://nope' } }, ui).then((r) => r.json()) as Rpc).error?.message ?? '', /No resource/);
 
   const library = (await rpc('tools/call', { name: 'ShowArtifact', arguments: {} }, ui)).result;
   assert.equal(library.isError, false);
   assert.equal(library.structuredContent.kind, 'library');
-  assert.equal(library.structuredContent.title, 'Open Artifacts');
+  assert.equal(library.structuredContent.title, 'Open Handoff');
   assert.equal(library.structuredContent.view_url, `${state.url}/`, 'the home page while this build has no library page');
   // With the library page built, the view shows it: the page the DSH plugin and Desktop show, cards and type tiles.
   const libraryDir = join(shellDir, 'no-home', 'library');
@@ -247,7 +247,7 @@ test('MCP Apps: a client that shows them gets ShowArtifact and the view of the l
   try {
     const built = (await rpc('tools/call', { name: 'ShowArtifact', arguments: {} }, ui)).result;
     assert.equal(built.structuredContent.view_url, `${state.url}${LIBRARY_PATH}`);
-    assert.equal(LIBRARY_PATH, '/_open-artifacts/home/library/');
+    assert.equal(LIBRARY_PATH, '/_open-handoff/home/library/');
   } finally {
     rmSync(join(shellDir, 'no-home'), { recursive: true, force: true });
   }
@@ -255,15 +255,15 @@ test('MCP Apps: a client that shows them gets ShowArtifact and the view of the l
   assert.match(view.text, /id="back"/, 'the view has a way back to the library');
 
   const id = await createDesign('Shown inline', 'apps-1');
-  const called = (await rpc('tools/call', { name: 'ShowArtifact', arguments: { url: `open-artifacts://artifact/${id}` } }, ui)).result;
+  const called = (await rpc('tools/call', { name: 'ShowArtifact', arguments: { url: `open-handoff://artifact/${id}` } }, ui)).result;
   assert.equal(called.isError, false);
-  assert.equal(called.structuredContent.url, `open-artifacts://artifact/${id}`);
+  assert.equal(called.structuredContent.url, `open-handoff://artifact/${id}`);
   assert.equal(called.structuredContent.title, 'Shown inline');
   assert.equal(called.structuredContent.type, 'design');
   assert.equal(called.structuredContent.view_url, `${state.url}/a/${id}`);
   assert.match(called.structuredContent.note, /view_url/);
   assert.match(called.structuredContent.note, /built-in browser/);
-  const missing = (await rpc('tools/call', { name: 'ShowArtifact', arguments: { url: 'open-artifacts://artifact/art_missing' } }, ui)).result;
+  const missing = (await rpc('tools/call', { name: 'ShowArtifact', arguments: { url: 'open-handoff://artifact/art_missing' } }, ui)).result;
   assert.equal(missing.isError, true);
   assert.equal(missing.structuredContent, undefined);
 });
@@ -272,7 +272,7 @@ test('Artifact quickstart and publish make a design artifact from the built-in r
   const call = async (args: Record<string, unknown>): Promise<ToolCallResult> => {
     const response = await mcp(
       { jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'Artifact', arguments: args } },
-      { 'X-Open-Artifacts-Harness': 'dsh', 'X-Open-Artifacts-Session': 'mcp-1', 'X-Open-Artifacts-Workspace': encodeURIComponent(workspace) },
+      { 'X-Open-Handoff-Harness': 'dsh', 'X-Open-Handoff-Session': 'mcp-1', 'X-Open-Handoff-Workspace': encodeURIComponent(workspace) },
     );
     const body = (await response.json()) as { result: { content: Array<{ text: string }>; isError: boolean } };
     assert.equal(body.result.isError, false, body.result.content[0]?.text);
@@ -303,17 +303,17 @@ test('Artifact quickstart and publish make a design artifact from the built-in r
   assert.match(String(made.instructions), /# This artifact/);
   assert.ok(String(made.instructions).length > 500, 'carries the SKILL.md body');
   // The instructions are the part every artifact needs: the rest is the type's reference files, read one at a time.
-  assert.match(String(made.instructions), /A reference\/<file> they name is in .*reference: read one when you reach the work it is for, with your file tool or Artifact \{action: "read", type_url: "open-artifacts:\/\/type\/design", path: "reference\/<file>"\}/);
+  assert.match(String(made.instructions), /A reference\/<file> they name is in .*reference: read one when you reach the work it is for, with your file tool or Artifact \{action: "read", type_url: "open-handoff:\/\/type\/design", path: "reference\/<file>"\}/);
   const reference = await call({ action: 'read', type_url: design.type_url, path: 'reference/craft.md' });
   assert.equal(reference.path, 'reference/craft.md');
-  assert.equal(reference.type_url, 'open-artifacts://type/design');
+  assert.equal(reference.type_url, 'open-handoff://type/design');
   assert.equal(reference.content, readFileSync(join(daemon.types.get('design')!.dir, 'reference', 'craft.md'), 'utf8'));
   assert.equal(reference.instructions, undefined, 'a reference file, not the instructions again');
   // Only the reference folder is read this way, and a name the type does not have lists the ones it has.
   const refused = async (path: string): Promise<{ code?: string; error?: string; fix?: string }> => {
     const response = await mcp(
       { jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'Artifact', arguments: { action: 'read', type_url: design.type_url, path } } },
-      { 'X-Open-Artifacts-Harness': 'dsh', 'X-Open-Artifacts-Session': 'mcp-1', 'X-Open-Artifacts-Workspace': encodeURIComponent(workspace) },
+      { 'X-Open-Handoff-Harness': 'dsh', 'X-Open-Handoff-Session': 'mcp-1', 'X-Open-Handoff-Workspace': encodeURIComponent(workspace) },
     );
     const body = (await response.json()) as { result: { content: Array<{ text: string }>; isError: boolean } };
     assert.equal(body.result.isError, true, path);
@@ -344,7 +344,7 @@ test('MCP from a plugin folder: the session’s folder, from its hook or its Cod
   const call = async (thread: string, args: Record<string, unknown>): Promise<ToolCallResult> => {
     const response = await mcp(
       { jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'Artifact', arguments: args, _meta: { threadId: thread } } },
-      { 'X-Open-Artifacts-Harness': 'codex' },
+      { 'X-Open-Handoff-Harness': 'codex' },
     );
     const body = (await response.json()) as { result: { content: Array<{ text: string }>; isError: boolean } };
     assert.equal(body.result.isError, false, body.result.content[0]?.text);
@@ -357,15 +357,15 @@ test('MCP from a plugin folder: the session’s folder, from its hook or its Cod
   };
 
   // A trusted hook said where the thread works.
-  const hooked = tempDir('open-artifacts-hooked-');
+  const hooked = tempDir('open-handoff-hooked-');
   await api(state, 'hook', { event: 'SessionStart', harness: 'codex', session: 'thread-hooked', workspace: hooked, pids: [] });
   // A later hook that does not know the folder keeps it.
   await api(state, 'hook', { event: 'Stop', harness: 'codex', session: 'thread-hooked', workspace: null, pids: [] });
   assert.ok((await publish('thread-hooked', 'Hooked')).startsWith(join(hooked, 'artifacts')));
 
   // No hook ran (Codex runs plugin hooks only once trusted): the thread's rollout file names its folder.
-  const codexHome = tempDir('open-artifacts-codex-');
-  const rolled = tempDir('open-artifacts-rolled-');
+  const codexHome = tempDir('open-handoff-codex-');
+  const rolled = tempDir('open-handoff-rolled-');
   const day = join(codexHome, 'sessions', '2026', '11', '17');
   mkdirSync(day, { recursive: true });
   writeFileSync(join(day, 'rollout-2026-11-17T10-00-00-thread-rolled.jsonl'), `${JSON.stringify({ type: 'session_meta', payload: { id: 'thread-rolled', cwd: rolled } })}\n{"type":"x"}\n`);
@@ -395,12 +395,12 @@ test('direct MCP calls resolve a named conversation without inheriting the previ
 test('Antigravity: MCP binds a design and its comments only to an identifiable conversation', async (t) => {
   assert.equal(harnessProfile('antigravity').sessionEnv, 'ANTIGRAVITY_CONVERSATION_ID');
 
-  const wsA = tempDir('open-artifacts-ag-a-');
-  const wsB = tempDir('open-artifacts-ag-b-');
-  const wsUnseen = tempDir('open-artifacts-ag-c-');
+  const wsA = tempDir('open-handoff-ag-a-');
+  const wsB = tempDir('open-handoff-ag-b-');
+  const wsUnseen = tempDir('open-handoff-ag-c-');
 
   const publish = async (title: string, headers: Record<string, string>, meta = {}, folder?: string) => {
-    const args = { action: 'publish', type_url: 'open-artifacts://type/design', title, folder };
+    const args = { action: 'publish', type_url: 'open-handoff://type/design', title, folder };
     const response = await mcp({ jsonrpc: '2.0', id: 4, method: 'tools/call', params: { name: 'Artifact', arguments: args, _meta: meta } }, headers);
     const body = (await response.json()) as { result: { content: Array<{ text: string }>; isError: boolean } };
     assert.equal(body.result.isError, false, body.result.content[0]?.text);
@@ -410,12 +410,12 @@ test('Antigravity: MCP binds a design and its comments only to an identifiable c
 
   const a = { harness: 'antigravity', session: 'ag-conv-a', workspace: wsA };
   const b = { harness: 'antigravity', session: 'ag-conv-b', workspace: wsB };
-  const shared = { 'X-Open-Artifacts-Harness': 'antigravity', 'X-Open-Artifacts-PPID': '99001' };
+  const shared = { 'X-Open-Handoff-Harness': 'antigravity', 'X-Open-Handoff-PPID': '99001' };
   await api(state, 'hook', { event: 'SessionStart', ...b, pids: [99001] });
   await api(state, 'hook', { event: 'SessionStart', harness: 'claude-code', session: 'claude-other', workspace: wsA, pids: [99002] });
 
   // Without a matching PID, a single recent conversation still gets the artifact and the next request.
-  const noPid = await publish('AG No PID', { 'X-Open-Artifacts-Harness': 'antigravity', 'X-Open-Artifacts-PPID': '88888' });
+  const noPid = await publish('AG No PID', { 'X-Open-Handoff-Harness': 'antigravity', 'X-Open-Handoff-PPID': '88888' });
   assert.deepEqual(noPid.owner, { harness: 'antigravity', session: 'ag-conv-b', workspace: wsB });
   assert.ok(noPid.root.startsWith(join(wsB, 'artifacts')), noPid.root);
 
@@ -432,11 +432,11 @@ test('Antigravity: MCP binds a design and its comments only to an identifiable c
   await api(state, 'hook', { event: 'UserPromptSubmit', ...b, pids: [99004, 99001] });
   for (const [label, ppid] of [['shared parent', '99001'], ['no matching parent', '88888']] as const) {
     await t.test(label + ' leaves the artifact outside both projects and holds comments for handover', async () => {
-      const made = await publish('AG ' + label, { ...shared, 'X-Open-Artifacts-PPID': ppid });
+      const made = await publish('AG ' + label, { ...shared, 'X-Open-Handoff-PPID': ppid });
       assert.equal(made.owner, null);
       assert.match(String(made.notes), /No session could be identified/);
       assert.equal(made.project, undefined);
-      assert.equal(dirname(made.root), join(process.env.OPEN_ARTIFACTS_HOME_WORKSPACE!, 'artifacts'));
+      assert.equal(dirname(made.root), join(process.env.OPEN_HANDOFF_HOME_WORKSPACE!, 'artifacts'));
       await daemon.wake.queue(made.id, { thread: { id: 't1', messages: [{ from: 'user', text: 'Change the hero' }] } });
       assert.equal(nudges.has(made.id), false);
       for (const ref of [a, b]) assert.equal(daemon.inbox.count(sessionKeyOf(ref)!), 0);
@@ -462,7 +462,7 @@ test('Antigravity: MCP binds a design and its comments only to an identifiable c
   });
 
   // A private child, an explicit conversation or a unique workspace still selects the right owner.
-  const byChild = await publish('AG Child', { ...shared, 'X-Open-Artifacts-PPID': '99003,99001' });
+  const byChild = await publish('AG Child', { ...shared, 'X-Open-Handoff-PPID': '99003,99001' });
   assert.deepEqual(byChild.owner, a);
   const named = await publish('AG Named', shared, { conversationId: a.session });
   assert.deepEqual(named.owner, a);
@@ -475,43 +475,43 @@ test('Antigravity: MCP binds a design and its comments only to an identifiable c
   assert.match(received.messages[0]!, /Shorten the title/);
   assert.deepEqual((await publish('AG Meta Workspace', shared, { workspace: wsB })).owner, b);
   const byWs = await publish('AG Workspace A', {
-    'X-Open-Artifacts-Harness': 'antigravity',
-    'X-Open-Artifacts-Workspace': encodeURIComponent(wsA),
-    'X-Open-Artifacts-PPID': '99001',
+    'X-Open-Handoff-Harness': 'antigravity',
+    'X-Open-Handoff-Workspace': encodeURIComponent(wsA),
+    'X-Open-Handoff-PPID': '99001',
   });
   assert.deepEqual(byWs.owner, { harness: 'antigravity', session: 'ag-conv-a', workspace: wsA });
   assert.ok(byWs.root.startsWith(join(wsA, 'artifacts')), byWs.root);
 
   await t.test('a shared bridge cannot pair a conversation with another project', async () => {
-    const fromA = { ...shared, 'X-Open-Artifacts-Session': a.session, 'X-Open-Artifacts-Workspace': encodeURIComponent(wsA) };
+    const fromA = { ...shared, 'X-Open-Handoff-Session': a.session, 'X-Open-Handoff-Workspace': encodeURIComponent(wsA) };
     for (const meta of [{ sessionId: b.session }, { conversationId: b.session }, { threadId: b.session }, { chatSessionId: b.session }, { workspace: wsB }]) {
       const made = await publish('AG Request B', fromA, meta);
       assert.deepEqual(made.owner, b);
       assert.equal(dirname(made.root), join(wsB, 'artifacts'));
     }
-    const fromPlugin = { ...shared, 'X-Open-Artifacts-Session': a.session };
+    const fromPlugin = { ...shared, 'X-Open-Handoff-Session': a.session };
     assert.deepEqual((await publish('AG Header A', fromPlugin)).owner, a);
     assert.deepEqual((await publish('AG Workspace B', fromPlugin, { workspace: wsB })).owner, b);
   });
 
   // An unseen workspace does not take another workspace's session.
   const unseen = await publish('AG Unseen WS', {
-    'X-Open-Artifacts-Harness': 'antigravity',
-    'X-Open-Artifacts-Workspace': encodeURIComponent(wsUnseen),
-    'X-Open-Artifacts-PPID': '99001',
+    'X-Open-Handoff-Harness': 'antigravity',
+    'X-Open-Handoff-Workspace': encodeURIComponent(wsUnseen),
+    'X-Open-Handoff-PPID': '99001',
   });
   assert.deepEqual(unseen.owner, { harness: 'antigravity', session: null, workspace: wsUnseen });
 
   // A PID from a different app does not identify this conversation.
   const isolated = await publish('AG PID Isolated', {
-    'X-Open-Artifacts-Harness': 'antigravity',
-    'X-Open-Artifacts-Workspace': encodeURIComponent(wsA),
-    'X-Open-Artifacts-PPID': '99002',
+    'X-Open-Handoff-Harness': 'antigravity',
+    'X-Open-Handoff-Workspace': encodeURIComponent(wsA),
+    'X-Open-Handoff-PPID': '99002',
   });
   assert.deepEqual(isolated.owner, { harness: 'antigravity', session: 'ag-conv-a', workspace: wsA });
 
   // A plain unnamed client cannot use this app's recent sessions.
-  const plain = await publish('Plain MCP', { 'X-Open-Artifacts-Workspace': encodeURIComponent(wsB) });
+  const plain = await publish('Plain MCP', { 'X-Open-Handoff-Workspace': encodeURIComponent(wsB) });
   assert.deepEqual(plain.owner, { harness: 'mcp', session: null, workspace: wsB });
 
   await t.test('two conversations in one workspace cannot be told apart by recency', async () => {
@@ -561,7 +561,7 @@ test('Antigravity: MCP binds a design and its comments only to an identifiable c
   });
 
   await t.test('Antigravity subagent hooks (parentConversationId) do not register, taint PIDs, or steal inbox messages', async () => {
-    const appHome = tempDir('open-artifacts-ag-sub-home-');
+    const appHome = tempDir('open-handoff-ag-sub-home-');
     const hubDir = join(appHome, '.gemini', 'antigravity', 'daemon');
     mkdirSync(hubDir, { recursive: true });
     const hubServer = createServer((req, res) => {
@@ -585,10 +585,10 @@ test('Antigravity: MCP binds a design and its comments only to an identifiable c
     await new Promise<void>((resolve) => hubServer.listen(0, '127.0.0.1', resolve));
     const port = (hubServer.address() as AddressInfo).port;
     writeFileSync(join(hubDir, `hub_${port}.json`), JSON.stringify({ pid: process.pid, httpPort: port, csrfToken: 'tok-sub' }));
-    const prevAppHome = process.env.OPEN_ARTIFACTS_APP_HOME;
-    process.env.OPEN_ARTIFACTS_APP_HOME = appHome;
+    const prevAppHome = process.env.OPEN_HANDOFF_APP_HOME;
+    process.env.OPEN_HANDOFF_APP_HOME = appHome;
     try {
-      const rootWs = tempDir('open-artifacts-ag-root-ws-');
+      const rootWs = tempDir('open-handoff-ag-root-ws-');
       const root = { harness: 'antigravity', session: 'ag-root-only', workspace: rootWs };
       const sub = { harness: 'antigravity', session: 'ag-sub-browser', workspace: rootWs };
       // Root runs a turn under language server PID 99123, then spawns a browser subagent under the same PID.
@@ -597,33 +597,33 @@ test('Antigravity: MCP binds a design and its comments only to an identifiable c
       const subOut = await api<{ messages: string[] }>(state, 'hook', { event: 'PreInvocation', ...sub, pids: [99123] });
       assert.deepEqual(subOut.messages, [], 'subagent must not drain the workspace inbox');
       // PID 99123 was not tainted by the subagent and root is still uniquely identified.
-      const made = await publish('AG Root With Subagent', { 'X-Open-Artifacts-Harness': 'antigravity', 'X-Open-Artifacts-PPID': '99123' });
+      const made = await publish('AG Root With Subagent', { 'X-Open-Handoff-Harness': 'antigravity', 'X-Open-Handoff-PPID': '99123' });
       assert.deepEqual(made.owner, root);
       assert.equal(dirname(made.root), join(rootWs, 'artifacts'));
       // Subagent never entered recentSessions.
       assert.equal(daemon.harnesses.recentSessions(() => true).some((s) => s.session === sub.session), false);
     } finally {
-      if (prevAppHome === undefined) delete process.env.OPEN_ARTIFACTS_APP_HOME;
-      else process.env.OPEN_ARTIFACTS_APP_HOME = prevAppHome;
+      if (prevAppHome === undefined) delete process.env.OPEN_HANDOFF_APP_HOME;
+      else process.env.OPEN_HANDOFF_APP_HOME = prevAppHome;
       hubServer.close();
     }
   });
 
   // Stale sessions outside the freshness window are not matched.
-  process.env.OPEN_ARTIFACTS_RECENT_SESSION_MS = '1';
+  process.env.OPEN_HANDOFF_RECENT_SESSION_MS = '1';
   try {
     await new Promise((done) => setTimeout(done, 10));
     assert.equal(daemon.harnesses.recentSession('antigravity', wsB), null);
     assert.equal(daemon.harnesses.recentSession('antigravity', null), null);
   } finally {
-    delete process.env.OPEN_ARTIFACTS_RECENT_SESSION_MS;
+    delete process.env.OPEN_HANDOFF_RECENT_SESSION_MS;
   }
 });
 
 test('MCP bridge: refreshes daemon token on 401 after a daemon restart', async () => {
-  const bin = resolve(import.meta.dirname, '..', 'src', 'bin', 'open-artifacts.ts');
+  const bin = resolve(import.meta.dirname, '..', 'src', 'bin', 'open-handoff.ts');
   const child = spawn(process.execPath, [bin, 'mcp', '--harness', 'antigravity'], {
-    env: { ...process.env, OPEN_ARTIFACTS_HOME: TEST_HOME, ANTIGRAVITY_CONVERSATION_ID: '' },
+    env: { ...process.env, OPEN_HANDOFF_HOME: TEST_HOME, ANTIGRAVITY_CONVERSATION_ID: '' },
     stdio: ['pipe', 'pipe', 'pipe'],
   });
   const lines = createInterface({ input: child.stdout });
@@ -672,7 +672,7 @@ test('GET /a/<id> injects the boot object into the Shell', async () => {
   const html = await response.text();
   assert.ok(!html.includes(BOOT_PLACEHOLDER));
   assert.ok(!html.includes('</script><b>'), 'the title is escaped');
-  const json = /window\.__OPEN_ARTIFACTS_BOOT__ = (.*);<\/script>/.exec(html)![1]!;
+  const json = /window\.__OPEN_HANDOFF_BOOT__ = (.*);<\/script>/.exec(html)![1]!;
   assert.ok(json.includes('\\u003c/script>'));
   const boot = JSON.parse(json) as ShellBoot;
   assert.equal(boot.id, id);
@@ -680,16 +680,16 @@ test('GET /a/<id> injects the boot object into the Shell', async () => {
   assert.equal(boot.empty, true, 'no project/canvas.json yet');
   assert.equal(boot.pending, undefined, 'an empty artifact has no page to wait for (shell-boot.test.ts has the pending boot)');
   assert.equal(boot.page, null);
-  assert.match(String(boot.prompt), new RegExp(`^Take over artifact open-artifacts://artifact/${id} \\(Design \\(canvas\\) "`));
-  assert.match(String(boot.prompt), /call Artifact \{action: "adopt", url: "open-artifacts:\/\/artifact\//);
+  assert.match(String(boot.prompt), new RegExp(`^Take over artifact open-handoff://artifact/${id} \\(Design \\(canvas\\) "`));
+  assert.match(String(boot.prompt), /call Artifact \{action: "adopt", url: "open-handoff:\/\/artifact\//);
   // Nothing says what it should be: the agent asks the person rather than stopping with nothing to build.
   assert.match(String(boot.prompt), /if neither this message nor the title says, ask the person in one short question what it should be, and build it once they answer\. /);
-  // An agent whose Open Artifacts uses another home (a development app's own) stops rather than adopt the folder.
+  // An agent whose Open Handoff uses another home (a development app's own) stops rather than adopt the folder.
   assert.ok(String(boot.prompt).endsWith(TAKE_OVER_OTHER_HOME), String(boot.prompt));
   assert.equal(boot.agentName, 'Agent');
   assert.equal((await fetch(`${state.url}/a/art_nothere`)).status, 404);
-  assert.equal((await fetch(`${state.url}/_open-artifacts/shell/../daemon.json`)).status, 404);
-  assert.equal((await fetch(`${state.url}/_open-artifacts/shell/index.html`)).status, 200);
+  assert.equal((await fetch(`${state.url}/_open-handoff/shell/../daemon.json`)).status, 404);
+  assert.equal((await fetch(`${state.url}/_open-handoff/shell/index.html`)).status, 200);
 });
 
 test('Harness API: hello with a bad token is refused', async () => {
@@ -764,7 +764,7 @@ test('create: the page opens in the app after the first write by default; open: 
   const create = (title: string, extra: Record<string, unknown> = {}) =>
     api<ToolCallResult>(state, 'tools.call', {
       name: 'Artifact',
-      arguments: { action: 'publish', type_url: 'open-artifacts://type/design', title, ...extra },
+      arguments: { action: 'publish', type_url: 'open-handoff://type/design', title, ...extra },
       caller: { harness: 'dsh', session: 'open-1', workspace },
     });
   try {
@@ -805,7 +805,7 @@ test('wake: with no adapter connected it waits in the inbox', async () => {
 
 test('Type API: wake with the type token', async () => {
   const id = await createDesign('Type wake', 'type-1');
-  const url = `${state.url}/api/open-artifacts.type.wake`;
+  const url = `${state.url}/api/open-handoff.type.wake`;
   const body = JSON.stringify({ id, threads: [{ id: 'th_1', where: 'Board "Home"', messages: [{ from: 'user', text: 'Tighten the heading' }] }] });
   const refused = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${state.token}` }, body });
   assert.equal(refused.status, 401, 'the daemon token is not a type token');
@@ -818,7 +818,7 @@ test('Type API: wake with the type token', async () => {
   assert.match(waiting.at(-1)!.text, /Tighten the heading/);
   assert.match(waiting.at(-1)!.text, /th_1/);
 
-  const presence = await fetch(`${state.url}/api/open-artifacts.type.presence?id=${id}`, { headers: { Authorization: `Bearer ${daemon.typeToken('design')}` } });
+  const presence = await fetch(`${state.url}/api/open-handoff.type.presence?id=${id}`, { headers: { Authorization: `Bearer ${daemon.typeToken('design')}` } });
   type Said = { waiting: number; requests: Array<{ id: string; kind: string; state: string; at: string }> };
   const { requests, ...said } = (await presence.json()) as Said;
   assert.deepEqual(said, { presence: 'offline', canSend: true, canSendSession: true, busy: false, agentName: 'Agent', wakesIdle: true, waiting: 1 });
@@ -826,14 +826,14 @@ test('Type API: wake with the type token', async () => {
   assert.deepEqual(requests.map(({ id, kind, state }) => ({ id, kind, state })), [{ id: 'th_1', kind: 'thread', state: 'waiting' }]);
   // 2026-12-03, issue #120: the page hears that the session took what waited (its request was left "Queued").
   daemon.inbox.take(sessionKeyOf({ harness: 'dsh', session: 'type-1', workspace })!);
-  const taken = (await (await fetch(`${state.url}/api/open-artifacts.type.presence?id=${id}`, { headers: { Authorization: `Bearer ${daemon.typeToken('design')}` } })).json()) as Said;
+  const taken = (await (await fetch(`${state.url}/api/open-handoff.type.presence?id=${id}`, { headers: { Authorization: `Bearer ${daemon.typeToken('design')}` } })).json()) as Said;
   assert.equal(taken.waiting, 0);
   assert.deepEqual(taken.requests.map(({ id, state }) => ({ id, state })), [{ id: 'th_1', state: 'taken' }]);
 });
 
 test('Type API: presence says when an idle agent is not woken (Cursor), so the page can say what to do', async () => {
   const presenceOf = async (id: string) =>
-    (await (await fetch(`${state.url}/api/open-artifacts.type.presence?id=${id}`, { headers: { Authorization: `Bearer ${daemon.typeToken('design')}` } })).json()) as Record<string, unknown>;
+    (await (await fetch(`${state.url}/api/open-handoff.type.presence?id=${id}`, { headers: { Authorization: `Bearer ${daemon.typeToken('design')}` } })).json()) as Record<string, unknown>;
   const cursor = await presenceOf(await createDesign('Cursor deck', 'cursor-1', 'cursor'));
   assert.equal(cursor.agentName, 'Cursor');
   assert.equal(cursor.wakesIdle, false);
@@ -842,7 +842,7 @@ test('Type API: presence says when an idle agent is not woken (Cursor), so the p
 
 test('Type API: presence is busy only for the artifacts the running turn works on', async () => {
   const presenceOf = async (id: string) =>
-    (await (await fetch(`${state.url}/api/open-artifacts.type.presence?id=${id}`, { headers: { Authorization: `Bearer ${daemon.typeToken('design')}` } })).json()) as { busy: boolean };
+    (await (await fetch(`${state.url}/api/open-handoff.type.presence?id=${id}`, { headers: { Authorization: `Bearer ${daemon.typeToken('design')}` } })).json()) as { busy: boolean };
   const workingOn = (id: string) => daemon.artifactView(daemon.store.require(id)).owner?.working;
   const ref = { harness: 'dsh', session: 'turn-scope-1', workspace };
   await api(state, 'session.attach', { ...ref, status: 'idle' });
@@ -859,7 +859,7 @@ test('Type API: presence is busy only for the artifacts the running turn works o
     }
 
     // The turn reads one artifact, and a request from another one's page reaches it.
-    const result = await api<ToolCallResult>(state, 'tools.call', { name: 'Artifact', arguments: { action: 'read', url: `open-artifacts://artifact/${read}` }, caller: ref });
+    const result = await api<ToolCallResult>(state, 'tools.call', { name: 'Artifact', arguments: { action: 'read', url: `open-handoff://artifact/${read}` }, caller: ref });
     assert.equal(result.error, undefined, JSON.stringify(result.error));
     assert.equal((await api<{ via: string }>(state, LIBRARY_ROUTES.ask, { id: asked, text: 'Make it blue' })).via, 'live');
     assert.equal((await presenceOf(read)).busy, true);
@@ -899,7 +899,7 @@ test('Library API: a duplicate leaves out _agent/ (the agent channel: snapshots)
 
 test('Library API: a duplicate copies the folders of an artifact whose path holds characters outside ASCII', async () => {
   // A Windows user folder often has a name like this, and artifacts live under it.
-  const id = await createDesign('Copy 副本', 'dup-2', 'dsh', tempDir('open-artifacts-ws-测试-'));
+  const id = await createDesign('Copy 副本', 'dup-2', 'dsh', tempDir('open-handoff-ws-测试-'));
   const root = daemon.store.require(id).root;
   mkdirSync(join(root, '素材'), { recursive: true });
   writeFileSync(join(root, '素材', '封面.png'), 'png');
@@ -921,7 +921,7 @@ test('Library API: a workspace-confined duplicate copies what a link inside poin
     const copied = daemon.store.require(copy.id).root;
     assert.equal(lstatSync(join(copied, 'current')).isSymbolicLink(), false, 'the copy holds the folder, not the link');
     assert.equal(readFileSync(join(copied, 'current', 'cover.png'), 'utf8'), 'png');
-    const outside = tempDir('open-artifacts-outside-');
+    const outside = tempDir('open-handoff-outside-');
     writeFileSync(join(outside, 'secret.txt'), 'secret');
     symlinkSync(outside, join(root, 'leak'), kind);
     const refused = await api<{ code?: string }>(state, LIBRARY_ROUTES.duplicate, { id });
@@ -948,9 +948,9 @@ test('Library API: a new file under _agent/ (a snapshot) does not make the artif
 
 test('Library API: writes need the token or the same origin', async () => {
   const id = await createDesign('Rename me', 'lib-1');
-  const anonymous = await fetch(`${state.url}/api/open-artifacts.${LIBRARY_ROUTES.update}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, title: 'x' }) });
+  const anonymous = await fetch(`${state.url}/api/open-handoff.${LIBRARY_ROUTES.update}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, title: 'x' }) });
   assert.equal(anonymous.status, 403);
-  const foreign = await fetch(`${state.url}/api/open-artifacts.${LIBRARY_ROUTES.update}`, {
+  const foreign = await fetch(`${state.url}/api/open-handoff.${LIBRARY_ROUTES.update}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Origin: 'http://evil.example' },
     body: JSON.stringify({ id, title: 'x' }),
@@ -963,7 +963,7 @@ test('Library API: writes need the token or the same origin', async () => {
   assert.equal(list.artifacts[0]!.id, id, 'pinned first');
   // fetch cannot set Host: a plain request can (a DNS-rebound page would send its own name).
   const misdirected = await new Promise<number>((resolveStatus, rejectStatus) => {
-    const req = request(`${state.url}/__open-artifacts/health`, { headers: { Host: 'evil.example' } }, (res) => {
+    const req = request(`${state.url}/__open-handoff/health`, { headers: { Host: 'evil.example' } }, (res) => {
       res.resume();
       resolveStatus(res.statusCode ?? 0);
     });
@@ -979,33 +979,33 @@ test('Library API: runtime.status returns running version and runtime.update ref
   assert.ok(status.running && status.running.length > 0);
   assert.ok(['auto', 'prompt', 'bundled', 'off'].includes(status.policy.update));
 
-  const fromAgent = await fetch(`${state.url}/api/open-artifacts.${LIBRARY_ROUTES.runtimeUpdate}`, {
+  const fromAgent = await fetch(`${state.url}/api/open-handoff.${LIBRARY_ROUTES.runtimeUpdate}`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${state.token}`, 'X-Open-Artifacts-Agent': 'antigravity' },
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${state.token}`, 'X-Open-Handoff-Agent': 'antigravity' },
     body: JSON.stringify({}),
   });
   assert.equal(fromAgent.status, 403);
 
-  const policyFromAgent = await fetch(`${state.url}/api/open-artifacts.${LIBRARY_ROUTES.runtimePolicy}`, {
+  const policyFromAgent = await fetch(`${state.url}/api/open-handoff.${LIBRARY_ROUTES.runtimePolicy}`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${state.token}`, 'X-Open-Artifacts-Agent': 'antigravity' },
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${state.token}`, 'X-Open-Handoff-Agent': 'antigravity' },
     body: JSON.stringify({ policy: 'auto' }),
   });
   assert.equal(policyFromAgent.status, 403);
 
-  const restartFromAgent = await fetch(`${state.url}/api/open-artifacts.${LIBRARY_ROUTES.runtimeRestart}`, {
+  const restartFromAgent = await fetch(`${state.url}/api/open-handoff.${LIBRARY_ROUTES.runtimeRestart}`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${state.token}`, 'X-Open-Artifacts-Agent': 'antigravity' },
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${state.token}`, 'X-Open-Handoff-Agent': 'antigravity' },
     body: JSON.stringify({}),
   });
   assert.equal(restartFromAgent.status, 403);
 
-  const policyGet = await fetch(`${state.url}/api/open-artifacts.${LIBRARY_ROUTES.runtimePolicy}`, {
+  const policyGet = await fetch(`${state.url}/api/open-handoff.${LIBRARY_ROUTES.runtimePolicy}`, {
     headers: { Authorization: `Bearer ${state.token}` },
   });
   assert.equal(policyGet.status, 400);
 
-  const badPolicy = await fetch(`${state.url}/api/open-artifacts.${LIBRARY_ROUTES.runtimePolicy}`, {
+  const badPolicy = await fetch(`${state.url}/api/open-handoff.${LIBRARY_ROUTES.runtimePolicy}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${state.token}` },
     body: JSON.stringify({ policy: 'sometimes' }),
@@ -1020,7 +1020,7 @@ test('Library API: runtime.status returns running version and runtime.update ref
   const noRestart = await api<{ restarting: boolean; to: string | null }>(state, LIBRARY_ROUTES.runtimeRestart, {});
   assert.deepEqual(noRestart, { restarting: false, to: null });
 
-  const foreign = await fetch(`${state.url}/api/open-artifacts.${LIBRARY_ROUTES.runtimeStatus}`, {
+  const foreign = await fetch(`${state.url}/api/open-handoff.${LIBRARY_ROUTES.runtimeStatus}`, {
     headers: { Origin: 'http://evil.example' },
   });
   assert.equal(foreign.status, 403);
@@ -1033,7 +1033,7 @@ test('Library API: runtime.status returns running version and runtime.update ref
   assert.ok(Array.isArray(changelog.releases) && changelog.releases.length > 0);
   assert.deepEqual(changelog.upcoming, []);
 
-  const foreignChangelog = await fetch(`${state.url}/api/open-artifacts.${LIBRARY_ROUTES.runtimeChangelog}`, {
+  const foreignChangelog = await fetch(`${state.url}/api/open-handoff.${LIBRARY_ROUTES.runtimeChangelog}`, {
     headers: { Origin: 'http://evil.example' },
   });
   assert.equal(foreignChangelog.status, 403);
@@ -1044,7 +1044,7 @@ test('MCP: history lists the versions and read at gives a file as a version left
   const caller = { harness: 'dsh', session: 'history-1', workspace };
   const call = (args: Record<string, unknown>): Promise<ToolCallResult> => api<ToolCallResult>(state, 'tools.call', { name: 'Artifact', arguments: args, caller });
   const id = await createDesign('Versions', 'history-1');
-  const url = `open-artifacts://artifact/${id}`;
+  const url = `open-handoff://artifact/${id}`;
   const root = String((await call({ action: 'read', url })).root);
   const approved = '<!doctype html><p>Approved</p>\n';
   mkdirSync(join(root, 'project'), { recursive: true });

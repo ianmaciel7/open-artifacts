@@ -2,7 +2,7 @@
  * Moving a whole block by a handle beside it (a table's, the dots by a picture, a code block or a panel): the editor's
  * own drag of the block, and drags over the room beside the text handed on to the text.
  */
-import { isApplePlatform } from '@openartifactsai/editor-kit';
+import { isApplePlatform } from '@openhandoff/editor-kit';
 import type { Slice } from 'prosemirror-model';
 import { type EditorState, NodeSelection, Plugin, Selection, TextSelection, type Transaction } from 'prosemirror-state';
 import { Mapping } from 'prosemirror-transform';

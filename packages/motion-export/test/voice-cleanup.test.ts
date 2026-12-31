@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test, type TestContext } from 'node:test';
 import { createHash } from 'node:crypto';
-import { readVideoFlags } from '@openartifactsai/motion-core';
+import { readVideoFlags } from '@openhandoff/motion-core';
 import { convertVideoPart, type VideoWorkerPort } from '../src/clip/in-worker.ts';
 import type { VideoJob, VideoJobAnswer } from '../src/clip/jobs.ts';
 import { analyse, overlapAdd, voiceRate } from '../src/clip/voice-fft.ts';

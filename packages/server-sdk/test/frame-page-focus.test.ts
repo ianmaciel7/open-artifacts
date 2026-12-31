@@ -119,8 +119,8 @@ function reloaded(focus: Any, inputs: Any[] = [], boxes: Any[] = [], init?: Any)
     querySelectorAll: (selector: string) => (selector.includes('input[id]') ? Object.values(fields) : []),
   });
   const kept = new Map<string, string>([
-    ['open-artifacts:reload', JSON.stringify({ gen: 1, at: Date.now(), path: '', seq: 0, focus, ...(boxes.length ? { boxes } : {}) })],
-    ['open-artifacts:reload-input', JSON.stringify(inputs.map((input, i) => ({ seq: i + 1, ...input })))],
+    ['open-handoff:reload', JSON.stringify({ gen: 1, at: Date.now(), path: '', seq: 0, focus, ...(boxes.length ? { boxes } : {}) })],
+    ['open-handoff:reload-input', JSON.stringify(inputs.map((input, i) => ({ seq: i + 1, ...input })))],
   ]);
   const storage = { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => void kept.set(k, v), removeItem: (k: string) => void kept.delete(k) };
   const frames: (() => void)[] = [];
@@ -136,7 +136,7 @@ function reloaded(focus: Any, inputs: Any[] = [], boxes: Any[] = [], init?: Any)
   }
   const parent = { postMessage: (message: Any): void => void said.push(message) };
   const sandbox: Any = {
-    __OPEN_ARTIFACTS_FRAME: { shellOrigin: SHELL }, __openArtifactsShellInit: init, parent, frameElement: null, name: '',
+    __OPEN_HANDOFF_FRAME: { shellOrigin: SHELL }, __openHandoffShellInit: init, parent, frameElement: null, name: '',
     document: doc, sessionStorage: storage, localStorage: storage,
     addEventListener: win.addEventListener, removeEventListener: win.removeEventListener,
     location: { pathname: '/_f/v2/index.html', hash: '', origin: 'http://page.localhost:1', protocol: 'http:', host: 'page.localhost:1', search: '', href: 'http://page.localhost:1/_f/v2/index.html' },
@@ -185,9 +185,9 @@ function reloaded(focus: Any, inputs: Any[] = [], boxes: Any[] = [], init?: Any)
     },
     /** The last page, still in front, records one more input in this tab's storage. */
     recordMore(input: Any): void {
-      const all = [...JSON.parse(kept.get('open-artifacts:reload-input') ?? '[]'), input];
-      kept.set('open-artifacts:reload-input', JSON.stringify(all));
-      win.fire(new FakeEvent('storage', { key: 'open-artifacts:reload-input' }));
+      const all = [...JSON.parse(kept.get('open-handoff:reload-input') ?? '[]'), input];
+      kept.set('open-handoff:reload-input', JSON.stringify(all));
+      win.fire(new FakeEvent('storage', { key: 'open-handoff:reload-input' }));
     },
     /** A message of the shell's. */
     async shell(data: Any): Promise<void> {
@@ -198,7 +198,7 @@ function reloaded(focus: Any, inputs: Any[] = [], boxes: Any[] = [], init?: Any)
     /** What the page told the shell. */
     said: (key: string): boolean => said.some((message) => message[key]),
     /** What the tab keeps for the next version. */
-    kept: (): Any => JSON.parse(kept.get('open-artifacts:reload') ?? 'null'),
+    kept: (): Any => JSON.parse(kept.get('open-handoff:reload') ?? 'null'),
     /** The person presses a key where the focus is; answers the keys `name` heard. */
     key(key: string): string[] {
       const keys: string[] = [];

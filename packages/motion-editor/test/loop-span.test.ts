@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { filmSeconds, leftLoopSpan, longEnoughToLoop, loopStep } from '@openartifactsai/motion-core';
+import { filmSeconds, leftLoopSpan, longEnoughToLoop, loopStep } from '@openhandoff/motion-core';
 import { spanToLoop } from '../src/review/loop-pick.ts';
 
 test('a loop plays its stretch over, the whole film when looping, or stops at the end', () => {

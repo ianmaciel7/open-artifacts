@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
-import { formatLabel } from '@openartifactsai/ui/language';
+import { formatLabel } from '@openhandoff/ui/language';
 import { DATA_LANGUAGES, dictionaryFor, formatLanguage, matchLanguage } from '../src/i18n/locale.ts';
 
 it('selects only matching built-in languages and scripts', () => {

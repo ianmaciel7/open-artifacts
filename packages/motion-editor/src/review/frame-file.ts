@@ -1,7 +1,7 @@
 /** Which frame Save this frame saves, and the file it goes to. */
 
-import { frameTimecode } from '@openartifactsai/motion-core';
-import { exportFilename } from '@openartifactsai/motion-export';
+import { frameTimecode } from '@openhandoff/motion-core';
+import { exportFilename } from '@openhandoff/motion-export';
 import { FRAME_FILE_FALLBACK } from './words.ts';
 
 /** The frame the playhead is in, as whole frames at a whole rate, never past the last frame. */

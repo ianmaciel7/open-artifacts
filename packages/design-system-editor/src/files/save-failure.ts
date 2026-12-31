@@ -1,4 +1,4 @@
-import { DOWNLOADS_WITHHELD_MESSAGE, downloadCancelled, downloadFailedWords, saveRefusal } from '@openartifactsai/editor-kit';
+import { DOWNLOADS_WITHHELD_MESSAGE, downloadCancelled, downloadFailedWords, saveRefusal } from '@openhandoff/editor-kit';
 import { uiText } from '../i18n/locale.ts';
 
 export interface FailureNotice {

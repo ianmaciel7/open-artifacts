@@ -10,16 +10,16 @@ export function createPageMedia(videoLabel: string, nextClip: typeof waitingClip
   const buffers = new Map<string, { url: string; count: number }>();
   const scheduled = new Map<HTMLElement, number>();
   const started = new Set<HTMLElement>();
-  const buttonFor = (item: HTMLElement) => item.querySelector<HTMLButtonElement>('.open-artifacts-play');
-  const videoFor = (item: HTMLElement) => item.querySelector<HTMLVideoElement>('video[data-open-artifacts-clip]');
-  const items = (frame: HTMLElement) => Array.from(frame.querySelectorAll<HTMLElement>('[data-open-artifacts-media]'));
-  const shown = (item: HTMLElement) => !item.closest('[data-step-hidden]') || document.documentElement.classList.contains('open-artifacts-reader');
+  const buttonFor = (item: HTMLElement) => item.querySelector<HTMLButtonElement>('.open-handoff-play');
+  const videoFor = (item: HTMLElement) => item.querySelector<HTMLVideoElement>('video[data-open-handoff-clip]');
+  const items = (frame: HTMLElement) => Array.from(frame.querySelectorAll<HTMLElement>('[data-open-handoff-media]'));
+  const shown = (item: HTMLElement) => !item.closest('[data-step-hidden]') || document.documentElement.classList.contains('open-handoff-reader');
 
   function load(video: HTMLVideoElement) {
-    const id = video.dataset.openArtifactsClip!;
+    const id = video.dataset.openHandoffClip!;
     let file = buffers.get(id);
     if (!file) {
-      const data = document.getElementById('open-artifacts-video-' + id)?.textContent ?? '';
+      const data = document.getElementById('open-handoff-video-' + id)?.textContent ?? '';
       const comma = data.indexOf(',');
       if (comma < 0) return false;
       const parts = [];
@@ -51,14 +51,14 @@ export function createPageMedia(videoLabel: string, nextClip: typeof waitingClip
       video.removeAttribute('src');
       video.controls = false;
       video.load();
-      const id = video.dataset.openArtifactsClip!;
+      const id = video.dataset.openHandoffClip!;
       const file = buffers.get(id);
       if (file && --file.count === 0) {
         URL.revokeObjectURL(file.url);
         buffers.delete(id);
       }
     }
-    item.querySelector('.open-artifacts-hosted-player')?.remove();
+    item.querySelector('.open-handoff-hosted-player')?.remove();
     const button = buttonFor(item);
     if (button && !button.disabled) button.hidden = false;
     changed();
@@ -90,12 +90,12 @@ export function createPageMedia(videoLabel: string, nextClip: typeof waitingClip
       });
       return;
     }
-    const source = item.dataset.openArtifactsHosted;
+    const source = item.dataset.openHandoffHosted;
     if (source) {
       const embed = document.createElement('iframe');
-      embed.className = 'open-artifacts-hosted-player';
+      embed.className = 'open-handoff-hosted-player';
       embed.src = source;
-      embed.title = item.querySelector('.open-artifacts-watch')?.getAttribute('aria-label') || videoLabel;
+      embed.title = item.querySelector('.open-handoff-watch')?.getAttribute('aria-label') || videoLabel;
       embed.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
       embed.referrerPolicy = 'strict-origin-when-cross-origin';
       embed.allowFullscreen = true;
@@ -109,9 +109,9 @@ export function createPageMedia(videoLabel: string, nextClip: typeof waitingClip
   for (const item of items(document.body)) {
     const button = buttonFor(item);
     const video = videoFor(item);
-    if (video ? !document.getElementById('open-artifacts-video-' + video.dataset.openArtifactsClip)?.textContent : !onSite) {
+    if (video ? !document.getElementById('open-handoff-video-' + video.dataset.openHandoffClip)?.textContent : !onSite) {
       button?.remove();
-      item.removeAttribute('data-open-artifacts-media');
+      item.removeAttribute('data-open-handoff-media');
       continue;
     }
     button?.addEventListener('click', () => start(item));
@@ -124,8 +124,8 @@ export function createPageMedia(videoLabel: string, nextClip: typeof waitingClip
         if (started.has(item) || scheduled.has(item)) stop(item);
         continue;
       }
-      if (item.dataset.openArtifactsStart === 'click' || ++auto > 4 || started.has(item) || scheduled.has(item)) continue;
-      const delay = Number(item.dataset.openArtifactsDelay) || 0;
+      if (item.dataset.openHandoffStart === 'click' || ++auto > 4 || started.has(item) || scheduled.has(item)) continue;
+      const delay = Number(item.dataset.openHandoffDelay) || 0;
       scheduled.set(item, window.setTimeout(() => start(item), delay * 1000));
     }
     changed();
@@ -138,7 +138,7 @@ export function createPageMedia(videoLabel: string, nextClip: typeof waitingClip
 
   function playWaiting(frame: HTMLElement, played: number) {
     const ready = waiting(frame);
-    const choice = ready[nextClip(ready.map(item => ({ after: item.dataset.openArtifactsAfter, focused: item.contains(document.activeElement) })), played)];
+    const choice = ready[nextClip(ready.map(item => ({ after: item.dataset.openHandoffAfter, focused: item.contains(document.activeElement) })), played)];
     if (!choice) return false;
     start(choice);
     return true;
@@ -162,6 +162,6 @@ export function createPageMedia(videoLabel: string, nextClip: typeof waitingClip
   return {
     enter, leave, playWaiting, shortcut,
     /** Whether a step forward will still start a clip here. */
-    waits: (frame: HTMLElement) => waiting(frame).some(item => item.dataset.openArtifactsAfter !== 'none'),
+    waits: (frame: HTMLElement) => waiting(frame).some(item => item.dataset.openHandoffAfter !== 'none'),
   };
 }

@@ -1,5 +1,5 @@
 /**
- * A doc made before the rename says `"format": "open-artifact-docs"` in its doc.json: it opens, takes writes and passes
+ * A doc made before the rename says `"format": "open-handoff-docs"` in its doc.json: it opens, takes writes and passes
  * the check, and its manifest keeps that format so the version that made it still opens it.
  */
 
@@ -21,7 +21,7 @@ describe('a doc from before the rename', () => {
   });
 
   const olderDoc = (): string => {
-    const root = mkdtempSync(join(tmpdir(), 'open-artifacts-docs-legacy-'));
+    const root = mkdtempSync(join(tmpdir(), 'open-handoff-docs-legacy-'));
     roots.push(root);
     const dir = docDirOf(root);
     const made = birth(dir, { name: 'Old notes', doc: { markdown: '# Old notes\n\nWritten then.\n' } }, person);
@@ -34,10 +34,10 @@ describe('a doc from before the rename', () => {
   };
 
   it('both spellings are the docs format', () => {
-    assert.equal(LEGACY_DOC_FORMAT, 'open-artifact-docs');
+    assert.equal(LEGACY_DOC_FORMAT, 'open-handoff-docs');
     assert.ok(isDocFormat(DOC_FORMAT));
     assert.ok(isDocFormat(LEGACY_DOC_FORMAT));
-    assert.ok(!isDocFormat('open-artifacts-sheets'));
+    assert.ok(!isDocFormat('open-handoff-sheets'));
   });
 
   it('opens, takes a write and keeps its format', () => {

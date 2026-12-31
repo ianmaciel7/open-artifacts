@@ -25,7 +25,7 @@ describe('Design artwork, live crop controls and rendering', { skip: skipFor('de
   before(async () => {
     const home = tmpDir('design-artwork');
     const { dir } = install(typePath('design'), 'design-artwork');
-    server = cli(dir, { HOME: home, OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(home, 'state'), OPEN_ARTIFACTS_USER: 'E2E' });
+    server = cli(dir, { HOME: home, OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(home, 'state'), OPEN_HANDOFF_USER: 'E2E' });
     browser = await launch();
     downloads = path.join(home, 'Downloads');
     fs.mkdirSync(downloads, { recursive: true });
@@ -485,7 +485,7 @@ describe('Design artwork, live crop controls and rendering', { skip: skipFor('de
       const marker = Buffer.from(JSON.stringify({ kind: 'objects', boards, notes: [] })).toString('base64');
       await page.evaluate(`(() => {
         const clipboardData = new DataTransfer();
-        clipboardData.setData('text/html', '<meta data-open-artifacts-design="${marker}">');
+        clipboardData.setData('text/html', '<meta data-open-handoff-design="${marker}">');
         document.body.dispatchEvent(new ClipboardEvent('paste', { clipboardData, bubbles: true, cancelable: true }));
       })()`);
       await clickOn(page, buttonNamed('Paste with code'));

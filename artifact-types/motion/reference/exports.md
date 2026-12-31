@@ -10,7 +10,7 @@ follow `reference/ratios.md`. Reuse the film unless the person asked for a separ
 Sharing is the person's: `Artifact {action: "open", url, panel: "share"}` opens the Share panel for them, `Artifact
 {action: "share", url}` tells you how it is shared. Never turn it on yourself. From the page's Export dialog (`panel:
 "export"`) the person saves an MP4 or GIF, or MOV with alpha, standalone HTML or a source ZIP, which
-`open-artifacts import <file.zip>` takes back in (below, with the limits of import).
+`open-handoff import <file.zip>` takes back in (below, with the limits of import).
 
 ## Movie and GIF
 
@@ -49,7 +49,7 @@ about those issues. Reconnect a device file before saving a full-quality movie.
   can go into these formats. A missing copy stops the export. An excluded soundtrack is removed
   from the video in the portable file. With no permission for copies, export a movie instead.
 
-To return to editing from a source ZIP, use `open-artifacts import <file.zip> [--folder <dir>]`
+To return to editing from a source ZIP, use `open-handoff import <file.zip> [--folder <dir>]`
 from the installed application, or its Import command. This creates a new film. The importer
 also accepts a package with `film/meta.json` and `film/script.js`. It validates titles, module
 names, text encoding and media, then restores the cut, modules and assets. Player, MIDI,

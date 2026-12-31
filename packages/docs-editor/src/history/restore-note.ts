@@ -1,7 +1,7 @@
 /** What restoring a version does to the tab's open suggestions, as the restore dialog says it. */
-import { type DocState, proposalIds } from '@openartifactsai/docs-core';
-import type { DocSuggestion } from '@openartifactsai/runtime/doc-api';
-import { uiFormat, uiText } from '@openartifactsai/ui/language';
+import { type DocState, proposalIds } from '@openhandoff/docs-core';
+import type { DocSuggestion } from '@openhandoff/runtime/doc-api';
+import { uiFormat, uiText } from '@openhandoff/ui/language';
 import { nameOfPerson } from '../app/people.ts';
 import { commaList, joinSentences } from '../suggest/summary.ts';
 

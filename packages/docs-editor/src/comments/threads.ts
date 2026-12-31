@@ -1,6 +1,6 @@
 /** Reading threads: links to them, whose messages are the viewer's, and threads that are a single reaction. */
-import type { CommentAuthor, CommentMessage, CommentReaction, CommentThread } from '@openartifactsai/runtime';
-import { uiFormat, uiText } from '@openartifactsai/ui/language';
+import type { CommentAuthor, CommentMessage, CommentReaction, CommentThread } from '@openhandoff/runtime';
+import { uiFormat, uiText } from '@openhandoff/ui/language';
 import { mentionsIn } from './mentions.ts';
 import type { CommentFilter } from './store.ts';
 

@@ -12,14 +12,14 @@
  *   element (the text wins there, but not near the arrow's heads), or on its
  *   label.
  *
- * The tests run in WebAssembly (`crates/open-artifacts-wb-geom/src/hit_test.rs`). Each
+ * The tests run in WebAssembly (`crates/open-handoff-wb-geom/src/hit_test.rs`). Each
  * element becomes a record of numbers resolved here (layout box, arrow
  * line and label, crossed text, section titles, hollow shape text), cached
  * per element and context, so a point or marquee is tested against the
  * whole list in one call.
  */
 
-import { wbGeom } from '@openartifactsai/wasm-wb-geom';
+import { wbGeom } from '@openhandoff/wasm-wb-geom';
 import { kindCode } from './geom-codec.ts';
 import {
   arrowPolyline,
@@ -95,7 +95,7 @@ function byIdOf(elements: readonly BoardElement[], byId?: ElementsById): Element
 /* Hit records                                                                */
 /* -------------------------------------------------------------------------- */
 
-/** Record body codes (see `crates/open-artifacts-wb-geom/src/wasm/hit_test.rs`). */
+/** Record body codes (see `crates/open-handoff-wb-geom/src/wasm/hit_test.rs`). */
 const BODY_OTHER = 0;
 const BODY_NO_LINE = 1;
 const BODY_ARROW = 2;

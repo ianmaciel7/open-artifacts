@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { compileSlide, type ListNode, type TextBoxNode, type TextNode } from '@openartifactsai/slides-core';
+import { compileSlide, type ListNode, type TextBoxNode, type TextNode } from '@openhandoff/slides-core';
 import { addressAtEnd, endsWord } from '../src/lib/auto-link.ts';
 import { formulaEnd } from '../src/lib/formula-ends.ts';
 import { handList, keepsLines, lineAsList, listStarted, withHandList } from '../src/lib/hand-list.ts';

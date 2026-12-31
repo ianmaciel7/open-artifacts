@@ -14,7 +14,7 @@
  * - the artboard's style rules that apply to the copied elements.
  */
 
-import { escapeAttribute, escapeText, isMount, VOID_ELEMENTS, type HtmlElement, type TemplateModel } from '@openartifactsai/dc';
+import { escapeAttribute, escapeText, isMount, VOID_ELEMENTS, type HtmlElement, type TemplateModel } from '@openhandoff/dc';
 import { writtenDrawingHrefs } from '../lib/still-drawings.ts';
 
 const TID_ATTRIBUTE = 'data-dc-tpl';

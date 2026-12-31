@@ -1,5 +1,5 @@
 /**
- * `open-artifacts harness --stdio` and media: a host that declares `caps.media` gets `media.create` and `media.cancel`,
+ * `open-handoff harness --stdio` and media: a host that declares `caps.media` gets `media.create` and `media.cancel`,
  * its `media.progress` notifications reach the daemon, its answer and its refusals go back; a host that declares no
  * `media` gets none of it.
  */
@@ -8,7 +8,7 @@ import { tempDir, until } from './helpers.ts';
 import assert from 'node:assert/strict';
 import { PassThrough } from 'node:stream';
 import { test } from 'node:test';
-import { startFakeDaemon } from '@openartifactsai/harness-kit/testing';
+import { startFakeDaemon } from '@openhandoff/harness-kit/testing';
 import { runStdioBridge } from '../src/stdio-bridge.ts';
 
 type Message = { jsonrpc: '2.0'; id?: string | number | null; method?: string; params?: any; result?: any; error?: any };
@@ -28,7 +28,7 @@ function bridge(harness: string, home: string) {
     }
   });
   const send = (message: Record<string, unknown>): void => void input.write(`${JSON.stringify({ jsonrpc: '2.0', ...message })}\n`);
-  const running = runStdioBridge({ harness, input, output, log: () => undefined, daemon: { home, env: { ...process.env, OPEN_ARTIFACTS_HOME: home } } });
+  const running = runStdioBridge({ harness, input, output, log: () => undefined, daemon: { home, env: { ...process.env, OPEN_HANDOFF_HOME: home } } });
   let next = 1;
   return {
     seen,
@@ -47,7 +47,7 @@ function bridge(harness: string, home: string) {
 }
 
 test('a stdio host that declares caps.media makes media: progress, answer, cancel, refusals', async () => {
-  const home = tempDir('open-artifacts-fake-home-');
+  const home = tempDir('open-handoff-fake-home-');
   const fake = await startFakeDaemon({ home, version: '999.0.0' });
   const h = bridge('stdiomedia', home);
   const hello = await h.call('hello', { caps: { media: { image: { maxCount: 1 } } } });
@@ -85,7 +85,7 @@ test('a stdio host that declares caps.media makes media: progress, answer, cance
 });
 
 test('a stdio host without caps.media is sent no media call', async () => {
-  const home = tempDir('open-artifacts-fake-home-');
+  const home = tempDir('open-handoff-fake-home-');
   const fake = await startFakeDaemon({ home, version: '999.0.0' });
   const h = bridge('plainmedia', home);
   await h.call('hello', { caps: { media: { image: 'yes' } } });

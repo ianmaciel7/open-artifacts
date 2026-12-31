@@ -12,8 +12,8 @@ import { isIP } from 'node:net';
 import { isAbsolute } from 'node:path';
 import type { Duplex } from 'node:stream';
 import { createSecureContext } from 'node:tls';
-import { LIBRARY_ROUTES as R, MEDIA_LIBRARY_ROUTES, OpenArtifactsError, OWNER_SIGN_OUT_PATH, PWA_MANIFEST_PATH, SAMPLE_LIBRARY_ROUTES, SEND_LIBRARY_ROUTES, SHARES_ROUTES, SITES_ROUTES, WEB_SHARE_ROUTES, type RemoteDevice } from '@openartifactsai/protocol';
-import { artifactHostOf, typeHostOf } from '@openartifactsai/protocol/local-names';
+import { LIBRARY_ROUTES as R, MEDIA_LIBRARY_ROUTES, OpenHandoffError, OWNER_SIGN_OUT_PATH, PWA_MANIFEST_PATH, SAMPLE_LIBRARY_ROUTES, SEND_LIBRARY_ROUTES, SHARES_ROUTES, SITES_ROUTES, WEB_SHARE_ROUTES, type RemoteDevice } from '@openhandoff/protocol';
+import { artifactHostOf, typeHostOf } from '@openhandoff/protocol/local-names';
 import { OwnerDevices, type SignIn } from './owner-devices.ts';
 import { files, readJson, writeJson } from './paths.ts';
 
@@ -53,8 +53,8 @@ const CODE_TRIES = 5;
 /** Crockford's base 32: no I, L, O or U, so a code read off a terminal is typed back without mix-ups. */
 const CODE_ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 const COOKIE = '__Host-oa-owner';
-const OFF = 'Owner access is off. Run open-artifacts access enable first.';
-const invalid = (message: string) => new OpenArtifactsError('invalid_argument', message);
+const OFF = 'Owner access is off. Run open-handoff access enable first.';
+const invalid = (message: string) => new OpenHandoffError('invalid_argument', message);
 
 /** A single-use sign-in code: twelve characters in groups of four (`7K2M-Q9XD-4HTR`), easy to type on a phone. */
 function signInCode(): string {
@@ -111,9 +111,9 @@ const browserRoutes = new Set<string>([
 ]);
 
 function ownerPath(path: string): boolean {
-  const prefix = '/api/open-artifacts.';
+  const prefix = '/api/open-handoff.';
   return path === OWNER_SIGN_OUT_PATH || path === '/' || path === '/index.html' || path === '/favicon.ico' || path === PWA_MANIFEST_PATH || /^\/a\/art_[0-9a-z]+\/?$/.test(path) ||
-    path.startsWith('/_open-artifacts/home/') || path.startsWith('/_open-artifacts/shell/') || (path.startsWith(prefix) && browserRoutes.has(path.slice(prefix.length)));
+    path.startsWith('/_open-handoff/home/') || path.startsWith('/_open-handoff/shell/') || (path.startsWith(prefix) && browserRoutes.has(path.slice(prefix.length)));
 }
 
 /** No scripts, imported assets, credentials in URLs, or arbitrary redirect targets. Colors follow the library page. */
@@ -121,28 +121,28 @@ function loginPage(res: ServerResponse, chinese: boolean, { retry = false, keep 
   const w = chinese
     ? {
         title: '登录作品库',
-        step: '在运行 Open Artifacts 的电脑上，打开终端运行：',
+        step: '在运行 Open Handoff 的电脑上，打开终端运行：',
         then: '把它显示的登录码填在下面。每个登录码只能用一次，5 分钟内有效，输错 5 次就会作废。',
         warning: '登录码不对：可能输错了、已经用过或已过期。请重新获取一个再试。',
         label: '登录码',
         keep: '在这台设备上保持登录',
-        keepHint: '连续 30 天没有使用才需要重新登录。不勾选时，最多保持 12 小时，电脑上的 Open Artifacts 重启后也要重新登录。',
+        keepHint: '连续 30 天没有使用才需要重新登录。不勾选时，最多保持 12 小时，电脑上的 Open Handoff 重启后也要重新登录。',
         button: '登录',
         foot: '只在你自己的设备上登录：登录后，这个浏览器可以管理整个作品库。',
       }
     : {
         title: 'Sign in to your library',
-        step: 'On the computer running Open Artifacts, run this in a terminal:',
+        step: 'On the computer running Open Handoff, run this in a terminal:',
         then: 'Enter the code it prints. Each code works once, for 5 minutes, and stops working after 5 wrong tries.',
         warning: 'That code didn’t work. It may be mistyped, already used or expired. Get a new code and try again.',
         label: 'Sign-in code',
         keep: 'Stay signed in on this device',
-        keepHint: 'Until you don’t use it for 30 days. Otherwise you sign in again after 12 hours, or when Open Artifacts restarts.',
+        keepHint: 'Until you don’t use it for 30 days. Otherwise you sign in again after 12 hours, or when Open Handoff restarts.',
         button: 'Sign in',
         foot: 'Sign in only on your own devices. A signed-in browser can manage the whole library.',
       };
   res.writeHead(retry ? 401 : 200, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'" });
-  res.end(`<!doctype html><html lang="${chinese ? 'zh-CN' : 'en'}"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=color-scheme content="light dark"><title>${w.title} · Open Artifacts</title>
+  res.end(`<!doctype html><html lang="${chinese ? 'zh-CN' : 'en'}"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=color-scheme content="light dark"><title>${w.title} · Open Handoff</title>
 <style>
 :root{color-scheme:light dark;--bg:#f2f2f0;--card:#fff;--fg:#1c1c1a;--muted:#5c5c57;--line:rgb(0 0 0/.1);--strong:rgb(0 0 0/.2);--hover:rgb(0 0 0/.05);--accent:#2563eb;--on-accent:#fff;--danger:#c2410c}
 @media (prefers-color-scheme:dark){:root{--bg:#1a1a19;--card:#242423;--fg:#ededeb;--muted:#a8a8a3;--line:rgb(255 255 255/.1);--strong:rgb(255 255 255/.2);--hover:rgb(255 255 255/.07);--accent:#60a5fa;--on-accent:#0b1220;--danger:#fb923c}}
@@ -170,14 +170,14 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 [role=alert]{margin:-4px 0 12px;color:var(--danger)}
 .foot{margin:16px 0 0;font-size:12px;line-height:18px}
 </style>
-<main><p class=brand>Open Artifacts</p><h1>${w.title}</h1><p>${w.step}</p><code>open-artifacts access code</code><p>${w.then}</p>
+<main><p class=brand>Open Handoff</p><h1>${w.title}</h1><p>${w.step}</p><code>open-handoff access code</code><p>${w.then}</p>
 <form method=post><label for=code>${w.label}</label><input id=code type=text name=code autocomplete=one-time-code autocapitalize=characters autocorrect=off spellcheck=false placeholder=XXXX-XXXX-XXXX required autofocus maxlength=64${retry ? ' aria-invalid=true aria-describedby=problem' : ''}>
 ${retry ? '<p role=alert id=problem>' + w.warning + '</p>' : ''}<label class=keep><input type=checkbox name=keep value=1${keep ? ' checked' : ''}><span>${w.keep}</span><small>${w.keepHint}</small></label><button>${w.button}</button></form><p class=foot>${w.foot}</p></main></html>`);
 }
 
 function reject(req: IncomingMessage, res: ServerResponse, status: number): void {
   req.resume();
-  res.writeHead(status, { 'Cache-Control': 'no-store', 'Content-Type': 'text/plain; charset=utf-8' }).end(status === 401 ? 'Sign in to Open Artifacts.' : 'Request refused.');
+  res.writeHead(status, { 'Cache-Control': 'no-store', 'Content-Type': 'text/plain; charset=utf-8' }).end(status === 401 ? 'Sign in to Open Handoff.' : 'Request refused.');
 }
 
 /** One enabled configuration. All sockets, including WebSockets and streams, close on disable. */
@@ -253,7 +253,7 @@ class Listener {
 
   signOut(id: string): void {
     const one = this.devices.find(id);
-    if (!one) throw new OpenArtifactsError('not_found', `No signed-in device ${id}. See open-artifacts access devices.`);
+    if (!one) throw new OpenHandoffError('not_found', `No signed-in device ${id}. See open-handoff access devices.`);
     this.devices.end(one);
     this.handler.log(`audit: the person signed ${this.named(one)} out of the owner library`);
   }
@@ -546,13 +546,13 @@ export class OwnerAccess {
 
   /** Signs one browser out (`access logout`, Settings on this computer). */
   signOut(device: unknown): void {
-    if (typeof device !== 'string' || !device) throw invalid('Name the device to sign out. See open-artifacts access devices.');
+    if (typeof device !== 'string' || !device) throw invalid('Name the device to sign out. See open-handoff access devices.');
     if (!this.current) throw invalid(OFF);
     this.current.signOut(device);
   }
 
   async command(action: unknown, options: Partial<OwnerOptions> = {}, device?: unknown): Promise<OwnerStatus> {
-    if (this.changing) throw new OpenArtifactsError('conflict', 'An access change is in progress.');
+    if (this.changing) throw new OpenHandoffError('conflict', 'An access change is in progress.');
     this.changing = true;
     try {
       if (action === 'logout') this.signOut(device);
@@ -569,7 +569,7 @@ export class OwnerAccess {
         return { enabled: false };
       }
       if (action === 'enable') {
-        if (this.current) throw new OpenArtifactsError('conflict', 'Owner access is already enabled. Use access code for a new sign-in, or access disable before changing its address.');
+        if (this.current) throw new OpenHandoffError('conflict', 'Owner access is already enabled. Use access code for a new sign-in, or access disable before changing its address.');
         await this.enable(options, true);
       } else if (action !== 'code') throw invalid('Use access enable, status, code, devices, logout or disable.');
       if (!this.current) throw invalid(OFF);

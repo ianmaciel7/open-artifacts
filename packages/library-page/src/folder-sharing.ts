@@ -26,7 +26,7 @@ import {
   type ShareRole,
   type SitesView,
   type SiteView,
-} from '@openartifactsai/protocol';
+} from '@openhandoff/protocol';
 import { projectName } from './filters.ts';
 import type { Key, Translate } from './i18n.ts';
 import type { PageArtifact, PageFolder } from './library/routes.ts';

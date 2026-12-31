@@ -5,8 +5,8 @@
  */
 
 import { uiText } from '../i18n/locale.ts';
-import { isApplePlatform } from '@openartifactsai/editor-kit';
-import { ChromeMenuItem } from '@openartifactsai/editor-kit/react';
+import { isApplePlatform } from '@openhandoff/editor-kit';
+import { ChromeMenuItem } from '@openhandoff/editor-kit/react';
 import { stackSelection, stackRoom } from '../services/commands.ts';
 import { stackMessage, stacksUp, type StackOrder } from '../lib/stacking.ts';
 

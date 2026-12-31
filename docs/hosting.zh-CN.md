@@ -4,7 +4,7 @@
 
 只想从另一台设备访问自己的作品库，可以[开启 daemon 内置的 HTTPS 入口](settings.zh-CN.md#通过-https-打开自己的作品库)，无需部署站点。电脑需要保持运行，登录的浏览器拥有整个作品库的管理权限。
 
-Open Artifacts 在你自己的电脑上生成作品：幻灯片、文档、表格、仪表盘、白板、设计稿、动效。**站点**是一台服务器，它给这些
+Open Handoff 在你自己的电脑上生成作品：幻灯片、文档、表格、仪表盘、白板、设计稿、动效。**站点**是一台服务器，它给这些
 作品一个**网址**，你的电脑关机也能打开。别人在站点上登录，打开分享给自己的作品，一起编辑、评论。你的 Agent 把作品
 **发布**到站点，之后还是在你的电脑上继续改。
 
@@ -29,9 +29,9 @@ Open Artifacts 在你自己的电脑上生成作品：幻灯片、文档、表�
 | --- | --- | --- |
 | 站点 | host | 服务器：Node 版（`packages/host`）或 Cloudflare 版（`packages/host-cloudflare`）。 |
 | 网址 | view URL、`/a/<id>` | 作品在站点上打开的地址。 |
-| 连接站点 | `remote add` | 把你电脑上的 Open Artifacts 关联到一个站点。 |
+| 连接站点 | `remote add` | 把你电脑上的 Open Handoff 关联到一个站点。 |
 | 发布 / 取消发布 | Link `import` / `unpublish` | 把作品放上站点，或者撤下来。 |
-| 你电脑上的 Open Artifacts | daemon | Agent 应用启动的本地程序，每个作品对应一个文件夹。 |
+| 你电脑上的 Open Handoff | daemon | Agent 应用启动的本地程序，每个作品对应一个文件夹。 |
 | room | artifact object、room | 一个作品在站点上的实时副本（在 Cloudflare 上是一个 Durable Object）。 |
 
 ## 各部分怎么配合
@@ -40,7 +40,7 @@ Open Artifacts 在你自己的电脑上生成作品：幻灯片、文档、表�
  Agent 应用（Claude Code、Codex、Cursor……）
         |  MCP 工具
         v
- 你电脑上的 Open Artifacts  ----- 发布，之后双向同步 ----->  站点
+ 你电脑上的 Open Handoff  ----- 发布，之后双向同步 ----->  站点
  （daemon，每个作品一个文件夹）  <---- 评论、请求、改动 ---  （应用源 + 内容源）
                                                               ^
                                         浏览器里的人 ---------+
@@ -50,7 +50,7 @@ Open Artifacts 在你自己的电脑上生成作品：幻灯片、文档、表�
 - Agent 在你的电脑上创建和修改作品，和没有站点时一样。
 - **发布**把作品复制到站点。从此你电脑上的文件夹就是**工作副本**：你的改动推送到站点，别人在站点上的改动回到文件夹。
   两边冲突时以站点为准，你的版本保存在文件夹的 `_agent/conflicts/` 里，包括下载期间你保存的本地修改。
-- 别人在站点上发给 Agent 的评论和请求，会送到你电脑上的 Open Artifacts，再交给你的 Agent。你的电脑关机时，它们在站点
+- 别人在站点上发给 Agent 的评论和请求，会送到你电脑上的 Open Handoff，再交给你的 Agent。你的电脑关机时，它们在站点
   上等着。[站点插件](plugins.zh-CN.md#钩子)可以在请求到达你的电脑前接手投递。暂存的请求和单独带有评论线程列表的消息
   会跳过插件的投递钩子。插件可以订阅 [`agent.comments_queued`](plugins.zh-CN.md#事件)，评论进入所有者的发件箱时
   会收到通知，消息仍留给 Agent 领取。
@@ -59,14 +59,14 @@ Open Artifacts 在你自己的电脑上生成作品：幻灯片、文档、表�
   **上传**（或者把 `.zip` 拖到首页上）接收不超过站点上限的 `.zip`（Node 上 100 MiB，Cloudflare 上 32 MiB），更大的文件在发送前就会被拒绝。
   重新打包导出的作品时，保留作品文件夹作为 ZIP 里唯一的顶层目录。站点会跳过零字节的目录条目，只创建存放文件所需的目录。
   在有权添加作品的[作品库文件夹](library.zh-CN.md#在站点上的文件夹)里上传，作品会放进该文件夹。移动会改变访问范围时，站点会先请你确认。作品所有者也可以在标题菜单里选**移到回收站**。
-- 首页就是[作品库页面](library.zh-CN.md)，标题是站点的名字（插件给的品牌名，其次是 `OA_SITE_NAME`，都没有就是“Open Artifacts”），上传旁边是你的账号（没登录时是
+- 首页就是[作品库页面](library.zh-CN.md)，标题是站点的名字（插件给的品牌名，其次是 `OA_SITE_NAME`，都没有就是“Open Handoff”），上传旁边是你的账号（没登录时是
   **登录**），站点的链接在窗口底部。它的**作品**标签以卡片（或列表：**网格视图** / **列表视图**）列出你的作品和别人分享给你的作品。搜索按钮按标题找作品，
   **排序和筛选**可以排序（最近打开，在站点上就是最近一次改动；最近修改；创建时间；名称），也可以按类型、日期、共享情况和**已固定**缩小范围；**清除筛选**
   把它们都找回来。搜索和筛选只在当前页面有效，不会保存。卡片的菜单（**更多操作**）有**固定**、**重命名**（编辑者和所有者）、
   **复制地址**、**分享…**、**移动到**和**移到回收站**（所有者）：移到回收站会先确认，可以在提示里或**设置 → 回收站**里撤销。**新建**里有**新建文件夹**：
   页面把作品分到文件夹里（[在站点上的文件夹](library.zh-CN.md#在站点上的文件夹)），用**移动到**把作品放进文件夹。**选择**可以一次移动、固定或移走[几个自己的作品](library.zh-CN.md#一次选多个作品)。
 - 从卡片给作品[改名](library.zh-CN.md#给作品改名)时，编辑权限和作品内相同。文档锁定时，即使是所有者也要先解锁。
-- 没法在本地运行 Open Artifacts 的 Agent，可以通过**远程 MCP**（站点上的 `/mcp`）直接使用站点。设了 `OA_MCP_EVENTS`（Beta）时，
+- 没法在本地运行 Open Handoff 的 Agent，可以通过**远程 MCP**（站点上的 `/mcp`）直接使用站点。设了 `OA_MCP_EVENTS`（Beta）时，
   这样的客户端还能让发给它的评论以 MCP 事件推过来（[MCP 事件](integrating/mcp-events.zh-CN.md)）。
 
 ## 两个源
@@ -95,11 +95,11 @@ Open Artifacts 在你自己的电脑上生成作品：幻灯片、文档、表�
 - 作品页面只在那个作品自己的内容主机名上回答；
 - 其他到达站点的名字（同一域名下的其他名字比如 `www.example.com`、不带前缀的内容域名、应用用名字时服务器的 IP 地址、
   应用是 `127.0.0.1` 时的 `localhost`、末尾带点的名字）一律回答 **421** 和一行文字
-  `<name> is not this site's app host nor an artifact's: Open Artifacts does not answer it.`：没有页面、没有 cookie、没有
+  `<name> is not this site's app host nor an artifact's: Open Handoff does not answer it.`：没有页面、没有 cookie、没有
   跳转、没有表单，GET 和写请求都一样；
 - 没有可用 `Host` 的请求（缺了，或者不是主机名）回答 **400** `The request has no valid Host header.`
 
-健康检查（`/__open-artifacts/health`）是唯一的例外：它在任何名字上都回答，这样负载均衡或容器检查可以按地址探测服务器。
+健康检查（`/__open-handoff/health`）是唯一的例外：它在任何名字上都回答，这样负载均衡或容器检查可以按地址探测服务器。
 在代理后面时，只有 Node 上设了 `OA_TRUST_PROXY=1`，站点才按 `X-Forwarded-Host` 判断；否则看代理发来的 `Host`，所以代理
 必须把原来的名字传过来。
 
@@ -124,7 +124,7 @@ Open Artifacts 在你自己的电脑上生成作品：幻灯片、文档、表�
 不打开这个设置时，这样的一对会被拒绝，提示里会点名这个设置：
 
 ```
-open-artifacts-host: OA_CONTENT_ORIGIN: must be a different site from OA_APP_ORIGIN (http://nas.lan:4977), so that artifact pages cannot reach the session cookie: use another registrable domain. With only one domain, OA_CONTENT_SAME_SITE=true allows it, at a cost: read "One domain for both" in docs/hosting.md first.
+open-handoff-host: OA_CONTENT_ORIGIN: must be a different site from OA_APP_ORIGIN (http://nas.lan:4977), so that artifact pages cannot reach the session cookie: use another registrable domain. With only one domain, OA_CONTENT_SAME_SITE=true allows it, at a cost: read "One domain for both" in docs/hosting.md first.
 ```
 
 打开之后，主机名仍然要分开。应用的主机名不能是内容主机名，也不能在某个内容主机名下面：`art-app.nas.lan` 当应用会被
@@ -289,7 +289,7 @@ OA_FRAME_ANCESTORS=https://portal.example.com
 const frame = document.querySelector('iframe');
 addEventListener('message', (event) => {
   if (event.source !== frame.contentWindow || event.origin !== 'https://artifacts.example.com') return;
-  if (event.data?.openArtifacts !== 'shell_hello') return;
+  if (event.data?.openHandoff !== 'shell_hello') return;
   const { id, title, type, artifact } = event.data; // artifact：作品在站点上的地址
   document.title = title;
   history.replaceState(history.state, '', '/boards/' + id); // 门户自己给它的地址
@@ -302,7 +302,7 @@ addEventListener('message', (event) => {
 ### 在门户中列出一个文件夹
 
 如果集成方已经能以登录访客的身份调用作品库 API，可请求
-`GET /api/open-artifacts.artifacts?folder=fld_0123456789`。把示例 ID 换成文件夹地址 `/f/<id>` 里的 ID。
+`GET /api/open-handoff.artifacts?folder=fld_0123456789`。把示例 ID 换成文件夹地址 `/f/<id>` 里的 ID。
 返回的 `artifacts` 数组只包含访客在这个文件夹和各级子文件夹中能打开的作品。空文件夹返回空数组。
 省略 `folder` 时仍返回常规列表。
 
@@ -347,15 +347,15 @@ Cloudflare 站点也运行页面（见 [Page 作品](hosting-cloudflare.zh-CN.md
 
 页面用 `embed` 在自己的某个元素里实时显示同一站点的另一件作品（见[站点上的 Page](types/page.zh-CN.md#在站点上)）。页面跑在
 内容主机上，不能框住应用，所以由这件作品的 Shell 在页面上方、元素所在的位置画出被嵌入的作品：应用源上
-`/a/<id>?toolbar=0&ask=0&open_artifacts_embed=1` 的一个框。
+`/a/<id>?toolbar=0&ask=0&open_handoff_embed=1` 的一个框。
 
-- **应用只为嵌入框住自己。** 只有当 `/a/<id>` 显示的就是这件作品（200）并且地址带 `open_artifacts_embed=1` 时，回答才带
+- **应用只为嵌入框住自己。** 只有当 `/a/<id>` 显示的就是这件作品（200）并且地址带 `open_handoff_embed=1` 时，回答才带
   `frame-ancestors 'self'`（Shell 在[门户](#在门户中嵌入作品)里时，后面再加上门户的源）。其他回答，包括普通的 `/a/<id>`，
   策略不变。应用源上没有用户写的内容，所以只有站点自己的 Shell 能框住它。作品的 Shell 页面可以框住应用（`frame-src`
   加上 `'self'`）。不需要配置。
 - **按每个访问者自己的权限。** 站点以正在看页面的人的身份查找被嵌入的作品，那个框也是带着他的会话的一次普通访问：他打不开的
   作品被拒绝（`not_found`），元素显示它自己的文字。页面的分享链接不会连带分享它嵌入的作品：凭链接进来的访客只看得到自己打得开的那些（比如公开的作品）。
-- **只读**（`editable: false`）用 `open_artifacts_card=read` 加载 Shell：page 作品的服务端会把这个框当作只能查看的访问者。
+- **只读**（`editable: false`）用 `open_handoff_card=read` 加载 Shell：page 作品的服务端会把这个框当作只能查看的访问者。
 - **防点击劫持**：Shell 给这个框画上自己的页脚（类型、标题、**打开**），框至少 160 × 120 px，只有露出这么大、并且在原地
   停留半秒后才接受点击。页面不能在它上面画东西。页面的评论打开时，Shell 把它藏起来。
 - 页面只知道嵌入是否在运行：拿不到被嵌入作品的标题，从框里也只收到那件作品的页面主动发出的内容。
@@ -433,7 +433,7 @@ key 是运营者自己的，写在站点的配置里。
 
 ## 发布的类型
 
-运行页面的 **Node** 站点也会保存人们发布给它的类型（`open-artifacts types publish`，见
+运行页面的 **Node** 站点也会保存人们发布给它的类型（`open-handoff types publish`，见
 [发布到网站](custom-types.zh-CN.md#发布到网站)），并运行用它们做的作品。
 
 - **`OA_TYPES_PUBLISH`** 控制谁能发布类型包。可选 `admins`（默认，站点管理员）、`members`（任何有账号的人）
@@ -445,7 +445,7 @@ key 是运营者自己的，写在站点的配置里。
   在站点数据库的 `types` 表里。备份时和数据文件夹的其他内容一起备份。
 - **类型在站点上能做什么**：服务器上什么都不运行。保存任何东西之前，包会按 `types install` 的方式检查（一个文件夹、普通文件、
   没有 `..` 和链接、大小限制、字面量声明），而且只收页面能原样提供的类型：没有 `entry`、不是页面类型。它的页面在作品的
-  页面主机上、在沙盒框架里运行，Content-Security-Policy 由清单的 `openArtifacts.network` 列表生成（`OA_PAGE_NETWORK` 不会
+  页面主机上、在沙盒框架里运行，Content-Security-Policy 由清单的 `openHandoff.network` 列表生成（`OA_PAGE_NETWORK` 不会
   放宽它）。站点不会像对页面作品那样替它打开指向别的网站的链接，访客会看到 “This link can't be opened here.”。站点上的
   agent 会被告知：类型里的文字出自它的发布者。
 - **管理员需要知道的**：管理员可以为任何人的类型发布新版本，也可以取消发布。还有作品在用的类型取消发布时只会下架（作品照常
@@ -453,11 +453,11 @@ key 是运营者自己的，写在站点的配置里。
   日志（`type.publish`、`type.unpublish`），改变谁能看到也会记入（`type.visibility`）；插件可以用 `type.publish` 守卫
   拒绝一次发布（见[插件](plugins.zh-CN.md)）。
 - **类型页面**：每个类型在 `/t/<id>` 有一个页面，首页的设置里有 **类型**（见
-  [网站上类型的页面](custom-types.zh-CN.md#网站上类型的页面)）。页面和背后的接口（`/api/open-artifacts.types`、`.type`、
+  [网站上类型的页面](custom-types.zh-CN.md#网站上类型的页面)）。页面和背后的接口（`/api/open-handoff.types`、`.type`、
   `.types.package`、`.types.update`、`.types.unpublish`）只把类型显示给能下载它的人，对其他人的回答和不存在的 id 一样。
   没登录的人只有在 `OA_PUBLIC_ACCESS=true` 时才能看到 `link` 类型。发布者或管理员可以在页面上改变谁能看到它或取消发布；
   让更多人看到需要 `OA_TYPES_PUBLISH` 此刻允许发布的人。电脑凭页面地址安装
-  （`open-artifacts types install https://<站点>/t/<id>`）。
+  （`open-handoff types install https://<站点>/t/<id>`）。
 - **站点上的 agent**：站点的 MCP 在内置类型旁边列出这个人能列出的已发布类型，标明出自发布者（`third_party_notice`），
   并能用它们做作品；已下架的类型不能再做新作品，MCP 的工具都不能发布、修改或取消发布类型。
 - Cloudflare 站点也保存发布的类型，存在 D1 里，每个包最多 16 MiB（见 [Cloudflare 上发布的类型](hosting-cloudflare.zh-CN.md#发布的类型)）。
@@ -509,7 +509,7 @@ Agent 读到的带标注评论是什么样，见[连接电脑和 Agent](connecti
 - **怎么登录**（`OA_AUTH`）：默认是 owner key，还可以用 OIDC、GitHub、Cloudflare Access 和[插件](plugins.zh-CN.md)。
   `OA_AUTH=[]` 关掉所有内置登录方式，owner key 也在内（这时不需要 `OA_OWNER_KEY`，它的路由也不存在）：人们只能通过插件的
   登录按钮（`auth.signIn`）登录，或由插件认出（`auth.authenticate`）。设了 `OA_AUTH=[]` 却没有一个运行中的插件做这两件事之一，
-  站点就谁也进不去，所以它拒绝启动（在 Cloudflare 上每个请求都回答 "Open Artifacts is not configured: OA_AUTH: …"）。
+  站点就谁也进不去，所以它拒绝启动（在 Cloudflare 上每个请求都回答 "Open Handoff is not configured: OA_AUTH: …"）。
 - **只有一种登录方式时直接跳过去。** 站点恰好只有一种登录方式、并且它要把人送到别处（一个 OIDC 或 GitHub 提供方，或者一个插件的
   按钮）时，登录页直接跳到那里，登录完回到这人原本要去的地方。`/auth/sign-in?choose=1` 仍然显示登录页。登录失败时落在登录页上，
   写明原因并给一个“再试一次”按钮，不会再自动跳一轮。
@@ -551,8 +551,8 @@ OA_GROUP_FOLDERS='{"plugin:teams:design":"fld_0123456789","oidc:corp:/sales":"fl
 
 | 请求 | JSON 请求体 | 结果 |
 | --- | --- | --- |
-| `POST /api/open-artifacts.admin.users.lookup` | `{"user":"alex@example.com"}`，也可以在 `user` 中传入完整用户 ID | 精确匹配后返回 `{id, name, email, emailVerified}`。邮箱可以是 `null`。 |
-| `POST /api/open-artifacts.admin.sessions.revoke` | `{"userId":"usr_…"}`，只接受核对过的用户 ID，不能用邮箱 | 返回 `{sessions, tokens}`，并写入 `user.sessions_ended` 审计记录。 |
+| `POST /api/open-handoff.admin.users.lookup` | `{"user":"alex@example.com"}`，也可以在 `user` 中传入完整用户 ID | 精确匹配后返回 `{id, name, email, emailVerified}`。邮箱可以是 `null`。 |
+| `POST /api/open-handoff.admin.sessions.revoke` | `{"userId":"usr_…"}`，只接受核对过的用户 ID，不能用邮箱 | 返回 `{sessions, tokens}`，并写入 `user.sessions_ended` 审计记录。 |
 
 ## 隔一段时间同步一次的电脑
 
@@ -560,7 +560,7 @@ OA_GROUP_FOLDERS='{"plugin:teams:design":"fld_0123456789","oidc:corp:/sales":"fl
 （[连接 agent](connecting-agents.zh-CN.md)）。在站点上会看到：
 
 - 两次同步之间，这台电脑显示为未连接。作品页面会说明它上次同步的时间，大家发给 agent 的内容留在站点上，等下次同步时取走。
-- 每次同步先问一次有哪些变化（`GET /api/open-artifacts.link.changes`），再只读取变过的作品。这个回答只查目录数据库，不会为此打开任何作品。
+- 每次同步先问一次有哪些变化（`GET /api/open-handoff.link.changes`），再只读取变过的作品。这个回答只查目录数据库，不会为此打开任何作品。
 - 电脑发来的一批文件要么全部写入，要么都不写：只要其中一个文件在站点上也改过，这一批就都不写，由电脑先合并两边的版本。
 - 文档和表格也这样同步。电脑把自己的版本和站点上的版本合并，站点再把结果放进作品：打开的页面不用重新加载就能看到，
   这期间别人在页面上输入的内容也会保留。所有者在站点上锁定的文档，在解锁之前不接受电脑发来的改动。
@@ -603,7 +603,7 @@ OA_GROUP_FOLDERS='{"plugin:teams:design":"fld_0123456789","oidc:corp:/sales":"fl
 
 ## 客户端看到的你的站点
 
-用户按地址把你的站点添加到 Open Artifacts。还没登录时，他们的电脑先到应用源上的 `GET /.well-known/open-artifacts` 问站点提供什么，分享面板按回答显示。主机根据自己的设置生成这份回答，不用手写：
+用户按地址把你的站点添加到 Open Handoff。还没登录时，他们的电脑先到应用源上的 `GET /.well-known/open-handoff` 问站点提供什么，分享面板按回答显示。主机根据自己的设置生成这份回答，不用手写：
 
 | 回答里说的 | 来自 |
 | --- | --- |
@@ -630,7 +630,7 @@ OA_GROUP_FOLDERS='{"plugin:teams:design":"fld_0123456789","oidc:corp:/sales":"fl
   192/512 与 maskable PNG 图标，设了 SVG `OA_SITE_ICON` 时也会一并声明）以及带版本号的 `/sw.js`（`Cache-Control: no-cache`），页面同时
   声明亮/暗 `theme-color`。在安全上下文（`https` 和 `localhost`）里，浏览器可以把站点或本机作品库安装成独立应用。Service Worker 只缓存公开的
   带哈希 Shell/首页静态资源与内置 PWA 图标；`/api/*`、`/auth/*`、`/s/*`、`/mcp`、`/plugins/*`、事件流和跨源请求完全走网络，顶层页面导航也始终走网络。
-  网络请求失败时显示一个提示页，说明原因（浏览器没有网络、站点没有响应，或者在你自己的电脑上 Open Artifacts 没有在运行），恢复后自动重新打开原来的页面。
+  网络请求失败时显示一个提示页，说明原因（浏览器没有网络、站点没有响应，或者在你自己的电脑上 Open Handoff 没有在运行），恢复后自动重新打开原来的页面。
   站点上的 Design 手机预览（`#preview-`）继续保留自己的单画板主屏幕清单。
 - **iPhone、iPad 和 Mac（Safari）上的图标**：从首页添加的图标打开作品库，从作品页添加的图标打开那个作品。为此，作品页在 Safari 和其他 WebKit
   浏览器里不声明清单。分享的文件夹给未登录的人看的页面，在任何浏览器里都不声明清单，否则装好的应用会从登录页开始。
@@ -640,10 +640,10 @@ OA_GROUP_FOLDERS='{"plugin:teams:design":"fld_0123456789","oidc:corp:/sales":"fl
 文档是公开的，不需要登录。应用源回答它，内容主机从不回答。查看：
 
 ```sh
-curl https://artifacts.example.com/.well-known/open-artifacts
+curl https://artifacts.example.com/.well-known/open-handoff
 ```
 
-两点要知道。在私有网络里用明文 `http` 的站点（`http://nas.lan:4900`）没有这份文档，因为客户端在那里只接受 `https`；它按旧办法被读成"有所有选项的 Open Artifacts 主机"。设置改了之后，已经认识这个站点的电脑要过一阵才会看到，不是马上。
+两点要知道。在私有网络里用明文 `http` 的站点（`http://nas.lan:4900`）没有这份文档，因为客户端在那里只接受 `https`；它按旧办法被读成"有所有选项的 Open Handoff 主机"。设置改了之后，已经认识这个站点的电脑要过一阵才会看到，不是马上。
 
 想对不同账号说不同的话（只有付费套餐才有实时分享、给出升级页面），用插件的 [`capabilities` 钩子](plugins.zh-CN.md#已连接电脑的分享面板显示什么capabilities)；这份文档的完整参考是[站点发现](spec/site-discovery.zh-CN.md)。
 
@@ -669,7 +669,7 @@ curl https://artifacts.example.com/.well-known/open-artifacts
 | HTTPS | 没有，走 http（仅限内网） | 有，Caddy 自动申请证书 | 有，用 Cloudflare 的 | 有，由隧道或你的代理提供 |
 | 费用 | 电费 | 服务器和域名 | 实际可用的是 Workers Paid（每月最低 5 美元），超出部分按量计费 | 容器、数据库、镜像仓库和存储，全天计费 |
 | 备份 | `deploy/backup.sh` | `deploy/backup.sh`，AWS 上每天自动 | 目录库用 D1 Time Travel；作品各自导出 zip | 数据库和存储的时间点恢复 |
-| 做不到 | 网络外的人访问；加密传输 | 在一个域名上，没法把两个源隔得和两个域名时一样开 | `open-artifacts-host` 命令（`link-token` 由管理 API 代替）；超过 32 MiB 的上传；构建之后新加的类型 | 多个站点进程同时工作；经 Cloudflare 免费版和 Pro 版上传超过 100 MB |
+| 做不到 | 网络外的人访问；加密传输 | 在一个域名上，没法把两个源隔得和两个域名时一样开 | `open-handoff-host` 命令（`link-token` 由管理 API 代替）；超过 32 MiB 的上传；构建之后新加的类型 | 多个站点进程同时工作；经 Cloudflare 免费版和 Pro 版上传超过 100 MB |
 | 写指南时运行过 | 是，在一台电脑上用 `127-0-0-1.nip.io`（不是真实内网） | 不用 Docker 的站点，运行过；Docker、Caddy、AWS 没有 | 本地 `wrangler dev` 运行过；2026-11-22 做过一次真实部署 | 站点配 Postgres 和存储模拟器，运行过；Azure 没有 |
 
 然后连接你的电脑和 Agent：[connecting-agents.zh-CN.md](connecting-agents.zh-CN.md)。

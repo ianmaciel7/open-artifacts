@@ -3,7 +3,7 @@
  * the choice ({@link LanguageControl}) and shows the pages in it.
  */
 import { useState } from 'react';
-import type { UiLanguage } from '@openartifactsai/protocol';
+import type { UiLanguage } from '@openhandoff/protocol';
 import { usePageEnv } from '../env.tsx';
 import { SettingsGroup, SettingsNote, SettingsRow, SettingsSelect } from './primitives.tsx';
 

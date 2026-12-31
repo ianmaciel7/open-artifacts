@@ -21,7 +21,7 @@
  */
 
 import { isLoopbackHostName } from './network.ts';
-import type { OpenArtifactsSettings } from './settings.ts';
+import type { OpenHandoffSettings } from './settings.ts';
 import { SYNC_EVERY_MAX, SYNC_EVERY_MIN } from './replica.ts';
 import { DEFAULT_SHARE_ENDPOINT } from './share.ts';
 import type { WebShareEnded, WebShareFacts, WebShareStatusView, WebShareVisibility } from './share.ts';
@@ -119,11 +119,11 @@ export interface SiteCaps {
 }
 
 /**
- * The discovery document, `GET <site>/.well-known/open-artifacts`: public, no cookie, readable from any origin, at
+ * The discovery document, `GET <site>/.well-known/open-handoff`: public, no cookie, readable from any origin, at
  * most {@link SITE_DISCOVERY_MAX_BYTES}. A client does not follow a redirect from it.
  */
 export interface SiteDiscovery {
-  open_artifacts: typeof SITE_DISCOVERY_VERSION;
+  open_handoff: typeof SITE_DISCOVERY_VERSION;
   site: {
     /** What the person sees in the list of sites and on the Share panel's card (at most 80 characters). */
     name: string;
@@ -159,14 +159,14 @@ export interface SiteAccountCaps {
   upgrade?: SiteLock & { url: string };
 }
 
-export const SITE_DISCOVERY_PATH = '/.well-known/open-artifacts';
+export const SITE_DISCOVERY_PATH = '/.well-known/open-handoff';
 export const SITE_DISCOVERY_VERSION = 1;
 export const SITE_DISCOVERY_MAX_BYTES = 64 * 1024;
 
 /** What a server that answers the share protocol's `GET /api/v1/meta` and has no discovery document offers. */
 export const FALLBACK_SNAPSHOT_CAPS: SyncCaps = { access: ['link'], roles: ['viewer'], copy: true };
 
-/** What a server that answers `/__open-artifacts/health` as a site and has no discovery document offers. */
+/** What a server that answers `/__open-handoff/health` as a site and has no discovery document offers. */
 export const FALLBACK_LIVE_CAPS: SyncCaps = {
   access: ['restricted', 'link', 'public'],
   roles: ['viewer', 'commenter', 'editor'],
@@ -285,7 +285,7 @@ export function readSiteDiscovery(value: unknown, siteUrl: string): { discovery:
   const origin = siteOrigin(siteUrl);
   if (!origin) return { problem: 'the site address is not https' };
   if (!isRecord(value)) return { problem: 'the discovery document is not an object' };
-  if (value.open_artifacts !== SITE_DISCOVERY_VERSION) return { problem: `the discovery document is not version ${SITE_DISCOVERY_VERSION}` };
+  if (value.open_handoff !== SITE_DISCOVERY_VERSION) return { problem: `the discovery document is not version ${SITE_DISCOVERY_VERSION}` };
   const site = isRecord(value.site) ? value.site : {};
   const name = typeof site.name === 'string' ? site.name.replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 80) : '';
   const line = (mode: SyncMode): SiteDiscovery['snapshot'] => {
@@ -308,7 +308,7 @@ export function readSiteDiscovery(value: unknown, siteUrl: string): { discovery:
   const device = isRecord(value.auth) ? onOrigin(value.auth.device, origin) : null;
   return {
     discovery: {
-      open_artifacts: SITE_DISCOVERY_VERSION,
+      open_handoff: SITE_DISCOVERY_VERSION,
       site: {
         name: name || new URL(origin).host,
         ...(icon ? { icon } : {}),
@@ -329,8 +329,8 @@ export function readSiteDiscovery(value: unknown, siteUrl: string): { discovery:
  * {@link readSiteDiscovery}, so a server cannot publish a document a client would refuse. Throws when it offers
  * nothing or an address is not on `origin`.
  */
-export function buildSiteDiscovery(origin: string, input: Omit<SiteDiscovery, 'open_artifacts'>): SiteDiscovery {
-  const read = readSiteDiscovery({ ...input, open_artifacts: SITE_DISCOVERY_VERSION }, origin);
+export function buildSiteDiscovery(origin: string, input: Omit<SiteDiscovery, 'open_handoff'>): SiteDiscovery {
+  const read = readSiteDiscovery({ ...input, open_handoff: SITE_DISCOVERY_VERSION }, origin);
   if ('problem' in read) throw new Error(`site discovery: ${read.problem}`);
   for (const mode of SYNC_MODES) {
     if (input[mode] && !read.discovery[mode]) throw new Error(`site discovery: ${mode} is not valid (its api must be on ${origin} or a subdomain of its host, with access and roles)`);
@@ -371,7 +371,7 @@ export function withAccountCaps(caps: SiteCaps, account: unknown, siteUrl: strin
  * list of tokens. A server ignores tokens it does not know. It states what the client can read, nothing more: it
  * authorizes nothing, and a server still decides from the signed-in account what that account has.
  */
-export const CLIENT_FEATURES_HEADER = 'X-Open-Artifacts-Features';
+export const CLIENT_FEATURES_HEADER = 'X-Open-Handoff-Features';
 
 /**
  * The token of {@link CLIENT_FEATURES_HEADER} that says the client reads the Link address in an account's
@@ -458,7 +458,7 @@ export interface SharingSettings {
    */
   enabled?: boolean;
   /**
-   * The site used when none is named (the Share panel opens its card, `open-artifacts share <id>`, automatic sharing):
+   * The site used when none is named (the Share panel opens its card, `open-handoff share <id>`, automatic sharing):
    * a name in {@link sites}, or {@link OFFICIAL_SITE}. Unset: the official site while it is on, else the only added
    * site. Was `cloud.default`. An empty string is "none chosen": no site is the default (a share names its site), and
    * the older key is not read for it. It is what the daemon writes when the person chooses None (`sites.default` with
@@ -522,7 +522,7 @@ export interface ResolvedSharing {
  * `cloud.default`, `cloud.publish`, `remotes.<name>.agentMayPublish`. The new keys win. Nothing is written here: the
  * daemon writes the new keys when a person changes one.
  */
-export function sharingOf(settings: Pick<OpenArtifactsSettings, 'share' | 'cloud' | 'remotes' | 'sharing'>): ResolvedSharing {
+export function sharingOf(settings: Pick<OpenHandoffSettings, 'share' | 'cloud' | 'remotes' | 'sharing'>): ResolvedSharing {
   const sharing = settings.sharing ?? {};
   const sites: Record<string, SiteSettings> = { [OFFICIAL_SITE]: {} };
   for (const [name, remote] of Object.entries(settings.remotes ?? {})) {
@@ -565,7 +565,7 @@ const nameSlugOf = (text: string): string =>
 
 /**
  * A name for a site at `address` that none of `taken` has: from the site's own name (`siteName`, its discovery
- * document's: "Open Artifacts" is `open-artifacts`) when that has letters or digits of its own, else its host's first
+ * document's: "Open Handoff" is `open-handoff`) when that has letters or digits of its own, else its host's first
  * label; then with a number.
  */
 export function siteNameFor(address: string, taken: readonly string[], siteName?: string | null): string {
@@ -730,7 +730,7 @@ export interface SiteSettingsRequest {
 }
 
 /**
- * The daemon's routes for sites, after `/api/open-artifacts.`. Each one is for this computer's person: from the
+ * The daemon's routes for sites, after `/api/open-handoff.`. Each one is for this computer's person: from the
  * command line (the daemon token) or the daemon's own Shell and home page, never from an artifact's page or another
  * origin, and every one that changes something is refused to a caller that says it runs inside an agent's session.
  */
@@ -1046,7 +1046,7 @@ export interface ShareListed {
 }
 
 /**
- * The daemon's routes for an artifact's shares, after `/api/open-artifacts.`. The same callers as
+ * The daemon's routes for an artifact's shares, after `/api/open-handoff.`. The same callers as
  * {@link SITES_ROUTES}; starting, updating, stopping and changing a share are refused inside an agent's session.
  * `site` names a site of {@link SitesView}; a site that is turned off answers 403 {@link SITE_DISABLED} to all but
  * `shares`, `shares.stop` and `shares.refresh`, so what was shared before can always be seen and stopped.

@@ -13,7 +13,7 @@ import { captureDrag } from '../objects/press.ts';
 import { memo, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactElement } from 'react';
 import { AudioLines, EyeOff, Lock, Undo2, Volume2, VolumeX } from 'lucide-react';
 import { create } from 'zustand';
-import { cn } from '@openartifactsai/ui';
+import { cn } from '@openhandoff/ui';
 import {
   semitoneRate,
   isTitleStackId,
@@ -33,7 +33,7 @@ import {
   type LaidRecord,
   type LaidSpan,
   type RowSpot,
-} from '@openartifactsai/motion-core';
+} from '@openhandoff/motion-core';
 import { useComments } from '../comments/comments.ts';
 import { pause } from '../engine/actions.ts';
 import { playbackRef, previewFor } from '../footage/files.ts';

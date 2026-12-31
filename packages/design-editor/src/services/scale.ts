@@ -7,9 +7,9 @@
 
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { create } from 'zustand';
-import { attributeValue, elementChildren, elementPath, hasDynamicStyle, styleMap, type HtmlElement } from '@openartifactsai/dc';
-import { announce } from '@openartifactsai/editor-kit';
-import { toast } from '@openartifactsai/ui';
+import { attributeValue, elementChildren, elementPath, hasDynamicStyle, styleMap, type HtmlElement } from '@openhandoff/dc';
+import { announce } from '@openhandoff/editor-kit';
+import { toast } from '@openhandoff/ui';
 import type { Address } from '../lib/ops.ts';
 import { pinnedStyle, scaleLengths, scaleStyle } from '../lib/scale.ts';
 import { useDocument } from '../state/document.ts';

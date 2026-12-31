@@ -11,7 +11,7 @@
  * most every two minutes (`REGION_HINT_GAP_MS`), and not once F6 has been used.
  */
 
-import { focusAnnotateToolbar } from '@openartifactsai/editor-kit';
+import { focusAnnotateToolbar } from '@openhandoff/editor-kit';
 import { useBoard } from '../state/board.ts';
 import {
   BOARD_REGION_ORDER,

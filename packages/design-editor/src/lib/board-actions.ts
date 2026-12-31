@@ -8,7 +8,7 @@
  */
 
 import { uiFormat, uiText } from '../i18n/locale.ts';
-import type { BoardEntry } from '@openartifactsai/design-core';
+import type { BoardEntry } from '@openhandoff/design-core';
 import type { ScaleOption } from '../services/export.ts';
 
 /** What the Play control is now: a menu, Edit, Stop, or none. */

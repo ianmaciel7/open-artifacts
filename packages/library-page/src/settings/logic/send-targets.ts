@@ -32,7 +32,7 @@ import {
   type SendTargetView,
   type SendTestRequest,
   type SendTestResult,
-} from '@openartifactsai/protocol';
+} from '@openhandoff/protocol';
 import type { SettingsApi } from '../../api.ts';
 import type { SettingsKey } from '../words.ts';
 import { freeMediaName, joinCommandLine, splitCommandLine } from './media-sources.ts';
@@ -132,7 +132,7 @@ export const sendServiceHelp = (id: string): readonly SettingsKey[] => servicesW
 /** What to read about it, in the page's language; null when there is nothing. */
 export const sendServiceDocs = (id: string, lang: string): { url: string; label: SettingsKey } | null => {
   const docs = servicesWords(id)?.docs;
-  return docs ? { url: `https://github.com/openartifactsai/open-artifacts/blob/main/docs/${docs.page}${lang.toLowerCase().startsWith('zh') ? '.zh-CN' : ''}.md`, label: docs.label } : null;
+  return docs ? { url: `https://github.com/ianmaciel7/open-handoff/blob/main/docs/${docs.page}${lang.toLowerCase().startsWith('zh') ? '.zh-CN' : ''}.md`, label: docs.label } : null;
 };
 /** The hint of the name a list shows. */
 export const sendLabelHint = (id: string): SettingsKey => servicesWords(id)?.labelHint ?? 'sendLabelHint';

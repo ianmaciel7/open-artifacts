@@ -5,7 +5,7 @@
 
 import { ExternalLink } from 'lucide-react';
 import { useState } from 'react';
-import type { CloudSiteUi } from '@openartifactsai/protocol';
+import type { CloudSiteUi } from '@openhandoff/protocol';
 import { leavesSite, siteLinks, siteUiOf } from '../lib/cloud.ts';
 
 /** The site's logo (when it loads) and name; `compact` for the Shell's bar. Null without a brand. */

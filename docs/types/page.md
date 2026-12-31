@@ -9,9 +9,9 @@
 ## Key features
 
 - **Your own page, whole**: no template, framework or build step. The page's `<title>` supplies the initial name. A [library rename](../library.md#rename-an-artifact) keeps the HTML intact and lasts until the page's title changes.
-- **Runtime capabilities you declare**: the page asks `window.openArtifacts.use("db")` (`window.claude` is the same object, for pages written for claude.ai; their `room.sendToClaudeSession` reaches the artifact's agent session, as `room.sendToAgentSession` does) for a small shared database, uploads, a file to save, who is viewing, live messages between open views, comments, one of your model sources (`sample`) and tools of your connectors (`mcp`). Only what the agent declares is granted, and you allow models and connectors yourself.
-- **Camera, microphone and other devices, when you allow them**: a page the agent declares them for can use your camera, microphone, speech recognition, location, motion sensors, MIDI devices or a shared screen. Nothing is on until you say **Allow** in the dialog its first call opens; the page then reloads, so press its button once more. **Permissions** in the title menu takes a device back, or lifts a **Decline**. Screen sharing has no dialog of its own: the browser asks which screen each time. Open Artifacts Desktop gives the camera, the microphone and your location to the artifacts on your computer, and macOS asks you once too. For MIDI devices, screen sharing, speech recognition, motion sensors, or a page of a site, use a browser.
-- **Live updates**. When `index.html` or the declaration changes, the page you are looking at stays on the screen until the new version has drawn, and you keep your place by the words you were reading, even when text or pictures are added above them. What you scroll or type while the new version loads carries over, and a change waits a moment for text you are still composing with an input method. After a request you sent from the Ask pane, the page goes to the largest change, unless you have scrolled, pressed or typed something since. Pictures and styles that a lost connection cut off come back by themselves. The active text field keeps your draft and selection even in a background tab if its `id` stays the same. A new default or a value the page supplies takes precedence. Sensitive fields are excluded. A form the agent builds puts back every field you filled in, never a password, card number or key. Database writes show in every view at once. A page can hand its own state to the next view (`window.openArtifacts.hot`), or take a change without reloading.
+- **Runtime capabilities you declare**: the page asks `window.openHandoff.use("db")` (`window.claude` is the same object, for pages written for claude.ai; their `room.sendToClaudeSession` reaches the artifact's agent session, as `room.sendToAgentSession` does) for a small shared database, uploads, a file to save, who is viewing, live messages between open views, comments, one of your model sources (`sample`) and tools of your connectors (`mcp`). Only what the agent declares is granted, and you allow models and connectors yourself.
+- **Camera, microphone and other devices, when you allow them**: a page the agent declares them for can use your camera, microphone, speech recognition, location, motion sensors, MIDI devices or a shared screen. Nothing is on until you say **Allow** in the dialog its first call opens; the page then reloads, so press its button once more. **Permissions** in the title menu takes a device back, or lifts a **Decline**. Screen sharing has no dialog of its own: the browser asks which screen each time. Open Handoff Desktop gives the camera, the microphone and your location to the artifacts on your computer, and macOS asks you once too. For MIDI devices, screen sharing, speech recognition, motion sensors, or a page of a site, use a browser.
+- **Live updates**. When `index.html` or the declaration changes, the page you are looking at stays on the screen until the new version has drawn, and you keep your place by the words you were reading, even when text or pictures are added above them. What you scroll or type while the new version loads carries over, and a change waits a moment for text you are still composing with an input method. After a request you sent from the Ask pane, the page goes to the largest change, unless you have scrolled, pressed or typed something since. Pictures and styles that a lost connection cut off come back by themselves. The active text field keeps your draft and selection even in a background tab if its `id` stays the same. A new default or a value the page supplies takes precedence. Sensitive fields are excluded. A form the agent builds puts back every field you filled in, never a password, card number or key. Database writes show in every view at once. A page can hand its own state to the next view (`window.openHandoff.hot`), or take a change without reloading.
 - **Where you left off**. In the same browser, a page opens again where you had scrolled to; a link to a section or a comment goes there instead. The place is found by what was at the top of the window, so after a large edit it can land a little off. This stays in your browser; a page shown inside a card, a frame or another app keeps none.
 - **Your other artifacts, live in it**: a page can show another of your artifacts (a dashboard, a doc, a deck, another page), or one part of one, running inside one of its elements (`embed`), instead of a copy redrawn by the agent. You can make it view-only there. A link to a heading shows that section, and a link to a screen of an app-like page opens that screen. It works on this computer and on a site, with the artifacts of that same place.
 - **Views you can link to**: a page that shows its views by `#name` (`#q3-costs`) puts the name in the Shell's address as you move between them, so a reload or a copied link opens the same view.
@@ -29,9 +29,9 @@
 ## How to use (for users)
 
 ```text
-/open-artifacts page a unit converter for cooking measures
-/open-artifacts page a team lunch poll that remembers everyone's vote
-/open-artifacts page a small memory game with emoji cards
+/open-handoff page a unit converter for cooking measures
+/open-handoff page a team lunch poll that remembers everyone's vote
+/open-handoff page a small memory game with emoji cards
 ```
 
 Ask in plain words too ("make me a widget", "做个小游戏"): with no type word, the agent chooses `page` from quickstart's catalog when nothing else fits.
@@ -43,8 +43,8 @@ as is any field with `autocomplete="off"`. A page that declares export formats o
 ### Translate or rebuild a web page
 
 ```text
-/open-artifacts page translate https://example.com/blog/post into Chinese, animations included
-/open-artifacts page keep a copy of https://example.com/pricing that works offline
+/open-handoff page translate https://example.com/blog/post into Chinese, animations included
+/open-handoff page keep a copy of https://example.com/pricing that works offline
 ```
 
 The agent carries the page over rather than redrawing it: it opens the page in a browser, scrolls through it so every
@@ -56,7 +56,7 @@ original section by section and tells you what did not come over: words inside p
 site's own server, or a file too big for a Cloudflare site (over 16 MB). The copy holds someone else's work: it is
 marked as a copy and never passes for the original site.
 
-An agent with no browser of its own has Open Artifacts capture the page: headless Chrome on your computer loads it,
+An agent with no browser of its own has Open Handoff capture the page: headless Chrome on your computer loads it,
 with none of your cookies or sign-ins, scrolls through it, takes screenshots, and downloads its files into the
 artifact's folder ([Mirror a web page](#mirror-a-web-page-capture)). A page behind a sign-in captures as its sign-in
 page; when headless Chrome is blocked (HTTP 403) or sign-in is required, you or the agent can save the rendered HTML
@@ -75,21 +75,21 @@ The page has about two seconds to get ready. If no print dialog can open where y
 
 ### Bring a page over from claude.ai
 
-A page Claude made on claude.ai without a type (an HTML artifact) is one self-contained document, so Open Artifacts can make a local copy of it as a page. On claude.ai, share the page with anyone who has the link and copy the link from its Share menu (`https://claude.ai/artifact/<id>`). Paste it to your agent ("import this: https://claude.ai/artifact/…"), or run:
+A page Claude made on claude.ai without a type (an HTML artifact) is one self-contained document, so Open Handoff can make a local copy of it as a page. On claude.ai, share the page with anyone who has the link and copy the link from its Share menu (`https://claude.ai/artifact/<id>`). Paste it to your agent ("import this: https://claude.ai/artifact/…"), or run:
 
 ```bash
-open-artifacts import https://claude.ai/artifact/<id>                      # into your Open Artifacts folder
-open-artifacts import https://claude.ai/artifact/<id> --folder ./quiz      # into a folder of your choice
+open-handoff import https://claude.ai/artifact/<id>                      # into your Open Handoff folder
+open-handoff import https://claude.ai/artifact/<id> --folder ./quiz      # into a folder of your choice
 ```
 
-Without an agent, paste the link into **Import from link…** in the home page's **New** menu (`open-artifacts open`; in
-Open Artifacts Desktop the tab bar's **+** menu, or **File > Import from Link…**) and choose **Make a copy**: the copy goes into your Open Artifacts folder and
+Without an agent, paste the link into **Import from link…** in the home page's **New** menu (`open-handoff open`; in
+Open Handoff Desktop the tab bar's **+** menu, or **File > Import from Link…**) and choose **Make a copy**: the copy goes into your Open Handoff folder and
 opens. When it leaves something out, the dialog says what before the copy opens, and **Open** opens it. Another kind
 of claude.ai artifact is refused in the dialog, which says how to bring a Claude doc, sheet, whiteboard or dashboard over instead.
 
 - The copy is a new page artifact of this computer, named from the page's `<title>` (`claude-page` without one); an agent opens it for you. Changing it changes nothing on claude.ai.
 - The page must be shared publicly, with anyone who has the link; otherwise the copy is refused (`not_found`). Ask its owner to share it that way.
-- What comes over: the document claude.ai serves, as the copy's `index.html`, without the runtime claude.ai puts into it (the block from `<!-- frame-runtime -->` to `<!-- /frame-runtime -->` right after `<head>`, or at the very start of a file written without one). A page Claude built with files beside its `index.html` (its script in `app.js`, say) comes over with each of them at the same path, every HTML file of it without that runtime too, and each checked against the size and sha256 claude.ai lists for it. A page written without a `<head>` of its own keeps the one claude.ai wraps it in. Pictures and files it loads from claude.ai's uploads (`/_blob/<id>`) become the copy's own uploads; one claude.ai no longer has is left out, and the answer names it. Here the page runs on this computer's runtime: `window.claude` is the same object as `window.openArtifacts`.
+- What comes over: the document claude.ai serves, as the copy's `index.html`, without the runtime claude.ai puts into it (the block from `<!-- frame-runtime -->` to `<!-- /frame-runtime -->` right after `<head>`, or at the very start of a file written without one). A page Claude built with files beside its `index.html` (its script in `app.js`, say) comes over with each of them at the same path, every HTML file of it without that runtime too, and each checked against the size and sha256 claude.ai lists for it. A page written without a `<head>` of its own keeps the one claude.ai wraps it in. Pictures and files it loads from claude.ai's uploads (`/_blob/<id>`) become the copy's own uploads; one claude.ai no longer has is left out, and the answer names it. Here the page runs on this computer's runtime: `window.claude` is the same object as `window.openHandoff`.
 - What does not: the capabilities the page declared on claude.ai and the data it stored there, and comments. A page that calls `use()` gets `null` for every capability until capabilities are declared here: the answer says so in a note, and an agent declares the ones the page needs ([The `capabilities` argument](#the-capabilities-argument)).
 - Fonts claude.ai serves to the page through its runtime do not come over: text set in them shows in another font.
 - Pages, [design canvases](design.md#bring-a-design-over-from-claudeai), [slide decks](slides.md#bring-a-deck-over-from-claudeai) and [design systems](design-system.md#bring-a-design-system-over-from-claudeai) copy this way. A Claude doc, sheet, whiteboard or dashboard is refused (`unsupported`): its content stays on claude.ai, and what its link shares is only Claude's editor. The answer says how to bring it over instead ([Docs](docs.md), [Sheets](sheets.md), [Whiteboard](whiteboard.md), [Data](data.md)). Another kind is refused too, and the answer says what it is.
@@ -98,9 +98,9 @@ of claude.ai artifact is refused in the dialog, which says how to bring a Claude
 
 ## How to use (for agents)
 
-- **Type ID**: `page` (`type_url: "open-artifacts://type/page"`)
+- **Type ID**: `page` (`type_url: "open-handoff://type/page"`)
 - **Storage model**: the folder itself. `<root>/index.html` is the page; other files beside it are served by relative URL. `<root>/db/` holds the database (one JSON file per document), `<root>/_blobs/` uploads, `<root>/comments.json` comments. The declared capabilities are kept in the artifact's record and in `<root>/.artifact.json`.
-- **Runtime**: served by `frame-host` in page mode, on the artifact's own origin (`<id>.frame.localhost`). The type folder has no `index.html`; its manifest says `openArtifacts.style: "page"`.
+- **Runtime**: served by `frame-host` in page mode, on the artifact's own origin (`<id>.frame.localhost`). The type folder has no `index.html`; its manifest says `openHandoff.style: "page"`.
 - **From a web page**: a URL to translate, rebuild or copy is carried over, never redrawn. The agent reads `reference/from-a-page.md` first: capture the rendered page and every file it loads, bring the pictures, SVGs, fonts, stylesheets and scripts into the folder, change only what was asked, name the source, compare with the original ([Translate or rebuild a web page](#translate-or-rebuild-a-web-page)). An agent with no browser of its own runs the `capture` action, which does the capture and the downloads on this computer ([Mirror a web page](#mirror-a-web-page-capture)).
 - **From claude.ai**: a link to a page shared publicly on claude.ai becomes a page artifact with `Artifact {action: "import", source: "https://claude.ai/artifact/<id>"}`, with no capabilities declared. When the result's `notes` say the page asks for capabilities, declare the ones it uses (`Artifact {action: "publish", url, capabilities: {…}}`); the notes also name any upload left out ([Bring a page over from claude.ai](#bring-a-page-over-from-claudeai)).
 
@@ -108,7 +108,7 @@ of claude.ai artifact is refused in the dialog, which says how to bring a Claude
 
 | Task | Under daemon (MCP tools) |
 | --- | --- |
-| Create, declaring capabilities | `Artifact {action: "publish", type_url: "open-artifacts://type/page", title, capabilities: {"db": true}, open: "after_first_write"}` |
+| Create, declaring capabilities | `Artifact {action: "publish", type_url: "open-handoff://type/page", title, capabilities: {"db": true}, open: "after_first_write"}` |
 | Write the page | Your file tools into `root`, or `Artifact {action: "publish", url, files: {"index.html": "…"}}` |
 | Change the declaration | `Artifact {action: "publish", url, capabilities: {…}}` (files may be left out) |
 | Read or write its database | `ArtifactData {action: "list" \| "get" \| "set" \| "batch", url, …}` |
@@ -162,7 +162,7 @@ that has the type.
 
 ### On a site
 
-A page goes to a site (`open-artifacts publish <id>`, publishing by itself, or `Artifact share {cloud}` where the
+A page goes to a site (`open-handoff publish <id>`, publishing by itself, or `Artifact share {cloud}` where the
 person lets agents publish) when the site runs pages: its Link `hello` says `features.pages`. An older site, or one in
 single-domain mode (`OA_CONTENT_SAME_SITE`) whose admin has not
 [turned pages on](../hosting.md#page-artifacts-on-one-domain) (`OA_SAME_SITE_PAGES`), refuses it with `unsupported`, and
@@ -214,7 +214,7 @@ Cloudflare host runs pages as the Node site does ([Page artifacts](../hosting-cl
 
 1. Write one self-contained document: inline CSS and scripts or put them in files beside it; a CDN may not load. Write new code as plain scripts or modules, neither bundled nor minified; a project that already has a build step keeps it and writes its build into the folder.
 2. Give it a `<title>` (short, in sentence case, or the person's own name for the thing as they wrote it), and right after it a `<meta name="description">` of two to four plain sentences (what the page is, what someone does on it, how it looks, other names for it). Keep the description true on every change, and name nobody in it.
-3. Ask for each capability with `await window.openArtifacts.use(name)` and handle `null`.
+3. Ask for each capability with `await window.openHandoff.use(name)` and handle `null`.
 4. Keep state that must last or be shared in `db`, not `localStorage`.
 5. Never write `.artifact.json`, `db/`, `history/`, `comments.json` or names starting with `.` or `_` yourself.
 6. `artifact.publish(html)` from the page replaces `index.html` only if nobody else changed it since that view loaded (else `conflict`); every view reloads. A page that sends its own `outerHTML` gets back the file it was written as: the runtime served in its `<head>` is not saved.
@@ -249,7 +249,7 @@ Cloudflare host runs pages as the Node site does ([Page artifacts](../hosting-cl
 - **It only reads.** The snapshot is a visitor of its own with your view of the page: it can read the database, files and comments, and every write is refused. A page that writes as it loads (a visit counter, a seed) shows that write refused in the picture, where you would see it succeed.
 - **Nobody sees it.** It is no participant for other open views, reloads none of them, wakes no agent, and its pictures are not served, archived, duplicated or synced to a site.
 - **It does not wait forever.** The picture is taken once the page has drawn; an artifact with no `index.html` is pictured with its empty state, and a page that has not started within 8 seconds with its "did not start" card.
-- **This computer only.** It needs Chrome, Chromium or Edge (`OPEN_ARTIFACTS_CHROME` names another); without one the answer is `unsupported`. A page published to a site is drawn from its working copy here; a site makes no pictures.
+- **This computer only.** It needs Chrome, Chromium or Edge (`OPEN_HANDOFF_CHROME` names another); without one the answer is `unsupported`. A page published to a site is drawn from its working copy here; a site makes no pictures.
 
 ### Mirror a web page (`capture`)
 
@@ -294,7 +294,7 @@ file was named: an error or sign-in page is never kept as a picture), `wrong_typ
 - **It writes over nothing you changed.** `_agent/capture/` is replaced by each capture and is never served,
   archived, shared or synced. A file in `assets/` that an earlier capture wrote, unchanged since, is written again;
   any other file at that name is kept, and the copy takes the name with a short hash added.
-- **This computer only.** It needs Chrome, Chromium or Edge (`OPEN_ARTIFACTS_CHROME` names another; `unsupported`
+- **This computer only.** It needs Chrome, Chromium or Edge (`OPEN_HANDOFF_CHROME` names another; `unsupported`
   without one). A site answers `unsupported`.
 
 The agent then builds `index.html` directly from `source.html` and `assets/css/` as `from-a-page.md` says: checking `scripts.app` and `motion`, turning back on the scripts it keeps, wiring interactive parts with the original's numbers, making only the change asked for, adding the source line, and comparing with the original (`snapshot` `compare_capture`, `hovers`, `clicks`, `after_ms`).
@@ -403,8 +403,8 @@ A page can register a listener with `comments.onSendToAgent(fn)`. Listeners run 
 A page module can import a capability by name. A declared database supplies its synchronous document and collection builders immediately.
 
 ```js
-import db from '/_/openartifacts:db';
-import use, { at } from '/_/openartifacts:use';
+import db from '/_/openhandoff:db';
+import use, { at } from '/_/openhandoff:use';
 
 if (db.available) {
   const doc = db.collection('votes').doc('first');
@@ -417,17 +417,17 @@ if (room.available) room.on('vote', renderVote);
 
 `doc.set(data)` replaces the document. `doc.set(data, { merge: true })` keeps the fields `data` does not name, by the rules of `doc.update()`, and creates the document when there is none. Data that is not plain JSON is refused with `invalid_argument`.
 
-`at(name)` returns a stable reference synchronously. The default `use(name)` waits for the frame handshake and resolves to that same reference. Use `available` to check this viewer's declaration and grant. Calls on an unavailable reference reject with `not_granted`. An explicit contract can be requested with `/_/openartifacts:db@0.2.92` or `at('db', {contract: '0.2.92'})`. The host accepts its current contract exactly. The page's existing `window.openArtifacts.use(name)` still resolves to its namespace or `null`.
+`at(name)` returns a stable reference synchronously. The default `use(name)` waits for the frame handshake and resolves to that same reference. Use `available` to check this viewer's declaration and grant. Calls on an unavailable reference reject with `not_granted`. An explicit contract can be requested with `/_/openhandoff:db@0.2.92` or `at('db', {contract: '0.2.92'})`. The host accepts its current contract exactly. The page's existing `window.openHandoff.use(name)` still resolves to its namespace or `null`.
 
-A page written before the rename keeps working: `/_/openartifact:<name>` imports the same module as
-`/_/openartifacts:<name>`, and `window.openArtifact` is the same object as `window.openArtifacts`.
+A page written before the rename keeps working: `/_/openhandoff:<name>` imports the same module as
+`/_/openhandoff:<name>`, and `window.openHandoff` is the same object as `window.openHandoff`.
 
-TypeScript pages can import `at` and the default `use` from `@openartifactsai/server-sdk/frame/imports`. To use that specifier directly in a browser, place this import map before the page's module scripts. Both names then resolve to the host's accessor.
+TypeScript pages can import `at` and the default `use` from `@openhandoff/server-sdk/frame/imports`. To use that specifier directly in a browser, place this import map before the page's module scripts. Both names then resolve to the host's accessor.
 
 ```html
 <script type="importmap">
-{"imports":{"@openartifactsai/server-sdk/frame/imports":"/_/openartifacts:use"}}
+{"imports":{"@openhandoff/server-sdk/frame/imports":"/_/openhandoff:use"}}
 </script>
 ```
 
-Check `ref.available` before using synchronous members such as `db.collection()`. The SDK types describe this host's page capabilities, including immutable database snapshots and the nullable sender identity in room events. Import `FramePageRuntime` from `@openartifactsai/server-sdk/frame/page-api` as a type when passing the injected runtime to a page component.
+Check `ref.available` before using synchronous members such as `db.collection()`. The SDK types describe this host's page capabilities, including immutable database snapshots and the nullable sender identity in room events. Import `FramePageRuntime` from `@openhandoff/server-sdk/frame/page-api` as a type when passing the injected runtime to a page component.

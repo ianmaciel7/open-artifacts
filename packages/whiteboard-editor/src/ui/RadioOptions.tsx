@@ -8,7 +8,7 @@
 
 import { X } from 'lucide-react';
 import type { KeyboardEvent, ReactNode } from 'react';
-import { cn } from '@openartifactsai/ui';
+import { cn } from '@openhandoff/ui';
 import { ToolButton } from './chrome.tsx';
 
 /** One choice: its value, name, icon, and what removing it is called when it can be removed. */

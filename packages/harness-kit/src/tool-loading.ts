@@ -1,15 +1,15 @@
 /**
  * When a session of an agent app gets the artifact tools and their instructions, for the plugins that give the model the
  * tools themselves (DSH, Pi, OMP, OpenCode): `always` from its start, `on-demand` when it first needs them, with a short
- * text and one small tool until then (`@openartifactsai/protocol`'s `on-demand.ts` has the rules).
+ * text and one small tool until then (`@openhandoff/protocol`'s `on-demand.ts` has the rules).
  *
- * The plugin's own setting comes first, then `OPEN_ARTIFACTS_LOADING` in the environment the app is started with, then
+ * The plugin's own setting comes first, then `OPEN_HANDOFF_LOADING` in the environment the app is started with, then
  * {@link DEFAULT_LOADING}.
  */
-import type { ToolLoading } from '@openartifactsai/protocol';
+import type { ToolLoading } from '@openhandoff/protocol';
 
 /** The environment variable. */
-export const LOADING_VARIABLE = 'OPEN_ARTIFACTS_LOADING';
+export const LOADING_VARIABLE = 'OPEN_HANDOFF_LOADING';
 
 /** What a plugin does when neither its setting nor the variable says. */
 export const DEFAULT_LOADING: ToolLoading = 'on-demand';

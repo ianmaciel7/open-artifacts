@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { type DocState, applyOps, walk } from '@openartifactsai/docs-core';
+import { type DocState, applyOps, walk } from '@openhandoff/docs-core';
 import { ownRuns, putBackOps, quoteOf, takenRuns } from '../src/sync/kept-text.ts';
 
 const agent = { sess: 'agent', next: 1 };

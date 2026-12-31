@@ -6,7 +6,7 @@
  */
 
 import { uiFormat, uiText } from '../i18n/locale.ts';
-import { screenSketchParts, type BoardElement, type SketchPart, type SketchPartRole } from '@openartifactsai/whiteboard-core';
+import { screenSketchParts, type BoardElement, type SketchPart, type SketchPartRole } from '@openhandoff/whiteboard-core';
 
 /** Parts said by name; lists past this many are still said. */
 const MOST_PARTS = 12;

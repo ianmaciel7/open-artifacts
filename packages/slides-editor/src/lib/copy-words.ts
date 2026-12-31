@@ -1,4 +1,4 @@
-import { isSafeHref, linkedHtml, normalizeRuns, type ListNode, type Run, type SlideNode, type TextBlock } from '@openartifactsai/slides-core';
+import { isSafeHref, linkedHtml, normalizeRuns, type ListNode, type Run, type SlideNode, type TextBlock } from '@openhandoff/slides-core';
 import { isSeen, lineText, type PasteLine } from './paste-lines.ts';
 import { runsForCopy } from './raised-digits.ts';
 import { itemLevel, readRuns } from './richtext.ts';
@@ -196,7 +196,7 @@ export interface CopiedWords {
 /** The words selected in `el`, a text being edited. Words out of one list item have no marker. */
 export function selectedWords(el: HTMLElement, range: Range): CopiedWords | undefined {
   if (!el.contains(range.commonAncestorContainer)) return undefined;
-  const blocks = el.classList.contains('open-artifacts-textbox') ? [...el.children] : [el];
+  const blocks = el.classList.contains('open-handoff-textbox') ? [...el.children] : [el];
   const touched = blocks.flatMap((block) => (isList(block) ? [...block.children] : [block])).filter((line) => range.intersectsNode(line));
   const last = touched.at(-1);
   if (!last) return undefined;

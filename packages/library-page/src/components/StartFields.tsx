@@ -14,7 +14,7 @@
  * takes files only. The files become part of the artifact.
  */
 import { useEffect, useId, useRef, useState, type ClipboardEvent, type Dispatch, type DragEvent, type ReactNode, type SetStateAction } from 'react';
-import { isAutoOption, isAutoPrompt, START_FILE_LIMITS, TEMPLATE_LIMITS, type TypesResponse } from '@openartifactsai/protocol';
+import { isAutoOption, isAutoPrompt, START_FILE_LIMITS, TEMPLATE_LIMITS, type TypesResponse } from '@openhandoff/protocol';
 import { usePageEnv } from '../env.tsx';
 import { isKey, type Translate } from '../i18n.ts';
 import { isAutoLanguage, PROMPT_LANGUAGES, readPromptLanguage, rememberedLanguageOption, saveLanguageOption, savePromptLanguage, type PromptLanguage } from '../languages.ts';
@@ -37,7 +37,7 @@ export interface StartFormHandle {
   /** Whether More options is open. */
   more: boolean;
   setMore(open: boolean): void;
-  /** Turns Open Artifacts template attribution on or off, remembering the choice in this browser and daemon settings. */
+  /** Turns Open Handoff template attribution on or off, remembering the choice in this browser and daemon settings. */
   setAttribution(enabled: boolean): void;
   /**
    * The person sends it: the problems show from now on, and when there are some the keyboard goes to the first field

@@ -1,7 +1,7 @@
 /** Local copies of published artifacts on the library page (copies.ts, the store's part of it and the settings' choices). */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { ArtifactView, ReplicaMode, ReplicaStatus } from '@openartifactsai/protocol';
+import type { ArtifactView, ReplicaMode, ReplicaStatus } from '@openhandoff/protocol';
 import type { CopyApi, PageApi } from '../src/api.ts';
 import { copyEventOf, copyMarkOf, each, everyChoices, isLocalCopy, linkOf, ownerWords, syncEnded } from '../src/copies.ts';
 import { fallbackTranslate as t } from '../src/i18n.ts';

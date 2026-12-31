@@ -58,6 +58,6 @@ describe('composition checks in key handlers', () => {
         found.push(`${name}:${index + 1}: ${line.trim()}`);
       });
     }
-    assert.deepEqual(found, [], `Use isComposingKey from @openartifactsai/ui instead of isComposing alone:\n${found.join('\n')}`);
+    assert.deepEqual(found, [], `Use isComposingKey from @openhandoff/ui instead of isComposing alone:\n${found.join('\n')}`);
   });
 });

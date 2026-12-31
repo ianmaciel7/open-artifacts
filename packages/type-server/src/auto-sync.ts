@@ -20,8 +20,8 @@
 
 import { readFileSync } from 'node:fs';
 import { join, posix } from 'node:path';
-import { isRefusal, steadily } from '@openartifactsai/protocol';
-import { WorkspaceDirectory } from '@openartifactsai/protocol/workspace-files';
+import { isRefusal, steadily } from '@openhandoff/protocol';
+import { WorkspaceDirectory } from '@openhandoff/protocol/workspace-files';
 import { SYSTEM_RECORD_INDEX, copyHashes, readRecords, recordArtifactId, syncSystems, type FoundSource, type SourceFiles, type SyncResult, type SystemRecord } from './ds-sync.ts';
 import { writeAtomic } from './store.ts';
 import type { TypeName } from './types.ts';

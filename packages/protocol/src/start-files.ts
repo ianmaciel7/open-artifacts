@@ -70,7 +70,7 @@ export const startFilePath = (name: string): string => `${START_FILES_DIR}/${nam
  */
 export const START_REQUEST_PREFIX = 'start_';
 
-/** `POST /api/open-artifacts.artifacts.source`'s answer: where the file is now, relative to the root, and its size. */
+/** `POST /api/open-handoff.artifacts.source`'s answer: where the file is now, relative to the root, and its size. */
 export interface StartFileResult {
   path: string;
   size: number;

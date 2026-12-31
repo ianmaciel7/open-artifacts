@@ -1,5 +1,5 @@
 import { useLayoutEffect, useState } from 'react';
-import { FIELD_ATTRIBUTE, ROW_ATTRIBUTE, SOURCE_ATTRIBUTE, WHERE_ATTRIBUTE, type Dataset } from '@openartifactsai/data-core';
+import { FIELD_ATTRIBUTE, ROW_ATTRIBUTE, SOURCE_ATTRIBUTE, WHERE_ATTRIBUTE, type Dataset } from '@openhandoff/data-core';
 import { MAX_MARK_NUMBER_CHARACTERS } from '../page/numbers.ts';
 import { usePageRuntime } from '../page/runtime.ts';
 

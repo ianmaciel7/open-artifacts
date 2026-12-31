@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { ConflictChoice, ReplicaConflict, ReplicaState, ReplicaStatus } from '@openartifactsai/protocol';
+import type { ConflictChoice, ReplicaConflict, ReplicaState, ReplicaStatus } from '@openhandoff/protocol';
 import { t } from '../src/lib/i18n.ts';
 import {
   answerRest,

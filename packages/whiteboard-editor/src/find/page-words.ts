@@ -4,7 +4,7 @@
  * and the text of notes, shapes, free text and sections.
  */
 
-import { imageAltText, tableCellGrid, textProfileForElement, textWithListPrefixes, type BoardElement } from '@openartifactsai/whiteboard-core';
+import { imageAltText, tableCellGrid, textProfileForElement, textWithListPrefixes, type BoardElement } from '@openhandoff/whiteboard-core';
 import { collapseFindSpaces, findOffsets } from './find-text.ts';
 
 /** The words of an item on a page that is not open, piece by piece. */

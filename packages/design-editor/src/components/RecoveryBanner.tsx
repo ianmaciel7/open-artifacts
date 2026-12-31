@@ -2,12 +2,12 @@
 
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { History } from 'lucide-react';
-import { Button } from '@openartifactsai/ui';
+import { Button } from '@openhandoff/ui';
 import { useDocument } from '../state/document.ts';
 import { editorIsHidden } from '../state/full-screen.ts';
 import { retrySave } from '../services/sync.ts';
 import { discardRecovery, restoreRecovery, useRecovery, recoveryDays } from '../services/recovery.ts';
-import { Card } from '@openartifactsai/editor-kit/react';
+import { Card } from '@openhandoff/editor-kit/react';
 import { landFocusAfterDismiss } from '../services/focus-landing.ts';
 
 export function RecoveryBanner() {

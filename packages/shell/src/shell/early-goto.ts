@@ -4,7 +4,7 @@
  * is also kept, and sent once more when the page first says it can go somewhere. Pure, so it runs under `node --test`.
  */
 
-import type { ChromeCommand, ShellBoot } from '@openartifactsai/protocol';
+import type { ChromeCommand, ShellBoot } from '@openhandoff/protocol';
 import { gotoCommand } from './place.ts';
 
 /** Pages of these types say where they are once they can go somewhere, and may report before that. */

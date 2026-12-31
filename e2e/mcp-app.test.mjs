@@ -35,7 +35,7 @@ const IN_VIEW = "(location.pathname === '/view.html' || (location.href === 'abou
 /** In the static page, inside the Shell, inside the view: the page shows. */
 const IN_PAGE = "location.hostname.endsWith('.frame.localhost') && !!document.querySelector('h1')";
 /** In the library page (ShowArtifact with no url), once it lists the artifact. */
-const IN_LIBRARY = "location.pathname === '/_open-artifacts/home/library/' && !!document.querySelector('.oa-card[data-type=linked]')";
+const IN_LIBRARY = "location.pathname === '/_open-handoff/home/library/' && !!document.querySelector('.oa-card[data-type=linked]')";
 /** The library page is built (with the home page). */
 const LIBRARY_BUILT = fs.existsSync(path.join(repoRoot, 'dist', 'daemon', 'home', 'library', 'index.html'));
 /** Chrome's own lines about the blocked frame. */
@@ -297,12 +297,12 @@ describe('the MCP App view in a host on a public address', { skip: skip() }, () 
     fs.cpSync(path.join(repoRoot, 'e2e', 'fixtures', 'template-start', 'talk-brief'), path.join(tmp, 'types', 'talk-brief'), { recursive: true });
     const root = path.join(tmp, 'artifact');
     fs.mkdirSync(root);
-    for (const name of ['OPEN_ARTIFACTS_EXTRA_TYPES', 'OPEN_ARTIFACTS_SHELL_DIR', 'OPEN_ARTIFACTS_HOME_DIR', 'OPEN_ARTIFACTS_REMOTE', 'OPEN_ARTIFACTS_REMOTE_TOKEN', 'OPEN_ARTIFACTS_HARNESS', 'OPEN_ARTIFACTS_SESSION']) delete process.env[name];
+    for (const name of ['OPEN_HANDOFF_EXTRA_TYPES', 'OPEN_HANDOFF_SHELL_DIR', 'OPEN_HANDOFF_HOME_DIR', 'OPEN_HANDOFF_REMOTE', 'OPEN_HANDOFF_REMOTE_TOKEN', 'OPEN_HANDOFF_HARNESS', 'OPEN_HANDOFF_SESSION']) delete process.env[name];
     Object.assign(process.env, {
-      OPEN_ARTIFACTS_HOME: path.join(tmp, 'home'),
-      OPEN_ARTIFACTS_USER_TYPES: path.join(tmp, 'types'),
-      OPEN_ARTIFACTS_RELEASE_NOTES: 'off',
-      OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmp, 'servers'),
+      OPEN_HANDOFF_HOME: path.join(tmp, 'home'),
+      OPEN_HANDOFF_USER_TYPES: path.join(tmp, 'types'),
+      OPEN_HANDOFF_RELEASE_NOTES: 'off',
+      OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmp, 'servers'),
     });
     const { startDaemon } = await import('../packages/daemon/src/daemon.ts');
     ctx.daemon = await startDaemon({ port: await freePort(), idleMs: 0, quiet: true, browse: null });
@@ -316,22 +316,22 @@ describe('the MCP App view in a host on a public address', { skip: skip() }, () 
     const { uiHeaders } = await import('../packages/daemon/src/mcp.ts');
     /** What the bridge adds to every request once a client of this name has said that it shows MCP Apps. */
     const shows = name => uiHeaders({ name, version: '1' }, { extensions: { 'io.modelcontextprotocol/ui': { mimeTypes: ['text/html;profile=mcp-app'] } } });
-    const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${ctx.daemon.token}`, ...shows('e2e-host'), 'X-Open-Artifacts-Harness': 'dsh', 'X-Open-Artifacts-Session': 'mcp-app-e2e' };
+    const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${ctx.daemon.token}`, ...shows('e2e-host'), 'X-Open-Handoff-Harness': 'dsh', 'X-Open-Handoff-Session': 'mcp-app-e2e' };
     const rpc = async (method, params, requestHeaders = headers) => {
       const body = await (await fetch(`${ctx.daemon.origin}/mcp`, { method: 'POST', headers: requestHeaders, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) })).json();
       assert.equal(body.error, undefined, `${method}: ${body.error?.message}`);
       return body.result;
     };
     const live = await rpc('tools/list', {});
-    assert.equal(live.tools.find(tool => tool.name === 'ShowArtifact')?._meta?.ui?.resourceUri, 'ui://open-artifacts/view.html');
+    assert.equal(live.tools.find(tool => tool.name === 'ShowArtifact')?._meta?.ui?.resourceUri, 'ui://open-handoff/view.html');
     // Offered to the live view too: it shows the picture where the app keeps the page out.
     assert.deepEqual(live.tools.find(tool => tool.name === 'ArtifactPreview')?._meta?.ui?.visibility, ['app']);
-    ctx.view = (await rpc('resources/read', { uri: 'ui://open-artifacts/view.html' })).contents[0];
-    const shown = await rpc('tools/call', { name: 'ShowArtifact', arguments: { url: `open-artifacts://artifact/${id}` } });
+    ctx.view = (await rpc('resources/read', { uri: 'ui://open-handoff/view.html' })).contents[0];
+    const shown = await rpc('tools/call', { name: 'ShowArtifact', arguments: { url: `open-handoff://artifact/${id}` } });
     assert.equal(shown.isError, false);
     ctx.result = shown.structuredContent;
     assert.equal(ctx.result.view_url, `${ctx.daemon.origin}/a/${id}`);
-    ctx.missing = await rpc('tools/call', { name: 'ShowArtifact', arguments: { url: 'open-artifacts://artifact/art_0000000000000000000000' } });
+    ctx.missing = await rpc('tools/call', { name: 'ShowArtifact', arguments: { url: 'open-handoff://artifact/art_0000000000000000000000' } });
     assert.equal(ctx.missing.isError, true);
     // Launched from an app's sidebar or side pane: no url, the library.
     const library = await rpc('tools/call', { name: 'ShowArtifact', arguments: {} });
@@ -347,14 +347,14 @@ describe('the MCP App view in a host on a public address', { skip: skip() }, () 
       ctx.roots[type] = root;
       fs.cpSync(path.join(repoRoot, 'test-artifacts', type, type === 'slides' ? 'ferry' : 'crossings'), root, { recursive: true });
       const artifact = ctx.daemon.store.create({ root, type, title: `Preview ${type}` });
-      examples[type] = { url: `open-artifacts://artifact/${artifact.id}` };
+      examples[type] = { url: `open-handoff://artifact/${artifact.id}` };
     }
     ctx.desktops = new Map();
     for (const harness of Object.keys(DESKTOPS)) {
-      const desktop = { ...headers, 'X-Open-Artifacts-Harness': harness, ...shows(CLIENTS[harness]) };
+      const desktop = { ...headers, 'X-Open-Handoff-Harness': harness, ...shows(CLIENTS[harness]) };
       const { tools } = await rpc('tools/list', {}, desktop);
       const uri = tools.find(tool => tool.name === 'ShowArtifact')?._meta?.ui?.resourceUri;
-      assert.equal(uri, 'ui://open-artifacts/preview.html', harness);
+      assert.equal(uri, 'ui://open-handoff/preview.html', harness);
       assert.deepEqual(tools.find(tool => tool.name === 'ArtifactPreview')?._meta?.ui?.visibility, ['app'], harness);
       const view = (await rpc('resources/read', { uri }, desktop)).contents[0];
       assert.deepEqual(view._meta.ui.csp, { connectDomains: [], resourceDomains: [], frameDomains: [] }, harness);
@@ -743,7 +743,7 @@ describe('the MCP App view in a host on a public address', { skip: skip() }, () 
   });
 
   it('shows the library page from a sidebar, opens an artifact in the view, goes back, and makes one from New › Templates', { ...T, skip: LIBRARY_BUILT ? false : 'the library page is not built (npm run build)' }, async () => {
-    assert.equal(ctx.library.view_url, `${ctx.daemon.origin}/_open-artifacts/home/library/`);
+    assert.equal(ctx.library.view_url, `${ctx.daemon.origin}/_open-handoff/home/library/`);
     await permit('granted');
     // The title menu asks for the sharing state as it opens; a user type with no server of its own has none (409).
     const page = await openHost('ok', IN_LIBRARY, [/HTTP 409: \S+artifact\.share\?/], '', 'library');
@@ -753,7 +753,7 @@ describe('the MCP App view in a host on a public address', { skip: skip() }, () 
       // The page took the view's host_hello: the host's light theme, and shows the running daemon's version beside the title.
       assert.ok(await page.waitFor(`${IN_LIBRARY} && document.documentElement.dataset.theme === 'light'`, 5000), 'the library page did not take the view theme');
       assert.ok(
-        await page.waitFor(`${IN_LIBRARY} && /^v\\d+\\./.test(document.querySelector('[data-testid=open-artifacts-version]')?.textContent ?? '')`, 5000),
+        await page.waitFor(`${IN_LIBRARY} && /^v\\d+\\./.test(document.querySelector('[data-testid=open-handoff-version]')?.textContent ?? '')`, 5000),
         'the library page did not show the running version beside its title',
       );
       await sleep(HELLO_MS + 500);
@@ -805,7 +805,7 @@ describe('the MCP App view in a host on a public address', { skip: skip() }, () 
 
   it('starts a template in the conversation beside the library, with nothing to copy, and shows the words when the host refuses them', { ...T, skip: LIBRARY_BUILT ? false : 'the library page is not built (npm run build)' }, async () => {
     await permit('granted');
-    const inLibrary = "location.pathname === '/_open-artifacts/home/library/'";
+    const inLibrary = "location.pathname === '/_open-handoff/home/library/'";
     const card = homeTemplate('local:talk-brief');
     for (const how of [null, { message: 'refused' }]) {
       const page = await openHost('ok', `${IN_LIBRARY} && !!document.querySelector('${card}')`, [], '', 'library', how);
@@ -829,7 +829,7 @@ describe('the MCP App view in a host on a public address', { skip: skip() }, () 
         const made = ctx.daemon.store.list().filter(a => !had.has(a.id));
         assert.equal(made.length, 1, 'one artifact is made');
         const [said] = await page.evaluate('window.sent');
-        assert.ok(said.includes(`open-artifacts://artifact/${made[0].id}`), said);
+        assert.ok(said.includes(`open-handoff://artifact/${made[0].id}`), said);
         assert.ok(await page.waitFor(`${inShell(made[0].id)} && !!document.querySelector('header')`, 20000), 'the artifact does not show in the view');
         if (how) {
           assert.ok(await page.waitFor(`${IN_VIEW} && !document.getElementById('notice').hidden`, 5000), 'the refused words are not offered');
@@ -867,7 +867,7 @@ describe('the MCP App view in a host on a public address', { skip: skip() }, () 
 
       await clickInView(page, 'send');
       assert.ok(await page.waitFor('window.sent.length === 1', 5000), 'Send comments sent nothing');
-      assert.match((await page.evaluate('window.sent'))[0], new RegExp(`open-artifacts://artifact/${second}`));
+      assert.match((await page.evaluate('window.sent'))[0], new RegExp(`open-handoff://artifact/${second}`));
       await clickInView(page, 'open');
       assert.ok(await page.waitFor('window.opened.length === 1', 5000));
       assert.deepEqual(await page.evaluate('window.opened'), [`${ctx.daemon.origin}/a/${second}`]);
@@ -888,10 +888,10 @@ describe('the MCP App view in a host on a public address', { skip: skip() }, () 
     // Another app's adapter declared the origins it embeds the Shell from: the library page and the Shell take no
     // host_hello from the view.
     const { createHarness } = await import('../packages/harness-kit/src/index.ts');
-    const other = await createHarness({ harness: 'other-app', agentName: 'Other', home: process.env.OPEN_ARTIFACTS_HOME, autoStart: false, embed: { origins: ['https://other-app.example'], mode: 'frame' }, open: () => false });
+    const other = await createHarness({ harness: 'other-app', agentName: 'Other', home: process.env.OPEN_HANDOFF_HOME, autoStart: false, embed: { origins: ['https://other-app.example'], mode: 'frame' }, open: () => false });
     const page = await openHost('ok', IN_LIBRARY, [], '', 'library');
     try {
-      const hosts = async () => (await (await fetch(`${ctx.daemon.origin}/api/open-artifacts.embed`)).json()).hosts;
+      const hosts = async () => (await (await fetch(`${ctx.daemon.origin}/api/open-handoff.embed`)).json()).hosts;
       for (let i = 0; i < 50 && (await hosts()).length === 0; i++) await sleep(100);
       assert.deepEqual(await hosts(), ['https://other-app.example']);
       // A card navigates the frame itself, as here.

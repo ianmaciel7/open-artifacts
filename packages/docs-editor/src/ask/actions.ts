@@ -1,5 +1,5 @@
 /** Opening and closing the ask prompts, and sending an ask: the agent chip in the text, the `@agent` comment on it. */
-import { toast } from '@openartifactsai/ui';
+import { toast } from '@openhandoff/ui';
 import { TextSelection } from 'prosemirror-state';
 import type { EditorView } from 'prosemirror-view';
 import { docClient } from '../app/doc-client.ts';
@@ -13,7 +13,7 @@ import { suggestingNow } from '../suggest/mode.ts';
 import { type AskEntry, agentChip, askOnChip, chipInsertion, chipThread, emptyDocSpot, lineText, lineWords, offersAsk } from './ask.ts';
 import { askSpotOf, setAskSpot } from './spot.ts';
 import { getAsk, setAsk, setDraft } from './store.ts';
-import { uiText } from '@openartifactsai/ui/language';
+import { uiText } from '@openhandoff/ui/language';
 
 export const canAskInText = (): boolean =>
   offersAsk({ agentListening: canAskAgent(), mayComment: canComment(), writable: getDocs().writable, suggesting: suggestingNow() });

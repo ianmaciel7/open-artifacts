@@ -24,9 +24,9 @@ import {
   startedBlank,
   suggestionAsOf,
   walk,
-} from '@openartifactsai/docs-core';
-import { WorkspaceDirectory } from '@openartifactsai/protocol/workspace-files';
-import { canEdit, type Viewer } from '@openartifactsai/runtime/capabilities';
+} from '@openhandoff/docs-core';
+import { WorkspaceDirectory } from '@openhandoff/protocol/workspace-files';
+import { canEdit, type Viewer } from '@openhandoff/runtime/capabilities';
 import { DocPeople } from './people.ts';
 import type {
   DocCallAnswer,
@@ -43,7 +43,7 @@ import type {
   DocSuggestion,
   DocTabResponse,
   DocVersionResponse,
-} from '@openartifactsai/runtime/doc-api';
+} from '@openhandoff/runtime/doc-api';
 import { type CallOutcome, type Changes, type DocPerson, rebirth, runCall, runPageBatch, runPageMember } from './calls.ts';
 import { type DocLockMode, type OutsideWrite, DocStore, LOCKED_WORDS, StoreError, docDirOf } from './store.ts';
 import { decideVisuals, VisualError } from './visuals.ts';

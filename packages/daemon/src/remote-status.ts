@@ -1,13 +1,13 @@
 /**
- * `open-artifacts remote status` in words. Kept apart from `link.ts` so the CLI does not load the sync machinery to
+ * `open-handoff remote status` in words. Kept apart from `link.ts` so the CLI does not load the sync machinery to
  * print it.
  */
 
-import type { ReplicaMode, ReplicaState } from '@openartifactsai/protocol';
+import type { ReplicaMode, ReplicaState } from '@openhandoff/protocol';
 import type { CloudStatus, RemoteStatus } from './link.ts';
 
 /**
- * `open-artifacts remote status` for people: per remote, who is signed in and whether the host answers, then each
+ * `open-handoff remote status` for people: per remote, who is signed in and whether the host answers, then each
  * published artifact with its web address and its sync state (in sync, changes waiting, or why it failed; a copy on this
  * computer waits for its next sync, a live one is sent as it changes). With
  * `cloud`, also which remote is the default (when there are several), the approval a preset remote waits for, and
@@ -18,7 +18,7 @@ export function remoteStatusText(remotes: readonly RemoteStatus[], cloud?: Cloud
     ...(presetProblem ? [`Preset: ${presetProblem}`] : []),
     ...(cloud ? cloudLines(cloud, remotes.length) : []),
   ];
-  if (!remotes.length) return ['No remotes. Add one: open-artifacts remote add <name> <https://host>', ...tail].join('\n\n');
+  if (!remotes.length) return ['No remotes. Add one: open-handoff remote add <name> <https://host>', ...tail].join('\n\n');
   const blocks = remotes.map((remote) => {
     const who = remote.signedIn ? `signed in as ${remote.user?.email || remote.user?.name || remote.user?.id || 'you'}` : 'not signed in';
     const link = !remote.signedIn ? '' : !remote.reachable ? ', not reachable' : remote.connected ? ', connected' : remote.idle ? ', connects when something syncs' : ', connecting';
@@ -35,7 +35,7 @@ export function remoteStatusText(remotes: readonly RemoteStatus[], cloud?: Cloud
       const waiting = artifact.pending.length ? `${artifact.pending.length} change${artifact.pending.length === 1 ? '' : 's'} waiting${copy ? ' for the next sync' : ''}` : '';
       const state = artifact.lastError
         ? sync === 'conflict'
-          ? `${artifact.lastError} open-artifacts sync ${artifact.id} lists what to choose`
+          ? `${artifact.lastError} open-handoff sync ${artifact.id} lists what to choose`
           : `sync failed (${artifact.code ?? 'error'}): ${artifact.lastError}${waiting ? `; ${waiting}` : ''}`
         : waiting || `in sync${artifact.lastSyncAt ?? artifact.syncedAt ? ` (${artifact.lastSyncAt ?? artifact.syncedAt})` : ''}`;
       lines.push(`  ${artifact.id}  ${JSON.stringify(artifact.title)}  ${artifact.view_url}`, `    ${state}`);
@@ -50,8 +50,8 @@ function cloudLines(cloud: CloudStatus, remotes: number): string[] {
   if (cloud.publish !== 'auto' && !cloud.pending.length) return [];
   const nowhere =
     remotes === 0
-      ? 'Automatic publishing is on, but no site is connected, so new artifacts stay on this computer until one is: connect one with open-artifacts remote add <name> <https://host> (it becomes the default, and new artifacts go there), or turn automatic publishing off with open-artifacts remote auto off.'
-      : 'Automatic publishing is on, but no site is chosen for it, so new artifacts stay on this computer: choose one with open-artifacts remote default <name>, or turn it off with open-artifacts remote auto off.';
+      ? 'Automatic publishing is on, but no site is connected, so new artifacts stay on this computer until one is: connect one with open-handoff remote add <name> <https://host> (it becomes the default, and new artifacts go there), or turn automatic publishing off with open-handoff remote auto off.'
+      : 'Automatic publishing is on, but no site is chosen for it, so new artifacts stay on this computer: choose one with open-handoff remote default <name>, or turn it off with open-handoff remote auto off.';
   const lines = [
     cloud.publish === 'auto'
       ? cloud.default
@@ -68,14 +68,14 @@ function cloudLines(cloud: CloudStatus, remotes: number): string[] {
   return [lines.join('\n')];
 }
 
-/** What `open-artifacts remote remove` did, in sentences (`--json` prints the daemon's answer instead). */
+/** What `open-handoff remote remove` did, in sentences (`--json` prints the daemon's answer instead). */
 export function remoteRemovedText(removed: { removed: string; unlinked: string[]; autoPublishOff?: boolean; default?: string | null }): string {
   const lines = [`Removed the site ${removed.removed}: this computer no longer publishes or syncs there.`];
   if (removed.unlinked.length) {
     lines.push(`${removed.unlinked.length === 1 ? 'This artifact is' : 'These artifacts are'} local only now (the copies on the site stay there until someone deletes them): ${removed.unlinked.join(', ')}.`);
   }
   if (removed.autoPublishOff) {
-    lines.push('Automatic publishing went to that site, so it is now off: new artifacts stay on this computer until you publish them. After connecting a site, turn it back on with open-artifacts remote auto on.');
+    lines.push('Automatic publishing went to that site, so it is now off: new artifacts stay on this computer until you publish them. After connecting a site, turn it back on with open-handoff remote auto on.');
   } else if (removed.default) {
     lines.push(`Publishing without --remote now uses ${removed.default}.`);
   }

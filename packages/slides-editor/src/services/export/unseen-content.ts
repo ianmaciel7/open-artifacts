@@ -9,8 +9,8 @@
  * not count as the slide: with anything parked there, the show keeps its bars.
  */
 
-import { isPinned, nodeAt, pathKey, restsOffSlide, walkNodes, type NodePath, type Slide, type SlideNode } from '@openartifactsai/slides-core';
-import { cssUrls } from '@openartifactsai/export-kit';
+import { isPinned, nodeAt, pathKey, restsOffSlide, walkNodes, type NodePath, type Slide, type SlideNode } from '@openhandoff/slides-core';
+import { cssUrls } from '@openhandoff/export-kit';
 import type { BleedBox } from '../bleed.ts';
 import { playsOwnMotion, timingOf } from '../builds.ts';
 import { clickTriggers } from '../click-triggers.ts';
@@ -215,7 +215,7 @@ function untransformed<T>(elements: readonly Element[], measure: () => T): T {
 /** The attributes the slide's layout reads. */
 const LAYOUT_ATTRIBUTES = new Set([
   'style', 'class', 'dir', 'width', 'height', 'viewBox', 'preserveAspectRatio', 'colspan', 'rowspan', 'start', 'reversed', 'value',
-  'data-level', 'data-open-artifacts-kind', 'data-open-artifacts-line-marker', 'data-open-artifacts-clip', 'data-open-artifacts-marker-font',
+  'data-level', 'data-open-handoff-kind', 'data-open-handoff-line-marker', 'data-open-handoff-clip', 'data-open-handoff-marker-font',
 ]);
 
 /** A style without the pictures it names. */
@@ -306,7 +306,7 @@ interface Part {
   el: Element;
 }
 
-const drawnAt = (root: Element, path: NodePath): Element | null => root.querySelector(`[data-open-artifacts-path="${pathKey(path)}"]`);
+const drawnAt = (root: Element, path: NodePath): Element | null => root.querySelector(`[data-open-handoff-path="${pathKey(path)}"]`);
 
 /** Reads what is drawn of a slide's nodes. */
 function reader(slide: Slide, root: HTMLElement) {

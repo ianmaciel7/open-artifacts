@@ -9,8 +9,8 @@
 
 
 import { uiText } from '../../i18n/locale.ts';
-import type { NormalizedFont, NormalizedStyle, NormalizedTokens } from '@openartifactsai/design-system-core';
-import { familyList, parseColor } from '@openartifactsai/slides-core';
+import type { NormalizedFont, NormalizedStyle, NormalizedTokens } from '@openhandoff/design-system-core';
+import { familyList, parseColor } from '@openhandoff/slides-core';
 import { contrast, hexOf, isChromatic, isDark, lightness, statusBand, type StatusMeaning } from './color.ts';
 
 /** The roles a palette slot (and a theme colour) can play. */

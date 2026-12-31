@@ -1,6 +1,6 @@
 // What a page saves through its database, in Chrome: a real daemon (in this process, from source, in a temporary
 // home) and one page open in two views. One view saves with `set(data, { merge: true })`, through
-// `window.openArtifacts.use('db')` and through the module `/_/openartifacts:db`; the other hears it from its listener,
+// `window.openHandoff.use('db')` and through the module `/_/openhandoff:db`; the other hears it from its listener,
 // the file on disk holds the merged document, and the agent reads it with ArtifactData. Data JSON cannot carry is
 // refused in the page. The same page opened by itself, outside the Shell, shows with no capability at all.
 //
@@ -39,9 +39,9 @@ const PAGE = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>Settings</title></head>
 <body><h1>Settings</h1><pre id="now">waiting</pre>
 <script type="module">
-  import imported from '/_/openartifacts:db';
+  import imported from '/_/openhandoff:db';
   window.heard = [];
-  const db = await window.openArtifacts.use('db');
+  const db = await window.openHandoff.use('db');
   window.ready = db ? 'with a database' : 'without a database';
   if (db) {
     window.settings = db.doc('settings/main');
@@ -74,16 +74,16 @@ describe('what a page saves in its database', { skip: skip() }, () => {
     const tmp = tmpDir('page-capabilities');
     const workspace = path.join(tmp, 'workspace');
     fs.mkdirSync(workspace, { recursive: true });
-    for (const name of ['OPEN_ARTIFACTS_EXTRA_TYPES', 'OPEN_ARTIFACTS_SHELL_DIR', 'OPEN_ARTIFACTS_HOME_DIR', 'OPEN_ARTIFACTS_REMOTE', 'OPEN_ARTIFACTS_REMOTE_TOKEN', 'OPEN_ARTIFACTS_HARNESS', 'OPEN_ARTIFACTS_SESSION']) delete process.env[name];
+    for (const name of ['OPEN_HANDOFF_EXTRA_TYPES', 'OPEN_HANDOFF_SHELL_DIR', 'OPEN_HANDOFF_HOME_DIR', 'OPEN_HANDOFF_REMOTE', 'OPEN_HANDOFF_REMOTE_TOKEN', 'OPEN_HANDOFF_HARNESS', 'OPEN_HANDOFF_SESSION']) delete process.env[name];
     Object.assign(process.env, {
-      OPEN_ARTIFACTS_HOME: path.join(tmp, 'home'),
-      OPEN_ARTIFACTS_USER_TYPES: path.join(tmp, 'types'),
-      OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmp, 'servers'),
+      OPEN_HANDOFF_HOME: path.join(tmp, 'home'),
+      OPEN_HANDOFF_USER_TYPES: path.join(tmp, 'types'),
+      OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmp, 'servers'),
     });
     const { startDaemon } = await import('../packages/daemon/src/daemon.ts');
     ctx.daemon = await startDaemon({ port: await freePort(), idleMs: 0, quiet: true, browse: null });
     ctx.caller = { harness: 'dsh', session: 'e2e-page-capabilities', workspace };
-    const made = await tool('Artifact', { action: 'publish', type_url: 'open-artifacts://type/page', title: 'Settings', capabilities: { db: true }, open: 'never' });
+    const made = await tool('Artifact', { action: 'publish', type_url: 'open-handoff://type/page', title: 'Settings', capabilities: { db: true }, open: 'never' });
     ctx.url = made.url;
     ctx.root = made.root;
     await tool('Artifact', { action: 'publish', url: made.url, files: { 'index.html': PAGE } });

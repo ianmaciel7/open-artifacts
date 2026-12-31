@@ -3,7 +3,7 @@ import { Users } from 'lucide-react';
 import type { PeerOfRoom, SheetsHost } from '../host/sheets-host.ts';
 import { Popover } from '../kit/popover.tsx';
 import type { FrameChrome } from './frame-chrome.ts';
-import { uiFormat, uiLocale, uiText } from '@openartifactsai/ui/language';
+import { uiFormat, uiLocale, uiText } from '@openhandoff/ui/language';
 
 function following(peer?: PeerOfRoom): string | undefined {
   return (peer?.presence.follow as { of?: string } | null)?.of;

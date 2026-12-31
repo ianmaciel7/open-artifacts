@@ -1,6 +1,6 @@
 /** A drawn diagram as a PNG, at twice its own size and on the ground it lies on: copied, or offered as a file. */
-import { toast } from '@openartifactsai/ui';
-import { uiText } from '@openartifactsai/ui/language';
+import { toast } from '@openhandoff/ui';
+import { uiText } from '@openhandoff/ui/language';
 import { copyPng, savePicture } from '../visuals/picture.ts';
 import { diagramPng } from './diagram-png.ts';
 

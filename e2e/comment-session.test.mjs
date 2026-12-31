@@ -25,7 +25,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { after, afterEach, before, describe, it } from 'node:test';
-import { createHarness } from '@openartifactsai/harness-kit';
+import { createHarness } from '@openhandoff/harness-kit';
 import { findChrome, launch, screenshots } from './lib/browser.mjs';
 import { freePort } from './lib/docs-rig.mjs';
 import { CARET_SET } from './lib/editor.mjs';
@@ -83,7 +83,7 @@ describe('choosing who gets a comment', { skip: skip() }, () => {
       const r = el.getBoundingClientRect();
       return [r.x + r.width / 2, r.y + r.height / 2];
     })()`);
-    const frame = await page.evaluate(`(() => { const r = document.querySelector('iframe[name="open-artifacts-shell"]').getBoundingClientRect(); return [r.x, r.y]; })()`);
+    const frame = await page.evaluate(`(() => { const r = document.querySelector('iframe[name="open-handoff-shell"]').getBoundingClientRect(); return [r.x, r.y]; })()`);
     return at && [at[0] + frame[0], at[1] + frame[1]];
   };
   const press = async (selector, what = selector) => {
@@ -154,15 +154,15 @@ describe('choosing who gets a comment', { skip: skip() }, () => {
     for (const dir of [ctx.home, ctx.work]) fs.mkdirSync(dir, { recursive: true });
     const opener = path.join(tmp, 'opener.sh');
     fs.writeFileSync(opener, `#!/bin/sh\nprintf '%s\\n' "$1" >> "${ctx.opened}"\n`, { mode: 0o755 });
-    for (const name of ['OPEN_ARTIFACTS_EXTRA_TYPES', 'OPEN_ARTIFACTS_SHELL_DIR', 'OPEN_ARTIFACTS_HOME_DIR', 'OPEN_ARTIFACTS_REMOTE', 'OPEN_ARTIFACTS_REMOTE_TOKEN', 'OPEN_ARTIFACTS_HARNESS', 'OPEN_ARTIFACTS_SESSION', 'OPEN_ARTIFACTS_TRUST_PROJECTS']) delete process.env[name];
+    for (const name of ['OPEN_HANDOFF_EXTRA_TYPES', 'OPEN_HANDOFF_SHELL_DIR', 'OPEN_HANDOFF_HOME_DIR', 'OPEN_HANDOFF_REMOTE', 'OPEN_HANDOFF_REMOTE_TOKEN', 'OPEN_HANDOFF_HARNESS', 'OPEN_HANDOFF_SESSION', 'OPEN_HANDOFF_TRUST_PROJECTS']) delete process.env[name];
     const port = await freePort();
     Object.assign(process.env, {
-      OPEN_ARTIFACTS_HOME: ctx.home,
-      OPEN_ARTIFACTS_USER_TYPES: path.join(tmp, 'types'),
-      OPEN_ARTIFACTS_INSTALLED_TYPES: path.join(tmp, 'installed-types'),
-      OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmp, 'servers'),
-      OPEN_ARTIFACTS_PORT: String(port),
-      OPEN_ARTIFACTS_APP_LINKS: opener,
+      OPEN_HANDOFF_HOME: ctx.home,
+      OPEN_HANDOFF_USER_TYPES: path.join(tmp, 'types'),
+      OPEN_HANDOFF_INSTALLED_TYPES: path.join(tmp, 'installed-types'),
+      OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmp, 'servers'),
+      OPEN_HANDOFF_PORT: String(port),
+      OPEN_HANDOFF_APP_LINKS: opener,
     });
     const { startDaemon } = await import('../packages/daemon/src/daemon.ts');
     ctx.daemon = await startDaemon({ port, idleMs: 0, quiet: true, browse: null });
@@ -212,7 +212,7 @@ describe('choosing who gets a comment', { skip: skip() }, () => {
   const artifact = async (type, write) => {
     const folder = path.join(ctx.work, `${type}-${++made}`);
     await write(folder);
-    const said = JSON.stringify(await call({ action: 'adopt', folder, type_url: `open-artifacts://type/${type}`, title: `${type} ${made}` }));
+    const said = JSON.stringify(await call({ action: 'adopt', folder, type_url: `open-handoff://type/${type}`, title: `${type} ${made}` }));
     const id = /art_[0-9a-z]+/.exec(said)?.[0];
     assert.ok(id, said);
     assert.equal(ownerOf(id), 'ada-app:ada-1');
@@ -237,7 +237,7 @@ describe('choosing who gets a comment', { skip: skip() }, () => {
 
   const KINDS = [
     { type: 'docs', make: doc, ready: '.ProseMirror p', begin: () => begin.docs() },
-    { type: 'slides', make: deck, ready: '[data-open-artifacts-mode="edit"] h1', begin: () => begin.pinned('[data-open-artifacts-mode="edit"] h1') },
+    { type: 'slides', make: deck, ready: '[data-open-handoff-mode="edit"] h1', begin: () => begin.pinned('[data-open-handoff-mode="edit"] h1') },
     { type: 'page', make: site, ready: 'h1', begin: () => begin.pinned('h1') },
   ];
   for (const kind of KINDS) {
@@ -298,7 +298,7 @@ describe('choosing who gets a comment', { skip: skip() }, () => {
   for (const kind of KINDS.filter(k => k.type !== 'docs')) {
     it(`${kind.type}: a comment nobody sent is answered and closed once the person asks for it in the chat`, T, async () => {
       const id = await kind.make();
-      const url = `open-artifacts://artifact/${id}`;
+      const url = `open-handoff://artifact/${id}`;
       const comments = args => ctx.ada.call('ArtifactComments', { url, ...args }, { session: 'ada-1', workspace: ctx.work });
       const stored = () => {
         try {
@@ -417,7 +417,7 @@ describe('choosing who gets a comment', { skip: skip() }, () => {
     assert.equal(ctx.woken.filter(w => w.text.includes('Add the winter times')).length, 0, 'the session before got it');
     // The app's new session takes it over, as the message tells it to.
     await ctx.ada.attach({ session: 'desk-1', workspace: ctx.work, title: 'From the message', status: 'idle' });
-    const taken = await call({ action: 'adopt', url: `open-artifacts://artifact/${id}` }, 'desk-1');
+    const taken = await call({ action: 'adopt', url: `open-handoff://artifact/${id}` }, 'desk-1');
     // The editor asks for the agent's status every few seconds: meanwhile its thread does not say that nobody has it.
     for (const until = Date.now() + 4000; Date.now() < until; await sleep(100)) {
       assert.equal(await says('No session owns this'), false, 'the thread says that no session has it, after one took it over');

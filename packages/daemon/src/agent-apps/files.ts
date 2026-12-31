@@ -6,20 +6,19 @@
 
 import { existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, renameSync, rmdirSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, relative } from 'node:path';
-import { renderSkill } from '@openartifactsai/protocol';
+import { renderSkill } from '@openhandoff/protocol';
 import { fitPluginSkill } from '../plugin-skill.ts';
 import type { AgentsContext } from './context.ts';
 import { yamlScalar } from './yaml.ts';
 
-/** The skill folder's entries a plugin and a whole skill copy carry (`skills/open-artifacts/` in a plugin). */
+/** The skill folder's entries a plugin and a whole skill copy carry (`skills/open-handoff/` in a plugin). */
 export const SKILL_ENTRIES = ['SKILL.md', 'reference', 'scripts', 'vendor'] as const;
 
-/** The plugin's name, and its name before 0.23. */
-export const PLUGIN_NAME = 'open-artifacts';
-export const LEGACY_NAME = 'open-artifact';
+/** The plugin's name. */
+export const PLUGIN_NAME = 'open-handoff';
 
 /**
- * Where a plugin carries the skill, inside the plugin folder: `skills/open-artifacts/`, unless its app's driver says
+ * Where a plugin carries the skill, inside the plugin folder: `skills/open-handoff/`, unless its app's driver says
  * otherwise (`AgentDriver.skillAt`; `.`, the plugin's root, for WorkBuddy).
  */
 export const PLUGIN_SKILL = join('skills', PLUGIN_NAME);
@@ -112,19 +111,17 @@ export interface PluginFolder {
   name: string | null;
   /** The manifest's `version`. */
   version: string | null;
-  /** The version its skill's `vendor/runtime.json` says (the skill where the plugin carries it; `skills/open-artifact` of an old one). */
+  /** The version its skill's `vendor/runtime.json` says (the skill where the plugin carries it). */
   runtime: string | null;
   /** Whether the manifest could be read. */
   readable: boolean;
 }
 
 /**
- * The version a plugin folder's skill says: `vendor/runtime.json` of the skill at `skillAt` (inside the folder), or, for
- * a plugin that carries it in `skills/`, of the old `skills/open-artifact`.
+ * The version a plugin folder's skill says: `vendor/runtime.json` of the skill at `skillAt` (inside the folder).
  */
 export function runtimeVersionOf(dir: string, skillAt: string = PLUGIN_SKILL): string | null {
-  const runtimeOf = (skill: string): string | null => text(record(readJsonFile(join(dir, skill, 'vendor', 'runtime.json')))?.version);
-  return runtimeOf(skillAt) ?? (skillAt === PLUGIN_SKILL ? runtimeOf(join('skills', LEGACY_NAME)) : null);
+  return text(record(readJsonFile(join(dir, skillAt, 'vendor', 'runtime.json')))?.version);
 }
 
 /** Reads a plugin folder: its manifest (`manifest`, relative) and the runtime version of its skill (at `skillAt`). */
@@ -334,9 +331,9 @@ export function wrappersOf(ctx: AgentsContext): string | null {
 
 /**
  * Assembles a whole plugin at `dest` (which must not exist): the app's wrapper, then the runtime folder's skill
- * entries at `skillAt` (`skills/open-artifacts/`, or `.`: beside the wrapper's files, none of which they may replace).
+ * entries at `skillAt` (`skills/open-handoff/`, or `.`: beside the wrapper's files, none of which they may replace).
  * The same, byte for byte, as `dist/plugins/<wrapper>/` of the build it came from.
- * A wrapper that carries a skill of its own (`skills/open-artifacts/SKILL.md`: Doubao Work's light skill) is whole
+ * A wrapper that carries a skill of its own (`skills/open-handoff/SKILL.md`: Doubao Work's light skill) is whole
  * already: the skill is not added.
  */
 export async function assemblePlugin(ctx: AgentsContext, wrapper: string, dest: string, skillAt: string = PLUGIN_SKILL): Promise<void> {

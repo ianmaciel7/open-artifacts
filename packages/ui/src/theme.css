@@ -1,6 +1,6 @@
 /*
- * Open Artifacts UI tokens for Tailwind CSS v4: the `dark` variant and the semantic names the components use
- * (`bg-surface`, `text-fg-muted`, `border-line`…), each read from an `--open-artifacts-*` variable.
+ * Open Handoff UI tokens for Tailwind CSS v4: the `dark` variant and the semantic names the components use
+ * (`bg-surface`, `text-fg-muted`, `border-line`…), each read from an `--open-handoff-*` variable.
  *
  * `styles.css` imports it with Tailwind and gives the variables their light and dark values. An app with styles of
  * its own that only builds the utilities the kit's components use imports this file instead and sets the variables
@@ -12,23 +12,23 @@
   --font-sans: "Inter Variable", "Inter", "Inter Fallback", "OA CJK Sans", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, "OA CJK Sans", "PingFang SC", "Microsoft YaHei", monospace;
 
-  --color-canvas: var(--open-artifacts-canvas);
-  --color-surface: var(--open-artifacts-surface);
-  --color-surface-2: var(--open-artifacts-surface-2);
-  --color-hover: var(--open-artifacts-hover);
-  --color-line: var(--open-artifacts-line);
-  --color-line-strong: var(--open-artifacts-line-strong);
-  --color-fg: var(--open-artifacts-fg);
-  --color-fg-muted: var(--open-artifacts-fg-muted);
-  --color-fg-subtle: var(--open-artifacts-fg-subtle);
-  --color-accent: var(--open-artifacts-accent);
-  --color-accent-fg: var(--open-artifacts-accent-fg);
-  --color-accent-soft: var(--open-artifacts-accent-soft);
-  --color-danger: var(--open-artifacts-danger);
-  --color-warning: var(--open-artifacts-warning);
-  --color-success: var(--open-artifacts-success);
-  --color-select: var(--open-artifacts-select);
+  --color-canvas: var(--open-handoff-canvas);
+  --color-surface: var(--open-handoff-surface);
+  --color-surface-2: var(--open-handoff-surface-2);
+  --color-hover: var(--open-handoff-hover);
+  --color-line: var(--open-handoff-line);
+  --color-line-strong: var(--open-handoff-line-strong);
+  --color-fg: var(--open-handoff-fg);
+  --color-fg-muted: var(--open-handoff-fg-muted);
+  --color-fg-subtle: var(--open-handoff-fg-subtle);
+  --color-accent: var(--open-handoff-accent);
+  --color-accent-fg: var(--open-handoff-accent-fg);
+  --color-accent-soft: var(--open-handoff-accent-soft);
+  --color-danger: var(--open-handoff-danger);
+  --color-warning: var(--open-handoff-warning);
+  --color-success: var(--open-handoff-success);
+  --color-select: var(--open-handoff-select);
 
   --radius-control: 6px;
-  --shadow-popup: 0 8px 24px -6px rgb(0 0 0 / 0.18), 0 0 0 1px var(--open-artifacts-line);
+  --shadow-popup: 0 8px 24px -6px rgb(0 0 0 / 0.18), 0 0 0 1px var(--open-handoff-line);
 }

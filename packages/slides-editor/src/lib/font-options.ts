@@ -4,7 +4,7 @@
  * family may stand under more than one heading.
  */
 
-import { faceKey, formatFamilies, type DeckFace } from '@openartifactsai/slides-core';
+import { faceKey, formatFamilies, type DeckFace } from '@openhandoff/slides-core';
 import { uiText } from '../i18n/locale.ts';
 import { FACE_LIMIT_REASON } from './font-words.ts';
 import { faceNamed, faceStack, firstFamily, GENERIC_CHOICES, googleFace, googleFont, GOOGLE_FONTS, WEB_SAFE_FONTS, webSafeFont, type Generic } from './fonts.ts';

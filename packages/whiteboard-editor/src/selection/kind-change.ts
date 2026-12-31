@@ -18,7 +18,7 @@ import {
   type ShapeElement,
   type ShapeKind,
   type TextElement,
-} from '@openartifactsai/whiteboard-core';
+} from '@openhandoff/whiteboard-core';
 
 /** A block kind: a shape kind, or plain text. */
 export type BlockKind = ShapeKind | 'text';

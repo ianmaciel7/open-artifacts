@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { normalizeCanvas } from '@openartifactsai/design-core';
-import type { JsonObject } from '@openartifactsai/motion-core';
-import type { DocumentMap } from '@openartifactsai/whiteboard-core';
+import { normalizeCanvas } from '@openhandoff/design-core';
+import type { JsonObject } from '@openhandoff/motion-core';
+import type { DocumentMap } from '@openhandoff/whiteboard-core';
 import { designPages, docPages, motionPages, placeAt, sheetPages, whiteboardPages } from '../src/preview-pages.ts';
 
 test('a design pages through its whole canvas, then every framed artboard by page and in reading order', () => {

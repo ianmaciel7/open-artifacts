@@ -13,9 +13,9 @@
  */
 
 import { uiText } from '../i18n/locale.ts';
-import { assertMayExport, DOWNLOADS_WITHHELD_MESSAGE, deliveryNote, handOverExport, saveExport, typingIn, useExportNotes, type SavedFile, type SaveRefusal } from '@openartifactsai/editor-kit';
-import { toast } from '@openartifactsai/ui';
-import { PAGE_CARD_TOP_LEVEL, boardPages, pageAtAddress, hasFlowingArrow, pageAncestors, pageContent, pagePicture, type BoardElement, type ColorScheme, type PageId } from '@openartifactsai/whiteboard-core';
+import { assertMayExport, DOWNLOADS_WITHHELD_MESSAGE, deliveryNote, handOverExport, saveExport, typingIn, useExportNotes, type SavedFile, type SaveRefusal } from '@openhandoff/editor-kit';
+import { toast } from '@openhandoff/ui';
+import { PAGE_CARD_TOP_LEVEL, boardPages, pageAtAddress, hasFlowingArrow, pageAncestors, pageContent, pagePicture, type BoardElement, type ColorScheme, type PageId } from '@openhandoff/whiteboard-core';
 import { boardPngFilename, EXPORT_MAX_PX, exportFrameFor } from '../export/frame.ts';
 import type { PageCardFace } from '../export/paint.ts';
 import { exportBoardFile, type BoardFileDownload } from '../export/board-file.ts';

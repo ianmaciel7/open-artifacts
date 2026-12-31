@@ -1,4 +1,4 @@
-import { occurrences } from '@openartifactsai/editor-kit';
+import { occurrences } from '@openhandoff/editor-kit';
 
 export type SpaceMode = 'normal' | 'pre-line' | 'pre';
 

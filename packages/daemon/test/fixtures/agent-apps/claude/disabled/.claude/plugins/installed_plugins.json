@@ -1,10 +1,10 @@
 {
   "version": 2,
   "plugins": {
-    "open-artifacts@open-artifacts": [
+    "open-handoff@open-handoff": [
       {
         "scope": "user",
-        "installPath": "<HOME>/.claude/plugins/cache/open-artifacts/open-artifacts/0.25.0",
+        "installPath": "<HOME>/.claude/plugins/cache/open-handoff/open-handoff/0.25.0",
         "version": "0.25.0",
         "installedAt": "2026-12-06T04:41:50.598Z",
         "lastUpdated": "2026-12-06T04:41:50.598Z"

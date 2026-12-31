@@ -20,8 +20,8 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
-import type { StoreTidyResult } from '@openartifactsai/protocol';
-import { WorkspaceDirectory } from '@openartifactsai/protocol/workspace-files';
+import type { StoreTidyResult } from '@openhandoff/protocol';
+import { WorkspaceDirectory } from '@openhandoff/protocol/workspace-files';
 import { type DocVisual, drawingIds, keptDrawings, publishedAt, restoredDrawings } from './visuals.ts';
 import { DRAWINGS_DIR, joinDrawings, keptIn, partDrawings, SWEEP_EVERY_MS, TIDY_BUDGET_MS, TIDY_EVERY_MS, TIDY_FILE, type TidyNote, UNUSED_DIR, unusedDrawings } from './kept.ts';
 import { writeAtomic } from '../write-atomic.ts';
@@ -43,19 +43,19 @@ import {
   isText,
   newBlock,
   recordWrite,
-} from '@openartifactsai/docs-core';
+} from '@openhandoff/docs-core';
 
 export const MANIFEST_FILE = 'doc.json';
 export const TABS_DIR = 'tabs';
 export const SESSIONS_FILE = '.sessions.json';
 const PEOPLE_FILE = '.people.json';
 export const DOC_DIR = 'doc';
-export const DOC_FORMAT = 'open-artifacts-docs';
+export const DOC_FORMAT = 'open-handoff-docs';
 /**
  * {@link DOC_FORMAT} before the rename: every doc made by 0.22 or earlier says this. It is the same format: read as a
  * doc, and kept as it is when the manifest is written back, so an older version still opens the doc.
  */
-export const LEGACY_DOC_FORMAT = 'open-artifact-docs';
+export const LEGACY_DOC_FORMAT = 'open-handoff-docs';
 /** True for a docs manifest's `format`, in either spelling. */
 export const isDocFormat = (format: unknown): format is Manifest['format'] => format === DOC_FORMAT || format === LEGACY_DOC_FORMAT;
 

@@ -1,7 +1,7 @@
 import { useState, type ReactElement } from 'react';
 import { create } from 'zustand';
-import { Button, Dialog, isComposingKey } from '@openartifactsai/ui';
-import { MAX_CHAPTER_LABEL_CHARS } from '@openartifactsai/motion-core';
+import { Button, Dialog, isComposingKey } from '@openhandoff/ui';
+import { MAX_CHAPTER_LABEL_CHARS } from '@openhandoff/motion-core';
 import { renameVersion } from './actions.ts';
 import * as words from './words.ts';
 

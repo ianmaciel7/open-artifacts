@@ -7,14 +7,14 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { FolderView, HomeBoot, ShellBoot } from '@openartifactsai/protocol';
+import type { FolderView, HomeBoot, ShellBoot } from '@openhandoff/protocol';
 import { SIGN_IN_PATH } from '../src/core/auth/routes.ts';
 import { bootOf, makeApp, type TestApp } from './app-fixture.ts';
 
 type Answer = { status: number; body: Record<string, unknown> };
 
 async function call(app: TestApp, route: string, cookie: string | undefined, body?: unknown): Promise<Answer> {
-  const response = await app.fetch(`/api/open-artifacts.${route}`, { ...(cookie ? { cookie } : {}), ...(body === undefined ? {} : { body }) });
+  const response = await app.fetch(`/api/open-handoff.${route}`, { ...(cookie ? { cookie } : {}), ...(body === undefined ? {} : { body }) });
   return { status: response.status, body: (await response.json()) as Record<string, unknown> };
 }
 
@@ -121,7 +121,7 @@ test('allowing a portal to frame one artifact never exposes a folder or its read
   t.after(() => app.close());
   const { ada, box, alpha } = await setUp(app);
   // Asked for as an embed too: only an artifact's own Shell (`/a/<id>`) is ever shown inside another's page.
-  for (const path of [`/f/${box.id}`, `/f/${box.id}/${alpha.id}`, `/f/${box.id}/${alpha.id}?open_artifacts_embed=1`]) {
+  for (const path of [`/f/${box.id}`, `/f/${box.id}/${alpha.id}`, `/f/${box.id}/${alpha.id}?open_handoff_embed=1`]) {
     const res = await app.fetch(path, { cookie: ada.cookie });
     assert.equal(res.status, 200);
     assert.match(res.headers.get('content-security-policy') ?? '', /frame-ancestors 'none'/);
@@ -181,7 +181,7 @@ test('/f/<id>: the library page without a home, the home page with one, and ?lis
     const library = async (path: string): Promise<HomeBoot> => {
       const response = await app.fetch(path, { cookie: ada.cookie });
       assert.equal(response.status, 200, path);
-      return bootOf(await response.text(), '__OPEN_ARTIFACTS_HOME__') as HomeBoot;
+      return bootOf(await response.text(), '__OPEN_HANDOFF_HOME__') as HomeBoot;
     };
     assert.deepEqual((await library(`/f/${box.id}`)).folderPage, { id: box.id });
 
@@ -244,7 +244,7 @@ test('the home page goes back to none when its artifact moves out, goes to the t
     assert.equal(await home(), null, 'to the trash');
     // The page then answers as one without a home.
     const page = await app.fetch(`/f/${box.id}`, { cookie: ada.cookie });
-    assert.ok(bootOf(await page.text(), '__OPEN_ARTIFACTS_HOME__'));
+    assert.ok(bootOf(await page.text(), '__OPEN_HANDOFF_HOME__'));
 
     const other = await app.artifact(ada.user, { title: 'Other' });
     await file(app, ada.cookie, other.id, inner.id);

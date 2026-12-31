@@ -6,9 +6,9 @@
  */
 
 import { videoFlags } from '../host/flags.ts';
-import { announce } from '@openartifactsai/editor-kit';
-import type { DocumentValue } from '@openartifactsai/live-store';
-import { toast } from '@openartifactsai/ui';
+import { announce } from '@openhandoff/editor-kit';
+import type { DocumentValue } from '@openhandoff/live-store';
+import { toast } from '@openhandoff/ui';
 import {
   SCENES_MODULE,
   RECUT_MODULE,
@@ -27,7 +27,7 @@ import {
   partSceneId,
   type ClockPart,
   type SceneMove,
-} from '@openartifactsai/motion-core';
+} from '@openhandoff/motion-core';
 import { moduleDocuments, writeStep } from '../clips/edits.ts';
 import { seekTo } from '../engine/actions.ts';
 import { filmEngine } from '../engine/engine-context.ts';

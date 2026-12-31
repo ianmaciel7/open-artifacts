@@ -6,12 +6,12 @@
  * leave suggested words where they are and take the rest. What a copy held is remembered, so pasting it back over the
  * same suggestion, or after a suggestion in it has been decided, is refused.
  */
-import { uiText } from '@openartifactsai/ui/language';
+import { uiText } from '@openhandoff/ui/language';
 import { Fragment, type Mark, type Node as PMNode, Slice } from 'prosemirror-model';
 import { type EditorState, Plugin, TextSelection, type Transaction } from 'prosemirror-state';
 import { dropPoint } from 'prosemirror-transform';
 import type { EditorView } from 'prosemirror-view';
-import { announce } from '@openartifactsai/editor-kit';
+import { announce } from '@openhandoff/editor-kit';
 import { isSuggestionMark } from '../editor/schema.ts';
 import { suggestingNow } from './mode.ts';
 import { showNotice } from './store.ts';

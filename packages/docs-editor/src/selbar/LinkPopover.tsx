@@ -1,8 +1,8 @@
 /** The link box over a link or a selection: a card with the link's address and actions, or the fields to edit it. */
-import { announce } from '@openartifactsai/editor-kit';
-import { Card, ChromeDivider, ToolButton, TipGroup } from '@openartifactsai/editor-kit/react';
+import { announce } from '@openhandoff/editor-kit';
+import { Card, ChromeDivider, ToolButton, TipGroup } from '@openhandoff/editor-kit/react';
 import { ArrowRight, Copy, ExternalLink, Hash, Pencil, Tag, Unlink } from 'lucide-react';
-import { uiText } from '@openartifactsai/ui/language';
+import { uiText } from '@openhandoff/ui/language';
 import type { EditorView } from 'prosemirror-view';
 import { type KeyboardEvent as ReactKeyboardEvent, type ReactNode, useEffect, useMemo, useRef } from 'react';
 import { useDocs } from '../app/store.ts';

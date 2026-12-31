@@ -18,7 +18,7 @@
 
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { Menu as BaseMenu } from '@base-ui/react/menu';
-import { usePopupBackRef } from '@openartifactsai/ui';
+import { usePopupBackRef } from '@openhandoff/ui';
 import {
   GROUPING_REFUSALS,
   MAX_PAGES,
@@ -37,7 +37,7 @@ import {
   type BoardContent,
   type ElementId,
   type TableAxis,
-} from '@openartifactsai/whiteboard-core';
+} from '@openhandoff/whiteboard-core';
 import { useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { surfaceRef } from '../canvas/BoardSurface.tsx';

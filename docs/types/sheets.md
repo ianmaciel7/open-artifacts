@@ -16,7 +16,7 @@
 - **Charts & interactive panels**: Embed charts drawn directly from cell ranges, plus custom **interactive panels** (sliders, buttons, and inputs on their own tab wired to live assumption cells and formulas). Copy a selected chart (⌘C, Ctrl+C, or **Copy** in its menu) and pasting into the Sheet pastes the chart, while pasting into another app gives its picture: on white in the light colours, at twice the size on screen, with the longest side at most 4096 px.
 - **Real-time collaboration & history**: Live cursors, cell/range-anchored comments, full version history, and per-cell edit history.
 - **Connected tables**: A tab whose rows come from a connector call the agent makes. The owner's **Refresh** (or **Load data** before the first rows) asks the agent, which makes the call with its own tool and hands the records back with `refresh`, or says why there are none; the table's bar shows that reason. The first refresh of a call asks the owner to confirm. While the agent works on a refresh, another press is turned away for up to a minute; if the agent ends without records or a reason, the owner can press again after that.
-- **Your AI model in the editor**: With a model source set up on this computer, the owner's sheet can ask it: **Suggest tools** in the right-click menu for editable cells, and features such as formulas, conditional formatting rules and charts from words, and version summaries. The first ask opens Open Artifacts' consent dialog, where you pick a source and allow the sheet (exporting an `.xlsx` with charts, whose descriptions the model writes, asks there too, without calling a model); summaries and other asks made in the background wait until the sheet is allowed and never open the dialog themselves. The Shell's AI badge counts the calls. These features are hidden where no model is to be had: for guests, on a site set to `OA_SAMPLE=off`, and with an older Open Artifacts. On a site they use your own key, added in the same dialog and kept in your browser ([Hosting](../hosting.md#pages-and-editors-that-ask-a-model)).
+- **Your AI model in the editor**: With a model source set up on this computer, the owner's sheet can ask it: **Suggest tools** in the right-click menu for editable cells, and features such as formulas, conditional formatting rules and charts from words, and version summaries. The first ask opens Open Handoff' consent dialog, where you pick a source and allow the sheet (exporting an `.xlsx` with charts, whose descriptions the model writes, asks there too, without calling a model); summaries and other asks made in the background wait until the sheet is allowed and never open the dialog themselves. The Shell's AI badge counts the calls. These features are hidden where no model is to be had: for guests, on a site set to `OA_SAMPLE=off`, and with an older Open Handoff. On a site they use your own key, added in the same dialog and kept in your browser ([Hosting](../hosting.md#pages-and-editors-that-ask-a-model)).
 - **Imports & exports**: Import **CSV** files; export to **Excel (`.xlsx`)** or **CSV** (per worksheet) from **Share → Export** or CLI, plus portable `.zip` archives.
 
 ## How to use (for users)
@@ -27,9 +27,9 @@ contents stay out of this request. Click a suggestion or press Enter on the high
 
 ### Create a spreadsheet
 ```text
-/open-artifacts sheets a monthly household budget with categories, actual vs plan, and totals
-/open-artifacts sheets a SaaS 12-month financial model with interactive pricing & churn sliders
-/open-artifacts sheets a hiring tracker with status dropdowns, checkboxes, and conditional formatting
+/open-handoff sheets a monthly household budget with categories, actual vs plan, and totals
+/open-handoff sheets a SaaS 12-month financial model with interactive pricing & churn sliders
+/open-handoff sheets a hiring tracker with status dropdowns, checkboxes, and conditional formatting
 ```
 
 Or start with no agent: on the home page, pick **Sheets** in the **New** menu (rename it later from its card). A blank sheet opens in its editor and you type in the cells yourself. What you **Send to agent** waits until a session takes the sheet.
@@ -46,20 +46,20 @@ Or start with no agent: on the home page, pick **Sheets** in the **New** menu (r
 
 ## How to use (for agents)
 
-- **Type ID**: `sheets` (`type_url: "open-artifacts://type/sheets"`)
+- **Type ID**: `sheets` (`type_url: "open-handoff://type/sheets"`)
 - **Storage model**: Structured operational workbook under `<root>/sheet/` (`sheet/sheet.json` + `sheet/edits.jsonl`). **Never edit these files directly**—always use the `read`, `update`, `refresh`, `batch`, and `widget` actions.
 
 ### Workflow & commands
 
 | Task | Under daemon (MCP tools) | Standalone CLI (`artifact-types/sheets/scripts/cli.mjs`) |
 | --- | --- | --- |
-| Create | `Artifact {action: "publish", type_url: "open-artifacts://type/sheets", title, open: "after_first_write"}` | `open-artifacts open <root> --type sheets --title "<title>" --json` |
-| Read workbook / cells | `Artifact {action: "call", url, name: "read", args: {payload: {kind: "readSheets" \| "readCells" \| ...}}}` | `open-artifacts read <root> '<payload>'` |
-| Apply edits | `Artifact {action: "call", url, name: "update", args: {payload: {kind: "applyEdits", base: <rev>, edits: [...]}}}` | `open-artifacts update <root> '<payload>'` |
-| Add chart / interactive | `Artifact {action: "call", url, name: "batch", args: {calls: [...]}}` | `open-artifacts batch <root> <file>` |
-| Inspect selection | `Artifact {action: "call", url, name: "context"}` | `open-artifacts context <root> [--json]` |
-| Export XLSX / CSV | `Artifact {action: "call", url, name: "export", args: {file?: "<abs path>"}}` | `open-artifacts export <root> [file.xlsx \| --csv --sheet <name>]` |
-| Refresh a connected table | `Artifact {action: "call", url, name: "refresh", args: {payload: {sheet, callDigest, records} \| {sheet, callDigest, failed: {why}}}}` | `open-artifacts refresh <root> '<payload>'` |
+| Create | `Artifact {action: "publish", type_url: "open-handoff://type/sheets", title, open: "after_first_write"}` | `open-handoff open <root> --type sheets --title "<title>" --json` |
+| Read workbook / cells | `Artifact {action: "call", url, name: "read", args: {payload: {kind: "readSheets" \| "readCells" \| ...}}}` | `open-handoff read <root> '<payload>'` |
+| Apply edits | `Artifact {action: "call", url, name: "update", args: {payload: {kind: "applyEdits", base: <rev>, edits: [...]}}}` | `open-handoff update <root> '<payload>'` |
+| Add chart / interactive | `Artifact {action: "call", url, name: "batch", args: {calls: [...]}}` | `open-handoff batch <root> <file>` |
+| Inspect selection | `Artifact {action: "call", url, name: "context"}` | `open-handoff context <root> [--json]` |
+| Export XLSX / CSV | `Artifact {action: "call", url, name: "export", args: {file?: "<abs path>"}}` | `open-handoff export <root> [file.xlsx \| --csv --sheet <name>]` |
+| Refresh a connected table | `Artifact {action: "call", url, name: "refresh", args: {payload: {sheet, callDigest, records} \| {sheet, callDigest, failed: {why}}}}` | `open-handoff refresh <root> '<payload>'` |
 
 ### Key rules for agents
 1. Read `artifact-types/sheets/reference/core.md` (and `building.md` for tables, `charts.md` / `interactives.md` for visuals, `pivot-tables.md`, `defaults.md` and `pointing.md` for pivots, model inputs and tracing) before your first write.

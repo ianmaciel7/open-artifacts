@@ -8,7 +8,7 @@
  */
 
 import { create } from 'zustand';
-import { announce } from '@openartifactsai/editor-kit';
+import { announce } from '@openhandoff/editor-kit';
 import { toggleVersionHistory, useVersionHistory } from '../history/store.ts';
 import { useShown } from '../state/shown.ts';
 import { closeSources, openSources, useSourcesUi } from '../state/sources-ui.ts';
@@ -50,9 +50,9 @@ export const PANEL_MAX_WIDTH = 720;
 export const PANEL_DEFAULT_WIDTH = 380;
 /** The page keeps at least this much room beside the panel. */
 export const PAGE_MIN_WIDTH = 320;
-const WIDTH_KEY = 'open-artifacts:data:panel-width';
+const WIDTH_KEY = 'open-handoff:data:panel-width';
 /** The viewer's own width: the last one dragged to that is none of the other stops. */
-const OWN_WIDTH_KEY = 'open-artifacts:data:panel-width-own';
+const OWN_WIDTH_KEY = 'open-handoff:data:panel-width-own';
 /** A press on the resize handle that moves less than this (px) along it is a click; past it, a drag. */
 export const RESIZE_DRAG_PX = 3;
 /** A click may drift this far (px) across the handle. */
@@ -94,8 +94,8 @@ export const SHEET_MIN_HEIGHT = 160;
 const SHEET_HOME_HEIGHT = 384;
 /** The sheet's height before the viewer changes it. */
 export const SHEET_HOME_CSS = `min(50dvh, ${SHEET_HOME_HEIGHT}px)`;
-const SHEET_HEIGHT_KEY = 'open-artifacts:data:sheet-height';
-const SHEET_OWN_KEY = 'open-artifacts:data:sheet-height-own';
+const SHEET_HEIGHT_KEY = 'open-handoff:data:sheet-height';
+const SHEET_OWN_KEY = 'open-handoff:data:sheet-height-own';
 
 /** The heights a press on the sheet's edge steps through in a window `viewport` tall (no taller than 85% of it). */
 export function sheetStops(viewport: number): Omit<PanelStops, 'own'> {

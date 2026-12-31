@@ -1,9 +1,9 @@
 import { useMemo, useState, type ReactElement } from 'react';
 import { ChevronLeft, ChevronRight, Diamond } from 'lucide-react';
-import { announce } from '@openartifactsai/editor-kit';
-import { ToolButton } from '@openartifactsai/editor-kit/react';
-import { ScrubNumberField } from '@openartifactsai/ui';
-import { controlLabel, type ClockPart, type ControlBoard, type FilmControl } from '@openartifactsai/motion-core';
+import { announce } from '@openhandoff/editor-kit';
+import { ToolButton } from '@openhandoff/editor-kit/react';
+import { ScrubNumberField } from '@openhandoff/ui';
+import { controlLabel, type ClockPart, type ControlBoard, type FilmControl } from '@openhandoff/motion-core';
 import { uiText } from '../i18n/labels.ts';
 import { usePlayback } from '../stores/playback.ts';
 import { goToKey, moveKeys, useAxis } from './edit.ts';

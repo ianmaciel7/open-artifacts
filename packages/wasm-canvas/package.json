@@ -1,9 +1,9 @@
 {
-  "name": "@openartifactsai/wasm-canvas",
+  "name": "@openhandoff/wasm-canvas",
   "version": "0.43.2",
   "private": true,
   "type": "module",
-  "description": "crates/open-artifacts-canvas compiled to WebAssembly (generated/, built by scripts/build-wasm.mjs).",
+  "description": "crates/open-handoff-canvas compiled to WebAssembly (generated/, built by scripts/build-wasm.mjs).",
   "exports": {
     ".": "./src/index.ts"
   },

@@ -3,8 +3,8 @@
  * a suggestion of the person's holds theirs (sync/apart.ts); this browser remembers which suggestions those are, so
  * their cards show the two versions to choose from.
  */
-import { type Block, type DocState, isAtom, walk } from '@openartifactsai/docs-core';
-import { uiFormat, uiText } from '@openartifactsai/ui/language';
+import { type Block, type DocState, isAtom, walk } from '@openhandoff/docs-core';
+import { uiFormat, uiText } from '@openhandoff/ui/language';
 import { create } from 'zustand';
 import { quote, suggestionParts } from '../suggest/summary.ts';
 import type { Clash } from '../sync/apart.ts';
@@ -13,7 +13,7 @@ import type { Writer } from './writers.ts';
 /** `by`: who wrote the other version (or took the line out), when it is known. */
 export type ClashRecord = Pick<Clash, 'kind' | 'mine' | 'theirs'> & Writer;
 
-const KEY = 'open-artifacts.docs.offline-clashes';
+const KEY = 'open-handoff.docs.offline-clashes';
 const MOST = 64;
 
 function remembered(): Record<string, ClashRecord> {

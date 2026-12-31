@@ -9,11 +9,11 @@ const frameOf = (type: string | undefined, edit = false, hash = '', host = HOST)
 test('an artifact shows on the host of this page, to read unless editing was asked for and is allowed', () => {
   assert.deepEqual(frameOf('docs', false, '#part-two'), {
     href: `${HOST.origin}/a/${ID}#part-two`,
-    frame: `${HOST.origin}/a/${ID}?toolbar=0&ask=0&open_artifacts_card=read#part-two`,
+    frame: `${HOST.origin}/a/${ID}?toolbar=0&ask=0&open_handoff_card=read#part-two`,
     editable: false,
   });
-  assert.match(frameOf('docs', true)?.frame ?? '', /open_artifacts_card=edit$/);
-  assert.match(frameOf('docs', true, '', { ...HOST, editable: false })?.frame ?? '', /open_artifacts_card=read$/);
+  assert.match(frameOf('docs', true)?.frame ?? '', /open_handoff_card=edit$/);
+  assert.match(frameOf('docs', true, '', { ...HOST, editable: false })?.frame ?? '', /open_handoff_card=read$/);
 });
 
 test('asked for, editing goes by what a card of that kind changes in its original', () => {
@@ -38,7 +38,7 @@ test('a page shows where the host takes pages, saves what it saves when editing 
   const pages = { ...HOST, pages: true };
   const shown = (card: 'edit' | 'read') => ({
     href: `${HOST.origin}/a/${ID}#totals`,
-    frame: `${HOST.origin}/a/${ID}?toolbar=0&ask=0&open_artifacts_card=${card}&open_artifacts_embed=1#totals`,
+    frame: `${HOST.origin}/a/${ID}?toolbar=0&ask=0&open_handoff_card=${card}&open_handoff_embed=1#totals`,
     editable: card === 'edit',
   });
   assert.deepEqual(frameOf('page', true, '#totals', pages), shown('edit'));

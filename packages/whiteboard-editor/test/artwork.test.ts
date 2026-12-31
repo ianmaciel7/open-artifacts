@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import {
   createCommandHistory, drawingStrokeDigest, encodeReplaySamples, IDENTITY_MATRIX, svgToBase64DataUrl,
   type DrawingStroke, type ImageElement,
-} from '@openartifactsai/whiteboard-core';
+} from '@openhandoff/whiteboard-core';
 import { chooseUnderlays, crossingKeys, exportQuota, screenQuotas, type CutPath } from '../src/lib/eraser-cuts.ts';
 import { editCoordinates, eraserAimAt, drawingLayerSeats, layerThumbnailBox, layerUnders, pagePoint, strokePlacement, underlaysAt, visibleStrokes, withUnderlayHints } from '../src/lib/drawing-paint.ts';
 import { clearDrawingEdits, openPainting, paintPress, paintingElement, recolorShape, shapesToColor } from '../src/services/drawing-paint.ts';

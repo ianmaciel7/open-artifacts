@@ -2,8 +2,8 @@
  * The doc's name in the top bar, which opens the doc's menu. Rename there edits the name in place: Enter or leaving the
  * field saves, Escape gives up. Someone who may not edit sees a badge saying what they can do instead.
  */
-import { ChromeButton, Tip } from '@openartifactsai/editor-kit/react';
-import { toast, isComposingKey } from '@openartifactsai/ui';
+import { ChromeButton, Tip } from '@openhandoff/editor-kit/react';
+import { toast, isComposingKey } from '@openhandoff/ui';
 import { ChevronDown, Lock, MessageSquare } from 'lucide-react';
 import { type ReactNode, useLayoutEffect, useRef, useState } from 'react';
 import { CallDenied, docClient } from '../app/doc-client.ts';
@@ -12,7 +12,7 @@ import { heldOffline } from '../offline/held.ts';
 import { DocMenu } from './DocMenu.tsx';
 import { setTopBar, useTopBar } from './store.ts';
 import { cleanDocName } from './words.ts';
-import { uiText } from '@openartifactsai/ui/language';
+import { uiText } from '@openhandoff/ui/language';
 
 const UNTITLED = uiText('Untitled doc');
 

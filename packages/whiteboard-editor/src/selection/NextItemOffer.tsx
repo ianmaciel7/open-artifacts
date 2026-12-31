@@ -7,7 +7,7 @@
 
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { useEffect } from 'react';
-import { noteFillColor, roundedPolygonPathData, shapeFillPaint, type NextItem } from '@openartifactsai/whiteboard-core';
+import { noteFillColor, roundedPolygonPathData, shapeFillPaint, type NextItem } from '@openhandoff/whiteboard-core';
 import { paperTextColor } from '../export/look.ts';
 import { useCamera } from '../state/camera.ts';
 import { useColorScheme } from '../state/theme.ts';

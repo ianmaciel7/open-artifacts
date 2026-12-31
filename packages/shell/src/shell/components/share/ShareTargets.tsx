@@ -5,11 +5,11 @@
  * then "Add a site…" and "Manage sites".
  */
 
-import { SiteIcon } from '@openartifactsai/library-page';
-import { LOCAL_SITE, OFFICIAL_SITE, type SiteCaps } from '@openartifactsai/protocol';
+import { SiteIcon } from '@openhandoff/library-page';
+import { LOCAL_SITE, OFFICIAL_SITE, type SiteCaps } from '@openhandoff/protocol';
 import { Check, Globe, LoaderCircle, Plus, TriangleAlert } from 'lucide-react';
 import { useContext, useId, useState } from 'react';
-import { TextInput } from '@openartifactsai/ui';
+import { TextInput } from '@openhandoff/ui';
 import { t } from '../../../lib/i18n.ts';
 import { checkHostAddress, hostLabel } from '../../../lib/publish.ts';
 import { lingeringLines, type LingeringLine } from '../../../lib/share-targets.ts';

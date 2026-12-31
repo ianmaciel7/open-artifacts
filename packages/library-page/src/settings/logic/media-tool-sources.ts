@@ -18,7 +18,7 @@ import {
   type MediaToolMap,
   type MediaToolPresetInfo,
   type MediaToolsResponse,
-} from '@openartifactsai/protocol';
+} from '@openhandoff/protocol';
 import type { SettingsApi } from '../../api.ts';
 import type { SettingsKey } from '../words.ts';
 import type { MediaDraft } from './media-sources.ts';

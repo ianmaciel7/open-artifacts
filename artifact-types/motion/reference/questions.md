@@ -58,7 +58,7 @@ film wanted in several takes gets a single form, whose answer applies to all the
 
 ## The form
 
-Keep the introduction short. If a page exists, run `open-artifacts asking <root>`. Use one form with at most
+Keep the introduction short. If a page exists, run `open-handoff asking <root>`. Use one form with at most
 eight questions, fewer on a smaller card. Ask for essential scenes as part of that form when applicable.
 Omit rows the brief already answers. Give priority to the source and attachment choices in
 `reference/their-work.md`. Usually the next question should be the one only this person can answer that most
@@ -155,7 +155,7 @@ these colors and no others; then the film takes those. Four options at most, in 
 
 **Design systems.** For each new film, check once and say nothing about it, regardless of subject or how brief the
 request is, unless the person declined them: `Artifact {action: "list", type: "design-system"}` under a host,
-`open-artifacts list` standalone; empty or refused means none. Never ask about design systems in plain words: the options
+`open-handoff list` standalone; empty or refused means none. Never ask about design systems in plain words: the options
 are the offer. List the systems the person named, and after them whichever one would lead this film (their organization's
 brand system before a product's: `reference/lead-and-library.md`), then the rest in the list's order; only the list says which is a default, never a
 title. Read the colors of each system you offer, all in one go, as `reference/design-systems.md` says ("See what it

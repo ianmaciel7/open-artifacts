@@ -57,11 +57,11 @@ editorSuite({
       const root = path.join(workspace, 'book');
       copyFixture('design-system', root);
       fs.writeFileSync(path.join(root, 'project', '.draft'), 'do not export');
-      const previous = process.env.OPEN_ARTIFACTS_HOME;
-      process.env.OPEN_ARTIFACTS_HOME = path.join(workspace, 'daemon');
+      const previous = process.env.OPEN_HANDOFF_HOME;
+      process.env.OPEN_HANDOFF_HOME = path.join(workspace, 'daemon');
       t.after(() => {
-        if (previous === undefined) delete process.env.OPEN_ARTIFACTS_HOME;
-        else process.env.OPEN_ARTIFACTS_HOME = previous;
+        if (previous === undefined) delete process.env.OPEN_HANDOFF_HOME;
+        else process.env.OPEN_HANDOFF_HOME = previous;
       });
       const daemon = await startDaemon({ port: 0, quiet: true, builtinTypesDir: ctx.work });
       const browser = await ctx.browser();
@@ -71,7 +71,7 @@ editorSuite({
         await browser.dropDownloads();
         daemon.close();
       });
-      const artifact = await daemon.tools.call('Artifact', { action: 'adopt', folder: root, type_url: 'open-artifacts://type/design-system' }, { harness: 'cli', session: null, workspace });
+      const artifact = await daemon.tools.call('Artifact', { action: 'adopt', folder: root, type_url: 'open-handoff://type/design-system' }, { harness: 'cli', session: null, workspace });
       page = await browser.load(artifact.view_url, { ready: "document.querySelector('.ds-pages')" });
       const downloads = tmpDir('ds-archive');
       await browser.downloadsTo(downloads);
@@ -170,17 +170,17 @@ editorSuite({
       const workspace = tmpDir('ds-frame');
       const root = path.join(workspace, 'system');
       copyFixture('design-system', root);
-      const previous = process.env.OPEN_ARTIFACTS_HOME;
-      process.env.OPEN_ARTIFACTS_HOME = path.join(workspace, 'daemon');
+      const previous = process.env.OPEN_HANDOFF_HOME;
+      process.env.OPEN_HANDOFF_HOME = path.join(workspace, 'daemon');
       t.after(() => {
-        if (previous === undefined) delete process.env.OPEN_ARTIFACTS_HOME;
-        else process.env.OPEN_ARTIFACTS_HOME = previous;
+        if (previous === undefined) delete process.env.OPEN_HANDOFF_HOME;
+        else process.env.OPEN_HANDOFF_HOME = previous;
       });
       const daemon = await startDaemon({ port: 0, quiet: true, builtinTypesDir: ctx.work });
       const browser = await ctx.browser();
       let page;
       try {
-        const artifact = await daemon.tools.call('Artifact', { action: 'adopt', folder: root, type_url: 'open-artifacts://type/design-system' }, { harness: 'cli', session: null, workspace });
+        const artifact = await daemon.tools.call('Artifact', { action: 'adopt', folder: root, type_url: 'open-handoff://type/design-system' }, { harness: 'cli', session: null, workspace });
         page = await browser.load(artifact.view_url, { ready: "document.querySelector('[data-comments-button]')" });
         const shellButton = "document.querySelector('[data-comments-button] button')";
         assert.ok(await page.evaluate(shellButton + ' !== null'), 'the shell owns the comment button');
@@ -251,7 +251,7 @@ editorSuite({
       await server.listen(0, '127.0.0.1');
       try {
         const { id, url } = await server.open({ root, type: 'design-system' });
-        const share = await fetch(new URL('/__open-artifacts/share', url), {
+        const share = await fetch(new URL('/__open-handoff/share', url), {
           method: 'POST',
           headers: { authorization: `Bearer ${secret}`, 'content-type': 'application/json', 'x-test-owner': 'yes' },
           body: JSON.stringify({ id, lan: true }),
@@ -295,17 +295,17 @@ editorSuite({
       const workspace = tmpDir('ds-whole');
       const root = path.join(workspace, 'system');
       copyFixture('design-system', root);
-      const previous = process.env.OPEN_ARTIFACTS_HOME;
-      process.env.OPEN_ARTIFACTS_HOME = path.join(workspace, 'daemon');
+      const previous = process.env.OPEN_HANDOFF_HOME;
+      process.env.OPEN_HANDOFF_HOME = path.join(workspace, 'daemon');
       t.after(() => {
-        if (previous === undefined) delete process.env.OPEN_ARTIFACTS_HOME;
-        else process.env.OPEN_ARTIFACTS_HOME = previous;
+        if (previous === undefined) delete process.env.OPEN_HANDOFF_HOME;
+        else process.env.OPEN_HANDOFF_HOME = previous;
       });
       const daemon = await startDaemon({ port: 0, quiet: true, builtinTypesDir: ctx.work });
       const browser = await ctx.browser();
       let page;
       try {
-        const artifact = await daemon.tools.call('Artifact', { action: 'adopt', folder: root, type_url: 'open-artifacts://type/design-system' }, { harness: 'cli', session: null, workspace });
+        const artifact = await daemon.tools.call('Artifact', { action: 'adopt', folder: root, type_url: 'open-handoff://type/design-system' }, { harness: 'cli', session: null, workspace });
         page = await browser.load(artifact.view_url, { ready: "document.querySelector('[data-comments-button]')" });
         const shellButton = "document.querySelector('[data-comments-button] button')";
         const inFrame = async (expression) => (await page.evaluateAll(`document.querySelector('.ds-pages') ? (${expression}) : undefined`)).find((value) => value !== undefined && value !== null);
@@ -600,7 +600,7 @@ editorSuite({
       const page = await (await ctx.browser()).load(url, { ready: textIn('Warm paper surfaces') });
       const readme = path.join(root, README);
       try {
-        assert.ok(await until(() => fs.readFileSync(readme, 'utf8').includes('<!-- open-artifacts:usage'), 5000));
+        assert.ok(await until(() => fs.readFileSync(readme, 'utf8').includes('<!-- open-handoff:usage'), 5000));
         const original = fs.readFileSync(readme, 'utf8');
         await page.evaluate(`(() => {
           const box = document.querySelector('[aria-label="README.md"][contenteditable]');
@@ -1613,7 +1613,7 @@ editorSuite({
         box.dispatchEvent(new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData }));
       })()`);
       try {
-        assert.ok(await until(() => read().includes('<!-- open-artifacts:usage'), 5000));
+        assert.ok(await until(() => read().includes('<!-- open-handoff:usage'), 5000));
         const original = read();
         for (const [text, html, expected] of [
           ['Tomato pepper', '<b>Tomato</b><span>pepper</span>', 'Tomato pepper'],
@@ -2615,11 +2615,11 @@ editorSuite({
       const root = path.join(workspace, 'system');
       copyFixture('design-system', root);
       fs.appendFileSync(path.join(root, README), '\nSee [the guide](https://example.com/guide) first.\n');
-      const previous = process.env.OPEN_ARTIFACTS_HOME;
-      process.env.OPEN_ARTIFACTS_HOME = path.join(workspace, 'daemon');
+      const previous = process.env.OPEN_HANDOFF_HOME;
+      process.env.OPEN_HANDOFF_HOME = path.join(workspace, 'daemon');
       t.after(() => {
-        if (previous === undefined) delete process.env.OPEN_ARTIFACTS_HOME;
-        else process.env.OPEN_ARTIFACTS_HOME = previous;
+        if (previous === undefined) delete process.env.OPEN_HANDOFF_HOME;
+        else process.env.OPEN_HANDOFF_HOME = previous;
       });
       const daemon = await startDaemon({ port: 0, quiet: true, builtinTypesDir: ctx.work });
       const browser = await ctx.browser();
@@ -2627,7 +2627,7 @@ editorSuite({
       // The editor runs in the Shell's frame: put the caret at the end of the link there.
       const caretInLink = `(() => { const link = ${readmeLink}; if (!link) return null; const box = link.closest('[role=textbox]'); box.focus(); const range = document.createRange(); range.selectNodeContents(link); range.collapse(false); getSelection().removeAllRanges(); getSelection().addRange(range); return true; })()`;
       try {
-        const artifact = await daemon.tools.call('Artifact', { action: 'adopt', folder: root, type_url: 'open-artifacts://type/design-system' }, { harness: 'cli', session: null, workspace });
+        const artifact = await daemon.tools.call('Artifact', { action: 'adopt', folder: root, type_url: 'open-handoff://type/design-system' }, { harness: 'cli', session: null, workspace });
         page = await browser.load(artifact.view_url, { ready: "document.querySelector('[data-comments-button]')" });
         assert.ok(await page.waitFor(readmeLink, 10000), 'no README link');
         const shellButton = "document.querySelector('[data-comments-button] button')";
@@ -3859,7 +3859,7 @@ describe('a design system shown inside another artifact', { skip: skipFor('desig
     browser = await launch();
     const { dir } = install(typePath('design-system'), 'ds-embedded');
     const folder = tmpDir('ds-embedded');
-    serving = cli(dir, { OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(folder, 'state'), OPEN_ARTIFACTS_USER: 'Rider', HOME: folder });
+    serving = cli(dir, { OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(folder, 'state'), OPEN_HANDOFF_USER: 'Rider', HOME: folder });
     root = path.join(folder, 'system');
     copyFixture('design-system', root);
     const { url } = await serving.json(['open', root, '--json']);
@@ -3876,7 +3876,7 @@ describe('a design system shown inside another artifact', { skip: skipFor('desig
   const frame = card => p.evaluate(`new Promise((resolve) => {
     document.querySelector('#framed')?.remove();
     const at = new URL(location.href);
-    at.searchParams.set('open_artifacts_card', ${JSON.stringify(card)});
+    at.searchParams.set('open_handoff_card', ${JSON.stringify(card)});
     const frame = Object.assign(document.createElement('iframe'), { id: 'framed', src: at.href, style: 'position:fixed;inset:0;width:100%;height:100%;z-index:9999' });
     frame.addEventListener('load', () => resolve(1), { once: true });
     document.body.append(frame);
@@ -3919,7 +3919,7 @@ describe('design-system comment marks', { skip: skipFor('design-system') || (bro
     browser = await launch();
     const { dir } = install(typePath('design-system'), 'ds-marks');
     const folder = tmpDir('ds-marks');
-    serving = cli(dir, { OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(folder, 'state'), OPEN_ARTIFACTS_USER: 'Rider', HOME: folder });
+    serving = cli(dir, { OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(folder, 'state'), OPEN_HANDOFF_USER: 'Rider', HOME: folder });
     root = path.join(folder, 'system');
     copyFixture('design-system', root);
     const { url } = await serving.json(['open', root, '--json']);
@@ -4724,7 +4724,7 @@ describe('printing a design system', { skip: skipFor('design-system') || (browse
     browser = await launch();
     const { dir } = install(typePath('design-system'), 'ds-print');
     const folder = tmpDir('ds-print');
-    serving = cli(dir, { OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(folder, 'state'), OPEN_ARTIFACTS_USER: 'Rider', HOME: folder });
+    serving = cli(dir, { OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(folder, 'state'), OPEN_HANDOFF_USER: 'Rider', HOME: folder });
     root = path.join(folder, 'system');
     copyFixture('design-system', root);
     const logos = path.join(root, 'project', 'assets', 'Logos');
@@ -4816,7 +4816,7 @@ describe('deleting design-system files', { skip: skipFor('design-system') || (br
     browser = await launch();
     const { dir } = install(typePath('design-system'), 'ds-delete');
     const folder = tmpDir('ds-delete');
-    serving = cli(dir, { OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(folder, 'state'), OPEN_ARTIFACTS_USER: 'Rider', HOME: folder });
+    serving = cli(dir, { OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(folder, 'state'), OPEN_HANDOFF_USER: 'Rider', HOME: folder });
   });
   after(async () => {
     for (const root of roots) await serving?.run(['stop', root]).catch(() => {});
@@ -4952,7 +4952,7 @@ describe('a design system with pages of its own', { skip: skipFor('design-system
     browser = await launch();
     const { dir } = install(typePath('design-system'), 'ds-pages');
     folder = tmpDir('ds-pages');
-    serving = cli(dir, { OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(folder, 'state'), OPEN_ARTIFACTS_USER: 'Rider', HOME: folder });
+    serving = cli(dir, { OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(folder, 'state'), OPEN_HANDOFF_USER: 'Rider', HOME: folder });
     const root = path.join(folder, 'system');
     copyFixture('design-system', root);
     const write = (file, text) => {
@@ -5054,7 +5054,7 @@ describe('design-system markdown typing and outside writes', { skip: skipFor('de
     browser = await launch();
     const { dir } = install(typePath('design-system'), 'ds-markdown');
     const folder = tmpDir('ds-markdown');
-    serving = cli(dir, { OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(folder, 'state'), OPEN_ARTIFACTS_USER: 'Rider', HOME: folder });
+    serving = cli(dir, { OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(folder, 'state'), OPEN_HANDOFF_USER: 'Rider', HOME: folder });
     root = path.join(folder, 'system');
     copyFixture('design-system', root);
     fs.writeFileSync(path.join(root, README), start);
@@ -5167,7 +5167,7 @@ describe('Android Back in a design system', { skip: skipFor('design-system') || 
     browser = await launch();
     const { dir } = install(typePath('design-system'), 'ds-back');
     const folder = tmpDir('ds-back');
-    serving = cli(dir, { HOME: folder, OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(folder, 'state'), OPEN_ARTIFACTS_USER: 'Rider' });
+    serving = cli(dir, { HOME: folder, OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(folder, 'state'), OPEN_HANDOFF_USER: 'Rider' });
     root = path.join(folder, 'system');
     copyFixture('design-system', root);
     const { url } = await serving.json(['open', root, '--json']);

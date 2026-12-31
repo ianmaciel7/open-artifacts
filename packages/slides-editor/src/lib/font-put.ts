@@ -21,7 +21,7 @@ import {
   type TableNode,
   type TableScope,
   type WordsLook,
-} from '@openartifactsai/slides-core';
+} from '@openhandoff/slides-core';
 import { firstFamily, withSecondFont } from './fonts.ts';
 import { changeInnerStacks, stackAbove } from './font-use.ts';
 

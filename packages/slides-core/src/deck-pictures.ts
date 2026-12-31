@@ -1,5 +1,5 @@
 /** Pictures stored with the deck: the only files a slide's markup may draw. */
-import { escapeAttribute, parseHtml, walkElements, type HtmlAttribute } from '@openartifactsai/dc/html';
+import { escapeAttribute, parseHtml, walkElements, type HtmlAttribute } from '@openhandoff/dc/html';
 import { BLOB_PATTERN } from './limits.ts';
 
 const DESIGN_SYSTEM_PICTURE = /^project\/ds\/[a-z0-9][a-z0-9_-]{0,63}\/(?:[\w][\w.@-]{0,99}\/){0,8}[\w][\w.@-]{0,99}\.(?:png|jpe?g|gif|webp|avif|svg)$/i;

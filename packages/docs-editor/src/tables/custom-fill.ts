@@ -1,6 +1,6 @@
 /** A cell colour of one's own: the panel the colour menus' Custom opens, and the shade that keeps the cell's text readable. */
-import { lightTextOn } from '@openartifactsai/docs-core';
-import { contrastRatio, formatHex, toRgba } from '@openartifactsai/ui/color';
+import { lightTextOn } from '@openhandoff/docs-core';
+import { contrastRatio, formatHex, toRgba } from '@openhandoff/ui/color';
 import { create } from 'zustand';
 
 /** What text needs against its fill to read well. */

@@ -8,15 +8,15 @@
  * - {@link SiteHubObject} (binding `HUB`, one instance named `hub`): the site's events, the Library, Link and MCP event
  *   streams and the presence registry (`hub.ts`).
  *
- * `open-artifacts:build` is made by the build: the version, the type table and skills from `artifact-types/*`, and the
- * Shell's and home page's templates. `open-artifacts:plugins` is `deploy/cloudflare/plugins.mjs` (or the file
+ * `open-handoff:build` is made by the build: the version, the type table and skills from `artifact-types/*`, and the
+ * Shell's and home page's templates. `open-handoff:plugins` is `deploy/cloudflare/plugins.mjs` (or the file
  * `OA_PLUGINS_MODULE` names when building): the plugin modules `OA_PLUGINS` may use, started in the Worker and in each
  * object (`plugins.ts`).
  */
 
-import BUILD from 'open-artifacts:build';
-import PLUGINS from 'open-artifacts:plugins';
-import { Catalog, parseMcpConfig, runsPublishedTypes, type HostConfig, type McpConfig, type Plugins } from '@openartifactsai/host';
+import BUILD from 'open-handoff:build';
+import PLUGINS from 'open-handoff:plugins';
+import { Catalog, parseMcpConfig, runsPublishedTypes, type HostConfig, type McpConfig, type Plugins } from '@openhandoff/host';
 import type { ExecutionContext, ProductEnv } from './bindings.ts';
 import { parseCloudflareConfig, parseRoomTimings, stringVars } from './config.ts';
 import { d1Driver, ensureMigrated, type D1Driver } from './d1.ts';
@@ -46,7 +46,7 @@ function configOrError(env: ProductEnv): { config: HostConfig } | { error: Error
 }
 
 function misconfigured(error: Error): Response {
-  return new Response(`Open Artifacts is not configured: ${error.message}\n`, { status: 500, headers: { 'content-type': 'text/plain; charset=utf-8' } });
+  return new Response(`Open Handoff is not configured: ${error.message}\n`, { status: 500, headers: { 'content-type': 'text/plain; charset=utf-8' } });
 }
 
 /** One artifact's object. */

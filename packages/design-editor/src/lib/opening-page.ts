@@ -4,7 +4,7 @@
  * `launch` names, else the first. A canvas set to open on one artboard opens
  * there, whatever was viewed before.
  */
-import type { Canvas } from '@openartifactsai/design-core';
+import type { Canvas } from '@openhandoff/design-core';
 
 /** Only a playing screen can turn a still artboard link into a running prototype. */
 export function resumesPrototype(previous: string | null, file: string): boolean {

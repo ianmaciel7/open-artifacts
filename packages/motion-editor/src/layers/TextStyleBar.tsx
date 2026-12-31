@@ -7,11 +7,11 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactElement } from 'react';
 import { ALargeSmall, Bold, Check, ChevronDown, Italic, MoveHorizontal, RotateCcw, UnfoldVertical, X } from 'lucide-react';
-import { announce, isApplePlatform } from '@openartifactsai/editor-kit';
-import { ChromeButton, ChromeMenu, ChromeMenuItem, ChromePopover, FoldDivider, FoldGroup, FoldToolbar, TipButton, TipGroup, ToolButton, type FoldBand } from '@openartifactsai/editor-kit/react';
-import { ColorPicker, NumberInput, SelectInput, Tabs, isComposingKey } from '@openartifactsai/ui';
-import { LINE_FONT_WORDS, TEXT_ALIGNS, type TextBox } from '@openartifactsai/motion-core';
-import type { LayerRow } from '@openartifactsai/motion-stage/protocol';
+import { announce, isApplePlatform } from '@openhandoff/editor-kit';
+import { ChromeButton, ChromeMenu, ChromeMenuItem, ChromePopover, FoldDivider, FoldGroup, FoldToolbar, TipButton, TipGroup, ToolButton, type FoldBand } from '@openhandoff/editor-kit/react';
+import { ColorPicker, NumberInput, SelectInput, Tabs, isComposingKey } from '@openhandoff/ui';
+import { LINE_FONT_WORDS, TEXT_ALIGNS, type TextBox } from '@openhandoff/motion-core';
+import type { LayerRow } from '@openhandoff/motion-stage/protocol';
 import type { StageOverlayContext } from '../player/overlays.ts';
 import { useComments } from '../comments/comments.ts';
 import { useFilm } from '../stores/film.ts';

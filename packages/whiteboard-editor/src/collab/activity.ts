@@ -10,7 +10,7 @@
  */
 
 import { create } from 'zustand';
-import { ELEMENT_TYPES, type ElementType } from '@openartifactsai/whiteboard-core';
+import { ELEMENT_TYPES, type ElementType } from '@openhandoff/whiteboard-core';
 import { useAgent } from '../services/agent.ts';
 import { maybeSession } from '../services/session.ts';
 import { useBoard } from '../state/board.ts';

@@ -29,15 +29,15 @@ import {
   type SlideNode,
   type StyledTransition,
   type Transition,
-} from '@openartifactsai/slides-core';
-import { Button } from '@openartifactsai/ui';
-import { announce } from '@openartifactsai/editor-kit';
+} from '@openhandoff/slides-core';
+import { Button } from '@openhandoff/ui';
+import { announce } from '@openhandoff/editor-kit';
 import { ChoiceRow, IconButton, Note, NumberInput, Row, Section, Segmented, SelectInput, SwitchInput } from './kit.tsx';
 import { ThemePanel } from '../ThemePanel.tsx';
 import { useSelectedNodes } from '../../state/selection.ts';
 import { useDeck } from '../../state/deck.ts';
 import { Minus, Plus, X } from 'lucide-react';
-import { ChromeButton } from '@openartifactsai/editor-kit/react';
+import { ChromeButton } from '@openhandoff/editor-kit/react';
 import { useChartFocus } from '../../state/chart-focus.ts';
 import { useDiagramFocus } from '../../state/diagram-focus.ts';
 import { propertiesWanted, useView, type PanelTab } from '../../state/view.ts';
@@ -60,13 +60,13 @@ import { landAfterRowPress } from '../../lib/focus-landing.ts';
 import { slideSizeName } from '../../lib/slide-size-name.ts';
 import { noticeSlideSize } from '../../services/slide-size-notice.ts';
 import { holdHandle, isHandlePress, moveHandle, PANEL_PRESS_DELAY, pressedWidth, type HandlePointer } from '../../lib/panel-width.ts';
-import { dragCover, type DragCover } from '@openartifactsai/ui/drag-cover';
+import { dragCover, type DragCover } from '@openhandoff/ui/drag-cover';
 
 /* -------------------------------------------------------------------------- */
 /* Width                                                                       */
 /* -------------------------------------------------------------------------- */
 
-const WIDTH_KEY = 'open-artifacts-slides:properties-width';
+const WIDTH_KEY = 'open-handoff-slides:properties-width';
 const DEFAULT_WIDTH = 304;
 const MIN_WIDTH = 285;
 
@@ -302,7 +302,7 @@ export function PropertiesPanel(): ReactNode {
 
   return (
     <aside
-      data-open-artifacts-properties
+      data-open-handoff-properties
       aria-label={uiText('Properties')}
       style={{ width: compact ? undefined : width }}
       className="relative flex h-full shrink-0 flex-col border-l border-chrome-sep bg-chrome text-chrome-fg"
@@ -326,7 +326,7 @@ export function PropertiesPanel(): ReactNode {
         {compact ? (
           <ChromeButton square aria-label={uiText('Close properties')} onClick={() => {
             useView.getState().toggle('showProperties', false);
-            document.querySelector<HTMLElement>('[data-open-artifacts-end-row] [data-properties-toggle]')?.focus({ preventScroll: true });
+            document.querySelector<HTMLElement>('[data-open-handoff-end-row] [data-properties-toggle]')?.focus({ preventScroll: true });
           }}>
             <X className="size-4" />
           </ChromeButton>

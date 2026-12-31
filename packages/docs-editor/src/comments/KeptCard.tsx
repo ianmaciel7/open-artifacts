@@ -1,7 +1,7 @@
 /** Comments and replies that wait for the connection: what they say, that they will post, and a button that drops them. */
-import { ChromeButton, Tip } from '@openartifactsai/editor-kit/react';
-import { cn } from '@openartifactsai/ui';
-import { uiFormat, uiText } from '@openartifactsai/ui/language';
+import { ChromeButton, Tip } from '@openhandoff/editor-kit/react';
+import { cn } from '@openhandoff/ui';
+import { uiFormat, uiText } from '@openhandoff/ui/language';
 import { X } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { parseAnchor, shownLabel } from './anchor.ts';

@@ -3,7 +3,7 @@
  * `assets` capability.
  */
 
-import { STORED_BLOB_PATH_PATTERN } from '@openartifactsai/data-core';
+import { STORED_BLOB_PATH_PATTERN } from '@openhandoff/data-core';
 import { maybeSession } from '../services/session.ts';
 import { holdLeaveLosesWork } from '../sync/leave.ts';
 

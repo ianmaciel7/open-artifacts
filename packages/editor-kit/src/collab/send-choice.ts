@@ -11,6 +11,6 @@ export interface SendChoice {
 
 /** The choice for every artifact, or, with `artifact`, that artifact's own, which leaves the others' as they are. */
 export function sendChoice(artifact?: string): SendChoice {
-  const stored = storedJson<boolean>(`open-artifacts:comment-send-to-agent${artifact ? `:${artifact}` : ''}`, (value) => value === true);
+  const stored = storedJson<boolean>(`open-handoff:comment-send-to-agent${artifact ? `:${artifact}` : ''}`, (value) => value === true);
   return { last: () => stored.read() ?? false, keep: (send) => stored.write(send) };
 }

@@ -6,7 +6,7 @@
  */
 
 import { uiText } from '../../i18n/locale.ts';
-import { SLIDE_HEIGHT, SLIDE_WIDTH } from '@openartifactsai/slides-core';
+import { SLIDE_HEIGHT, SLIDE_WIDTH } from '@openhandoff/slides-core';
 import { mountSlide, slidePicture } from '../capture.ts';
 import { localSlide } from '../location.ts';
 import { breathe, hasBuilds, noteStills, type ExportJob } from './job.ts';

@@ -25,7 +25,7 @@ import {
   type BoardElement,
   type ElementId,
   type StrokeElement,
-} from '@openartifactsai/whiteboard-core';
+} from '@openhandoff/whiteboard-core';
 import type { Point } from '../lib/camera.ts';
 import { SLOT_ACTIONS } from '../lib/pen-kit.ts';
 import { rubPass, settledPieces, type RubbedStroke } from '../lib/rub-out.ts';

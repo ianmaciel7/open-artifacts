@@ -3,7 +3,7 @@
 import {
   boxPaints, nodeAt, nudgeLayer, parseTransform, pinnedRectIn, round2, shiftNode, SLIDE_HEIGHT, SLIDE_WIDTH, translateConnector, updateNodeAt, isPinned,
   type BoxNode, type NodePath, type Rect, type Slide, type SlideNode, type StyleMap,
-} from '@openartifactsai/slides-core';
+} from '@openhandoff/slides-core';
 import { unionRect } from '../components/stage/geometry.ts';
 import { memberBounds, type ResizeMember } from './multi-resize.ts';
 

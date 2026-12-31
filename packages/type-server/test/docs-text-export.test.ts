@@ -15,7 +15,7 @@ const person: DocPerson = { id: 'owner', name: 'Owner' };
 describe('plain text export', () => {
   const roots: string[] = [];
   const storeOf = (markdown: string) => {
-    const root = mkdtempSync(join(tmpdir(), 'open-artifacts-docs-text-'));
+    const root = mkdtempSync(join(tmpdir(), 'open-handoff-docs-text-'));
     roots.push(root);
     const made = birth(docDirOf(root), { name: 'Trip plan', doc: { markdown } }, person);
     assert.equal(made.status, 200, JSON.stringify(made.body));

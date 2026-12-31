@@ -5,7 +5,6 @@
  * always was. Both are bundled in; only the one chosen runs. The old names of our variables are adopted first
  * (`legacy-env.ts`).
  */
-import './legacy-env.ts';
 import { app } from 'electron';
 import { readArtifactApp } from './profile.ts';
 

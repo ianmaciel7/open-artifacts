@@ -5,7 +5,7 @@ import { rmSync, writeFileSync } from 'node:fs';
 import { createServer, type IncomingMessage, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { after, before, beforeEach, describe, test } from 'node:test';
-import { OFFICIAL_MARKETPLACE, type MarketplaceSource, type OpenArtifactsSettings } from '@openartifactsai/protocol';
+import { OFFICIAL_MARKETPLACE, type MarketplaceSource, type OpenHandoffSettings } from '@openhandoff/protocol';
 import { embeddingHost } from '../src/embedding-host.ts';
 import { githubCommit, githubGit, Marketplaces, officialListUrl, parseGitRefs } from '../src/marketplaces.ts';
 import { files } from '../src/paths.ts';
@@ -22,7 +22,7 @@ const MAIN = 'a1'.repeat(20);
 const DEV = 'b2'.repeat(20);
 const TAGGED = 'c3'.repeat(20);
 const TAG_OBJECT = 'd4'.repeat(20);
-const REPO = 'openartifactsai/open-artifacts-templates';
+const REPO = 'ianmaciel7/open-handoff';
 
 /** One line of a git server's answer. */
 const line = (text: string): string => (text.length + 4).toString(16).padStart(4, '0') + text;
@@ -44,7 +44,7 @@ const REFS: Array<[string, string]> = [
 
 const uid = 'f3b1c1de-52a4-4a0e-9d52-0b8f6a4f8a11';
 const FILE = '{}';
-const index = { schema: 1, name: OFFICIAL_MARKETPLACE.name, title: 'Open Artifacts', entries: [{ source: './types/brief' }] };
+const index = { schema: 1, name: OFFICIAL_MARKETPLACE.name, title: 'Open Handoff', entries: [{ source: './types/brief' }] };
 const lock = {
   schema: 1,
   name: OFFICIAL_MARKETPLACE.name,
@@ -61,7 +61,7 @@ let git: { status: number; body: string } = { status: 200, body: '' };
 let site: { status: number; body: string } = { status: 200, body: '' };
 const asked: Array<{ path: string; headers: IncomingMessage['headers'] }> = [];
 const paths = (): string[] => asked.map((r) => r.path);
-const VARIABLES = ['OPEN_ARTIFACTS_GITHUB_API', 'OPEN_ARTIFACTS_GITHUB_RAW', 'OPEN_ARTIFACTS_GITHUB_GIT', 'OPEN_ARTIFACTS_OFFICIAL_SITE_URL'] as const;
+const VARIABLES = ['OPEN_HANDOFF_GITHUB_API', 'OPEN_HANDOFF_GITHUB_RAW', 'OPEN_HANDOFF_GITHUB_GIT', 'OPEN_HANDOFF_OFFICIAL_SITE_URL'] as const;
 const kept = VARIABLES.map((name) => [name, process.env[name]] as const);
 const put = (values: ReadonlyArray<readonly [string, string | undefined]>): void => {
   for (const [name, value] of values) {
@@ -98,10 +98,10 @@ beforeEach(() => {
   site = { status: 200, body: JSON.stringify({ schema: 1, repo: REPO, commit: TAGGED, index, lock }) };
   asked.length = 0;
   rmSync(files.marketplaces(), { recursive: true, force: true });
-  put([['OPEN_ARTIFACTS_OFFICIAL_SITE_URL', undefined], ['OPEN_ARTIFACTS_GITHUB_API', `${origin}/api`], ['OPEN_ARTIFACTS_GITHUB_RAW', `${origin}/raw`], ['OPEN_ARTIFACTS_GITHUB_GIT', `${origin}/git/`]]);
+  put([['OPEN_HANDOFF_OFFICIAL_SITE_URL', undefined], ['OPEN_HANDOFF_GITHUB_API', `${origin}/api`], ['OPEN_HANDOFF_GITHUB_RAW', `${origin}/raw`], ['OPEN_HANDOFF_GITHUB_GIT', `${origin}/git/`]]);
 });
 
-const settings = (): OpenArtifactsSettings => ({ ...loadSettings(), marketplaces: { [OFFICIAL_MARKETPLACE.name]: { source: OFFICIAL_MARKETPLACE.source } } });
+const settings = (): OpenHandoffSettings => ({ ...loadSettings(), marketplaces: { [OFFICIAL_MARKETPLACE.name]: { source: OFFICIAL_MARKETPLACE.source } } });
 
 describe('the official marketplace while GitHub limits its API', () => {
   for (const status of [403, 429]) {
@@ -109,7 +109,7 @@ describe('the official marketplace while GitHub limits its API', () => {
       api = status;
       const market = new Marketplaces({ settings });
       const read = await market.entries(OFFICIAL_MARKETPLACE.name, false);
-      assert.deepEqual(read.entries.map((e) => e.key), ['brief@open-artifacts']);
+      assert.deepEqual(read.entries.map((e) => e.key), ['brief@open-handoff']);
       assert.deepEqual([read.marketplace.at, read.marketplace.code, read.marketplace.error], [MAIN, null, null]);
       assert.deepEqual(paths(), [
         `/api/repos/${REPO}/commits/main`,
@@ -137,13 +137,13 @@ describe("our website's copy of the official list", () => {
   const NAME = OFFICIAL_MARKETPLACE.name;
   const COPY = '/templates/official.json';
   /** GitHub cannot be reached; our website can. */
-  const offGithub = (): void => put([...VARIABLES.slice(0, 3).map((name) => [name, 'http://127.0.0.1:9'] as const), ['OPEN_ARTIFACTS_OFFICIAL_SITE_URL', origin]]);
+  const offGithub = (): void => put([...VARIABLES.slice(0, 3).map((name) => [name, 'http://127.0.0.1:9'] as const), ['OPEN_HANDOFF_OFFICIAL_SITE_URL', origin]]);
   const other = (source: MarketplaceSource, name: string = NAME): Marketplaces => new Marketplaces({ settings: () => ({ ...loadSettings(), marketplaces: { [name]: { source } } }) });
 
   test('the first list, when GitHub gives nothing: at the commit it names, and a note says where it came from', async () => {
     offGithub();
     const read = await new Marketplaces({ settings }).entries(NAME, false);
-    assert.deepEqual(read.entries.map((e) => e.key), ['brief@open-artifacts']);
+    assert.deepEqual(read.entries.map((e) => e.key), ['brief@open-handoff']);
     assert.deepEqual([read.marketplace.at, read.marketplace.code, read.marketplace.error], [TAGGED, null, null]);
     assert.match(JSON.stringify(read), /GitHub did not give the list: .*commits\/main could not be reached.* This is the copy 127\.0\.0\.1:\d+ has\./);
     assert.deepEqual(paths(), [COPY]);
@@ -151,12 +151,12 @@ describe("our website's copy of the official list", () => {
   });
 
   test('GitHub names the commit and does not give the files: the copy too', async () => {
-    put([['OPEN_ARTIFACTS_GITHUB_RAW', 'http://127.0.0.1:9'], ['OPEN_ARTIFACTS_OFFICIAL_SITE_URL', origin]]);
+    put([['OPEN_HANDOFF_GITHUB_RAW', 'http://127.0.0.1:9'], ['OPEN_HANDOFF_OFFICIAL_SITE_URL', origin]]);
     assert.equal((await new Marketplaces({ settings }).entries(NAME, false)).marketplace.at, TAGGED);
   });
 
   test('not asked while GitHub gives the list, nor once a list was read: that one stays, with the failure', async () => {
-    process.env.OPEN_ARTIFACTS_OFFICIAL_SITE_URL = origin;
+    process.env.OPEN_HANDOFF_OFFICIAL_SITE_URL = origin;
     const market = new Marketplaces({ settings });
     assert.equal((await market.entries(NAME, false)).marketplace.at, MAIN);
     offGithub();
@@ -172,7 +172,7 @@ describe("our website's copy of the official list", () => {
     // Its repository, at another branch: the copy is of main.
     assert.equal((await other({ source: 'github', repo: REPO, ref: 'dev' }).entries(NAME, false)).marketplace.code, 'unreachable');
     // GitHub answers that it is not there.
-    put([['OPEN_ARTIFACTS_GITHUB_API', `${origin}/api`]]);
+    put([['OPEN_HANDOFF_GITHUB_API', `${origin}/api`]]);
     api = 404;
     assert.equal((await new Marketplaces({ settings }).entries(NAME, false)).marketplace.code, 'not_found');
     assert.ok(!paths().includes(COPY), paths().join('\n'));
@@ -196,10 +196,10 @@ describe("our website's copy of the official list", () => {
 
   test('where it is; not asked when only GitHub was moved, nor in an app that keeps marketplaces to their own source', () => {
     assert.equal(officialListUrl(), null, 'GitHub is a stand-in: our website is not asked');
-    process.env.OPEN_ARTIFACTS_OFFICIAL_SITE_URL = origin;
+    process.env.OPEN_HANDOFF_OFFICIAL_SITE_URL = origin;
     assert.equal(officialListUrl(), `${origin}${COPY}`);
     put(VARIABLES.map((name) => [name, undefined]));
-    assert.equal(officialListUrl(), 'https://open-artifacts.ai/templates/official.json');
+    assert.equal(officialListUrl(), null);
     try {
       writeFileSync(files.host(), JSON.stringify({ schema: 1, harness: 'my-app', title: 'My App', marketplaces: { sameSourceOnly: true } }));
       embeddingHost({ fresh: true });
@@ -255,18 +255,18 @@ describe('githubCommit', () => {
   });
 
   test('the API cannot be reached at all: git says it too', async () => {
-    process.env.OPEN_ARTIFACTS_GITHUB_API = 'http://127.0.0.1:9';
+    process.env.OPEN_HANDOFF_GITHUB_API = 'http://127.0.0.1:9';
     assert.equal(await at('main'), MAIN);
   });
 
   test("where git is read: GitHub's own site, except when only the API or the raw files were moved", async () => {
-    delete process.env.OPEN_ARTIFACTS_GITHUB_GIT;
+    delete process.env.OPEN_HANDOFF_GITHUB_GIT;
     assert.equal(githubGit(), null, 'a mirror or a stand-in: the real GitHub is not asked');
     api = 403;
     await refused('main');
-    delete process.env.OPEN_ARTIFACTS_GITHUB_API;
+    delete process.env.OPEN_HANDOFF_GITHUB_API;
     assert.equal(githubGit(), null);
-    delete process.env.OPEN_ARTIFACTS_GITHUB_RAW;
+    delete process.env.OPEN_HANDOFF_GITHUB_RAW;
     assert.equal(githubGit(), 'https://github.com');
   });
 });

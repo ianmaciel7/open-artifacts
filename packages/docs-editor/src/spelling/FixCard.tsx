@@ -1,7 +1,7 @@
 /** Popover card for clicked spelling/grammar squiggles and batch-fix undo banner. */
-import { announce } from '@openartifactsai/editor-kit';
-import { Card, ChromeMenuItem } from '@openartifactsai/editor-kit/react';
-import { Button, isComposingKey } from '@openartifactsai/ui';
+import { announce } from '@openhandoff/editor-kit';
+import { Card, ChromeMenuItem } from '@openhandoff/editor-kit/react';
+import { Button, isComposingKey } from '@openhandoff/ui';
 import { BookPlus, CheckCheck, EyeOff, ListChecks, SpellCheck, Undo2, X } from 'lucide-react';
 import { undo } from '../editor/edit-history.ts';
 import { suggestingNow } from '../suggest/mode.ts';
@@ -11,7 +11,7 @@ import { useDocs } from '../app/store.ts';
 import { applyAllQuickFixes, applySpellingFix, fixesMade, spellingIssuesOf } from './plugin.ts';
 import { showTypos } from './review.ts';
 import { addToDictionary, closeFixCard, ignoreIssue, setBatchCount, setSpellingEnabled, useSpelling } from './store.ts';
-import { uiText, uiFormat } from '@openartifactsai/ui/language';
+import { uiText, uiFormat } from '@openhandoff/ui/language';
 
 export function SpellingMenuItem(): ReactNode {
   const writable = useDocs(state => state.writable);

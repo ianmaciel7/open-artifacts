@@ -3,12 +3,12 @@
  * Builds the Rust crates under `crates/` into the WebAssembly packages the
  * TypeScript code imports:
  *
- *   crates/open-artifacts-wb-geom   → packages/wasm-wb-geom/generated/   Whiteboard geometry
- *   crates/open-artifacts-export    → packages/wasm-export/generated/    export packing (zip, PDF, PNG), run in a Worker
- *   crates/open-artifacts-canvas    → packages/wasm-canvas/generated/    the WebGL2 canvas engine
- *   crates/open-artifacts-data-rules → packages/wasm-data-rules/generated/ Data rule patterns (linear-time matching)
- *   crates/open-artifacts-sheets    → packages/wasm-sheets/generated/    the Sheets workbook engine, run in a Worker
- *   crates/open-artifacts-motion    → packages/wasm-motion/generated/    Motion GIF and MOV encoding, flash analysis
+ *   crates/open-handoff-wb-geom   → packages/wasm-wb-geom/generated/   Whiteboard geometry
+ *   crates/open-handoff-export    → packages/wasm-export/generated/    export packing (zip, PDF, PNG), run in a Worker
+ *   crates/open-handoff-canvas    → packages/wasm-canvas/generated/    the WebGL2 canvas engine
+ *   crates/open-handoff-data-rules → packages/wasm-data-rules/generated/ Data rule patterns (linear-time matching)
+ *   crates/open-handoff-sheets    → packages/wasm-sheets/generated/    the Sheets workbook engine, run in a Worker
+ *   crates/open-handoff-motion    → packages/wasm-motion/generated/    Motion GIF and MOV encoding, flash analysis
  *
  * Each package gets the wasm-bindgen glue (`<crate>.js` + `.d.ts`) and the
  * optimized module embedded as base64 (`bytes.js`), so it loads
@@ -36,12 +36,12 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 /** Crate → the package folder it is built into, and how wasm-opt optimizes it. */
 const CRATES = {
-  'open-artifacts-wb-geom': { pkg: 'packages/wasm-wb-geom', opt: '-O3' },
-  'open-artifacts-export': { pkg: 'packages/wasm-export', opt: '-O3' },
-  'open-artifacts-canvas': { pkg: 'packages/wasm-canvas', opt: '-O3' },
-  'open-artifacts-data-rules': { pkg: 'packages/wasm-data-rules', opt: '-Oz' },
-  'open-artifacts-sheets': { pkg: 'packages/wasm-sheets', opt: '-O3', file: true },
-  'open-artifacts-motion': { pkg: 'packages/wasm-motion', opt: '-O3' },
+  'open-handoff-wb-geom': { pkg: 'packages/wasm-wb-geom', opt: '-O3' },
+  'open-handoff-export': { pkg: 'packages/wasm-export', opt: '-O3' },
+  'open-handoff-canvas': { pkg: 'packages/wasm-canvas', opt: '-O3' },
+  'open-handoff-data-rules': { pkg: 'packages/wasm-data-rules', opt: '-Oz' },
+  'open-handoff-sheets': { pkg: 'packages/wasm-sheets', opt: '-O3', file: true },
+  'open-handoff-motion': { pkg: 'packages/wasm-motion', opt: '-O3' },
 };
 
 const FEATURES = ['--enable-bulk-memory', '--enable-nontrapping-float-to-int', '--enable-sign-ext', '--enable-mutable-globals', '--enable-reference-types', '--enable-multivalue'];

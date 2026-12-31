@@ -3,7 +3,7 @@
 // as `node <fixture>`: grey PNGs of the asked size, made locally), set up the way the Settings page does it
 // (`media.set`). Nothing reaches a service: the npm registry is a closed port and key variables are removed.
 //
-// The whole path runs: the page's `openArtifacts.use("media")`, the inner shell's `/api/frame/media` stream,
+// The whole path runs: the page's `openHandoff.use("media")`, the inner shell's `/api/frame/media` stream,
 // frame-host, the daemon's Type API, the consent dialog in the Shell (answered with the real mouse), the source, the
 // picture stored as one of the page's uploads and loaded from `/_blob/<id>`, and its provenance. Music and a video clip
 // go the same way, each kind asked for on its own: the music plays in the page, the clip is measured and kept.
@@ -13,7 +13,7 @@ import fs from 'node:fs';
 import net from 'node:net';
 import path from 'node:path';
 import { after, before, describe, it } from 'node:test';
-import { api, readDaemon } from '@openartifactsai/harness-kit';
+import { api, readDaemon } from '@openhandoff/harness-kit';
 import { findChrome, launch } from './lib/browser.mjs';
 import { clickOn } from './lib/host-page.mjs';
 import { browserOff, removeTmp, repoRoot, tmpDir } from './lib/target.mjs';
@@ -79,7 +79,7 @@ describe('a page makes a picture (media)', { skip: skip() }, () => {
 
   /** A page artifact made from the fixture, declaring media, the way an agent makes one. */
   async function makeArtifact(title) {
-    const made = await call('Artifact', { action: 'publish', type_url: 'open-artifacts://type/page', title, capabilities: { media: true }, open: 'never' });
+    const made = await call('Artifact', { action: 'publish', type_url: 'open-handoff://type/page', title, capabilities: { media: true }, open: 'never' });
     await call('Artifact', { action: 'publish', url: made.url, files: { 'index.html': fs.readFileSync(PAGE_FILE, 'utf8') } });
     const id = ctx.daemon.store.require(made.url).id;
     return { ...made, id, root: ctx.daemon.store.require(made.url).root, view: `${ctx.daemon.origin}/a/${id}` };
@@ -119,15 +119,15 @@ describe('a page makes a picture (media)', { skip: skip() }, () => {
       if (value === undefined) delete process.env[name];
       else process.env[name] = value;
     };
-    for (const name of ['OPEN_ARTIFACTS_EXTRA_TYPES', 'OPEN_ARTIFACTS_SHELL_DIR', 'OPEN_ARTIFACTS_HOME_DIR', 'OPEN_ARTIFACTS_REMOTE', 'OPEN_ARTIFACTS_REMOTE_TOKEN', 'OPEN_ARTIFACTS_HARNESS', 'OPEN_ARTIFACTS_SESSION', 'OPEN_ARTIFACTS_MODELS', 'OPEN_ARTIFACTS_MEDIA_PROVIDERS']) set(name, undefined);
+    for (const name of ['OPEN_HANDOFF_EXTRA_TYPES', 'OPEN_HANDOFF_SHELL_DIR', 'OPEN_HANDOFF_HOME_DIR', 'OPEN_HANDOFF_REMOTE', 'OPEN_HANDOFF_REMOTE_TOKEN', 'OPEN_HANDOFF_HARNESS', 'OPEN_HANDOFF_SESSION', 'OPEN_HANDOFF_MODELS', 'OPEN_HANDOFF_MEDIA_PROVIDERS']) set(name, undefined);
     // Keys a person may have in their shell: never used here.
     for (const name of Object.keys(process.env)) if (/_API_KEY$|^OPENAI_|^ELEVENLABS_|^GEMINI_|^GOOGLE_/.test(name)) set(name, undefined);
     ctx.home = path.join(tmp, 'home');
-    set('OPEN_ARTIFACTS_HOME', ctx.home);
-    set('OPEN_ARTIFACTS_USER_TYPES', path.join(tmp, 'types'));
-    set('OPEN_ARTIFACTS_TYPE_SERVER_HOME', path.join(tmp, 'servers'));
+    set('OPEN_HANDOFF_HOME', ctx.home);
+    set('OPEN_HANDOFF_USER_TYPES', path.join(tmp, 'types'));
+    set('OPEN_HANDOFF_TYPE_SERVER_HOME', path.join(tmp, 'servers'));
     // A download of the providers package would fail at once: nothing listens there.
-    set('OPEN_ARTIFACTS_REGISTRY', 'http://127.0.0.1:9/');
+    set('OPEN_HANDOFF_REGISTRY', 'http://127.0.0.1:9/');
     set('npm_config_registry', 'http://127.0.0.1:9/');
     const { startDaemon } = await import('../packages/daemon/src/daemon.ts');
     ctx.daemon = await startDaemon({ port: await freePort(), idleMs: 0, quiet: true, browse: null, harnessCli: async () => [] });

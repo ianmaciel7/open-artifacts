@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { beforeEach, test } from 'node:test';
-import { isKeyReference, type KeyStorage } from '@openartifactsai/protocol';
+import { isKeyReference, type KeyStorage } from '@openhandoff/protocol';
 import { defaultKeyStorage, KeyKeeper, typedKeys, type KeyFile } from '../src/key-keeper.ts';
 import { files } from '../src/paths.ts';
 import type { SecretStore } from '../src/secret-store.ts';
@@ -23,7 +23,7 @@ const SHORT = 'short-key';
 
 /** A keeper over the files of a fresh folder. */
 function world(options: { store?: SecretStore | { missing: string }; storage?: KeyStorage } = {}) {
-  const folder = tempDir('open-artifacts-keys-');
+  const folder = tempDir('open-handoff-keys-');
   const models: KeyFile = { path: join(folder, 'models.json'), kind: 'models' };
   const send: KeyFile = { path: join(folder, 'send.json'), kind: 'send' };
   const memory = memoryStore();

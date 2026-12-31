@@ -18,7 +18,7 @@
  * are the editor's ({@link ProjectSyncOptions}).
  */
 
-import { isArtifactError, type ArtifactCapability, type ConflictPath, type PublishBatch } from '@openartifactsai/runtime';
+import { isArtifactError, type ArtifactCapability, type ConflictPath, type PublishBatch } from '@openhandoff/runtime';
 import { createLoadReader, createRereads, isAccessRefused, readWithin, REREAD_POLICY, type LoadReaderOptions, type Timers } from './read-retries.ts';
 
 /** The save states the engine sets (an editor's badge may know more). */

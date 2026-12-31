@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { compileSlide, createSourceDeck, nodeText, readSourceSlide, type Slide, type SlideNode } from '@openartifactsai/slides-core';
+import { compileSlide, createSourceDeck, nodeText, readSourceSlide, type Slide, type SlideNode } from '@openhandoff/slides-core';
 import { layoutsAsUsed } from '../src/lib/own-layouts.ts';
 
 const asIs = (words: string): string => words;

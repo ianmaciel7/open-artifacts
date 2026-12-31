@@ -13,7 +13,7 @@ import { execFileSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
-import { FRAME_DEVICE_CAPABILITIES, type DeviceGrants } from '@openartifactsai/protocol';
+import { FRAME_DEVICE_CAPABILITIES, type DeviceGrants } from '@openhandoff/protocol';
 import { DeviceGate, frameArtifactId, NOT_LENT, unitsOf } from '../src/devices.ts';
 import { launchApp, library } from './lib/app.ts';
 import type { TestApp as DesktopTestApp } from './lib/app.ts';
@@ -139,7 +139,7 @@ describe("a page's devices in the app", () => {
     }, 20_000);
     assert.deepEqual(last, expected, what);
   };
-  const ready = () => becomes("!!document.getElementById('camera') && !!window.openArtifacts", true, 'the page is shown');
+  const ready = () => becomes("!!document.getElementById('camera') && !!window.openHandoff", true, 'the page is shown');
   const hasCamera = "document.featurePolicy.allowsFeature('camera')";
   const press = () => inFrame("document.getElementById('camera').click(), true", true);
   const decisions = async () => (await library(daemonState(profile), `grants.list?id=${id}`)) as { grants: { artifacts?: Record<string, { devices?: DeviceGrants }> } };
@@ -147,7 +147,7 @@ describe("a page's devices in the app", () => {
   const artifact = (input: object) => {
     const file = join(profile.tmp, 'call.json');
     writeFileSync(file, JSON.stringify(input));
-    const cli = join(APP, 'resources', 'runtime', 'scripts', 'open-artifacts.mjs');
+    const cli = join(APP, 'resources', 'runtime', 'scripts', 'open-handoff.mjs');
     const out = execFileSync(process.execPath, [cli, 'artifact', '--file', file, '--workspace', profile.tmp], { env: cleanEnv(profile, port), encoding: 'utf8' });
     return JSON.parse(out) as { url: string; error?: unknown };
   };
@@ -157,7 +157,7 @@ describe("a page's devices in the app", () => {
     port = await freePort();
     app = await launchApp(profile, port, { args: ['--use-fake-device-for-media-stream'] });
     await app.connect();
-    const made = artifact({ action: 'publish', type_url: 'open-artifacts://type/page', title: 'Devices', capabilities: { camera: true, midi: true }, open: 'never' });
+    const made = artifact({ action: 'publish', type_url: 'open-handoff://type/page', title: 'Devices', capabilities: { camera: true, midi: true }, open: 'never' });
     artifact({ action: 'publish', url: made.url, files: { 'index.html': PAGE } });
     id = /art_[0-9a-z]+/.exec(made.url)![0];
     assert.ok((await app.open(id)).ok !== false);

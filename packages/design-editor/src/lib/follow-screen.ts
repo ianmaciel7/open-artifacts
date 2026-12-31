@@ -1,6 +1,6 @@
 /** Which artboard should take the screen when new work lands while one is shown on its own. */
 
-import { unionRect, type Rect } from '@openartifactsai/design-core';
+import { unionRect, type Rect } from '@openhandoff/design-core';
 
 export interface FollowedScreen {
   path: string;

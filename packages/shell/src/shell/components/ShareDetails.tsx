@@ -7,7 +7,7 @@
 
 import { Camera, Image as ImageIcon, LoaderCircle, RotateCcw, Upload } from 'lucide-react';
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { IconButton, TextInput, cn, errorToast, toast } from '@openartifactsai/ui';
+import { IconButton, TextInput, cn, errorToast, toast } from '@openhandoff/ui';
 import { api } from '../../lib/api.ts';
 import { mayEdit } from '../../lib/cloud.ts';
 import { t } from '../../lib/i18n.ts';

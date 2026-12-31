@@ -10,7 +10,7 @@ import {
   SAMPLE_MAX_WEB_SEARCHES,
   type SampleLimits,
   type SampleModelTier,
-} from '@openartifactsai/protocol';
+} from '@openhandoff/protocol';
 import type { ProviderDescription } from './types.ts';
 
 /**

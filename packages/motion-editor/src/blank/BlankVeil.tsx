@@ -1,6 +1,6 @@
-import { isComposingKey } from '@openartifactsai/ui';
+import { isComposingKey } from '@openhandoff/ui';
 import { useLayoutEffect, useRef, type ReactElement } from 'react';
-import { MAX_HAND_TITLE_LENGTH, NEW_TITLE } from '@openartifactsai/motion-core';
+import { MAX_HAND_TITLE_LENGTH, NEW_TITLE } from '@openhandoff/motion-core';
 import { undo } from '../engine/undo.ts';
 import { useUi } from '../stores/ui.ts';
 import { useBlankStart, veilFaded, type BlankAdd } from './blank-start.ts';

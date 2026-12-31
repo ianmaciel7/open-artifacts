@@ -26,8 +26,8 @@
  * the selection logic is unit-tested without a network.
  */
 
-import { parseUnicodeRange } from '@openartifactsai/export-kit';
-import { faceOrigin, weightSpan, type DeckFace } from '@openartifactsai/slides-core';
+import { parseUnicodeRange } from '@openhandoff/export-kit';
+import { faceOrigin, weightSpan, type DeckFace } from '@openhandoff/slides-core';
 import { fetchRetrying } from './retrying-fetch.ts';
 import { fontClass, fontFamilies } from './css.ts';
 import { checkWoff2, fontDecoder, FontWorkerError } from './woff2.ts';

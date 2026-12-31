@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { isServerFailure } from '@openartifactsai/editor-kit';
+import { isServerFailure } from '@openhandoff/editor-kit';
 import { useDeck } from '../state/deck.ts';
 
 /** Whether an attempt after a failed one is under way; the deck's status stays `error`, with its reason, until it opens. */

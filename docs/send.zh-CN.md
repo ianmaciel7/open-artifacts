@@ -2,7 +2,7 @@
 
 [English](send.md)
 
-[文档](types/docs.zh-CN.md)可以从 Open Artifacts 直接发到：
+[文档](types/docs.zh-CN.md)可以从 Open Handoff 直接发到：
 
 - **微信公众号的草稿箱**：正文、图片和封面都在，你去后台看一遍再发布；
 - **飞书**或 **Lark**：在你自己的空间或指定的文件夹里新建一篇；
@@ -24,10 +24,10 @@
 也可以在终端里发：
 
 ```bash
-open-artifacts send <作品> --to <目标>
-open-artifacts send <作品> --to <目标> --tab "第二部分" --title "短一点的标题" --new
-open-artifacts send <作品> --to <目标> --field author=小林 --field cover=cover.png --field fansOnly=true
-open-artifacts send <作品> --to my-blog --field tags="笔记,写作" --field publish=true
+open-handoff send <作品> --to <目标>
+open-handoff send <作品> --to <目标> --tab "第二部分" --title "短一点的标题" --new
+open-handoff send <作品> --to <目标> --field author=小林 --field cover=cover.png --field fansOnly=true
+open-handoff send <作品> --to my-blog --field tags="笔记,写作" --field publish=true
 ```
 
 ### 让 Agent 替你发
@@ -41,7 +41,7 @@ Agent 会直接把文档存进草稿箱，不管 [Agent 权限](settings.zh-CN.m
 发到飞书、Google Docs、博客或你自己的程序，要先得到你的允许。在**设置 → 发送目标**里，或者导出面板上那个目标的表单末尾，打开**允许 Agent 发到这里**。以后你让 Agent 发到那里，它就会直接发。每个目标默认都是关着的，随时可以再关掉；把目标改成另一个账号或程序，也会自动关掉。也可以在你自己的终端里打开：
 
 ```bash
-open-artifacts send targets set gdocs --agent-may-send on
+open-handoff send targets set gdocs --agent-may-send on
 ```
 
 [允许分享或完整访问](settings.zh-CN.md#agent-权限)则允许 Agent 发到所有目标。两样都没有时，Agent 会打开导出面板，由你来点。任何 Agent 都不能添加或修改目标、打开这个开关、查看密钥或替你登录。
@@ -51,7 +51,7 @@ open-artifacts send targets set gdocs --agent-may-send on
 ### 设置
 
 1. 登录[微信开发者平台](https://developers.weixin.qq.com/platform/)，在**我的业务 → 公众号**里打开你的公众号，复制 **AppID**。再到**开发密钥**里生成 **AppSecret** 并复制下来：微信只显示这一次。
-2. 在 Open Artifacts 里打开**设置 → 发送目标 → 添加目标**，选**微信公众号**，把两个值填进去。
+2. 在 Open Handoff 里打开**设置 → 发送目标 → 添加目标**，选**微信公众号**，把两个值填进去。
 3. 点**测试**。第一次通常会提示 IP 不在白名单里，并显示这个 IP。把它加到微信开发者平台里这个公众号的 **API IP 白名单**，再测一次。
 4. 显示**测试通过**，说明密钥和 IP 都没问题。测试只向微信要一次令牌，不会新建或改动任何东西。
 
@@ -59,7 +59,7 @@ open-artifacts send targets set gdocs --agent-may-send on
 
 ### 草稿箱里会有什么
 
-[公众号后台](https://mp.weixin.qq.com/)的草稿箱里会多一篇草稿。**Open Artifacts 从不替你发布。**先在那边看一遍，最好用手机预览，再自己发布。
+[公众号后台](https://mp.weixin.qq.com/)的草稿箱里会多一篇草稿。**Open Handoff 从不替你发布。**先在那边看一遍，最好用手机预览，再自己发布。
 
 公众号正文不能放外部链接，也只认一部分格式，所以有些内容会变样：
 
@@ -98,7 +98,7 @@ open-artifacts send targets set gdocs --agent-may-send on
 
 1. 在[飞书开发者后台](https://open.feishu.cn/app)（Lark 是 [open.larksuite.com](https://open.larksuite.com/app)）创建一个**企业自建应用**，在**凭证与基础信息**里复制 **App ID** 和 **App Secret**。
 2. 在**权限管理**里开通 `docs:document:import`、`docs:document.media:upload` 和 `offline_access`。
-3. 在 Open Artifacts 里打开**设置 → 发送目标 → 添加目标**，选**飞书 / Lark** 和地区，填好这两个值并保存。这时会出现一个**回调地址**，类似 `http://localhost:4800/api/open-artifacts.send.callback`。
+3. 在 Open Handoff 里打开**设置 → 发送目标 → 添加目标**，选**飞书 / Lark** 和地区，填好这两个值并保存。这时会出现一个**回调地址**，类似 `http://localhost:4800/api/open-handoff.send.callback`。
 4. 回到开发者后台，在**安全设置 → 重定向 URL** 里原样添加这个地址。如果那一页有“刷新 user_access_token”的开关，把它打开。
 5. 发布一个应用版本。可能需要你们企业的管理员审核。
 6. 回到设置页，点**登录**，在打开的浏览器里同意授权。
@@ -115,9 +115,9 @@ open-artifacts send targets set gdocs --agent-may-send on
 2. 打开 **Google Auth platform**，按提示填写。**Audience**（受众群体）选 **External**（外部）；项目属于公司的 Workspace 时，也可以选 **Internal**（内部）。
 3. 在 **Clients**（客户端）里新建一个 **Desktop app**（桌面应用）类型的客户端，复制**客户端 ID** 和**客户端密钥**。桌面应用不用登记回调地址。
 4. 在 **Audience** 里把你自己加为测试用户，或者直接发布应用。应用还在测试状态时，登录每 7 天就会失效。
-5. 在 Open Artifacts 里打开**设置 → 发送目标 → 添加目标**，选 **Google Docs**，填好两个值并保存，再点**登录**。Google 可能会警告这个应用没有经过验证，这个应用就是你自己刚建的那个。
+5. 在 Open Handoff 里打开**设置 → 发送目标 → 添加目标**，选 **Google Docs**，填好两个值并保存，再点**登录**。Google 可能会警告这个应用没有经过验证，这个应用就是你自己刚建的那个。
 
-这个登录只能访问 Open Artifacts 自己创建的文件，看不到你云端硬盘里的其他内容。
+这个登录只能访问 Open Handoff 自己创建的文件，看不到你云端硬盘里的其他内容。
 
 Google 会把 Word 文件转成文档，文件最大 50 MB。**更新**会替换同一篇文档的全文，链接不变。如果上次发送之后有人改过它，会先问你。如果它已经进了回收站或被删除，请新建一篇。
 
@@ -132,7 +132,7 @@ Google 会把 Word 文件转成文档，文件最大 50 MB。**更新**会替换
 ### 连接你的网站
 
 1. 从网站拿到两样东西：Micropub **接口的地址**，和一个**令牌**。令牌要能新建文章、修改文章、上传文件。
-2. 在 Open Artifacts 里打开**设置 → 发送目标 → 添加目标**，选**博客或网站**，把两样都填进去。地址必须是 `https`，只有这台电脑自己的地址可以用 `http`。
+2. 在 Open Handoff 里打开**设置 → 发送目标 → 添加目标**，选**博客或网站**，把两样都填进去。地址必须是 `https`，只有这台电脑自己的地址可以用 `http`。
 3. 点**测试**。它会说出网站的名字、图片和文件传到哪里、网站支不支持草稿，不会在网站上留下任何东西。令牌能不能发文章，要真的发一次才知道。
 
 有的网站把文件放在另一个域名上，那个域名也会收到令牌，测试时会显示出来。以后这个域名变了，发送会停下，等你看过并重新测试再继续。
@@ -193,7 +193,7 @@ Google 会把 Word 文件转成文档，文件最大 50 MB。**更新**会替换
 
 ## 哪些东西留在这台电脑上
 
-- **密钥**存在这台电脑自带的密钥库里（Mac 上是钥匙串），Open Artifacts 主目录（`~/.agents/open-artifacts`）的 `send.json` 里只有它的引用；没有密钥库时存在这个文件里（见[密钥存在哪里](settings.zh-CN.md#密钥存在哪里)）。**登录信息**存在 `send-tokens.json` 里。这些文件只有你的系统账号能读。设置页最多显示密钥的末四位。
+- **密钥**存在这台电脑自带的密钥库里（Mac 上是钥匙串），Open Handoff 主目录（`~/.agents/open-handoff`）的 `send.json` 里只有它的引用；没有密钥库时存在这个文件里（见[密钥存在哪里](settings.zh-CN.md#密钥存在哪里)）。**登录信息**存在 `send-tokens.json` 里。这些文件只有你的系统账号能读。设置页最多显示密钥的末四位。
 - 密钥也可以写成 `${变量名}`，用的时候从环境变量里读，文件里不存密钥本身。
 - **发送记录**在 `send/` 里，供下次更新使用：标题、你填过的内容、文档在对方那边的 id。它不在作品文件夹里，所以分享或打包作品时不会带出去。
 - 文档从这台电脑直接发到对方平台（或经过你自己的代理），中间没有我们的服务器，也不计入[匿名统计](statistics.zh-CN.md)。
@@ -217,6 +217,6 @@ Google 会把 Word 文件转成文档，文件最大 50 MB。**更新**会替换
 | **上次那篇已经不在了** | 它已经发布或删除了，新建一篇。 |
 | **上次发送之后有人改过**（Google、博客） | 先去看看改了什么，再决定覆盖它，还是新建一篇。 |
 | **文件夹不存在**（飞书） | 检查设置里的文件夹，并确认你有权往里面加文件。 |
-| **连接断了，但内容可能已经建好了** | 先去对方那边看一眼再重发，不然可能会有两篇。Open Artifacts 不会自动重发。 |
+| **连接断了，但内容可能已经建好了** | 先去对方那边看一眼再重发，不然可能会有两篇。Open Handoff 不会自动重发。 |
 | **请求太多** | 等一分钟再试。当天的次数用完了，就等明天。 |
 | 图表或图示不见了，或者图和公式发出去是源代码 | 在这台电脑上装好 Chrome，再发一次。 |

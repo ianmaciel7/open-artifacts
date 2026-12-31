@@ -11,7 +11,7 @@
 import { readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { isAbsolute, join, relative, resolve } from 'node:path';
-import { createHarness, installSkill, localSkill, openArtifactsHome, readDaemon, renderSkill, type DaemonSpawn, type Harness, type HarnessOptions, type InstallSkillOptions, type OpenRequest } from '@openartifactsai/harness-kit';
+import { createHarness, installSkill, localSkill, openHandoffHome, readDaemon, renderSkill, type DaemonSpawn, type Harness, type HarnessOptions, type InstallSkillOptions, type OpenRequest } from '@openhandoff/harness-kit';
 import {
   AGENT_PROMPT,
   SKILL_GENERATED_BY,
@@ -25,7 +25,7 @@ import {
   type ToolLoading,
   type WakeDeliverParams,
   type WakeDeliverStatus,
-} from '@openartifactsai/protocol';
+} from '@openhandoff/protocol';
 import pkg from '../package.json' with { type: 'json' };
 import type { OpenState } from './gui-rpc.ts';
 import { findNode, spawnDaemon } from './node.ts';
@@ -42,11 +42,11 @@ export const HARNESS = 'opencode';
 /** What pages call the agent. */
 export const AGENT_NAME = 'OpenCode';
 /** The command, and the skill's id. */
-export const COMMAND = 'open-artifacts';
+export const COMMAND = 'open-handoff';
 /** The label of the messages that are not the person's own, in OpenCode's transcript. */
-export const SYNTHETIC_LABEL = 'Open Artifacts';
+export const SYNTHETIC_LABEL = 'Open Handoff';
 /** Where the hub is kept on `globalThis`. */
-export const HUB_KEY: symbol = Symbol.for(`open-artifacts.opencode/${VERSION}`);
+export const HUB_KEY: symbol = Symbol.for(`open-handoff.opencode/${VERSION}`);
 
 /** How the skill reads for OpenCode: the entry form (`quickstart` answers the steps), native tools, and pages shown in the computer's browser. */
 export const SKILL: Omit<InstallSkillOptions, 'dir' | 'force'> = { command: COMMAND, form: 'entry', agentName: AGENT_NAME, tools: 'native', opens: 'system' };
@@ -60,7 +60,7 @@ export const PROFILE = {
   title: 'OpenCode',
   level: 'L3',
   entry: 'harness-api',
-  plugin: 'opencode-open-artifacts',
+  plugin: 'opencode-open-handoff',
   sessionEnv: 'OPENCODE_SESSION_ID',
   markers: ['OPENCODE_SESSION_ID'],
   wake: ['live', 'inbox'],
@@ -90,28 +90,28 @@ const PATCH_TOOLS = new Set(['patch', 'apply_patch']);
 /** How many tool calls' writes are remembered, so a call seen by more than one location is reported once. */
 const REPORTED_MAX = 500;
 
-/** Options of the hub, from the first instance's {@link OpenArtifactsOpenCodeOptions}. */
+/** Options of the hub, from the first instance's {@link OpenHandoffOpenCodeOptions}. */
 export interface HubOptions {
-  /** The Open Artifacts home (default `$OPEN_ARTIFACTS_HOME`, else `~/.agents/open-artifacts`). */
+  /** The Open Handoff home (default `$OPEN_HANDOFF_HOME`, else `~/.agents/open-handoff`). */
   home?: string;
   /** The runtime this package carries (default {@link hostRuntime}); `null`: none, the kit finds one. */
   runtime?: { dir: string; version: string } | null;
   /** Where the skill is written (default `<home>/skills/opencode`). */
   skillsDir?: string;
-  /** Diagnostic log (default: stderr when `OPENCODE_OPEN_ARTIFACTS_DEBUG` is set). */
+  /** Diagnostic log (default: stderr when `OPENCODE_OPEN_HANDOFF_DEBUG` is set). */
   log?: (line: string) => void;
   /** Starts the daemon when none runs (default: `node <bin> daemon run` with the Node.js `findNode` finds). */
   spawn?: DaemonSpawn;
   /** Where the hub is kept on `globalThis` (default {@link HUB_KEY}). */
   key?: symbol;
-  /** When a session gets the artifact tools (default: the plugin's `loading` option, `OPEN_ARTIFACTS_LOADING`, `on-demand`). */
+  /** When a session gets the artifact tools (default: the plugin's `loading` option, `OPEN_HANDOFF_LOADING`, `on-demand`). */
   loading?: ToolLoading;
   /** How long an OpenCode Desktop window has to show a page (default `open.ts`'s `OPEN_WAIT_MS`). */
   openWaitMs?: number;
 }
 
 /** The plugin's options. */
-export type OpenArtifactsOpenCodeOptions = HubOptions;
+export type OpenHandoffOpenCodeOptions = HubOptions;
 
 /** One location's instance, as the hub sees it. */
 export interface HubLocation {
@@ -122,7 +122,7 @@ export interface HubLocation {
   toolsChanged(definitions: ToolDefinition[]): void | Promise<void>;
   /** The skill's text changed: have OpenCode read it again. */
   skillChanged(): void | Promise<void>;
-  /** The location's skills changed: see that the `open-artifacts` one is still this plugin's. */
+  /** The location's skills changed: see that the `open-handoff` one is still this plugin's. */
   skillsUpdated(): void | Promise<void>;
   /** The location's RPC with the GUI part in OpenCode Desktop (`open.ts`), once registered; none without plugin RPC. */
   rpc?: OpenRpc | null;
@@ -235,7 +235,7 @@ export class Hub {
   definitions: ToolDefinition[] = TOOL_DEFINITIONS.map((tool) => ({ ...tool }));
   /** The tools have the short texts: a plugin that loads on demand asked for them. */
   private short = false;
-  /** The always-on prompt, with its `<open_artifacts>` tags: the daemon's once connected, the kit's before. */
+  /** The always-on prompt, with its `<open_handoff>` tags: the daemon's once connected, the kit's before. */
   prompt: string = AGENT_PROMPT;
   /** The skill as OpenCode gets it. */
   skill: OpenCodeSkill;
@@ -279,8 +279,8 @@ export class Hub {
   constructor(options: HubOptions = {}) {
     this.options = options;
     this.key = options.key ?? HUB_KEY;
-    this.log = options.log ?? (process.env.OPENCODE_OPEN_ARTIFACTS_DEBUG ? (line: string) => process.stderr.write(`${line}\n`) : () => undefined);
-    this.skillsDir = resolve(options.skillsDir ?? join(openArtifactsHome(options.home), 'skills', HARNESS));
+    this.log = options.log ?? (process.env.OPENCODE_OPEN_HANDOFF_DEBUG ? (line: string) => process.stderr.write(`${line}\n`) : () => undefined);
+    this.skillsDir = resolve(options.skillsDir ?? join(openHandoffHome(options.home), 'skills', HARNESS));
     this.registeredTools = toolsKey(this.definitions);
     const kit = localSkill(SKILL);
     this.skill = { id: COMMAND, name: kit.name, description: kit.description, path: join(this.skillsDir, COMMAND, 'SKILL.md'), content: kit.body };
@@ -315,7 +315,7 @@ export class Hub {
     // Only a daemon that already runs: sessions then get the comments made while OpenCode was away, and new ones.
     void readDaemon(this.options.home)
       .then((state) => (state && !this.closedNow ? this.connect() : null))
-      .catch((error: unknown) => this.closedNow || this.log(`open-artifacts connect: ${messageOf(error)}`));
+      .catch((error: unknown) => this.closedNow || this.log(`open-handoff connect: ${messageOf(error)}`));
   }
 
   /** An instance went away; the last one closes the hub and its connection. */
@@ -359,7 +359,7 @@ export class Hub {
 
   /** The connection, made once (starting the daemon when none runs); a failure lets the next call try again. */
   connect(): Promise<Harness> {
-    if (this.closedNow) return Promise.reject(new Error('OpenCode closed the Open Artifacts plugin.'));
+    if (this.closedNow) return Promise.reject(new Error('OpenCode closed the Open Handoff plugin.'));
     this.pending ??= this.open().catch((error: unknown) => {
       this.pending = null;
       throw error;
@@ -392,7 +392,7 @@ export class Hub {
     try {
       // `createHarness` keeps trying in the background when its first try failed; this says why it could not.
       await h.ready();
-      if (this.closedNow) throw new Error('OpenCode closed the Open Artifacts plugin.');
+      if (this.closedNow) throw new Error('OpenCode closed the Open Handoff plugin.');
     } catch (error) {
       h.close();
       throw error;
@@ -410,7 +410,7 @@ export class Hub {
    * own closing cut off is not an error.
    */
   private onceConnected(what: string, work: (h: Harness) => Promise<unknown>): void {
-    void this.pending?.then(work, () => undefined).catch((error: unknown) => this.closedNow || this.log(`open-artifacts ${what}: ${messageOf(error)}`));
+    void this.pending?.then(work, () => undefined).catch((error: unknown) => this.closedNow || this.log(`open-handoff ${what}: ${messageOf(error)}`));
   }
 
   /** Tools, prompt and skill as the daemon has them now; each step on its own. */
@@ -424,7 +424,7 @@ export class Hub {
         for (const location of this.locations) await this.each('tools', () => location.toolsChanged(definitions));
       }
     } catch (error) {
-      this.log(`open-artifacts tools: ${messageOf(error)}`);
+      this.log(`open-handoff tools: ${messageOf(error)}`);
     }
     try {
       const { skill } = await renderSkill(h.client, SKILL);
@@ -433,11 +433,11 @@ export class Hub {
       try {
         path = (await installSkill(h.client, { dir: this.skillsDir, ...SKILL })).file;
       } catch (error) {
-        this.log(`open-artifacts skill file: ${messageOf(error)}`);
+        this.log(`open-handoff skill file: ${messageOf(error)}`);
       }
       await this.setSkill({ id: COMMAND, name: skill.name, description: skill.description, path, content: skill.body });
     } catch (error) {
-      this.log(`open-artifacts skill: ${messageOf(error)}`);
+      this.log(`open-handoff skill: ${messageOf(error)}`);
     }
   }
 
@@ -445,7 +445,7 @@ export class Hub {
     try {
       await work();
     } catch (error) {
-      this.log(`open-artifacts ${what}: ${messageOf(error)}`);
+      this.log(`open-handoff ${what}: ${messageOf(error)}`);
     }
   }
 
@@ -467,7 +467,7 @@ export class Hub {
     try {
       await installSkill(null, { dir: this.skillsDir, ...SKILL });
     } catch (error) {
-      this.log(`open-artifacts skill file: ${messageOf(error)}`);
+      this.log(`open-handoff skill file: ${messageOf(error)}`);
     }
   }
 
@@ -533,7 +533,7 @@ export class Hub {
 
   private async attach(sessionID: string, entry: SessionEntry): Promise<void> {
     const info = await this.sessionInfo(sessionID, entry.owner).catch((error: unknown) => {
-      this.log(`open-artifacts session ${sessionID}: ${messageOf(error)}`);
+      this.log(`open-handoff session ${sessionID}: ${messageOf(error)}`);
       return null;
     });
     const workspace = info?.location.directory ?? entry.owner?.directory ?? null;
@@ -542,7 +542,7 @@ export class Hub {
     if (inbox.length && h.features.includes('inbox.return')) {
       await h.client
         .request('inbox.return', { session: sessionID, workspace, messages: inbox })
-        .catch((error: unknown) => this.log(`open-artifacts inbox.return: ${messageOf(error)}`));
+        .catch((error: unknown) => this.log(`open-handoff inbox.return: ${messageOf(error)}`));
     }
   }
 
@@ -553,7 +553,7 @@ export class Hub {
     const caller = { session: sessionID, workspace: entry.directory ?? null };
     void entry.attach
       .then(() => (this.harness ? work(this.harness, caller) : undefined), () => undefined)
-      .catch((error: unknown) => this.closedNow || this.log(`open-artifacts ${what}: ${messageOf(error)}`));
+      .catch((error: unknown) => this.closedNow || this.log(`open-handoff ${what}: ${messageOf(error)}`));
   }
 
   // ---- tool calls ----
@@ -566,7 +566,7 @@ export class Hub {
     entry.status = 'running';
     const info = await untilAborted(
       this.sessionInfo(sessionID, location).catch((error: unknown) => {
-        this.log(`open-artifacts session ${sessionID}: ${messageOf(error)}`);
+        this.log(`open-handoff session ${sessionID}: ${messageOf(error)}`);
         return null;
       }),
       signal,
@@ -578,7 +578,7 @@ export class Hub {
     const content = ((toolCallContent(result).content as OpenCodeTextContent[]) ?? []).filter((block) => block?.type === 'text');
     // The model reads a thrown error's message: it keeps all the daemon said (a conflict's `current`).
     if (result?.error) throw new Error(content.map((block) => block.text).join('\n\n'));
-    return { content, metadata: { openArtifacts: true } };
+    return { content, metadata: { openHandoff: true } };
   }
 
   /** A tool call ended: the files OpenCode's own `write`, `edit` and `patch` wrote go to the daemon (`agent.wrote`). */
@@ -616,13 +616,13 @@ export class Hub {
     try {
       await this.sessionInfo(sessionID, location);
     } catch (error) {
-      this.log(`open-artifacts wake for ${sessionID}: ${messageOf(error)}`);
+      this.log(`open-handoff wake for ${sessionID}: ${messageOf(error)}`);
       return 'failed';
     }
     const entry = this.entry(sessionID);
     const idle = entry.status !== 'running';
     this.later.give(sessionID);
-    const metadata = { openArtifacts: { artifact: params.artifact || null, reason: params.source?.reason ?? null, from: params.source?.from?.kind ?? null } };
+    const metadata = { openHandoff: { artifact: params.artifact || null, reason: params.source?.reason ?? null, from: params.source?.from?.kind ?? null } };
     try {
       if (params.source?.from?.kind === 'owner') {
         await location.ctx.session.prompt({ sessionID, text: params.text, delivery: 'steer', metadata });
@@ -630,12 +630,12 @@ export class Hub {
         await location.ctx.session.synthetic({ sessionID, text: params.text, description: SYNTHETIC_LABEL, delivery: 'steer', metadata });
       }
     } catch (error) {
-      this.log(`open-artifacts wake for ${sessionID}: ${messageOf(error)}`);
+      this.log(`open-handoff wake for ${sessionID}: ${messageOf(error)}`);
       return 'failed';
     }
     entry.status = 'running';
     // Woken, the session works again: attached, the page shows it live and working until it is idle.
-    queueMicrotask(() => void this.track(sessionID).catch((error: unknown) => this.log(`open-artifacts attach ${sessionID}: ${messageOf(error)}`)));
+    queueMicrotask(() => void this.track(sessionID).catch((error: unknown) => this.log(`open-handoff attach ${sessionID}: ${messageOf(error)}`)));
     return idle ? 'resumed' : 'delivered';
   }
 
@@ -656,7 +656,7 @@ export class Hub {
           this.onEvent(event);
         }
       } catch (error) {
-        if (!controller.signal.aborted) this.log(`open-artifacts events: ${messageOf(error)}`);
+        if (!controller.signal.aborted) this.log(`open-handoff events: ${messageOf(error)}`);
       }
       if (this.subscription !== subscription) return;
       // It ended by itself: again in a moment, through an instance that is still loaded.
@@ -728,14 +728,14 @@ export class Hub {
     const rpc = location?.rpc;
     if (!rpc) return false;
     const opened = await this.opens.open({ session, url: request.viewUrl, title: request.title ?? '' }, (event) => rpc.emit(event));
-    this.log(`open-artifacts open ${request.url}: ${opened ? 'shown in OpenCode Desktop' : this.opens.windows ? 'no OpenCode Desktop window showed it' : 'no OpenCode Desktop window'}`);
+    this.log(`open-handoff open ${request.url}: ${opened ? 'shown in OpenCode Desktop' : this.opens.windows ? 'no OpenCode Desktop window showed it' : 'no OpenCode Desktop window'}`);
     return opened;
   }
 
   /** `state`, a window's hello: the daemon's address and library page, starting the daemon first when `start`. */
   async pageState(start = false): Promise<OpenState> {
     this.opens.seen();
-    if (start && !this.closedNow) await this.connect().catch((error: unknown) => this.log(`open-artifacts library: ${messageOf(error)}`));
+    if (start && !this.closedNow) await this.connect().catch((error: unknown) => this.log(`open-handoff library: ${messageOf(error)}`));
     return daemonPages(this.options.home);
   }
 
@@ -777,7 +777,7 @@ export class Hub {
     // What it is started for is an artifact.
     this.later.give(session.id);
     await location.ctx.session.prompt({ sessionID: session.id, text: request.text, delivery: 'steer' });
-    queueMicrotask(() => void this.track(session.id, location).catch((error: unknown) => this.log(`open-artifacts attach ${session.id}: ${messageOf(error)}`)));
+    queueMicrotask(() => void this.track(session.id, location).catch((error: unknown) => this.log(`open-handoff attach ${session.id}: ${messageOf(error)}`)));
     return { session: session.id, workspace };
   }
 
@@ -792,7 +792,7 @@ export class Hub {
     try {
       usual = (await location.ctx.model.default?.())?.data ?? null;
     } catch (error) {
-      this.log(`open-artifacts default model: ${messageOf(error)}`);
+      this.log(`open-handoff default model: ${messageOf(error)}`);
     }
     const listed = usual ? models.find((model) => model.id === modelId(usual)) : undefined;
     return { models, ...(listed ? { default: { model: listed.id } } : {}) };

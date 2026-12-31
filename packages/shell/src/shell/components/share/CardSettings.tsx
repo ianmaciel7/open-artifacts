@@ -5,7 +5,7 @@
  * sharing, which asks first and then goes back to the card.
  */
 
-import type { ShareSiteView } from '@openartifactsai/protocol';
+import type { ShareSiteView } from '@openhandoff/protocol';
 import type { ReactNode } from 'react';
 import { t } from '../../../lib/i18n.ts';
 import { accountLines } from '../../../lib/share-targets.ts';

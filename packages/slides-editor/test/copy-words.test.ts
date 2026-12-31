@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { compileSlide, type SlideNode } from '@openartifactsai/slides-core';
+import { compileSlide, type SlideNode } from '@openhandoff/slides-core';
 import { keepSpaces, linesMarkup, linesOfNode, listItemNumber, readyToCopy } from '../src/lib/copy-words.ts';
 import { linesAsText } from '../src/lib/paste-lines.ts';
 import { runsForCopy } from '../src/lib/raised-digits.ts';

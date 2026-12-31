@@ -5,7 +5,7 @@
  *
  * Every adapter keeps the same rules, each with its app's own means:
  *
- * - What needs the tools brings them at once, in the same request: `/open-artifacts`, the address of an artifact or a
+ * - What needs the tools brings them at once, in the same request: `/open-handoff`, the address of an artifact or a
  *   type ({@link needsArtifactTools}), and a comment or a request from a page. The agent itself asks with
  *   {@link ENTRY_TOOL}.
  * - Once there, they stay, also when the session is resumed or forked: taking them away would change the request's
@@ -18,17 +18,17 @@ import type { ToolInputSchema } from './tools.ts';
 export type ToolLoading = 'always' | 'on-demand';
 
 /** The tool a session has instead of the others until it needs them. */
-export const ENTRY_TOOL = 'open_artifacts';
+export const ENTRY_TOOL = 'open_handoff';
 
 /** {@link ENTRY_TOOL} as the model reads it. */
 export const ENTRY_TOOL_DEFINITION: { name: string; description: string; inputSchema: ToolInputSchema } = {
   name: ENTRY_TOOL,
-  description: 'Adds the Open Artifacts tools and their instructions to this session. Call it once, before anything else you do with an artifact.',
+  description: 'Adds the Open Handoff tools and their instructions to this session. Call it once, before anything else you do with an artifact.',
   inputSchema: { type: 'object', properties: {} },
 };
 
-/** `/open-artifacts` as a word (Pi writes it `/skill:open-artifacts`), or an address of ours (`open-artifacts://…`). */
-const ASKS = /(?:^|\s)\/(?:skill:)?open-artifacts(?![\w-])|\bopen-artifacts:\/\//;
+/** `/open-handoff` as a word (Pi writes it `/skill:open-handoff`), or an address of ours (`open-handoff://…`). */
+const ASKS = /(?:^|\s)\/(?:skill:)?open-handoff(?![\w-])|\bopen-handoff:\/\//;
 
 /** Whether what the person wrote cannot be answered without the artifact tools. */
 export function needsArtifactTools(text: string): boolean {
@@ -40,8 +40,8 @@ export function needsArtifactTools(text: string): boolean {
  * the app cannot change the system prompt before its next turn; `'given'`: they are in the conversation already.
  */
 export function entryToolAnswer(names: readonly string[], instructions?: string): string {
-  if (!names.length) return 'This session may not use the Open Artifacts tools.';
-  const has = `This session has the Open Artifacts tools now (${names.join(', ')}), and their instructions`;
+  if (!names.length) return 'This session may not use the Open Handoff tools.';
+  const has = `This session has the Open Handoff tools now (${names.join(', ')}), and their instructions`;
   if (instructions === 'given') return `${has}, given earlier in this conversation. Go on with the request.`;
   return instructions ? `${has}, which follow. Read them, then go on with the request.\n\n${instructions}` : `${has}. Go on with the request.`;
 }

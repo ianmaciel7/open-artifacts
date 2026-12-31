@@ -29,7 +29,7 @@ import type { StoreCall, StoreOutcome } from '../store/sheet-stream.ts';
 import type { ConnectionListeners, OpenedNode, ViewOnlyVersion } from '../store/sheet-connection.ts';
 import type { CaughtUpByLoad } from '../store/workbook-sync.ts';
 import type { WorkbookReads } from '../model/workbook.ts';
-import type { EditOfAnother, SheetId } from '@openartifactsai/sheets-core';
+import type { EditOfAnother, SheetId } from '@openhandoff/sheets-core';
 import { reportErrorSoftly } from '../engine/loader.ts';
 import type { BrowserSide } from '../state/controller.ts';
 import type { VersionOfWorkbook } from '../state/initial-state.ts';

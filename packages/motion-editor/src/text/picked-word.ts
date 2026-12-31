@@ -1,5 +1,5 @@
-import type { EditableWord, TextBox } from '@openartifactsai/motion-core';
-import type { LayerBox, LayerRow } from '@openartifactsai/motion-stage';
+import type { EditableWord, TextBox } from '@openhandoff/motion-core';
+import type { LayerBox, LayerRow } from '@openhandoff/motion-stage';
 
 const bare = (text: string): string => text.replace(/\s+/g, '');
 function middleIn(box: TextBox, area: LayerBox | null): boolean {

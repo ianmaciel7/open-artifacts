@@ -1,6 +1,6 @@
 /** Restoring from version history: what holds it back, the toast that says how it went, and its Undo. */
 
-import { toast } from '@openartifactsai/ui';
+import { toast } from '@openhandoff/ui';
 import { useStyleEditor } from '../design/style.ts';
 import { useEditFlow } from '../drafts/edit-flow.ts';
 import { useDraftFlow } from '../drafts/flow.ts';

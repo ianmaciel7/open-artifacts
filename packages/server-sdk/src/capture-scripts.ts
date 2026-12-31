@@ -160,7 +160,7 @@ export const COLLECTOR = String.raw`(() => {
 })();`;
 
 /** Where the page held its rendered document for {@link REWRITE}: a name no page uses. */
-const HELD = '__openArtifactsCaptureHeld';
+const HELD = '__openHandoffCaptureHeld';
 
 /**
  * Read after the collector: what the capture needs besides its lists (where the page ended up, its status and type,

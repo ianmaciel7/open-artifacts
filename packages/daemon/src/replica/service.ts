@@ -16,7 +16,7 @@ import { sep } from 'node:path';
 import {
   ANNOTATION_DIR,
   HISTORY_ACTIONS,
-  OpenArtifactsError,
+  OpenHandoffError,
   artifactUrl,
   linkSynced,
   sharingOf,
@@ -25,7 +25,7 @@ import {
   type ConflictAnswer,
   type LinkManifest,
   type LocalRefusal,
-  type OpenArtifactsSettings,
+  type OpenHandoffSettings,
   type RemoteErrorCode,
   type ReplicaMode,
   type ReplicaSide,
@@ -35,8 +35,8 @@ import {
   type ReplicaVersionText,
   type WakeRequestItem,
   type WakeThread,
-} from '@openartifactsai/protocol';
-import { readZip } from '@openartifactsai/server-sdk/zip';
+} from '@openhandoff/protocol';
+import { readZip } from '@openhandoff/server-sdk/zip';
 import type { Inbox } from '../inbox.ts';
 import { FolderEtags, etagNow, etagOf } from '../link-files.ts';
 import type { LinkHub, LocalCopies, SiteNews } from '../link.ts';
@@ -61,7 +61,7 @@ type Published = ArtifactRecord & { remote: ArtifactRemote };
 
 /** How long the service waits for what, ms. */
 export interface ReplicaTimes {
-  /** After the last change here (`OPEN_ARTIFACTS_SYNC_QUIET_MS`). */
+  /** After the last change here (`OPEN_HANDOFF_SYNC_QUIET_MS`). */
   quiet: number;
   /** After the owning agent's turn ended, after the last page closed, after a start. */
   turn: number;
@@ -81,7 +81,7 @@ export interface ReplicaTimes {
   /** Between the tries while a file here is half written, and for how long that is no failure yet. */
   half: number;
   halfLong: number;
-  /** An artifact that was made live for a while goes back this long after its last page closed and its last change (`OPEN_ARTIFACTS_LIVE_IDLE_MS`). */
+  /** An artifact that was made live for a while goes back this long after its last page closed and its last change (`OPEN_HANDOFF_LIVE_IDLE_MS`). */
   liveIdle: number;
   /** How often the clock is looked at for `sharing.syncEvery` and {@link liveIdle}, and what a minute of it is. */
   tick: number;
@@ -89,7 +89,7 @@ export interface ReplicaTimes {
   /** How long an older site's events are waited for, and how long it is taken to stay one. */
   eventsIdle: number;
   hello: number;
-  /** Between two scans of a folder nothing was heard of (`OPEN_ARTIFACTS_LINK_RESCAN_MS`). */
+  /** Between two scans of a folder nothing was heard of (`OPEN_HANDOFF_LINK_RESCAN_MS`). */
   rescan: number;
 }
 
@@ -100,7 +100,7 @@ const envMs = (name: string, fallback: number): number => {
 
 const MINUTE = 60_000;
 export const replicaTimes = (): ReplicaTimes => ({
-  quiet: envMs('OPEN_ARTIFACTS_SYNC_QUIET_MS', 2 * MINUTE),
+  quiet: envMs('OPEN_HANDOFF_SYNC_QUIET_MS', 2 * MINUTE),
   turn: 2_000,
   closed: 5_000,
   start: 10_000,
@@ -110,19 +110,19 @@ export const replicaTimes = (): ReplicaTimes => ({
   retry: [30_000, MINUTE, 2 * MINUTE, 5 * MINUTE, 15 * MINUTE, 30 * MINUTE],
   half: 10_000,
   halfLong: MINUTE,
-  liveIdle: envMs('OPEN_ARTIFACTS_LIVE_IDLE_MS', 30 * MINUTE),
+  liveIdle: envMs('OPEN_HANDOFF_LIVE_IDLE_MS', 30 * MINUTE),
   tick: 20_000,
   minute: MINUTE,
   eventsIdle: 1_500,
   hello: 10 * MINUTE,
-  rescan: envMs('OPEN_ARTIFACTS_LINK_RESCAN_MS', 30_000),
+  rescan: envMs('OPEN_HANDOFF_LINK_RESCAN_MS', 30_000),
 });
 
 export interface ReplicaOptions {
   hub: LinkHub;
   store: ArtifactStore;
   inbox: Pick<Inbox, 'append' | 'peek' | 'takeWhere'>;
-  settings: () => OpenArtifactsSettings;
+  settings: () => OpenHandoffSettings;
   merge: MergeFiles;
   /** Joins and writes the files of a doc or a workbook, on the artifact's type server. */
   stores: StoreActions;
@@ -583,7 +583,7 @@ export class ReplicaService implements Replicas, LocalCopies {
     } catch (error) {
       if (this.closed) return;
       // Gone for this person: the sync says so, and what becomes of the copy.
-      if ((error as OpenArtifactsError).status !== 404) return this.o.log(`sync: ${name} did not say whether ${copy.id} changed: ${message(error)}`);
+      if ((error as OpenHandoffError).status !== 404) return this.o.log(`sync: ${name} did not say whether ${copy.id} changed: ${message(error)}`);
     }
     this.syncInBackground(copy.id, 'opened');
   }
@@ -707,14 +707,14 @@ export class ReplicaService implements Replicas, LocalCopies {
     const record = this.published(id);
     const answers = options.answers ?? [];
     if (!isLocalCopy(record)) {
-      if (answers.length) throw new OpenArtifactsError('invalid_argument', `${artifactUrl(id)} has no conflicts: it is edited on its site.`);
+      if (answers.length) throw new OpenHandoffError('invalid_argument', `${artifactUrl(id)} has no conflicts: it is edited on its site.`);
       await this.hub.syncNow(id);
       return { status: this.requireStatus(id), sent: [], received: [], merged: [], delivered: 0 };
     }
     const before = this.requireStatus(id);
     this.track(id);
     const copy = this.copies.get(id);
-    if (!copy) throw new OpenArtifactsError('error', 'The daemon is stopping.');
+    if (!copy) throw new OpenHandoffError('error', 'The daemon is stopping.');
     if (answers.length) {
       // Checked at once, and again when it is their turn: a sync under way may settle or change the conflicts.
       this.answersTo(copy, answers);
@@ -755,9 +755,9 @@ export class ReplicaService implements Replicas, LocalCopies {
     });
     const given = new Map<string, KeptAnswer>();
     for (const { path, use, of } of named.sort((a, b) => a.reach - b.reach)) {
-      if (!of.length) throw new OpenArtifactsError('invalid_argument', `${JSON.stringify(path)} is no conflict of ${artifactUrl(copy.id)}.`, { fix: 'The conflicts and the answers each takes are in the artifact\'s sync status.' });
+      if (!of.length) throw new OpenHandoffError('invalid_argument', `${JSON.stringify(path)} is no conflict of ${artifactUrl(copy.id)}.`, { fix: 'The conflicts and the answers each takes are in the artifact\'s sync status.' });
       const takes = of.filter((conflict) => conflict.offers.includes(use));
-      if (!takes.length) throw new OpenArtifactsError('invalid_argument', `${path}: use is ${[...new Set(of.flatMap((conflict) => conflict.offers))].join(', ')}.`);
+      if (!takes.length) throw new OpenHandoffError('invalid_argument', `${path}: use is ${[...new Set(of.flatMap((conflict) => conflict.offers))].join(', ')}.`);
       for (const { path: one, etags } of takes) if (!given.has(one)) given.set(one, { path: one, use, local: etags.local, site: etags.site });
     }
     return given;
@@ -781,7 +781,7 @@ export class ReplicaService implements Replicas, LocalCopies {
       await this.slot();
       try {
         const name = this.store.get(copy.id)?.remote?.name;
-        if (name && !this.hub.remotes.get(name)?.refreshToken) throw new OpenArtifactsError('unauthorized', `not signed in to ${name}`, { status: 401 });
+        if (name && !this.hub.remotes.get(name)?.refreshToken) throw new OpenHandoffError('unauthorized', `not signed in to ${name}`, { status: 401 });
         // One that ends a conflict was counted when it was found.
         const isAnswered = copy.state.told.length > 0;
         let asked = false;
@@ -818,7 +818,7 @@ export class ReplicaService implements Replicas, LocalCopies {
     return copy.running;
   }
 
-  /** For `open-artifacts doctor`: how often both sides had changes, and how often that took a person to settle. */
+  /** For `open-handoff doctor`: how often both sides had changes, and how often that took a person to settle. */
   private count(site: string, { sent, received, merged }: SyncDone, asked: boolean, isAnswered: boolean): void {
     if (!asked && !sent.size && !received.size && !merged.size) return;
     const joined = merged.size > 0 && !isAnswered;
@@ -890,7 +890,7 @@ export class ReplicaService implements Replicas, LocalCopies {
       if (done.drawings || done.versions) this.o.log(`${artifactUrl(record.id)}: cleared out ${done.drawings} unused drawing(s) and ${done.versions} version(s), ${done.freed} bytes less`);
       return done.drawings > 0;
     } catch (error) {
-      if ((error as OpenArtifactsError).code !== 'unknown_action') this.o.log(`${artifactUrl(record.id)}: not cleared out: ${message(error)}`);
+      if ((error as OpenHandoffError).code !== 'unknown_action') this.o.log(`${artifactUrl(record.id)}: not cleared out: ${message(error)}`);
       return false;
     }
   }
@@ -903,7 +903,7 @@ export class ReplicaService implements Replicas, LocalCopies {
       if (whose === 'here') await history(record, HISTORY_ACTIONS.start, {});
       await history(record, HISTORY_ACTIONS.record, { paths, author: whose === 'here' ? { id: 'agent', name: 'Agent' } : { id: 'site', name: this.nameOf(record.remote!) } });
     } catch (error) {
-      const { code } = error as OpenArtifactsError;
+      const { code } = error as OpenHandoffError;
       if (code !== 'unknown_action' && code !== 'unsupported') this.o.log(`sync: ${record.id}: no version was kept ${whose === 'here' ? 'before' : 'of'} the site's changes: ${message(error)}`);
     }
   }
@@ -948,9 +948,9 @@ export class ReplicaService implements Replicas, LocalCopies {
   async bringHome(record: ArtifactRecord): Promise<void> {
     const { status } = await this.sync(record.id);
     if (status.conflicts.length) {
-      throw new OpenArtifactsError('conflict', `Both sides changed ${conflictNames(status.conflicts)}: choose which to keep first.`, { status: 409, fix: `open-artifacts sync ${record.id} lists the conflicts and takes the answers.` });
+      throw new OpenHandoffError('conflict', `Both sides changed ${conflictNames(status.conflicts)}: choose which to keep first.`, { status: 409, fix: `open-handoff sync ${record.id} lists the conflicts and takes the answers.` });
     }
-    if (status.error) throw new OpenArtifactsError('connect_failed', `Could not bring the site's version home first: ${status.error.message}`, { fix: mendFirst(status.error.code) });
+    if (status.error) throw new OpenHandoffError('connect_failed', `Could not bring the site's version home first: ${status.error.message}`, { fix: mendFirst(status.error.code) });
   }
 
   // ---- what its site says --------------------------------------------------------------------------------------------
@@ -1022,14 +1022,14 @@ export class ReplicaService implements Replicas, LocalCopies {
     const record = this.store.get(id);
     if (!record?.remote) {
       const why = record?.endedCopy ? endedCopyText(record.endedCopy) : record ? `${artifactUrl(id)} is not published to a site.` : `No artifact ${JSON.stringify(id)}.`;
-      throw new OpenArtifactsError('not_found', why, { status: 404 });
+      throw new OpenHandoffError('not_found', why, { status: 404 });
     }
     return record as Published;
   }
 
   private requireStatus(id: string): ReplicaStatus {
     const status = this.status(id);
-    if (!status) throw new OpenArtifactsError('not_found', `${artifactUrl(id)} is not published to a site any more: its folder is as it was.`, { status: 404 });
+    if (!status) throw new OpenHandoffError('not_found', `${artifactUrl(id)} is not published to a site any more: its folder is as it was.`, { status: 404 });
     return status;
   }
 
@@ -1162,7 +1162,7 @@ export class ReplicaService implements Replicas, LocalCopies {
   }
 
   async setMode(id: string, mode: ReplicaMode, options: { returnsToLocal?: boolean } = {}): Promise<ReplicaStatus> {
-    if (mode !== 'live' && mode !== 'local') throw new OpenArtifactsError('invalid_argument', 'mode is live or local.');
+    if (mode !== 'live' && mode !== 'local') throw new OpenHandoffError('invalid_argument', 'mode is live or local.');
     for (let other = this.changing.get(id); other; other = this.changing.get(id)) await other.catch(() => undefined);
     const record = this.published(id);
     if (isLocalCopy(record) === (mode === 'local')) {
@@ -1173,7 +1173,7 @@ export class ReplicaService implements Replicas, LocalCopies {
       return this.requireStatus(id);
     }
     if (isSomeoneElses(record)) {
-      throw new OpenArtifactsError('unsupported', `${artifactUrl(id)} is ${record.remote.owner!.name || 'someone else'}'s artifact: this computer has a copy of it, and it is worked on live on its page on ${this.nameOf(record.remote)} only.`, { status: 400, fix: `Open its page there: ${record.remote.url}` });
+      throw new OpenHandoffError('unsupported', `${artifactUrl(id)} is ${record.remote.owner!.name || 'someone else'}'s artifact: this computer has a copy of it, and it is worked on live on its page on ${this.nameOf(record.remote)} only.`, { status: 400, fix: `Open its page there: ${record.remote.url}` });
     }
     const change = mode === 'live' ? this.toLive(record, options.returnsToLocal === true) : this.toLocal(record);
     this.changing.set(id, change);
@@ -1190,8 +1190,8 @@ export class ReplicaService implements Replicas, LocalCopies {
   private async toLive(record: Published, returnsToLocal: boolean): Promise<ReplicaStatus> {
     const { id } = record;
     const { status } = await this.sync(id, { reason: 'mode' });
-    if (status.conflicts.length) throw new OpenArtifactsError('conflict', `Both sides changed ${conflictNames(status.conflicts)}: choose which to keep first.`, { status: 409, fix: `open-artifacts sync ${id} lists the conflicts and takes the answers.` });
-    if (status.error) throw new OpenArtifactsError(status.error.code === 'signed_out' ? 'unauthorized' : 'connect_failed', `It could not sync, so it stays a local copy: ${status.error.message}`, { fix: mendFirst(status.error.code) });
+    if (status.conflicts.length) throw new OpenHandoffError('conflict', `Both sides changed ${conflictNames(status.conflicts)}: choose which to keep first.`, { status: 409, fix: `open-handoff sync ${id} lists the conflicts and takes the answers.` });
+    if (status.error) throw new OpenHandoffError(status.error.code === 'signed_out' ? 'unauthorized' : 'connect_failed', `It could not sync, so it stays a local copy: ${status.error.message}`, { fix: mendFirst(status.error.code) });
     const fresh = this.published(id);
     const { change: _change, seen: _seen, returnsToLocal: _returns, ...remote } = fresh.remote;
     // The record first: what is kept of a copy that is none any more is removed at the next start.
@@ -1209,11 +1209,11 @@ export class ReplicaService implements Replicas, LocalCopies {
   private async toLocal(record: Published): Promise<ReplicaStatus> {
     const { id } = record;
     const { name } = record.remote;
-    const failed = (why: string): OpenArtifactsError => new OpenArtifactsError('connect_failed', `The site's version could not be brought here, so it stays live: ${why}`, { fix: 'Try again once the site is reachable.' });
+    const failed = (why: string): OpenHandoffError => new OpenHandoffError('connect_failed', `The site's version could not be brought here, so it stays live: ${why}`, { fix: 'Try again once the site is reachable.' });
     const refusal = await this.refusalNow(record).catch((error: unknown) => {
       throw failed(message(error));
     });
-    if (refusal) throw new OpenArtifactsError('unsupported', `${artifactUrl(id)} stays live: ${this.nameOf(record.remote)} needs an update before Docs and Sheets can be edited on this computer.`, { status: 400 });
+    if (refusal) throw new OpenHandoffError('unsupported', `${artifactUrl(id)} stays live: ${this.nameOf(record.remote)} needs an update before Docs and Sheets can be edited on this computer.`, { status: 400 });
     for (let attempt = 0; ; attempt++) {
       await this.hub.syncNow(id);
       const error = this.hub.artifactStatus(id)?.lastError;
@@ -1256,7 +1256,7 @@ export class ReplicaService implements Replicas, LocalCopies {
 
   pull(link: string, how: PullHow = {}): Promise<PulledCopy> {
     const { pull } = this.o;
-    if (!pull) return Promise.reject(new OpenArtifactsError('unsupported', 'This daemon takes no artifacts from a site.'));
+    if (!pull) return Promise.reject(new OpenHandoffError('unsupported', 'This daemon takes no artifacts from a site.'));
     const { unlinked } = pull;
     return pullArtifact(link, {
       types: pull.types,

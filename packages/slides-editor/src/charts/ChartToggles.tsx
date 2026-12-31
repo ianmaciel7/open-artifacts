@@ -1,7 +1,7 @@
 /** The quick settings of a chart, in the panel and in the toolbar: the parts it shows, and its colors. */
 
 import type { ReactNode } from 'react';
-import { ChromeButton, Tip, TipGroup } from '@openartifactsai/editor-kit/react';
+import { ChromeButton, Tip, TipGroup } from '@openhandoff/editor-kit/react';
 import { uiText } from '../i18n/locale.ts';
 import { CHART_COLORINGS, coloringSample, withColoring, type ChartColoring } from '../lib/chart-colors.ts';
 import { chartExtras, withExtra, type ChartExtra } from '../lib/chart-edits.ts';

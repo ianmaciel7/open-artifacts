@@ -9,7 +9,7 @@ import {
   SCENE_SPEEDS,
   isAllowedRecutDuration,
   snapSceneDuration,
-} from '@openartifactsai/motion-core';
+} from '@openhandoff/motion-core';
 
 /** What the bounds need of a part: its own length and its length as played. */
 export interface LengthPart {

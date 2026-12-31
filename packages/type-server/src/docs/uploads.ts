@@ -5,8 +5,8 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { BLOB_ID, mediaType } from '@openartifactsai/docs-core';
-import type { WorkspaceDirectory } from '@openartifactsai/protocol/workspace-files';
+import { BLOB_ID, mediaType } from '@openhandoff/docs-core';
+import type { WorkspaceDirectory } from '@openhandoff/protocol/workspace-files';
 import { HttpError, mimeOf } from '../http.ts';
 import { blobFilenames } from '../store.ts';
 import { drawingIds } from './visuals.ts';

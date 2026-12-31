@@ -4,7 +4,7 @@
  * it evenly and does not notice; the numbers say which minutes to open again. They cannot tell a good edit from a bad
  * one, only a chapter that is too short to hold what was said.
  */
-import { type Block, type Inline, committed, isAtom, isVideoMedia } from '@openartifactsai/docs-core';
+import { type Block, type Inline, committed, isAtom, isVideoMedia } from '@openhandoff/docs-core';
 import { amountOf, clock, cuesOf, hanIn, secondsOf } from '../captions.ts';
 import type { DocStore } from './store.ts';
 

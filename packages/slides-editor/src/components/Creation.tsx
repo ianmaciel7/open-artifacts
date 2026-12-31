@@ -9,13 +9,13 @@
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { useEffect, useLayoutEffect, useReducer, useRef, useState, type ReactNode } from 'react';
 import { Sparkles } from 'lucide-react';
-import { SLIDE_HEIGHT, SLIDE_WIDTH } from '@openartifactsai/slides-core';
-import { cn } from '@openartifactsai/ui';
+import { SLIDE_HEIGHT, SLIDE_WIDTH } from '@openhandoff/slides-core';
+import { cn } from '@openhandoff/ui';
 import { useDeck } from '../state/deck.ts';
 import { stageScale, useView } from '../state/view.ts';
 import { useAgent } from '../services/agent.ts';
 import { usePlanned, useCreation } from '../services/creation.ts';
-import { announce } from '@openartifactsai/editor-kit';
+import { announce } from '@openhandoff/editor-kit';
 import { CREATION_TIMING, CREATION_TIPS, cursorSpot, lineOnStage, WORKING_LATE, workingLine, workingText, type CursorSpot, type WorkingLine } from '../services/creation-plan.ts';
 import { CursorMark } from './PresenceView.tsx';
 

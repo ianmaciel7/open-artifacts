@@ -6,7 +6,7 @@
  */
 
 import { uiText } from '../i18n/locale.ts';
-import { TEXT_SIZE_STYLES, type BoardTextSize, type TextSize } from '@openartifactsai/whiteboard-core';
+import { TEXT_SIZE_STYLES, type BoardTextSize, type TextSize } from '@openhandoff/whiteboard-core';
 
 /** The typeface word shown before a pixel size. */
 export const TEXT_FACE_NAME = 'Sans';

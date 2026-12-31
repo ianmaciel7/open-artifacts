@@ -7,10 +7,10 @@ never conflicts.
 
 | Workflow | File | What it does |
 | --- | --- | --- |
-| Check, Check (Windows) | `ci.yml`, `ci-windows.yml` (upstream's) | Test every pull request and every commit on `main`. |
+| Check, Check (Windows) | `ci.yml`, `ci-windows.yml` (upstream's) | Test pull requests and every commit on `main`; Check (Windows) skips drafts. |
 | Deploy (fork) | `fork-deploy.yml` | Publishes the site to Cloudflare after **Check** passed for the SAME `main` commit. Off by default. |
 | Audit (fork) | `fork-audit.yml` | Daily `npm audit` of what ships. Not required on any pull request. |
-| CodeQL (fork) | `fork-codeql.yml` | Code scanning on pull requests, `main` and weekly. Not required; the deploy does not wait. |
+| CodeQL (fork) | `fork-codeql.yml` | Code scanning on pull requests ready for review, `main` and weekly. Not required; the deploy does not wait. |
 
 ## What went wrong before, and what changes
 
@@ -64,7 +64,7 @@ uploads nothing.
 
 ## Security settings (the owner, once)
 
-The policy is in [`../SECURITY.md`](../SECURITY.md). In [Settings > Advanced Security](https://github.com/ianmaciel7/open-artifacts/settings/security_analysis),
+The policy is in [`../SECURITY.md`](../SECURITY.md). In [Settings > Advanced Security](https://github.com/ianmaciel7/open-handoff/settings/security_analysis),
 turn on **Private vulnerability reporting**, **Dependabot alerts** and **Dependabot security updates**. Keep **Secret
 scanning** and **Push protection** on. Leave **CodeQL default setup** off: `fork-codeql.yml` does that job. All of
 these are free for a public repository.

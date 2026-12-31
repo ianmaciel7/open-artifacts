@@ -16,9 +16,9 @@ others, when a server with `https` stands in front of it.
 Then, in another terminal with the same `BLOG_TOKEN`, make it a send target and send a doc:
 
 ```bash
-printf %s "$BLOG_TOKEN" | open-artifacts send targets add my-blog --provider micropub --set endpoint=http://127.0.0.1:8787/micropub --secret-stdin
-open-artifacts send targets check my-blog
-open-artifacts send <artifact> --to my-blog
+printf %s "$BLOG_TOKEN" | open-handoff send targets add my-blog --provider micropub --set endpoint=http://127.0.0.1:8787/micropub --secret-stdin
+open-handoff send targets check my-blog
+open-handoff send <artifact> --to my-blog
 ```
 
 ## Files
@@ -46,7 +46,7 @@ What it keeps:
 - It reads all posts to list them, holds files in memory while it answers, and never forgets a key. That is fine for an
   example.
 - It takes no form-encoded posts and deletes none, and has no sign-in of its own (IndieAuth). Other Micropub apps may ask for
-  these. Open Artifacts does not.
+  these. Open Handoff does not.
 
 ## Test
 

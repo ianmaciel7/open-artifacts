@@ -1,7 +1,7 @@
 import {
   captionInset, placedCaption, readCaptionPlace, type CaptionPlace, type FilmSeconds,
   type LaidRecord, type NarrationLine, type PlaySeconds,
-} from '@openartifactsai/motion-core';
+} from '@openhandoff/motion-core';
 import type { NarrationLimits, PlayedNarrationLine } from '../protocol.ts';
 
 /** A narration line with no recording (its `audio` is left out): its words show as a caption, and nothing is heard. */

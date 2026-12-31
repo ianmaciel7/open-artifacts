@@ -1,6 +1,6 @@
-# @openartifactsai/media-providers
+# @openhandoff/media-providers
 
-The command source the daemon's media gateway starts for the vendors Open Artifacts knows: speech from text (TTS),
+The command source the daemon's media gateway starts for the vendors Open Handoff knows: speech from text (TTS),
 transcripts of recordings (ASR), pictures, music, sound effects and video clips from a prompt, from OpenAI, ElevenLabs,
 Google Gemini, Volcengine Ark, and a long tail of speech vendors through
 [Speech SDK](https://github.com/Jellypod-Inc/speech-sdk). All vendor code lives here.
@@ -10,7 +10,7 @@ shell, its key is in the environment, and it writes only into the folder the req
 
 ## The command
 
-The protocol is `MEDIA_COMMAND` in `@openartifactsai/protocol` (`packages/protocol/src/media.ts`), with
+The protocol is `MEDIA_COMMAND` in `@openhandoff/protocol` (`packages/protocol/src/media.ts`), with
 `MediaCommandRequest`, `MediaCommandLine`, `MediaCommandResult` and `MediaSourceDescription`.
 
 ```text
@@ -24,7 +24,7 @@ node src/bin.ts providers   → the catalog: a JSON array of MediaProviderInfo (
 - The source is chosen by `config.provider` (`openai`, `elevenlabs`, `gemini`, `ark`, `speech-sdk`). `describe`
   without a provider describes the package (its kinds). `describe` asks the vendor nothing for music, sound effects
   and video: what each can do comes from the settings alone (the model chosen sets its ranges).
-- The key is read from `OPEN_ARTIFACTS_MEDIA_KEY` only: never an argument, never standard input. It is taken out of
+- The key is read from `OPEN_HANDOFF_MEDIA_KEY` only: never an argument, never standard input. It is taken out of
   every line written (standard output and standard error), whole and any piece of 6 or more characters from its start
   or end. A vendor with a `baseUrl` on this computer (`localhost`, `127.x.x.x`, `[::1]`) needs no key; `describe` says
   `remote: false` for it.
@@ -223,9 +223,9 @@ OpenAI's Speech API, which shuts down on 2027-01-06: for OpenAI, use the `openai
 
 The SDK is not bundled. It is looked for in:
 
-1. `OPEN_ARTIFACTS_MEDIA_SPEECH_SDK`, a folder that has it installed (only there, when it is set);
-2. `${XDG_CACHE_HOME:-~/.cache}/open-artifacts/media/speech-sdk/0.38.0`;
-3. `${XDG_CACHE_HOME:-~/.cache}/open-artifacts/tts/0.38.0`, where the motion type's voiceover tool installed it.
+1. `OPEN_HANDOFF_MEDIA_SPEECH_SDK`, a folder that has it installed (only there, when it is set);
+2. `${XDG_CACHE_HOME:-~/.cache}/open-handoff/media/speech-sdk/0.38.0`;
+3. `${XDG_CACHE_HOME:-~/.cache}/open-handoff/tts/0.38.0`, where the motion type's voiceover tool installed it.
 
 Else the first run installs it into the second folder with npm (`--ignore-scripts`, without the key in npm's
 environment), and says so in a progress line.
@@ -238,6 +238,6 @@ node --import ./scripts/test-env.mjs --test packages/media-providers/test/*.test
 
 The tests run the real command as a child process with a minimal environment and a made-up key, against a fake vendor
 on `127.0.0.1` and a fake Speech SDK in a temporary folder: no request leaves the computer and nothing is installed.
-They make long runs quick with `OPEN_ARTIFACTS_MEDIA_POLL_MS` (how often a task is asked after) and
-`OPEN_ARTIFACTS_MEDIA_HEARTBEAT_MS` (how often a progress line is sent while waiting), each at most the default; the
+They make long runs quick with `OPEN_HANDOFF_MEDIA_POLL_MS` (how often a task is asked after) and
+`OPEN_HANDOFF_MEDIA_HEARTBEAT_MS` (how often a progress line is sent while waiting), each at most the default; the
 daemon never hands a command these.

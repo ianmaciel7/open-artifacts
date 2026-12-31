@@ -4,8 +4,8 @@
  */
 
 import { create } from 'zustand';
-import { toast } from '@openartifactsai/ui';
-import { identityTimeline, playScore, renderScoreAlone } from '@openartifactsai/motion-audio';
+import { toast } from '@openhandoff/ui';
+import { identityTimeline, playScore, renderScoreAlone } from '@openhandoff/motion-audio';
 import {
   LAID_MODULE,
   filmSeconds,
@@ -21,9 +21,9 @@ import {
   type LaidBandChange,
   type LaidBandName,
   type ScoreData,
-} from '@openartifactsai/motion-core';
-import type { DocumentValue } from '@openartifactsai/live-store';
-import type { PlayedScore } from '@openartifactsai/motion-stage';
+} from '@openhandoff/motion-core';
+import type { DocumentValue } from '@openhandoff/live-store';
+import type { PlayedScore } from '@openhandoff/motion-stage';
 import { filmEngine } from '../engine/engine-context.ts';
 import { pushUndo } from '../engine/undo.ts';
 import { showToolbarNote } from '../edit-tools/notes.ts';

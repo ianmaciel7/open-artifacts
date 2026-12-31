@@ -5,7 +5,7 @@
  */
 
 import { uiFormat, uiText } from '../i18n/locale.ts';
-import type { HtmlElement } from '@openartifactsai/dc';
+import type { HtmlElement } from '@openhandoff/dc';
 import { acceptsChildren } from './outline.ts';
 import { dashArray } from './notes.ts';
 import type { Address, BoardOp } from './ops.ts';

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ratioShape, type FilmViewTile, type RatioShape } from '@openartifactsai/motion-core';
+import { ratioShape, type FilmViewTile, type RatioShape } from '@openhandoff/motion-core';
 import { customRatioProblem, customRatiosFull, readRatioTerm, sizeLabel, termText } from '../src/versions/custom-ratio.ts';
 
 const shape = (across: number, down: number): RatioShape => {

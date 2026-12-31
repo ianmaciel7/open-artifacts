@@ -1,4 +1,4 @@
-import { MAX_SCENE_DURATION_SCALE, MIN_SCENE_DURATION_SCALE, isFiniteNumber, readRecordInput } from '@openartifactsai/motion-core';
+import { MAX_SCENE_DURATION_SCALE, MIN_SCENE_DURATION_SCALE, isFiniteNumber, readRecordInput } from '@openhandoff/motion-core';
 import { VIDEO_FLAGS_STORAGE_KEY } from './flags.ts';
 
 export interface RecordingSettings {

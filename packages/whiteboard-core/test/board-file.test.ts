@@ -133,14 +133,6 @@ describe('board file', () => {
     if (parsed?.holds === 'elements') assert.deepEqual(parsed.elements.map((element: BoardElement) => element.id), ['n1', 'n2', 'h1', 't1']);
   });
 
-  it('imports a board file from before the rename (open-artifact-whiteboard)', () => {
-    const file = { format: LEGACY_BOARD_FILE_FORMAT, version: 1, title: 'Retro', items: sample.content.elements };
-    assert.equal(LEGACY_BOARD_FILE_FORMAT, 'open-artifact-whiteboard');
-    const parsed = parseBoardFile(file);
-    assert.equal(parsed?.holds, 'elements');
-    if (parsed?.holds === 'elements') assert.deepEqual(parsed.elements.map((element: BoardElement) => element.id), ['n1', 'n2', 'h1', 't1']);
-    assert.equal(buildBoardFile(sample, []).format, BOARD_FILE_FORMAT, 'written the new way');
-  });
 
   it('tells stored elements from drawn items by the whole list', () => {
     const picture = { id: 'p1', type: 'image', x: 0, y: 0, w: 10, h: 10, src: 'data:image/png;base64,AAAA' };

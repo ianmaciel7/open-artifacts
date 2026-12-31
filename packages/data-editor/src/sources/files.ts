@@ -1,7 +1,7 @@
 /** The file editor's checks: reading a picked file, parsing the edited text, and the columns a replacement loses. */
 
 import { uiText } from '../i18n/locale.ts';
-import { parseDataFileTable, parseFileAnswer, type DataFileFormat, type Table } from '@openartifactsai/data-core';
+import { parseDataFileTable, parseFileAnswer, type DataFileFormat, type Table } from '@openhandoff/data-core';
 import { NO_READABLE_ROWS } from '../data/files.ts';
 import { describeLoadFailure } from '../data/status.ts';
 import { formatResultFileSize } from './result.ts';

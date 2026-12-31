@@ -2,9 +2,9 @@
  * What the object menu and its keys do to a thing on the picture: a laid video, photo, shape or sound, or a title.
  */
 
-import { announce } from '@openartifactsai/editor-kit';
-import { toast } from '@openartifactsai/ui';
-import { HAND_TITLES_MODULE, laidHasRoom, laidVideosLeftOut, newLaidId, parseHandTitles, removeLaidItem, withLaidCopy, type LaidBox, type LaidItem, type LaidRecord } from '@openartifactsai/motion-core';
+import { announce } from '@openhandoff/editor-kit';
+import { toast } from '@openhandoff/ui';
+import { HAND_TITLES_MODULE, laidHasRoom, laidVideosLeftOut, newLaidId, parseHandTitles, removeLaidItem, withLaidCopy, type LaidBox, type LaidItem, type LaidRecord } from '@openhandoff/motion-core';
 import { useComments } from '../comments/comments.ts';
 import { flushLaidKeys } from '../laid/LaidRows.tsx';
 import { canRowMove, rowMoved, rowSaid, titleIdsNow } from '../laid/rows.ts';

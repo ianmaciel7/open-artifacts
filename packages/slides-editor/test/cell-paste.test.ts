@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { compileSlide, LIMITS, nodeAt, serializeSlide, slideBodyBytes, tableColumns, updateNodeAt, type Slide, type SlideNode, type TableNode } from '@openartifactsai/slides-core';
+import { compileSlide, LIMITS, nodeAt, serializeSlide, slideBodyBytes, tableColumns, updateNodeAt, type Slide, type SlideNode, type TableNode } from '@openhandoff/slides-core';
 import { cellAtPlace, cellPasteRefusal, cellsOfPaste, gridPlace, pasteCells, type PastedCells, type PasteRoom } from '../src/lib/cell-paste.ts';
 
 const nodesOf = (markup: string): readonly SlideNode[] => {

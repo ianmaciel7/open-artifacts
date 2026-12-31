@@ -1,6 +1,6 @@
 /** Colours, lines, words and places as an office chart writes them. */
 
-import { toRgba } from '@openartifactsai/slides-core';
+import { toRgba } from '@openhandoff/slides-core';
 import type { WrittenFont } from './font-cuts.ts';
 
 /** A slide's px in the units of an office file. */

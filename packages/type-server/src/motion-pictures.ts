@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync, unlinkSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
-import { BLOB_ID_PATTERN, PICTURE_TAG } from '@openartifactsai/motion-core';
+import { BLOB_ID_PATTERN, PICTURE_TAG } from '@openhandoff/motion-core';
 import { deleteAsset } from './artifact-files.ts';
 import type { DbHost } from './db-host.ts';
 import { sha256, writeAtomic, type ArtifactStore } from './store.ts';

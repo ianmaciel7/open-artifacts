@@ -33,7 +33,7 @@ import {
   type TextNode,
   type WordsLook,
   type WordsLookProperty,
-} from '@openartifactsai/slides-core';
+} from '@openhandoff/slides-core';
 import { TAB_ATTR } from '../render/tab-stops.ts';
 import { cssText, listItemStyle, markerFontStyle } from './text-lines.ts';
 import { lineOrigins } from './carry-lines.ts';
@@ -71,7 +71,7 @@ export function runsToHtml(runs: readonly Run[]): string {
 /** `<span data-words>` around `inner`: the look is shown by its style and kept whole in the attribute. */
 function wordsSpan(look: WordsLook, inner: string, script: Script | null): string {
   let style = WORDS_LOOK_PROPERTIES.filter((property) => look[property]).map((property) => `${property}:${look[property]}`).join(';');
-  if (script && look['font-size']) style += `;line-height:0;--open-artifacts-script-rise:${scriptStyle(script, look['font-size']).verticalAlign}`;
+  if (script && look['font-size']) style += `;line-height:0;--open-handoff-script-rise:${scriptStyle(script, look['font-size']).verticalAlign}`;
   return `<span data-words="${escape(JSON.stringify(look))}" style="${escape(style)}">${inner}</span>`;
 }
 
@@ -108,7 +108,7 @@ export function itemsToHtml(list: ListNode): string {
 
 /** On a nested item being typed into: `ul` or `ol`. */
 const KIND_ATTR = 'data-kind';
-const MARKER_FONT_ATTR = 'data-open-artifacts-marker-font';
+const MARKER_FONT_ATTR = 'data-open-handoff-marker-font';
 
 export type TypedItem = Pick<ListItem, 'level' | 'tag'>;
 
@@ -133,9 +133,9 @@ function typedItemAttributes(list: ListNode, items: readonly TypedItem[], marks?
     const gap = list.levelMargins?.[level];
     const color = list.markerColors?.[level];
     const css: string[] = [];
-    if (level) css.push(`--open-artifacts-level:${level}`, formatStyle({ 'list-style-type': defaultMarker(kind, level), ...levelStyle(list, level, kind) }));
-    if (color) css.push(`--open-artifacts-marker:${color}`);
-    if (gap) css.push(`--open-artifacts-item-top:${gap.top}px;--open-artifacts-item-bottom:${gap.bottom}px`);
+    if (level) css.push(`--open-handoff-level:${level}`, formatStyle({ 'list-style-type': defaultMarker(kind, level), ...levelStyle(list, level, kind) }));
+    if (color) css.push(`--open-handoff-marker:${color}`);
+    if (gap) css.push(`--open-handoff-item-top:${gap.top}px;--open-handoff-item-bottom:${gap.bottom}px`);
     const ownFont = marks ? marks[i]!.font : look?.font;
     const font = ownFont ? undefined : list.markerFonts?.[level];
     if (font) css.push(cssText(markerFontStyle(font)));

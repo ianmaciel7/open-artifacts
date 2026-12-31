@@ -4,7 +4,7 @@
  * computed style reads for every cell. The copy only ever becomes an image.
  * When it cannot stand alone, the caller uses the computed page drawing.
  */
-import { BLANK_GIF, documentFonts, foreignObjectSvg, rasterize } from '@openartifactsai/export-kit';
+import { BLANK_GIF, documentFonts, foreignObjectSvg, rasterize } from '@openhandoff/export-kit';
 import { previewPictures } from './preview-pictures.ts';
 
 /** Resolve media queries in the board's viewport. The SVG image may have a different one. */

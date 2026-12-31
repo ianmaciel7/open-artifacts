@@ -15,14 +15,14 @@ import { INLINE_VIEW_FRAGMENT } from './shell.ts';
 /** The MCP Apps protocol version the cards speak. */
 export const CARD_PROTOCOL = '2026-01-26';
 /** The artifact card's resource (MCP Apps). */
-export const CARD_URI = 'ui://open-artifacts/card.html';
+export const CARD_URI = 'ui://open-handoff/card.html';
 /** MCP Apps' HTML resource type. */
 export const CARD_MIME = 'text/html;profile=mcp-app';
 /**
  * Where a `ShowArtifact` result carries the page a site's card frames ({@link CardPage}). It is in `_meta`: the host
  * hands it to the card and leaves it out of what the model reads.
  */
-export const CARD_PAGE_META = 'open-artifacts/page';
+export const CARD_PAGE_META = 'open-handoff/page';
 
 /** A read-only page of an artifact for a card to frame, for a short while. */
 export interface CardPage {
@@ -32,7 +32,7 @@ export interface CardPage {
 }
 
 /** What the framed page posts to the card once it has drawn: a page that was refused, or could not start, never shows. */
-export const CARD_PAGE_READY = 'open-artifacts:page-ready';
+export const CARD_PAGE_READY = 'open-handoff:page-ready';
 
 /** `html`, a page made for a card to frame, telling it when something is drawn ({@link CARD_PAGE_READY}). */
 export function withCardPageReady(html: string): string {
@@ -153,7 +153,7 @@ function sized() {
 }
 function connect(appCapabilities) {
   context({});
-  return rpc('ui/initialize', {appInfo:{name:'open-artifacts', version:VERSION}, appCapabilities, protocolVersion:'${CARD_PROTOCOL}'}).then(answer => {
+  return rpc('ui/initialize', {appInfo:{name:'open-handoff', version:VERSION}, appCapabilities, protocolVersion:'${CARD_PROTOCOL}'}).then(answer => {
     host.ready = true;
     host.caps = answer?.hostCapabilities || null;
     host.info = answer?.hostInfo || null;
@@ -256,10 +256,10 @@ export function showArtifactTool(agent: string): Record<string, unknown> {
   return {
     name: 'ShowArtifact',
     title: 'Show artifact',
-    description: `Show an Open Artifacts as a card in the conversation: a read-only look at its page, an Open button for the page itself and a button that sends the comments people left on it back to ${agent}. Call it once an artifact is filled and checked. Always include view_url in your reply too.`,
+    description: `Show an Open Handoff as a card in the conversation: a read-only look at its page, an Open button for the page itself and a button that sends the comments people left on it back to ${agent}. Call it once an artifact is filled and checked. Always include view_url in your reply too.`,
     inputSchema: {
       type: 'object',
-      properties: { url: { type: 'string', description: 'The artifact: open-artifacts://artifact/<id>.' } },
+      properties: { url: { type: 'string', description: 'The artifact: open-handoff://artifact/<id>.' } },
       required: ['url'],
       additionalProperties: false,
     },
@@ -275,7 +275,7 @@ export function showArtifactTool(agent: string): Record<string, unknown> {
 }
 
 /** The card resource's `resources/list` entry. */
-export const CARD_LISTING = { uri: CARD_URI, name: 'open-artifacts-card', title: 'Open Artifacts card', mimeType: CARD_MIME };
+export const CARD_LISTING = { uri: CARD_URI, name: 'open-handoff-card', title: 'Open Handoff card', mimeType: CARD_MIME };
 
 /**
  * The origins a card frames pages from, for a content origin template (`https://{id}.content.example`: one host name
@@ -298,7 +298,7 @@ export function cardContents(agent: string, contentOrigin?: string, version = '1
     _meta: {
       ui: { prefersBorder: true, csp: { connectDomains: [], resourceDomains: [], ...(frames.length ? { frameDomains: frames } : {}) } },
       'openai/widgetPrefersBorder': true,
-      'openai/widgetDescription': `An Open Artifacts artifact: its title and type, a read-only look at its page, an Open button for it, and a button that sends its comments to ${agent}.`,
+      'openai/widgetDescription': `An Open Handoff artifact: its title and type, a read-only look at its page, an Open button for it, and a button that sends its comments to ${agent}.`,
       'openai/widgetCSP': { connect_domains: [], resource_domains: [], ...(frames.length ? { frame_domains: frames } : {}) },
     },
   };
@@ -338,7 +338,7 @@ button:disabled{opacity:.55;cursor:default}
 </style></head><body>
 <div class="card">
 ${CARD_ICON_SVG}
-<div class="text"><div id="title">Open Artifacts</div><div id="meta"></div></div>
+<div class="text"><div id="title">Open Handoff</div><div id="meta"></div></div>
 <div class="actions"><button id="open" disabled></button><button id="send" class="primary" hidden></button></div>
 </div>
 <div id="stage" hidden><p id="wait"></p></div>
@@ -350,7 +350,7 @@ ${cardKitJs(version, agent)}
 const WIDTH = 1100, HEIGHT = 680, LOAD_MS = 15000;
 let data = null, problem = '', shownPage = '', loadTimer = 0;
 function draw() {
-  $('title').textContent = data?.title || (data ? tr('Untitled artifact','未命名作品') : 'Open Artifacts');
+  $('title').textContent = data?.title || (data ? tr('Untitled artifact','未命名作品') : 'Open Handoff');
   $('meta').textContent = problem || (data ? (data.type ? data.type + ' · ' : '') + (data.view_url || data.url) : tr('Loading…','加载中…'));
   $('open').textContent = tr('Open','打开');
   $('open').disabled = !data?.view_url;
@@ -383,7 +383,7 @@ function framePage(page) {
   shownPage = page.url;
   const frame = document.createElement('iframe');
   frame.id = 'page';
-  frame.title = data.title || 'Open Artifacts';
+  frame.title = data.title || 'Open Handoff';
   frame.referrerPolicy = 'no-referrer';
   const still = !page.url.endsWith('${INLINE_VIEW_FRAGMENT}');
   frame.inert = still;
@@ -436,13 +436,13 @@ document.addEventListener?.('securitypolicyviolation', event => {
 const chatgptShows = () => { if (!host.ready && window.openai) show(window.openai.toolOutput, window.openai.toolResponseMetadata); };
 addEventListener('openai:set_globals', chatgptShows);
 addEventListener('resize', scale);
-const openArtifact = () => {
+const openHandoff = () => {
   if (!data?.view_url) return;
   offerCopy('', null);
   ask('ui/open-link', {url:data.view_url}, 5000).catch(() => linkRefused(data.view_url));
 };
-$('open').onclick = openArtifact;
-$('stage').onclick = () => { if ($('stage').classList.contains('still')) openArtifact(); };
+$('open').onclick = openHandoff;
+$('stage').onclick = () => { if ($('stage').classList.contains('still')) openHandoff(); };
 $('send').onclick = () => sendComments(data, messageRefused);
 $('address').onclick = () => $('address').select();
 connect({}).catch(() => {});

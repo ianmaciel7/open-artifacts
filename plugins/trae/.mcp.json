@@ -1,8 +1,8 @@
 {
   "mcpServers": {
-    "open-artifacts": {
+    "open-handoff": {
       "command": "node",
-      "args": ["./skills/open-artifacts/scripts/open-artifacts.mjs", "mcp", "--harness", "trae", "--no-workspace"]
+      "args": ["./skills/open-handoff/scripts/open-handoff.mjs", "mcp", "--harness", "trae", "--no-workspace"]
     }
   }
 }

@@ -1,8 +1,8 @@
 /** Speaker notes as they look: bold, italic and lists, written in place, with a format strip over the selected words. */
 
 import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { cn } from '@openartifactsai/ui';
-import type { NotesState } from '@openartifactsai/slides-core';
+import { cn } from '@openhandoff/ui';
+import type { NotesState } from '@openhandoff/slides-core';
 import { useCoarsePointer } from '../services/pointer.ts';
 import { NotesSession, type NotesHost } from '../services/notes-session.ts';
 import { NotesStrip } from './NotesStrip.tsx';

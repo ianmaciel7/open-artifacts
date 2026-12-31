@@ -7,8 +7,8 @@
 import { uiText } from './language.ts';
 import { useEffect, useId, useMemo, useState, useSyncExternalStore, type DragEvent, type ReactElement, type ReactNode } from 'react';
 import { File as FileIcon } from 'lucide-react';
-import { Button, Dialog, Tooltip, cn, errorToast, toast } from '@openartifactsai/ui';
-import type { DownloadsCapability } from '@openartifactsai/runtime';
+import { Button, Dialog, Tooltip, cn, errorToast, toast } from '@openhandoff/ui';
+import type { DownloadsCapability } from '@openhandoff/runtime';
 import { browserDownloadUrl, type SavedFile } from './downloads.ts';
 import {
   canDragOut,

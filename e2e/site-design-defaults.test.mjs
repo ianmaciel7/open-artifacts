@@ -32,10 +32,10 @@ const IGNORE = [/favicon\.ico/];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const shots = screenshots();
 const q = selector => `document.querySelector(${JSON.stringify(selector)})`;
-const LIBRARY = '[data-site-library] [data-testid=open-artifacts-page]';
+const LIBRARY = '[data-site-library] [data-testid=open-handoff-page]';
 const card = id => `[data-artifact="${id}"]`;
 const folderCard = id => `[data-folder-card="${id}"]`;
-const url = id => `open-artifacts://artifact/${id}`;
+const url = id => `open-handoff://artifact/${id}`;
 const marked = items => (items ?? []).filter(item => item.default !== undefined).map(item => ({ url: item.url, default: item.default }));
 
 function skip() {
@@ -51,7 +51,7 @@ describe('default design systems on a site', { skip: skip() }, () => {
 
   /** A Library API route as the owner: its JSON (a POST with `body`, JSON or a zip). */
   const api = async (route, body, type = 'application/json') => {
-    const answer = await fetch(`${ctx.app}/api/open-artifacts.${route}`, {
+    const answer = await fetch(`${ctx.app}/api/open-handoff.${route}`, {
       method: body ? 'POST' : 'GET',
       headers: { cookie: `oa_session=${ctx.session}`, ...(body ? { origin: ctx.app, 'content-type': type } : {}) },
       ...(body ? { body: type === 'application/json' ? JSON.stringify(body) : body } : {}),

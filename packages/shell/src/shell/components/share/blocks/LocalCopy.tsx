@@ -6,8 +6,8 @@
  */
 
 import { X } from 'lucide-react';
-import type { ReplicaMode, ReplicaStatus } from '@openartifactsai/protocol';
-import { IconButton, cn } from '@openartifactsai/ui';
+import type { ReplicaMode, ReplicaStatus } from '@openhandoff/protocol';
+import { IconButton, cn } from '@openhandoff/ui';
 import { useEffect, useState } from 'react';
 import { ago } from '../../../../lib/format.ts';
 import { t } from '../../../../lib/i18n.ts';

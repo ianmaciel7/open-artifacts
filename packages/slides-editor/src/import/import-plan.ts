@@ -4,8 +4,8 @@ import {
   slidePath,
   type DeckIndex,
   type Slide,
-} from '@openartifactsai/slides-core';
-import { cleanLinkedTitle } from '@openartifactsai/editor-kit';
+} from '@openhandoff/slides-core';
+import { cleanLinkedTitle } from '@openhandoff/editor-kit';
 import { DeckImportError, pageNames, type ImportedDeck, type PageNames } from './import-model.ts';
 
 export interface ImportPage {
@@ -23,7 +23,7 @@ export interface ImportPlan {
 
 export async function fileMark(bytes: ArrayBuffer): Promise<string> {
   if (!crypto.subtle) {
-    const { sha256Hex } = await import('@openartifactsai/live-store/doc-hash');
+    const { sha256Hex } = await import('@openhandoff/live-store/doc-hash');
     return sha256Hex(new Uint8Array(bytes));
   }
   const hash = await crypto.subtle.digest('SHA-256', bytes);

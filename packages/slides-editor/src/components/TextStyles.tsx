@@ -9,7 +9,7 @@ import { uiFormat, uiText } from '../i18n/locale.ts';
 import { useMemo, useState, type ReactNode } from 'react';
 import { Collapsible } from '@base-ui/react/collapsible';
 import { ChevronRight } from 'lucide-react';
-import { FONT_SIZE_RANGE, type DeckFace, type Slide } from '@openartifactsai/slides-core';
+import { FONT_SIZE_RANGE, type DeckFace, type Slide } from '@openhandoff/slides-core';
 import { changeSlides } from '../services/commands.ts';
 import { putFontOnDeck, type PutFont } from '../services/font-put.ts';
 import { variantChoices, variantKey, parseVariantKey, withSecondFont } from '../lib/fonts.ts';

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import type { LayerLook, LayerPlace, LayerRow } from '@openartifactsai/motion-stage/protocol';
+import type { LayerLook, LayerPlace, LayerRow } from '@openhandoff/motion-stage/protocol';
 import {
   boxAt,
   changesOf,

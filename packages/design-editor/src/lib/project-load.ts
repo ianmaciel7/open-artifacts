@@ -1,5 +1,5 @@
-import { isAccessRefused, projectPath, readProject, readWithin, type Timers } from '@openartifactsai/editor-kit';
-import { isArtifactError, type ArtifactCapability, type FileListing } from '@openartifactsai/runtime';
+import { isAccessRefused, projectPath, readProject, readWithin, type Timers } from '@openhandoff/editor-kit';
+import { isArtifactError, type ArtifactCapability, type FileListing } from '@openhandoff/runtime';
 import { uiText } from '../i18n/locale.ts';
 
 export const CANVAS_PATH = 'project/canvas.json';

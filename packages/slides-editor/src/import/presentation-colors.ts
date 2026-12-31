@@ -1,6 +1,6 @@
 /** The colors of a PowerPoint file: a color of its theme or one of its own, then what is done to it. */
 
-import { hslToRgb, rgbaToHex, toRgba, type Rgba } from '@openartifactsai/slides-core';
+import { hslToRgb, rgbaToHex, toRgba, type Rgba } from '@openhandoff/slides-core';
 import { localChildren } from './presentation-xml.ts';
 
 export interface ThemePalette {

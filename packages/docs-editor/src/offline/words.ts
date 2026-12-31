@@ -1,5 +1,5 @@
 /** What the page says about its connection, in the words of what it knows. Pure. */
-import { uiText } from '@openartifactsai/ui/language';
+import { uiText } from '@openhandoff/ui/language';
 import type { OfflineFace } from './face.ts';
 
 /** What a control that can't work without the server gives as its reason. */
@@ -51,7 +51,7 @@ export function caughtUpWords(title: string, synced: PillFacts | null, form: Pil
 export function pillDetails(facts: PillFacts): string[] {
   const { face, noNetwork, local } = facts;
   const later = local
-    ? uiText('Open Artifacts isn’t answering. Your edits are kept in this browser and saved once it runs again.')
+    ? uiText('Open Handoff isn’t answering. Your edits are kept in this browser and saved once it runs again.')
     : uiText('Your edits are saved on this device. If you close this doc, open it again later on this device to save them online.');
   switch (face) {
     case 'kept':

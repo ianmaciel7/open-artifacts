@@ -2,9 +2,9 @@
  * The picture kept with a marked comment, read through the comments capability (`asset`): the thumbnail in the
  * comments list, and in an open card the thumbnail of every message with marks, which opens the whole picture.
  */
-import { annotateWord } from '@openartifactsai/editor-kit';
-import type { CommentMessage, CommentThread } from '@openartifactsai/runtime';
-import { PictureViewer } from '@openartifactsai/ui';
+import { annotateWord } from '@openhandoff/editor-kit';
+import type { CommentMessage, CommentThread } from '@openhandoff/runtime';
+import { PictureViewer } from '@openhandoff/ui';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { annotate } from './marks.ts';
 import { docComments } from './store.ts';

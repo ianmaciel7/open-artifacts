@@ -7,7 +7,7 @@
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { Bot, Eye, History, Loader2, RotateCcw, Undo2, X } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
-import { Button, ConfirmDialog, HistoryPanel, IconButton, Tooltip, cn } from '@openartifactsai/ui';
+import { Button, ConfirmDialog, HistoryPanel, IconButton, Tooltip, cn } from '@openhandoff/ui';
 import { sectionName } from '../i18n/items.ts';
 import { initials } from './peers.ts';
 import { bringBack, dismissNotice, historyCapability, previewVersion, restoreVersion, toggleHistory, useHistory } from '../history/history.ts';

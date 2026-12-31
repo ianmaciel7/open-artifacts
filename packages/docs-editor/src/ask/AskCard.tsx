@@ -1,6 +1,6 @@
 /** The ask prompts: one under the line where Ask Agent was picked from the @ menu, one docked under an empty doc. */
-import { ChromeButton } from '@openartifactsai/editor-kit/react';
-import { isComposingKey } from '@openartifactsai/ui';
+import { ChromeButton } from '@openhandoff/editor-kit/react';
+import { isComposingKey } from '@openhandoff/ui';
 import { ArrowUp, LoaderCircle, Sparkles, X } from 'lucide-react';
 import { type ReactNode, type RefObject, useEffect, useRef } from 'react';
 import { useDocs } from '../app/store.ts';
@@ -15,7 +15,7 @@ import { ASK_PLACEHOLDER, ASK_STARTERS, type AskEntry } from './ask.ts';
 import { canAskInText, closeAsk, sendAsk } from './actions.ts';
 import { askSpotOf } from './spot.ts';
 import { setDraft, useAsk } from './store.ts';
-import { uiText } from '@openartifactsai/ui/language';
+import { uiText } from '@openhandoff/ui/language';
 
 export function useAskOffered(): boolean {
   useCommentUi(state => state.agent);

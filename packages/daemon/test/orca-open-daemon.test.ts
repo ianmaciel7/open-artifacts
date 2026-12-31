@@ -1,6 +1,6 @@
 /**
  * An agent's `Artifact open` in Orca: when the browser step did not open the page (no screen here, as on a Remote Orca
- * Server, or `OPEN_ARTIFACTS_BROWSER=orca`), the daemon asks Orca to show it in the workspace that holds the session's
+ * Server, or `OPEN_HANDOFF_BROWSER=orca`), the daemon asks Orca to show it in the workspace that holds the session's
  * folder (an injected step here), and the result says `opened_in: "orca"`. The browser, when it opens the page, and an
  * app that shows pages itself come first.
  */
@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
-import { HARNESS_PATH, HARNESS_SUBPROTOCOL, type DaemonState, type SessionRef } from '@openartifactsai/protocol';
+import { HARNESS_PATH, HARNESS_SUBPROTOCOL, type DaemonState, type SessionRef } from '@openhandoff/protocol';
 import { readDaemon } from '../src/client.ts';
 import { startDaemon, type Daemon } from '../src/daemon.ts';
 
@@ -20,12 +20,12 @@ const browsed: string[] = [];
 let browseAnswer = false;
 const asked: Array<{ workspace: string; url: string }> = [];
 let orcaAnswer: boolean | 'throw' = true;
-const workspace = tempDir('open-artifacts-orca-ws-');
+const workspace = tempDir('open-handoff-orca-ws-');
 /** An agent whose app cannot show pages; its profile opens them in the browser. */
 const agent: SessionRef = { harness: 'claude-code', session: 'orca-test', workspace };
 
 before(async () => {
-  const shellDir = tempDir('open-artifacts-shell-');
+  const shellDir = tempDir('open-handoff-shell-');
   writeFileSync(join(shellDir, 'index.html'), '<!doctype html><title>shell</title>');
   daemon = await startDaemon({
     port: 0,
@@ -46,7 +46,7 @@ before(async () => {
 after(() => daemon.close());
 
 const create = async (title: string, caller: SessionRef = agent) =>
-  (await daemon.tools.call('Artifact', { action: 'publish', type_url: 'open-artifacts://type/whiteboard', title, open: 'never' }, caller)) as Record<string, any>;
+  (await daemon.tools.call('Artifact', { action: 'publish', type_url: 'open-handoff://type/whiteboard', title, open: 'never' }, caller)) as Record<string, any>;
 const open = async (url: string, caller: SessionRef = agent, extra: Record<string, unknown> = {}) =>
   (await daemon.tools.call('Artifact', { action: 'open', url, ...extra }, caller)) as Record<string, any>;
 
@@ -74,10 +74,10 @@ test('orca: when the browser opens the page, Orca is not asked', async () => {
   }
 });
 
-test('orca: OPEN_ARTIFACTS_BROWSER=orca sends agents\' pages to Orca even where the browser would open them', async () => {
-  const before = process.env.OPEN_ARTIFACTS_BROWSER;
+test('orca: OPEN_HANDOFF_BROWSER=orca sends agents\' pages to Orca even where the browser would open them', async () => {
+  const before = process.env.OPEN_HANDOFF_BROWSER;
   browseAnswer = true;
-  process.env.OPEN_ARTIFACTS_BROWSER = 'orca';
+  process.env.OPEN_HANDOFF_BROWSER = 'orca';
   try {
     const made = await create('Orca-first board');
     const count = browsed.length;
@@ -87,8 +87,8 @@ test('orca: OPEN_ARTIFACTS_BROWSER=orca sends agents\' pages to Orca even where 
     assert.deepEqual(asked.at(-1), { workspace, url: opened.view_url });
   } finally {
     browseAnswer = false;
-    if (before === undefined) delete process.env.OPEN_ARTIFACTS_BROWSER;
-    else process.env.OPEN_ARTIFACTS_BROWSER = before;
+    if (before === undefined) delete process.env.OPEN_HANDOFF_BROWSER;
+    else process.env.OPEN_HANDOFF_BROWSER = before;
   }
 });
 

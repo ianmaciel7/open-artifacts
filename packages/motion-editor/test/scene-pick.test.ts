@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import type { ClockPart } from '@openartifactsai/motion-core';
+import type { ClockPart } from '@openhandoff/motion-core';
 import { pickAfterMove, pickedPartIndex } from '../src/timeline/pick-rules.ts';
 
 const parts = [{ key: 'a' }, { key: null }, { key: 'c' }] as unknown as ClockPart[];

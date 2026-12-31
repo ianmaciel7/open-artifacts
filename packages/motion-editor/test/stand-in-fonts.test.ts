@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { FilmAsset, FontFetcher, FontModule } from '@openartifactsai/motion-core';
+import type { FilmAsset, FontFetcher, FontModule } from '@openhandoff/motion-core';
 import { ownFaceOfFile, standInFontReader } from '../src/engine/stand-in-fonts.ts';
 
 const scenes = (fonts: unknown): FontModule => ({ name: 'scenes.json', kind: 'json', text: JSON.stringify({ v: 1, fonts }) });

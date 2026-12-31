@@ -65,7 +65,7 @@ import {
   type LayerCorner,
   type NextItem,
   type RoutePoint,
-} from '@openartifactsai/whiteboard-core';
+} from '@openhandoff/whiteboard-core';
 import { TABLE_RADIUS, elementInkColor, paperTextColor } from '../export/look.ts';
 import { draftArrowLook } from '../lib/arrow-draft.ts';
 import type { Camera, Point } from '../lib/camera.ts';
@@ -100,7 +100,7 @@ import { CROP_IMAGE_CHANGED_ELSEWHERE, cropPreview, cropTargetChanged, watchCrop
 import { usePreferences } from '../state/preferences.ts';
 import { CROP_FIELD_WORDS, CROP_PRESSABLE, cropKeyAction, croppingKeysMessage } from '../lib/crop-fields.ts';
 import { isTypingTarget } from '../services/keyboard.ts';
-import { isComposingKey } from '@openartifactsai/ui/keys';
+import { isComposingKey } from '@openhandoff/ui/keys';
 import { closeSizeFields, openCropFields, useSizeFields } from '../services/size-fields.ts';
 import { dropCropAfterChange } from '../services/crop.ts';
 import { inkPaintsWet } from '../services/wet-ink.ts';

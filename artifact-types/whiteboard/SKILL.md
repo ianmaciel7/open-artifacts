@@ -4,7 +4,7 @@ description: >-
   Make and change a Whiteboard: a shared, infinite board where people and the agent lay out thinking
   together with sticky notes, shapes, sections, text, arrows, pen lines, pictures, tables, stickers,
   link cards and small working embeds. Its content is the board's own document store (small JSON
-  documents under db/), written through ArtifactData under a host or `open-artifacts write-db` locally, never as
+  documents under db/), written through ArtifactData under a host or `open-handoff write-db` locally, never as
   free-form files. Use when someone asks for a whiteboard, a brainstorm, a flowchart or architecture
   diagram, a retro or planning board, a mind map, a storyboard or a sketch they can edit, or when they send a request
   from a board. Not for a slide deck, a document or a pixel-exact UI design.
@@ -16,16 +16,16 @@ A board is a folder, `<root>`. Its content is the documents under `<root>/db/`: 
 stacking order) and one `db/elements/<id>.json` per element. A local page draws the board, saves what people change
 back into the same documents, and shows what you write as soon as you write it.
 
-**With the Artifact tool** (an Open Artifacts host runs this type for you): create a board with
+**With the Artifact tool** (an Open Handoff host runs this type for you): create a board with
 `Artifact {action: "quickstart", intent: "other"}`, then `Artifact {action: "publish", type_url:
-"open-artifacts://type/whiteboard", title}`; its result gives the board's `url` (`open-artifacts://artifact/<id>`). Read and
+"open-handoff://type/whiteboard", title}`; its result gives the board's `url` (`open-handoff://artifact/<id>`). Read and
 write its documents with **ArtifactData** (`url` = the board's): `get`, `list`, `set`, `update`,
 `delete` and `batch`; a `set` over a document that exists, and a `delete`, take `if_match`, the sha256 you read (or
-`"*"`). Comments are **ArtifactComments**. There, `open-artifacts upload` is `Artifact {action: "call",
+`"*"`). Comments are **ArtifactComments**. There, `open-handoff upload` is `Artifact {action: "call",
 url, name: "upload", args: {file: "<absolute path>"}}` (one file a call; the `/_blob/<id>` url it returns is an
-`image` element's `src`), `open-artifacts check` is `Artifact {action: "call", url, name: "check"}` and `open-artifacts
+`image` element's `src`), `open-handoff check` is `Artifact {action: "call", url, name: "check"}` and `open-handoff
 context` is `Artifact {action: "call", url, name: "context"}`. A picture never goes in with `publish`. Never run
-`open-artifacts open`, `serve`, `wait` or `stop` under a host.
+`open-handoff open`, `serve`, `wait` or `stop` under a host.
 
 **Standalone** (no Artifact tool), the type's own command line does the same work: read `reference/cli.md` before
 anything else.
@@ -97,7 +97,7 @@ files. Never ask for secrets or what the board or conversation supplies. Nobody 
 is waiting. Still put in every part, step, label and arrow the ask needs.
 
 Every check delays the answer they wait for: no screenshot or read-back to verify your work unless the person asks
-or you don't know how a write turned out (standalone, `open-artifacts check` once at the end), and never announce
+or you don't know how a write turned out (standalone, `open-handoff check` once at the end), and never announce
 that you are reading or checking the board.
 
 **Claim first.** A claim frames ground at once for everyone; until it lands the board looks like nobody heard. So when

@@ -8,8 +8,8 @@
  */
 
 import { uiFormat, uiText } from '../../i18n/locale.ts';
-import { LIMITS, type Slide } from '@openartifactsai/slides-core';
-import { toast } from '@openartifactsai/ui';
+import { LIMITS, type Slide } from '@openhandoff/slides-core';
+import { toast } from '@openhandoff/ui';
 import { useDeck } from '../../state/deck.ts';
 import { useDesignSystems, type InstalledSystem } from '../design-systems.ts';
 import { putFontOnDeck, type PutFont } from '../font-put.ts';

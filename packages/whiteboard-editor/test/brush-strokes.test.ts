@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { BoardElement, BoardFileItem, BoardFileStroke } from '@openartifactsai/whiteboard-core';
+import type { BoardElement, BoardFileItem, BoardFileStroke } from '@openhandoff/whiteboard-core';
 import { encodeGestureFrame, readGestureFrame, type GestureFrame } from '../src/collab/gesture-wire.ts';
 import { handSketches } from '../src/collab/peer-hands.ts';
 import { boardFileItems, type BoardItemsContext } from '../src/export/board-items.ts';

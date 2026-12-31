@@ -16,8 +16,8 @@
  * A viewer who cannot edit the artifact is refused before anything is asked (`not_granted`, `SITE_MEDIA_EDITORS_ONLY`).
  */
 
-import type { PageToShell } from '@openartifactsai/protocol';
-import { MEDIA_BLOB_REF, pageMediaRequestProblem, type MediaRequest } from '@openartifactsai/protocol/media';
+import type { PageToShell } from '@openhandoff/protocol';
+import { MEDIA_BLOB_REF, pageMediaRequestProblem, type MediaRequest } from '@openhandoff/protocol/media';
 import {
   FRAME_SITE_MEDIA_ROUTES,
   SITE_MEDIA_EDITORS_ONLY,
@@ -26,7 +26,7 @@ import {
   type MediaMade,
   type SiteMediaInput,
   type SiteMediaMaker,
-} from '@openartifactsai/protocol/media-site';
+} from '@openhandoff/protocol/media-site';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Any = any;
@@ -63,7 +63,7 @@ export interface MediaShellModule {
   dropBefore(doc: number): void;
 }
 
-const NO_SHELL = { code: 'capability_disabled', message: 'media is made by Open Artifacts around this page; this page was opened on its own.' };
+const NO_SHELL = { code: 'capability_disabled', message: 'media is made by Open Handoff around this page; this page was opened on its own.' };
 const READ_TIMEOUT_MS = 60_000;
 
 function create(host: MediaShellHost): MediaShellModule {
@@ -97,7 +97,7 @@ function create(host: MediaShellHost): MediaShellModule {
         }
       });
     }
-    if (!host.toOuter({ openArtifacts: 'media_call', id: key, method, args })) {
+    if (!host.toOuter({ openHandoff: 'media_call', id: key, method, args })) {
       answers.delete(key);
       docs.delete(key);
       return null;
@@ -231,7 +231,7 @@ function create(host: MediaShellHost): MediaShellModule {
         timers.delete(key);
         answers.delete(key);
         docs.delete(key);
-        reply({ error: { code: 'upstream_error', message: 'Open Artifacts did not answer.' } });
+        reply({ error: { code: 'upstream_error', message: 'Open Handoff did not answer.' } });
       }, READ_TIMEOUT_MS),
     );
   }
@@ -291,4 +291,4 @@ function create(host: MediaShellHost): MediaShellModule {
   };
 }
 
-(window as unknown as { __openArtifactsMediaShell?: (factory: typeof create) => void }).__openArtifactsMediaShell?.(create);
+(window as unknown as { __openHandoffMediaShell?: (factory: typeof create) => void }).__openHandoffMediaShell?.(create);

@@ -5,7 +5,7 @@
  * grammar; queries (where / one orderBy / limit) run over one collection's
  * files. Leases (`acquire`) live in memory.
  *
- * `readDb` / `writeDb` are the agent's view (`open-artifacts.db.read` / `open-artifacts.db.write`),
+ * `readDb` / `writeDb` are the agent's view (`open-handoff.db.read` / `open-handoff.db.write`),
  * in the shapes the CLI libraries answer.
  */
 
@@ -480,7 +480,7 @@ export class DbStore extends EventEmitter {
   }
 
   /**
-   * The agent's read (`open-artifacts.db.read`): the root lists every document path, a
+   * The agent's read (`open-handoff.db.read`): the root lists every document path, a
    * collection its documents (filtered by `query`), a document its data.
    * Documents carry `sha256` for `if_match`; a page that stops early carries
    * `next_cursor`.
@@ -510,7 +510,7 @@ export class DbStore extends EventEmitter {
   }
 
   /**
-   * The agent's batch (`open-artifacts.db.write`): every write is checked before any is
+   * The agent's batch (`open-handoff.db.write`): every write is checked before any is
    * made. A write with `if_match` that no longer holds fails the whole batch
    * with `conflict`, its `current` holding what each such document is now.
    */

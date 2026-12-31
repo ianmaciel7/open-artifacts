@@ -7,8 +7,8 @@
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { Bot, Plus } from 'lucide-react';
 import { useState } from 'react';
-import { MAX_SECTIONS, parseCardMarker } from '@openartifactsai/design-system-core';
-import { Button, Dialog, TextInput, toast, isComposingKey } from '@openartifactsai/ui';
+import { MAX_SECTIONS, parseCardMarker } from '@openhandoff/design-system-core';
+import { Button, Dialog, TextInput, toast, isComposingKey } from '@openhandoff/ui';
 import { useFiles } from '../sync/files.ts';
 import { COVER, useModel } from '../model/model.ts';
 import { anchorId, useView } from '../app/view.ts';

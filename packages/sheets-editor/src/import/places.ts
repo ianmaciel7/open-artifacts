@@ -1,5 +1,5 @@
 import type { SheetRead } from '../model/workbook.ts';
-import type { RowId } from '@openartifactsai/sheets-core';
+import type { RowId } from '@openhandoff/sheets-core';
 import type { ImportDestination, ImportFile, ImportPlace } from '../state/initial-state.ts';
 import type { ImportReading } from '../state/event-reducer.ts';
 /** An import into a table of a sheet. */

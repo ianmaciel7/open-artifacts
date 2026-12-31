@@ -1,6 +1,6 @@
 /** "Ask Agent" at the end of the toolbar at the foot of the page: the same ask as the @ menu's, at the caret. */
-import { toast } from '@openartifactsai/ui';
-import { ChromeDivider } from '@openartifactsai/editor-kit/react';
+import { toast } from '@openhandoff/ui';
+import { ChromeDivider } from '@openhandoff/editor-kit/react';
 import type { ReactNode } from 'react';
 import { useCommentUi } from '../comments/store.ts';
 import { currentView, useEditor } from '../editor/format.ts';
@@ -11,7 +11,7 @@ import { buttonSpot } from './ask.ts';
 import { closeAsk, openAsk } from './actions.ts';
 import { useAskOffered } from './AskCard.tsx';
 import { useAsk } from './store.ts';
-import { uiText, uiFormat } from '@openartifactsai/ui/language';
+import { uiText, uiFormat } from '@openhandoff/ui/language';
 
 /** An empty doc has its own ask box at the foot of the page: the button gives it the keyboard. */
 function focusEmptyDocAsk(): boolean {

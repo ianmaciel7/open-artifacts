@@ -4,7 +4,7 @@
  * remembers it for the board. In comment mode every pin shows.
  */
 
-import { createPinChoice } from '@openartifactsai/editor-kit';
+import { createPinChoice } from '@openhandoff/editor-kit';
 import { boardScope } from '../services/storage-scope.ts';
 
 export const { usePinsChoice, loadPinsChoice, pinsChoiceWord, setPinsHidden } =

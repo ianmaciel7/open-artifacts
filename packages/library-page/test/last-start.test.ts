@@ -75,7 +75,7 @@ describe('what is kept of a start', () => {
   });
 
   it('takes anything in the storage: what is not its own is left out, and no storage is no error', () => {
-    const read = (text: string) => readLastStarts(store({ 'open-artifacts.last-start': text }));
+    const read = (text: string) => readLastStarts(store({ 'open-handoff.last-start': text }));
     for (const text of ['', 'nope', 'null', '{"a":1}', '[1,null,["a"],["",{}],["b",7]]']) assert.equal(read(text).size, 0, text);
     assert.deepEqual([...read(JSON.stringify([['a', { app: 7, target: 'x'.repeat(300), language: 'toString', prompt: 'quick', values: { ok: 'yes', on: true, n: 3, o: {} } }]]))], [['a', { prompt: 'quick', values: { ok: 'yes', on: true } }]]);
     const refuses = { getItem: () => { throw new Error('blocked'); }, setItem: () => { throw new Error('full'); } };

@@ -1,5 +1,5 @@
 /**
- * Copies of runtime folders in the shared folder `<OPEN_ARTIFACTS_HOME>/runtime/<version>/`.
+ * Copies of runtime folders in the shared folder `<OPEN_HANDOFF_HOME>/runtime/<version>/`.
  *
  * The daemon keeps a copy of the newest runtime a host brought, so uninstalling that host does not take the computer
  * back to an older one. The kit makes the same copy before it starts a runtime that its host's package manager replaces
@@ -18,7 +18,7 @@ import { randomBytes } from 'node:crypto';
 import { existsSync, mkdirSync, renameSync, rmSync } from 'node:fs';
 import { cp } from 'node:fs/promises';
 import { join, relative, sep } from 'node:path';
-import { LEGACY_RUNTIME, coversTypes, runtimeFolderName, runtimeInfo, sharedRuntimesOf } from './runtimes.ts';
+import { coversTypes, runtimeFolderName, runtimeInfo, sharedRuntimesOf } from './runtimes.ts';
 
 /** What a runtime's folder is called once it is on its way out: no version's name, so nobody starts half of one. */
 export const TRASH_PREFIX = '.trash-';
@@ -67,7 +67,7 @@ export function publishFolder(home: string, staging: string, version: string): s
 
 /** Whether a folder is a whole runtime: its entry and the daemon beside it (or the bundle of a 0.22 runtime). */
 export function isWholeRuntime(dir: string): boolean {
-  return !!runtimeInfo(dir) && [join('vendor', 'open-artifacts.mjs'), LEGACY_RUNTIME.bundle].some((bundle) => existsSync(join(dir, bundle)));
+  return !!runtimeInfo(dir) && [join('vendor', 'open-handoff.mjs')].some((bundle) => existsSync(join(dir, bundle)));
 }
 
 /** The copy of `version` with the built-in types `types` (default all) in the shared folder, when it is there. */

@@ -1,6 +1,6 @@
 /** Which words of an open text are selected, counted as the slide stores them. */
 
-import { runsLength, textSubject, type SlideNode } from '@openartifactsai/slides-core';
+import { runsLength, textSubject, type SlideNode } from '@openhandoff/slides-core';
 import type { PickedWords } from './font-put.ts';
 import { readRuns } from './richtext.ts';
 

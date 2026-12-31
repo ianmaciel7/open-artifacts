@@ -15,7 +15,7 @@
  * browser as-is and the serializer only has to order them.
  */
 
-import type { VideoLink } from '@openartifactsai/protocol/video-links';
+import type { VideoLink } from '@openhandoff/protocol/video-links';
 import type { ChartData } from './charts/model.ts';
 import type { CssProperty } from './css/properties.ts';
 import type { DiagramKind } from './diagram/kinds.ts';

@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react';
 import { ChevronDown, ListTree, Plus, Workflow } from 'lucide-react';
-import { ChromeButton, ChromeMenu, FoldGroup } from '@openartifactsai/editor-kit/react';
+import { ChromeButton, ChromeMenu, FoldGroup } from '@openhandoff/editor-kit/react';
 import { ToolCard } from '../charts/ChartToolGroup.tsx';
 import { uiText } from '../i18n/locale.ts';
 import type { DiagramSpot, StepChoices } from '../lib/diagram-steps.ts';

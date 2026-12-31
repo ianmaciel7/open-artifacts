@@ -30,13 +30,13 @@ Shell 的 **Ask** 面板会去掉消息首尾的空白，按 UTF-8 最多接受 
    `via: "events"`），`events/poll` 和刚打开的流则取走已经在等的。以事件取走的消息不会再出现在工具结果里，其他途径也拿不到。
 3. **nudge。** 消息进了收件箱、且该 harness 的 profile 有 `nudge` 时，daemon 运行这个命令，在空闲会话里开启一个回合（Codex：`codex queue`；Antigravity：`agentapi send-message`）。然后由这个回合的 hook 交出消息。
 
-没有所有者的作品（主页新建的、用户打开的文件夹），唤醒存在 daemon 的 `unowned` 收件箱里，每条带着 `artifactId`，这时不交给任何会话。等有会话成为它的所有者（调了 `adopt`、通过工具写了这份作品，用户在 Ask 面板里选了它：`artifacts.assign`（在线的会话，或者 daemon 最近见过、能用 nudge 唤醒的会话），或者用户在那里让某个应用为它新开了一个会话：`artifacts.start`，见[下文](#新开一个会话)），这份作品的唤醒就移到该会话的收件箱，按上面的方式送达，只送一次。每条前面加一行以 `[Open Artifacts] ` 开头的说明，讲清会话为什么收到它：用户新建的作品、用户选了这个会话，或者做它的会话已经不是所有者了；前两种会让它先调 `adopt` 取类型说明，刚调过就不用。这一行还写明消息是什么时候发的（`It was sent at 2026-11-24 11:40 UTC.`，超过一小时还会说是多久以前），不知道发送时间时也会直说，好让会话先确认旧请求是否仍然有效。存的时候不带这一行，因为那时还不知道谁会收到。等着的消息不管有多少条都会全部移过去：每分钟的唤醒上限和合并窗口只管新的唤醒。
+没有所有者的作品（主页新建的、用户打开的文件夹），唤醒存在 daemon 的 `unowned` 收件箱里，每条带着 `artifactId`，这时不交给任何会话。等有会话成为它的所有者（调了 `adopt`、通过工具写了这份作品，用户在 Ask 面板里选了它：`artifacts.assign`（在线的会话，或者 daemon 最近见过、能用 nudge 唤醒的会话），或者用户在那里让某个应用为它新开了一个会话：`artifacts.start`，见[下文](#新开一个会话)），这份作品的唤醒就移到该会话的收件箱，按上面的方式送达，只送一次。每条前面加一行以 `[Open Handoff] ` 开头的说明，讲清会话为什么收到它：用户新建的作品、用户选了这个会话，或者做它的会话已经不是所有者了；前两种会让它先调 `adopt` 取类型说明，刚调过就不用。这一行还写明消息是什么时候发的（`It was sent at 2026-11-24 11:40 UTC.`，超过一小时还会说是多久以前），不知道发送时间时也会直说，好让会话先确认旧请求是否仍然有效。存的时候不带这一行，因为那时还不知道谁会收到。等着的消息不管有多少条都会全部移过去：每分钟的唤醒上限和合并窗口只管新的唤醒。
 
 之后所有者再变，等着的消息也跟着作品走。另一个会话调 `adopt` 接手、在原所有者不在时通过写入接手，或者适配器的回答点了另一个会话（见[归属怎么转移](tools.zh-CN.md#归属怎么转移)），这份作品还留在原所有者收件箱里的唤醒会移到新所有者的收件箱，每条前面加一行，说明它原本发给之前拥有这份作品的会话、一直没被取走；作品变成没有所有者时，它们回到 `unowned` 收件箱等着。所以用户发出的请求总是由当前拥有作品的会话读到。所有者变了以后才进来等的消息也一样（适配器把它放回来，或者当时正在送达）：它会接着移到现在拥有这份作品的会话那里。会话自己发起的事（长任务结束的通知）留在它自己的收件箱里。
 
 ## 每条请求现在在哪
 
-页面发出的每条请求和评论线程，daemon 都按 id（`source.requests[].id`、`source.threads[].id`）记一条：请求台账，放在 Open Artifacts 主目录的 `requests/` 下，每份作品一个文件。状态只在这里算，别处不推断。消息进收件箱等着、被会话取走，收件箱和唤醒路由都会告诉台账；会话的一轮结束，daemon 也告诉它。
+页面发出的每条请求和评论线程，daemon 都按 id（`source.requests[].id`、`source.threads[].id`）记一条：请求台账，放在 Open Handoff 主目录的 `requests/` 下，每份作品一个文件。状态只在这里算，别处不推断。消息进收件箱等着、被会话取走，收件箱和唤醒路由都会告诉台账；会话的一轮结束，daemon 也告诉它。
 
 | 状态 | 含义 |
 | --- | --- |
@@ -53,11 +53,11 @@ Shell 的 **Ask** 面板会去掉消息首尾的空白，按 UTF-8 最多接受 
 
 谁来读：
 
-- 事件流（`GET /api/open-artifacts.events`）在每次变化时发 `request/state`，带 `artifactId`、`id`、`kind`（`request` 或 `thread`）和 `state`。`wake/state` 照旧发，它说的是这份作品最近一条消息怎么走的，不指明是哪一条。
+- 事件流（`GET /api/open-handoff.events`）在每次变化时发 `request/state`，带 `artifactId`、`id`、`kind`（`request` 或 `thread`）和 `state`。`wake/state` 照旧发，它说的是这份作品最近一条消息怎么走的，不指明是哪一条。
 - `artifacts.ask` 的回答里带这条请求的 `id`。
 - 类型服务器从作品的 presence（`type.presence`，以及推给它的 `presence`）里读 `requests`：所有还没结束的，加上最近十分钟内结束的，按发出时间排。那里的 `waiting` 就是状态为 `waiting` 的条数。
 - 页面从 agent 状态（`agent.status()`、`agent.onStatus`）里读 `requests`，`agent.send` 的回答里带这条请求的 `id`。页面显示这个 id 下列出的状态，不从 `busy`、条数 `queued`（仍然给出，留给读它的页面）或事件的先后去推断。板上的 claim 比 daemon 知道得更多（Agent 正在这里处理这条请求）：有 claim 时白板显示 `Working…`。
-- Shell 的 Ask 面板记下 `artifacts.ask` 给每条消息的 id，读 `request/state` 和作品的 `requests`（`GET /api/open-artifacts.artifact?id=`），刷新或重连后不会漏掉。用户在编辑器自己的提问框里打的字（带 `userText` 的页面请求）也列在这里，Agent 的回复显示在各自下面：两种请求在这里都带 `text` 和 `reply`，页面读到的 Agent 状态里没有这两项。在站点上只有作品的所有者能拿到（[见下](#在站点上)）。
+- Shell 的 Ask 面板记下 `artifacts.ask` 给每条消息的 id，读 `request/state` 和作品的 `requests`（`GET /api/open-handoff.artifact?id=`），刷新或重连后不会漏掉。用户在编辑器自己的提问框里打的字（带 `userText` 的页面请求）也列在这里，Agent 的回复显示在各自下面：两种请求在这里都带 `text` 和 `reply`，页面读到的 Agent 状态里没有这两项。在站点上只有作品的所有者能拿到（[见下](#在站点上)）。
 
 台账在磁盘上：重启之后，会话取走的仍是 `taken`；台账说 `waiting`、却没有哪个收件箱里有它的消息的，记成 `failed`。
 
@@ -75,7 +75,7 @@ Shell 的 **Ask** 面板会去掉消息首尾的空白，按 UTF-8 最多接受 
 
 Agent 的回答和状态一起发过去：`reply` 和 `repliedAt`，站点的 `hello` 里有 `features.replies` 才发，而且只针对用户在站点上打字问 Agent 的请求（Ask 面板发出的 `ask_…`，或编辑器自己的提问框），按钮发出的请求不带。本地副本在下一次同步时发，中间 daemon 重启过也不会丢。用户的原话和回答，站点从状态最后一次变化起保留七天，每个作品最多保留最近五十条已结束的问答，并且只给作品的所有者看，用哪个浏览器登录都行：可以向 Agent 提问的编辑者，以及站点管理员，只能看到请求到了哪一步，看不到说了什么；页面读到的 Agent 状态里也没有。作品被彻底删除或转给别人时，这些内容一起清掉。站点是更早的版本时，电脑只发状态。在站点上被 MCP 调用取走的请求，在那里没有回答。
 
-站点上的页面和本地一样，从 Agent 状态的 `requests` 里读这些行。站点的 `artifacts.ask` 回答里带请求的 `id`；`GET /api/open-artifacts.artifact?id=` 给可以向 Agent 提问的人列出 `requests`；所有者的电脑回报变化时，站点的事件流发 `request/state`（发给所有者的带 `text` 和 `reply`）。staged 请求（`deliver: "stage"`）带着 staged 标记过去（`wake` 事件上的 `stage`），在所有者电脑上和本地 staged 的一样等着。
+站点上的页面和本地一样，从 Agent 状态的 `requests` 里读这些行。站点的 `artifacts.ask` 回答里带请求的 `id`；`GET /api/open-handoff.artifact?id=` 给可以向 Agent 提问的人列出 `requests`；所有者的电脑回报变化时，站点的事件流发 `request/state`（发给所有者的带 `text` 和 `reply`）。staged 请求（`deliver: "stage"`）带着 staged 标记过去（`wake` 事件上的 `stage`），在所有者电脑上和本地 staged 的一样等着。
 
 ## 载荷
 
@@ -84,15 +84,15 @@ Agent 的回答和状态一起发过去：`reply` 和 `repliedAt`，站点的 `h
 | 字段 | 内容 |
 | --- | --- |
 | `session`、`workspace` | 目标会话 |
-| `artifact`、`artifactId` | `open-artifacts://artifact/<id>` 和 id |
+| `artifact`、`artifactId` | `open-handoff://artifact/<id>` 和 id |
 | `text` | 完整的消息，写给 Agent 看 |
-| `source` | 同一条消息的数据形式：`kind`（`open-artifacts.event`；只讲改名前名字的适配器收到 `open-artifact.event`，见[改名前的名字](../spec/harness-api.zh-CN.md#改名前的名字)）、`artifactId`、`url`、`title`、`root`、`viewUrl`、`threads`（`id`、`where`、`text`，有 `wake.comment.marks` 时还有 `n`、`target`、`space`、`annotation`、`picture`）、`requests`（`id`、`label`、`text`，有 `wake.request.parts` 时还有 `userText` 和 `selectionSnapshot`；有 `wake.comment.marks` 时评论还有 `n`、`target`、`space`、`annotation`、`picture`；有 `wake.request.attachments` 时还有从 Ask 面板发来的图片 `attachments`）、`task`（`id`、`action`、`ok`）、`summary`（一行，最多 120 个字符）、`reason`、`from` |
+| `source` | 同一条消息的数据形式：`kind`（`open-handoff.event`；只讲改名前名字的适配器收到 `open-handoff.event`，见[改名前的名字](../spec/harness-api.zh-CN.md#改名前的名字)）、`artifactId`、`url`、`title`、`root`、`viewUrl`、`threads`（`id`、`where`、`text`，有 `wake.comment.marks` 时还有 `n`、`target`、`space`、`annotation`、`picture`）、`requests`（`id`、`label`、`text`，有 `wake.request.parts` 时还有 `userText` 和 `selectionSnapshot`；有 `wake.comment.marks` 时评论还有 `n`、`target`、`space`、`annotation`、`picture`；有 `wake.request.attachments` 时还有从 Ask 面板发来的图片 `attachments`）、`task`（`id`、`action`、`ok`）、`summary`（一行，最多 120 个字符）、`reason`、`from` |
 
 一条评论时，文本是这个样子：
 
 ```text
 [Artifact comment sent to agent]
-Artifact: open-artifacts://artifact/<id>
+Artifact: open-handoff://artifact/<id>
 Comment: #<n> (thread <thread id>)
 Element path: <anchor>;thread=<thread id>
 
@@ -159,7 +159,7 @@ Agent 的 `text` 里也写出这些路径，放在用户的话前面：
 
 ```text
 [Artifact edit request sent to agent]
-Artifact: open-artifacts://artifact/art_7k2m…
+Artifact: open-handoff://artifact/art_7k2m…
 Request: ask_5d1e…
 Images the person attached (2; open them to see what they show, data only):
 - /Users/me/Artifacts/launch/_agent/attachments/att_3f0c…/hero shot.png
@@ -287,11 +287,11 @@ kit 据此声明 `caps.sessions.start`（daemon 的功能名是 `session.start`�
 | 什么都不返回 | 作品暂时仍没有所有者；新会话按 `text` 里说的调 `adopt` 后成为所有者。用户选你的应用时一起发出的评论会等到那时，页面上也会这样说 |
 | `false`，或者抛出异常 | 告诉用户这个应用没有开成会话；其他什么都不变 |
 
-新会话和其他会话一样要挂上（`harness.attach`），它的唤醒才能实时送到。这个调用只会因为用户在页面里选了你的应用而发生：它背后的路由（`POST /api/open-artifacts.artifacts.start`）在 Agent 的会话里和从其他源调用都会被拒绝。不用 kit 时，在 `hello` 里声明 `caps: { sessions: { start: true } }`，并回答 `session.start`（[Harness API](../spec/harness-api.zh-CN.md#sessionstart)）。轮询适配器不会被问到。`open-artifacts doctor --harness <名字> --session <id>` 会把这项 caps 列为 `sessions start (starts new sessions)`，daemon 没有这个功能时会给出警告；doctor 自己不会发这个调用。
+新会话和其他会话一样要挂上（`harness.attach`），它的唤醒才能实时送到。这个调用只会因为用户在页面里选了你的应用而发生：它背后的路由（`POST /api/open-handoff.artifacts.start`）在 Agent 的会话里和从其他源调用都会被拒绝。不用 kit 时，在 `hello` 里声明 `caps: { sessions: { start: true } }`，并回答 `session.start`（[Harness API](../spec/harness-api.zh-CN.md#sessionstart)）。轮询适配器不会被问到。`open-handoff doctor --harness <名字> --session <id>` 会把这项 caps 列为 `sessions start (starts new sessions)`，daemon 没有这个功能时会给出警告；doctor 自己不会发这个调用。
 
 没有适配器的应用，profile 里有 `start` 命令时，也会作为“新会话”出现在那里（[见下文](#hook-和-nudgemcp-harness)）。
 
-承载多个智能体的应用（Paseo 和 Orca）里的每个智能体也会出现在那里，通过这个应用自己的命令行启动：“New session in Paseo · Claude”“New session in Orca · Cursor”。daemon 先问应用能启动哪些智能体：Paseo 看它正在运行的 daemon 里已启用、可用的 provider；Orca 在运行时看 `orca agent installed`。再问每个智能体的模型和推理强度（`paseo provider models`、`orca agent models`），然后启动人选的那个。工作目录是作品所属的项目；没有项目时用作品自己的文件夹。启动命令分别是 `paseo run --no-wait` 和 `orca agent launch`。文件夹还不在任何 Orca 工作区里时，Orca 会先把它加为文件夹工作区。新会话按第一条消息说的自己接手作品。这些都不用声明：daemon 会在 `PATH` 和应用的安装位置找 `paseo` 和 `orca`；`OPEN_ARTIFACTS_PASEO`、`OPEN_ARTIFACTS_ORCA` 可以指定别的路径，设成 `off` 就不用（[Harness API](../spec/harness-api.zh-CN.md#适配器用到的其他-http-路由)）。
+承载多个智能体的应用（Paseo 和 Orca）里的每个智能体也会出现在那里，通过这个应用自己的命令行启动：“New session in Paseo · Claude”“New session in Orca · Cursor”。daemon 先问应用能启动哪些智能体：Paseo 看它正在运行的 daemon 里已启用、可用的 provider；Orca 在运行时看 `orca agent installed`。再问每个智能体的模型和推理强度（`paseo provider models`、`orca agent models`），然后启动人选的那个。工作目录是作品所属的项目；没有项目时用作品自己的文件夹。启动命令分别是 `paseo run --no-wait` 和 `orca agent launch`。文件夹还不在任何 Orca 工作区里时，Orca 会先把它加为文件夹工作区。新会话按第一条消息说的自己接手作品。这些都不用声明：daemon 会在 `PATH` 和应用的安装位置找 `paseo` 和 `orca`；`OPEN_HANDOFF_PASEO`、`OPEN_HANDOFF_ORCA` 可以指定别的路径，设成 `off` 就不用（[Harness API](../spec/harness-api.zh-CN.md#适配器用到的其他-http-路由)）。
 
 ### 让用户挑模型
 
@@ -318,26 +318,26 @@ daemon 会先整理这份列表再显示：最多 200 个模型、每个模型�
 
 ## Hook 和 nudge（MCP harness）
 
-没有适配器的 harness 通过 hook 接收唤醒：`open-artifacts hook <event> --harness <name>`，事件 `SessionStart`、`UserPromptSubmit` 和 `Stop` 由 profile 的 `hookDialect` 映射。回合运行期间有消息到达时，`Stop` 会让回合继续。Kimi Work 一轮只续一次：输入里是 `stop_hook_active: true` 的 `Stop`，它不理会回答，所以在 `kimi` 方言里这次 `Stop` 不取消息，消息留到人的下一条消息（`UserPromptSubmit`）。MiniMax Code 认 `claude-code` 方言，把 `Stop` 的 `reason` 作为一条新消息发给 agent，一轮最多续 8 次，所以它输入里是 `stop_hook_active: true` 的 `Stop` 也照样交出在等的消息，没有消息在等时就结束这一轮。Trae 认同一种方言；它的 `Stop` 那一项设了 `loop_limit: 10`，即最多连续继续几次。
+没有适配器的 harness 通过 hook 接收唤醒：`open-handoff hook <event> --harness <name>`，事件 `SessionStart`、`UserPromptSubmit` 和 `Stop` 由 profile 的 `hookDialect` 映射。回合运行期间有消息到达时，`Stop` 会让回合继续。Kimi Work 一轮只续一次：输入里是 `stop_hook_active: true` 的 `Stop`，它不理会回答，所以在 `kimi` 方言里这次 `Stop` 不取消息，消息留到人的下一条消息（`UserPromptSubmit`）。MiniMax Code 认 `claude-code` 方言，把 `Stop` 的 `reason` 作为一条新消息发给 agent，一轮最多续 8 次，所以它输入里是 `stop_hook_active: true` 的 `Stop` 也照样交出在等的消息，没有消息在等时就结束这一轮。Trae 认同一种方言；它的 `Stop` 那一项设了 `loop_limit: 10`，即最多连续继续几次。
 
-harness 无法在空闲会话里运行 hook 时，profile 可以给出 `nudge`：一个程序及其参数，填入 `${session}` 和 `${text}`，不经过 shell 运行。daemon 只从随 Open Artifacts 发布的 profile 文件或人自己添加的文件里读 `nudge`，绝不从适配器报告的内容里读。在 Windows 上 nudge 只运行 `.exe`：`.cmd` 或 `.bat` 会被跳过并记录日志，因为 Node 只能通过 shell 运行它们（[已知限制](limits.zh-CN.md)）。profile 里写 `"wakesIdle": false` 表示没有任何办法在空闲会话里开启回合：消息等人的下一个回合。
+harness 无法在空闲会话里运行 hook 时，profile 可以给出 `nudge`：一个程序及其参数，填入 `${session}` 和 `${text}`，不经过 shell 运行。daemon 只从随 Open Handoff 发布的 profile 文件或人自己添加的文件里读 `nudge`，绝不从适配器报告的内容里读。在 Windows 上 nudge 只运行 `.exe`：`.cmd` 或 `.bat` 会被跳过并记录日志，因为 Node 只能通过 shell 运行它们（[已知限制](limits.zh-CN.md)）。profile 里写 `"wakesIdle": false` 表示没有任何办法在空闲会话里开启回合：消息等人的下一个回合。
 
-有 hook、没有适配器也没有 `nudge`、profile 又没写 `wakesIdle` 的应用（Claude Code），只能靠会话自己运行的东西开启回合，所以 daemon 逐个会话判断（`TypeApiPresence.wakesIdle`）。下面几种情况算叫得醒：回合正在运行（结束时会取走消息）；它的后台 hook 正在等（`session.idle`）；它的 `open-artifacts watch`、`mcp --channel` 或 MCP 事件流开着。其他时候，作品页面会说明 agent 现在没在听，请人去会话里发条消息；状态变化时，打开着的页面跟着变。所有者还会看到接着做的入口：**打开原会话**（profile 里有 [`openSession`](../spec/profile.zh-CN.md#opensession) 时）和**交给别的会话**。在会话里随便发一句就会开始一轮，等着的评论会一起送到。你自己写的 monitor 读事件流时，要说明它替哪个会话听：`GET /api/open-artifacts.events?monitor=<harness>`，加上 `&session=<id>`；不知道会话 id 时，加上 `&pids=<pid>,<pid>`（它的各级父进程）和 `&workspace=<文件夹>`。
+有 hook、没有适配器也没有 `nudge`、profile 又没写 `wakesIdle` 的应用（Claude Code），只能靠会话自己运行的东西开启回合，所以 daemon 逐个会话判断（`TypeApiPresence.wakesIdle`）。下面几种情况算叫得醒：回合正在运行（结束时会取走消息）；它的后台 hook 正在等（`session.idle`）；它的 `open-handoff watch`、`mcp --channel` 或 MCP 事件流开着。其他时候，作品页面会说明 agent 现在没在听，请人去会话里发条消息；状态变化时，打开着的页面跟着变。所有者还会看到接着做的入口：**打开原会话**（profile 里有 [`openSession`](../spec/profile.zh-CN.md#opensession) 时）和**交给别的会话**。在会话里随便发一句就会开始一轮，等着的评论会一起送到。你自己写的 monitor 读事件流时，要说明它替哪个会话听：`GET /api/open-handoff.events?monitor=<harness>`，加上 `&session=<id>`；不知道会话 id 时，加上 `&pids=<pid>,<pid>`（它的各级父进程）和 `&workspace=<文件夹>`。
 
-没有适配器时，daemon 也是靠 hook 知道会话在不在，作品页面上显示的会话状态（`ArtifactView.owner`、`TypeApiPresence.presence`）也由它定。从 `UserPromptSubmit` 到 `Stop`，会话在运行（`Stop` 一直没来时最多算 15 分钟），这一回合动过的作品显示 agent 正在工作。两个回合之间，有 hook、没有 `nudge` 的应用（WorkBuddy、Cursor、Claude Code……）的会话，只要它的某个 hook 在一段时间内运行过，就算空闲；这段时间就是别的会话可以接手它的作品之前要等的时间（两小时，`OPEN_ARTIFACTS_OWNER_GONE_MS`）。超过这段时间，或者还没有任何 hook 运行过，就算离线：hook 只在回合开始和结束时运行，daemon 无从知道这类应用什么时候关掉。有 `nudge` 的应用，则看 nudge 能不能运行。适配器接入过的会话，适配器一断开就算离线，不管它的 hook 之前说过什么。
+没有适配器时，daemon 也是靠 hook 知道会话在不在，作品页面上显示的会话状态（`ArtifactView.owner`、`TypeApiPresence.presence`）也由它定。从 `UserPromptSubmit` 到 `Stop`，会话在运行（`Stop` 一直没来时最多算 15 分钟），这一回合动过的作品显示 agent 正在工作。两个回合之间，有 hook、没有 `nudge` 的应用（WorkBuddy、Cursor、Claude Code……）的会话，只要它的某个 hook 在一段时间内运行过，就算空闲；这段时间就是别的会话可以接手它的作品之前要等的时间（两小时，`OPEN_HANDOFF_OWNER_GONE_MS`）。超过这段时间，或者还没有任何 hook 运行过，就算离线：hook 只在回合开始和结束时运行，daemon 无从知道这类应用什么时候关掉。有 `nudge` 的应用，则看 nudge 能不能运行。适配器接入过的会话，适配器一断开就算离线，不管它的 hook 之前说过什么。
 
 页面还会按人在应用里认得它的样子说出所有者会话，前提是它的 profile 说了怎么读（`sessionInfo`，Antigravity、Codex 和 Claude Code 随附）：它在应用里的标题、模型和推理强度（`ArtifactView.owner` 的 `sessionTitle`、`model`、`effort`；`TypeApiPresence.session`，页面读到的是 `AgentStatus.session`）。daemon 从这台电脑上那个应用自己的记录里读它们，hook 运行时重新读；只有这台电脑上所有者的页面拿得到，托管的页面拿不到。
 
 如果 harness 的 MCP 客户端收到 channel 通知就开启回合，就不需要 `nudge`：桥加上 `--channel` 运行，有发给它会话的消息在收件箱里等着时，它发一条一行的通知，只说是哪件作品，这一回合的 agent 再用 `ArtifactComments` 读取（见[第 1 层](../integrating.zh-CN.md#第-1-层mcp)）。通知不会从收件箱里取走任何东西，所以应用丢掉通知时，hook 照样会把消息交出去。
 
-没有适配器的 harness 回答不了 `session.start`，但它的 profile 可以给出 `start`：应用自己的、带着第一条消息新开会话的命令行。人为没有会话拥有的作品选了这个应用的“新会话”时（[见上文](#新开一个会话)），daemon 运行它，第一条消息单独作为一个参数。里面的 `models` 列表让人挑模型（没有推理强度），或者用 `modelsFrom` 说明运行中的应用在哪里列出自己的模型（调用它在本机的服务）；`session` 路径从命令打印的 JSON 里读出新会话的 id，这个会话就立刻成为作品的所有者；没有的话，新会话按第一条消息说的自己接手作品。和 `nudge` 一样，`start` 只从随 Open Artifacts 发布的 profile 文件或人自己添加的文件里读，不经过 shell 运行，在 Windows 上只运行 `.exe`。只有找得到它的程序、并且（命令要用到运行中的应用写的文件时）应用正在运行，才会提供这个应用。Antigravity 的 profile 随附了一个（[Profile 参考](../spec/profile.zh-CN.md#start)）。
+没有适配器的 harness 回答不了 `session.start`，但它的 profile 可以给出 `start`：应用自己的、带着第一条消息新开会话的命令行。人为没有会话拥有的作品选了这个应用的“新会话”时（[见上文](#新开一个会话)），daemon 运行它，第一条消息单独作为一个参数。里面的 `models` 列表让人挑模型（没有推理强度），或者用 `modelsFrom` 说明运行中的应用在哪里列出自己的模型（调用它在本机的服务）；`session` 路径从命令打印的 JSON 里读出新会话的 id，这个会话就立刻成为作品的所有者；没有的话，新会话按第一条消息说的自己接手作品。和 `nudge` 一样，`start` 只从随 Open Handoff 发布的 profile 文件或人自己添加的文件里读，不经过 shell 运行，在 Windows 上只运行 `.exe`。只有找得到它的程序、并且（命令要用到运行中的应用写的文件时）应用正在运行，才会提供这个应用。Antigravity 的 profile 随附了一个（[Profile 参考](../spec/profile.zh-CN.md#start)）。
 
 ## 轮询适配器
 
-不能保持 WebSocket 的适配器可以用 HTTP 长轮询：先 `POST /api/open-artifacts.session.attach`，再循环调用 `session.wait`，带上 `Authorization: Bearer <token>` 和 `X-Open-Artifacts-Harness: <name>`。一次轮询最多挂起 60 秒（默认 25 秒，`timeoutMs`）。20 秒没再来的轮询适配器算断开。轮询适配器收不到事件（[Harness API](../spec/harness-api.zh-CN.md#http-轮询)）。
+不能保持 WebSocket 的适配器可以用 HTTP 长轮询：先 `POST /api/open-handoff.session.attach`，再循环调用 `session.wait`，带上 `Authorization: Bearer <token>` 和 `X-Open-Handoff-Harness: <name>`。一次轮询最多挂起 60 秒（默认 25 秒，`timeoutMs`）。20 秒没再来的轮询适配器算断开。轮询适配器收不到事件（[Harness API](../spec/harness-api.zh-CN.md#http-轮询)）。
 
 ## 检查
 
 - `node examples/harness-node/main.mjs --workspace /tmp/demo --once`，然后在页面上发一条评论：出现 `wake turn …`。
 - 用假 daemon：`await fake.wake({ session: 's1', text: 'hi' })` 返回你的回调的回答，形式是 `{ status }` 或 `{ status, session }`（[测试](testing.zh-CN.md)）；`await fake.startSession({ text: 'Make a deck' })` 返回你的 `startSession` 的回答，形式是 `{ started, session? }`；`await fake.sessionModels()` 返回你的 `sessionModels` 的回答。
-- `GET /api/open-artifacts.harnesses`（带令牌）列出适配器和会话；`open-artifacts doctor --harness <name>` 说明你的适配器是否已连接。
+- `GET /api/open-handoff.harnesses`（带令牌）列出适配器和会话；`open-handoff doctor --harness <name>` 说明你的适配器是否已连接。

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { parseBoardContent } from '@openartifactsai/whiteboard-core';
+import { parseBoardContent } from '@openhandoff/whiteboard-core';
 import { placeToShow } from '../src/lib/show-place.ts';
 
 const board = parseBoardContent({

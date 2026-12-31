@@ -1,8 +1,8 @@
 /** Find, scope and replacement controls in the shared editor search card. */
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { useEffect, type ReactNode } from 'react';
-import { isComposingKey } from '@openartifactsai/ui';
-import { ChromeButton, FindBar as KitFindBar } from '@openartifactsai/editor-kit/react';
+import { isComposingKey } from '@openhandoff/ui';
+import { ChromeButton, FindBar as KitFindBar } from '@openhandoff/editor-kit/react';
 import { installFindReturn } from '../services/find-return.ts';
 import { refreshSearch, replaceFound, setSearchOptions, useFind, useSearchOptions } from '../services/find.ts';
 import { useDeck } from '../state/deck.ts';
@@ -19,7 +19,7 @@ function SearchCard(): ReactNode {
   useEffect(refreshSearch, [slides, order, current]);
   return (
     <div
-      data-open-artifacts-find=""
+      data-open-handoff-find=""
       className="contents"
       onClickCapture={(event) => landAfterDismissPress(event.nativeEvent, event.currentTarget)}
       onKeyDownCapture={(event) => {
@@ -40,7 +40,7 @@ function SearchCard(): ReactNode {
           empty: uiText('No results'),
           count: (current, total) => uiFormat`${current} of ${total}`,
         }}
-        focusEvent="open-artifacts-slides:focus-find"
+        focusEvent="open-handoff-slides:focus-find"
         liveStatus
         literalSpaces
         className="absolute right-3 top-[60px] z-20 w-[max(380px,27em)] max-w-[calc(100%-1.5rem)] flex-wrap px-2 py-1.5 [&>input]:w-12 [&>input]:flex-1"

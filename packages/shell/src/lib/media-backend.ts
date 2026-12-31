@@ -5,7 +5,7 @@
  * here. On a computer none of this runs: the daemon makes media.
  */
 
-import { OpenArtifactsError, type GrantAnsweredEvent, type GrantAskEvent } from '@openartifactsai/protocol';
+import { OpenHandoffError, type GrantAnsweredEvent, type GrantAskEvent } from '@openhandoff/protocol';
 import type { SiteMediaRoutes } from '../home/site-library.ts';
 import { ApiError } from './api.ts';
 import type { BrowserMedia, MediaProvidersModule } from './browser-media.ts';
@@ -71,7 +71,7 @@ async function inMedia<T>(run: (media: BrowserMedia) => T | Promise<T>): Promise
   try {
     return await run(media);
   } catch (error) {
-    if (error instanceof OpenArtifactsError) throw new ApiError(error.code, error.message, 400);
+    if (error instanceof OpenHandoffError) throw new ApiError(error.code, error.message, 400);
     throw error;
   }
 }

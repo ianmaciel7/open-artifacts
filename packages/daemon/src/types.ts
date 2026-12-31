@@ -18,39 +18,7 @@ import { EventEmitter } from 'node:events';
 import { closeSync, existsSync, openSync, readFileSync, readSync, readdirSync, statSync, watch, type FSWatcher } from 'node:fs';
 import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import {
-  DECLARATION_LINE,
-  adoptLegacyManifest,
-  TYPE_ID,
-  entryLocation,
-  isLoopbackHost,
-  isServerEntry,
-  isUrlEntry,
-  networkOrigins,
-  type ArtifactTypeManifest,
-  type ManifestAuthor,
-  type ManifestGallery,
-  type ManifestHostHints,
-  type ManifestI18n,
-  type ManifestInput,
-  type ManifestTemplate,
-  type OpenArtifactsSettings,
-  type ResolvedEntry,
-  type TypeLocation,
-  type TypeRuntime,
-  type TypeScope,
-  BUILTIN_TYPE_IDS,
-  galleryOf,
-  hostRefusal,
-  hostTemplate,
-  inputsOf,
-  isMediaKind,
-  isTemplateManifest,
-  templateBases,
-  type EmbeddingHost,
-  type HostRefusal,
-  type MediaKind,
-} from '@openartifactsai/protocol';
+import { DECLARATION_LINE, TYPE_ID, entryLocation, isLoopbackHost, isServerEntry, isUrlEntry, networkOrigins, type ArtifactTypeManifest, type ManifestAuthor, type ManifestGallery, type ManifestHostHints, type ManifestI18n, type ManifestInput, type ManifestTemplate, type OpenHandoffSettings, type ResolvedEntry, type TypeLocation, type TypeRuntime, type TypeScope, BUILTIN_TYPE_IDS, galleryOf, hostRefusal, hostTemplate, inputsOf, isMediaKind, isTemplateManifest, templateBases, type EmbeddingHost, type HostRefusal, type MediaKind } from '@openhandoff/protocol';
 import { defaultBuiltinTypesDir, packagedTypes } from './builtin-types.ts';
 import { currentHost, folderBringsCode } from './embedding-host.ts';
 import { withdrawnSentence, withdrawnTypes } from './official-list.ts';
@@ -64,10 +32,10 @@ export { BUILTIN_TYPE_IDS };
  * Why a page artifact is not published to this site: the site does not run pages (its Link `hello` has no
  * `features.pages`: an older site, or one in single-origin mode).
  */
-export const PAGE_NO_SITE = 'This site does not run page artifacts (it is older than this Open Artifacts, or it serves everything on one origin): a page artifact stays on this computer for now.';
+export const PAGE_NO_SITE = 'This site does not run page artifacts (it is older than this Open Handoff, or it serves everything on one origin): a page artifact stays on this computer for now.';
 
-/** True for a page type (`openArtifacts.style: "page"`): its artifacts are free pages run by frame-host in page mode. */
-export const isPageType = (type: Pick<TypeInfo, 'openArtifacts'> | null | undefined): boolean => type?.openArtifacts?.style === 'page';
+/** True for a page type (`openHandoff.style: "page"`): its artifacts are free pages run by frame-host in page mode. */
+export const isPageType = (type: Pick<TypeInfo, 'openHandoff'> | null | undefined): boolean => type?.openHandoff?.style === 'page';
 
 /**
  * Why an artifact of a custom type no site runs is not published to one: a site runs only the custom types whose
@@ -76,13 +44,13 @@ export const isPageType = (type: Pick<TypeInfo, 'openArtifacts'> | null | undefi
 export const CUSTOM_NO_SITE = 'A site runs only the custom types whose pages are served as they are (an index.html with a // artifact.json declaration, no entry of its own, not a page type): an artifact of this type stays on this computer.';
 
 /** True for the built-in `page` type: a site whose Link `hello` says `features.pages` runs its artifacts. */
-export const isBuiltinPage = (type: Pick<TypeInfo, 'id' | 'openArtifacts' | 'scope'> | null | undefined): boolean => !!type && type.scope === 'builtin' && type.id === 'page' && isPageType(type);
+export const isBuiltinPage = (type: Pick<TypeInfo, 'id' | 'openHandoff' | 'scope'> | null | undefined): boolean => !!type && type.scope === 'builtin' && type.id === 'page' && isPageType(type);
 
 /**
- * True for a custom type a site can run once it is published there (`open-artifacts types publish`): frame-host runs
+ * True for a custom type a site can run once it is published there (`open-handoff types publish`): frame-host runs
  * its own `index.html` (runtime `frame`, so no manifest `entry`), and it is not a page type.
  */
-export const isSiteKindType = (type: Pick<TypeInfo, 'openArtifacts' | 'runtime' | 'scope'> | null | undefined): boolean =>
+export const isSiteKindType = (type: Pick<TypeInfo, 'openHandoff' | 'runtime' | 'scope'> | null | undefined): boolean =>
   !!type && type.scope !== 'builtin' && type.runtime === 'frame' && !isPageType(type);
 
 /**
@@ -91,7 +59,7 @@ export const isSiteKindType = (type: Pick<TypeInfo, 'openArtifacts' | 'runtime' 
  * ({@link isSiteKindType}) goes to a site that has it in its catalog (the publish asks the site); a custom page or
  * static type stays.
  */
-export function siteRefusal(type: Pick<TypeInfo, 'id' | 'openArtifacts' | 'runtime' | 'scope'> | null | undefined): string | null {
+export function siteRefusal(type: Pick<TypeInfo, 'id' | 'openHandoff' | 'runtime' | 'scope'> | null | undefined): string | null {
   if (!type || type.scope === 'builtin' || isSiteKindType(type)) return null;
   // A page type and a static one: their pages are not ones a site serves. (A type with an entry of its own is the
   // site's to answer: one it runs under the same id, or a refusal.)
@@ -100,7 +68,7 @@ export function siteRefusal(type: Pick<TypeInfo, 'id' | 'openArtifacts' | 'runti
 }
 
 /**
- * Why this type may not be published to a site's catalog (`open-artifacts types publish`), or `null`. Only a type of
+ * Why this type may not be published to a site's catalog (`open-handoff types publish`), or `null`. Only a type of
  * this computer's own: a user type, one of an extra root, or one of a trusted project. An installed type is someone
  * else's package (its uid is theirs): its author publishes it, and a site that has it already runs its artifacts.
  */
@@ -109,7 +77,7 @@ export function typePublishRefusal(type: TypeInfo): string | null {
   if (type.scope === 'installed') {
     return `${type.id} is an installed type (someone else's package, uid ${type.uid ?? 'none'}): only its author publishes it to a site. Once a site has it (the same uid), artifacts of it publish there as they are.`;
   }
-  if (type.scope === 'project' && !type.trusted) return `${type.id} is a type of a project this computer does not trust yet: trust the project first (open-artifacts types trust <its folder>).`;
+  if (type.scope === 'project' && !type.trusted) return `${type.id} is a type of a project this computer does not trust yet: trust the project first (open-handoff types trust <its folder>).`;
   if (!isSiteKindType(type)) return `${type.id}: ${CUSTOM_NO_SITE.replace(': an artifact of this type stays on this computer.', '.')}`;
   if (!type.uid) return `${type.id} has no uid in its artifact-type.json: a site tells types apart by it.`;
   return null;
@@ -142,7 +110,7 @@ export interface TypeInfo {
    * root; frame-host (runtime `frame`) and static files are the daemon's own, and run for any root.
    */
   ownCode: boolean;
-  /** The `https://` origins its page may reach (`openArtifacts.network`); enforced for installed types only. */
+  /** The `https://` origins its page may reach (`openHandoff.network`); enforced for installed types only. */
   network: string[];
   name: string;
   title: string;
@@ -171,15 +139,15 @@ export interface TypeInfo {
   media?: MediaKind[];
   detect: string[];
   titleFrom: string | null;
-  /** Document store the type keeps, from `openArtifacts.store`. */
+  /** Document store the type keeps, from `openHandoff.store`. */
   store: string | null;
-  /** Formats the page exports, from `openArtifacts.exports`. */
+  /** Formats the page exports, from `openHandoff.exports`. */
   exports: string[];
-  /** Types whose artifacts this one builds on, from `openArtifacts.uses`. */
+  /** Types whose artifacts this one builds on, from `openHandoff.uses`. */
   uses: string[];
-  /** When an agent may offer the type unasked, from `openArtifacts.offer`. */
+  /** When an agent may offer the type unasked, from `openHandoff.offer`. */
   offer: string | null;
-  openArtifacts: ManifestHostHints;
+  openHandoff: ManifestHostHints;
   problems: string[];
   /**
    * A template (`base` in its manifest, `template.ts`): the built-in types its artifacts are, the first the default.
@@ -207,7 +175,7 @@ export interface TypeInfo {
 export const isTemplateType = (type: Pick<TypeInfo, 'runtime'> | null | undefined): boolean => type?.runtime === 'template';
 
 /**
- * Whether a listed type counts as on this computer. One in a folder the app that carries Open Artifacts does not use
+ * Whether a listed type counts as on this computer. One in a folder the app that carries Open Handoff does not use
  * (`types.local` false in `host.json`) does not: it is listed with the reason, and never stands in for another.
  */
 export const isHere = (type: Pick<ListedType, 'blocked'>): boolean => type.blocked?.code !== 'local';
@@ -220,7 +188,7 @@ export interface ListedType extends TypeInfo {
   /** Neither turned off in the settings nor {@link blocked}. */
   enabled: boolean;
   /**
-   * Why it is not used here, or null: the app that carries Open Artifacts does not offer it (`embedding-host.ts`), or the
+   * Why it is not used here, or null: the app that carries Open Handoff does not offer it (`embedding-host.ts`), or the
    * installed version was withdrawn (`official-list.ts`).
    */
   blocked: HostRefusal | null;
@@ -274,7 +242,7 @@ export function typeLocation(type: Pick<TypeInfo, 'entry'> | null | undefined): 
 /** True when the type lives on another computer ({@link typeLocation}). */
 export const isRemoteType = (type: Pick<TypeInfo, 'entry'> | null | undefined): boolean => typeLocation(type).remote;
 
-/** Resolves a manifest's `entry`: static, url or server. `builtin`: the type is one of Open Artifacts' own. */
+/** Resolves a manifest's `entry`: static, url or server. `builtin`: the type is one of Open Handoff' own. */
 export function entryOf(
   manifest: ArtifactTypeManifest,
   dir: string,
@@ -319,8 +287,8 @@ export function entryOf(
     problems.push('entry needs a url or start.');
     return { entry: null, runtime: 'url' };
   }
-  // A page type (`openArtifacts.style: "page"`): no index.html of its own; frame-host runs each artifact's own one.
-  const page = manifest.openArtifacts?.style === 'page';
+  // A page type (`openHandoff.style: "page"`): no index.html of its own; frame-host runs each artifact's own one.
+  const page = manifest.openHandoff?.style === 'page';
   if (page || (hasIndex && hasInlineDeclaration(dir))) {
     const bin = frameHostBin();
     if (!bin) {
@@ -351,13 +319,13 @@ export function hasInlineDeclaration(dir: string): boolean {
 }
 
 /**
- * frame-host's entry script, or `null`: `OPEN_ARTIFACTS_FRAME_HOST`; next to this file
- * (`frame-host/frame-host.mjs`: the DSH plugin's vendor/ holds open-artifacts.mjs and
+ * frame-host's entry script, or `null`: `OPEN_HANDOFF_FRAME_HOST`; next to this file
+ * (`frame-host/frame-host.mjs`: the DSH plugin's vendor/ holds open-handoff.mjs and
  * frame-host/ side by side); then, in the repository, the source bin when
  * the daemon itself runs from source, else the bundle in dist/daemon/.
  */
 export function frameHostBin(): string | null {
-  if (process.env.OPEN_ARTIFACTS_FRAME_HOST) return resolve(process.env.OPEN_ARTIFACTS_FRAME_HOST);
+  if (process.env.OPEN_HANDOFF_FRAME_HOST) return resolve(process.env.OPEN_HANDOFF_FRAME_HOST);
   const self = fileURLToPath(import.meta.url);
   const here = dirname(self);
   const source = resolve(here, '..', '..', 'server-sdk', 'bin', 'frame-host.ts');
@@ -391,8 +359,8 @@ export function readTypeFolder(dir: string, where: TypeRoot): TypeInfo | null {
   const read = hasManifest ? readJson<ArtifactTypeManifest | null>(manifestFile, null) : {};
   const problems: string[] = [];
   if (hasManifest && (!read || typeof read !== 'object')) problems.push('artifact-type.json is not valid JSON.');
-  // A type written before the rename has its hints under `openArtifact`: read as `openArtifacts`.
-  const m: ArtifactTypeManifest = read && typeof read === 'object' ? adoptLegacyManifest(read) : {};
+  // A type written before the rename has its hints under `openHandoff`: read as `openHandoff`.
+  const m: ArtifactTypeManifest = read && typeof read === 'object' ? read : {};
   const skillName = m.skill === false ? null : typeof m.skill === 'string' ? m.skill : 'SKILL.md';
   const skillFile = skillName ? resolve(dir, skillName) : null;
   let skillText: string | null = null;
@@ -453,11 +421,11 @@ export function readTypeFolder(dir: string, where: TypeRoot): TypeInfo | null {
     media: Array.isArray(m.media) ? [...new Set(m.media.filter(isMediaKind))] : [],
     detect: Array.isArray(m.detect) ? m.detect.map(String) : [],
     titleFrom: str(m.titleFrom),
-    store: str(m.openArtifacts?.store),
-    exports: Array.isArray(m.openArtifacts?.exports) ? m.openArtifacts.exports.filter((f): f is string => typeof f === 'string' && !!f.trim()).map((f) => f.trim().toLowerCase()).slice(0, 20) : [],
-    uses: Array.isArray(m.openArtifacts?.uses) ? [...new Set(m.openArtifacts.uses.filter((t): t is string => typeof t === 'string' && TYPE_ID.test(t.trim())).map((t) => t.trim()))].slice(0, 10) : [],
-    offer: str(m.openArtifacts?.offer),
-    openArtifacts: m.openArtifacts && typeof m.openArtifacts === 'object' ? m.openArtifacts : {},
+    store: str(m.openHandoff?.store),
+    exports: Array.isArray(m.openHandoff?.exports) ? m.openHandoff.exports.filter((f): f is string => typeof f === 'string' && !!f.trim()).map((f) => f.trim().toLowerCase()).slice(0, 20) : [],
+    uses: Array.isArray(m.openHandoff?.uses) ? [...new Set(m.openHandoff.uses.filter((t): t is string => typeof t === 'string' && TYPE_ID.test(t.trim())).map((t) => t.trim()))].slice(0, 10) : [],
+    offer: str(m.openHandoff?.offer),
+    openHandoff: m.openHandoff && typeof m.openHandoff === 'object' ? m.openHandoff : {},
     problems,
     base: bases,
     declaredBase: bases,
@@ -508,9 +476,9 @@ export function skillBody(type: TypeInfo | null | undefined): string | null {
 export interface TypeRegistryOptions {
   /** The built-in root; `null` turns it off. Default {@link defaultBuiltinTypesDir}. */
   builtinDir?: string | null;
-  /** The installed root; `null` turns it off. Default `files.installedTypes()` (`$OPEN_ARTIFACTS_INSTALLED_TYPES`). */
+  /** The installed root; `null` turns it off. Default `files.installedTypes()` (`$OPEN_HANDOFF_INSTALLED_TYPES`). */
   installedDir?: string | null;
-  /** What the app that carries Open Artifacts here offers. Default: this home's `host.json`. */
+  /** What the app that carries Open Handoff here offers. Default: this home's `host.json`. */
   host?: () => EmbeddingHost | null;
   /** The built-in types this runtime was packaged with. Default: what is said beside `builtinDir` ({@link packagedTypes}). */
   included?: readonly string[];
@@ -522,7 +490,7 @@ export interface TypeRegistryOptions {
  * process for seconds.
  */
 export class TypeRegistry extends EventEmitter<{ changed: [] }> {
-  private readonly settings: () => OpenArtifactsSettings;
+  private readonly settings: () => OpenHandoffSettings;
   private readonly builtinDir: string | null;
   private readonly installedDir: (() => string) | null;
   private readonly host: () => EmbeddingHost | null;
@@ -530,7 +498,7 @@ export class TypeRegistry extends EventEmitter<{ changed: [] }> {
   private readonly watchers = new Map<string, FSWatcher>();
   private timer: ReturnType<typeof setTimeout> | undefined;
 
-  constructor(settings: () => OpenArtifactsSettings, options: TypeRegistryOptions = {}) {
+  constructor(settings: () => OpenHandoffSettings, options: TypeRegistryOptions = {}) {
     super();
     this.settings = settings;
     this.host = options.host ?? currentHost;
@@ -546,7 +514,7 @@ export class TypeRegistry extends EventEmitter<{ changed: [] }> {
     const roots: TypeRoot[] = [];
     if (workspace) {
       const project = resolve(workspace, s.typeRoots.project);
-      const trusted = process.env.OPEN_ARTIFACTS_TRUST_PROJECTS === '1' || (s.trustedProjects ?? []).map((p) => resolve(p)).includes(resolve(workspace));
+      const trusted = process.env.OPEN_HANDOFF_TRUST_PROJECTS === '1' || (s.trustedProjects ?? []).map((p) => resolve(p)).includes(resolve(workspace));
       roots.push({ root: project, scope: 'project', trusted });
     }
     roots.push({ root: resolve(s.typeRoots.user), scope: 'user', trusted: true });

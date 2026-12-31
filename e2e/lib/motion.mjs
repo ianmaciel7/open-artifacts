@@ -6,7 +6,7 @@ export async function enableMotionTools(page, flags) {
   assert.ok(await page.waitFor(player, 60000), 'the Motion editor is ready');
   const started = await page.evaluateAll(`(() => {
     if (!${player}) return;
-    localStorage.setItem('open-artifacts.video.flags', ${JSON.stringify(JSON.stringify(flags))});
+    localStorage.setItem('open-handoff.video.flags', ${JSON.stringify(JSON.stringify(flags))});
     setTimeout(() => location.reload(), 0);
     return performance.timeOrigin;
   })()`);

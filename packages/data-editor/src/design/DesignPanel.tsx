@@ -5,7 +5,7 @@
 
 import { ChevronRight, LoaderCircle } from 'lucide-react';
 import { useMemo, useRef, useSyncExternalStore, type ReactNode } from 'react';
-import type { DashboardLook, LookTheme } from '@openartifactsai/data-core';
+import type { DashboardLook, LookTheme } from '@openhandoff/data-core';
 import { useDraftFlow } from '../drafts/flow.ts';
 import { RemixPanel } from '../drafts/RemixPanel.tsx';
 import { useCanAskAgent } from '../drafts/request.ts';

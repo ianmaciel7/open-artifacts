@@ -2,9 +2,9 @@
 
 [简体中文](RELEASING.zh-CN.md)
 
-Open Artifacts Desktop ships for macOS Apple Silicon as a Developer ID signed, hardened, notarized and stapled app
+Open Handoff Desktop ships for macOS Apple Silicon as a Developer ID signed, hardened, notarized and stapled app
 inside a ZIP and a signed, notarized, stapled DMG, and for Windows x64 as an installer and a portable ZIP, not code
-signed yet ([Windows](#windows)). Its stable bundle ID is `dev.openartifact.desktop`. Desktop,
+signed yet ([Windows](#windows)). Its stable bundle ID is `dev.openhandoff.desktop`. Desktop,
 its lockfile and the bundled runtime use the same version. Signed releases check GitHub for desktop updates;
 the runtime's own updates are separate. Artifact apps created on the user's Mac still receive local ad hoc signatures.
 
@@ -15,11 +15,11 @@ Use a **Developer ID Application** certificate with its matching private key, ex
 Keep the encrypted `.p12` and private-key backup outside the repository and store the password separately in a keychain
 or password manager. Verify restoration by importing into a temporary keychain and signing a real executable.
 
-The local setup stores encrypted material under `~/.open-artifacts-release/signing/`, with an inventory identifying
+The local setup stores encrypted material under `~/.open-handoff-release/signing/`, with an inventory identifying
 the certificate, Team ID and the password's keychain service/account. A local backup still needs a separate secure
 backup for recovery on another Mac. Never commit or upload private keys, `.p12`, `.p8`, passwords or keychain databases
-as release files or Actions artifacts. A setup made before the rename to Open Artifacts can keep its
-`~/.open-artifact-release/` folder and its `open-artifact-notary` profile: nothing reads the folder by name, and
+as release files or Actions artifacts. A setup made before the rename to Open Handoff can keep its
+`~/.open-handoff-release/` folder and its `open-handoff-notary` profile: nothing reads the folder by name, and
 `OA_NOTARY_PROFILE` names the profile.
 
 Public identity lookup:
@@ -32,9 +32,9 @@ For notarization use either an Apple Account with an **app-specific password** o
 The normal Apple Account password is not a notarization credential. Configure a local profile interactively:
 
 ```bash
-xcrun notarytool store-credentials open-artifacts-notary \
+xcrun notarytool store-credentials open-handoff-notary \
   --apple-id '<Apple Account>' --team-id '<TEAM_ID>'
-xcrun notarytool history --keychain-profile open-artifacts-notary
+xcrun notarytool history --keychain-profile open-handoff-notary
 ```
 
 For a team API key, use `--key /secure/AuthKey_<KEY_ID>.p8 --key-id <KEY_ID> --issuer <ISSUER_ID>` instead.
@@ -56,7 +56,7 @@ Create the repository Environment **`macos-release`**, allowing the `main` branc
 Alternatively replace the two Apple Account secrets with `OA_NOTARY_API_KEY_BASE64`, `OA_NOTARY_KEY_ID` and
 `OA_NOTARY_ISSUER_ID` (team API key). Configure one notarization method. Secrets are supplied only to the credential
 step. It imports the certificate into a temporary keychain, signs/runs a probe, checks the exact fingerprint and
-Apple access, and stores a temporary `open-artifacts-notary` profile. The keychain password is generated for each run.
+Apple access, and stores a temporary `open-handoff-notary` profile. The keychain password is generated for each run.
 An `always()` cleanup step restores the keychain search list and deletes the temporary material on success or failure.
 
 Start with the **Desktop release** workflow, `mode=validate`, on `main`. This checks credentials without building or
@@ -75,10 +75,10 @@ job imports signing credentials, after typechecking. A candidate can finish befo
 requires all three test jobs and both package jobs to pass.
 
 `package` builds and tests the runtime and desktop app, signs and notarizes the app and DMG, and uploads only the ZIP,
-DMG, two `.sha256` files, `release.json` and `open-artifacts-updates-darwin-arm64.json`, plus the update files of
-Open Artifact 0.19.x apps (`Open-Artifact-<VERSION>-darwin-arm64.zip` and `desktop-updates-darwin-arm64.json`, see
-[below](#from-open-artifact-019x)), as the `open-artifacts-desktop-macos-arm64` Actions artifact (14 days). Beside
-it, the Windows job builds and tests the Windows candidate and uploads it as `open-artifacts-desktop-windows-x64`
+DMG, two `.sha256` files, `release.json` and `open-handoff-updates-darwin-arm64.json`, plus the update files of
+Open Handoff 0.19.x apps (`Open-Handoff-<VERSION>-darwin-arm64.zip` and `desktop-updates-darwin-arm64.json`, see
+[below](#from-open-handoff-019x)), as the `open-handoff-desktop-macos-arm64` Actions artifact (14 days). Beside
+it, the Windows job builds and tests the Windows candidate and uploads it as `open-handoff-desktop-windows-x64`
 ([Windows](#windows)). It creates no GitHub Release. The development tests run on arm64 `macos-15` and
 `windows-latest`. Generated WASM is committed, so these jobs need no Rust/WASM rebuild.
 
@@ -88,7 +88,7 @@ Only the macOS signing and packaging job can use the local Mac. On a provisioned
 release commit to main first. In a separate terminal, start the installed launcher with the exact main commit.
 
 ```bash
-caffeinate -i node "$HOME/.open-artifacts-release/runner/arm.mjs" "$(git rev-parse HEAD)"
+caffeinate -i node "$HOME/.open-handoff-release/runner/arm.mjs" "$(git rev-parse HEAD)"
 ```
 
 Keep that terminal open. When it prints `READY`, push both release tags together within three minutes.
@@ -117,7 +117,7 @@ distribution current. Review [the template checklist](../../scripts/mac-runner/R
 
 ## Publish
 
-Every release of Open Artifacts publishes Desktop at the same version: the `desktop-v<VERSION>` tag goes on the same
+Every release of Open Handoff publishes Desktop at the same version: the `desktop-v<VERSION>` tag goes on the same
 commit as the runtime's `v<VERSION>`, and both are pushed together (`AGENTS.md`, Releasing). Nothing tags Desktop for
 you; a version without its tag leaves the updater and the website's download on the previous Desktop.
 
@@ -149,7 +149,7 @@ For 0.31.1, use the manual command above on main. Both platforms typecheck with 
 Both paths build from the tag, run desktop checks, notarize/staple the app before archiving, verify the extracted ZIP's
 signature, fingerprint, ticket and Gatekeeper assessment, separately sign/notarize/staple the DMG, and test the signed
 packaged app and artifact apps. URL-scheme registration remains the existing explicit `OA_DESKTOP_URL_SCHEME=1` packaging option;
-it declares `open-artifacts` and, for links written before the rename, `open-artifact`.
+it declares `open-handoff` and, for links written before the rename, `open-handoff`.
 
 The separate publisher receives no Apple secrets. It checks the source, signer and file hashes of the macOS candidate
 and the source and hashes of the Windows one. It checks any existing assets before uploading missing files in a batch.
@@ -175,8 +175,8 @@ window fits and builds the runtime independently. The development job runs `npm 
 
 | File | What it is |
 | --- | --- |
-| `Open-Artifacts-<VERSION>-win32-x64-setup.exe` | Squirrel.Windows installer (`electron-winstaller`): installs for the person, without administrator rights, into `%LOCALAPPDATA%\OpenArtifacts\app-<VERSION>\`, adds Start menu and desktop shortcuts, starts the app, and is listed in Installed apps for removal. |
-| `Open-Artifacts-<VERSION>-win32-x64.zip` | The same app, portable: one `Open Artifacts` folder; run `Open Artifacts.exe` in it. Made with Windows' own `tar.exe` before Squirrel adds its `Squirrel.exe` to the packaged folder. |
+| `Open-Handoff-<VERSION>-win32-x64-setup.exe` | Squirrel.Windows installer (`electron-winstaller`): installs for the person, without administrator rights, into `%LOCALAPPDATA%\OpenHandoff\app-<VERSION>\`, adds Start menu and desktop shortcuts, starts the app, and is listed in Installed apps for removal. |
+| `Open-Handoff-<VERSION>-win32-x64.zip` | The same app, portable: one `Open Handoff` folder; run `Open Handoff.exe` in it. Made with Windows' own `tar.exe` before Squirrel adds its `Squirrel.exe` to the packaged folder. |
 | `*.sha256`, `release-win32-x64.json` | Checksums, and the record of version, source commit, `signed: false` and the two files' SHA-256. |
 
 Setup.exe starts the app once with `--squirrel-install`, `--squirrel-updated`, `--squirrel-uninstall` or
@@ -191,11 +191,11 @@ an artifact as an app is macOS only. On a Windows computer, `npm run package` ma
 ## Desktop automatic updates
 
 Release packaging sets `desktopUpdates: true` in the signed app's package metadata and generates
-`open-artifacts-updates-darwin-arm64.json` from the final notarized ZIP. This static Squirrel JSON feed names the stable
+`open-handoff-updates-darwin-arm64.json` from the final notarized ZIP. This static Squirrel JSON feed names the stable
 version, GitHub ZIP URL, byte count and SHA-256. The publisher verifies these against the ZIP and includes the feed
 in all upload and public download checks. No mutable branch feed, update server or change to GitHub Latest is needed.
 
-The app checks the public `openartifactsai/open-artifacts` GitHub Releases API 15 seconds after launch and every 6 hours,
+The app checks the public `ianmaciel7/open-handoff` GitHub Releases API 15 seconds after launch and every 6 hours,
 selecting the highest newer stable `desktop-v*` release with an uploaded arm64 ZIP and feed. Drafts, prereleases,
 npm tags and releases without update metadata are skipped. API or metadata failures show a retryable error.
 Settings → Service & updates and the app menu's Check for Updates… offer manual checks. A newer version
@@ -225,55 +225,6 @@ drops what it had staged, is nothing ready until that ZIP passes; if its signatu
 version it runs and offers the download again. Restart and Update itself does not check first. Development, ad hoc, unsupported-platform and test
 builds never check or install. An older app without this updater needs one manual download of an updater-enabled
 release. The updater itself needs no GitHub token or additional signing secrets.
-
-A [signed rehearsal on 2026-11-25](https://github.com/JimLiu/open-artifact-update-drill-20261125-a1cd84/blob/main/verification.json)
-verified anonymous GitHub downloads, actual byte progress, cancellation and partial-file cleanup, rejection of an
-incorrect SHA-256 and a damaged code signature, cancellation at the unsaved-work prompt, recovery of the pending
-save, native restart/installation and retained document content. The installed bytes, signature, stapled ticket and
-Gatekeeper assessment matched the notarized target. The fixtures use a dedicated repository, bundle ID and profile;
-they are test versions, separate from production releases. Test mode remains unable to check or install updates.
-
-### From Open Artifact 0.19.x
-
-Desktop apps released before the rename (Open Artifact 0.19.x) ask the releases of `JimLiu/open-artifact` for
-`desktop-updates-darwin-arm64.json` and `Open-Artifact-<VERSION>-darwin-arm64.zip`, and accept only a feed whose ZIP
-address is `https://github.com/JimLiu/open-artifact/releases/download/desktop-v<VERSION>/Open-Artifact-<VERSION>-darwin-arm64.zip`.
-So that they keep updating:
-
-- Each release also carries the same signed ZIP under its old name and the old feed naming it at that address
-  (`writeUpdateFeed`; `validateCandidate` and the publisher check both against the signed ZIP). Apps of now read only
-  `open-artifacts-updates-darwin-arm64.json`, so the two feeds never mix.
-- After the repository moved to `openartifactsai/open-artifacts`, GitHub sends the old repository's API and download
-  addresses on to it. **Never create a repository named `JimLiu/open-artifact` again** (nor fork into that name): that
-  ends the redirect, and every 0.19.x app stops finding updates.
-- The ZIP is the same signed app (bundle ID `dev.openartifact.desktop`, same Team ID), so the native updater takes it
-  as an update of the installed app.
-
-What a person with 0.19.x sees:
-
-1. The app finds the new version as before (after launch, every 6 hours, or Check for App Updates), downloads it with
-   progress and installs it on Restart and Update or at quit. The new app takes the old one's place: the package keeps
-   its file name, `/Applications/Open Artifact.app`; inside, it is Open Artifacts. Renaming the package by hand is
-   fine. Installing from the new DMG instead puts `Open Artifacts.app` beside the old one, which can then be deleted.
-2. At its first start, before anything opens it, `~/Library/Application Support/Open Artifact` is renamed to
-   `Open Artifacts`, with a link left at the old path for older copies and for artifact apps built by 0.19.x: the
-   window, the settings (`settings.json`, update preferences included) and the sign-ins are kept. If an old copy still
-   runs in that folder, the new start hands over to it, as a second start does, and the rename waits for a start
-   without it; a rename that fails keeps the old folder in use and is tried again next time.
-3. Sign-ins and site data stay readable: a session folder made before the rename keeps using the keychain item
-   "Open Artifact Safe Storage" (recorded in its `safe-storage.json`), and the partitions' folders take their new names.
-4. Artifacts installed as apps stay in `~/Applications/Open Artifact Apps` and keep working; they are rebuilt and
-   uninstalled there. New installs go to `~/Applications/Open Artifacts Apps`, and the old folder is removed once it
-   holds no app.
-5. `open-artifact://artifact/<id>` links written before keep opening their artifacts.
-
-The compatibility code is in `src/legacy.ts`. Turning the bridge off later (`LEGACY_UPDATE_BRIDGE`) leaves 0.19.x apps
-two steps: to the newest release that still carries the old files, then from there.
-
-Before the first release under the new name, rehearse it like the drill above: a signed 0.19.x app updating to the
-candidate through the moved repository, then signing in, the settings and an installed artifact app checked after the
-restart. The unit tests run 0.19.2's own feed check against the release files, but not the native updater, the
-keychain or GitHub's redirect.
 
 ## Local packaging and checks
 

@@ -9,7 +9,7 @@ import {
   type LineFontGround,
   type LineFontRefusal,
   type RetouchLayer,
-} from '@openartifactsai/motion-core';
+} from '@openhandoff/motion-core';
 import { useFilm } from '../stores/film.ts';
 
 export interface LineFonts {

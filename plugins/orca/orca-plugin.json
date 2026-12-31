@@ -1,12 +1,12 @@
 {
   "manifestVersion": 2,
   "execution": "trusted-worker",
-  "id": "open-artifacts",
-  "name": "Open Artifacts",
+  "id": "open-handoff",
+  "name": "Open Handoff",
   "version": "0.43.2",
   "description": "Live, editable, commentable artifacts (slides, designs, whiteboards, docs, dashboards) from the agents in your Orca terminals and chats: pages open in Orca's browser, and comments reach the agent that made them.",
   "license": "Apache-2.0",
-  "repository": "https://github.com/openartifactsai/open-artifacts-orca",
+  "repository": "https://github.com/ianmaciel7/open-handoff",
   "icon": "assets/icon.png",
   "engines": {
     "orca": ">=1.4.276"
@@ -16,7 +16,7 @@
     "panels": [
       {
         "id": "artifacts",
-        "title": "Open Artifacts",
+        "title": "Open Handoff",
         "icon": "layers",
         "entry": "panel/index.tsx",
         "ui": "components"
@@ -25,12 +25,12 @@
     "commands": [
       {
         "id": "showSidebar",
-        "title": "Open Artifacts: Show artifacts",
+        "title": "Open Handoff: Show artifacts",
         "action": "sidebar.right.toggle"
       },
       {
         "id": "nudgeWaiting",
-        "title": "Open Artifacts: Ask idle agents to read their waiting messages"
+        "title": "Open Handoff: Ask idle agents to read their waiting messages"
       }
     ],
     "statusBarItems": [
@@ -38,7 +38,7 @@
         "id": "waiting",
         "icon": "bell",
         "tone": "warning",
-        "tooltip": "Open Artifacts: messages from artifact pages are waiting for an agent",
+        "tooltip": "Open Handoff: messages from artifact pages are waiting for an agent",
         "command": "showSidebar"
       }
     ],
@@ -64,19 +64,19 @@
         "description": "The one line an idle agent gets in its terminal or chat. Printable text, at most 200 characters, not starting with -; it never holds anything from the page.",
         "type": "string",
         "maxLength": 200,
-        "default": "Open Artifacts: new messages from an artifact page are waiting. Handle them."
+        "default": "Open Handoff: new messages from an artifact page are waiting. Handle them."
       },
       {
         "key": "agents",
         "title": "Agents",
-        "description": "Orca agent kinds this plugin speaks for, comma separated: claude, codex, cursor, copilot, antigravity. Each needs its own Open Artifacts plugin installed.",
+        "description": "Orca agent kinds this plugin speaks for, comma separated: claude, codex, cursor, copilot, antigravity. Each needs its own Open Handoff plugin installed.",
         "type": "string",
         "default": "claude,codex,cursor,copilot,antigravity"
       },
       {
         "key": "otherAgents",
         "title": "Other agents",
-        "description": "Also speak for agents with no Open Artifacts plugin of their own (Gemini and others), which reach Open Artifacts through an MCP server you add in Orca's Settings, MCP servers: open-artifacts mcp --harness orca --session-env ORCA_PANE_KEY.",
+        "description": "Also speak for agents with no Open Handoff plugin of their own (Gemini and others), which reach Open Handoff through an MCP server you add in Orca's Settings, MCP servers: open-handoff mcp --harness orca --session-env ORCA_PANE_KEY.",
         "type": "boolean",
         "default": false
       },

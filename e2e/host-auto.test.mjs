@@ -6,9 +6,9 @@
 // in NODE_OPTIONS) and Chrome gets `--host-resolver-rules`; the names themselves, which decide whether http is allowed,
 // are the real ones.
 //
-// The administrator mints a Link token with `open-artifacts-host link-token --user <email>`. A real daemon starts with
-// only environment presets: OPEN_ARTIFACTS_REMOTE (the http LAN address), OPEN_ARTIFACTS_REMOTE_TOKEN and
-// OPEN_ARTIFACTS_PUBLISH=auto. With no browser and no `remote add`, it adds the remote, signs in with the token and makes
+// The administrator mints a Link token with `open-handoff-host link-token --user <email>`. A real daemon starts with
+// only environment presets: OPEN_HANDOFF_REMOTE (the http LAN address), OPEN_HANDOFF_REMOTE_TOKEN and
+// OPEN_HANDOFF_PUBLISH=auto. With no browser and no `remote add`, it adds the remote, signs in with the token and makes
 // the remote the default. An artifact created through the CLI's Artifact tool is answered at once with its local
 // address and a note, appears on the host by itself, and opens in Chrome at its web address on the LAN name.
 //
@@ -25,7 +25,7 @@ import { browserOff, removeTmp, repoRoot, tmpDir } from './lib/target.mjs';
 
 const T = { timeout: 180000 };
 const MAIN = path.join(repoRoot, 'packages', 'host', 'src', 'node', 'main.ts');
-const CLI = path.join(repoRoot, 'packages', 'daemon', 'src', 'bin', 'open-artifacts.ts');
+const CLI = path.join(repoRoot, 'packages', 'daemon', 'src', 'bin', 'open-handoff.ts');
 const TITLE = 'Published by itself';
 const EMAIL = 'ada@example.com';
 
@@ -94,8 +94,8 @@ describe('a computer set up in advance publishes to a LAN host by itself', { ski
     // The administrator mints a Link token for the person (before the host serves: the same data folder).
     const minted = spawnSync(process.execPath, [MAIN, 'link-token', '--user', EMAIL, '--label', 'e2e laptop'], { env: ctx.env, encoding: 'utf8', timeout: 60000 });
     assert.equal(minted.status, 0, `link-token failed: ${minted.stderr}`);
-    assert.match(minted.stdout, new RegExp(`OPEN_ARTIFACTS_REMOTE=${ctx.app.replace(/\./g, '\\.')}$`, 'm'));
-    ctx.token = /OPEN_ARTIFACTS_REMOTE_TOKEN=(\S+)/.exec(minted.stdout)?.[1];
+    assert.match(minted.stdout, new RegExp(`OPEN_HANDOFF_REMOTE=${ctx.app.replace(/\./g, '\\.')}$`, 'm'));
+    ctx.token = /OPEN_HANDOFF_REMOTE_TOKEN=(\S+)/.exec(minted.stdout)?.[1];
     assert.ok(ctx.token?.startsWith('oa_rt_'), 'link-token printed no token');
 
     ctx.log = '';
@@ -143,16 +143,16 @@ dns.lookup = function (host, options, callback) {
     const env = {
       ...process.env,
       NODE_OPTIONS: `${process.env.NODE_OPTIONS ?? ''} --import=${pathToFileURL(preload).href}`.trim(),
-      OPEN_ARTIFACTS_HOME: home,
-      OPEN_ARTIFACTS_BROWSER: 'none',
-      OPEN_ARTIFACTS_IDLE_MS: '0',
-      OPEN_ARTIFACTS_HARNESS: 'cli',
-      OPEN_ARTIFACTS_SESSION: 'e2e-auto',
-      OPEN_ARTIFACTS_REMOTE: app,
-      OPEN_ARTIFACTS_REMOTE_TOKEN: token,
-      OPEN_ARTIFACTS_PUBLISH: 'auto',
+      OPEN_HANDOFF_HOME: home,
+      OPEN_HANDOFF_BROWSER: 'none',
+      OPEN_HANDOFF_IDLE_MS: '0',
+      OPEN_HANDOFF_HARNESS: 'cli',
+      OPEN_HANDOFF_SESSION: 'e2e-auto',
+      OPEN_HANDOFF_REMOTE: app,
+      OPEN_HANDOFF_REMOTE_TOKEN: token,
+      OPEN_HANDOFF_PUBLISH: 'auto',
     };
-    for (const name of ['OPEN_ARTIFACTS_EXTRA_TYPES', 'OPEN_ARTIFACTS_BUILTIN_TYPES', 'OPEN_ARTIFACTS_SHELL_DIR', 'OPEN_ARTIFACTS_HOME_DIR', 'OPEN_ARTIFACTS_REMOTE_NAME', 'OPEN_ARTIFACTS_REMOTE_INSECURE_HTTP', 'OPEN_ARTIFACTS_PLUGIN_REMOTE']) delete env[name];
+    for (const name of ['OPEN_HANDOFF_EXTRA_TYPES', 'OPEN_HANDOFF_BUILTIN_TYPES', 'OPEN_HANDOFF_SHELL_DIR', 'OPEN_HANDOFF_HOME_DIR', 'OPEN_HANDOFF_REMOTE_NAME', 'OPEN_HANDOFF_REMOTE_INSECURE_HTTP', 'OPEN_HANDOFF_PLUGIN_REMOTE']) delete env[name];
     ctx.daemonLog = '';
     ctx.daemon = spawn(process.execPath, [CLI, 'daemon', 'run', '--port', String(daemonPort)], { env, cwd: workspace, stdio: ['ignore', 'pipe', 'pipe'] });
     ctx.daemon.stdout.on('data', chunk => (ctx.daemonLog += chunk));
@@ -188,7 +188,7 @@ dns.lookup = function (host, options, callback) {
     assert.match(status.stdout, /automatic/i, 'status says publishing is automatic');
 
     // 2. An artifact created through the Artifact tool: answered at once, locally, with a note; published by itself.
-    const created = await cli(['artifact', JSON.stringify({ action: 'publish', type_url: 'open-artifacts://type/whiteboard', title: TITLE })]);
+    const created = await cli(['artifact', JSON.stringify({ action: 'publish', type_url: 'open-handoff://type/whiteboard', title: TITLE })]);
     assert.equal(created.code, 0, created.stdout + created.stderr);
     const result = JSON.parse(created.stdout);
     const id = /art_[0-9a-z]+/.exec(result.url)?.[0];
@@ -197,7 +197,7 @@ dns.lookup = function (host, options, callback) {
     assert.ok(result.notes?.some(n => /by itself/.test(n)), `no note about publishing: ${created.stdout}`);
     let webUrl = '';
     await until(async () => {
-      const read = await cli(['artifact', JSON.stringify({ action: 'read', url: `open-artifacts://artifact/${id}` })]);
+      const read = await cli(['artifact', JSON.stringify({ action: 'read', url: `open-handoff://artifact/${id}` })]);
       webUrl = read.code === 0 ? JSON.parse(read.stdout).view_url : '';
       return webUrl.startsWith(app);
     }, 30000);

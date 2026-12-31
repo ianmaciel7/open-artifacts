@@ -5,15 +5,15 @@
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { SitesView, SiteView } from '@openartifactsai/protocol';
+import type { SitesView, SiteView } from '@openhandoff/protocol';
 import { addSiteCase, defaultOnAdd, onSubdomainOf } from '../src/settings/logic/index.ts';
 
 const LIVE = { live: { access: ['link' as const], roles: ['viewer' as const, 'editor' as const] } };
 
 const site = (id: string, over: Partial<SiteView> = {}): SiteView => ({
   id,
-  name: id === 'local' ? 'This network' : id === 'official' ? 'Open Artifacts' : id,
-  url: id === 'local' ? null : id === 'official' ? 'https://open-artifacts.ai' : `https://${id}.example.com`,
+  name: id === 'local' ? 'This network' : id === 'official' ? 'Open Handoff' : id,
+  url: id === 'local' ? null : id === 'official' ? 'https://artifacts.example.com' : `https://${id}.example.com`,
   builtin: id === 'local' || id === 'official',
   isDefault: false,
   enabled: true,
@@ -32,18 +32,18 @@ const sites = (official: Partial<SiteView> = {}, defaultSite: string | null = 'o
   autoShare: 'manual',
 });
 
-const OFFICIAL_LIVE = 'https://app.open-artifacts.ai';
+const OFFICIAL_LIVE = 'https://app.artifacts.example.com';
 
 describe('onSubdomainOf', () => {
   it('compares host names, ports and paths aside', () => {
-    assert.equal(onSubdomainOf('https://app.open-artifacts.ai', 'https://open-artifacts.ai'), true);
-    assert.equal(onSubdomainOf('https://a.b.open-artifacts.ai:8443/x', 'https://open-artifacts.ai'), true);
-    assert.equal(onSubdomainOf('https://open-artifacts.ai', 'https://open-artifacts.ai'), false, 'the host itself is not a subdomain');
-    assert.equal(onSubdomainOf('https://evil-open-artifacts.ai', 'https://open-artifacts.ai'), false);
-    assert.equal(onSubdomainOf('https://open-artifacts.ai.example.com', 'https://open-artifacts.ai'), false);
-    assert.equal(onSubdomainOf('https://App.Open-Artifacts.AI', 'https://open-artifacts.ai'), true);
-    assert.equal(onSubdomainOf('not an address', 'https://open-artifacts.ai'), false);
-    assert.equal(onSubdomainOf('https://app.open-artifacts.ai', null), false);
+    assert.equal(onSubdomainOf('https://app.artifacts.example.com', 'https://artifacts.example.com'), true);
+    assert.equal(onSubdomainOf('https://a.b.artifacts.example.com:8443/x', 'https://artifacts.example.com'), true);
+    assert.equal(onSubdomainOf('https://artifacts.example.com', 'https://artifacts.example.com'), false, 'the host itself is not a subdomain');
+    assert.equal(onSubdomainOf('https://evil-artifacts.example.com', 'https://artifacts.example.com'), false);
+    assert.equal(onSubdomainOf('https://artifacts.example.com.example.com', 'https://artifacts.example.com'), false);
+    assert.equal(onSubdomainOf('https://App.Artifacts.Example.Com', 'https://artifacts.example.com'), true);
+    assert.equal(onSubdomainOf('not an address', 'https://artifacts.example.com'), false);
+    assert.equal(onSubdomainOf('https://artifacts.example.com', null), false);
   });
 });
 
@@ -68,7 +68,7 @@ describe("the add dialog's review", () => {
   });
 
   it('the official site at its own address, or turned off, or with no live address of its own, is a site this computer has', () => {
-    assert.deepEqual(addSiteCase({ url: 'https://open-artifacts.ai', known: 'official' }, sites({ liveUrl: OFFICIAL_LIVE })), { kind: 'known', name: 'official' });
+    assert.deepEqual(addSiteCase({ url: 'https://artifacts.example.com', known: 'official' }, sites({ liveUrl: OFFICIAL_LIVE })), { kind: 'known', name: 'official' });
     assert.deepEqual(addSiteCase({ url: OFFICIAL_LIVE, known: 'official' }, sites({ liveUrl: OFFICIAL_LIVE, enabled: false })), { kind: 'known', name: 'official' });
     assert.deepEqual(addSiteCase({ url: OFFICIAL_LIVE, known: 'official' }, sites({ liveUrl: OFFICIAL_LIVE, state: 'unsupported' })), { kind: 'known', name: 'official' });
     assert.deepEqual(addSiteCase({ url: OFFICIAL_LIVE, known: 'official' }, sites()), { kind: 'known', name: 'official' });
@@ -79,7 +79,7 @@ describe("the add dialog's review", () => {
   it("an address on the official site's host that this computer does not have is added as a site of its own, with a note", () => {
     const out = addSiteCase({ url: OFFICIAL_LIVE }, sites());
     assert.equal(out.kind, 'officialHost');
-    assert.equal(out.kind === 'officialHost' && out.official.name, 'Open Artifacts');
+    assert.equal(out.kind === 'officialHost' && out.official.name, 'Open Handoff');
     // Without the list there is no official site to compare with: a new site, no note.
     assert.deepEqual(addSiteCase({ url: OFFICIAL_LIVE }, null), { kind: 'new' });
     // Another site's subdomain is nothing special.

@@ -36,7 +36,7 @@ describe('motion player, embeds and background rendering', { skip: browserOff ||
     const home = tmpDir('player-home');
     root = path.join(tmpDir('player-work'), 'harbour');
     downloads = path.join(home, 'Downloads');
-    run = cli(dir, { HOME: home, OPEN_ARTIFACTS_TYPE_SERVER_HOME: tmpDir('player-state'), OPEN_ARTIFACTS_USER: 'Player' });
+    run = cli(dir, { HOME: home, OPEN_HANDOFF_TYPE_SERVER_HOME: tmpDir('player-state'), OPEN_HANDOFF_USER: 'Player' });
     const titles = labels.map((text, i) => ({
       id: ['moon', 'sky', 'clock'][i], scene: 'docks', text, x: 0.5, y: 0.25 + i * 0.25, size: 0.07, ink: 'main',
     }));
@@ -54,7 +54,7 @@ describe('motion player, embeds and background rendering', { skip: browserOff ||
     }
     const opened = await run.json(['open', root, '--type', 'motion', '--title', 'Harbour', '--json']);
     url = new URL('index.html', opened.url).href;
-    browser = await launch({ initialStorage: { 'open-artifacts.video.flags': JSON.stringify(tools) } });
+    browser = await launch({ initialStorage: { 'open-handoff.video.flags': JSON.stringify(tools) } });
     page = await browser.load(url, { ready });
   });
 
@@ -99,7 +99,7 @@ describe('motion player, embeds and background rendering', { skip: browserOff ||
     const doc = 'document.querySelector("#preview").contentDocument';
     const time = `${doc}?.querySelector('input[aria-label="Playhead"]')?.valueAsNumber`;
     const send = (input) => page.evaluate(`document.querySelector('#preview').contentWindow.postMessage({
-      openArtifacts: 'embed_input', input: ${JSON.stringify(input)}
+      openHandoff: 'embed_input', input: ${JSON.stringify(input)}
     }, location.origin)`);
     const input = (place) => send({ place });
     await page.evaluate(`(() => {
@@ -107,19 +107,19 @@ describe('motion player, embeds and background rendering', { skip: browserOff ||
       frame.id = 'preview';
       frame.style.cssText = 'position:fixed;inset:20px auto auto 20px;z-index:9999;width:640px;height:404px;border:0';
       const link = new URL(${JSON.stringify(url)});
-      link.searchParams.set('open_artifacts_shell', location.origin);
-      link.searchParams.set('open_artifacts_embed', '1');
+      link.searchParams.set('open_handoff_shell', location.origin);
+      link.searchParams.set('open_handoff_embed', '1');
       window.heard = [];
       const listener = (e) => {
         if (e.source !== frame.contentWindow || e.origin !== location.origin) return;
-        const kind = e.data?.openArtifacts;
+        const kind = e.data?.openHandoff;
         if (kind === 'embed_size' || kind === 'embed_part' || kind === 'embed_emit') window.heard.push(e.data);
       };
       window.forgetPreview = () => { removeEventListener('message', listener); frame.remove(); };
       addEventListener('message', listener);
       frame.addEventListener('load', () => {
-        frame.contentWindow.postMessage({ openArtifacts: 'chrome_hello' }, link.origin);
-        frame.contentWindow.postMessage({ openArtifacts: 'embed_input', input: { place: 't3.5' } }, link.origin);
+        frame.contentWindow.postMessage({ openHandoff: 'chrome_hello' }, link.origin);
+        frame.contentWindow.postMessage({ openHandoff: 'embed_input', input: { place: 't3.5' } }, link.origin);
       }, { once: true });
       frame.src = link.href;
       document.body.appendChild(frame);

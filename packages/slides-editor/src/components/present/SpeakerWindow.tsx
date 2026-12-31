@@ -13,8 +13,8 @@ import { uiFormat, uiText } from '../../i18n/locale.ts';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw } from 'lucide-react';
-import { SLIDE_HEIGHT, SLIDE_WIDTH, type Slide } from '@openartifactsai/slides-core';
-import { Button, CrashBoundary, IconButton, cn } from '@openartifactsai/ui';
+import { SLIDE_HEIGHT, SLIDE_WIDTH, type Slide } from '@openhandoff/slides-core';
+import { Button, CrashBoundary, IconButton, cn } from '@openhandoff/ui';
 import { useDeck } from '../../state/deck.ts';
 import { ownStepsDone, playOrder, type Firing } from '../../services/click-triggers.ts';
 import { buildPhases } from '../../services/present.ts';
@@ -35,7 +35,7 @@ import { LivePreview, ShowButtons, SpeakerGrid, placeWords, spokenPlace, stepAhe
  * null when the browser blocked it.
  */
 export function openSpeakerPopup(): Window | null {
-  return openPopup({ name: 'open-artifacts-slides-speaker', features: 'popup,width=1100,height=720', title: uiText('Speaker notes'), bodyClass: 'm-0 bg-canvas text-fg antialiased' });
+  return openPopup({ name: 'open-handoff-slides-speaker', features: 'popup,width=1100,height=720', title: uiText('Speaker notes'), bodyClass: 'm-0 bg-canvas text-fg antialiased' });
 }
 
 /** Keeps a pop-up's typefaces in step with the deck, and copies styles the editor adds later (lazy CSS) into it. */
@@ -49,7 +49,7 @@ export function usePopupStyles(popup: Window | null): void {
     const observer = new MutationObserver((records) => {
       for (const record of records) {
         for (const node of record.addedNodes) {
-          if (node instanceof Element && node.matches(COPIED_HEAD) && !node.hasAttribute('data-open-artifacts-face')) popup.document.head.appendChild(popup.document.importNode(node, true));
+          if (node instanceof Element && node.matches(COPIED_HEAD) && !node.hasAttribute('data-open-handoff-face')) popup.document.head.appendChild(popup.document.importNode(node, true));
         }
       }
     });

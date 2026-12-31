@@ -1,11 +1,11 @@
 import { uiText } from '../i18n/locale.ts';
 import { create } from 'zustand';
-import { announce, NO_LINKED_ARTIFACTS, watchLinkedArtifacts, type ArtifactPickerSource, type LinkedArtifacts } from '@openartifactsai/editor-kit';
+import { announce, NO_LINKED_ARTIFACTS, watchLinkedArtifacts, type ArtifactPickerSource, type LinkedArtifacts } from '@openhandoff/editor-kit';
 import {
   cardLink, isLocked, nodeAt, pinNode, updateNodeAt, walkNodes, type ArtifactCard, type BoxNode, type NodePath, type Rect, type Slide, type SlideNode,
-} from '@openartifactsai/slides-core';
-import type { LinkedArtifact } from '@openartifactsai/runtime';
-import { toast } from '@openartifactsai/ui';
+} from '@openhandoff/slides-core';
+import type { LinkedArtifact } from '@openhandoff/runtime';
+import { toast } from '@openhandoff/ui';
 import { CARD_SIZE, cardFace, toneOn } from '../lib/card-face.ts';
 import { awaitsContent, placeFrame, wholeSlide, type CardPlace } from '../lib/card-place.ts';
 import { bareAddress, cardDestination, isCard, liveLook, previewAllowed, setCardMode, showsLive, type CardHost, type CardNode, type LiveLook } from '../lib/cards.ts';

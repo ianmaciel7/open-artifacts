@@ -27,7 +27,7 @@ import { browserOff, removeTmp, repoRoot, tmpDir } from './lib/target.mjs';
 
 const T = { timeout: 120000 };
 const IGNORE = [/favicon\.ico/];
-const BIN = path.join(repoRoot, 'packages', 'daemon', 'src', 'bin', 'open-artifacts.ts');
+const BIN = path.join(repoRoot, 'packages', 'daemon', 'src', 'bin', 'open-handoff.ts');
 const shots = screenshots();
 
 /** A 160×90 PNG of one colour: a page that can be told from the others. */
@@ -75,7 +75,7 @@ function writeTemplate(dir, { slug, name, count = 0, as = 'pages' }) {
   const description = `${name}: a template for slides.`;
   fs.writeFileSync(
     path.join(dir, 'artifact-type.json'),
-    JSON.stringify({ slug, uid: randomUUID(), name, description, version: '1.0.0', skill: 'SKILL.md', base: 'slides', when: 'The person asks for it.', summary: `${name}, in short.`, engines: { openArtifacts: '>=1' }, inputs: [{ id: 'topic', label: 'Topic', type: 'text', required: true }], gallery }, null, 2),
+    JSON.stringify({ slug, uid: randomUUID(), name, description, version: '1.0.0', skill: 'SKILL.md', base: 'slides', when: 'The person asks for it.', summary: `${name}, in short.`, engines: { openHandoff: '>=1' }, inputs: [{ id: 'topic', label: 'Topic', type: 'text', required: true }], gallery }, null, 2),
   );
   fs.writeFileSync(path.join(dir, 'SKILL.md'), `---\nname: ${slug}\ndescription: >-\n  ${description}\n---\n\n# ${name}\n\nOnly what it adds.\n`);
 }
@@ -111,18 +111,18 @@ describe("the daemon's home page: a quick look at templates", { skip: skip() }, 
     writeTemplate(path.join(market, 'types', 'delta'), { slug: 'delta', name: 'Delta notes' });
     fs.writeFileSync(path.join(market, 'marketplace.json'), JSON.stringify({ schema: 1, name: 'decks', title: 'Decks', owner: { name: 'Team Kits' }, entries: ['alpha', 'bravo', 'cocoa', 'delta'].map(e => ({ source: `./types/${e}` })) }));
     fs.writeFileSync(path.join(home, 'settings.json'), JSON.stringify({ homeWorkspace: path.join(tmp, 'home-workspace'), marketplaces: { decks: { source: { source: 'directory', path: market } } } }));
-    for (const name of ['OPEN_ARTIFACTS_EXTRA_TYPES', 'OPEN_ARTIFACTS_SHELL_DIR', 'OPEN_ARTIFACTS_HOME_DIR', 'OPEN_ARTIFACTS_REMOTE', 'OPEN_ARTIFACTS_REMOTE_TOKEN', 'OPEN_ARTIFACTS_HARNESS', 'OPEN_ARTIFACTS_SESSION', 'OPEN_ARTIFACTS_TRUST_PROJECTS', 'CLAUDECODE']) delete process.env[name];
+    for (const name of ['OPEN_HANDOFF_EXTRA_TYPES', 'OPEN_HANDOFF_SHELL_DIR', 'OPEN_HANDOFF_HOME_DIR', 'OPEN_HANDOFF_REMOTE', 'OPEN_HANDOFF_REMOTE_TOKEN', 'OPEN_HANDOFF_HARNESS', 'OPEN_HANDOFF_SESSION', 'OPEN_HANDOFF_TRUST_PROJECTS', 'CLAUDECODE']) delete process.env[name];
     const port = await freePort();
     const nobody = `http://127.0.0.1:${await freePort()}`;
     Object.assign(process.env, {
-      OPEN_ARTIFACTS_HOME: home,
-      OPEN_ARTIFACTS_USER_TYPES: path.join(tmp, 'types'),
-      OPEN_ARTIFACTS_INSTALLED_TYPES: path.join(tmp, 'installed-types'),
-      OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmp, 'servers'),
-      OPEN_ARTIFACTS_PORT: String(port),
-      OPEN_ARTIFACTS_OFFICIAL_SITE_URL: nobody,
-      OPEN_ARTIFACTS_GITHUB_API: `${nobody}/api`,
-      OPEN_ARTIFACTS_GITHUB_RAW: `${nobody}/raw`,
+      OPEN_HANDOFF_HOME: home,
+      OPEN_HANDOFF_USER_TYPES: path.join(tmp, 'types'),
+      OPEN_HANDOFF_INSTALLED_TYPES: path.join(tmp, 'installed-types'),
+      OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmp, 'servers'),
+      OPEN_HANDOFF_PORT: String(port),
+      OPEN_HANDOFF_OFFICIAL_SITE_URL: nobody,
+      OPEN_HANDOFF_GITHUB_API: `${nobody}/api`,
+      OPEN_HANDOFF_GITHUB_RAW: `${nobody}/raw`,
     });
     const env = { ...process.env };
     for (const name of ['NODE_TEST_CONTEXT', 'NODE_OPTIONS']) delete env[name];

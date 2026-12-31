@@ -9,9 +9,9 @@
 
 import { sectionAddedSentence, sectionHolds } from '../lib/section-holds.ts';
 import { uiFormat, uiText } from '../i18n/locale.ts';
-import { contains, elementChildren, elementPath, resolveElement, type TemplateModel } from '@openartifactsai/dc';
-import { isLockedObject, type Rect } from '@openartifactsai/design-core';
-import { toast } from '@openartifactsai/ui';
+import { contains, elementChildren, elementPath, resolveElement, type TemplateModel } from '@openhandoff/dc';
+import { isLockedObject, type Rect } from '@openhandoff/design-core';
+import { toast } from '@openhandoff/ui';
 import {
   appendStyle,
   CLICK_SIZES,

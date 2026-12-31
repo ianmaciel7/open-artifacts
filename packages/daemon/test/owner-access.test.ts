@@ -1,5 +1,5 @@
 /**
- * Optional HTTPS access to the person's library from another device (`owner-access.ts`, `open-artifacts access …`),
+ * Optional HTTPS access to the person's library from another device (`owner-access.ts`, `open-handoff access …`),
  * against an in-process daemon, the in-process command line and a certificate made here for `library.test`: signing in
  * with a code, what a signed-in browser may and may not reach, when codes and sessions end, and what a restart, a
  * disable, a bad certificate and a damaged port map leave.
@@ -18,7 +18,7 @@ import https from 'node:https';
 import net from 'node:net';
 import path from 'node:path';
 import { after, before, describe, it } from 'node:test';
-import { artifactIdOf, type LibraryAccessStatus, type RemoteDevice } from '@openartifactsai/protocol';
+import { artifactIdOf, type LibraryAccessStatus, type RemoteDevice } from '@openhandoff/protocol';
 import { startDaemon, type Daemon } from '../src/daemon.ts';
 import { OwnerAccess, type OwnerStatus } from '../src/owner-access.ts';
 import { deviceOf } from '../src/owner-devices.ts';
@@ -117,20 +117,20 @@ describe('HTTPS owner library', () => {
     daemon = await start();
   };
   const artifacts = async (cookie: string): Promise<Answer> => send(api('artifacts'), { headers: { cookie } });
-  const api = (route: string): string => origin + '/api/open-artifacts.' + route;
+  const api = (route: string): string => origin + '/api/open-handoff.' + route;
   const postAs = (cookie: string) => (route: string, body: unknown, extra: OutgoingHttpHeaders = {}) =>
     send(api(route), { headers: { cookie, origin, 'content-type': 'application/json', ...extra }, body: JSON.stringify(body) });
   const daemonLog = (): string => fs.readFileSync(path.join(TEST_HOME, 'logs', 'daemon.log'), 'utf8');
 
   before(async () => {
-    const tmp = tempDir('open-artifacts-owner-access-');
+    const tmp = tempDir('open-handoff-owner-access-');
     cert = path.join(tmp, 'cert.pem');
     key = path.join(tmp, 'key.pem');
     const pem = selfSignedCert(['library.test']);
     fs.writeFileSync(cert, pem.cert);
     fs.writeFileSync(key, pem.key);
     ca = pem.cert;
-    process.env.OPEN_ARTIFACTS_TYPE_SERVER_HOME = path.join(tmp, 'servers');
+    process.env.OPEN_HANDOFF_TYPE_SERVER_HOME = path.join(tmp, 'servers');
     shellDir = path.join(tmp, 'shell');
     homeDir = path.join(tmp, 'home-ui');
     fs.mkdirSync(shellDir);
@@ -175,7 +175,7 @@ describe('HTTPS owner library', () => {
     assert.equal((await login(second.loginCode!)).status, 401);
     assert.equal((await send(listUrl, { headers: { cookie } })).status, 200);
     assert.equal((await send(listUrl, { headers: { cookie, origin: 'https://elsewhere.invalid' } })).status, 403);
-    for (const route of ['/mcp', '/__harness', '/api/open-artifacts.owner.access', '/api/open-artifacts.tools.call', '/api/open-artifacts.config.set']) {
+    for (const route of ['/mcp', '/__harness', '/api/open-handoff.owner.access', '/api/open-handoff.tools.call', '/api/open-handoff.config.set']) {
       assert.equal((await send(origin + route, { headers: { cookie } })).status, 404, route);
     }
     assert.equal((await cli('status')).loginCode, undefined);
@@ -191,7 +191,7 @@ describe('HTTPS owner library', () => {
     const set = await post('media.set', { limits: { image: 7 } });
     assert.equal(set.status, 200, set.text);
     assert.equal(JSON.parse(set.text).limits.image, 7);
-    const agent = { 'x-open-artifacts-agent': 'dsh session e2e-owner' };
+    const agent = { 'x-open-handoff-agent': 'dsh session e2e-owner' };
     for (const [route, body] of [
       ['media.set', { limits: { image: 1 } }],
       ['media.tools', {}],
@@ -213,9 +213,9 @@ describe('HTTPS owner library', () => {
     assert.ok(!set.text.includes('owner-secret-0123456789'));
     const refused = await post('send.signin', { name: 'gdocs' });
     assert.equal(refused.status, 403, refused.text);
-    assert.match(JSON.parse(refused.text).message, /on the computer Open Artifacts runs on/);
+    assert.match(JSON.parse(refused.text).message, /on the computer Open Handoff runs on/);
     assert.equal((await send(api('send.callback') + '?code=x&state=y', { headers: { cookie } })).status, 404);
-    assert.equal((await post('send.remove', { name: 'gdocs' }, { 'x-open-artifacts-agent': 'dsh session e2e-owner' })).status, 403);
+    assert.equal((await post('send.remove', { name: 'gdocs' }, { 'x-open-handoff-agent': 'dsh session e2e-owner' })).status, 403);
     const targets = JSON.parse((await send(api('send.list'), { headers: { cookie } })).text).targets as Array<{ name: string }>;
     assert.deepEqual(targets.map((t) => t.name), ['gdocs']);
     assert.equal((await post('send.remove', { name: 'gdocs' })).status, 200);
@@ -238,9 +238,9 @@ describe('HTTPS owner library', () => {
     const other = { cookie: await signIn() };
     const status = api('access.status');
     assert.deepEqual(JSON.parse((await send(status, { headers: first })).text), { agentAccess: 'protected', remote: { origin, signedIn: true } });
-    const here = (await (await fetch(`${daemon.origin}/api/open-artifacts.access.status`)).json()) as LibraryAccessStatus;
+    const here = (await (await fetch(`${daemon.origin}/api/open-handoff.access.status`)).json()) as LibraryAccessStatus;
     assert.deepEqual({ ...here.remote, devices: here.remote!.devices!.length > 1 }, { origin, signedIn: false, devices: true });
-    const signOut = origin + '/_open-artifacts/sign-out';
+    const signOut = origin + '/_open-handoff/sign-out';
     assert.equal((await send(signOut, { headers: first })).status, 403);
     assert.equal((await send(signOut, { headers: { ...first, origin: 'https://other.invalid' }, method: 'POST' })).status, 403);
     const signedOut = await send(signOut, { headers: { ...first, origin }, method: 'POST' });
@@ -328,19 +328,19 @@ describe('HTTPS owner library', () => {
     const other = await signIn({ keep: true });
     const [mine, theirs] = await devices();
     const local = (extra: Record<string, string> = {}) => ({ origin: daemon.origin, 'content-type': 'application/json', ...extra });
-    const signOut = (headers: Record<string, string>, device: unknown) => fetch(`${daemon.origin}/api/open-artifacts.access.signout`, { method: 'POST', headers, body: JSON.stringify({ device }) });
-    const status = async (headers: Record<string, string> = {}) => (await (await fetch(`${daemon.origin}/api/open-artifacts.access.status`, { headers })).json()) as LibraryAccessStatus;
+    const signOut = (headers: Record<string, string>, device: unknown) => fetch(`${daemon.origin}/api/open-handoff.access.signout`, { method: 'POST', headers, body: JSON.stringify({ device }) });
+    const status = async (headers: Record<string, string> = {}) => (await (await fetch(`${daemon.origin}/api/open-handoff.access.status`, { headers })).json()) as LibraryAccessStatus;
 
     // The remembered browsers neither see each other nor sign each other out.
     assert.equal((JSON.parse((await send(api('access.status'), { headers: { cookie: other } })).text) as LibraryAccessStatus).remote!.devices, undefined);
     assert.equal((await postAs(other)('access.signout', { device: theirs!.id })).status, 404);
     // An agent's session, and a page of another site.
-    const agent = { 'x-open-artifacts-agent': 'dsh session e2e-owner' };
+    const agent = { 'x-open-handoff-agent': 'dsh session e2e-owner' };
     assert.equal((await status(agent)).remote!.devices, undefined);
     assert.equal((await signOut(local(agent), theirs!.id)).status, 403);
     assert.equal((await signOut(local({ origin: 'https://elsewhere.invalid' }), theirs!.id)).status, 403);
     for (const act of [{ action: 'devices' }, { action: 'logout', device: theirs!.id }]) {
-      const refused = await fetch(`${daemon.origin}/api/open-artifacts.owner.access`, { method: 'POST', headers: { ...agent, 'content-type': 'application/json', authorization: `Bearer ${daemon.token}` }, body: JSON.stringify(act) });
+      const refused = await fetch(`${daemon.origin}/api/open-handoff.owner.access`, { method: 'POST', headers: { ...agent, 'content-type': 'application/json', authorization: `Bearer ${daemon.token}` }, body: JSON.stringify(act) });
       assert.equal(refused.status, 403, act.action);
     }
     assert.equal((await artifacts(lost)).status, 200, 'nobody was signed out by any of that');
@@ -349,7 +349,7 @@ describe('HTTPS owner library', () => {
     const ids = (list: RemoteDevice[] = []) => list.map((d) => d.id).sort();
     assert.deepEqual(ids((await status()).remote!.devices), ids([mine!, theirs!]));
     const stream = await new Promise<IncomingMessage>((resolve, reject) => {
-      https.get(`https://127.0.0.1:${port}/api/open-artifacts.events`, { ca, headers: { cookie: lost, host: new URL(origin).host }, agent: false }, resolve).on('error', reject);
+      https.get(`https://127.0.0.1:${port}/api/open-handoff.events`, { ca, headers: { cookie: lost, host: new URL(origin).host }, agent: false }, resolve).on('error', reject);
     });
     const closed = new Promise((resolve) => stream.once('close', resolve));
     stream.on('error', () => undefined);
@@ -366,7 +366,7 @@ describe('HTTPS owner library', () => {
     assert.equal((await artifacts(lost)).status, 401);
     assert.equal((await artifacts(other)).status, 200);
     // Its own Sign out ends it for good as well.
-    assert.equal((await send(origin + '/_open-artifacts/sign-out', { headers: { cookie: other, origin }, method: 'POST' })).status, 303);
+    assert.equal((await send(origin + '/_open-handoff/sign-out', { headers: { cookie: other, origin }, method: 'POST' })).status, 303);
     await restart();
     assert.equal((await artifacts(other)).status, 401);
     assert.deepEqual(await devices(), []);
@@ -411,7 +411,7 @@ describe('HTTPS owner library', () => {
       },
     };
     for (const type of ['page', ...(slidesBuilt ? ['slides'] : [])]) {
-      const url = await tool({ action: 'publish', type_url: `open-artifacts://type/${type}`, title: `Remote ${type}`, open: 'never' });
+      const url = await tool({ action: 'publish', type_url: `open-handoff://type/${type}`, title: `Remote ${type}`, open: 'never' });
       await tool({ action: 'publish', url, files: content[type] });
       urls.push(url);
     }
@@ -458,7 +458,7 @@ describe('HTTPS owner library', () => {
     const { listening } = await cli('status');
     const cookie = await signIn({ keep: true });
     const stream = await new Promise<IncomingMessage>((resolve, reject) => {
-      const req = https.get(`https://127.0.0.1:${port}/api/open-artifacts.events`, { ca, headers: { cookie, host: new URL(origin).host }, agent: false }, resolve);
+      const req = https.get(`https://127.0.0.1:${port}/api/open-handoff.events`, { ca, headers: { cookie, host: new URL(origin).host }, agent: false }, resolve);
       req.on('error', reject);
     });
     assert.equal(stream.statusCode, 200);
@@ -501,7 +501,7 @@ describe('HTTPS owner library', () => {
     fs.unlinkSync(cert);
     assert.match(await broken(), /Cannot read --cert .*ENOENT/);
     // Settings says why remote access is off, on this computer.
-    const status = await (await fetch(`${daemon.origin}/api/open-artifacts.access.status`)).json();
+    const status = await (await fetch(`${daemon.origin}/api/open-handoff.access.status`)).json();
     assert.deepEqual(status.remote, { origin: null, signedIn: false, problem: (await cli('status')).problem });
     fs.writeFileSync(path.join(TEST_HOME, 'owner-access.json'), '{');
     assert.match(await broken(), /--host|settings|JSON/i);

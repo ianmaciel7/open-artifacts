@@ -3,10 +3,10 @@
  * paste, which only a key press can send.
  */
 
-import { decodeEntities, elementChildren, elementAtPath, elementPath, elementSource, parseTemplate, resolveElement, type TemplateModel } from '@openartifactsai/dc';
-import { isLockedObject, type CanvasNote } from '@openartifactsai/design-core';
-import { toast } from '@openartifactsai/ui';
-import { modKey } from '@openartifactsai/editor-kit';
+import { decodeEntities, elementChildren, elementAtPath, elementPath, elementSource, parseTemplate, resolveElement, type TemplateModel } from '@openhandoff/dc';
+import { isLockedObject, type CanvasNote } from '@openhandoff/design-core';
+import { toast } from '@openhandoff/ui';
+import { modKey } from '@openhandoff/editor-kit';
 import { uiText } from '../i18n/locale.ts';
 import { systemPayload } from '../lib/board-paste.ts';
 import type { ClipboardPayload, ElementsPayload } from '../lib/clipboard-data.ts';

@@ -10,7 +10,7 @@
 
 import { uiText } from '../i18n/locale.ts';
 import { create } from 'zustand';
-import { announce } from '@openartifactsai/editor-kit';
+import { announce } from '@openhandoff/editor-kit';
 
 /** The part of a room cursors use (the runtime's RoomCapability fits). */
 export interface CursorRoom {
@@ -113,7 +113,7 @@ export function startCursors(target: CursorRoom, peers: CursorPeers): void {
   peers.subscribe(sweep);
 }
 
-const SHOWN_KEY = 'open-artifacts.slides.others-cursors';
+const SHOWN_KEY = 'open-handoff.slides.others-cursors';
 
 function storedShown(): boolean {
   try {

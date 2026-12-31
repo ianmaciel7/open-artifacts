@@ -27,7 +27,7 @@ describe('docs in Chrome: drawings that can be read', { skip: chromeSkip() || (!
 
   before(async () => {
     const { dir } = install(typePath('docs'), 'docs');
-    docs = cli(dir, { OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmpDir('docs-charts-state'), 'state'), HOME: tmpDir('docs-charts-home'), OPEN_ARTIFACTS_USER: 'E2E' });
+    docs = cli(dir, { OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmpDir('docs-charts-state'), 'state'), HOME: tmpDir('docs-charts-home'), OPEN_HANDOFF_USER: 'E2E' });
     browser = await launch({ width: 1100, height: 900 });
   });
 
@@ -52,7 +52,7 @@ describe('docs in Chrome: drawings that can be read', { skip: chromeSkip() || (!
   async function open(root) {
     const { url } = await docs.json(['open', root, '--json']);
     const page = await browser.load(url, { ready: `document.querySelector('.doc-text')`, ignore: [/\/favicon\.ico$/] });
-    const inDoc = expression => page.evaluate(`((document, window) => (${expression}))(...(frame => [frame.contentDocument, frame.contentWindow])(document.querySelector('iframe[name="open-artifacts-shell"]')))`);
+    const inDoc = expression => page.evaluate(`((document, window) => (${expression}))(...(frame => [frame.contentDocument, frame.contentWindow])(document.querySelector('iframe[name="open-handoff-shell"]')))`);
     const middleOf = element => inDoc(`(() => {
       const outer = window.frameElement.getBoundingClientRect(), box = (${element}).getBoundingClientRect();
       return [outer.x + box.x + box.width / 2, outer.y + box.y + box.height / 2];

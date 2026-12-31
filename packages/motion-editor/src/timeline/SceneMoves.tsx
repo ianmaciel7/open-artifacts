@@ -1,7 +1,7 @@
 import { videoFlags } from '../host/flags.ts';
 import { createElement, type ReactElement } from 'react';
 import { ArrowDown, ArrowLeft, ArrowRight } from 'lucide-react';
-import { MenuItem } from '@openartifactsai/ui';
+import { MenuItem } from '@openhandoff/ui';
 import { shortcuts } from '../keyboard/registry.ts';
 import { useFilm } from '../stores/film.ts';
 import { usePlayback } from '../stores/playback.ts';

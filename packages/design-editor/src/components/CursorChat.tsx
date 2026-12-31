@@ -6,13 +6,13 @@
 import { uiText } from '../i18n/locale.ts';
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { isComposingKey } from '@openartifactsai/ui';
-import { peerColor } from '@openartifactsai/editor-kit';
+import { isComposingKey } from '@openhandoff/ui';
+import { peerColor } from '@openhandoff/editor-kit';
 import { chatPlace } from '../lib/cursor-chat.ts';
 import { chatCanOpen, escapeCursorChat, installCursorChat, sendCursorChat, setChatField, setCursorChatText, useCursorChat } from '../services/cursor-chat.ts';
 import { usePresence } from '../services/presence.ts';
 import { useView } from '../state/view.ts';
-import { cn } from '@openartifactsai/ui';
+import { cn } from '@openhandoff/ui';
 
 export function CursorChat(): ReactNode {
   const open = useCursorChat((s) => s.open);

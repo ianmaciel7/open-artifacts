@@ -8,8 +8,8 @@
  * the block they start in, labelled by the words. And what marks drawn on the tab hang on: the words they ring, else the
  * block that holds them or best matches them, else the block their middle is in; never bare page.
  */
-import { isVideoMedia } from '@openartifactsai/docs-core';
-import type { AnnotationBox, AnnotationSpace, AnnotationTarget, CommentPlace } from '@openartifactsai/editor-kit';
+import { isVideoMedia } from '@openhandoff/docs-core';
+import type { AnnotationBox, AnnotationSpace, AnnotationTarget, CommentPlace } from '@openhandoff/editor-kit';
 import type { Node as PMNode } from 'prosemirror-model';
 import { CellSelection } from 'prosemirror-tables';
 import type { EditorView } from 'prosemirror-view';

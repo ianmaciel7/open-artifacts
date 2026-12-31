@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { compileSlide, serializeSlide, type ConnectorNode } from '@openartifactsai/slides-core';
+import { compileSlide, serializeSlide, type ConnectorNode } from '@openhandoff/slides-core';
 import { lineStyle, sharedLineStyle, withLineStyle } from '../src/lib/line-style.ts';
 
 function connector(attributes: string): ConnectorNode {

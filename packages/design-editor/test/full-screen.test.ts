@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { emptyCanvas, type BoardEntry, type Canvas } from '@openartifactsai/design-core';
+import { emptyCanvas, type BoardEntry, type Canvas } from '@openhandoff/design-core';
 import { afterFullscreenLoss, BLUR_ENDS_MS, editorHidden, ESCAPE_ENDS_MS, presentingTurn, screenTurn, scrollsFurther, scrollsSideways, settleTime, turnOrder, turnTarget } from '../src/lib/full-screen.ts';
 import { screenCamera, NO_INSET } from '../src/lib/prototype-screens.ts';
 

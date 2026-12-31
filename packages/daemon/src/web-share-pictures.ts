@@ -10,8 +10,8 @@
 
 import { readdirSync, rmSync, statSync, utimesSync } from 'node:fs';
 import { join } from 'node:path';
-import { TYPE_SERVER_ROUTES, type ArtifactRecord } from '@openartifactsai/protocol';
-import { openArtifactsHome } from './paths.ts';
+import { TYPE_SERVER_ROUTES, type ArtifactRecord } from '@openhandoff/protocol';
+import { openHandoffHome } from './paths.ts';
 import type { TypeServers } from './servers.ts';
 import type { ArtifactStore } from './store.ts';
 import type { TypeInfo } from './types.ts';
@@ -39,7 +39,7 @@ export interface SharePicturesServices {
  * may write nowhere but its workspace. Neither is ever shared.
  */
 export function pictureFolder(record: Pick<ArtifactRecord, 'workspaceDirectory'>, root: string): string {
-  return record.workspaceDirectory ? join(root, '_agent', 'pictures') : join(openArtifactsHome(), 'cache', 'pictures');
+  return record.workspaceDirectory ? join(root, '_agent', 'pictures') : join(openHandoffHome(), 'cache', 'pictures');
 }
 
 /** Removes the pictures no share has used for a month. */

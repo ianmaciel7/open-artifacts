@@ -1,6 +1,6 @@
 /** Finds what a pointer is on in a drawn chart. */
 
-import type { ChartLabelHit } from '@openartifactsai/slides-core';
+import type { ChartLabelHit } from '@openhandoff/slides-core';
 import type { ChartPart } from '../lib/chart-parts.ts';
 
 /** How far beside a thin line or a small dot it is still hit, in px. */

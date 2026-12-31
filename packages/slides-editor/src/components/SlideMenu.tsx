@@ -6,7 +6,7 @@
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { useEffect, useState, type ReactNode } from 'react';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ArrowUpDown, ClipboardPaste, Copy, CopyPlus, Eye, EyeOff, Image, Link, ListPlus, MoreHorizontal, Plus, Scissors, Sparkles, Trash2 } from 'lucide-react';
-import { cn, Menu, MenuItem, MenuSeparator, MenuSubmenu } from '@openartifactsai/ui';
+import { cn, Menu, MenuItem, MenuSeparator, MenuSubmenu } from '@openhandoff/ui';
 import { menuOpened } from '../lib/open-menu.ts';
 import { useView } from '../state/view.ts';
 import { maybeSession } from '../services/session.ts';

@@ -6,7 +6,7 @@
 
 import { canReplaceContent } from '../elements/replacement.ts';
 import { uiText } from '../i18n/locale.ts';
-import { tableCellValue, type BoardElement, type ElementId } from '@openartifactsai/whiteboard-core';
+import { tableCellValue, type BoardElement, type ElementId } from '@openhandoff/whiteboard-core';
 import type { TextEditTarget } from '../state/selection.ts';
 
 export const REMOTE_EDIT_MESSAGES = {

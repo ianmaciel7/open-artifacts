@@ -1,5 +1,5 @@
 /** The Library and a linked computer both rename through the artifact's live store. */
-import type { Viewer } from '@openartifactsai/runtime/capabilities';
+import type { Viewer } from '@openhandoff/runtime/capabilities';
 import type { HostEvents } from './events.ts';
 import { httpError, type BaseCtx } from './http.ts';
 import { LINK_AUTHOR } from './link/outbox.ts';

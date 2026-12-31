@@ -1,4 +1,4 @@
-import type { ErrorValue } from '@openartifactsai/sheets-core';
+import type { ErrorValue } from '@openhandoff/sheets-core';
 import { translateMessage, localeForSheetFormatting } from '../i18n/messages.ts';
 import { functionArgumentNamesOf } from '../shell/bottom-insets.ts';
 

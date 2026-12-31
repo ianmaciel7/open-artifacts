@@ -1,5 +1,5 @@
 import { createStore } from 'zustand/vanilla';
-import { isElementLocked, type BoardElement, type PageId } from '@openartifactsai/whiteboard-core';
+import { isElementLocked, type BoardElement, type PageId } from '@openhandoff/whiteboard-core';
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { fillSlots, selectionHasWords, slotsFor, type PasteSlots, type SlotPaste } from '../lib/paste-slots.ts';
 import { modKey } from '../lib/tools.ts';
@@ -69,7 +69,7 @@ export function requestNextPaste(): void {
   request.setState({ cancel: close });
   const title = uiFormat`Press ${modKey() + 'V'} to replace what\u2019s selected.`;
   announce(title);
-  void import('@openartifactsai/ui').then(({ toast }) => {
+  void import('@openhandoff/ui').then(({ toast }) => {
     if (request.getState().cancel !== close) return;
     const id = toast.add({ title, timeout: 0, onClose: close });
     dismiss = () => toast.close(id);

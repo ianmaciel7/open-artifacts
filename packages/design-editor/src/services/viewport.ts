@@ -4,9 +4,9 @@
  */
 
 import { noteBounds } from '../lib/notes.ts';
-import { nextZoomStep, ZOOM_PRESETS } from '@openartifactsai/canvas-engine/camera';
-import { isAppleWebKit } from '@openartifactsai/editor-kit/video-codecs';
-import { boardsOnPage, notesOnPage, unionRect, type Canvas, type Rect } from '@openartifactsai/design-core';
+import { nextZoomStep, ZOOM_PRESETS } from '@openhandoff/canvas-engine/camera';
+import { isAppleWebKit } from '@openhandoff/editor-kit/video-codecs';
+import { boardsOnPage, notesOnPage, unionRect, type Canvas, type Rect } from '@openhandoff/design-core';
 import { useDocument } from '../state/document.ts';
 import { MAX_ZOOM, MIN_ZOOM, useView, type Camera } from '../state/view.ts';
 import { editorIsHidden } from '../state/full-screen.ts';

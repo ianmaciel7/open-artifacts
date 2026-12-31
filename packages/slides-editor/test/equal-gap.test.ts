@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { Rect } from '@openartifactsai/slides-core';
+import type { Rect } from '@openhandoff/slides-core';
 import { evenPlace, peersOf, withEvenPlaces } from '../src/lib/equal-gap.ts';
 
 const REACH = 6;

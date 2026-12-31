@@ -5,7 +5,7 @@
  * focus, just as while typing.
  */
 
-import type { ElementId } from '@openartifactsai/whiteboard-core';
+import type { ElementId } from '@openhandoff/whiteboard-core';
 import { editableRootOfRange } from '../elements/rich-dom.ts';
 import { useSelection } from '../state/selection.ts';
 

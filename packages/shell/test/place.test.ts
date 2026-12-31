@@ -4,32 +4,32 @@ import { gotoCommand, placeOf, previewPlace, sharedPlace } from '../src/shell/pl
 
 describe('the place the host is told about', () => {
   it('takes the place a page reports for its own type', () => {
-    assert.equal(placeOf('slides', { openArtifacts: 'current_slide', hash: '#slide-~7' }), '#slide-~7');
-    assert.equal(placeOf('slides', { openArtifacts: 'current_slide', hash: '#slide-~7.only.2.5' }), '#slide-~7.only.2.5');
-    assert.equal(placeOf('docs', { openArtifacts: 'doc_place', hash: '#0123abcd-4567' }), '#0123abcd-4567');
-    assert.equal(placeOf('sheets', { openArtifacts: 'sheet_page', page: 'Budget 2' }), '#page=Budget+2');
-    assert.equal(placeOf('page', { openArtifacts: 'page_anchor', hash: '#pricing' }), '#pricing');
-    assert.equal(placeOf('page', { openArtifacts: 'page_anchor', hash: '#/orders/7' }), '#/orders/7');
+    assert.equal(placeOf('slides', { openHandoff: 'current_slide', hash: '#slide-~7' }), '#slide-~7');
+    assert.equal(placeOf('slides', { openHandoff: 'current_slide', hash: '#slide-~7.only.2.5' }), '#slide-~7.only.2.5');
+    assert.equal(placeOf('docs', { openHandoff: 'doc_place', hash: '#0123abcd-4567' }), '#0123abcd-4567');
+    assert.equal(placeOf('sheets', { openHandoff: 'sheet_page', page: 'Budget 2' }), '#page=Budget+2');
+    assert.equal(placeOf('page', { openHandoff: 'page_anchor', hash: '#pricing' }), '#pricing');
+    assert.equal(placeOf('page', { openHandoff: 'page_anchor', hash: '#/orders/7' }), '#/orders/7');
     assert.deepEqual(gotoCommand('page', '#/orders/7'), { cmd: 'goto_anchor', hash: '#/orders/7' });
     assert.equal(gotoCommand('data', '#/orders/7'), null);
-    assert.equal(placeOf('page', { openArtifacts: 'page_anchor', hash: '' }), null);
+    assert.equal(placeOf('page', { openHandoff: 'page_anchor', hash: '' }), null);
   });
 
   it('keeps a page\'s own views apart from the names the Shell keeps', () => {
-    assert.equal(placeOf('page', { openArtifacts: 'page_anchor', hash: '#comment-c1' }), null);
-    assert.equal(placeOf('page', { openArtifacts: 'page_anchor', hash: '#settings' }), null);
-    assert.equal(placeOf('page', { openArtifacts: 'page_anchor', hash: '#a b' }), null);
-    assert.equal(placeOf('design', { openArtifacts: 'page_anchor', hash: '#pricing' }), null);
+    assert.equal(placeOf('page', { openHandoff: 'page_anchor', hash: '#comment-c1' }), null);
+    assert.equal(placeOf('page', { openHandoff: 'page_anchor', hash: '#settings' }), null);
+    assert.equal(placeOf('page', { openHandoff: 'page_anchor', hash: '#a b' }), null);
+    assert.equal(placeOf('design', { openHandoff: 'page_anchor', hash: '#pricing' }), null);
     assert.deepEqual(gotoCommand('page', '#step-2'), { cmd: 'goto_anchor', hash: '#step-2' });
     assert.equal(gotoCommand('page', '#downloads'), null);
     assert.equal(gotoCommand('page', '#' + 'a'.repeat(129)), null);
   });
 
   it('ignores places of another type, malformed ones and other messages', () => {
-    assert.equal(placeOf('design', { openArtifacts: 'current_slide', hash: '#slide-~7' }), null);
-    assert.equal(placeOf('slides', { openArtifacts: 'current_slide', hash: '#slide-~7.only.2' }), null);
-    assert.equal(placeOf('sheets', { openArtifacts: 'sheet_page', page: null }), null);
-    assert.equal(placeOf('slides', { openArtifacts: 'files_changed_ok' }), null);
+    assert.equal(placeOf('design', { openHandoff: 'current_slide', hash: '#slide-~7' }), null);
+    assert.equal(placeOf('slides', { openHandoff: 'current_slide', hash: '#slide-~7.only.2' }), null);
+    assert.equal(placeOf('sheets', { openHandoff: 'sheet_page', page: null }), null);
+    assert.equal(placeOf('slides', { openHandoff: 'files_changed_ok' }), null);
   });
 
   it('turns a place the host sends into the command that shows it', () => {
@@ -59,30 +59,30 @@ describe('the place the host is told about', () => {
     for (const hash of ['#page-first', '#page-dawn-t2', '#version-b', '#version-b-watch-t0.125']) {
       assert.deepEqual(gotoCommand('motion', hash), { cmd: 'goto_moment', hash });
       assert.equal(sharedPlace('motion', hash), hash);
-      assert.equal(placeOf('motion', { openArtifacts: 'film_place', hash }), hash);
-      assert.equal(placeOf('page', { openArtifacts: 'film_place', hash }), null);
+      assert.equal(placeOf('motion', { openHandoff: 'film_place', hash }), hash);
+      assert.equal(placeOf('page', { openHandoff: 'film_place', hash }), null);
     }
-    assert.equal(placeOf('motion', { openArtifacts: 'film_place', hash: '' }), '');
+    assert.equal(placeOf('motion', { openHandoff: 'film_place', hash: '' }), '');
     for (const hash of ['#version-B', '#version-', '#page-a&play', '#version-b-watch-t2.0764', '#render']) {
       assert.equal(gotoCommand('motion', hash), null);
-      assert.equal(placeOf('motion', { openArtifacts: 'film_place', hash }), null);
+      assert.equal(placeOf('motion', { openHandoff: 'film_place', hash }), null);
     }
   });
 
   // #196: a design canvas tells its place (the page, a screen playing, a framed artboard) and goes where it is told.
   it('takes a design canvas\'s page, playing screen or framed artboard, and sends one back', () => {
-    assert.equal(placeOf('design', { openArtifacts: 'design_page', page: 'review' }), '#page=review');
-    assert.equal(placeOf('design', { openArtifacts: 'design_page', page: null }), '');
+    assert.equal(placeOf('design', { openHandoff: 'design_page', page: 'review' }), '#page=review');
+    assert.equal(placeOf('design', { openHandoff: 'design_page', page: null }), '');
     for (const hash of ['#play-phone', '#artboard-screens-sign-in', '#page-review', '#preview-phone']) {
-      assert.equal(placeOf('design', { openArtifacts: 'design_page', page: 'review', hash }), hash);
+      assert.equal(placeOf('design', { openHandoff: 'design_page', page: 'review', hash }), hash);
       assert.deepEqual(gotoCommand('design', hash), { cmd: 'goto_design', hash });
       assert.equal(sharedPlace('design', hash), hash);
     }
     assert.deepEqual(gotoCommand('design', '#page=review'), { cmd: 'goto_design', hash: '#page=review' });
     // Anything else in `hash` is no place: the page.
-    assert.equal(placeOf('design', { openArtifacts: 'design_page', page: 'review', hash: '#comment-1' }), '#page=review');
-    assert.equal(placeOf('slides', { openArtifacts: 'design_page', page: 'review', hash: '#play-phone' }), null);
-    assert.equal(placeOf('slides', { openArtifacts: 'design_page', page: 'review' }), null);
+    assert.equal(placeOf('design', { openHandoff: 'design_page', page: 'review', hash: '#comment-1' }), '#page=review');
+    assert.equal(placeOf('slides', { openHandoff: 'design_page', page: 'review', hash: '#play-phone' }), null);
+    assert.equal(placeOf('slides', { openHandoff: 'design_page', page: 'review' }), null);
   });
 
   it('turns down a place that is not one of this type', () => {
@@ -135,12 +135,12 @@ describe('the place a copied link carries', () => {
 
 it('shares only ordinary content fragments from a dashboard', () => {
   for (const hash of ['#cost-2', '#section.1', '#a~b', '#' + 'a'.repeat(128)]) {
-    assert.equal(placeOf('data', { openArtifacts: 'page_anchor', hash }), hash);
+    assert.equal(placeOf('data', { openHandoff: 'page_anchor', hash }), hash);
     assert.deepEqual(gotoCommand('data', hash), { cmd: 'goto_anchor', hash });
     assert.equal(sharedPlace('data', hash), hash);
   }
   for (const hash of ['#downloads', '#settings', '#comment-9', '#view-inline', '#view-pieces', '#' + 'a'.repeat(129)]) {
-    assert.equal(placeOf('data', { openArtifacts: 'page_anchor', hash }), null);
+    assert.equal(placeOf('data', { openHandoff: 'page_anchor', hash }), null);
     assert.equal(sharedPlace('data', hash), '');
   }
 });

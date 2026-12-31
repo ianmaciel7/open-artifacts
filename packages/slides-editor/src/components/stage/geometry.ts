@@ -19,13 +19,13 @@ import {
   type NodePath,
   type Rect,
   type Slide,
-} from '@openartifactsai/slides-core';
+} from '@openhandoff/slides-core';
 import { useDeck } from '../../state/deck.ts';
 
 /** The element drawn for a path, inside a slide root. */
 export function elementOf(root: HTMLElement, path: NodePath | string): HTMLElement | null {
   const key = typeof path === 'string' ? path : pathKey(path);
-  return root.querySelector<HTMLElement>(`[data-open-artifacts-path="${CSS.escape(key)}"]`);
+  return root.querySelector<HTMLElement>(`[data-open-handoff-path="${CSS.escape(key)}"]`);
 }
 
 /** An element's box in slide coordinates (its axis-aligned bounds when rotated). */
@@ -180,7 +180,7 @@ export interface Box extends Rect {
  * element scaled by its own transform is `transformed` without being turned.
  */
 export function measureBox(root: HTMLElement, el: Element, scale: number, rotation: number, transformed = rotation !== 0): Box {
-  if (el.classList.contains('open-artifacts-connector') && el.firstElementChild) {
+  if (el.classList.contains('open-handoff-connector') && el.firstElementChild) {
     return { ...measure(root, el.firstElementChild, scale), rotation: 0 };
   }
   const bounds = measure(root, el, scale);

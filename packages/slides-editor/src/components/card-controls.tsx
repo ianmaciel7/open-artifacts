@@ -2,8 +2,8 @@
 
 import type { ReactNode } from 'react';
 import { ArrowUpRight } from 'lucide-react';
-import { ArtifactNameButton, CardControls, FoldGroup, TipButton } from '@openartifactsai/editor-kit/react';
-import { isLocked, type NodePath, type Slide } from '@openartifactsai/slides-core';
+import { ArtifactNameButton, CardControls, FoldGroup, TipButton } from '@openhandoff/editor-kit/react';
+import { isLocked, type NodePath, type Slide } from '@openhandoff/slides-core';
 import { uiText } from '../i18n/locale.ts';
 import { artifactName } from '../lib/artifact-words.ts';
 import type { CardOffers } from '../lib/card-offers.ts';

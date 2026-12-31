@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react';
-import { Button } from '@openartifactsai/ui';
+import { Button } from '@openhandoff/ui';
 import { REQUEST_ACCESS_LABEL } from './sheet-card.ts';
 
 /** Opens the Sheet's own page, where access to it is asked for. */

@@ -5,7 +5,7 @@
  */
 
 import { create } from 'zustand';
-import type { ElementId, TableAxis } from '@openartifactsai/whiteboard-core';
+import type { ElementId, TableAxis } from '@openhandoff/whiteboard-core';
 
 /** Picked lines of one table, keys in table order. */
 export interface PickedTableLines {

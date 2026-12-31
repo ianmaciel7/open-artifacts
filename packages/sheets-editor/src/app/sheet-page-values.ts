@@ -1,4 +1,4 @@
-import { isComposingKey } from '@openartifactsai/ui/keys';
+import { isComposingKey } from '@openhandoff/ui/keys';
 import { copyKeyEventForHandOver } from '../ui/keyboard-handoff.ts';
 export function redispatchKeyToFocused(event: KeyboardEvent, doc: Document) {
   let focused = doc.activeElement;

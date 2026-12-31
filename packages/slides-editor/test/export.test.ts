@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import zlib from 'node:zlib';
-import { setUiLanguage } from '@openartifactsai/ui/language';
-import { clipPathPoints, compileSlide, emptySlide, parseClipPath, type Slide } from '@openartifactsai/slides-core';
+import { setUiLanguage } from '@openhandoff/ui/language';
+import { clipPathPoints, compileSlide, emptySlide, parseClipPath, type Slide } from '@openhandoff/slides-core';
 import {
   cornerRadii,
   cornerRadius,

@@ -22,7 +22,7 @@ import {
   type SfxResult,
   type VideoRequest,
   type VideoResult,
-} from '@openartifactsai/protocol';
+} from '@openhandoff/protocol';
 import { MediaFailure } from './command.ts';
 import type { MediaInputFile } from './service.ts';
 

@@ -32,7 +32,7 @@ import { connectInbox, type EmbedInbox } from '../lib/embed-inbox.ts';
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { RotateCw } from 'lucide-react';
-import { MAX_HTML_CHARS, htmlDocumentTitle, type HtmlElement } from '@openartifactsai/whiteboard-core';
+import { MAX_HTML_CHARS, htmlDocumentTitle, type HtmlElement } from '@openhandoff/whiteboard-core';
 import { announce, announceIfIdle } from '../services/announce.ts';
 import { undo, redo } from '../services/commands.ts';
 import { joinEmbedBoard, type EmbedBoardReader } from '../services/embed-board.ts';

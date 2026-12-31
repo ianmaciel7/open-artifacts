@@ -9,7 +9,7 @@
  * (openai-responses.ts), sent once and never again: a search may have been paid for.
  */
 
-import { DEFAULT_MODEL_BASE_URLS, type SampleToolCall } from '@openartifactsai/protocol';
+import { DEFAULT_MODEL_BASE_URLS, type SampleToolCall } from '@openhandoff/protocol';
 import { SampleFailure } from '../failure.ts';
 import { readSse } from '../sse.ts';
 import { dataUrl } from '../turns.ts';

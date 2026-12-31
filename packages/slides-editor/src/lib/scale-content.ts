@@ -3,7 +3,7 @@
  * lines, its tab stops and columns. Each stays within what the format takes.
  */
 
-import { FONT_SIZE_RANGE, round2, type ItemMargin, type LineLook, type TextColumns, type TextTabStop } from '@openartifactsai/slides-core';
+import { FONT_SIZE_RANGE, round2, type ItemMargin, type LineLook, type TextColumns, type TextTabStop } from '@openhandoff/slides-core';
 
 const LONGEST_INDENT = 512;
 const LONGEST_SPACE = 256;

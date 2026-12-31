@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { formatRgba, toRgba } from '@openartifactsai/slides-core';
+import { formatRgba, toRgba } from '@openhandoff/slides-core';
 import { changeColor, type ColorChange } from '../src/import/presentation-colors.ts';
 
 const after = (color: string, ...changes: ColorChange[]) => formatRgba(changeColor(toRgba(color)!, changes));

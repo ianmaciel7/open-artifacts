@@ -5,7 +5,7 @@
  *
  * The daemon decides each of these again: this says only what the card offers.
  */
-import { BUILTIN_TYPE_IDS, RESERVED_TYPE_IDS, TYPE_ID } from '@openartifactsai/protocol';
+import { BUILTIN_TYPE_IDS, RESERVED_TYPE_IDS, TYPE_ID } from '@openhandoff/protocol';
 import type { PageArtifact } from './library/routes.ts';
 
 /**
@@ -42,7 +42,7 @@ export function templateBaseChoices(artifact: Pick<PageArtifact, 'type'>): strin
 }
 
 /** The command that checks a template before it is shared: the next step after it is made. */
-export const templateCheckCommand = (id: string): string => `open-artifacts types check ${id} --for-share`;
+export const templateCheckCommand = (id: string): string => `open-handoff types check ${id} --for-share`;
 
 /**
  * The sites a restricted artifact may reach besides its own files, as the card lists them (their hosts). The editor of a

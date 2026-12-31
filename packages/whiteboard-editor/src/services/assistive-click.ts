@@ -1,7 +1,7 @@
 /** Does what a screen reader's click on the focused item asks for (`lib/assistive-click.ts`). */
 
 import { flushSync } from 'react-dom';
-import { isElementLocked } from '@openartifactsai/whiteboard-core';
+import { isElementLocked } from '@openhandoff/whiteboard-core';
 import { enterCard, isLiveCard } from '../elements/card-control.ts';
 import { embedEnterAction, enterEmbed, runEmbedAgain } from '../elements/embed-control.ts';
 import { assistiveClickAction, clickHasNoPress, isVoiceOverTap, type ClickOrigin } from '../lib/assistive-click.ts';

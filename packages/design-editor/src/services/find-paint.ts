@@ -1,4 +1,4 @@
-import { paintFindRanges } from '@openartifactsai/editor-kit';
+import { paintFindRanges } from '@openhandoff/editor-kit';
 import { showHiddenMatches } from './selectable-matches.ts';
 import { FIND_LIMIT, type FindMatch } from '../lib/find.ts';
 import type { DisplayRun } from '../lib/find-source.ts';

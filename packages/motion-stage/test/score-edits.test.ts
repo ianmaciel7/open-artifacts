@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { filmSeconds, playSeconds, type ScoreData, type LaidRecord } from '@openartifactsai/motion-core';
+import { filmSeconds, playSeconds, type ScoreData, type LaidRecord } from '@openhandoff/motion-core';
 import { filmParts, sceneClock, playedScore } from '../src/runtime/recut.ts';
 import { recordScore } from '../src/runtime/score.ts';
 import { mixEffects, scoreCues, scoreFiles, shapeScore } from '../src/runtime/score-edits.ts';

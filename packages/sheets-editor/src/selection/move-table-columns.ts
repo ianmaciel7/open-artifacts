@@ -1,4 +1,4 @@
-import type { ColumnId, Edit, Effect, SheetId } from '@openartifactsai/sheets-core';
+import type { ColumnId, Edit, Effect, SheetId } from '@openhandoff/sheets-core';
 import type { CellId, WorkbookReads } from '../model/workbook.ts';
 import type { OwnFilter, PageState } from '../state/initial-state.ts';
 import type { PageContext, PointerPressed } from '../state/event-reducer.ts';
@@ -29,7 +29,7 @@ import { keyOfCellPlace, EM_DASH, type InteractiveInputsWaiting } from '../grid/
 import type { ChartOfView } from '../charts/placed-views.ts';
 import { CHART_CODE_WITH_PLACES_CACHE } from './chart-code-cache.ts';
 import type { InputRow } from '../model/workbook.ts';
-import type { CellReadByAnInput } from '@openartifactsai/sheets-core';
+import type { CellReadByAnInput } from '@openhandoff/sheets-core';
 import type { ReadsWithTextMeasurer } from '../state/controller.ts';
 /** A table's area and how many of its rows are its header. */
 export interface TableHeaderArea {

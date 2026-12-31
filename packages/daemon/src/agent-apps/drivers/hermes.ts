@@ -1,12 +1,12 @@
 /**
- * Hermes Agent: its plugin is a folder with a `plugin.yaml`, linked as `~/.hermes/plugins/open-artifacts` (before 0.23,
- * `open-artifact`) and turned on with `hermes plugins enable` (`plugins.enabled` in `config.yaml`); its skill is rendered
- * for Hermes into `~/.hermes/skills/open-artifacts/` by the runtime the folder carries.
+ * Hermes Agent: its plugin is a folder with a `plugin.yaml`, linked as `~/.hermes/plugins/open-handoff` (before 0.23,
+ * `open-handoff`) and turned on with `hermes plugins enable` (`plugins.enabled` in `config.yaml`); its skill is rendered
+ * for Hermes into `~/.hermes/skills/open-handoff/` by the runtime the folder carries.
  *
  * An install links that name to the managed folder `<home>/agent-plugins/hermes` (a symbolic link; a junction on
- * Windows), renders the skill (`node <link>/skills/open-artifacts/scripts/open-artifacts.mjs skill install --command
- * open-artifacts --dir ~/.hermes/skills --harness hermes --form entry`), and runs `hermes plugins enable open-artifacts` and `hermes
- * config set plugins.entries.open-artifacts.allow_gateway_injection true`. An update replaces the managed folder (the
+ * Windows), renders the skill (`node <link>/skills/open-handoff/scripts/open-handoff.mjs skill install --command
+ * open-handoff --dir ~/.hermes/skills --harness hermes --form entry`), and runs `hermes plugins enable open-handoff` and `hermes
+ * config set plugins.entries.open-handoff.allow_gateway_injection true`. An update replaces the managed folder (the
  * link leads to it) and renders the skill again. An uninstall turns it off, removes the link and the skill Open
  * Artifacts rendered (its SKILL.md says `generated-by`); the old name the same way. A link or a skill folder a step
  * made or removed is put back when the action does not work.
@@ -24,12 +24,12 @@
 
 import { readlinkSync, rmSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
-import { SKILL_GENERATED_BY, skillFileKey } from '@openartifactsai/protocol';
+import { SKILL_GENERATED_BY, skillFileKey } from '@openhandoff/protocol';
 import type { AgentsContext } from '../context.ts';
 import { expandTilde } from '../context.ts';
 import { nothingFound, type AgentDriver, type Detection, type FoundPlugin, type StepIo } from '../driver.ts';
 import { AgentsError } from '../errors.ts';
-import { LEGACY_NAME, PLUGIN_NAME, isLink, linkFolder, present, readPluginYaml, readText, removeFolder } from '../files.ts';
+import { PLUGIN_NAME, isLink, linkFolder, present, readPluginYaml, readText, removeFolder } from '../files.ts';
 import { findProgram } from '../programs.ts';
 import { yamlList } from '../yaml.ts';
 import { engineStep, isManaged, pluginAt, prepareSteps, preparedFolder, runStep } from './shared.ts';
@@ -40,7 +40,7 @@ const hermesHome = (ctx: AgentsContext): string => (ctx.env.HERMES_HOME?.trim() 
 const linkOf = (ctx: AgentsContext, name: string): string => join(hermesHome(ctx), 'plugins', name);
 const skillOf = (ctx: AgentsContext, name: string): string => join(hermesHome(ctx), 'skills', name);
 /** The launcher of the runtime the linked plugin carries. */
-const launcherOf = (ctx: AgentsContext): string => join(linkOf(ctx, PLUGIN_NAME), 'skills', PLUGIN_NAME, 'scripts', 'open-artifacts.mjs');
+const launcherOf = (ctx: AgentsContext): string => join(linkOf(ctx, PLUGIN_NAME), 'skills', PLUGIN_NAME, 'scripts', 'open-handoff.mjs');
 const skillArgs = (ctx: AgentsContext): string[] => [launcherOf(ctx), 'skill', 'install', '--command', PLUGIN_NAME, '--dir', join(hermesHome(ctx), 'skills'), '--harness', 'hermes', '--form', 'entry'];
 
 /** `plugins.enabled` and `plugins.disabled` of `config.yaml`, or `null` when it cannot be read. */
@@ -69,7 +69,7 @@ function found(ctx: AgentsContext, name: string): FoundPlugin | null {
   const folder = linked ? targetOf(link) : link;
   if (!folder) return { version: null, path: null, source: 'unknown', problem: { code: 'broken-manifest-unreadable', args: { path: link } } };
   const said = readPluginYaml(folder, MANIFEST);
-  if (said.readable && said.name !== PLUGIN_NAME && said.name !== LEGACY_NAME) {
+  if (said.readable && said.name !== PLUGIN_NAME) {
     return { version: said.version, path: folder, source: 'unknown', foreign: { path: folder, name: said.name ?? '?' } };
   }
   const managed = linked && isManaged(ctx, folder, 'hermes');
@@ -85,11 +85,10 @@ function found(ctx: AgentsContext, name: string): FoundPlugin | null {
 function detect(ctx: AgentsContext): Detection {
   const detection = nothingFound();
   detection.current = found(ctx, PLUGIN_NAME);
-  detection.legacy = found(ctx, LEGACY_NAME);
   return detection;
 }
 
-/** Whether the skill folder `dir` holds a skill Open Artifacts rendered (its SKILL.md says `generated-by`). */
+/** Whether the skill folder `dir` holds a skill Open Handoff rendered (its SKILL.md says `generated-by`). */
 const rendered = (dir: string): boolean => !!skillFileKey(readText(join(dir, 'SKILL.md')) ?? '', SKILL_GENERATED_BY);
 
 /** Links the plugin's name to the managed folder, unless it already leads there. */
@@ -117,17 +116,16 @@ async function renderSkill(io: StepIo): Promise<void> {
   await io.runProgram('step-write-skill', node, skillArgs(io.ctx));
 }
 
-/** Turns `name` off, removes its link (or folder) and the skill Open Artifacts rendered for it. */
+/** Turns `name` off, removes its link (or folder) and the skill Open Handoff rendered for it. */
 async function remove(io: StepIo, name: string): Promise<void> {
-  const legacy = name === LEGACY_NAME;
   const link = linkOf(io.ctx, name);
   if (present(link)) {
     // Hermes knows a plugin only by its folder: turn it off while the folder is there (tolerated: it may be off).
-    await io.run(legacy ? 'step-legacy-disable' : 'step-plugin-disable', ['plugins', 'disable', name], { tolerate: true });
-    await io.swap(legacy ? 'step-remove-legacy-folder' : 'step-unlink-plugin', () => removeFolder(io.ctx, link));
+    await io.run('step-plugin-disable', ['plugins', 'disable', name], { tolerate: true });
+    await io.swap('step-unlink-plugin', () => removeFolder(io.ctx, link));
   }
   const skill = skillOf(io.ctx, name);
-  if (rendered(skill)) await io.swap(legacy ? 'step-remove-legacy-skill' : 'step-remove-skill', () => removeFolder(io.ctx, skill));
+  if (rendered(skill)) await io.swap('step-remove-skill', () => removeFolder(io.ctx, skill));
 }
 
 async function install(io: StepIo): Promise<void> {
@@ -155,14 +153,8 @@ export const hermes: AgentDriver = {
       await renderSkill(io);
     },
     uninstall: (io) => remove(io, PLUGIN_NAME),
-    removeLegacy: (io) => remove(io, LEGACY_NAME),
-    async migrate(io) {
-      await install(io);
-      // Best effort: what stays under the old name does not stop the new one.
-      await remove(io, LEGACY_NAME).catch(() => undefined);
-    },
   },
-  next: { install: ['hermes-restart', 'hermes-grant-model'], uninstall: ['hermes-restart'], 'remove-legacy': ['hermes-restart'] },
+  next: { install: ['hermes-restart', 'hermes-grant-model'], uninstall: ['hermes-restart'] },
   guide: (ctx, status) => {
     const { state, source, path } = status.plugin;
     if (state === 'dev') return [{ code: 'guide-dev-link', args: { path: path ?? '' }, ...(path ? { path } : {}) }];
@@ -178,11 +170,6 @@ export const hermes: AgentDriver = {
       steps.push(runStep(['hermes', 'config', 'set', `plugins.entries.${PLUGIN_NAME}.allow_gateway_injection`, 'true'], ctx.platform));
     }
     steps.push(runStep(['node', ...skillArgs(ctx)], ctx.platform));
-    if (status.plugin.legacy || state === 'legacy') {
-      steps.push(runStep(['hermes', 'plugins', 'disable', LEGACY_NAME], ctx.platform));
-      steps.push(runStep(win ? ['rmdir', linkOf(ctx, LEGACY_NAME)] : ['rm', linkOf(ctx, LEGACY_NAME)], ctx.platform));
-      steps.push(runStep(win ? ['rmdir', '/S', skillOf(ctx, LEGACY_NAME)] : ['rm', '-r', skillOf(ctx, LEGACY_NAME)], ctx.platform));
-    }
     steps.push({ code: 'guide-restart-app', args: { title: status.title } });
     return steps;
   },

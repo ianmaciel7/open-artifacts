@@ -81,7 +81,7 @@ test('an address a site gave is opened without a token, without following it fur
 });
 
 test('only an address of this computer stands in for a service', () => {
-  const variable = 'OPEN_ARTIFACTS_SEND_TEST_URL';
+  const variable = 'OPEN_HANDOFF_SEND_TEST_URL';
   const real = 'https://api.example.com';
   for (const [value, origin] of [['http://127.0.0.1:81/x', 'http://127.0.0.1:81'], ['http://localhost:81', 'http://localhost:81'], ['https://example.com', real], ['http://10.0.0.1', real], ['file:///tmp', real], ['', real]] as const) {
     process.env[variable] = value;

@@ -7,8 +7,8 @@
  */
 
 import { uiText } from '../i18n/locale.ts';
-import { isSingleKey, type HelpChord } from '@openartifactsai/editor-kit';
-import { chordLabel } from '@openartifactsai/ui/key-chord';
+import { isSingleKey, type HelpChord } from '@openhandoff/editor-kit';
+import { chordLabel } from '@openhandoff/ui/key-chord';
 import { READ_ONLY_TOOLS, TOOL_SHORTCUTS, type ToolShortcut } from './tools.ts';
 
 export const KEYBOARD_SHORTCUTS = uiText('Keyboard shortcuts');

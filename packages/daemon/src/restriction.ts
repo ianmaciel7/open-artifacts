@@ -3,7 +3,7 @@
  * a copy of an artifact someone else owns. Those of a template's artifacts are the template's own (`templateRestriction`).
  */
 
-import type { ArtifactRecord } from '@openartifactsai/protocol';
+import type { ArtifactRecord } from '@openhandoff/protocol';
 
 /** The bases whose files hold scripts that run when the artifact is open: a page's own, artboards', previews'. */
 export const SCRIPTED_BASES: readonly string[] = Object.freeze(['page', 'design', 'design-system']);

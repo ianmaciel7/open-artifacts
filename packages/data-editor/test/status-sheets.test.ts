@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { Dataset, DatasetRun, FailedRun, LoadWording } from '@openartifactsai/data-core';
+import type { Dataset, DatasetRun, FailedRun, LoadWording } from '@openhandoff/data-core';
 import { describeLoadFailure, getDashboardNotice, getDatasetNotice } from '../src/data/status.ts';
 
 function source(id: string, url = 'https://example.com/s/1'): Dataset {
@@ -46,7 +46,7 @@ describe('what a Sheet source that failed says', () => {
   it('links the sheet to ask for access to, and offers a retry only without one', () => {
     for (const url of ['https://example.com/s/1', 'http://localhost:4000/s/1'])
       assert.deepEqual(getDatasetNotice(source('a', url), noAccess), { text: noAccess.message, sheetUrl: url });
-    for (const url of ['open-artifacts://local/abc', '/shared/sheets/plan', '../plan'])
+    for (const url of ['open-handoff://local/abc', '/shared/sheets/plan', '../plan'])
       assert.deepEqual(getDatasetNotice(source('a', url), noAccess), { text: noAccess.message, retry: 'refresh' });
   });
 
@@ -57,7 +57,7 @@ describe('what a Sheet source that failed says', () => {
       quiet: true,
       sheetUrl: 'https://example.com/s/1',
     });
-    const unlinked = [source('a', 'open-artifacts://local/abc')];
+    const unlinked = [source('a', 'open-handoff://local/abc')];
     assert.deepEqual(getDashboardNotice(unlinked, runsOf({ a: noAccess })), { text: noAccess.message });
     const mixed = getDashboardNotice(datasets, runsOf({ a: noAccess, b: gone }));
     assert.equal(mixed?.text, '2 sources didn\u2019t load.');

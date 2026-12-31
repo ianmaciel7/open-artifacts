@@ -1,7 +1,7 @@
 /** A site's lists, detail, sharing panels and a linked computer agree on who else can open an artifact. */
 import assert from 'node:assert/strict';
 import { test, type TestContext } from 'node:test';
-import { LINK_API_PREFIX, type ArtifactView, type FolderShareView, type FolderView, type ShareView } from '@openartifactsai/protocol';
+import { LINK_API_PREFIX, type ArtifactView, type FolderShareView, type FolderView, type ShareView } from '@openhandoff/protocol';
 import { folderGuestCookie, guestCookie } from '../src/core/auth/session.ts';
 import { makeApp } from './app-fixture.ts';
 import { makeLinkHost } from './link-fixture.ts';
@@ -18,7 +18,7 @@ async function setup(t: TestContext, env: Record<string, string> = {}) {
   const work = await c.createFolder({ name: 'Drafts', parentId: team.id, createdBy: ada.user.id });
   await c.moveArtifactToFolder(art.id, work.id);
   const read = async <T>(route: string, cookie = ada.cookie, body?: unknown): Promise<T> => {
-    const response = await app.fetch('/api/open-artifacts.' + route, { cookie, body });
+    const response = await app.fetch('/api/open-handoff.' + route, { cookie, body });
     assert.equal(response.status, 200, await response.clone().text());
     return (await response.json()) as T;
   };

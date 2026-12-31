@@ -29,7 +29,7 @@ import {
   readPixelDrawing,
   type StickerDrawing,
   type StickerHue,
-} from '@openartifactsai/whiteboard-core';
+} from '@openhandoff/whiteboard-core';
 
 /** What the agent draws: a flat icon of lines, or pixels. */
 export type StickerDrawKind = 'lines' | 'pixels';

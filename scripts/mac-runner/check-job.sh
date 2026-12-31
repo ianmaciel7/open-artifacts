@@ -1,7 +1,7 @@
 #!/bin/bash
 # Installed outside the checkout in a disposable guest. A public repository's runner labels are public.
 set -eu
-repo=openartifactsai/open-artifacts
+repo=ianmaciel7/open-handoff
 test "$GITHUB_REPOSITORY" = "$repo"
 test "$GITHUB_WORKFLOW_REF" = "$repo/.github/workflows/desktop-release.yml@$GITHUB_REF"
 test "$GITHUB_JOB" = build

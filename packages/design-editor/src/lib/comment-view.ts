@@ -1,4 +1,4 @@
-import type { Rect } from '@openartifactsai/design-core';
+import type { Rect } from '@openhandoff/design-core';
 
 export interface Position { x: number; y: number }
 

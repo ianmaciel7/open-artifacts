@@ -2,10 +2,10 @@
  * The bar over a selected picture: Replace, Crop, Align and its caption for writers, then Comment and React, then a menu
  * to copy or download it, describe it, caption it, make a generated one again, size it or remove it.
  */
-import { hostedVideoOf } from '@openartifactsai/docs-core';
-import { useExportAllowed, Card, ChromeButton, ChromeDivider, ChromeMenu, ChromeMenuItem, ChromeMenuSeparator, ChromeSubmenu, TipButton } from '@openartifactsai/editor-kit/react';
-import { announce, assertMayExport, saveFile } from '@openartifactsai/editor-kit';
-import { uiText } from '@openartifactsai/ui/language';
+import { hostedVideoOf } from '@openhandoff/docs-core';
+import { useExportAllowed, Card, ChromeButton, ChromeDivider, ChromeMenu, ChromeMenuItem, ChromeMenuSeparator, ChromeSubmenu, TipButton } from '@openhandoff/editor-kit/react';
+import { announce, assertMayExport, saveFile } from '@openhandoff/editor-kit';
+import { uiText } from '@openhandoff/ui/language';
 import { AlignCenter, AlignLeft, AlignRight, Captions, ChevronDown, Copy, Crop, Download, Ellipsis, Expand, ExternalLink, ImageUp, Link, Link2, Maximize2, Sparkles, Trash2, Type } from 'lucide-react';
 import { type FocusEvent, type MouseEvent, type ReactNode, useEffect, useState } from 'react';
 import { editorActions } from '../app/actions.ts';

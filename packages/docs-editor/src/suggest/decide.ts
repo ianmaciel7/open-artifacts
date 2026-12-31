@@ -2,10 +2,10 @@
  * Deciding suggestions: accept, reject or withdraw one or all of them, take the last decision back, and move between
  * them. A decision is the page's own write through the tab's sync, so the text shows it at once.
  */
-import { announce } from '@openartifactsai/editor-kit';
-import { type Block, breaksKeptApart, leadsHeld, proposalIds, proposalParts, readSettingChanges, suggestionAsOf, walk } from '@openartifactsai/docs-core';
-import { toast } from '@openartifactsai/ui';
-import { uiFormat, uiText } from '@openartifactsai/ui/language';
+import { announce } from '@openhandoff/editor-kit';
+import { type Block, breaksKeptApart, leadsHeld, proposalIds, proposalParts, readSettingChanges, suggestionAsOf, walk } from '@openhandoff/docs-core';
+import { toast } from '@openhandoff/ui';
+import { uiFormat, uiText } from '@openhandoff/ui/language';
 import { Selection } from 'prosemirror-state';
 import { docClient } from '../app/doc-client.ts';
 import { getDocs, setDocs } from '../app/store.ts';

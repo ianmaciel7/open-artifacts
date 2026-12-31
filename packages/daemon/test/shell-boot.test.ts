@@ -11,7 +11,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { createServer, request, type IncomingHttpHeaders, type Server } from 'node:http';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
-import { artifactIdOf, shellComputer, type DaemonState, type OpenRequest, type ShellBoot, type ToolCallResult } from '@openartifactsai/protocol';
+import { artifactIdOf, shellComputer, type DaemonState, type OpenRequest, type ShellBoot, type ToolCallResult } from '@openhandoff/protocol';
 import { api, readDaemon } from '../src/client.ts';
 import { BOOT_PLACEHOLDER, startDaemon, type Daemon } from '../src/daemon.ts';
 
@@ -19,7 +19,7 @@ let daemon: Daemon;
 let state: DaemonState;
 let typeServer: Server;
 let typePort = 0;
-/** Every `/__open-artifacts/open` the fake type server was sent. */
+/** Every `/__open-handoff/open` the fake type server was sent. */
 const opens: OpenRequest[] = [];
 /** While set, opens wait for it. */
 let gate: Promise<void> | null = null;
@@ -37,7 +37,7 @@ function fakeServer(): Promise<number> {
         res.writeHead(status, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify(body));
       };
-      if (url.pathname !== '/slow/__open-artifacts/open' || req.method !== 'POST') return send(404, { code: 'not_found', message: url.pathname });
+      if (url.pathname !== '/slow/__open-handoff/open' || req.method !== 'POST') return send(404, { code: 'not_found', message: url.pathname });
       const body = JSON.parse(raw) as OpenRequest;
       opens.push(body);
       const n = opens.length;
@@ -50,7 +50,7 @@ function fakeServer(): Promise<number> {
 }
 
 function addType(id: string, files: Record<string, string>): void {
-  const dir = join(process.env.OPEN_ARTIFACTS_USER_TYPES!, id);
+  const dir = join(process.env.OPEN_HANDOFF_USER_TYPES!, id);
   mkdirSync(dir, { recursive: true });
   for (const [name, text] of Object.entries(files)) writeFileSync(join(dir, name), text);
 }
@@ -60,9 +60,9 @@ before(async () => {
   addType('slow', { 'artifact-type.json': JSON.stringify({ name: 'slow', description: 'A type whose page takes a while to open.', entry: { url: `http://127.0.0.1:${typePort}/slow/{id}`, open: true } }) });
   addType('spoken', { 'artifact-type.json': JSON.stringify({ name: 'spoken', description: 'A page that is told the language.', entry: { url: `http://127.0.0.1:${typePort}/spoken/{lang}/{id}` } }) });
   addType('plainpage', { 'index.html': '<!doctype html><title>plain</title><p>static page</p>' });
-  const shellDir = tempDir('open-artifacts-shell-');
-  writeFileSync(join(shellDir, 'index.html'), `<!doctype html><title>shell</title><script>window.__OPEN_ARTIFACTS_BOOT__ = ${BOOT_PLACEHOLDER};</script>`);
-  daemon = await startDaemon({ port: 0, quiet: true, shellDir, homeDir: tempDir('open-artifacts-no-home-') });
+  const shellDir = tempDir('open-handoff-shell-');
+  writeFileSync(join(shellDir, 'index.html'), `<!doctype html><title>shell</title><script>window.__OPEN_HANDOFF_BOOT__ = ${BOOT_PLACEHOLDER};</script>`);
+  daemon = await startDaemon({ port: 0, quiet: true, shellDir, homeDir: tempDir('open-handoff-no-home-') });
   state = (await readDaemon())!;
 });
 
@@ -71,10 +71,10 @@ after(() => {
   typeServer.close();
 });
 
-const caller = { harness: 'dsh', session: 'boot-1', workspace: tempDir('open-artifacts-ws-') };
+const caller = { harness: 'dsh', session: 'boot-1', workspace: tempDir('open-handoff-ws-') };
 
 async function create(type: string, title: string): Promise<string> {
-  const made = await api<ToolCallResult>(state, 'tools.call', { name: 'Artifact', arguments: { action: 'publish', type_url: `open-artifacts://type/${type}`, title }, caller });
+  const made = await api<ToolCallResult>(state, 'tools.call', { name: 'Artifact', arguments: { action: 'publish', type_url: `open-handoff://type/${type}`, title }, caller });
   assert.equal(made.error, undefined, JSON.stringify(made.error));
   return artifactIdOf(String(made.url))!;
 }
@@ -84,12 +84,12 @@ async function shellPage(id: string): Promise<ShellBoot> {
   const response = await fetch(`${state.url}/a/${id}`);
   assert.equal(response.status, 200);
   const html = await response.text();
-  return JSON.parse(/window\.__OPEN_ARTIFACTS_BOOT__ = (.*);<\/script>/.exec(html)![1]!) as ShellBoot;
+  return JSON.parse(/window\.__OPEN_HANDOFF_BOOT__ = (.*);<\/script>/.exec(html)![1]!) as ShellBoot;
 }
 
 /** `GET artifacts.boot`. */
 async function finished(id: string, fresh = false): Promise<ShellBoot> {
-  const response = await fetch(`${state.url}/api/open-artifacts.artifacts.boot?id=${id}${fresh ? '&fresh=1' : ''}`);
+  const response = await fetch(`${state.url}/api/open-handoff.artifacts.boot?id=${id}${fresh ? '&fresh=1' : ''}`);
   assert.equal(response.status, 200);
   return (await response.json()) as ShellBoot;
 }
@@ -179,8 +179,8 @@ test('a failed open shows as the problem once, and the next page load opens agai
 });
 
 test('artifacts.boot: unknown ids and writes are refused', async () => {
-  assert.equal((await fetch(`${state.url}/api/open-artifacts.artifacts.boot?id=art_nothere`)).status, 404);
-  const post = await fetch(`${state.url}/api/open-artifacts.artifacts.boot?id=art_nothere`, { method: 'POST', headers: { Authorization: `Bearer ${state.token}` } });
+  assert.equal((await fetch(`${state.url}/api/open-handoff.artifacts.boot?id=art_nothere`)).status, 404);
+  const post = await fetch(`${state.url}/api/open-handoff.artifacts.boot?id=art_nothere`, { method: 'POST', headers: { Authorization: `Bearer ${state.token}` } });
   assert.equal(post.status, 400);
 });
 
@@ -201,7 +201,7 @@ test("a static entry's framed address visited as a page goes to the Shell", asyn
   const id = await create('plainpage', 'Plain page');
   const boot = await finished(id);
   assert.equal(boot.pageKind, 'static');
-  const framed = `/?open_artifacts_shell=${encodeURIComponent(state.url)}&open_artifacts_id=${id}`;
+  const framed = `/?open_handoff_shell=${encodeURIComponent(state.url)}&open_handoff_id=${id}`;
 
   const top = await frameGet(id, framed, { 'Sec-Fetch-Dest': 'document' });
   assert.equal(top.status, 302);
@@ -219,7 +219,7 @@ test("a static entry's framed address visited as a page goes to the Shell", asyn
 test('a page of a URL type is told the language on the Shell’s address, over the browser’s', async () => {
   const id = await create('spoken', 'Told');
   const framed = async (query: string): Promise<string> => {
-    const response = await fetch(`${state.url}/api/open-artifacts.artifacts.boot?id=${id}${query}`, { headers: { 'accept-language': 'de-DE,de;q=0.9' } });
+    const response = await fetch(`${state.url}/api/open-handoff.artifacts.boot?id=${id}${query}`, { headers: { 'accept-language': 'de-DE,de;q=0.9' } });
     assert.equal(response.status, 200);
     return ((await response.json()) as ShellBoot).page!;
   };
@@ -231,7 +231,7 @@ test('a page of a URL type is told the language on the Shell’s address, over t
 test('a boot in another language than its page asked in opens again in it, and in the same one does not', async () => {
   const id = await create('slow', 'Goes on in the app’s language');
   const pageIn = (query: string): Promise<Response> => fetch(`${state.url}/a/${id}${query}`, { headers: { 'accept-language': 'en-US' } });
-  const bootIn = async (query: string): Promise<ShellBoot> => (await (await fetch(`${state.url}/api/open-artifacts.artifacts.boot?id=${id}${query}`, { headers: { 'accept-language': 'en-US' } })).json()) as ShellBoot;
+  const bootIn = async (query: string): Promise<ShellBoot> => (await (await fetch(`${state.url}/api/open-handoff.artifacts.boot?id=${id}${query}`, { headers: { 'accept-language': 'en-US' } })).json()) as ShellBoot;
   const start = opens.length;
   // The app's language on the page's address, as embedArtifact puts it there: one open.
   await pageIn('?lang=zh-Hans');

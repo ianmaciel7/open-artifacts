@@ -3,7 +3,7 @@
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { BookOpen } from 'lucide-react';
 import { useCallback, useMemo } from 'react';
-import { Button, Popover } from '@openartifactsai/ui';
+import { Button, Popover } from '@openhandoff/ui';
 import { pageAssetsStamp, type OwnPage } from './own-page-rules.ts';
 import type { PageLinkMessage } from './own-page-links.ts';
 import { CommentBadge } from '../comments/Comments.tsx';

@@ -1,5 +1,5 @@
 import { uiFormat, uiText } from '../i18n/locale.ts';
-import { MAX_ERROR_MESSAGE_CHARACTERS, sanitizeText } from '@openartifactsai/data-core';
+import { MAX_ERROR_MESSAGE_CHARACTERS, sanitizeText } from '@openhandoff/data-core';
 
 export type PageFaultKind = 'stopped' | 'error' | 'rejection';
 

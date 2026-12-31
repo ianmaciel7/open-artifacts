@@ -1,4 +1,4 @@
-import { BLANK_GIF, blobToDataUrl, cssUrls, shrinkPictureWithScale, SHRINK_MIN_BYTES } from '@openartifactsai/export-kit';
+import { BLANK_GIF, blobToDataUrl, cssUrls, shrinkPictureWithScale, SHRINK_MIN_BYTES } from '@openhandoff/export-kit';
 
 interface Picture {
   data: string;

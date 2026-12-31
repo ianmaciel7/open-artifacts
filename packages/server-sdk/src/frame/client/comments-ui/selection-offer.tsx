@@ -1,6 +1,6 @@
 /** The offer to comment on the text a person selected in the page: a small card by the selection. */
 
-import { CommentOffer } from '@openartifactsai/editor-kit/react';
+import { CommentOffer } from '@openhandoff/editor-kit/react';
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import type { SelectedText } from '../page/selection.ts';
 import { offerPlace, type Size } from './offer-place.ts';

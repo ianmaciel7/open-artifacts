@@ -29,7 +29,7 @@ const localApi = (settings: SettingsApi | undefined): SettingsApi | undefined =>
 
 /**
  * Reads the statistics when the page is opened, and again when the person comes back to it on another day: both say that
- * Open Artifacts is used (`opened`), which is all a day's report says of a day on which nothing was made.
+ * Open Handoff is used (`opened`), which is all a day's report says of a day on which nothing was made.
  */
 export function useStatisticsOpened(settings: SettingsApi | undefined): void {
   const set = usePage((s) => s.setStatistics);

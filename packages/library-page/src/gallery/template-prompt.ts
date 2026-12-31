@@ -1,14 +1,14 @@
 /**
  * The prompt in a template's details ("Ask your agent") has the person's agent make an artifact with exactly this
- * template. The person pastes it into any app where Open Artifacts is installed and says what to make after it; the
+ * template. The person pastes it into any app where Open Handoff is installed and says what to make after it; the
  * agent asks for what else the template needs. The start form's prompt says what was filled in too (start-prompt.ts).
  *
  * The prompt names the template by its address, which the agent passes on as it is: a marketplace's template as
- * `open-artifacts://type/<slug>@<marketplace>` (its card's key), so the daemon finds the type installed from that
+ * `open-handoff://type/<slug>@<marketplace>` (its card's key), so the daemon finds the type installed from that
  * entry whatever its id here, and, on a computer where it is not installed, the agent gets the link that opens it for
  * the person to install; any other by its id on this computer. Nothing is installed or sent from here.
  */
-import { entryKey, parseMarketplaceInstallSource, typeUrl } from '@openartifactsai/protocol';
+import { entryKey, parseMarketplaceInstallSource, typeUrl } from '@openhandoff/protocol';
 import { en, fill, ko, ptBR, zh, type Translate } from '../i18n.ts';
 import { PROMPT_LANGUAGES, type PromptLanguage } from '../languages.ts';
 import { isInstalledCard, type GalleryCard } from './logic.ts';
@@ -32,7 +32,7 @@ export function cardTypeUrl(card: Pick<GalleryCard, 'key' | 'source' | 'local'>)
 
 /**
  * The address a card's Copy prompt has: {@link cardTypeUrl}, but for one an agent could not use by it (its id is another
- * type's here, or the app that carries Open Artifacts does not offer it).
+ * type's here, or the app that carries Open Handoff does not offer it).
  */
 export const cardPromptUrl = (card: Pick<GalleryCard, 'key' | 'source' | 'local' | 'standing' | 'blocked'>): string | null =>
   card.standing === 'clash' || card.blocked ? null : cardTypeUrl(card);

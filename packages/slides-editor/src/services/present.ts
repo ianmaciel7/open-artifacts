@@ -15,7 +15,7 @@
  * N + 1, as a pinned fragment does; the rest are numbered like builds.
  */
 
-import { LIMITS, isPinned, withoutStarterWords, type Slide, type SlideNode, type Transition } from '@openartifactsai/slides-core';
+import { LIMITS, isPinned, withoutStarterWords, type Slide, type SlideNode, type Transition } from '@openhandoff/slides-core';
 import type { BuildPhase, PartPhases } from '../render/SlideView.tsx';
 import { isSourceSlide, pictureObjects } from '../lib/slide-pictures.ts';
 import { deckOrder, useDeck } from '../state/deck.ts';

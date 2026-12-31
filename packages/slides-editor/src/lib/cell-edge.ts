@@ -1,6 +1,6 @@
 /** Backspace and Delete where the words of a table cell end, and there is nothing more to delete that way. */
 
-import { cellPictures, isListedCell, runsText, unlistedCell, withoutNearestPicture, type TableCell } from '@openartifactsai/slides-core';
+import { cellPictures, isListedCell, runsText, unlistedCell, withoutNearestPicture, type TableCell } from '@openhandoff/slides-core';
 
 export type EdgeChange =
   /** The cell without the nearest picture there. */

@@ -2,8 +2,8 @@
  * Draws the artifacts shown in the page over the room their paragraphs leave for them. The frames stand beside the text,
  * not in it: a frame moved in the page loads again, and the text moves its paragraphs as it is edited.
  */
-import { frameHeight } from '@openartifactsai/editor-kit/frame-height';
-import type { HostToShell } from '@openartifactsai/protocol';
+import { frameHeight } from '@openhandoff/editor-kit/frame-height';
+import type { HostToShell } from '@openhandoff/protocol';
 import type { EditorView } from 'prosemirror-view';
 import { tableZoom } from '../tables/widths.ts';
 import { artifactLines, askAbout, onArtifactsTold, shownArtifact } from './artifacts.ts';
@@ -220,14 +220,14 @@ export function liveLayer(view: EditorView, text: LiveText): LiveLayer {
   const untold = onArtifactsTold(() => queueMicrotask(sync));
 
   window.addEventListener('message', ({ source, origin, data }: MessageEvent) => {
-    const message = data as { openArtifacts?: unknown; height?: unknown } | null;
-    const says = message?.openArtifacts;
+    const message = data as { openHandoff?: unknown; height?: unknown } | null;
+    const says = message?.openHandoff;
     if (says !== 'shell_hello' && says !== 'embed_size') return;
     for (const box of boxes.values()) {
       if (!box.frame || source !== box.frame.contentWindow || origin !== new URL(box.frame.src).origin) continue;
       if (says === 'shell_hello') {
         // A page tells its height once it knows who shows it. It is given nothing else.
-        if (tellsHeight(box.frame.src)) box.frame.contentWindow!.postMessage({ openArtifacts: 'embed_input', input: null } satisfies HostToShell, origin);
+        if (tellsHeight(box.frame.src)) box.frame.contentWindow!.postMessage({ openHandoff: 'embed_input', input: null } satisfies HostToShell, origin);
         continue;
       }
       const height = message?.height;

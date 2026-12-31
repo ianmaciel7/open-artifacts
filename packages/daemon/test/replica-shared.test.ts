@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { existsSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, afterEach, before, test } from 'node:test';
-import { DEFAULT_SETTINGS, type OpenArtifactsError, type ShareRole } from '@openartifactsai/protocol';
+import { DEFAULT_SETTINGS, type OpenHandoffError, type ShareRole } from '@openhandoff/protocol';
 import { mergeFiles } from '../src/replica/merge/index.ts';
 import { syncText } from '../src/replica-text.ts';
 import { TypeRegistry } from '../src/types.ts';
@@ -74,7 +74,7 @@ async function copyOf(pc: Computer, files?: Record<string, string | Buffer>, typ
   return id;
 }
 const refused = (code: string, words?: RegExp, fix?: RegExp) => (error: unknown): boolean => {
-  const e = error as OpenArtifactsError;
+  const e = error as OpenHandoffError;
   assert.equal(e.code, code, e.message);
   if (words) assert.match(e.message, words);
   if (fix) assert.match(e.fix ?? '', fix);

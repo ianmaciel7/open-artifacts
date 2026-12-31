@@ -10,9 +10,9 @@
 import { uiText } from './i18n/locale.ts';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { Presentation } from 'lucide-react';
-import { LIMITS } from '@openartifactsai/slides-core';
-import { CrashBoundary } from '@openartifactsai/ui';
-import { inSafari, watchTextareaArrows } from '@openartifactsai/ui/textarea-arrows';
+import { LIMITS } from '@openhandoff/slides-core';
+import { CrashBoundary } from '@openhandoff/ui';
+import { inSafari, watchTextareaArrows } from '@openhandoff/ui/textarea-arrows';
 import { useDeck } from './state/deck.ts';
 import { useOrder } from './state/outline.ts';
 import { useUi } from './state/ui.ts';
@@ -60,14 +60,14 @@ import { SlideEdgeLines } from './components/SlideEdgeLines.tsx';
 import { useEdgeLinesShown } from './components/useEdgeLinesShown.ts';
 import { Stage } from './components/Stage.tsx';
 import { StageChrome } from './components/StageChrome.tsx';
-import { Announcer, ExportDeliveryDialog, TipGroup } from '@openartifactsai/editor-kit/react';
-import { announce, closeMenusForFiles, guardFileDrops, keepPageScale } from '@openartifactsai/editor-kit';
+import { Announcer, ExportDeliveryDialog, TipGroup } from '@openhandoff/editor-kit/react';
+import { announce, closeMenusForFiles, guardFileDrops, keepPageScale } from '@openhandoff/editor-kit';
 import { COMMENTS_ROOM, CommentList } from './components/comments/CommentList.tsx';
 import { PropertiesPanel } from './components/properties/PropertiesPanel.tsx';
 import { Presenter } from './components/present/Presenter.tsx';
 import { CanvasView } from './components/views/CanvasView.tsx';
 import { GridView } from './components/views/GridView.tsx';
-import { VideoShrinkNotice } from '@openartifactsai/editor-kit/video-shrink/notice';
+import { VideoShrinkNotice } from '@openhandoff/editor-kit/video-shrink/notice';
 
 /** Said when the slide on stage was removed elsewhere. */
 const SLIDE_REMOVED = uiText('The slide you were on was removed.');
@@ -137,7 +137,7 @@ function EmptyDeck(): ReactNode {
   if (writing && !importing) return <CreationView />;
   if (editable) return <StartDeck agent={agent.available ? agent.name : null} />;
   return (
-    <div data-open-artifacts-empty-deck="" className="flex min-w-0 flex-1 flex-col overflow-y-auto text-center">
+    <div data-open-handoff-empty-deck="" className="flex min-w-0 flex-1 flex-col overflow-y-auto text-center">
       <div className="m-auto flex flex-col items-center gap-3 p-6">
         <Presentation className="size-14 text-chrome-fg opacity-25" strokeWidth={1.5} aria-hidden />
         <p className="max-w-md text-sm text-chrome-muted">{emptyDeckMessage({ editable, agent: agent.available ? agent.name : null })}</p>
@@ -263,7 +263,7 @@ export function App(): ReactNode {
           </div>
           {onStage && showProperties && !empty && !commentsOpen && !smallCard ? <PropertiesPanel /> : null}
           {/* The All comments panel floats at the right; this keeps its room, so the stage narrows beside it. */}
-          {commentsOpen && !compact ? <div data-open-artifacts-comments-room="" aria-hidden className="shrink-0" style={{ width: COMMENTS_ROOM }} /> : null}
+          {commentsOpen && !compact ? <div data-open-handoff-comments-room="" aria-hidden className="shrink-0" style={{ width: COMMENTS_ROOM }} /> : null}
           <CommentList />
           <Dialogs />
           <MissingFontDialog />

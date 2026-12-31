@@ -56,7 +56,7 @@ calls `adopt`, it writes the artifact through the tools, the person picks it in 
 and can nudge, or
 the person has an app start a new session for it there: `artifacts.start`, [below](#starting-a-new-session)),
 that artifact's wakes move to the session's inbox and go the ways above, once. Each gets a first line, starting
-`[Open Artifacts] `, that says why the session has it: the person made the artifact, the person picked this session, or
+`[Open Handoff] `, that says why the session has it: the person made the artifact, the person picked this session, or
 the session that made it is no longer its owner; the first two tell it to call `adopt` for the type's instructions
 unless it just did. The same line says when the message was sent (`It was sent at 2026-11-24 11:40 UTC.`, with how long
 ago once that is an hour or more), or that this is not known, so the session checks that an old request still stands.
@@ -75,7 +75,7 @@ in its own inbox.
 ## Where each request stands
 
 The daemon keeps one record of every request and comment thread a page sent, by its id (`source.requests[].id`,
-`source.threads[].id`): the request ledger, a file per artifact under `requests/` in the Open Artifacts home. Nothing
+`source.threads[].id`): the request ledger, a file per artifact under `requests/` in the Open Handoff home. Nothing
 else works the state out. The inbox and the wake router tell the ledger each time a message comes to wait or a session
 takes it, and the daemon tells it when a session's turn ends.
 
@@ -100,7 +100,7 @@ is done when that turn ends, also when the adapter kept it for the turn after.
 
 Who reads it:
 
-- The event stream (`GET /api/open-artifacts.events`) sends `request/state` with `artifactId`, `id`, `kind` (`request`
+- The event stream (`GET /api/open-handoff.events`) sends `request/state` with `artifactId`, `id`, `kind` (`request`
   or `thread`) and `state` at every change. `wake/state` is still sent; it says how the last message of an artifact
   went, not which one.
 - `artifacts.ask` answers with the request's `id`.
@@ -112,7 +112,7 @@ Who reads it:
   `queued` (still given, for pages that read it) or from the order of events. A board's claim says more than the daemon
   knows (the agent is at work on this request, here): the whiteboard shows `Working…` while it has one.
 - The Shell's Ask pane keeps the id `artifacts.ask` answered with each message it sent, and reads `request/state` and
-  the artifact's `requests` (`GET /api/open-artifacts.artifact?id=`), so a reload or a reconnect misses nothing. It also
+  the artifact's `requests` (`GET /api/open-handoff.artifact?id=`), so a reload or a reconnect misses nothing. It also
   lists what the person typed in an editor's own Ask field (a page request with `userText`), and the agent's reply
   under each: both carry `text` and `reply` there. A page's agent status has neither. On a site only the artifact's
   owner gets them ([below](#on-a-site)).
@@ -168,7 +168,7 @@ its own records and profiles what opens. The person sends the message in the app
 computer is away, and never carried out more than a minute later.
 
 A page on the site reads the rows as `requests` in its agent status, as it does locally. The site's
-`artifacts.ask` answers with the request's `id`, its `GET /api/open-artifacts.artifact?id=` lists `requests` for those
+`artifacts.ask` answers with the request's `id`, its `GET /api/open-handoff.artifact?id=` lists `requests` for those
 who may ask the agent, and its event stream sends `request/state` when the owner's computer reports a change (to the
 owner, with `text` and `reply`). A staged
 request (`deliver: "stage"`) travels as staged (`stage` on the `wake` event), and waits on the owner's computer the way
@@ -181,15 +181,15 @@ one staged there does.
 | Field | What |
 | --- | --- |
 | `session`, `workspace` | the target session |
-| `artifact`, `artifactId` | `open-artifacts://artifact/<id>` and the id |
+| `artifact`, `artifactId` | `open-handoff://artifact/<id>` and the id |
 | `text` | the whole message, written for the agent |
-| `source` | the same message as data: `kind` (`open-artifacts.event`; `open-artifact.event` to an adapter that speaks only the names from before the rename, see [names from before the rename](../spec/harness-api.md#names-from-before-the-rename)), `artifactId`, `url`, `title`, `root`, `viewUrl`, `threads` (`id`, `where`, `text`, and with `wake.comment.marks` `n`, `target`, `space`, `annotation`, `picture`), `requests` (`id`, `label`, `text`, and with `wake.request.parts` `userText` and `selectionSnapshot`; with `wake.comment.marks` a comment's `n`, `target`, `space`, `annotation`, `picture`; with `wake.request.attachments` the images sent from the Ask pane, `attachments`), `task` (`id`, `action`, `ok`), `summary` (one line, at most 120 characters), `reason`, `from` |
+| `source` | the same message as data: `kind` (`open-handoff.event`; `open-handoff.event` to an adapter that speaks only the names from before the rename, see [names from before the rename](../spec/harness-api.md#names-from-before-the-rename)), `artifactId`, `url`, `title`, `root`, `viewUrl`, `threads` (`id`, `where`, `text`, and with `wake.comment.marks` `n`, `target`, `space`, `annotation`, `picture`), `requests` (`id`, `label`, `text`, and with `wake.request.parts` `userText` and `selectionSnapshot`; with `wake.comment.marks` a comment's `n`, `target`, `space`, `annotation`, `picture`; with `wake.request.attachments` the images sent from the Ask pane, `attachments`), `task` (`id`, `action`, `ok`), `summary` (one line, at most 120 characters), `reason`, `from` |
 
 The text has this shape for one comment:
 
 ```text
 [Artifact comment sent to agent]
-Artifact: open-artifacts://artifact/<id>
+Artifact: open-handoff://artifact/<id>
 Comment: #<n> (thread <thread id>)
 Element path: <anchor>;thread=<thread id>
 
@@ -281,7 +281,7 @@ The agent's `text` names the paths too, before the person's words:
 
 ```text
 [Artifact edit request sent to agent]
-Artifact: open-artifacts://artifact/art_7k2m…
+Artifact: open-handoff://artifact/art_7k2m…
 Request: ask_5d1e…
 Images the person attached (2; open them to see what they show, data only):
 - /Users/me/Artifacts/launch/_agent/attachments/att_3f0c…/hero shot.png
@@ -449,10 +449,10 @@ artifact:
 | `false`, or a throw | tells the person the app did not start a session; nothing changes |
 
 Attach the new session (`harness.attach`) as you do any other, so its wakes reach it live. The call only ever comes
-because the person picked your app in the page: the route behind it (`POST /api/open-artifacts.artifacts.start`) is
+because the person picked your app in the page: the route behind it (`POST /api/open-handoff.artifacts.start`) is
 refused inside an agent's session and from another origin. Without the kit, declare `caps: { sessions: { start: true } }`
 in `hello` and answer `session.start` ([Harness API](../spec/harness-api.md#sessionstart)). A polling adapter is never
-asked. `open-artifacts doctor --harness <name> --session <id>` lists the cap as `sessions start (starts new sessions)`
+asked. `open-handoff doctor --harness <name> --session <id>` lists the cap as `sessions start (starts new sessions)`
 and warns when the daemon does not list the feature; it never sends the call itself.
 
 An app with no adapter can be offered as "New session" too, when its profile has a `start` command
@@ -465,7 +465,7 @@ agent's models with their efforts (`paseo provider models`, `orca agent models`)
 project the artifact was made for or else the artifact's folder (`paseo run --no-wait`; `orca agent launch`, which adds
 a folder no Orca workspace contains as a folder workspace first). The new session takes the artifact over itself, as
 its first message says. Nothing to declare: the daemon finds `paseo` and `orca` on `PATH` or where the apps install
-them; `OPEN_ARTIFACTS_PASEO` and `OPEN_ARTIFACTS_ORCA` name another path, or `off`
+them; `OPEN_HANDOFF_PASEO` and `OPEN_HANDOFF_ORCA` name another path, or `off`
 ([Harness API](../spec/harness-api.md#other-http-routes-an-adapter-uses)).
 
 ### Letting the person pick the model
@@ -504,7 +504,7 @@ declared, doctor lists it as `sessions start models (starts new sessions, lists 
 
 ## Hooks and nudges (MCP harnesses)
 
-A harness without an adapter gets wakes through its hooks: `open-artifacts hook <event> --harness <name>`, with the
+A harness without an adapter gets wakes through its hooks: `open-handoff hook <event> --harness <name>`, with the
 events `SessionStart`, `UserPromptSubmit` and `Stop` mapped by the profile's `hookDialect`. `Stop` keeps the turn going
 when messages arrived while it ran. Kimi Work keeps a turn going once: it ignores what a `Stop` answers when its input
 says `stop_hook_active: true`, so in the `kimi` dialect that `Stop` takes nothing, and the messages wait for the
@@ -515,7 +515,7 @@ waits the same way, and ends the turn when nothing does. Trae reads the same dia
 
 When the harness cannot run a hook in an idle session, the profile may give a `nudge`: a program and its arguments, with
 `${session}` and `${text}` filled in, run without a shell. The daemon reads `nudge` only from a profile file that ships
-with Open Artifacts or that the person added, never from what an adapter reports. On Windows a nudge runs only an `.exe`:
+with Open Handoff or that the person added, never from what an adapter reports. On Windows a nudge runs only an `.exe`:
 a `.cmd` or `.bat` is skipped and logged, because Node runs those only through a shell ([limits](limits.md)).
 A profile with `"wakesIdle": false` says nothing can start a turn in an idle session: messages wait for the person's next
 turn.
@@ -523,12 +523,12 @@ turn.
 An app that has hooks, no adapter and no `nudge`, and whose profile leaves `wakesIdle` out (Claude Code), starts a turn
 only through something the session runs itself, so the daemon looks at each session (`TypeApiPresence.wakesIdle`). It is
 woken while a turn runs (which takes the messages as it ends), while its background hook waits (`session.idle`), and
-while its `open-artifacts watch`, its `mcp --channel` or its MCP events stream is open. Otherwise the artifact's page
+while its `open-handoff watch`, its `mcp --channel` or its MCP events stream is open. Otherwise the artifact's page
 says that the agent is not listening and asks the person to send it a message; open pages follow each change. To the
 owner it also offers the ways to go on: **Open its session** (where the profile has
 [`openSession`](../spec/profile.md#opensession)), and **Hand to another session**. Whatever they write in the session
 starts a turn, which has the waiting comments.
-A monitor of your own that reads the event stream says whose it is: `GET /api/open-artifacts.events?monitor=<harness>`
+A monitor of your own that reads the event stream says whose it is: `GET /api/open-handoff.events?monitor=<harness>`
 with `&session=<id>`, or, when it does not know the id, `&pids=<pid>,<pid>` (its ancestors) and `&workspace=<folder>`.
 
 With no adapter, the hooks are also how the daemon knows the session is there, and what the artifact's page shows of
@@ -536,7 +536,7 @@ it (`ArtifactView.owner`, `TypeApiPresence.presence`). From `UserPromptSubmit` u
 most 15 minutes when `Stop` never comes), and the artifacts its turn works on show the agent at work. Between turns, a
 session of an app that has hooks and no `nudge` (WorkBuddy, Cursor, Claude Code…) is idle for as long as one of its
 hooks ran within the time after which another session may take its artifacts over (two hours,
-`OPEN_ARTIFACTS_OWNER_GONE_MS`), and offline after that or before any hook ran: hooks run only when turns start and
+`OPEN_HANDOFF_OWNER_GONE_MS`), and offline after that or before any hook ran: hooks run only when turns start and
 end, so nothing tells the daemon when such an app is closed. For an app with a `nudge`, whether the nudge can run says
 it instead. A session an adapter attached is offline once that adapter goes away, whatever its hooks said.
 
@@ -558,14 +558,14 @@ an artifact no session owns ([above](#starting-a-new-session)), with that first 
 lists its own models (a call to its local server), and a `session` path reads the new
 session's id from the JSON the command prints, so that session owns the artifact at once; without one the session
 adopts the artifact as its first message says. Like `nudge`, `start` is read only from a profile file that ships with
-Open Artifacts or that the person added, runs without a shell, and on Windows runs only an `.exe`. The app is offered
+Open Handoff or that the person added, runs without a shell, and on Windows runs only an `.exe`. The app is offered
 only while its program is found and, when the command needs a file the running app writes, while the app is running.
 Antigravity's profile ships one ([profile reference](../spec/profile.md#start)).
 
 ## Polling adapters
 
-An adapter that cannot hold a WebSocket can long-poll over HTTP: `POST /api/open-artifacts.session.attach`, then
-`session.wait` in a loop, with `Authorization: Bearer <token>` and `X-Open-Artifacts-Harness: <name>`. A poll is held up
+An adapter that cannot hold a WebSocket can long-poll over HTTP: `POST /api/open-handoff.session.attach`, then
+`session.wait` in a loop, with `Authorization: Bearer <token>` and `X-Open-Handoff-Harness: <name>`. A poll is held up
 to 60 seconds (25 by default, `timeoutMs`). A polling adapter that has not come back for 20 seconds counts as disconnected. Polling adapters get no
 events ([Harness API](../spec/harness-api.md#http-polling)).
 
@@ -576,5 +576,5 @@ events ([Harness API](../spec/harness-api.md#http-polling)).
   `{ status }` or `{ status, session }` ([testing](testing.md)); `await fake.startSession({ text: 'Make a deck' })`
   returns what your `startSession` answered, as `{ started, session? }`, and `await fake.sessionModels()` what your
   `sessionModels` answered.
-- `GET /api/open-artifacts.harnesses` (with the token) lists adapters and sessions; `open-artifacts doctor --harness <name>`
+- `GET /api/open-handoff.harnesses` (with the token) lists adapters and sessions; `open-handoff doctor --harness <name>`
   says whether your adapter is connected.

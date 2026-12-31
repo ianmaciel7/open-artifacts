@@ -33,12 +33,12 @@ export async function printStage(browser) {
   const server = http.createServer((req, res) => {
     const { pathname } = new URL(req.url, origin);
     const reply = (type, body) => res.writeHead(200, { 'content-type': `${type}; charset=utf-8`, 'cache-control': 'no-store' }).end(body);
-    const script = pathname.match(/^\/_runtime\/open-artifacts-(page|print)\.js$/)?.[1];
+    const script = pathname.match(/^\/_runtime\/open-handoff-(page|print)\.js$/)?.[1];
     if (script) return reply('text/javascript', fs.readFileSync(path.join(CLIENT, `${script}.js`)));
     if (pathname === '/') return reply('text/html', stage);
     const { html, before } = pages[Number(pathname.match(/^\/page\/(\d+)$/)?.[1])] ?? {};
     if (html === undefined) return res.writeHead(404).end();
-    const boot = `${before ? `<script>${before}</script>` : ''}<script>window.__OPEN_ARTIFACTS_FRAME=${JSON.stringify({ shellOrigin: origin })}</script><script src="/_runtime/open-artifacts-page.js"></script>`;
+    const boot = `${before ? `<script>${before}</script>` : ''}<script>window.__OPEN_HANDOFF_FRAME=${JSON.stringify({ shellOrigin: origin })}</script><script src="/_runtime/open-handoff-page.js"></script>`;
     return reply('text/html', html.replace(/<!doctype html>/i, doctype => doctype + boot));
   });
   await new Promise((resolve, reject) => server.once('error', reject).listen(0, '127.0.0.1', resolve));

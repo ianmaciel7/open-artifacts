@@ -28,7 +28,7 @@ describe('whiteboard room and shared pages', { skip: skipFor('whiteboard') || br
   let browser, runner;
   before(async () => {
     const { dir } = install(typePath('whiteboard'));
-    runner = cli(dir, { HOME: tmpDir('wb-room-home'), OPEN_ARTIFACTS_TYPE_SERVER_HOME: tmpDir('wb-room-state') });
+    runner = cli(dir, { HOME: tmpDir('wb-room-home'), OPEN_HANDOFF_TYPE_SERVER_HOME: tmpDir('wb-room-state') });
     browser = await launch({ width: 1200, height: 800 });
     await browser.downloadsTo(tmpDir('wb-room-download'));
   });
@@ -42,7 +42,7 @@ describe('whiteboard room and shared pages', { skip: skipFor('whiteboard') || br
     mount(root, items, extras);
     const { url } = await runner.json(['open', root, '--type', 'whiteboard', '--json']);
     const address = new URL(url);
-    address.searchParams.set('open_artifacts_bench', '1');
+    address.searchParams.set('open_handoff_bench', '1');
     const pages = new Set();
     t.after(async () => {
       for (const page of pages) await page.close();
@@ -131,7 +131,7 @@ describe('whiteboard room and shared pages', { skip: skipFor('whiteboard') || br
     assert.equal(await page.evaluate('window.noteStarts'), 0);
     await page.evaluate(`(async () => {
       window.receivedPause = false;
-      const db = await window.openartifacts.use('db');
+      const db = await window.openhandoff.use('db');
       db.onChange(({ changes }) => {
         if (changes['layout/paused']) window.receivedPause = true;
       });
@@ -220,7 +220,7 @@ describe('whiteboard room and shared pages', { skip: skipFor('whiteboard') || br
     </script>`;
     const { visit, root } = await board(t, {
       live: { type: 'html', x: 0, y: 0, w: 400, h: 260, html },
-      report: { type: 'link', x: 470, y: 0, title: 'Agenda', href: 'open-artifacts://artifact/art_1234567890' },
+      report: { type: 'link', x: 470, y: 0, title: 'Agenda', href: 'open-handoff://artifact/art_1234567890' },
     });
     const page = await visit('#wb-live .wb-html-frame', { beforeLoad: `
       window.inboxStarted = false;
@@ -238,7 +238,7 @@ describe('whiteboard room and shared pages', { skip: skipFor('whiteboard') || br
     assert.ok(await until(() => saved() === '{"ready":13}', 7000), 'the last save made it to disk');
     assert.equal(await page.evaluate('window.inboxStarted'), !blocked);
     const colored = await page.evaluate(`(async () => {
-      const encoded = await window.__openArtifactsWhiteboard.picture('png');
+      const encoded = await window.__openHandoffWhiteboard.picture('png');
       const result = new Image();
       result.src = 'data:image/png;base64,' + encoded;
       await result.decode();
@@ -269,8 +269,8 @@ describe('whiteboard room and shared pages', { skip: skipFor('whiteboard') || br
 
   it('fits an unscaled page and a tall part of another board, undoing each switch in one move', async () => {
     const env = {
-      OPEN_ARTIFACTS_HOME: tmpDir('wb-card-home'), OPEN_ARTIFACTS_USER_TYPES: tmpDir('wb-card-types'),
-      OPEN_ARTIFACTS_TYPE_SERVER_HOME: tmpDir('wb-card-server'), OPEN_ARTIFACTS_BROWSER: 'none',
+      OPEN_HANDOFF_HOME: tmpDir('wb-card-home'), OPEN_HANDOFF_USER_TYPES: tmpDir('wb-card-types'),
+      OPEN_HANDOFF_TYPE_SERVER_HOME: tmpDir('wb-card-server'), OPEN_HANDOFF_BROWSER: 'none',
     };
     const previous = Object.fromEntries(Object.keys(env).map(key => [key, process.env[key]]));
     Object.assign(process.env, env);
@@ -280,7 +280,7 @@ describe('whiteboard room and shared pages', { skip: skipFor('whiteboard') || br
       host = await startDaemon({ port: 0, idleMs: 0, quiet: true, browse: null, builtinTypesDir: path.dirname(typePath('whiteboard')) });
       const caller = { harness: 'e2e', session: 'room-card', workspace: tmpDir('wb-card-client') };
       const publish = async (type, title) => {
-        const entry = await host.tools.call('Artifact', { action: 'publish', type_url: 'open-artifacts://type/' + type, title, open: 'never' }, caller);
+        const entry = await host.tools.call('Artifact', { action: 'publish', type_url: 'open-handoff://type/' + type, title, open: 'never' }, caller);
         assert.equal(entry.error, undefined);
         return host.store.require(entry.url);
       };
@@ -288,7 +288,7 @@ describe('whiteboard room and shared pages', { skip: skipFor('whiteboard') || br
       fs.writeFileSync(path.join(page.root, 'index.html'), `<!doctype html><style>html,body{height:190px;margin:0}</style><body><main>Result</main></body>`);
       const canvas = await publish('whiteboard', 'Weekly meeting');
       mount(canvas.root, {
-        poll: { type: 'link', kind: 'slides', x: 0, y: 0, href: 'open-artifacts://artifact/' + page.id, title: 'Earlier label' },
+        poll: { type: 'link', kind: 'slides', x: 0, y: 0, href: 'open-handoff://artifact/' + page.id, title: 'Earlier label' },
       });
       const saved = () => JSON.parse(fs.readFileSync(path.join(canvas.root, 'db/elements/poll.json'))).preview;
       const label = selector('#wb-poll .al-title');
@@ -319,7 +319,7 @@ describe('whiteboard room and shared pages', { skip: skipFor('whiteboard') || br
       const poster = await publish('whiteboard', 'Poster');
       mount(poster.root, { strip: { type: 'shape', kind: 'rect', color: 'blue', x: 0, y: 0, w: 200, h: 900 } });
       const view = await publish('whiteboard', 'Poster detail');
-      mount(view.root, { poll: { type: 'link', x: 0, y: 0, href: 'open-artifacts://artifact/' + poster.id + '#element=strip' } });
+      mount(view.root, { poll: { type: 'link', x: 0, y: 0, href: 'open-handoff://artifact/' + poster.id + '#element=strip' } });
       const detail = () => JSON.parse(fs.readFileSync(path.join(view.root, 'db/elements/poll.json'))).preview;
       tab = await browser.load(host.origin + '/a/' + view.id, { ready: label });
       assert.ok(await wait(label + '?.textContent === "Poster"'));

@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { appendFileSync, mkdirSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import type { SessionInfo, SessionInfoName, SessionRef } from '@openartifactsai/protocol';
+import type { SessionInfo, SessionInfoName, SessionRef } from '@openhandoff/protocol';
 import { addUserProfile, harnessProfile, saveAdapterProfile, sessionInfoOf } from '../src/harness-profiles.ts';
 import { antigravitySubagent, effortLabel, latestLine, plainLine, readSessionInfo, SESSION_INFO_TTL_MS, SessionInfos, splitModelLabel } from '../src/session-info.ts';
 
@@ -28,7 +28,7 @@ test('session info: names and efforts as the person reads them', () => {
 });
 
 test('session info: the newest matching line, read backwards across chunks', () => {
-  const dir = tempDir('open-artifacts-latest-');
+  const dir = tempDir('open-handoff-latest-');
   const file = join(dir, 'log.jsonl');
   // The match is far from the end (more than one chunk of other lines after it), and a line is cut across chunks.
   writeFileSync(file, lines({ type: 'turn_context', payload: { model: 'old' } }, { type: 'turn_context', payload: { model: 'new' } }));
@@ -44,7 +44,7 @@ test('session info: the newest matching line, read backwards across chunks', () 
 });
 
 test('session info: Codex: the thread name, and the model and effort of its latest turn', async () => {
-  const codexHome = tempDir('open-artifacts-codex-');
+  const codexHome = tempDir('open-handoff-codex-');
   const day = join(codexHome, 'sessions', '2026', '12', '01');
   mkdirSync(day, { recursive: true });
   writeFileSync(join(codexHome, 'session_index.jsonl'), lines({ id: 'thread-a', thread_name: 'Old name' }, { id: 'thread-b', thread_name: 'Another' }, { id: 'thread-a', thread_name: 'Fix the login page' }));
@@ -66,7 +66,7 @@ test('session info: Codex: the thread name, and the model and effort of its late
 });
 
 test('session info: Claude Code: its title and the model and effort of its latest answer', async () => {
-  const home = tempDir('open-artifacts-claude-home-');
+  const home = tempDir('open-handoff-claude-home-');
   const project = join(home, '.claude', 'projects', '-work-my-app');
   mkdirSync(project, { recursive: true });
   writeFileSync(
@@ -88,7 +88,7 @@ test('session info: Claude Code: its title and the model and effort of its lates
 });
 
 test('session info: Antigravity: the title from the running app, the model as its picker names it', async () => {
-  const home = tempDir('open-artifacts-agy-home-');
+  const home = tempDir('open-handoff-agy-home-');
   const hub = join(home, '.gemini', 'antigravity', 'daemon');
   const logs = join(home, '.gemini', 'antigravity', 'brain', 'conv-1', '.system_generated', 'logs');
   mkdirSync(hub, { recursive: true });

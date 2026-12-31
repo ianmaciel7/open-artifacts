@@ -3,10 +3,10 @@
  * 4 corners) crop the frame, four zoom handles zoom the image, and keyboard navigation supports Tab across handles,
  * arrows to pan or nudge edges, +/- to zoom, Enter/Escape to finish and Undo to cancel, and Reset to restore the full image.
  */
-import { announce } from '@openartifactsai/editor-kit';
-import { Card, ChromeButton } from '@openartifactsai/editor-kit/react';
-import { isComposingKey } from '@openartifactsai/ui';
-import { uiFormat, uiText } from '@openartifactsai/ui/language';
+import { announce } from '@openhandoff/editor-kit';
+import { Card, ChromeButton } from '@openhandoff/editor-kit/react';
+import { isComposingKey } from '@openhandoff/ui';
+import { uiFormat, uiText } from '@openhandoff/ui/language';
 import { type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode, useEffect, useRef } from 'react';
 import { useEditor } from '../editor/format.ts';
 import { applyCrop, cancelCrop, findTarget, setCropRect } from './actions.ts';

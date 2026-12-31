@@ -9,8 +9,8 @@
  */
 
 import { create } from 'zustand';
-import type { TranslateStatus } from '@openartifactsai/protocol';
-import { errorToast } from '@openartifactsai/ui';
+import type { TranslateStatus } from '@openhandoff/protocol';
+import { errorToast } from '@openhandoff/ui';
 import { t } from '../lib/i18n.ts';
 import { viewerLanguage } from '../lib/language.ts';
 import {
@@ -98,7 +98,7 @@ export function startProbing(hasPage: () => boolean): () => void {
   const timer = setInterval(() => {
     if (!hasPage() || probes >= PROBES) return;
     probes++;
-    toPage({ openArtifacts: 'translate', action: 'probe', target: viewerLanguage() });
+    toPage({ openHandoff: 'translate', action: 'probe', target: viewerLanguage() });
   }, PROBE_EVERY_MS);
   return () => clearInterval(timer);
 }
@@ -146,7 +146,7 @@ export function onTranslateText(id: unknown, texts: unknown): void {
   if (typeof id !== 'number' || !Number.isFinite(id)) return;
   const gen = pageGen;
   const answer = (fields: { texts?: string[]; error?: string }): void => {
-    if (gen === pageGen) toPage({ openArtifacts: 'translate_text_r', id, ...fields });
+    if (gen === pageGen) toPage({ openHandoff: 'translate_text_r', id, ...fields });
   };
   const translator = held && held.gen === gen ? held : null;
   if (!translator) return answer({ error: 'no-engine' });
@@ -216,7 +216,7 @@ export async function translatePage(): Promise<void> {
   ended({ phase: 'translating', retry: false });
   const api = (globalThis as { Translator?: TranslatorApi }).Translator;
   if (!api || !lang) {
-    toPage({ openArtifacts: 'translate', action: 'translate', target });
+    toPage({ openHandoff: 'translate', action: 'translate', target });
     return;
   }
   const attempt = ++tries;
@@ -232,7 +232,7 @@ export async function translatePage(): Promise<void> {
   }
   if ('ready' in made) {
     hold(made.ready);
-    toPage({ openArtifacts: 'translate', action: 'translate', target, engineHost: true });
+    toPage({ openHandoff: 'translate', action: 'translate', target, engineHost: true });
     return;
   }
   started = false;
@@ -244,5 +244,5 @@ export async function translatePage(): Promise<void> {
 
 /** Show original. */
 export function showOriginal(): void {
-  toPage({ openArtifacts: 'translate', action: 'revert', target: viewerLanguage() });
+  toPage({ openHandoff: 'translate', action: 'revert', target: viewerLanguage() });
 }

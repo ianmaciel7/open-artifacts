@@ -5,7 +5,7 @@
  */
 
 import { create } from 'zustand';
-import { FILM_SCRIPT_PATH, NEW_TITLE, SCENES_MODULE, blankFilm, newBlankSceneId, sceneModuleName, BLANK_BASE_CSS_MODULE } from '@openartifactsai/motion-core';
+import { FILM_SCRIPT_PATH, NEW_TITLE, SCENES_MODULE, blankFilm, newBlankSceneId, sceneModuleName, BLANK_BASE_CSS_MODULE } from '@openhandoff/motion-core';
 import { filmFor } from '../clips/add-video.ts';
 import { changesSince, moduleDocuments, pushChangeStep } from '../clips/edits.ts';
 import { useComments } from '../comments/comments.ts';

@@ -1,4 +1,4 @@
-import type { Border, BorderStyle, SheetId } from '@openartifactsai/sheets-core';
+import type { Border, BorderStyle, SheetId } from '@openhandoff/sheets-core';
 import type { BorderSide, WholeCellFormat } from '../model/cell-format.ts';
 import type { WorkbookReads } from '../model/workbook.ts';
 import type { CellArea, CellPosition } from '../selection/model.ts';

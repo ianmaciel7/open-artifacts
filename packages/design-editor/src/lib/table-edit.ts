@@ -7,7 +7,7 @@
  */
 
 import { uiText } from '../i18n/locale.ts';
-import { attributeValue, elementChildren, isColumnTag, parseTemplate, styleMap, type HtmlElement, type HtmlNode, type TemplateModel } from '@openartifactsai/dc';
+import { attributeValue, elementChildren, isColumnTag, parseTemplate, styleMap, type HtmlElement, type HtmlNode, type TemplateModel } from '@openhandoff/dc';
 
 export type TableCommand =
   | 'row-above' | 'row-below' | 'row-delete' | 'col-left' | 'col-right' | 'col-delete' | 'add-row' | 'add-col'

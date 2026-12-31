@@ -1,5 +1,5 @@
-import type { SettingsSectionEntry } from '@openartifactsai/library-page';
-import type { SitesView } from '@openartifactsai/protocol';
+import type { SettingsSectionEntry } from '@openhandoff/library-page';
+import type { SitesView } from '@openhandoff/protocol';
 import { updatesWithApp, type AppUpdateView } from '../../src/app-update.ts';
 import type { ServerArguments, ServerResults, SettingsSnapshot } from '../../src/contracts.ts';
 import { errorInfo } from '../../src/errors.ts';
@@ -14,8 +14,8 @@ import type { WordsProps } from './types.ts';
 // updates: one group where this app updates itself and the runtime with it, else the runtime's and the app's) and Advanced (the profile folder, the
 // versions). The sites are the shared Settings → Sharing; the service panel and the update window stay dialogs:
 // buttons here open them.
-import { SettingsButton, SettingsGroup, SettingsNote, SettingsRow, SettingsSegmented, SettingsSelect, SettingsSwitch } from '@openartifactsai/library-page';
-import { siteHost } from '@openartifactsai/library-page/settings';
+import { SettingsButton, SettingsGroup, SettingsNote, SettingsRow, SettingsSegmented, SettingsSelect, SettingsSwitch } from '@openhandoff/library-page';
+import { siteHost } from '@openhandoff/library-page/settings';
 import { useEffect, useState } from 'react';
 import { AppUpdateSettings } from './AppUpdate.tsx';
 import { AdvancedIcon, FolderIcon, GeneralIcon, ServiceIcon } from './icons.tsx';

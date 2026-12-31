@@ -34,7 +34,7 @@ import type { CellId, WorkbookReads } from '../model/workbook.ts';
 import type { CellFormatChoice } from '../i18n/change-labels.ts';
 import type { LocalizedDropdownPreset, NamedDropdownPreset } from '../i18n/chip-labels.ts';
 import type { ListKind } from '../editor/text-looks.ts';
-import type { CellFormat } from '@openartifactsai/sheets-core';
+import type { CellFormat } from '@openhandoff/sheets-core';
 import type { NumberFormatOrControlChoice } from './number-format-choices.ts';
 import type { DecimalPlaceChange } from './decimal-places.ts';
 import type { RoundedFormatPair } from './toolbar-choices.ts';

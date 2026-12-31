@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'node:test';
-import { isFlatSlideHtml, parseDeckIndex, type Slide, type SlideNode, type TextNode } from '@openartifactsai/slides-core';
+import { isFlatSlideHtml, parseDeckIndex, type Slide, type SlideNode, type TextNode } from '@openhandoff/slides-core';
 import { configureDeck, isDirty, saveBatch, savedSlideFiles, useDeck } from '../src/state/deck.ts';
 
 /* A deck without a `format` key, whose slides are each read the way they are written. */

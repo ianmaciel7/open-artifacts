@@ -1,5 +1,5 @@
 /**
- * `open-artifacts config`: one place to read and set the settings that are plain values, in each of the three places
+ * `open-handoff config`: one place to read and set the settings that are plain values, in each of the three places
  * they are kept: the person's settings file, a project's own settings file, and the person's entry for one project.
  *
  * Settings with a command of their own (trusting a project, the default site, the runtime policy…) stay with it:
@@ -14,7 +14,7 @@ import {
   DEFAULT_SHARE_ENDPOINT,
   LOCAL_SITE,
   OFFICIAL_SITE,
-  OpenArtifactsError,
+  OpenHandoffError,
   SITE_NAME,
   sharingOf,
   siteNameFor,
@@ -32,7 +32,7 @@ import {
   type ConfigScope,
   type ConfigSetRequest,
   type ConfigSetResponse,
-} from '@openartifactsai/protocol';
+} from '@openhandoff/protocol';
 import { defaultKeyStorage } from './key-keeper.ts';
 import { files, readJson, samePath, writeJson } from './paths.ts';
 import { projectMatcher, projectOf, projectPath } from './project.ts';
@@ -43,7 +43,7 @@ import { checkShareEndpoint } from './web-share-client.ts';
 
 const isObject = (value: unknown): value is Record<string, unknown> => !!value && typeof value === 'object' && !Array.isArray(value);
 
-const bad = (message: string, fix?: string): OpenArtifactsError => new OpenArtifactsError('invalid_argument', message, fix ? { fix } : undefined);
+const bad = (message: string, fix?: string): OpenHandoffError => new OpenHandoffError('invalid_argument', message, fix ? { fix } : undefined);
 
 /** The keys `config set` sets, each with what its value must be. `project`: a project may set it too. */
 const KEYS: Record<string, { project: boolean; parse(value: string, scope: ConfigScope): unknown }> = {
@@ -114,7 +114,7 @@ const KEYS: Record<string, { project: boolean; parse(value: string, scope: Confi
     parse: (value) => {
       const name = value.trim();
       if (name.toLowerCase() === LOCAL_SITE) fail('sharing.defaultSite is a site on the web, not this network.');
-      return SITE_NAME.test(name) ? name : fail('sharing.defaultSite is the name of a site (open-artifacts site list shows them).');
+      return SITE_NAME.test(name) ? name : fail('sharing.defaultSite is the name of a site (open-handoff site list shows them).');
     },
   },
   'sharing.autoShare': {
@@ -231,13 +231,13 @@ function setSaved(saved: Record<string, unknown>, key: string, value: unknown): 
 
 /** Settings another command sets (it checks or confirms what a value alone cannot). */
 const ELSEWHERE: Record<string, string> = {
-  trustedProjects: 'open-artifacts types trust | untrust',
-  disabledTypes: 'open-artifacts types enable | disable',
-  cloud: 'open-artifacts remote default | auto',
-  remotes: 'open-artifacts remote add | remove',
-  runtime: 'open-artifacts runtime policy | pin',
-  projects: 'open-artifacts config set <key> <value> --local, in the project',
-  openInDesktop: "the Open Artifacts Desktop app's settings",
+  trustedProjects: 'open-handoff types trust | untrust',
+  disabledTypes: 'open-handoff types enable | disable',
+  cloud: 'open-handoff remote default | auto',
+  remotes: 'open-handoff remote add | remove',
+  runtime: 'open-handoff runtime policy | pin',
+  projects: 'open-handoff config set <key> <value> --local, in the project',
+  openInDesktop: "the Open Handoff Desktop app's settings",
 };
 
 function fail(message: string): never {
@@ -337,16 +337,16 @@ export function configList(workspace: string | null, harness: string | null, har
   const values: ConfigListResponse['values'] = {
     homeWorkspace: {
       value: settings.homeWorkspace,
-      source: typeof saved.homeWorkspace === 'string' ? 'user' : process.env.OPEN_ARTIFACTS_HOME_WORKSPACE ? 'environment' : 'default',
+      source: typeof saved.homeWorkspace === 'string' ? 'user' : process.env.OPEN_HANDOFF_HOME_WORKSPACE ? 'environment' : 'default',
     },
     agentAccess: { value: settings.agentAccess, source: from('agentAccess') },
     keyStorage: { value: settings.keyStorage ?? defaultKeyStorage(), source: settings.keyStorage ? 'user' : 'default' },
     language: { value: settings.language ?? 'browser', source: from('language') },
     // What the person chose. Whether anything is sent also needs the notice, and the environment can say no:
-    // `open-artifacts statistics` tells.
+    // `open-handoff statistics` tells.
     statistics: { value: settings.statistics !== false, source: from('statistics') },
     templateAttribution: { value: settings.templateAttribution !== false, source: from('templateAttribution') },
-    serverPort: { value: settings.serverPort, source: process.env.OPEN_ARTIFACTS_PORT ? 'environment' : from('serverPort') },
+    serverPort: { value: settings.serverPort, source: process.env.OPEN_HANDOFF_PORT ? 'environment' : from('serverPort') },
     'share.endpoint': { value: snapshotEndpoint, source: endpointSet ? 'user' : 'default' },
     'share.enabled': { value: sharing.enabled, source: enabledSet ? 'user' : 'default' },
     'sharing.enabled': { value: sharing.enabled, source: enabledSet ? 'user' : 'default' },

@@ -58,7 +58,7 @@ describe('a grid pasted into a table cell', () => {
   });
 
   it('takes the formula guards off a grid this app copied', () => {
-    assert.deepEqual(pastedCellRows("'=1\tb\nc\td", '<table data-open-artifacts-x></table>', true), [['=1', 'b'], ['c', 'd']]);
+    assert.deepEqual(pastedCellRows("'=1\tb\nc\td", '<table data-open-handoff-x></table>', true), [['=1', 'b'], ['c', 'd']]);
   });
 
   it('drops the empty cells a copy from Apple’s apps has at the ends of a column', () => {

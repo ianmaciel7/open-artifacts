@@ -10,7 +10,7 @@
  */
 
 import { uiText } from '../i18n/locale.ts';
-import { DEFAULT_IMAGE_CROP, centerUncroppedImageAxes, imageCropsEqual, svgToBase64DataUrl, UNREADABLE_DRAWING_SVG, type Board, type BoardElement, type ElementId, type ImageCrop, type ImageElement } from '@openartifactsai/whiteboard-core';
+import { DEFAULT_IMAGE_CROP, centerUncroppedImageAxes, imageCropsEqual, svgToBase64DataUrl, UNREADABLE_DRAWING_SVG, type Board, type BoardElement, type ElementId, type ImageCrop, type ImageElement } from '@openhandoff/whiteboard-core';
 
 /** Said when cropping stops because someone else changed the picture. */
 export const MISSING_CROP_IMAGE = uiText('This image isn\u2019t showing, so there is nothing to crop.');

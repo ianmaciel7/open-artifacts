@@ -9,7 +9,7 @@ import { createServer, type Server } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, beforeEach, describe, it } from 'node:test';
-import type { CommentThread } from '@openartifactsai/runtime/capabilities';
+import type { CommentThread } from '@openhandoff/runtime/capabilities';
 import { DbHost, type DbGuest, toHttpError } from '../src/db-host.ts';
 import { HttpError } from '../src/http.ts';
 import { POSTED_MAX, PostedComments } from '../src/posted-comments.ts';

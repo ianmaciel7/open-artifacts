@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactElement } from 'react';
-import { announce } from '@openartifactsai/editor-kit';
-import { isComposingKey } from '@openartifactsai/ui';
-import { PHOTO_DESC_MAX, SCENES_MODULE, cleanPhotoDesc, isPhotoSceneId, mediaSceneDesc, photoSceneDesc, withPhotoSceneDesc } from '@openartifactsai/motion-core';
+import { announce } from '@openhandoff/editor-kit';
+import { isComposingKey } from '@openhandoff/ui';
+import { PHOTO_DESC_MAX, SCENES_MODULE, cleanPhotoDesc, isPhotoSceneId, mediaSceneDesc, photoSceneDesc, withPhotoSceneDesc } from '@openhandoff/motion-core';
 import { filmSource } from '../host/live-film.ts';
 import { FoldSection } from '../panels/FoldSection.tsx';
 import { useWorking } from '../stores/working.ts';

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { compileSlide, nodeAt, readSteps, type BoxNode, type ConnectorNode, type DiagramSetting, type NodePath, type Slide } from '@openartifactsai/slides-core';
+import { compileSlide, nodeAt, readSteps, type BoxNode, type ConnectorNode, type DiagramSetting, type NodePath, type Slide } from '@openhandoff/slides-core';
 import { diagramAt, diagramSetting, stepChoices, stepSaidAt, withoutStepAt, type DiagramSpot } from '../src/lib/diagram-steps.ts';
 
 const slideOf = (html: string): Slide => compileSlide(`<section id="s">${html}</section>`, { id: 's' }).slide;

@@ -1,5 +1,5 @@
 /** How a connector is stroked, as the panel offers it. */
-import type { ConnectorNode } from '@openartifactsai/slides-core';
+import type { ConnectorNode } from '@openhandoff/slides-core';
 
 export type LineStyle = 'solid' | 'dashed' | 'dotted';
 

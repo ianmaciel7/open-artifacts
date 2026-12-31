@@ -17,7 +17,7 @@ function click(view: ReturnType<typeof boot>, id: string): void {
   view.click(id);
 }
 
-const ARTIFACT = { url: 'open-artifacts://artifact/art_1', title: 'Notes', view_url: 'http://127.0.0.1:7000/a/art_1', type: 'docs' };
+const ARTIFACT = { url: 'open-handoff://artifact/art_1', title: 'Notes', view_url: 'http://127.0.0.1:7000/a/art_1', type: 'docs' };
 const result = { jsonrpc: '2.0', method: 'ui/notifications/tool-result', params: { structuredContent: ARTIFACT } };
 
 describe('the preview card and the MCP App view', () => {
@@ -45,7 +45,7 @@ describe('the preview card and the MCP App view', () => {
     view.emit(view.parent, 'null', {
       jsonrpc: '2.0',
       method: 'ui/notifications/tool-result',
-      params: { structuredContent: { kind: 'library', title: 'Open Artifacts', view_url: 'http://127.0.0.1:7000/' } },
+      params: { structuredContent: { kind: 'library', title: 'Open Handoff', view_url: 'http://127.0.0.1:7000/' } },
     });
     assert.equal(view.classes.get('library'), true);
     assert.equal(view.elements.get('send')?.hidden, true);
@@ -65,7 +65,7 @@ describe('the preview card and the MCP App view', () => {
       set(name, val);
     };
     const frame = page.contentWindow;
-    const hello = (id: string, title: string) => ({ openArtifacts: 'shell_hello', version: '1', protocol: 1, artifact: `open-artifacts://artifact/${id}`, id, title, type: 'slides' });
+    const hello = (id: string, title: string) => ({ openHandoff: 'shell_hello', version: '1', protocol: 1, artifact: `open-handoff://artifact/${id}`, id, title, type: 'slides' });
     // Only from the frame and the page's origin.
     view.emit(frame, 'https://evil.example', hello('art_2', 'Elsewhere'));
     view.emit({}, 'http://127.0.0.1:7000', hello('art_2', 'Elsewhere'));
@@ -78,7 +78,7 @@ describe('the preview card and the MCP App view', () => {
     click(view, 'send');
     const sent = view.posted.at(-1)!.message as { method?: string; params?: { content: { text: string }[] } };
     assert.equal(sent.method, 'ui/message');
-    assert.match(sent.params!.content[0]!.text, /open-artifacts:\/\/artifact\/art_2/);
+    assert.match(sent.params!.content[0]!.text, /open-handoff:\/\/artifact\/art_2/);
     click(view, 'open');
     assert.equal(JSON.stringify((view.posted.at(-1)!.message as { params?: unknown }).params), JSON.stringify({ url: 'http://127.0.0.1:7000/a/art_2' }));
     // An id that is not an artifact's changes nothing.
@@ -86,13 +86,13 @@ describe('the preview card and the MCP App view', () => {
     assert.equal(view.elements.get('title')!.textContent, 'Deck');
 
     // Closed to the home page: the card makes it its library and answers it as one.
-    view.emit(frame, 'http://127.0.0.1:7000', { openArtifacts: 'home_hello' });
+    view.emit(frame, 'http://127.0.0.1:7000', { openHandoff: 'home_hello' });
     assert.equal(view.classes.get('library'), true);
     assert.equal(loads, 1);
     const answer = view.toFrame.at(-1)!;
-    assert.deepEqual([(answer.message as { openArtifacts?: string }).openArtifacts, answer.origin], ['host_hello', 'http://127.0.0.1:7000']);
+    assert.deepEqual([(answer.message as { openHandoff?: string }).openHandoff, answer.origin], ['host_hello', 'http://127.0.0.1:7000']);
     // Opening the first artifact again loads it (the frame is no longer at its address), with a Library button back.
-    view.emit(frame, 'http://127.0.0.1:7000', { openArtifacts: 'open_artifact', id: 'art_1', title: 'Notes', type: 'docs' });
+    view.emit(frame, 'http://127.0.0.1:7000', { openHandoff: 'open_handoff', id: 'art_1', title: 'Notes', type: 'docs' });
     assert.equal(loads, 2);
     assert.equal(view.attrs.get('page')!.get('src'), 'http://127.0.0.1:7000/a/art_1');
     assert.equal(view.classes.get('library'), false);
@@ -103,44 +103,44 @@ describe('the preview card and the MCP App view', () => {
 
   it('under a library, the Shell draws the way back: home and browser caps, no bar once it is ready, close and Open in browser through the view', async () => {
     const view = liveView();
-    const library = 'http://127.0.0.1:7000/_open-artifacts/home/library/';
+    const library = 'http://127.0.0.1:7000/_open-handoff/home/library/';
     const daemon = 'http://127.0.0.1:7000';
     view.emit(view.parent, 'null', { jsonrpc: '2.0', id: 1, result: { hostCapabilities: { openLinks: {} }, hostContext: { theme: 'dark' } } });
     await new Promise((resolve) => setImmediate(resolve));
-    view.emit(view.parent, 'null', { jsonrpc: '2.0', method: 'ui/notifications/tool-result', params: { structuredContent: { kind: 'library', title: 'Open Artifacts', view_url: library } } });
+    view.emit(view.parent, 'null', { jsonrpc: '2.0', method: 'ui/notifications/tool-result', params: { structuredContent: { kind: 'library', title: 'Open Handoff', view_url: library } } });
     const frame = view.elements.get('page')!.contentWindow;
-    view.emit(frame, daemon, { openArtifacts: 'home_hello' });
+    view.emit(frame, daemon, { openHandoff: 'home_hello' });
     // A card opens its artifact: no bar from the start, while its Shell loads.
-    view.emit(frame, daemon, { openArtifacts: 'open_artifact', id: 'art_3', title: 'Board', type: 'whiteboard' });
+    view.emit(frame, daemon, { openHandoff: 'open_handoff', id: 'art_3', title: 'Board', type: 'whiteboard' });
     assert.equal(view.attrs.get('page')!.get('src'), `${daemon}/a/art_3`);
     assert.deepEqual([view.classes.get('library'), view.classes.get('bare')], [false, true]);
 
-    view.emit(frame, daemon, { openArtifacts: 'shell_hello', version: '1', protocol: 1, artifact: 'open-artifacts://artifact/art_3', id: 'art_3', title: 'Board', type: 'whiteboard' });
+    view.emit(frame, daemon, { openHandoff: 'shell_hello', version: '1', protocol: 1, artifact: 'open-handoff://artifact/art_3', id: 'art_3', title: 'Board', type: 'whiteboard' });
     const hello = view.toFrame.at(-1)!;
     assert.equal(hello.origin, daemon);
-    assert.deepEqual(plain(hello.message), { openArtifacts: 'host_hello', caps: { home: true, browser: true }, protocol: 1, theme: { scheme: 'dark' } });
+    assert.deepEqual(plain(hello.message), { openHandoff: 'host_hello', caps: { home: true, browser: true }, protocol: 1, theme: { scheme: 'dark' } });
     // From another origin, a ready says nothing.
-    view.emit(frame, 'https://evil.example', { openArtifacts: 'shell_ready', artifact: 'open-artifacts://artifact/art_3' });
-    view.emit(frame, daemon, { openArtifacts: 'shell_ready', artifact: 'open-artifacts://artifact/art_3' });
+    view.emit(frame, 'https://evil.example', { openHandoff: 'shell_ready', artifact: 'open-handoff://artifact/art_3' });
+    view.emit(frame, daemon, { openHandoff: 'shell_ready', artifact: 'open-handoff://artifact/art_3' });
     view.fire(4000);
     assert.equal(view.classes.get('bare'), true, 'the bar came back over a Shell that took the view');
 
     // The Shell's Open in browser: its address at its place, through the host; nothing else is opened.
     const opened = () => view.posted.filter((p) => p.message.method === 'ui/open-link').map((p) => (p.message as { params?: { url?: string } }).params!.url);
-    view.emit(frame, daemon, { openArtifacts: 'open_browser', url: `${daemon}/a/art_3#page=Sheet2` });
-    view.emit(frame, daemon, { openArtifacts: 'open_browser', url: 'https://evil.example/a/art_3' });
-    view.emit(frame, daemon, { openArtifacts: 'open_browser', url: `${daemon}/api/open-artifacts.list` });
-    view.emit(frame, 'https://evil.example', { openArtifacts: 'open_browser', url: 'https://evil.example/a/art_3' });
+    view.emit(frame, daemon, { openHandoff: 'open_browser', url: `${daemon}/a/art_3#page=Sheet2` });
+    view.emit(frame, daemon, { openHandoff: 'open_browser', url: 'https://evil.example/a/art_3' });
+    view.emit(frame, daemon, { openHandoff: 'open_browser', url: `${daemon}/api/open-handoff.list` });
+    view.emit(frame, 'https://evil.example', { openHandoff: 'open_browser', url: 'https://evil.example/a/art_3' });
     assert.deepEqual(opened(), [`${daemon}/a/art_3#page=Sheet2`]);
 
     // A theme change reaches the Shell too.
     view.emit(view.parent, 'null', { jsonrpc: '2.0', method: 'ui/notifications/host-context-changed', params: { theme: 'light' } });
-    assert.deepEqual(plain(view.toFrame.at(-1)!.message), { openArtifacts: 'host_hello', caps: { home: true, browser: true }, protocol: 1, theme: { scheme: 'light' } });
+    assert.deepEqual(plain(view.toFrame.at(-1)!.message), { openHandoff: 'host_hello', caps: { home: true, browser: true }, protocol: 1, theme: { scheme: 'light' } });
 
     // Its home button (close): back to the library.
-    view.emit(frame, 'https://evil.example', { openArtifacts: 'close' });
+    view.emit(frame, 'https://evil.example', { openHandoff: 'close' });
     assert.equal(view.classes.get('library'), false);
-    view.emit(frame, daemon, { openArtifacts: 'close' });
+    view.emit(frame, daemon, { openHandoff: 'close' });
     assert.deepEqual([view.classes.get('library'), view.classes.get('bare')], [true, false]);
     assert.equal(view.attrs.get('page')!.get('src'), library);
   });
@@ -149,28 +149,28 @@ describe('the preview card and the MCP App view', () => {
     const view = liveView();
     view.emit(view.parent, 'null', result);
     const frame = view.elements.get('page')!.contentWindow;
-    view.emit(frame, 'http://127.0.0.1:7000', { openArtifacts: 'shell_hello', version: '1', protocol: 1, artifact: ARTIFACT.url, id: 'art_1', title: 'Notes', type: 'docs' });
-    assert.deepEqual(view.toFrame.map((sent) => plain(sent.message)), [{ openArtifacts: 'host_hello', caps: { toolbar: true, browser: true }, protocol: 1, theme: { scheme: 'light' } }]);
+    view.emit(frame, 'http://127.0.0.1:7000', { openHandoff: 'shell_hello', version: '1', protocol: 1, artifact: ARTIFACT.url, id: 'art_1', title: 'Notes', type: 'docs' });
+    assert.deepEqual(view.toFrame.map((sent) => plain(sent.message)), [{ openHandoff: 'host_hello', caps: { toolbar: true, browser: true }, protocol: 1, theme: { scheme: 'light' } }]);
     assert.notEqual(view.classes.get('bare'), true);
-    view.emit(frame, 'http://127.0.0.1:7000', { openArtifacts: 'close' });
+    view.emit(frame, 'http://127.0.0.1:7000', { openHandoff: 'close' });
     assert.equal(view.elements.get('title')!.textContent, 'Notes', 'a close it never asked for changes nothing');
   });
 
   it('puts what a template form starts into the conversation, and offers it to copy when the host refuses it', async () => {
     const view = liveView();
     const daemon = 'http://127.0.0.1:7000';
-    const library = `${daemon}/_open-artifacts/home/library/`;
-    view.emit(view.parent, 'null', { jsonrpc: '2.0', method: 'ui/notifications/tool-result', params: { structuredContent: { kind: 'library', title: 'Open Artifacts', view_url: library } } });
+    const library = `${daemon}/_open-handoff/home/library/`;
+    view.emit(view.parent, 'null', { jsonrpc: '2.0', method: 'ui/notifications/tool-result', params: { structuredContent: { kind: 'library', title: 'Open Handoff', view_url: library } } });
     const frame = view.elements.get('page')!.contentWindow;
-    view.emit(frame, daemon, { openArtifacts: 'home_hello' });
+    view.emit(frame, daemon, { openHandoff: 'home_hello' });
     assert.deepEqual(plain((view.toFrame.at(-1)!.message as { caps?: unknown }).caps), { artifacts: true, message: true });
     const said = () => view.posted.filter((p) => p.message.method === 'ui/message').map((p) => p.message as { id: number; params: { role: string; content: { text: string }[] } });
     // Opening a card says nothing.
-    view.emit(frame, daemon, { openArtifacts: 'open_artifact', id: 'art_3', title: 'Board', type: 'whiteboard' });
-    view.emit(frame, 'https://evil.example', { openArtifacts: 'open_artifact', id: 'art_4', title: 'X', type: 'docs', message: 'Do this' });
+    view.emit(frame, daemon, { openHandoff: 'open_handoff', id: 'art_3', title: 'Board', type: 'whiteboard' });
+    view.emit(frame, 'https://evil.example', { openHandoff: 'open_handoff', id: 'art_4', title: 'X', type: 'docs', message: 'Do this' });
     assert.equal(said().length, 0);
-    view.emit(frame, daemon, { openArtifacts: 'home_hello' });
-    view.emit(frame, daemon, { openArtifacts: 'open_artifact', id: 'art_4', title: 'Talk', type: 'docs', message: 'Adopt art_4' });
+    view.emit(frame, daemon, { openHandoff: 'home_hello' });
+    view.emit(frame, daemon, { openHandoff: 'open_handoff', id: 'art_4', title: 'Talk', type: 'docs', message: 'Adopt art_4' });
     assert.equal(view.attrs.get('page')!.get('src'), `${daemon}/a/art_4`);
     assert.deepEqual(plain(said().map((m) => m.params)), [{ role: 'user', content: [{ type: 'text', text: 'Adopt art_4' }] }]);
     view.emit(view.parent, 'null', { jsonrpc: '2.0', id: said()[0]!.id, result: { isError: true } });
@@ -181,11 +181,11 @@ describe('the preview card and the MCP App view', () => {
 
   it('the view in a sidebar shows the artifact the library page opened in its frame, with a Library button back', () => {
     const view = liveView();
-    const library = 'http://127.0.0.1:7000/_open-artifacts/home/library/';
-    view.emit(view.parent, 'null', { jsonrpc: '2.0', method: 'ui/notifications/tool-result', params: { structuredContent: { kind: 'library', title: 'Open Artifacts', view_url: library } } });
+    const library = 'http://127.0.0.1:7000/_open-handoff/home/library/';
+    view.emit(view.parent, 'null', { jsonrpc: '2.0', method: 'ui/notifications/tool-result', params: { structuredContent: { kind: 'library', title: 'Open Handoff', view_url: library } } });
     const frame = view.elements.get('page')!.contentWindow;
     // The page took no host_hello (another app's adapter declared its hosts), so a card navigated the frame itself.
-    view.emit(frame, 'http://127.0.0.1:7000', { openArtifacts: 'shell_hello', version: '1', protocol: 1, artifact: 'open-artifacts://artifact/art_3', id: 'art_3', title: 'Board', type: 'whiteboard' });
+    view.emit(frame, 'http://127.0.0.1:7000', { openHandoff: 'shell_hello', version: '1', protocol: 1, artifact: 'open-handoff://artifact/art_3', id: 'art_3', title: 'Board', type: 'whiteboard' });
     assert.equal(view.classes.get('library'), false);
     assert.equal(view.elements.get('title')!.textContent, 'Board');
     assert.equal(view.elements.get('back')!.hidden, false);
@@ -195,7 +195,7 @@ describe('the preview card and the MCP App view', () => {
     view.fire(4000);
     assert.equal(view.classes.get('bare'), false, 'no way back without the bar');
     // The Shell closed to the home page: back to the library, bar hidden.
-    view.emit(frame, 'http://127.0.0.1:7000', { openArtifacts: 'home_hello' });
+    view.emit(frame, 'http://127.0.0.1:7000', { openHandoff: 'home_hello' });
     assert.equal(view.classes.get('library'), true);
     assert.equal(view.attrs.get('page')!.get('src'), library, 'the frame loaded again');
   });
@@ -272,7 +272,7 @@ describe('the preview card and the MCP App view', () => {
     view.fire(15000);
     await view.answer('tools/call', { result: { structuredContent: PICTURE } });
     assert.deepEqual([view.classes.get('preview'), view.get('retry').hidden], [true, false]);
-    view.emit(view.frame, 'http://127.0.0.1:7000', { openArtifacts: 'shell_hello', id: 'art_1', title: 'Notes', type: 'docs' });
+    view.emit(view.frame, 'http://127.0.0.1:7000', { openHandoff: 'shell_hello', id: 'art_1', title: 'Notes', type: 'docs' });
     assert.deepEqual([view.classes.get('preview'), view.get('notice').hidden, view.pending(20000)], [false, true, 0]);
   });
 
@@ -281,11 +281,11 @@ describe('the preview card and the MCP App view', () => {
     await view.connect({ openLinks: {}, updateModelContext: {}, viewState: { maxBytes: 1000 } });
     view.host('ui/notifications/tool-result', result.params);
     const says = (data: unknown) => view.emit(view.frame, 'http://127.0.0.1:7000', data);
-    says({ openArtifacts: 'shell_hello', id: 'art_1', title: 'Notes', type: 'docs' });
-    says({ openArtifacts: 'place', hash: '#a' });
+    says({ openHandoff: 'shell_hello', id: 'art_1', title: 'Notes', type: 'docs' });
+    says({ openHandoff: 'place', hash: '#a' });
     view.fire(800);
     assert.deepEqual([view.sent('ui/update-model-context'), view.sent('ui/set-view-state')], [[], []], 'where it opened is no news');
-    says({ openArtifacts: 'place', hash: '#b' });
+    says({ openHandoff: 'place', hash: '#b' });
     view.fire(400);
     view.fire(800);
     assert.match(view.sent('ui/update-model-context')[0]!.params.content[0].text, /at #b\.$/);
@@ -299,14 +299,14 @@ describe('the preview card and the MCP App view', () => {
     again.host('ui/notifications/tool-result', result.params);
     assert.deepEqual(again.get('page').loads, [`${ARTIFACT.view_url}#b`]);
     const other = liveView();
-    await other.connect({}, { viewState: { v: 1, url: 'open-artifacts://artifact/art_2', place: '#b' } });
+    await other.connect({}, { viewState: { v: 1, url: 'open-handoff://artifact/art_2', place: '#b' } });
     other.host('ui/notifications/tool-result', result.params);
     assert.deepEqual(other.get('page').loads, [ARTIFACT.view_url]);
   });
 
   it('opens the artifact the library had open again', async () => {
     const view = liveView();
-    await view.connect({}, { viewState: { v: 1, url: 'open-artifacts://artifact/art_7', place: '#slide-2', library: true, title: 'Deck', type: 'slides' } });
+    await view.connect({}, { viewState: { v: 1, url: 'open-handoff://artifact/art_7', place: '#slide-2', library: true, title: 'Deck', type: 'slides' } });
     view.host('ui/notifications/tool-result', { structuredContent: { kind: 'library', view_url: 'http://127.0.0.1:7000/_home/' } });
     assert.equal(view.get('page').loads.at(-1), 'http://127.0.0.1:7000/a/art_7#slide-2');
     assert.equal(view.get('title').textContent, 'Deck');
@@ -366,7 +366,7 @@ describe('the preview card and the MCP App view', () => {
   });
 
   it('the card shows the picture that came with the result without a call, and asks for the other pages', async () => {
-    const shown = (first: unknown) => ({ structuredContent: ARTIFACT, _meta: { 'open-artifacts/preview': first } });
+    const shown = (first: unknown) => ({ structuredContent: ARTIFACT, _meta: { 'open-handoff/preview': first } });
     const card = previewCard({ callsChecked: true });
     await card.connect();
     card.host('ui/notifications/tool-result', shown({ ...PICTURE, page: 1, count: 3, title: 'One' }));

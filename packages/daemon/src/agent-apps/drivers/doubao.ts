@@ -2,13 +2,13 @@
  * Doubao Work (豆包工作): it takes a plugin as a personal plugin of the person's Doubao account, uploaded either by hand
  * as a ZIP (插件 · 技能 → 插件 → + 添加 → 上传插件) or with Doubao's Dev CLI, `dbx` (npm `@doubao-dev/cli`).
  *
- * By hand: `agents prepare` writes the ZIP to upload, `<home>/agent-plugins/doubao/open-artifacts-doubao.zip`, with
+ * By hand: `agents prepare` writes the ZIP to upload, `<home>/agent-plugins/doubao/open-handoff-doubao.zip`, with
  * `writeDoubaoZip` from the plugin this runtime carries (`vendor/agent-plugins/doubao/`, whole as it is: a light skill
  * and its launcher, which downloads a runtime on first use; the skill is never added to it).
  *
- * With `dbx` (`install` and `update` run the same steps): a `dbx` found as a program (`OPEN_ARTIFACTS_DBX_BIN`, PATH, …:
+ * With `dbx` (`install` and `update` run the same steps): a `dbx` found as a program (`OPEN_HANDOFF_DBX_BIN`, PATH, …:
  * `programs.ts`), else `npx` beside a Node.js of at least 22.13 (dbx's own minimum), run as `npx -y @doubao-dev/cli@1`
- * (`OPEN_ARTIFACTS_DBX_BIN` set to a file that is not there turns both off). Measured with dbx 1.0.1:
+ * (`OPEN_HANDOFF_DBX_BIN` set to a file that is not there turns both off). Measured with dbx 1.0.1:
  *
  *   1. `dbx auth status` prints 已登录 signed in, 尚未登录 signed out (exit 0 both). Signed out, a device code saved by an
  *      earlier run (`<home>/agent-plugins/.doubao-sign-in.json`, mode 0600, at most 10 minutes old; removed whatever
@@ -17,9 +17,9 @@
  *      code is saved, and the action stops with `doubao_sign_in` (the page and the code). The device code is a secret:
  *      every step's command and output has it replaced, and no message names it.
  *   2. `dbx list --source personal --type plugin --json` lists the person's plugins (`{ items: [{ id, display_name }] }`):
- *      Open Artifacts is the one whose `display_name` is `Open Artifacts`.
+ *      Open Handoff is the one whose `display_name` is `Open Handoff`.
  *   3. In a folder of its own under `<home>/agent-plugins/` (removed after): for each one found, `dbx pull --id <id>
- *      --source personal --cwd <folder>` and its `plugin.json` must name `open-artifacts` (else the next one, or a new
+ *      --source personal --cwd <folder>` and its `plugin.json` must name `open-handoff` (else the next one, or a new
  *      plugin); of what was pulled only `project.json`, `.dbx/` and `.gitignore` stay, and this runtime's plugin files
  *      are copied in. None found: a new `project.json` (`{ "publicationType": "PERSONAL", "resourceType": "plugin" }`).
  *   4. `dbx upload --source personal --cwd <folder>` prints `资源 ID：<id>，版本：<version>` (Doubao's own version, as
@@ -29,8 +29,8 @@
  * Doubao copies the skill of a plugin it is given to
  * `<config>/<profile>/.doubaowork/agent_mode/workspace/.user_skills/<skill>/` (`<config>`: `~/Library/Application
  * Support/DoubaoWork`; the profile folder was `Default` where this was measured, Doubao Work 2.40.3) when a task starts,
- * so the plugin is there when one profile folder has `.user_skills/open-artifacts/SKILL.md`, and its version is that
- * file's `metadata.generated-by: open-artifacts <version>`. That file is the only one read in Doubao's folders, which
+ * so the plugin is there when one profile folder has `.user_skills/open-handoff/SKILL.md`, and its version is that
+ * file's `metadata.generated-by: open-handoff <version>`. That file is the only one read in Doubao's folders, which
  * hold the person's sessions and sign-in. Until a task starts after an upload, the copy is older (or not there): the
  * ledger's record of the upload (its `resource`) says the version then, with `doubao-upload-pending`, and once the copy
  * shows it, the copy is what is read again. The app is `DoubaoWork.app` (bundle id `com.work.pc.doubao`). macOS only:
@@ -40,7 +40,7 @@
 
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, posix, win32 } from 'node:path';
-import { compareVersions } from '@openartifactsai/harness-kit';
+import { compareVersions } from '@openhandoff/harness-kit';
 import { DOUBAO_ZIP_NAME, doubaoFolderProblems, writeDoubaoZip } from '../../doubao-package.ts';
 import type { AgentsContext, ExecResult } from '../context.ts';
 import { agentText, DOUBAO_PROMPT, type AgentCode, type AgentGuide } from '../contract.ts';
@@ -61,8 +61,8 @@ const USER_SKILLS = ['.doubaowork', 'agent_mode', 'workspace', '.user_skills'];
 const DBX = 'dbx';
 const DBX_PACKAGE = '@doubao-dev/cli@1';
 const DBX_NODE_MIN = '22.13.0';
-/** The name Open Artifacts has among the person's plugins in Doubao. */
-const DISPLAY_NAME = 'Open Artifacts';
+/** The name Open Handoff has among the person's plugins in Doubao. */
+const DISPLAY_NAME = 'Open Handoff';
 /** A new personal plugin's `project.json`. */
 const NEW_PROJECT = { publicationType: 'PERSONAL', resourceType: 'plugin' };
 /** What stays of a plugin pulled from Doubao: what binds the folder to it. */
@@ -276,7 +276,7 @@ async function signIn(io: StepIo): Promise<void> {
   throw new AgentsError('doubao_sign_in', { url, code });
 }
 
-/** The ids of the person's plugins in Doubao named Open Artifacts, as `dbx list` printed them. */
+/** The ids of the person's plugins in Doubao named Open Handoff, as `dbx list` printed them. */
 function pluginIds(out: string): string[] | null {
   let value: unknown;
   try {
@@ -388,8 +388,8 @@ const quoted = (path: string): string => `"${path.replace(/(["$`\\])/g, '\\$1')}
  * else the published command line.
  */
 export function doubaoPromptCommand(ctx: AgentsContext): string {
-  const entry = ctx.runtimeDir ? join(ctx.runtimeDir, 'scripts', 'open-artifacts.mjs') : null;
-  return entry && existsSync(entry) ? `node ${quoted(entry)} agents install doubao` : 'npx -y @openartifactsai/cli@latest agents install doubao';
+  const entry = ctx.runtimeDir ? join(ctx.runtimeDir, 'scripts', 'open-handoff.mjs') : null;
+  return entry && existsSync(entry) ? `node ${quoted(entry)} agents install doubao` : 'npx -y @openhandoff/cli@latest agents install doubao';
 }
 
 /** The guide's prompt step: the text to paste (`command`), and the command in it (`args.command`), so another language can say it. */
@@ -404,7 +404,7 @@ export const doubao: AgentDriver = {
   method: 'cli',
   tool: {
     name: DBX,
-    fix: `Install Node.js ${DBX_NODE_MIN} or later (its npx runs Doubao's command line, ${DBX_PACKAGE}), or name a dbx with ${programVariable(DBX)}; or follow the steps by hand: open-artifacts agents guide doubao.`,
+    fix: `Install Node.js ${DBX_NODE_MIN} or later (its npx runs Doubao's command line, ${DBX_PACKAGE}), or name a dbx with ${programVariable(DBX)}; or follow the steps by hand: open-handoff agents guide doubao.`,
     find: findDbx,
   },
   installUpdates: true,
@@ -428,7 +428,7 @@ export const doubao: AgentDriver = {
     // With dbx, and by Doubao's own agent: on macOS (where Doubao Work is looked for).
     if (ctx.platform === 'darwin') {
       if (status.app.cli && (status.actions.includes('install') || status.actions.includes('update'))) {
-        const command = `open-artifacts agents install ${doubao.id}`;
+        const command = `open-handoff agents install ${doubao.id}`;
         steps.push({ code: 'guide-use-install', args: { command }, command });
       }
       steps.push(promptStep(ctx));

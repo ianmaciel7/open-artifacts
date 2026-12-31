@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it } from 'node:test';
-import { normalizePages, pageOf, shareUnchangedContent, type Board, type BoardElement } from '@openartifactsai/whiteboard-core';
+import { normalizePages, pageOf, shareUnchangedContent, type Board, type BoardElement } from '@openhandoff/whiteboard-core';
 import { EMPTY_BOARD, changeBoard, onLocalChange, setBoardSink, setBoardSnapshot, setOpenPage, useBoard } from '../src/state/board.ts';
 
 const shape = (id: string, x = 0): BoardElement => ({ id, type: 'shape', kind: 'rect', x, y: 0, w: 100, h: 60, color: 'blue' }) as BoardElement;

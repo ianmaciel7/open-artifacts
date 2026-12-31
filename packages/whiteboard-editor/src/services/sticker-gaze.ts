@@ -14,7 +14,7 @@
  * stay as drawn.
  */
 
-import { rotatePointAround, type StickerElement } from '@openartifactsai/whiteboard-core';
+import { rotatePointAround, type StickerElement } from '@openhandoff/whiteboard-core';
 import { peersOnPage, useCollabPeers } from '../collab/peers.ts';
 import { screenToBoard, type Point } from '../lib/camera.ts';
 import { betweenEyes, EYE_BOX, STICKER_ART_SHARE, type StickerEyes } from '../lib/sticker-eyes.ts';

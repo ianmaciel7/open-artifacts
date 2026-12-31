@@ -6,7 +6,7 @@
 import './helpers.ts';
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
-import type { StoreWrite } from '@openartifactsai/protocol';
+import type { StoreWrite } from '@openhandoff/protocol';
 import { FakeHost } from './fake-host.ts';
 import { Computer, stopAtEveryStep } from './replica-rig.ts';
 import { BUDGET, addParagraph, cells, drop, paragraphs, publishDoc, publishSheet, reword, sameStore, writeCells } from './store-kit.ts';

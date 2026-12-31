@@ -1,6 +1,6 @@
 import {
   SLIDE_HEIGHT, SLIDE_WIDTH, newTextBox, pinNode, tableColumns, type SlideNode, type TableNode,
-} from '@openartifactsai/slides-core';
+} from '@openhandoff/slides-core';
 import { blocksOfLines, lineText, PASTE_LIMITS, withLead, type BlockOptions, type PasteLine } from './paste-lines.ts';
 import { markdownParts } from './paste-markdown.ts';
 import { linesOfMarkup } from './paste-markup.ts';

@@ -1,6 +1,6 @@
 /**
- * dsh-open-artifacts: the DeepSeek Harness (DSH) adapter of Open Artifacts, a level-3 harness integration built on
- * `@openartifactsai/harness-kit` (bundled into lib/index.js: DSH installs no dependencies).
+ * dsh-open-handoff: the DeepSeek Harness (DSH) adapter of Open Handoff, a level-3 harness integration built on
+ * `@openhandoff/harness-kit` (bundled into lib/index.js: DSH installs no dependencies).
  *
  * - Connection: `createHarness` finds or starts the daemon, reconnects, attaches the sessions again after a reconnect
  *   and hands what waited in a session's inbox to the `wake` callback. `hello` declares the runtime this plugin carries
@@ -22,9 +22,9 @@
  *   them back (a bot, a subagent with a tool filter) gets none, or the part about the tools it does have.
  * - On demand, unless `loading` says `always`: sessions start with a short text and one small tool, and get the tools
  *   and the section when they first need them (on-demand.ts).
- * - Skill: `/open-artifacts <type or template> …` makes an artifact with it (skill.ts), rendered by the daemon
+ * - Skill: `/open-handoff <type or template> …` makes an artifact with it (skill.ts), rendered by the daemon
  *   for DSH.
- * - Routes: the Open Artifacts page's (routes.ts), with its update check (updates.ts) and release notes (changelog.ts).
+ * - Routes: the Open Handoff page's (routes.ts), with its update check (updates.ts) and release notes (changelog.ts).
  *   The page itself is the browser half (`lib/client.js`, from src/client).
  * - New sessions: the person picks DSH for an artifact no session owns, on its page, with a model and reasoning effort
  *   from DSH's catalog (`session.models`); DSH starts a session whose first message is what they asked for
@@ -36,8 +36,8 @@
  * them to a message), the person's selection on the page as context (`context`; no hook before a message is sent) and
  * `agent.wrote` (no event carries the paths DSH's own file tools wrote).
  */
-import { adoptLegacyEnv, createHarness, localSkill, pluginOff, renderSkill, toolLoading, type Harness, type HarnessOptions } from '@openartifactsai/harness-kit';
-import { AGENT_PROMPT, ENTRY_TOOL, leanInstructions, leanToolDefinitions, onDemandPrompt, sessionPrompt, shortToolDefinitions, TOOL_DEFINITIONS, WAKE_SOURCE_KIND, type ToolDefinition, type ToolInputSchema, type ToolLoading, type WakeDeliverParams } from '@openartifactsai/protocol';
+import { createHarness, localSkill, pluginOff, renderSkill, toolLoading, type Harness, type HarnessOptions } from '@openhandoff/harness-kit';
+import { AGENT_PROMPT, ENTRY_TOOL, leanInstructions, leanToolDefinitions, onDemandPrompt, sessionPrompt, shortToolDefinitions, TOOL_DEFINITIONS, WAKE_SOURCE_KIND, type ToolDefinition, type ToolInputSchema, type ToolLoading, type WakeDeliverParams } from '@openhandoff/protocol';
 import {
   service,
   type DshAgent,
@@ -71,7 +71,7 @@ import { deliverNotice, deliverWake, fromOwner, QuestionTracker, timedWaits, wak
 export { wakeMessage } from './wake.ts';
 
 /** Cordis plugin identity. */
-export const name = 'open-artifacts';
+export const name = 'open-handoff';
 
 /** Services the plugin needs before it applies. `workingDirectory`: the session's folder, as the built-in tools get it. */
 export const inject = ['tools', 'workingDirectory'];
@@ -86,7 +86,7 @@ export interface Config {
   /** Start the daemon when none runs. Default true. */
   autoStart?: boolean;
   /**
-   * The `open-artifacts.mjs` to start, skipping the runtime choice (default: the newest compatible runtime on this
+   * The `open-handoff.mjs` to start, skipping the runtime choice (default: the newest compatible runtime on this
    * computer, the vendored one among them).
    */
   daemonBin?: string;
@@ -98,7 +98,7 @@ export interface Config {
   /**
    * When a session gets the artifact tools and their instructions: when it first needs them (`on-demand`, the default),
    * with a short text and one small tool until then, or from its start (`always`). Without it,
-   * `OPEN_ARTIFACTS_LOADING` in the environment DSH is started with counts.
+   * `OPEN_HANDOFF_LOADING` in the environment DSH is started with counts.
    */
   loading?: ToolLoading;
   /** The folder new artifacts go to when a session has none. */
@@ -169,13 +169,12 @@ export function apply(ctx: DshContext, config: Config = {}): Plugin {
 
 /** {@link apply}, with what it builds on replaceable. */
 export function setup(ctx: DshContext, config: Config = {}, deps: SetupDeps = {}): Plugin {
-  // Our variables' names from before 0.23 (`OPEN_ARTIFACT_*`) count, as their new ones.
-  adoptLegacyEnv();
-  const log = (level: 'warn' | 'info', message: string) => ctx.logger?.[level]?.(`open-artifacts: ${message}`);
+  // Our variables' names from before 0.23 (`OPEN_HANDOFF_*`) count, as their new ones.
+  const log = (level: 'warn' | 'info', message: string) => ctx.logger?.[level]?.(`open-handoff: ${message}`);
   const agentName = config.agentName ?? 'Agent';
   const hostOpens = deps.hostOpens ?? new HostOpens();
-  // Off in this session (`OPEN_ARTIFACTS_PLUGIN=off`): an app that runs DSH brings Open Artifacts itself.
-  if (pluginOff()) return { harness: () => Promise.reject(new Error('The Open Artifacts plugin is off in this session (OPEN_ARTIFACTS_PLUGIN).')), hostOpens };
+  // Off in this session (`OPEN_HANDOFF_PLUGIN=off`): an app that runs DSH brings Open Handoff itself.
+  if (pluginOff()) return { harness: () => Promise.reject(new Error('The Open Handoff plugin is off in this session (OPEN_HANDOFF_PLUGIN).')), hostOpens };
 
   /**
    * The session's working folder, where the daemon puts new artifacts: what the built-in tools use, else the session
@@ -466,7 +465,7 @@ export function setup(ctx: DshContext, config: Config = {}, deps: SetupDeps = {}
     ctx.on('agent/created', ({ agent }) => void tools.created(agent), { global: true });
     ctx.on('agent/inbox/claimed', ({ agent, message }) => tools.claimed(agent, message), { global: true });
     ctx.on('agent/disposed', ({ agent }) => tools.disposed(agent), { global: true });
-    ctx.effect(() => () => tools.close(), 'open-artifacts: the tools held back');
+    ctx.effect(() => () => tools.close(), 'open-handoff: the tools held back');
     onDemand = tools;
   }
 
@@ -481,7 +480,7 @@ export function setup(ctx: DshContext, config: Config = {}, deps: SetupDeps = {}
       if (onDemand?.brief(scope) && TOOL_DEFINITIONS.every((tool) => had.includes(tool.name))) return brief;
       return sessionPrompt(AGENT_PROMPT, (name) => had.includes(name));
     };
-    prompt.section({ name: 'open-artifacts', order: 900, text, interpolate: false });
+    prompt.section({ name: 'open-handoff', order: 900, text, interpolate: false });
   }
 
   // ---- the page, its routes and the skill ----
@@ -492,7 +491,7 @@ export function setup(ctx: DshContext, config: Config = {}, deps: SetupDeps = {}
       const h = await harness();
       await h.ready();
       const state = h.client.state;
-      if (!state) throw new Error('The open-artifacts daemon is not reachable.');
+      if (!state) throw new Error('The open-handoff daemon is not reachable.');
       return state;
     },
   });
@@ -511,11 +510,11 @@ export function setup(ctx: DshContext, config: Config = {}, deps: SetupDeps = {}
         { library, hostOpens, updates, changelog, shellCommand: async (view, command) => (await harness()).shellCommand(view, command) },
       );
     } catch (error) {
-      log('warn', `the Open Artifacts page's routes: ${(error as Error).message}`);
+      log('warn', `the Open Handoff page's routes: ${(error as Error).message}`);
     }
   });
 
-  // `/open-artifacts <type or template> …`, in the app's skill registry when it has one: the daemon's rendering for
+  // `/open-handoff <type or template> …`, in the app's skill registry when it has one: the daemon's rendering for
   // DSH, else the kit's.
   const skillParams = { ...SKILL_RENDER, agentName };
   ctx.inject?.<DshSkillsContext>(['skills'], (sub) => {
@@ -532,7 +531,7 @@ export function setup(ctx: DshContext, config: Config = {}, deps: SetupDeps = {}
         }),
       );
     } catch (error) {
-      log('warn', `the /open-artifacts skill: ${(error as Error).message}`);
+      log('warn', `the /open-handoff skill: ${(error as Error).message}`);
     }
   });
 
@@ -545,7 +544,7 @@ export function setup(ctx: DshContext, config: Config = {}, deps: SetupDeps = {}
       attached.clear();
       void closing?.then((h) => h.close(), () => undefined);
     };
-  }, 'open-artifacts: the daemon connection');
+  }, 'open-handoff: the daemon connection');
 
   return { harness, hostOpens };
 }

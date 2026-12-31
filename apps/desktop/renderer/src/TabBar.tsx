@@ -11,8 +11,8 @@ import type { InstallApp, WindowProps, WordsProps } from './types.ts';
 //
 // The row is the UI kit's TabStrip (styled by ui.css). Its menus drop below the bar, where the view of the tab in front is drawn: `onPopupChange` tells the window's page,
 // which hides the view while one is open.
-import { ArtifactsIcon, TypeIcon, typeStyle, usePage, type PageArtifact } from '@openartifactsai/library-page';
-import { TabStrip, type TabStripMenuItem, type TabStripTab, type TabStripWords } from '@openartifactsai/ui/tab-strip';
+import { ArtifactsIcon, TypeIcon, typeStyle, usePage, type PageArtifact } from '@openhandoff/library-page';
+import { TabStrip, type TabStripMenuItem, type TabStripTab, type TabStripWords } from '@openhandoff/ui/tab-strip';
 import { useMemo } from 'react';
 import { FolderIcon, LinkIcon, LiveIcon } from './icons.tsx';
 import { WindowControls } from './Sidebar.tsx';

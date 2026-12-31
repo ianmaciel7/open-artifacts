@@ -32,8 +32,8 @@
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import type { IncomingMessage, Server, ServerResponse } from 'node:http';
 import { resolve } from 'node:path';
-import { OpenArtifactsError, type ShareRequest, type ShareRole, type ShareView } from '@openartifactsai/protocol';
-import { SHARING_FILE, WorkspaceDirectory, readSharingState } from '@openartifactsai/protocol/workspace-files';
+import { OpenHandoffError, type ShareRequest, type ShareRole, type ShareView } from '@openhandoff/protocol';
+import { SHARING_FILE, WorkspaceDirectory, readSharingState } from '@openhandoff/protocol/workspace-files';
 import { HttpError, isFramedNavigation, readBody, send, sendFrameDenied } from './http.ts';
 import { LanNetwork, isTailnet, type OwnPort, type OwnPortOptions, type SiteNetwork } from './lan.ts';
 import { SECURE_CONTEXT_SHIM } from './secure-context.ts';
@@ -188,7 +188,7 @@ export class SharingFile {
     try {
       this.files.resolve(SHARING_FILE);
     } catch (error) {
-      if (error instanceof OpenArtifactsError && error.code === 'not_granted') throw new HttpError(403, error.code, error.message);
+      if (error instanceof OpenHandoffError && error.code === 'not_granted') throw new HttpError(403, error.code, error.message);
       throw error;
     }
   }
@@ -291,7 +291,7 @@ export class SharingFile {
 /* The server side                                                            */
 /* -------------------------------------------------------------------------- */
 
-/** What sharing needs of an open artifact (the server's `OpenArtifacts`). */
+/** What sharing needs of an open artifact (the server's `OpenHandoff`). */
 export interface ShareTarget {
   readonly id: string;
   readonly root: string;

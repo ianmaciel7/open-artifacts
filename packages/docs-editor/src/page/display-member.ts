@@ -1,5 +1,5 @@
 /** The call that sets (or clears when null) one key of the doc's display record. */
-import type { DocJson, DocMember } from '@openartifactsai/runtime/doc-api';
+import type { DocJson, DocMember } from '@openhandoff/runtime/doc-api';
 import type { DocDisplay } from '../app/store.ts';
 
 /** Converts a typed display value into a plain `DocJson` payload. */

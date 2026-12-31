@@ -6,7 +6,7 @@
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { GrantAskEvent, GrantsListResponse, MediaListResponse, MediaSourceView } from '@openartifactsai/protocol';
+import type { GrantAskEvent, GrantsListResponse, MediaListResponse, MediaSourceView } from '@openhandoff/protocol';
 import { translate, type MessageKey } from '../src/lib/i18n.ts';
 import { MEDIA_ASK_KEYS, coveredAsks, isMediaAsk, mediaAnswerOf, shownAsk, withAsk, withPending } from '../src/shell/grant.ts';
 import { MEDIA_DEFAULT, mediaForgetOf, mediaRows, mediaSourceChangeOf, mediaSourceOptions, mediaUsageText } from '../src/shell/media-usage.ts';

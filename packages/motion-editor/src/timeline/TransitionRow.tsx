@@ -1,7 +1,7 @@
 import { videoFlags } from '../host/flags.ts';
 import type { ReactElement } from 'react';
-import { ENTER_CHOICES } from '@openartifactsai/motion-core';
-import { Menu, MenuCheckboxItem } from '@openartifactsai/ui';
+import { ENTER_CHOICES } from '@openhandoff/motion-core';
+import { Menu, MenuCheckboxItem } from '@openhandoff/ui';
 import { sceneEntrance, setSceneEnter } from '../recut/actions.ts';
 import * as recutWords from '../recut/words.ts';
 import { useFilm } from '../stores/film.ts';

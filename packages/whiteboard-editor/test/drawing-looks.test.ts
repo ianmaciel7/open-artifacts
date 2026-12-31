@@ -7,8 +7,8 @@
 import assert from 'node:assert/strict';
 import { resolveObjectURL } from 'node:buffer';
 import { describe, it } from 'node:test';
-import { paintDrawingLook } from '@openartifactsai/whiteboard-core';
-import { BLUEPRINT_PALETTES, GRAPHITE_INK, decodeSvgDataUrl, type BoardElement, type ImageElement, DRAWING_LOOK_TONES, DRAWING_STYLES, svgToBase64DataUrl, UNREADABLE_DRAWING_SVG } from '@openartifactsai/whiteboard-core';
+import { paintDrawingLook } from '@openhandoff/whiteboard-core';
+import { BLUEPRINT_PALETTES, GRAPHITE_INK, decodeSvgDataUrl, type BoardElement, type ImageElement, DRAWING_LOOK_TONES, DRAWING_STYLES, svgToBase64DataUrl, UNREADABLE_DRAWING_SVG } from '@openhandoff/whiteboard-core';
 import { applyLookToDrawnSvg, applyPenToDrawnSvg, drawnImagePenFor, drawnImageSrc, drawnImageSrcForPen, drawnPenScheme, parseRestylableDrawnSvg } from '../src/export/drawn-svg.ts';
 import { drawingLookScale, drawingSourceId, findInLookFamily, isRasterLook, LOOK_SCALE_RANGE, lookPaintFamily, lookPaintKey, lookPaintKeySource, lookPaintSize, MAX_LOOK_PX } from '../src/lib/drawing-looks.ts';
 import { canvasReadsBackFaithfully, type ProbeContext } from '../src/lib/canvas-probe.ts';

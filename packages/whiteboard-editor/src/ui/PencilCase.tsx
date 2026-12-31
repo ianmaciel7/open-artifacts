@@ -17,8 +17,8 @@ import { useAlone } from '../state/alone.ts';
 import { uiText } from '../i18n/locale.ts';
 import { Eraser, Highlighter, Spline, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type FocusEvent as ReactFocusEvent, type MouseEvent as ReactMouseEvent } from 'react';
-import { isComposingKey } from '@openartifactsai/ui';
-import { brushInkColor, isCustomInkColor, themedInkColor, type HexColor, type InkColor } from '@openartifactsai/whiteboard-core';
+import { isComposingKey } from '@openhandoff/ui';
+import { brushInkColor, isCustomInkColor, themedInkColor, type HexColor, type InkColor } from '@openhandoff/whiteboard-core';
 import { inkCode } from '../lib/color-rows.ts';
 import { REMOVE_INK_IDLE_TIP, removeInkLabel, removedInkMessage } from '../lib/draw-tray.ts';
 import {

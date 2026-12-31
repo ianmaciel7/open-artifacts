@@ -1,9 +1,9 @@
 /**
- * The annotation shapes the kit works with (from `@openartifactsai/runtime`), and the narrower names it uses for each
+ * The annotation shapes the kit works with (from `@openhandoff/runtime`), and the narrower names it uses for each
  * kind of mark.
  */
 
-import type { AnnotationMark } from '@openartifactsai/runtime';
+import type { AnnotationMark } from '@openhandoff/runtime';
 
 export {
   ANNOTATE_TOOLS,
@@ -19,7 +19,7 @@ export {
   type CommentAnnotation,
   type CommentAnnotationInput,
   type CommentPlace,
-} from '@openartifactsai/runtime';
+} from '@openhandoff/runtime';
 
 /** A freehand stroke. */
 export type FreehandMark = Extract<AnnotationMark, { kind: 'freehand' }>;

@@ -2,8 +2,8 @@ import { MotionSlider, onTouchTrack } from './MotionSlider.tsx';
 import { previewSlider } from './useScenePlayback.ts';
 import { useMemo, useRef, type ReactElement } from 'react';
 import { Diamond, RotateCcw } from 'lucide-react';
-import { ToolButton } from '@openartifactsai/editor-kit/react';
-import { ScrubNumberField, Segmented, SelectInput, SwitchInput, Tooltip } from '@openartifactsai/ui';
+import { ToolButton } from '@openhandoff/editor-kit/react';
+import { ScrubNumberField, Segmented, SelectInput, SwitchInput, Tooltip } from '@openhandoff/ui';
 import {
   WHOLE_FILM,
   controlCurve,
@@ -14,7 +14,7 @@ import {
   type ControlBoard,
   type ControlValue,
   type FilmControl,
-} from '@openartifactsai/motion-core';
+} from '@openhandoff/motion-core';
 import { pause } from '../engine/actions.ts';
 import { builtInName, uiText } from '../i18n/labels.ts';
 import { selectFps, useFilm } from '../stores/film.ts';

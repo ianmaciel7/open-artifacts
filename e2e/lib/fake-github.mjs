@@ -4,8 +4,8 @@
 // a new commit and answers that commit; an earlier one is still read, from the folder it was pushed from, and
 // `push(repo, dir, commit)` names it, for a folder that is a real commit's. `slow(repo, ms)` makes GitHub take `ms` to
 // answer which commit a branch of it is at; `limit(status)` makes its API refuse everything with `status` (403 or 429, as
-// past its hourly limit) until `limit(null)`. Point OPEN_ARTIFACTS_GITHUB_API at `<origin>/api`,
-// OPEN_ARTIFACTS_GITHUB_RAW at `<origin>/raw` and, for the branches, OPEN_ARTIFACTS_GITHUB_GIT at `<origin>/git`.
+// past its hourly limit) until `limit(null)`. Point OPEN_HANDOFF_GITHUB_API at `<origin>/api`,
+// OPEN_HANDOFF_GITHUB_RAW at `<origin>/raw` and, for the branches, OPEN_HANDOFF_GITHUB_GIT at `<origin>/git`.
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import http from 'node:http';

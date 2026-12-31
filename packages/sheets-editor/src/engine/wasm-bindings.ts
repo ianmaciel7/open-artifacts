@@ -1,4 +1,4 @@
-import { loadSheetsEngine, type PackedCellBlock, type SheetsEngine } from '@openartifactsai/wasm-sheets';
+import { loadSheetsEngine, type PackedCellBlock, type SheetsEngine } from '@openhandoff/wasm-sheets';
 import type {
   AnswerOf,
   CellBlockIndex,
@@ -11,7 +11,7 @@ import type {
   UtilityAnswerOf,
   UtilityRequest,
   WorkbookContentsWithCellsPacked,
-} from '@openartifactsai/sheets-core';
+} from '@openhandoff/sheets-core';
 import type { CellsPacked } from './packed-cells.ts';
 
 /** A sheet of a packed read, its blocks of cells in place of their indexes. */

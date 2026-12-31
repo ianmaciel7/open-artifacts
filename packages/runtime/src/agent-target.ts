@@ -3,7 +3,7 @@
  * answers. `connectShell` has one; a page that is itself inside a page of a type server makes its own.
  */
 
-import type { AgentTarget, AgentTargetOffer, AgentTargetResult, AgentWaiting, EmbedRect } from '@openartifactsai/protocol';
+import type { AgentTarget, AgentTargetOffer, AgentTargetResult, AgentWaiting, EmbedRect } from '@openhandoff/protocol';
 
 /**
  * Which agent session gets the person's comments, chosen in a menu the Shell draws over the page. The page only gets
@@ -41,7 +41,7 @@ export interface AgentTargetLink {
 const TIMEOUT_MS = 60_000;
 
 /** `post` sends a message to the Shell. */
-export function createAgentTarget(post: (message: Record<string, unknown> & { openArtifacts: 'agent_target' }) => void): AgentTargetLink {
+export function createAgentTarget(post: (message: Record<string, unknown> & { openHandoff: 'agent_target' }) => void): AgentTargetLink {
   let offer: AgentTargetOffer | null = null;
   let away: AgentWaiting | null = null;
   let seq = 0;
@@ -52,9 +52,9 @@ export function createAgentTarget(post: (message: Record<string, unknown> & { op
     const id = `t${++seq}`;
     return new Promise((resolve) => {
       // The menu waits for the person; what the Shell does by itself always ends, unless the Shell went away.
-      const timer = timeoutMs ? setTimeout(() => waiting.delete(id) && resolve({ is: 'failed', error: 'The Open Artifacts page did not answer. Reload it, then look in the app before you send again.' }), timeoutMs) : undefined;
+      const timer = timeoutMs ? setTimeout(() => waiting.delete(id) && resolve({ is: 'failed', error: 'The Open Handoff page did not answer. Reload it, then look in the app before you send again.' }), timeoutMs) : undefined;
       waiting.set(id, (result) => (clearTimeout(timer), resolve(result)));
-      post({ ...message, openArtifacts: 'agent_target', id });
+      post({ ...message, openHandoff: 'agent_target', id });
     });
   };
   return {
@@ -76,20 +76,20 @@ export function createAgentTarget(post: (message: Record<string, unknown> & { op
       },
     },
     hear(message) {
-      const { openArtifacts, agentTarget, agentWaiting, id, result, target } = message as { openArtifacts?: unknown; agentTarget?: AgentTargetOffer; agentWaiting?: AgentWaiting; id?: unknown; result?: AgentTargetResult; target?: AgentTarget };
-      if (openArtifacts === 'chrome_hello') {
+      const { openHandoff, agentTarget, agentWaiting, id, result, target } = message as { openHandoff?: unknown; agentTarget?: AgentTargetOffer; agentWaiting?: AgentWaiting; id?: unknown; result?: AgentTargetResult; target?: AgentTarget };
+      if (openHandoff === 'chrome_hello') {
         const said = agentTarget && typeof agentTarget === 'object' && typeof agentTarget.choose === 'string' ? agentTarget : null;
         const waits = !said && agentWaiting && typeof agentWaiting === 'object' && typeof agentWaiting.text === 'string' ? agentWaiting : null;
         const changed = JSON.stringify([said, waits]) !== JSON.stringify([offer, away]);
         offer = said;
         away = waits;
         if (changed) for (const handler of handlers) handler(null);
-      } else if (openArtifacts === 'agent_target_r') {
+      } else if (openHandoff === 'agent_target_r') {
         const answer = typeof id === 'string' ? waiting.get(id) : undefined;
         if (!answer || !result || typeof result.is !== 'string') return;
         waiting.delete(id as string);
         answer(result);
-      } else if (openArtifacts === 'agent_target_ev' && target && typeof target.pick === 'string') {
+      } else if (openHandoff === 'agent_target_ev' && target && typeof target.pick === 'string') {
         for (const handler of handlers) handler(target);
       }
     },

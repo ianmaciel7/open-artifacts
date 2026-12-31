@@ -3,7 +3,7 @@
  * another shape is a second film the agent makes, never a crop of this one.
  */
 
-import { FILM_SHAPES, FILM_SHAPE_IDS, ratioShape, sameShape, sizeRatioName, wholeRatio, type FilmShape, type FilmShapeId } from '@openartifactsai/motion-core';
+import { FILM_SHAPES, FILM_SHAPE_IDS, ratioShape, sameShape, sizeRatioName, wholeRatio, type FilmShape, type FilmShapeId } from '@openhandoff/motion-core';
 
 export interface FilmSize {
   width: number;

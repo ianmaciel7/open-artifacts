@@ -32,7 +32,7 @@ describe('docs in Chrome: exports with pictures', { skip: chromeSkip() || (!buil
     saves = path.join(home, 'Downloads');
     fs.mkdirSync(saves);
     seen = filesIn(saves);
-    docs = cli(dir, { OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmpDir('docs-export-pictures-state'), 'state'), HOME: home, OPEN_ARTIFACTS_USER: 'E2E' });
+    docs = cli(dir, { OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmpDir('docs-export-pictures-state'), 'state'), HOME: home, OPEN_HANDOFF_USER: 'E2E' });
     browser = await launch({ width: 1200, height: 900 });
     await browser.downloadsTo(saves);
   });
@@ -56,7 +56,7 @@ describe('docs in Chrome: exports with pictures', { skip: chromeSkip() || (!buil
     await docs.json(['update', root, JSON.stringify({ tab, ops: [{ op: 'insert', target: { kind: 'root' }, source: await write(stored, lids) }] })]);
     const { url } = await docs.json(['open', root, '--json']);
     const page = await browser.load(url, { ready: `document.querySelector('.doc-text')`, ignore: [/\/favicon\.ico$/] });
-    const inDoc = expression => page.evaluate(`((document, window) => (${expression}))(...(frame => [frame.contentDocument, frame.contentWindow])(document.querySelector('iframe[name="open-artifacts-shell"]')))`);
+    const inDoc = expression => page.evaluate(`((document, window) => (${expression}))(...(frame => [frame.contentDocument, frame.contentWindow])(document.querySelector('iframe[name="open-handoff-shell"]')))`);
     /** The middle of an element, once it stays where it is. */
     const middleOf = async (element, what) => {
       const place = `(() => {
@@ -170,7 +170,7 @@ describe('docs in Chrome: exports with pictures', { skip: chromeSkip() || (!buil
 
   it('a zip that can’t be made leaves its pictures out and says so', T, async () => {
     const doc = await open('Too much', async stored => ({ markdown: `![Yard](${await stored('yard.png', png([90, 160, 60]))})\n\nBelow it.` }));
-    for (const where of ['window', `document.querySelector('iframe[name="open-artifacts-shell"]').contentWindow`]) {
+    for (const where of ['window', `document.querySelector('iframe[name="open-handoff-shell"]').contentWindow`]) {
       await doc.page.evaluate(`(target => {
         const real = target.fetch;
         target.fetch = (address, init) => String(address?.url ?? address).includes('pictures=1')

@@ -6,7 +6,7 @@ board) from what is on a board.
 **Link back.** Anything you make from or for something on a board, even another board, keeps a link
 back to the board in it, and on the board you add `{"type": "link", "x", "y", "href", "title", "kind"}`,
 a card 320×56, next to that thing (for the whole board, under its title) and covering nothing. `href` is
-the new artifact's address (`open-artifacts://artifact/<id>` under a host) or an `http(s)` URL.
+the new artifact's address (`open-handoff://artifact/<id>` under a host) or an `http(s)` URL.
 Supply a `title` for the card to use when the host cannot resolve the destination. The optional `kind`
 can be `whiteboard`, `design`, `design-system`, `slides`, `doc`, `sheet`, `dashboard`, `motion` or `web`.
 A resolved local artifact supplies its current title and type. Leave `kind` out if you are unsure.
@@ -38,7 +38,7 @@ change the link. A page you make for the board is connected by its card from the
 element's words and kind as they are now, and clicking it takes the view there; a picture's `href` and a text link
 `[label](#element=<id>)` do the same. `#page-<id>` opens one of the board's pages instead (cards, mentions and
 `"look": "page"` are in `reference/pages.md`). Use them for an index, a "see also" or a path through a large board, never for
-something already in view next to it. `open-artifacts://artifact/<id>#element=<eid>` points at an element of another
-board. When you remove an element, fix or remove the links to it: `open-artifacts check` warns about a link to an
+something already in view next to it. `open-handoff://artifact/<id>#element=<eid>` points at an element of another
+board. When you remove an element, fix or remove the links to it: `open-handoff check` warns about a link to an
 element that is not on the board. A board's `view_url` with `#element=<id>` opens the page at that element: give
 that when you point the person at one thing on a big board.

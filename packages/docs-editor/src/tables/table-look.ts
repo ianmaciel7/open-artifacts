@@ -3,7 +3,7 @@
  * Each row says whether it is on and why it is unavailable; its `run` sets the table's attribute and says so only when
  * the change landed.
  */
-import { uiText } from '@openartifactsai/ui/language';
+import { uiText } from '@openhandoff/ui/language';
 import { TableMap } from 'prosemirror-tables';
 import { setColumnWidths } from './table-ops.ts';
 import type { Node as PMNode } from 'prosemirror-model';

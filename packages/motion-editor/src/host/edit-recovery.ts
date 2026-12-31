@@ -2,8 +2,8 @@
 import {
   CLIP_MUSIC_MODULE, FILM_SCHEMA_VERSION, MODULES_COLLECTION, VERSION_EDITS_COLLECTION, decodeFilm, isPageOnlyRecord, isPlainObject, parseJsonRecord,
   readFilmVersions, splitVersionDocId, versionFilmDocuments, withoutAbout,
-} from '@openartifactsai/motion-core';
-import type { DocumentValue, LiveStore } from '@openartifactsai/live-store';
+} from '@openhandoff/motion-core';
+import type { DocumentValue, LiveStore } from '@openhandoff/live-store';
 import type { FilmDocuments } from './live-film.ts';
 
 const MAX_HISTORY = 64;

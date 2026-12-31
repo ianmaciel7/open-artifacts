@@ -3,10 +3,10 @@
  * last characters (the paragraph the cursor is in, with nothing selected; the first cell, for cells). A block not yet
  * saved has no id to link to, so the link is to the tab instead.
  */
-import type { DocState } from '@openartifactsai/docs-core';
-import { toast } from '@openartifactsai/ui';
+import type { DocState } from '@openhandoff/docs-core';
+import { toast } from '@openhandoff/ui';
 import { docClient } from '../app/doc-client.ts';
-import { uiText } from '@openartifactsai/ui/language';
+import { uiText } from '@openhandoff/ui/language';
 import { useEditor } from '../editor/format.ts';
 import { blockPlaceHref } from './fragments.ts';
 import { linkNotCopied, writeText } from './copy-link.ts';

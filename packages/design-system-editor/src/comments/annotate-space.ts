@@ -11,7 +11,7 @@
  * item).
  */
 
-import type { AnnotationBox, AnnotationSpace } from '@openartifactsai/editor-kit';
+import type { AnnotationBox, AnnotationSpace } from '@openhandoff/editor-kit';
 import type { SystemItem } from './comment-anchors.ts';
 
 /** The spaces' kind: the agent reads `system pixels`. */

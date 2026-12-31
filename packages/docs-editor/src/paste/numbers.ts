@@ -3,7 +3,7 @@
  * `value` and `reversed`, or quoted in a style. Where those count, a list starts at its first one, and one whose numbers
  * start again is several. Where they don't (days, house numbers), the items are lines that keep them as words.
  */
-import { numberedRuns, numberIn, type PastedInto, readsAsDate } from '@openartifactsai/docs-core';
+import { numberedRuns, numberIn, type PastedInto, readsAsDate } from '@openhandoff/docs-core';
 
 const NESTED_MAX = 64;
 /** Rows and cells without their table, which a parser of whole pages would drop. */

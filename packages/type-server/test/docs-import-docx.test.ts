@@ -24,7 +24,7 @@ async function read(body: string, styles = ''): Promise<{ name: string; markdown
       { path: 'word/styles.xml', xml: `<w:styles ${W}>${styles}</w:styles>` },
     ]),
   );
-  const folder = mkdtempSync(join(tmpdir(), 'open-artifacts-docx-look-'));
+  const folder = mkdtempSync(join(tmpdir(), 'open-handoff-docx-look-'));
   try {
     const made = await importIntoFolder({ root: folder, owner: person }, { file: join(folder, 'mailed.docx'), bytes });
     const file = await exportDocFile(DocStore.open(docDirOf(folder)), person, { format: 'markdown' });

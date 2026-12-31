@@ -1,5 +1,5 @@
 /** The one color a drawing is made in, and the same drawing in another. */
-import { attributeValue, elementChildren, escapeAttribute, getAttribute, parseHtml, walkElements, type HtmlElement } from '@openartifactsai/dc/html';
+import { attributeValue, elementChildren, escapeAttribute, getAttribute, parseHtml, walkElements, type HtmlElement } from '@openhandoff/dc/html';
 import { formatRgba, toRgba } from './css/color.ts';
 import { readInlinePicture } from './inline-pictures.ts';
 import { LIMITS } from './limits.ts';

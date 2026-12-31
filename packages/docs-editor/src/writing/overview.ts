@@ -1,7 +1,7 @@
 /** Pure aggregator and preferences for the Overview / What's new panel. */
-import type { CommentThread } from '@openartifactsai/runtime';
-import type { DocVersion } from '@openartifactsai/runtime/doc-api';
-import { uiText } from '@openartifactsai/ui/language';
+import type { CommentThread } from '@openhandoff/runtime';
+import type { DocVersion } from '@openhandoff/runtime/doc-api';
+import { uiText } from '@openhandoff/ui/language';
 import { turnOf } from './activity.ts';
 
 const AUTO_OPEN_KEY = 'oa-docs.overview.auto-open';

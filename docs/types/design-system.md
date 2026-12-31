@@ -13,7 +13,7 @@
 - **Component previews.** Pair `components/<Comp>/preview.html` with the component's `README.md` and TypeScript props. Plain HTML cards work without a bundle. Interactive components can load a local bundle and its dependencies. With reduced motion enabled, the editor shows still previews of animated SVGs and keeps the original files.
 - **Your own pages.** An HTML file you write in `project/` (`guides/voice.html`) gets a section and a sidebar row of its own, shown live. A component outside the bundle can also have its own section when its preview starts with a `page` marker. A `<!-- @dsCard name="Voice" group="Guides" subtitle="…" width=1280 height=720 -->` comment near the top names the page, groups it and sets its size. Without a group, the sidebar groups pages by their top folder. Links between pages open the corresponding section.
 - **Organized brand asset library**: Group logos, icons, illustrations, videos, and PDFs under `project/assets/<Group>/` with configurable tile sizes (`xl` to `xs`).
-- **Generated files.** The editor and `open-artifacts generate` refresh the compiled stylesheet, manifest, API cards and usage guide. They leave hand-written copies of `tokens.css` and `api/tokens.md` alone.
+- **Generated files.** The editor and `open-handoff generate` refresh the compiled stylesheet, manifest, API cards and usage guide. They leave hand-written copies of `tokens.css` and `api/tokens.md` alone.
 - **Printing.** The browser's Print puts the whole brand book on paper, from the first section to the last, without the bar, the sidebar or the editing controls.
 - **Built from real sources**: Extract exact tokens, fonts, and exported components directly from an existing code repository, design tool export, or brand folder—or start lean from scratch.
 - **Reuse.** Install a copy in another artifact. After a brand change, ask the agent to refresh the installed copy in the work that needs it.
@@ -25,8 +25,8 @@ Open the book itself to edit or comment. On supported Android browsers, Back dis
 
 ### Create a design system
 ```text
-/open-artifacts design-system extract our brand tokens, fonts and React components from ./src
-/open-artifacts design-system create a brand book for Acme from these logo files and guidelines
+/open-handoff design-system extract our brand tokens, fonts and React components from ./src
+/open-handoff design-system create a brand book for Acme from these logo files and guidelines
 ```
 
 Without an agent: **Design system** in the home page's **New** menu starts one blank and opens it. On its welcome page, **Start by
@@ -61,15 +61,15 @@ The editor opens in the browser's language when it has it, or in the one you cho
 
 ### Bring a design system over from claude.ai
 
-A design system made on claude.ai is written in this type's own format (`project/design-system.json`, `tokens.json`, `README.md`, `components/`, `assets/`), so Open Artifacts can make a local copy of it. On claude.ai, share the design system with anyone who has the link and copy the link from its Share menu (`https://claude.ai/artifact/<id>`). Paste it to your agent ("import this: https://claude.ai/artifact/…"), or run:
+A design system made on claude.ai is written in this type's own format (`project/design-system.json`, `tokens.json`, `README.md`, `components/`, `assets/`), so Open Handoff can make a local copy of it. On claude.ai, share the design system with anyone who has the link and copy the link from its Share menu (`https://claude.ai/artifact/<id>`). Paste it to your agent ("import this: https://claude.ai/artifact/…"), or run:
 
 ```bash
-open-artifacts import https://claude.ai/artifact/<id>                      # into your Open Artifacts folder
-open-artifacts import https://claude.ai/artifact/<id> --folder ./brand     # into a folder of your choice
+open-handoff import https://claude.ai/artifact/<id>                      # into your Open Handoff folder
+open-handoff import https://claude.ai/artifact/<id> --folder ./brand     # into a folder of your choice
 ```
 
-Without an agent, paste the link into **Import from link…** in the home page's **New** menu (`open-artifacts open`; in
-Open Artifacts Desktop the tab bar's **+** menu, or **File > Import from Link…**) and choose **Make a copy**: the copy goes into your Open Artifacts folder and
+Without an agent, paste the link into **Import from link…** in the home page's **New** menu (`open-handoff open`; in
+Open Handoff Desktop the tab bar's **+** menu, or **File > Import from Link…**) and choose **Make a copy**: the copy goes into your Open Handoff folder and
 opens. When it leaves an upload out, the dialog says which before the copy opens, and **Open** opens it. Another kind
 of claude.ai artifact is refused in the dialog, which says how to bring a Claude doc, sheet, whiteboard or dashboard over instead.
 
@@ -83,11 +83,11 @@ of claude.ai artifact is refused in the dialog, which says how to bring a Claude
 
 ## How to use (for agents)
 
-- **Type ID**: `design-system` (`type_url: "open-artifacts://type/design-system"`)
+- **Type ID**: `design-system` (`type_url: "open-handoff://type/design-system"`)
 - **Storage model**: Project files under `<root>/project/`:
   - `project/design-system.json` — index (`v: 3`, `layout: "files"`, `createdOnFiles`, `title`, `namespace`, `libraries`, `groups`, `assetGroups`, `lastChange`). **Always write this file LAST.**
   - `project/tokens.json` — structured list-based tokens (`{"tokens": [{"name","value","usage"}]}` per family; `type` uses `fonts`, `families`, `groups`). *Note: Convert W3C DTCG map-shaped JSON to list shape before writing.*
-  - `project/README.md` (+ optional `*.md` sections) — brand book; never edit inside the `<!-- open-artifacts:usage -->` block.
+  - `project/README.md` (+ optional `*.md` sections) — brand book; never edit inside the `<!-- open-handoff:usage -->` block.
   - `project/components/<Comp>/` — `preview.html`, `README.md`, `<Comp>.d.ts`, plus `components/bundle.js`, `bundle.css`, `index.d.ts`, `lib/*.js`, and `components/Cover/preview.html`.
   - `project/assets/<Group>/<file>` & `project/fonts/<file>` — prefer real files over uploads so they copy cleanly when installed into other artifacts.
   - **Generated (never hand-write)**: `tokens.css`, `manifest.json`, `api/*`.
@@ -97,10 +97,10 @@ of claude.ai artifact is refused in the dialog, which says how to bring a Claude
 
 | Task | Under daemon (MCP tools) | Standalone CLI (`artifact-types/design-system/scripts/cli.mjs`) |
 | --- | --- | --- |
-| Create | `Artifact {action: "publish", type_url: "open-artifacts://type/design-system", title, open: "after_first_write"}` | `open-artifacts open <root> --type design-system --title "<name>" --json` |
-| Generate derived files | `Artifact {action: "call", url, name: "generate"}` | `open-artifacts generate <root>` |
-| Upload media to group | `Artifact {action: "call", url, name: "upload", args: {file, group}}` | `open-artifacts upload <root> <file> --group <Group>` |
-| Validate | `Artifact {action: "call", url, name: "check"}` | `open-artifacts check <root>` |
+| Create | `Artifact {action: "publish", type_url: "open-handoff://type/design-system", title, open: "after_first_write"}` | `open-handoff open <root> --type design-system --title "<name>" --json` |
+| Generate derived files | `Artifact {action: "call", url, name: "generate"}` | `open-handoff generate <root>` |
+| Upload media to group | `Artifact {action: "call", url, name: "upload", args: {file, group}}` | `open-handoff upload <root> <file> --group <Group>` |
+| Validate | `Artifact {action: "call", url, name: "check"}` | `open-handoff check <root>` |
 
 ### Key rules for agents
 1. Write `project/design-system.json` **once, last** after reading it fresh—so you never clobber edits or media a user added in the page. Update `lastChange`.

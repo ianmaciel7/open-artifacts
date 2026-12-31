@@ -42,7 +42,7 @@ Give each colour or outline one meaning across the board, and keep any meaning i
 When a selection, a pin or the view already tells you where the work goes, claim before you read anything; otherwise
 read the board once first, so the frame falls on empty space. In both cases, claim before you fetch any data: you may
 take a while, and the frame is how people know you are working. The frame doesn't grow for what you move or change, so
-name all of it. `open-artifacts check` warns about a claim that still frames something after the work is done.
+name all of it. `open-handoff check` warns about a claim that still frames something after the work is done.
 
 ## Changing what is there
 
@@ -82,10 +82,10 @@ People send requests with the Ask button, ⌘K, by dragging over open ground, fr
 sending a comment. On an empty page the owner can also pick a starter (Diagram, Timeline, Brainstorm or Prototype)
 while you can take requests: it sends its `text` (such as "Make a timeline on this board.") and nothing to reply to,
 so do what the text says, look at the view context first, and answer on the board. Under a host each reaches your session by itself, as a message naming the board by its `url`, with
-what was selected and the view context. Standalone, `open-artifacts wait <root>` prints each one
+what was selected and the view context. Standalone, `open-handoff wait <root>` prints each one
 (`reference/cli.md`).
 
-The view context (`open-artifacts context`, or the block the host adds to the message) holds what the viewer's page
+The view context (`open-handoff context`, or the block the host adds to the message) holds what the viewer's page
 reports: `viewer` (`{id, name}` of the person), `selected` (ids, newest last, no more than 20; when more are
 selected, `selectedCount` holds the full number) and `selection` (labels for up to five), `viewport`,
 `pin` (where an open comment is attached), `editing` (what they are typing in), `cell`, `words` and `wordsAt` (the

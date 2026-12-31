@@ -13,10 +13,10 @@
 
 import { uiText } from '../i18n/locale.ts';
 import { useCallback, useMemo } from 'react';
-import type { CommentThread } from '@openartifactsai/runtime';
-import { commentAnchorPage, elementBounds } from '@openartifactsai/whiteboard-core';
-import { CommentPins as SharedPins, type AgentBadge } from '@openartifactsai/editor-kit/react';
-import type { Box, Camera, PinPlace, Point } from '@openartifactsai/editor-kit';
+import type { CommentThread } from '@openhandoff/runtime';
+import { commentAnchorPage, elementBounds } from '@openhandoff/whiteboard-core';
+import { CommentPins as SharedPins, type AgentBadge } from '@openhandoff/editor-kit/react';
+import type { Box, Camera, PinPlace, Point } from '@openhandoff/editor-kit';
 import { surfaceRef } from '../canvas/surface.ts';
 import { useAgent } from '../services/agent.ts';
 import { useBoard } from '../state/board.ts';

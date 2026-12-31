@@ -24,7 +24,7 @@ import {
   type BoardElement,
   type Box,
   type ElementId,
-} from '@openartifactsai/whiteboard-core';
+} from '@openhandoff/whiteboard-core';
 import { hintKeyNames } from './item-hints.ts';
 
 /** What the item menu offers to aim. */

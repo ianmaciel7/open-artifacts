@@ -10,8 +10,8 @@
  */
 
 import { uiFormat, uiText } from '../i18n/locale.ts';
-import { mergeLines } from '@openartifactsai/editor-kit';
-import type { PublishBatch } from '@openartifactsai/runtime';
+import { mergeLines } from '@openhandoff/editor-kit';
+import type { PublishBatch } from '@openhandoff/runtime';
 import { create, type StateCreator } from 'zustand';
 import {
   addSectionAtSlide,
@@ -48,7 +48,7 @@ import {
   type Diagnostic,
   type Slide,
   type SlideNode,
-} from '@openartifactsai/slides-core';
+} from '@openhandoff/slides-core';
 import { createSentCopies } from '../lib/sent-copies.ts';
 
 /* -------------------------------------------------------------------------- */

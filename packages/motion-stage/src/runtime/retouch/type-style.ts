@@ -1,5 +1,5 @@
-import { TEXT_ALIGNS, TEXT_STYLE_BOUNDS } from '@openartifactsai/motion-core';
-import type { TextAlign } from '@openartifactsai/motion-core';
+import { TEXT_ALIGNS, TEXT_STYLE_BOUNDS } from '@openhandoff/motion-core';
+import type { TextAlign } from '@openhandoff/motion-core';
 import type { TypeLook } from '../../protocol.ts';
 import { familyList, pickedStack, wornFace } from '../fonts.ts';
 

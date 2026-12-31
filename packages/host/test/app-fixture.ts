@@ -7,7 +7,7 @@
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { OpenArtifactsError } from '@openartifactsai/protocol';
+import { OpenHandoffError } from '@openhandoff/protocol';
 import { createAppHandler, type AppCtx, type AppServices } from '../src/core/app/index.ts';
 import { HOME_BOOT_PLACEHOLDER, SHELL_BOOT_PLACEHOLDER } from '../src/core/app/pages.ts';
 import { AccessCache, type PrincipalRef } from '../src/core/authz/access.ts';
@@ -25,9 +25,9 @@ import { heldRequest } from './held-request.ts';
 export const SIGNING_KEY = 's'.repeat(40);
 
 /** The fake Shell template: the built one's blank icon and title, and one inline script holding the boot placeholder. */
-export const SHELL_HTML = `<!doctype html><html><head><link rel="icon" href="data:," /><title>Artifact</title><script>window.__OPEN_ARTIFACTS_BOOT__=${SHELL_BOOT_PLACEHOLDER};</script><script type="module" src="/_open-artifacts/shell/assets/index-Ab12.js"></script></head><body></body></html>`;
+export const SHELL_HTML = `<!doctype html><html><head><link rel="icon" href="data:," /><title>Artifact</title><script>window.__OPEN_HANDOFF_BOOT__=${SHELL_BOOT_PLACEHOLDER};</script><script type="module" src="/_open-handoff/shell/assets/index-Ab12.js"></script></head><body></body></html>`;
 /** The fake home template: the built one's title and its boot. */
-export const HOME_HTML = `<!doctype html><html><head><title>Open Artifacts</title><script>window.__OPEN_ARTIFACTS_HOME__=${HOME_BOOT_PLACEHOLDER};</script></head><body></body></html>`;
+export const HOME_HTML = `<!doctype html><html><head><title>Open Handoff</title><script>window.__OPEN_HANDOFF_HOME__=${HOME_BOOT_PLACEHOLDER};</script></head><body></body></html>`;
 
 /** The fake types this host has. */
 export const TYPES: Record<string, string> = { whiteboard: 'Whiteboard', design: 'Design', docs: 'Docs' };
@@ -114,14 +114,14 @@ async function fakeImport(_id: string, bytes: Uint8Array): Promise<{ type: strin
   try {
     parsed = JSON.parse(new TextDecoder().decode(bytes)) as typeof parsed;
   } catch {
-    throw new OpenArtifactsError('invalid_archive', 'Not a zip.', { status: 400 });
+    throw new OpenHandoffError('invalid_archive', 'Not a zip.', { status: 400 });
   }
-  if (parsed.bad) throw new OpenArtifactsError('invalid_archive', 'Not an artifact archive.', { status: 400 });
+  if (parsed.bad) throw new OpenHandoffError('invalid_archive', 'Not an artifact archive.', { status: 400 });
   return { type: parsed.type ?? 'whiteboard', title: parsed.title ?? 'Imported' };
 }
 
 export async function makeApp(options: FakeOptions = {}): Promise<TestApp> {
-  const dir = await mkdtemp(join(tmpdir(), 'open-artifacts-host-app-'));
+  const dir = await mkdtemp(join(tmpdir(), 'open-handoff-host-app-'));
   const driver = openSqlite(join(dir, 'catalog.db'));
   const config = parseConfig({ OA_SIGNING_KEYS: SIGNING_KEY, ...options.env });
   const catalog = await Catalog.open(driver, { signingKeys: config.signingKeys });
@@ -169,7 +169,7 @@ export async function makeApp(options: FakeOptions = {}): Promise<TestApp> {
     pluginDescriptions: () => started.registry?.describe() ?? [],
     async pageFor(artifact, principal, role) {
       const pageUrl = `${contentOriginOf(config, artifact.id)}/${artifact.type}/tok${++minted}.${principal.kind}.${role}/`;
-      return { pageUrl, url: `${pageUrl}?open_artifacts_shell=${encodeURIComponent(config.appOrigin)}` };
+      return { pageUrl, url: `${pageUrl}?open_handoff_shell=${encodeURIComponent(config.appOrigin)}` };
     },
     async refreshAccess(id) {
       refreshed.push(id);
@@ -185,8 +185,8 @@ export async function makeApp(options: FakeOptions = {}): Promise<TestApp> {
     homeHtml: async () => HOME_HTML,
     connected: (id) => online.get(id) ?? [],
     async uiFile(pathname) {
-      if (pathname === '/_open-artifacts/shell/assets/index-Ab12.js') return new Response('/* shell */', { headers: { 'content-type': 'text/javascript', 'cache-control': 'public, max-age=31536000, immutable' } });
-      if (pathname === '/_open-artifacts/shell/assets/events-worker-0123456789ab.js') return new Response('/* events worker */', { headers: { 'content-type': 'text/javascript', 'cache-control': 'public, max-age=31536000, immutable' } });
+      if (pathname === '/_open-handoff/shell/assets/index-Ab12.js') return new Response('/* shell */', { headers: { 'content-type': 'text/javascript', 'cache-control': 'public, max-age=31536000, immutable' } });
+      if (pathname === '/_open-handoff/shell/assets/events-worker-0123456789ab.js') return new Response('/* events worker */', { headers: { 'content-type': 'text/javascript', 'cache-control': 'public, max-age=31536000, immutable' } });
       return null;
     },
     version: '0.0.0-test',
@@ -256,7 +256,7 @@ export function cookiesSet(response: Response): Record<string, string> {
 }
 
 /** The boot JSON inlined into a built page. */
-export function bootOf(html: string, name = '__OPEN_ARTIFACTS_BOOT__'): unknown {
+export function bootOf(html: string, name = '__OPEN_HANDOFF_BOOT__'): unknown {
   const match = new RegExp(`window\\.${name}=(.*?);</script>`).exec(html);
   if (!match) throw new Error('no boot in the page');
   return JSON.parse(match[1]!);

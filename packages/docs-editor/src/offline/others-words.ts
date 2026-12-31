@@ -1,5 +1,5 @@
 /** The words others wrote while the page was cut off, washed in the text for as long as the page lists them; pointed at, they say whose they are. */
-import type { DocState } from '@openartifactsai/docs-core';
+import type { DocState } from '@openhandoff/docs-core';
 import { Plugin, PluginKey } from 'prosemirror-state';
 import type { Node as PMNode } from 'prosemirror-model';
 import { Decoration, DecorationSet, type EditorView } from 'prosemirror-view';

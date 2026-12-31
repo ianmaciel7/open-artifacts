@@ -6,7 +6,7 @@
 
 import { uiFormat } from '../i18n/locale.ts';
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
-import { getSourceRuleProblems, type Dataset, type DatasetRun } from '@openartifactsai/data-core';
+import { getSourceRuleProblems, type Dataset, type DatasetRun } from '@openhandoff/data-core';
 import type { PageCheckUnruled } from '../page/check.ts';
 import { IDLE_DATASET_RUN, getLastSuccessfulRun } from '../data/query-store.ts';
 import { formatTimeAgo, getOldestDatasetUpdate, isJustNow, needsDatasetAttention, partitionUsedDatasets } from '../data/status.ts';

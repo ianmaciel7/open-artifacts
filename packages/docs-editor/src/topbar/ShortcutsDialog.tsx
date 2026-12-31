@@ -1,11 +1,11 @@
 /** The keyboard shortcuts sheet: ⌘/ (or ?) and the More menu open it. */
-import { isApplePlatform } from '@openartifactsai/editor-kit';
-import { ShortcutsSheet } from '@openartifactsai/editor-kit/react';
+import { isApplePlatform } from '@openhandoff/editor-kit';
+import { ShortcutsSheet } from '@openhandoff/editor-kit/react';
 import type { ReactNode } from 'react';
 import { setDocs, useDocs } from '../app/store.ts';
 import { useZoom } from '../page/zoom.ts';
 import { keyLabel, shortcutGroups } from './shortcuts.ts';
-import { uiText } from '@openartifactsai/ui/language';
+import { uiText } from '@openhandoff/ui/language';
 
 export function ShortcutsDialog(): ReactNode {
   const open = useDocs(state => state.shortcuts);

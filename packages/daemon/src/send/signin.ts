@@ -65,13 +65,13 @@ export const SIGN_IN_PAGE_CSP = "default-src 'none'; style-src 'unsafe-inline'; 
 
 const WORDS: Record<'en' | 'zh', Record<SignInPage, [title: string, text: string]>> = {
   en: {
-    done: ['Signed in', 'Open Artifacts can send to it now. You can close this page.'],
+    done: ['Signed in', 'Open Handoff can send to it now. You can close this page.'],
     stale: ['This sign-in is over', 'Its address works once, for ten minutes. Start again from Settings → Send targets.'],
     refused: ['Not signed in', 'You did not allow it. Start again from Settings → Send targets when you want to.'],
     failed: ['Not signed in', 'The service refused it. Settings → Send targets says more; check what you filled in there and try again.'],
   },
   zh: {
-    done: ['已登录', '现在可以用 Open Artifacts 发送过去了。这个页面可以关掉。'],
+    done: ['已登录', '现在可以用 Open Handoff 发送过去了。这个页面可以关掉。'],
     stale: ['这次登录已经失效', '登录地址只能用一次，十分钟内有效。请在“设置 → 发送目标”里重新开始。'],
     refused: ['没有登录', '你没有同意授权。需要时在“设置 → 发送目标”里重新开始。'],
     failed: ['没有登录', '对方拒绝了这次登录。请在“设置 → 发送目标”里检查填写的内容，再试一次。'],
@@ -82,10 +82,10 @@ const WORDS: Record<'en' | 'zh', Record<SignInPage, [title: string, text: string
 export function signInPage(what: SignInPage, language: string | undefined): string {
   const lang = /^zh\b/i.test(language ?? '') ? 'zh' : 'en';
   const [title, words] = WORDS[lang][what];
-  // In an app that carries Open Artifacts, its name and its place for this stand for ours.
+  // In an app that carries Open Handoff, its name and its place for this stand for ours.
   const name = htmlText(productName());
   const place = htmlText(placeName('settings', lang === 'zh' ? '“设置 → 发送目标”' : 'Settings → Send targets'));
-  const text = words.replace('Open Artifacts', () => name).replace(/“设置 → 发送目标”|Settings → Send targets/, () => place);
+  const text = words.replace('Open Handoff', () => name).replace(/“设置 → 发送目标”|Settings → Send targets/, () => place);
   return `<!doctype html>
 <html lang="${lang === 'zh' ? 'zh-CN' : 'en'}">
 <meta charset="utf-8">

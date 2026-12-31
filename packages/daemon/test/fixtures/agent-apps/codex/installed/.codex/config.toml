@@ -1,6 +1,6 @@
-[marketplaces.open-artifacts]
+[marketplaces.open-handoff]
 source_type = "local"
 source = "<MARKET>"
 
-[plugins."open-artifacts@open-artifacts"]
+[plugins."open-handoff@open-handoff"]
 enabled = true

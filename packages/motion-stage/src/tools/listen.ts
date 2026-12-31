@@ -1,5 +1,5 @@
-import { BAND_TRACKS, eventMixLevel, type BandTrack } from '@openartifactsai/motion-core';
-import { LEVEL_WINDOW_SECONDS, type TrackPowers } from '@openartifactsai/motion-audio';
+import { BAND_TRACKS, eventMixLevel, type BandTrack } from '@openhandoff/motion-core';
+import { LEVEL_WINDOW_SECONDS, type TrackPowers } from '@openhandoff/motion-audio';
 import type { PlayedScore, PlayedScoreEvent, StageMeta } from '../protocol.ts';
 import { scoreReport } from './score.ts';
 

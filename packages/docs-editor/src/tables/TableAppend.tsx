@@ -1,7 +1,7 @@
 /** The two plus buttons add at the end of the table, with the caret level with the button. */
-import { announce } from '@openartifactsai/editor-kit';
-import { Tip } from '@openartifactsai/editor-kit/react';
-import { uiText } from '@openartifactsai/ui/language';
+import { announce } from '@openhandoff/editor-kit';
+import { Tip } from '@openhandoff/editor-kit/react';
+import { uiText } from '@openhandoff/ui/language';
 import { Plus } from 'lucide-react';
 import { TableMap } from 'prosemirror-tables';
 import type { EditorView } from 'prosemirror-view';

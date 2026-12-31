@@ -6,7 +6,7 @@
 
 import { characterPrefix } from './character-limit.ts';
 import { uiText } from '../i18n/locale.ts';
-import { INLINE_TEXT_TAGS, attributeValue, elementChildren, elementPath, isTextEditable, styleMap, textContent, type HtmlElement, type TemplateModel } from '@openartifactsai/dc';
+import { INLINE_TEXT_TAGS, attributeValue, elementChildren, elementPath, isTextEditable, styleMap, textContent, type HtmlElement, type TemplateModel } from '@openhandoff/dc';
 import { isToolMade, isToolWord } from './tweaks/apply.ts';
 import type { Address, BoardOp } from './ops.ts';
 import { layerDrop, layerOrder, type Stacked } from './outline-layers.ts';

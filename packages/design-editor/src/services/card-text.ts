@@ -1,9 +1,9 @@
 /** Text styles of the selection that are written on other elements: the texts in selected boxes, a text's inner size wrapper. */
 
-import { fontSizeChoices } from '@openartifactsai/ui';
-import { noteFontSize, isLockedObject } from '@openartifactsai/design-core';
+import { fontSizeChoices } from '@openhandoff/ui';
+import { noteFontSize, isLockedObject } from '@openhandoff/design-core';
 import { stepTypeSize } from '../lib/number-field.ts';
-import { attributeValue, hasDynamicStyle, elementPath, resolveElement, styleMap, type HtmlElement, type StylePatch, type TemplateModel } from '@openartifactsai/dc';
+import { attributeValue, hasDynamicStyle, elementPath, resolveElement, styleMap, type HtmlElement, type StylePatch, type TemplateModel } from '@openhandoff/dc';
 import { contrastVerdict, isLargeText, type ContrastVerdict } from '../lib/contrast.ts';
 import { boldWeights, cardTexts, MAX_CARD_TEXTS, sizerOf, textEdits, type StyleOf, type TextPlace } from '../lib/card-texts.ts';
 import { shownStyle } from '../lib/css-vars.ts';

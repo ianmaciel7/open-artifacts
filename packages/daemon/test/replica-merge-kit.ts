@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { ConflictAnswer } from '@openartifactsai/protocol';
+import type { ConflictAnswer } from '@openhandoff/protocol';
 import type { FileTree, MergeConflict, MergeOutput } from '../src/replica/types.ts';
 import { mergeFiles } from '../src/replica/merge/index.ts';
 

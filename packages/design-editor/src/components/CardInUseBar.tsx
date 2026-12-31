@@ -1,8 +1,8 @@
 /** In place of a link card's strip while the person works in the card. */
 
-import type { CanvasNote } from '@openartifactsai/design-core';
-import { cardEditsOriginal } from '@openartifactsai/editor-kit/card-in-use';
-import { CardInUseBar as Bar } from '@openartifactsai/editor-kit/react';
+import type { CanvasNote } from '@openhandoff/design-core';
+import { cardEditsOriginal } from '@openhandoff/editor-kit/card-in-use';
+import { CardInUseBar as Bar } from '@openhandoff/editor-kit/react';
 import { uiText } from '../i18n/locale.ts';
 import { announce } from '../services/announce.ts';
 import { leaveCard } from '../services/card-in-use.ts';

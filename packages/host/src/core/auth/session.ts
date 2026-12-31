@@ -35,7 +35,7 @@
  *   not ours there and is ignored.
  */
 
-import { contentHostLabel, FOLDER_ID } from '@openartifactsai/protocol';
+import { contentHostLabel, FOLDER_ID } from '@openhandoff/protocol';
 import { capRole } from '../authz/roles.ts';
 import { httpError, parseCookies, serializeCookie, sessionCookie, type BaseCtx, type CookieOptions } from '../http.ts';
 import type { GuestRecord, HostConfig, Principal, UserPrincipal, UserRecord } from '../types.ts';

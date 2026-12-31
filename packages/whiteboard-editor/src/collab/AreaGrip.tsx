@@ -8,7 +8,7 @@
 
 import { uiText } from '../i18n/locale.ts';
 import { useRef, type PointerEvent as ReactPointerEvent } from 'react';
-import type { Box } from '@openartifactsai/whiteboard-core';
+import type { Box } from '@openhandoff/whiteboard-core';
 import { boardToScreen, screenToBoard, type Point } from '../lib/camera.ts';
 import { useAsk } from '../state/ask.ts';
 import { useBoard } from '../state/board.ts';

@@ -1,5 +1,5 @@
-import { keepTitleInFrame, titleEdge, type HandTitle } from '@openartifactsai/motion-core';
-import type { FilmRect, TitleBox } from '@openartifactsai/motion-stage';
+import { keepTitleInFrame, titleEdge, type HandTitle } from '@openhandoff/motion-core';
+import type { FilmRect, TitleBox } from '@openhandoff/motion-stage';
 
 /** Where a title stands on the picture, in film pixels. */
 export function titleRect(title: HandTitle, box: TitleBox, frame: { width: number; height: number }): FilmRect {

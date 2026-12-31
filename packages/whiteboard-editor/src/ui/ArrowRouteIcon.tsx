@@ -3,7 +3,7 @@
  * for arrows of mixed shapes.
  */
 
-import type { ArrowRoute } from '@openartifactsai/whiteboard-core';
+import type { ArrowRoute } from '@openhandoff/whiteboard-core';
 
 const ROUTE_PATHS: Readonly<Record<ArrowRoute, readonly string[]>> = {
   elbow: ['M4 19h4a2 2 0 0 0 2-2V9a2 2 0 0 1 2-2h8', 'm16 3 4 4-4 4'],
