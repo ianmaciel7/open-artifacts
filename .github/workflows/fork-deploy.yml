@@ -102,10 +102,11 @@ jobs:
             if (!OA_SIGNING_KEYS || !OA_OWNER_KEY) throw new Error("Set the OA_SIGNING_KEYS and OA_OWNER_KEY secrets.");
             const secrets = { OA_SIGNING_KEYS, OA_OWNER_KEY };
             const { GOOGLE_CLIENT_ID: clientId, GOOGLE_CLIENT_SECRET: clientSecret, OWNER_EMAIL } = process.env;
-            if (clientId || clientSecret || OWNER_EMAIL) {
-              if (!clientId || !clientSecret || !OWNER_EMAIL) throw new Error("Google sign-in needs GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET and OWNER_EMAIL.");
+            if (clientId && clientSecret && OWNER_EMAIL) {
               secrets.OA_AUTH = JSON.stringify([{ kind: "owner-key" }, { kind: "better-auth", clientId, clientSecret }]);
               secrets.OA_OWNERS = OWNER_EMAIL;
+            } else if (clientId || clientSecret || OWNER_EMAIL) {
+              console.log("::warning::Google sign-in stays off: it needs GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET and OWNER_EMAIL.");
             }
             require("fs").writeFileSync(SECRETS_FILE, JSON.stringify(secrets), { mode: 0o600 });'
           trap 'rm -f "$SECRETS_FILE"' EXIT
