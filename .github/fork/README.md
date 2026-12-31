@@ -28,8 +28,10 @@ Nothing is published while the `DEPLOY_ENABLED` variable does not exist.
 
 1. On Cloudflare, create the database: `wrangler d1 create open-artifacts` (keep the id). See
    `deploy/cloudflare/README.md`, steps 1 to 4, for the two origins and the DNS record.
-2. On GitHub, Settings > Environments > create `production` with the secret `CLOUDFLARE_API_TOKEN`. To approve each
-   deploy by hand, tick "Required reviewers" there.
+2. On Cloudflare, create an API token from the "Edit Cloudflare Workers" template, limited to this one account and
+   zone ([Cloudflare: GitHub Actions](https://developers.cloudflare.com/workers/ci-cd/external-cicd/github-actions)).
+   On GitHub, Settings > Environments > create `production` with it as the secret `CLOUDFLARE_API_TOKEN`. To approve
+   each deploy by hand, tick "Required reviewers" there.
 3. Settings > Variables > `OA_WRANGLER_OVERRIDES`, a JSON laid over `deploy/cloudflare/wrangler.jsonc`:
 
    ```json
@@ -48,6 +50,24 @@ Nothing is published while the `DEPLOY_ENABLED` variable does not exist.
 
 To try it without publishing: Actions > Deploy (fork) > Run workflow, with "dry_run" ticked. It builds everything and
 uploads nothing.
+
+## Going back
+
+`wrangler rollback -c wrangler.local.jsonc` in `deploy/cloudflare` makes the previous version active again, with no
+build. It is refused across a Durable Object class change, and it does not undo a catalog (D1) schema change: the
+Worker migrates the catalog forward when it starts
+([Cloudflare: Rollbacks](https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks)). For those
+cases, revert the commit on `main` and let the deploy run.
+
+## Why not Workers Builds
+
+Checked against Cloudflare's and GitHub's documentation on 2026-12-31. Workers Builds starts on push and knows
+nothing of GitHub's checks, so it either publishes untested commits or needs a wait script like the old one. It
+allows 20 minutes a build, and 3,000 build minutes a month with one build at a time on the free plan (6,000 and six
+on a paid plan) ([limits](https://developers.cloudflare.com/workers/ci-cd/builds/limits-and-pricing/)). This
+repository already builds in GitHub's Check, where minutes are free for a public repository. A GitHub concurrency
+group keeps one deploy running and one waiting, the newest
+([GitHub: concurrency](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency)).
 
 ## Rules
 
