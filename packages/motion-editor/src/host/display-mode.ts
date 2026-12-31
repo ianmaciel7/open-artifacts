@@ -5,7 +5,7 @@
  * says. Read once per window and mirrored onto the root as `data-display-inline`.
  */
 
-import { WALKED_PARAM } from '@openartifactsai/editor-kit/show-steps';
+import { WALKED_PARAM } from '@openhandoff/editor-kit/show-steps';
 
 export type DisplayMode = 'inline' | 'full';
 

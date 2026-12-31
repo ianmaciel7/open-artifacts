@@ -7,7 +7,7 @@
  */
 
 import { create } from 'zustand';
-import { MAX_TOAST_PLACE } from '@openartifactsai/runtime';
+import { MAX_TOAST_PLACE } from '@openhandoff/runtime';
 import {
   NOTICE_ROOM_MIN,
   TOP_TOOLBAR_REACH,
@@ -36,7 +36,7 @@ export const NOTICES_BELOW_ATTRIBUTE = 'data-notices-below';
 /** Marks a panel at the end side the notices stay beside while it is tall. */
 export const NOTICES_BESIDE_ATTRIBUTE = 'data-notices-beside';
 
-/** The toasts' column (`Toaster` in `@openartifactsai/ui`) and one toast in it. */
+/** The toasts' column (`Toaster` in `@openhandoff/ui`) and one toast in it. */
 const TOASTS = '[data-toast-viewport]';
 const TOAST = '[data-toast]';
 

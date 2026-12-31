@@ -1,5 +1,5 @@
 /**
- * A page's and an editor's media calls on their way to the daemon (`open-artifacts.type.media`): the checks frame-host
+ * A page's and an editor's media calls on their way to the daemon (`open-handoff.type.media`): the checks frame-host
  * (`POST /api/frame/media`) and a type server (`POST _api/media`) make before the daemon sees a call, and the relay of
  * the daemon's NDJSON answer, line by line, ending with exactly one `done` or `error` line whatever happens on the way.
  *
@@ -7,7 +7,7 @@
  * first call of a kind, runs the call to its end (no task) and stores what it made.
  */
 
-import { pageMediaRequestProblem, SAMPLE_STREAM_CONTENT_TYPE, type MediaRequest, type MediaStreamEvent } from '@openartifactsai/protocol';
+import { pageMediaRequestProblem, SAMPLE_STREAM_CONTENT_TYPE, type MediaRequest, type MediaStreamEvent } from '@openhandoff/protocol';
 import type { FrameReply } from './env.ts';
 
 /** The largest body of a media call: a request names files, it carries none. */

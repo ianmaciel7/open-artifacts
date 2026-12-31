@@ -1,4 +1,4 @@
-import type { DeckSize } from '@openartifactsai/slides-core';
+import type { DeckSize } from '@openhandoff/slides-core';
 import { uiText } from '../i18n/locale.ts';
 
 /** A slide size as a sentence names it: a paper size by its name, any other by its ratio. */

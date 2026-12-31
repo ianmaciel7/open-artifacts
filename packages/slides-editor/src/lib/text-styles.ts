@@ -18,7 +18,7 @@ import {
   type SlideNode,
   type StyleMap,
   type TextStyleId,
-} from '@openartifactsai/slides-core';
+} from '@openhandoff/slides-core';
 import { variantLabel } from './fonts.ts';
 
 export type TextCase = 'none' | 'uppercase' | 'lowercase' | 'capitalize';

@@ -1,7 +1,7 @@
-import type { ChromeCommand, ChromePeer, ChromeReport, ShellConnection } from '@openartifactsai/runtime';
-import type { ShellBridge } from '@openartifactsai/editor-kit';
+import type { ChromeCommand, ChromePeer, ChromeReport, ShellConnection } from '@openhandoff/runtime';
+import type { ShellBridge } from '@openhandoff/editor-kit';
 import type { SavingState } from '../state/initial-state.ts';
-import { uiText } from '@openartifactsai/ui/language';
+import { uiText } from '@openhandoff/ui/language';
 
 export type ExportFormat = 'csv' | 'xlsx';
 

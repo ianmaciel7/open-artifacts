@@ -3,9 +3,9 @@
  * what they surround, and the drag that follows one.
  */
 
-import type { Guide } from '@openartifactsai/canvas-engine';
-import type { Canvas, Rect } from '@openartifactsai/design-core';
-import { attributeValue, elementChildren, elementPath, resolveElement, styleMap, type HtmlElement, type TemplateModel } from '@openartifactsai/dc';
+import type { Guide } from '@openhandoff/canvas-engine';
+import type { Canvas, Rect } from '@openhandoff/design-core';
+import { attributeValue, elementChildren, elementPath, resolveElement, styleMap, type HtmlElement, type TemplateModel } from '@openhandoff/dc';
 
 import { elementBox, elementsDragKeeps, resizeElements, uniformScale, type DragModifiers, type ElementBox } from '../lib/element-resize.ts';
 import { snapTargets, type SnapTargets } from '../lib/draw-snap.ts';

@@ -100,7 +100,7 @@ describe('comment pins on a page', { skip }, () => {
     await rig.mouse('mouseReleased', to, 0);
     const thread = await rig.post('Which plan?');
     assert.equal(thread.detail, 'Selected text: plan\n(place 2 of 3 with these words in this element)');
-    assert.equal(await rig.inPage("[...CSS.highlights.get('open-artifacts-comment')][0].toString()"), 'plan');
+    assert.equal(await rig.inPage("[...CSS.highlights.get('open-handoff-comment')][0].toString()"), 'plan');
     await rig.closeCard();
   });
 
@@ -163,7 +163,7 @@ describe('comment pins on a page', { skip }, () => {
     await rig.inPage('(show(0), 1)');
     assert.ok(await rig.until(async () => !(await rig.pins()).includes(String(n))), 'the pin of a slide that is not open still shows');
     // The person picks the comment from the list: the inner shell asks the page to bring it into view.
-    await rig.inShell(`(document.querySelector('#stage iframe').contentWindow.postMessage({ __open_artifacts_comments: true, op: 'reveal', id: ${JSON.stringify(id)} }, '*'), 1)`);
+    await rig.inShell(`(document.querySelector('#stage iframe').contentWindow.postMessage({ __open_handoff_comments: true, op: 'reveal', id: ${JSON.stringify(id)} }, '*'), 1)`);
     assert.ok(await rig.until(() => rig.inPage("document.querySelector('.slide.open h2').textContent === 'Slide number 4'"), 10000), 'the slideshow did not turn');
     assert.ok(await rig.until(async () => (await rig.pins()).includes(String(n))), 'the pin did not come back');
   });
@@ -177,7 +177,7 @@ describe('comment pins on a page', { skip }, () => {
     const { id } = await rig.post('Shorter');
     await rig.closeCard();
     await rig.inPage("(document.getElementById('deck').goTo(0), 1)");
-    await rig.inShell(`(document.querySelector('#stage iframe').contentWindow.postMessage({ __open_artifacts_comments: true, op: 'reveal', id: ${JSON.stringify(id)} }, '*'), 1)`);
+    await rig.inShell(`(document.querySelector('#stage iframe').contentWindow.postMessage({ __open_handoff_comments: true, op: 'reveal', id: ${JSON.stringify(id)} }, '*'), 1)`);
     assert.ok(await rig.until(() => rig.inPage("document.querySelector('.slide.open h2').textContent === 'Part 3'")), 'goTo was not used');
   });
 
@@ -236,7 +236,7 @@ describe('comment pins on a page', { skip }, () => {
     await rig.inPage("(document.getElementById('game').requestPointerLock = function () { this.dataset.asked = 1; return Promise.resolve(); }, 1)");
     await rig.inPage('(focus(), 1)');
     // The mode ends from the page's side of the tab, so that the page has the focus.
-    await rig.inShell(`(document.querySelector('#stage iframe').contentWindow.postMessage({ __open_artifacts_comments: true, op: 'mode', on: false }, '*'), 1)`);
+    await rig.inShell(`(document.querySelector('#stage iframe').contentWindow.postMessage({ __open_handoff_comments: true, op: 'mode', on: false }, '*'), 1)`);
     assert.ok(await rig.until(() => rig.inPage("document.getElementById('game').dataset.asked === '1'")), 'the pointer was not asked back');
     await rig.setComments(false);
   });

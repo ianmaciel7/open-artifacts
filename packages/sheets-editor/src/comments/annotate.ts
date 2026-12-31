@@ -1,6 +1,6 @@
 /**
  * Drawing on the cells in comment mode: the sheet's surface of the shared annotation tools
- * (`@openartifactsai/editor-kit`, annotate/surface.ts), and the place every comment on the cells records for the agent.
+ * (`@openhandoff/editor-kit`, annotate/surface.ts), and the place every comment on the cells records for the agent.
  *
  * Marks are kept in the sheet's own pixels: the space is `{kind: 'sheet', unit: 'px', width, at: {sheet: <name>}}`,
  * a point being as far from the top left of A1 as the columns and rows before it are wide and high now (headers left
@@ -21,10 +21,10 @@
  * be painted from outside, so a picture over one fails into the kit's Try again / Post without picture.
  */
 
-import { sheetPrefix } from '@openartifactsai/sheets-core/cells';
-import { markBounds, type AnnotateSurface, type AnnotationBox, type AnnotationMark, type AnnotationSpace, type AnnotationTarget, type CommentPlace } from '@openartifactsai/editor-kit';
-import { browserDrawing, captureHtml, documentFonts, rasterize } from '@openartifactsai/export-kit';
-import type { SheetId } from '@openartifactsai/sheets-core';
+import { sheetPrefix } from '@openhandoff/sheets-core/cells';
+import { markBounds, type AnnotateSurface, type AnnotationBox, type AnnotationMark, type AnnotationSpace, type AnnotationTarget, type CommentPlace } from '@openhandoff/editor-kit';
+import { browserDrawing, captureHtml, documentFonts, rasterize } from '@openhandoff/export-kit';
+import type { SheetId } from '@openhandoff/sheets-core';
 import { PLACEMENT_ID_ATTRIBUTE } from '../charts/placed-views-layer.tsx';
 import { areaToA1AsStored } from '../formulas/from-words/where.ts';
 import { ROW_HEADER_WIDTH } from '../grid/cell-metrics-values.ts';
@@ -43,7 +43,7 @@ import { cellsOfCommentAnchor, commentAnchorOfCells } from './anchors.ts';
 import { lineAt, lineEnd, linesCovered, lineStart, type Axis } from './annotate-lines.ts';
 import { commentSheetNumberDetail } from './agent-ai-comments.ts';
 import type { CommentAnchor } from './page-comments.ts';
-import { uiText } from '@openartifactsai/ui/language';
+import { uiText } from '@openhandoff/ui/language';
 
 /** The space's kind: the agent reads `sheet pixels`. */
 export const SHEET_SPACE_KIND = 'sheet';

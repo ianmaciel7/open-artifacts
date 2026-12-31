@@ -1,1 +1,1 @@
-export * from '@openartifactsai/live-store/doc-hash';
+export * from '@openhandoff/live-store/doc-hash';

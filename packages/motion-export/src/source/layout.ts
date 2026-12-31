@@ -1,6 +1,6 @@
-import { FETCHED_FONTS_MODULE, RECOLORED_MODULE, REFACED_MODULE, RETYPED_MODULE } from '@openartifactsai/motion-core';
-import type { AssetMime, FontLicence, ModuleKind } from '@openartifactsai/motion-core';
-import type { ZipEntry } from '@openartifactsai/wasm-export';
+import { FETCHED_FONTS_MODULE, RECOLORED_MODULE, REFACED_MODULE, RETYPED_MODULE } from '@openhandoff/motion-core';
+import type { AssetMime, FontLicence, ModuleKind } from '@openhandoff/motion-core';
+import type { ZipEntry } from '@openhandoff/wasm-export';
 import { exportFileStem } from '../filename.ts';
 import type { FilmFacts } from '../frame-source.ts';
 import { FolderNames, fontFolder, licenceFileName, sourceRootFolder } from './names.ts';

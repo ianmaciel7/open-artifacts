@@ -13,7 +13,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSy
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import { afterEach, describe, it } from 'node:test';
-import { PROTOCOL_MAX, PROTOCOL_MIN } from '@openartifactsai/protocol';
+import { PROTOCOL_MAX, PROTOCOL_MIN } from '@openhandoff/protocol';
 import { createHarness, ensureDaemon, keepRuntimeCopy, type DaemonStart } from '../src/index.ts';
 import { realOrResolved } from '../src/runtimes.ts';
 
@@ -24,10 +24,10 @@ import { createServer } from 'node:http';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-const home = process.env.OPEN_ARTIFACTS_HOME;
+const home = process.env.OPEN_HANDOFF_HOME;
 const entry = fileURLToPath(import.meta.url);
 process.chdir(join(dirname(dirname(entry)), 'vendor', 'artifact-types', 'demo'));
-const server = createServer((req, res) => { res.setHeader('content-type', 'application/json'); res.end(JSON.stringify({ openArtifacts: 1, version: ${JSON.stringify(version)} })); });
+const server = createServer((req, res) => { res.setHeader('content-type', 'application/json'); res.end(JSON.stringify({ openHandoff: 1, version: ${JSON.stringify(version)} })); });
 server.listen(0, '127.0.0.1', () => {
   mkdirSync(home, { recursive: true });
   writeFileSync(join(home, 'daemon.json'), JSON.stringify({ url: 'http://127.0.0.1:' + server.address().port, pid: process.pid, token: 't', version: ${JSON.stringify(version)}, which: ${JSON.stringify(name)}, entry, cwd: process.cwd() }));
@@ -80,20 +80,20 @@ function setUp(version = '1.0.0') {
 function runtime(dir: string, version: string, name: string): string {
   mkdirSync(join(dir, 'scripts'), { recursive: true });
   mkdirSync(join(dir, 'vendor', 'artifact-types', 'demo'), { recursive: true });
-  writeFileSync(join(dir, 'package.json'), JSON.stringify({ name: 'host-plugin', version, openArtifacts: { protocols: PROTOCOLS } }));
-  writeFileSync(join(dir, 'scripts', 'open-artifacts.mjs'), fakeDaemon(`${name} (launcher)`, version));
-  writeFileSync(join(dir, 'vendor', 'open-artifacts.mjs'), fakeDaemon(`${name} (vendored)`, version));
+  writeFileSync(join(dir, 'package.json'), JSON.stringify({ name: 'host-plugin', version, openHandoff: { protocols: PROTOCOLS } }));
+  writeFileSync(join(dir, 'scripts', 'open-handoff.mjs'), fakeDaemon(`${name} (launcher)`, version));
+  writeFileSync(join(dir, 'vendor', 'open-handoff.mjs'), fakeDaemon(`${name} (vendored)`, version));
   return dir;
 }
 
 const cleanEnv = (home: string): NodeJS.ProcessEnv => {
-  const env: NodeJS.ProcessEnv = { ...process.env, OPEN_ARTIFACTS_HOME: home };
-  delete env.OPEN_ARTIFACTS_DAEMON_BIN;
+  const env: NodeJS.ProcessEnv = { ...process.env, OPEN_HANDOFF_HOME: home };
+  delete env.OPEN_HANDOFF_DAEMON_BIN;
   return env;
 };
 
 async function start(plugin: string, home: string, copy: boolean, version = '1.0.0'): Promise<Started> {
-  const own = { dir: plugin, bin: join(plugin, 'vendor', 'open-artifacts.mjs'), version, protocols: PROTOCOLS, ...(copy ? { copy } : {}) };
+  const own = { dir: plugin, bin: join(plugin, 'vendor', 'open-handoff.mjs'), version, protocols: PROTOCOLS, ...(copy ? { copy } : {}) };
   const state = (await ensureDaemon({ own, env: cleanEnv(home), home, timeoutMs: 10_000 })) as unknown as Started;
   pids.push(state.pid);
   return state;
@@ -109,7 +109,7 @@ describe('a runtime its host replaces in place', () => {
     const copy = join(home, 'runtime', '1.0.0');
     // The copy's launcher started, as any shared runtime, and works in the copy.
     assert.equal(state.which, 'in place (launcher)');
-    assert.equal(realOrResolved(state.entry), realOrResolved(join(copy, 'scripts', 'open-artifacts.mjs')));
+    assert.equal(realOrResolved(state.entry), realOrResolved(join(copy, 'scripts', 'open-handoff.mjs')));
     assert.ok(inside(copy, state.cwd), state.cwd);
     assert.ok(!inside(plugin, state.cwd), state.cwd);
     assert.equal(existsSync(join(copy, 'node_modules')), false);
@@ -193,11 +193,11 @@ describe('createHarness and a bundled runtime', () => {
 
   it('starts a runtime declared update: "bundled" from its copy', async () => {
     const { seen, home } = await started('bundled');
-    assert.equal(realOrResolved(seen[0]!.bin), realOrResolved(join(home, 'runtime', '1.0.0', 'scripts', 'open-artifacts.mjs')));
+    assert.equal(realOrResolved(seen[0]!.bin), realOrResolved(join(home, 'runtime', '1.0.0', 'scripts', 'open-handoff.mjs')));
   });
 
   it('starts any other runtime it carries where it is', async () => {
     const { seen, plugin } = await started('prompt');
-    assert.equal(realOrResolved(seen[0]!.bin), realOrResolved(join(plugin, 'scripts', 'open-artifacts.mjs')));
+    assert.equal(realOrResolved(seen[0]!.bin), realOrResolved(join(plugin, 'scripts', 'open-handoff.mjs')));
   });
 });

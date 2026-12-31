@@ -4,9 +4,9 @@
  * wrote meanwhile stays as it is.
  */
 
-import { DECK_PATH, serializeDeckIndex, slideIdFromPath, type DeckIndex } from '@openartifactsai/slides-core';
-import { sha256Hex } from '@openartifactsai/live-store/doc-hash';
-import { isArtifactError, type PublishBatch } from '@openartifactsai/runtime';
+import { DECK_PATH, serializeDeckIndex, slideIdFromPath, type DeckIndex } from '@openhandoff/slides-core';
+import { sha256Hex } from '@openhandoff/live-store/doc-hash';
+import { isArtifactError, type PublishBatch } from '@openhandoff/runtime';
 import { autoRetry, saveProblem } from '../services/save-state.ts';
 
 /** The pause before each further try, ms: four tries in all. */

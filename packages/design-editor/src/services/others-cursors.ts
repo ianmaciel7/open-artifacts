@@ -7,7 +7,7 @@ import { uiText } from '../i18n/locale.ts';
 import { create } from 'zustand';
 import { announce } from './announce.ts';
 
-const KEY = 'open-artifacts:design:others-cursors';
+const KEY = 'open-handoff:design:others-cursors';
 
 export const OTHERS_CURSORS = {
   item: uiText('Show others\u2019 cursors'),

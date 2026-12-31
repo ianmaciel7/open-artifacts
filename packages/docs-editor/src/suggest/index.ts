@@ -3,7 +3,7 @@
  * to accept or reject (and undo), and the mode menu in the page's top right card.
  */
 import './suggest.css';
-import { announce } from '@openartifactsai/editor-kit';
+import { announce } from '@openhandoff/editor-kit';
 import { docClient } from '../app/doc-client.ts';
 import { fillSlot } from '../app/slots.ts';
 import { getDocs, setDocs, useDocs } from '../app/store.ts';

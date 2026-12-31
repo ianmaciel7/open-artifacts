@@ -1,4 +1,4 @@
-import type { Slide, SlideNode } from '@openartifactsai/slides-core';
+import type { Slide, SlideNode } from '@openhandoff/slides-core';
 
 const isScene = (node: SlideNode): boolean => node.kind === 'embed' && node.scene === true;
 

@@ -1,5 +1,5 @@
 /** An artifact's current library folder. Where the person came from and the path on disk are separate. */
-import type { ArtifactView, FolderView, ShellBoot } from '@openartifactsai/protocol';
+import type { ArtifactView, FolderView, ShellBoot } from '@openhandoff/protocol';
 import { ownsOnSite } from '../lib/cloud.ts';
 
 type FolderBoot = Pick<ShellBoot, 'cloud' | 'typeServer' | 'snapshot'>;

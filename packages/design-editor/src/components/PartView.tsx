@@ -4,10 +4,10 @@
  * any other is shown still, as on the canvas. Changes to its files show as they arrive. Nothing here edits.
  */
 
-import { boardRadiusCss } from '@openartifactsai/design-core';
+import { boardRadiusCss } from '@openhandoff/design-core';
 import { uiText } from '../i18n/locale.ts';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { cn, toast } from '@openartifactsai/ui';
+import { cn, toast } from '@openhandoff/ui';
 import { useDocument } from '../state/document.ts';
 import { useView } from '../state/view.ts';
 import { partCovers, partFrame } from '../lib/part-view.ts';

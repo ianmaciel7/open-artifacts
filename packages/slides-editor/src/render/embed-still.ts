@@ -1,5 +1,5 @@
-import { drawScaled } from '@openartifactsai/export-kit';
-import type { EmbedNode } from '@openartifactsai/slides-core';
+import { drawScaled } from '@openhandoff/export-kit';
+import type { EmbedNode } from '@openhandoff/slides-core';
 import { betterPhoto, createEmbedPhotos, type EmbedPhotos, type OpenPage, type Photo } from '../lib/embed-photos.ts';
 import { createKeptStills, KEPT_QUALITY, KEPT_SCALE, oneColor, STAND_IN_MS, type EmbedPlace, type KeptStill } from '../lib/kept-stills.ts';
 import { createStillQueue } from '../lib/still-queue.ts';
@@ -32,7 +32,7 @@ export function embedDocument(html: string, { live = false }: { live?: boolean }
 }
 
 /** On the frame of a page that is only there to be photographed. */
-export const STILL_FRAME = 'data-open-artifacts-still-frame';
+export const STILL_FRAME = 'data-open-handoff-still-frame';
 /** What a loaded page has to draw itself, ms. Counted out here: a browser is slow with the timers of a page it has just opened. */
 const DRAWS_MS = 250;
 /** The longest one picture may take, ms: its page loads, and its fonts and pictures. */
@@ -219,7 +219,7 @@ export function onStillAtRest(listener: (slideId: string) => void): () => void {
 }
 
 function placeOf(holder: HTMLElement, slideId: string): EmbedPlace {
-  const embeds = Array.from(holder.closest('[data-open-artifacts-slide]')?.querySelectorAll('[data-open-artifacts-kind="embed"]') ?? [holder]);
+  const embeds = Array.from(holder.closest('[data-open-handoff-slide]')?.querySelectorAll('[data-open-handoff-kind="embed"]') ?? [holder]);
   return { slideId, index: embeds.indexOf(holder), count: embeds.length };
 }
 
@@ -261,12 +261,12 @@ export function mountEmbedStill(holder: HTMLElement, node: EmbedNode, state: Emb
       holder.append(image);
     } else URL.revokeObjectURL(image.src);
     image.src = url;
-    holder.classList.remove('open-artifacts-embed-still');
+    holder.classList.remove('open-handoff-embed-still');
   }
   function clear(): void {
     if (image) { URL.revokeObjectURL(image.src); image.remove(); }
     image = undefined;
-    holder.classList.add('open-artifacts-embed-still');
+    holder.classList.add('open-handoff-embed-still');
   }
   function draw(patient = false): void {
     const current = ++request;
@@ -368,7 +368,7 @@ export function mountFrameStill(holder: HTMLElement, capture: Promise<string | n
 
 /** HTML keeps regular embeds live. Code frames still need their captured image. */
 export async function embedStillsReady(root: HTMLElement, requireAll = true): Promise<boolean[]> {
-  const holders = root.querySelectorAll<HTMLElement>('[data-open-artifacts-kind="embed"]');
+  const holders = root.querySelectorAll<HTMLElement>('[data-open-handoff-kind="embed"]');
   return Promise.all(Array.from(holders, holder => pending.get(holder)?.() ?? !requireAll));
 }
 
@@ -378,11 +378,11 @@ export async function embedStillsReady(root: HTMLElement, requireAll = true): Pr
  */
 export async function retakeStills(root: HTMLElement, signal?: AbortSignal): Promise<boolean> {
   let complete = true;
-  for (const holder of root.querySelectorAll<HTMLElement>('[data-open-artifacts-kind="embed"]')) {
+  for (const holder of root.querySelectorAll<HTMLElement>('[data-open-handoff-kind="embed"]')) {
     if (await (pending.get(holder)?.() ?? true)) continue;
     if (!signal?.aborted) retakes.get(holder)?.();
     if (await pending.get(holder)?.()) continue;
-    holder.classList.remove('open-artifacts-embed-still');
+    holder.classList.remove('open-handoff-embed-still');
     complete = false;
   }
   return complete;

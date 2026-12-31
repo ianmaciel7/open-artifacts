@@ -8,7 +8,7 @@
 
 import { uiText } from '../i18n/locale.ts';
 import { useEffect, useId, useRef, type KeyboardEvent as ReactKeyboardEvent } from 'react';
-import { isComposingKey } from '@openartifactsai/ui/keys';
+import { isComposingKey } from '@openhandoff/ui/keys';
 import { boardToScreen } from '../lib/camera.ts';
 import { useCamera } from '../state/camera.ts';
 import { useAgent } from '../services/agent.ts';

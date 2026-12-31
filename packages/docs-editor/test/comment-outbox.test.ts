@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { CommentMessage, CommentThread } from '@openartifactsai/runtime';
+import type { CommentMessage, CommentThread } from '@openhandoff/runtime';
 import { CommentOutbox, type OutboxEntry, type OutboxItem, type Sent, memoryOutboxStore } from '../src/comments/outbox.ts';
 import { alreadySaying, landed, openAgain, takingBack } from '../src/comments/posting.ts';
 import { type ThreadAct, seenWith, standing, withAct } from '../src/comments/thread-acts.ts';

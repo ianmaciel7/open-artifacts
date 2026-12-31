@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { emptyCanvas, type BoardEntry, type Rect } from '@openartifactsai/design-core';
+import { emptyCanvas, type BoardEntry, type Rect } from '@openhandoff/design-core';
 import { artboardStep, stepEndMessage, steppableArtboards } from '../src/lib/artboard-steps.ts';
 
 const boxes: Record<string, Rect> = {

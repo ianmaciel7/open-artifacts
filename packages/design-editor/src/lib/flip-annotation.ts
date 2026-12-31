@@ -1,6 +1,6 @@
 /** Mirroring the drawn things of the canvas (shapes, lines, arrows, pen strokes, pictures) where they are. */
 
-import type { CanvasNote } from '@openartifactsai/design-core';
+import type { CanvasNote } from '@openhandoff/design-core';
 import { uiText } from '../i18n/locale.ts';
 import { readNodes } from './bezier.ts';
 import { noteBounds } from './notes.ts';

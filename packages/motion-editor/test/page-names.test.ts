@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { filmPages, readFilmVersions, type JsonObject } from '@openartifactsai/motion-core';
+import { filmPages, readFilmVersions, type JsonObject } from '@openhandoff/motion-core';
 import { namedPages, nextPageName, titleForView } from '../src/versions/page-names.ts';
 
 const editions = readFilmVersions(new Map<string, JsonObject>([

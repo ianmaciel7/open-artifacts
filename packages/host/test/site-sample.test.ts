@@ -96,12 +96,12 @@ test("the page frame's sample.js, mcp.js and mcp-shell.js are among the client f
   const dir = mkdtempSync(join(tmpdir(), 'oa-client-'));
   try {
     writeFileSync(join(dir, 'sample.js'), '/* sample */');
-    assert.ok(builtFrameClient(dir).file('sample.js'), 'served at /_runtime/open-artifacts-sample.js');
+    assert.ok(builtFrameClient(dir).file('sample.js'), 'served at /_runtime/open-handoff-sample.js');
     assert.equal(builtFrameClient(dir).file('other.js'), null);
     // A page's connector scripts load as sample's do: a declared `mcp` meets its `server_not_connected`, not a 404.
     writeFileSync(join(dir, 'mcp.js'), '/* mcp */');
     writeFileSync(join(dir, 'mcp-shell.js'), '/* mcp-shell */');
-    assert.ok(builtFrameClient(dir).file('mcp.js'), 'served at /_runtime/open-artifacts-mcp.js');
+    assert.ok(builtFrameClient(dir).file('mcp.js'), 'served at /_runtime/open-handoff-mcp.js');
     assert.ok(builtFrameClient(dir).file('mcp-shell.js'), "served to the frame's inner shell");
     // The inner shell's media part (a site whose pages make media: the viewer's Shell makes it, the files stay here).
     writeFileSync(join(dir, 'media-shell.js'), '/* media-shell */');

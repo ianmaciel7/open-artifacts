@@ -1,4 +1,4 @@
-import { readSourceAddress, stripColumnNamespace } from '@openartifactsai/data-core';
+import { readSourceAddress, stripColumnNamespace } from '@openhandoff/data-core';
 import { formatRowAddress } from '../ask/prompt.ts';
 
 function property(value: object, key: string): unknown {

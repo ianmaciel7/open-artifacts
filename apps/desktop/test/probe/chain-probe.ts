@@ -1,4 +1,4 @@
-import type { ArtifactView, DaemonHealth } from '@openartifactsai/protocol';
+import type { ArtifactView, DaemonHealth } from '@openhandoff/protocol';
 export interface ProbeEntry {
   ok: boolean;
   id?: string;
@@ -29,7 +29,7 @@ export interface ProbeReport {
  *
  *   ELECTRON_RUN_AS_NODE=1 <Electron> out/test/chain-probe.mjs <runtime dir> <folder for artifacts> <types…>
  */
-import { api, ensureDaemon, runtimeInfo } from '@openartifactsai/harness-kit';
+import { api, ensureDaemon, runtimeInfo } from '@openhandoff/harness-kit';
 import http from 'node:http';
 import { join } from 'node:path';
 
@@ -73,7 +73,7 @@ try {
   report.daemon = { pid: state.pid, url: state.url, version: state.version };
   if (new URL(state.url).port === '4800') throw new Error(`the daemon listens on 4800 (${state.url}): refusing to go on`);
   // How the daemon runs Node scripts (its type servers), as it says itself.
-  report.health = JSON.parse((await get(`${state.url}/__open-artifacts/health`)).body);
+  report.health = JSON.parse((await get(`${state.url}/__open-handoff/health`)).body);
 
   for (const type of types) {
     const entry: ProbeEntry = (report.types[type] = { ok: false });

@@ -1,6 +1,6 @@
 /** A code frame draws from its own slide's code, so a copy of one is the picture it showed. */
 
-import { patchStyle, type EmbedNode, type ImageNode, type SlideNode } from '@openartifactsai/slides-core';
+import { patchStyle, type EmbedNode, type ImageNode, type SlideNode } from '@openhandoff/slides-core';
 
 /** The longest picture, as a `data:` URL, that goes along inside a copy. */
 export const LONGEST_INLINE_PICTURE = 71_680;

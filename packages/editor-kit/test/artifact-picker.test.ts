@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { ArtifactMatch, ArtifactMatches } from '@openartifactsai/runtime';
+import type { ArtifactMatch, ArtifactMatches } from '@openhandoff/runtime';
 import { ARTIFACT_PICKER_ROWS, createArtifactPicker, searchWords, type ArtifactChoice, type ArtifactPickerSource } from '../src/artifact-picker.ts';
 
-const address = (id: string): string => `open-artifacts://artifact/${id}`;
+const address = (id: string): string => `open-handoff://artifact/${id}`;
 const match = (id: string, title = id, type = 'docs'): ArtifactMatch => ({ id, href: address(id), title, type });
 const many = (count: number, from = 0): ArtifactMatch[] => Array.from({ length: count }, (_, i) => match(`a${from + i}`));
 const linkIn = (text: string): string | undefined =>
-  /^https:\/\/host\/a\/(\w+)$/.exec(text)?.[1] !== undefined ? address(/(\w+)$/.exec(text)![1]!) : text.startsWith('open-artifacts:') ? text : undefined;
+  /^https:\/\/host\/a\/(\w+)$/.exec(text)?.[1] !== undefined ? address(/(\w+)$/.exec(text)![1]!) : text.startsWith('open-handoff:') ? text : undefined;
 const settle = (): Promise<void> => new Promise((done) => setTimeout(done));
 
 /** A host whose answers come when the test lets them. */

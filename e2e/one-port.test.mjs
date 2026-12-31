@@ -19,7 +19,7 @@ import { browserOff, removeTmp, repoRoot, skipFor, tmpDir } from './lib/target.m
 const T = { timeout: 90000 };
 /** The page's own frame (its shell's document holds `#stage`). */
 const IN_PAGE = "location.hostname.endsWith('.frame.localhost') && !document.getElementById('stage')";
-const RAIL = '[data-open-artifacts-thumbs] [data-slide-index]';
+const RAIL = '[data-open-handoff-thumbs] [data-slide-index]';
 
 function skip() {
   if (browserOff || !findChrome()) return 'no browser (E2E_BROWSER=0 or no Chrome)';
@@ -130,17 +130,17 @@ describe('everything through one forwarded port', { skip: skip() }, () => {
     const tmp = tmpDir('one-port');
     const workspace = path.join(tmp, 'workspace');
     fs.mkdirSync(workspace, { recursive: true });
-    for (const name of ['OPEN_ARTIFACTS_EXTRA_TYPES', 'OPEN_ARTIFACTS_SHELL_DIR', 'OPEN_ARTIFACTS_HOME_DIR', 'OPEN_ARTIFACTS_REMOTE', 'OPEN_ARTIFACTS_REMOTE_TOKEN', 'OPEN_ARTIFACTS_HARNESS', 'OPEN_ARTIFACTS_SESSION', 'OPEN_ARTIFACTS_EDITOR_ADDRESSES']) delete process.env[name];
+    for (const name of ['OPEN_HANDOFF_EXTRA_TYPES', 'OPEN_HANDOFF_SHELL_DIR', 'OPEN_HANDOFF_HOME_DIR', 'OPEN_HANDOFF_REMOTE', 'OPEN_HANDOFF_REMOTE_TOKEN', 'OPEN_HANDOFF_HARNESS', 'OPEN_HANDOFF_SESSION', 'OPEN_HANDOFF_EDITOR_ADDRESSES']) delete process.env[name];
     Object.assign(process.env, {
-      OPEN_ARTIFACTS_HOME: path.join(tmp, 'home'),
-      OPEN_ARTIFACTS_USER_TYPES: path.join(tmp, 'types'),
-      OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmp, 'servers'),
+      OPEN_HANDOFF_HOME: path.join(tmp, 'home'),
+      OPEN_HANDOFF_USER_TYPES: path.join(tmp, 'types'),
+      OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmp, 'servers'),
     });
     const { startDaemon } = await import('../packages/daemon/src/daemon.ts');
     ctx.daemon = await startDaemon({ port: 0, idleMs: 0, quiet: true, browse: null });
     ctx.caller = { harness: 'dsh', session: 'e2e-one-port', workspace };
 
-    const deck = await tool({ action: 'publish', type_url: 'open-artifacts://type/slides', title: 'One port deck', open: 'never' });
+    const deck = await tool({ action: 'publish', type_url: 'open-handoff://type/slides', title: 'One port deck', open: 'never' });
     ctx.deck = ctx.daemon.store.require(deck.url);
     const project = path.join(ctx.deck.root, 'project');
     fs.mkdirSync(path.join(project, 'slides'), { recursive: true });
@@ -150,7 +150,7 @@ describe('everything through one forwarded port', { skip: skip() }, () => {
     );
     fs.writeFileSync(path.join(project, 'slides', 'cover.html'), '<section id="cover"><h1>Through one port</h1></section>');
 
-    const page = await tool({ action: 'publish', type_url: 'open-artifacts://type/page', title: 'One port page', open: 'never' });
+    const page = await tool({ action: 'publish', type_url: 'open-handoff://type/page', title: 'One port page', open: 'never' });
     ctx.page = ctx.daemon.store.require(page.url);
   });
 
@@ -165,7 +165,7 @@ describe('everything through one forwarded port', { skip: skip() }, () => {
   ]) {
     describe(label, () => {
       const run = {};
-      const opened = (id, ready) => run.browser.load(`http://127.0.0.1:${run.port}/a/${id}`, { ready, ignore: [/favicon\.ico/, /open-artifacts\.artifact\.share/] });
+      const opened = (id, ready) => run.browser.load(`http://127.0.0.1:${run.port}/a/${id}`, { ready, ignore: [/favicon\.ico/, /open-handoff\.artifact\.share/] });
       const evidence = async (tab, what) => {
         const dir = process.env.EVIDENCE_DIR;
         if (!dir) return;
@@ -184,7 +184,7 @@ describe('everything through one forwarded port', { skip: skip() }, () => {
         const proxyPort = await listen(run.proxy);
         // `<-loopback>`: this computer's own addresses go through the proxy too (Chrome sends them directly otherwise).
         run.browser = await launch({ width: 1200, height: 800, args: [`--proxy-server=http://127.0.0.1:${proxyPort}`, '--proxy-bypass-list=<-loopback>'] });
-        await tool({ action: 'publish', url: `open-artifacts://artifact/${ctx.page.id}`, files: { 'index.html': '<!doctype html><title>p</title><h1 id="word">first</h1>' } });
+        await tool({ action: 'publish', url: `open-handoff://artifact/${ctx.page.id}`, files: { 'index.html': '<!doctype html><title>p</title><h1 id="word">first</h1>' } });
       });
 
       after(async () => {
@@ -211,7 +211,7 @@ describe('everything through one forwarded port', { skip: skip() }, () => {
           await evidence(tab, 'page');
           assert.ok(run.proxy.hosts.has('page.type.localhost'), [...run.proxy.hosts].join(' '));
           assert.ok(run.proxy.hosts.has(`${ctx.page.id}.frame.localhost`), [...run.proxy.hosts].join(' '));
-          await tool({ action: 'publish', url: `open-artifacts://artifact/${ctx.page.id}`, files: { 'index.html': '<!doctype html><title>p</title><h1 id="word">second</h1>' } });
+          await tool({ action: 'publish', url: `open-handoff://artifact/${ctx.page.id}`, files: { 'index.html': '<!doctype html><title>p</title><h1 id="word">second</h1>' } });
           assert.ok(await tab.waitFor(`(${IN_PAGE}) && document.getElementById('word')?.textContent === 'second'`, 20000), 'the change did not reach the open page');
           await evidence(tab, 'page-changed');
           assert.deepEqual(run.proxy.refused, [], 'the browser asked for another port');

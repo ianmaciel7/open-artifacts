@@ -120,11 +120,11 @@ import {
   type TableNode,
   type StylePatch,
   type ZMove,
-} from '@openartifactsai/slides-core';
-import { announce } from '@openartifactsai/editor-kit';
+} from '@openhandoff/slides-core';
+import { announce } from '@openhandoff/editor-kit';
 import { deletedObjectsWords, enterHint, objectName, selectedObjectsWords, type ObjectPlace } from '../lib/object-names.ts';
 import { escapeFirstWords, sparedSlidesWords } from '../lib/history-words.ts';
-import { isComposingKey, toast } from '@openartifactsai/ui';
+import { isComposingKey, toast } from '@openhandoff/ui';
 import { targetTable, type TableTarget } from '../lib/table-target.ts';
 import { cellWithSameWords, clampCell, reachesStep, type TableChange } from '../lib/cell-reentry.ts';
 import { cellAfterLineChange, lineMoves, lineWords, picksPart, tableStamp, type LineAxis } from '../lib/table-lines.ts';

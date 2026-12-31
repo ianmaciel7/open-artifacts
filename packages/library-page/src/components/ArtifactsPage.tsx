@@ -1,8 +1,8 @@
 /**
- * The Open Artifacts page: an entry in the app's left sidebar that lists every artifact in the open-artifacts library,
+ * The Open Handoff page: an entry in the app's left sidebar that lists every artifact in the open-handoff library,
  * as Artifacts page lists a person's artifacts:
  *
- *   Open Artifacts
+ *   Open Handoff
  *   Artifacts  Templates  Settings                                              [New ⌄]
  *
  *   Templates  [▣ Talk brief] [▣ One-pager] │ [▣ Weekly report] [▣ …   [‹] [›]  Browse all templates →
@@ -35,7 +35,7 @@
  *
  * A page narrower than {@link NARROW_PAGE} pixels (its own width, as in an agent app's side panel) is laid out for it:
  *
- *   Open Artifacts                          [search] [settings]
+ *   Open Handoff                          [search] [settings]
  *   New        [Docs] [Slides] [Sheets] [Design] More…
  *   Official templates                      All templates ›
  *   [picture] Talk brief  Official                       [Use]
@@ -46,7 +46,7 @@
  * open under a bar with back in place of the tabs; the template dialogs and the start form take the whole page.
  */
 import { Fragment, type ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { DESIGN_SYSTEM_TYPE, folderChainIds, folderDesignSystemChoices } from '@openartifactsai/protocol';
+import { DESIGN_SYSTEM_TYPE, folderChainIds, folderDesignSystemChoices } from '@openhandoff/protocol';
 import type { PageArtifact, PageFolder, TypeTile } from '../library/routes.ts';
 import { usePageEnv, useSessionTitle } from '../env.tsx';
 import { countByType, DATES, isFiltered, NO_FILTERS, NO_PROJECT, projectChoices, projectName, sharedOn, sharingSites, SHARINGS, siteLabel, SORTS, visibleArtifacts, type Filters, type ProjectChoice } from '../filters.ts';
@@ -1860,7 +1860,7 @@ export function ArtifactsPage({ canCreate, theme, platform, searchButton = true,
       ref={pageRef}
       className="oa-page"
       aria-label={t('title')}
-      data-testid="open-artifacts-page"
+      data-testid="open-handoff-page"
       data-theme={theme}
       data-platform={platform}
       {...(narrow ? { 'data-narrow': 'true' } : {})}

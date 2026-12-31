@@ -5,7 +5,7 @@
  * as that copy alone.
  */
 
-import { parseSvgPath } from '@openartifactsai/canvas-engine/protocol';
+import { parseSvgPath } from '@openhandoff/canvas-engine/protocol';
 import { compose, isSilentAttribute, numberList, readSvg, styleDeclarations, svgLength, svgTransform, viewBoxMatrix, type Matrix, type SvgElement } from './svg-markup.ts';
 
 /** Longest SVG that is rewritten, in base64 characters. */

@@ -7,8 +7,8 @@ import {
   moduleDocumentPath,
   filmModule,
   serializeLaidRecord,
-} from '@openartifactsai/motion-core';
-import { toast } from '@openartifactsai/ui';
+} from '@openhandoff/motion-core';
+import { toast } from '@openhandoff/ui';
 import { useFilm } from '../stores/film.ts';
 import { useWorking } from '../stores/working.ts';
 import { useComments } from '../comments/comments.ts';

@@ -1,6 +1,6 @@
 /**
  * Drawing on the dashboard in comment mode: the Data surface of the shared annotation tools
- * (`@openartifactsai/editor-kit`, annotate/surface.ts), and the place every dashboard comment records for the agent.
+ * (`@openhandoff/editor-kit`, annotate/surface.ts), and the place every dashboard comment records for the agent.
  *
  * - Space: the page as it is laid out now, in CSS pixels from the top-left corner of `#dash-root`:
  *   `{kind: 'dashboard', unit: 'px', width: <its width now>, at: {file: 'files/index.html', tab, filters,
@@ -18,13 +18,13 @@
  * - Targets: the page's own things with the ids its file gives them (`traffic`, else a selector), and inside a chart
  *   the parts its scripts bound data to (a bar or a point, a series, an axis), and a table's rows and cells, labelled
  *   with their values: `Bicycles per bridge · bridge = Union, bikes = 468`.
- * - Picture: the region of the page as it shows, drawn from its computed HTML (`@openartifactsai/export-kit`), SVG
+ * - Picture: the region of the page as it shows, drawn from its computed HTML (`@openhandoff/export-kit`), SVG
  *   and canvas charts included. A frame, a video or a canvas drawn from another site cannot be drawn: the picture
  *   fails (the composer offers Try again and Post without picture) rather than leaving a hole.
  */
 
-import { captureHtml, cleanSvg, documentFonts, elementSvg, foreignObjectSvg, rasterize } from '@openartifactsai/export-kit';
-import type { AnnotateSurface, AnnotationBox, AnnotationSpace, AnnotationTarget, CommentPlace } from '@openartifactsai/editor-kit';
+import { captureHtml, cleanSvg, documentFonts, elementSvg, foreignObjectSvg, rasterize } from '@openhandoff/export-kit';
+import type { AnnotateSurface, AnnotationBox, AnnotationSpace, AnnotationTarget, CommentPlace } from '@openhandoff/editor-kit';
 import { getOldestDatasetUpdate, partitionUsedDatasets } from '../data/status.ts';
 import { IDLE_DATASET_RUN } from '../data/query-store.ts';
 import { pointAt, pointLabel } from '../page/point.ts';

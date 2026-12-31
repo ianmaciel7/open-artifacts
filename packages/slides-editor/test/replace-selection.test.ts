@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { compileSlide, nodeAt, type NodePath, type Rect, type Slide, type SlideNode, type StyleMap } from '@openartifactsai/slides-core';
+import { compileSlide, nodeAt, type NodePath, type Rect, type Slide, type SlideNode, type StyleMap } from '@openhandoff/slides-core';
 import { fitInto } from '../src/lib/replace-fit.ts';
 import { fillsPictureBox, hasEmptyPictureBox, isEmptyPictureBox, replaceableIn, replaceKey, replaceRow, replaceTargets, type DrawnBoxes } from '../src/lib/replace-selection.ts';
 

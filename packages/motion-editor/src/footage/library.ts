@@ -31,7 +31,7 @@ async function storage(key: string, save?: Saved): Promise<Saved | null> {
   else if (local.has(id)) return local.get(id) ?? null;
   if (typeof indexedDB === 'undefined') return null;
   return new Promise<Saved | null>((resolve) => {
-    const open = indexedDB.open('open-artifacts-video-files', 1);
+    const open = indexedDB.open('open-handoff-video-files', 1);
     open.onupgradeneeded = () => open.result.createObjectStore('file');
     open.onerror = open.onblocked = () => resolve(null);
     open.onsuccess = () => {

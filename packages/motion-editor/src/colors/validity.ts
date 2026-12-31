@@ -1,6 +1,6 @@
 import {
   COLORS_SETTINGS, SCENES_MODULE, baseCssColors, filmSources, joinSplitModules, parseJsonRecord, type Film,
-} from '@openartifactsai/motion-core';
+} from '@openhandoff/motion-core';
 
 /** Recheck a pending picker value against the documents being saved, including newly split sources. */
 export function isPaintable(film: Pick<Film, 'script' | 'modules'>, was: string, limit: number = COLORS_SETTINGS.most): boolean {

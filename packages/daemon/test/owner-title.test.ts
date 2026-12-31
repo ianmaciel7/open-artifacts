@@ -8,8 +8,8 @@ import { TEST_HOME, tempDir } from './helpers.ts';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
-import { createHarness } from '@openartifactsai/harness-kit';
-import type { ArtifactView, DaemonState } from '@openartifactsai/protocol';
+import { createHarness } from '@openhandoff/harness-kit';
+import type { ArtifactView, DaemonState } from '@openhandoff/protocol';
 import { readDaemon } from '../src/client.ts';
 import { startDaemon, type Daemon } from '../src/daemon.ts';
 
@@ -17,16 +17,16 @@ let daemon: Daemon;
 let state: DaemonState;
 
 before(async () => {
-  daemon = await startDaemon({ port: 0, quiet: true, shellDir: tempDir('open-artifacts-shell-'), homeDir: tempDir('open-artifacts-no-home-') });
+  daemon = await startDaemon({ port: 0, quiet: true, shellDir: tempDir('open-handoff-shell-'), homeDir: tempDir('open-handoff-no-home-') });
   state = (await readDaemon())!;
 });
 
 after(() => daemon.close());
 
 async function ownerOf(harness: string): Promise<ArtifactView['owner']> {
-  const workspace = tempDir('open-artifacts-ws-');
+  const workspace = tempDir('open-handoff-ws-');
   const record = daemon.store.create({ root: join(workspace, 'card'), type: 'greeter', owner: { harness, session: 's1', workspace }, title: 'Card' });
-  const view = await fetch(`${state.url}/api/open-artifacts.artifact?id=${record.id}`, { headers: { Authorization: `Bearer ${state.token}` } });
+  const view = await fetch(`${state.url}/api/open-handoff.artifact?id=${record.id}`, { headers: { Authorization: `Bearer ${state.token}` } });
   assert.equal(view.status, 200);
   const body = (await view.json()) as { owner?: ArtifactView['owner'] } & { artifact?: { owner?: ArtifactView['owner'] } };
   return body.owner ?? body.artifact?.owner ?? null;
@@ -39,7 +39,7 @@ test('owner.harnessTitle: a shipped profile’s title', async () => {
 test('owner.harnessTitle: the title a kit app reports in hello', async () => {
   const harness = await createHarness({ harness: 'titled-app', home: TEST_HOME, autoStart: false, profile: { title: 'Titled App' } });
   try {
-    await harness.attach({ session: 's1', workspace: tempDir('open-artifacts-ws-') });
+    await harness.attach({ session: 's1', workspace: tempDir('open-handoff-ws-') });
     const owner = await ownerOf('titled-app');
     assert.equal(owner?.harness, 'titled-app');
     assert.equal(owner?.harnessTitle, 'Titled App');

@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react';
-import { isApplePlatform } from '@openartifactsai/editor-kit';
-import { ShortcutsSheet } from '@openartifactsai/editor-kit/react';
-import { SwitchInput } from '@openartifactsai/ui';
+import { isApplePlatform } from '@openhandoff/editor-kit';
+import { ShortcutsSheet } from '@openhandoff/editor-kit/react';
+import { SwitchInput } from '@openhandoff/ui';
 import { KEYBOARD_SHORTCUTS, SINGLE_KEY_SHORTCUTS, shownGroups } from '../lib/shortcut-sheet.ts';
 import { canEditBoard } from '../services/actions.ts';
 import { pageZoomOffered } from '../services/page-zoom.ts';

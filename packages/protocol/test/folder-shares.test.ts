@@ -304,7 +304,7 @@ test('a site says how it takes folders, per way of sharing; the account may say 
   const SITE = 'https://share.example.com';
   const read = readSiteDiscovery(
     {
-      open_artifacts: SITE_DISCOVERY_VERSION,
+      open_handoff: SITE_DISCOVERY_VERSION,
       site: { name: 'Example' },
       snapshot: { protocol: 1, api: `${SITE}/api/v1`, access: ['link'], roles: ['viewer'], folders: { max: 50, sign_in: false, extra: 1 } },
       live: { protocol: 1, api: `${SITE}/link`, access: ['restricted', 'link'], roles: ['viewer'], folders: true },
@@ -318,11 +318,11 @@ test('a site says how it takes folders, per way of sharing; the account may say 
   assert.deepEqual(folderSyncModesOf(caps), ['live', 'snapshot']);
 
   for (const bad of [false, 'yes', 3, null, []]) {
-    const doc = readSiteDiscovery({ open_artifacts: SITE_DISCOVERY_VERSION, site: {}, snapshot: { protocol: 1, api: `${SITE}/api/v1`, access: ['link'], roles: ['viewer'], folders: bad } }, SITE);
+    const doc = readSiteDiscovery({ open_handoff: SITE_DISCOVERY_VERSION, site: {}, snapshot: { protocol: 1, api: `${SITE}/api/v1`, access: ['link'], roles: ['viewer'], folders: bad } }, SITE);
     assert.ok('discovery' in doc);
     assert.equal(doc.discovery.snapshot?.folders, undefined, JSON.stringify(bad));
   }
-  const odd = readSiteDiscovery({ open_artifacts: SITE_DISCOVERY_VERSION, site: {}, live: { protocol: 1, api: `${SITE}/l`, access: ['link'], roles: ['viewer'], folders: { max: -1, sign_in: 'yes' } } }, SITE);
+  const odd = readSiteDiscovery({ open_handoff: SITE_DISCOVERY_VERSION, site: {}, live: { protocol: 1, api: `${SITE}/l`, access: ['link'], roles: ['viewer'], folders: { max: -1, sign_in: 'yes' } } }, SITE);
   assert.ok('discovery' in odd);
   assert.deepEqual(odd.discovery.live?.folders, {});
 

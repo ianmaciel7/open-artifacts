@@ -1,6 +1,6 @@
 /** Where something put down at a point goes, on the slide or on the board around it. */
 
-import type { Rect } from '@openartifactsai/slides-core';
+import type { Rect } from '@openhandoff/slides-core';
 import type { Point, Size } from './free-spot.ts';
 
 /** How far each of several things put down together sits from the one before. */

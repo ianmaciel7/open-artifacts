@@ -4,7 +4,7 @@
  */
 
 import { useEffect, useState, type ReactElement } from 'react';
-import { cn } from '@openartifactsai/ui';
+import { cn } from '@openhandoff/ui';
 import type { PartSpan } from './timeline-math.ts';
 import { CURSOR_SIZE, cursorOnCard, keptInView } from './working-cursor.ts';
 

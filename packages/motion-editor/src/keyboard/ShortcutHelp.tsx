@@ -1,7 +1,7 @@
 import { videoFlags } from '../host/flags.ts';
 import { createElement, type ReactElement } from 'react';
-import { MenuItem, SwitchInput, chordLabel, onApplePlatform } from '@openartifactsai/ui';
-import { ShortcutsSheet } from '@openartifactsai/editor-kit/react';
+import { MenuItem, SwitchInput, chordLabel, onApplePlatform } from '@openhandoff/ui';
+import { ShortcutsSheet } from '@openhandoff/editor-kit/react';
 import { filmComments, useComments } from '../comments/comments.ts';
 import { momentLinksOn } from '../review/moment.ts';
 import { useFilm } from '../stores/film.ts';

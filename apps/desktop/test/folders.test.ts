@@ -1,4 +1,4 @@
-import type { ArtifactView, FolderView } from '@openartifactsai/protocol';
+import type { ArtifactView, FolderView } from '@openhandoff/protocol';
 import type { TestApp as DesktopTestApp } from './lib/app.ts';
 import { present } from './lib/assertions.ts';
 import type { Page as TestPage } from './lib/cdp.ts';
@@ -224,14 +224,14 @@ describe('sharing a library folder from the app', () => {
     service = await startFakeShareServer({
       folders: true,
       discovery: (origin: string) => ({
-        open_artifacts: 1,
-        site: { name: 'Open Artifacts', account_url: `${origin}/account` },
+        open_handoff: 1,
+        site: { name: 'Open Handoff', account_url: `${origin}/account` },
         snapshot: { protocol: 1, api: `${origin}/api/v1`, access: ['link'], roles: ['viewer'], copy: true, folders: { max: 50 } },
       }),
     });
     profile = makeProfile('oa-desktop-folder-share-');
     const port = await freePort();
-    app = await launchApp(profile, port, { env: { OPEN_ARTIFACTS_OFFICIAL_SITE_URL: service.origin } });
+    app = await launchApp(profile, port, { env: { OPEN_HANDOFF_OFFICIAL_SITE_URL: service.origin } });
     await app.line(/\[desktop\] ready /);
     await app.connect();
     page = app.chrome;

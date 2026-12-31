@@ -21,8 +21,8 @@ export const CANCEL_MS = 1500;
  * Shorter intervals for the package's own tests, from the environment. The daemon hands a command only the variables
  * a command line needs, never these.
  */
-const POLL_ENV = 'OPEN_ARTIFACTS_MEDIA_POLL_MS';
-const HEARTBEAT_ENV = 'OPEN_ARTIFACTS_MEDIA_HEARTBEAT_MS';
+const POLL_ENV = 'OPEN_HANDOFF_MEDIA_POLL_MS';
+const HEARTBEAT_ENV = 'OPEN_HANDOFF_MEDIA_HEARTBEAT_MS';
 
 /** A number of ms from the environment, from 10 up to `most`; else `most`. */
 function msFrom(env: Env, name: string, most: number): number {

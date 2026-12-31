@@ -11,7 +11,7 @@
  * not also pick the sticker.
  */
 
-import { DEFAULT_STICKER_SIZE, stickerDrawingKey, type StickerDrawing } from '@openartifactsai/whiteboard-core';
+import { DEFAULT_STICKER_SIZE, stickerDrawingKey, type StickerDrawing } from '@openhandoff/whiteboard-core';
 import { useEffect, useMemo, useRef, type PointerEvent as ReactPointerEvent, type RefObject } from 'react';
 import { followPress } from '../lib/pointer-end.ts';
 import { screenToBoard, type Point } from '../lib/camera.ts';

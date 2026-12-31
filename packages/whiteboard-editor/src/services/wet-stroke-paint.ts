@@ -5,7 +5,7 @@
  * textures for a scale.
  */
 
-import { paintWetStroke, warmWetPaint, type ColorScheme, type WetStroke } from '@openartifactsai/whiteboard-core';
+import { paintWetStroke, warmWetPaint, type ColorScheme, type WetStroke } from '@openhandoff/whiteboard-core';
 import { canvasIsFaithful } from './drawing-look-paint.ts';
 
 /** A stroke to paint wet. */

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { compileSlide, type ListNode } from '@openartifactsai/slides-core';
+import { compileSlide, type ListNode } from '@openhandoff/slides-core';
 import { itemsToHtml } from '../src/lib/richtext.ts';
 
 const listOf = (html: string): ListNode => {
@@ -22,15 +22,15 @@ describe('a list being typed into', () => {
   it('keeps the look of a line on its item', () => {
     const [one, two] = items('<ul data-lines="align:center | color:#ff0000"><li>One</li><li>Two</li></ul>');
     assert.match(one!, /text-align:\s*center/);
-    assert.match(two!, /--open-artifacts-marker:\s*#ff0000/);
+    assert.match(two!, /--open-handoff-marker:\s*#ff0000/);
     assert.doesNotMatch(two!, /text-align/);
   });
 
   it('sets the markers of each level in the font its list names, unless a line has its own', () => {
     const [one, inner, two] = items('<ul data-marker-font="1.5,,Georgia" data-lines=" | | font:0.5"><li>One<ul><li>Inner</li></ul></li><li>Two</li></ul>');
-    assert.match(one!, /data-open-artifacts-marker-font.*--open-artifacts-marker-size:1\.5em;--open-artifacts-marker-gap:initial;--open-artifacts-marker-face:&quot;Georgia/);
+    assert.match(one!, /data-open-handoff-marker-font.*--open-handoff-marker-size:1\.5em;--open-handoff-marker-gap:initial;--open-handoff-marker-face:&quot;Georgia/);
     assert.doesNotMatch(inner!, /marker-font|marker-size/);
-    assert.match(two!, /--open-artifacts-marker-size:0\.5em/);
+    assert.match(two!, /--open-handoff-marker-size:0\.5em/);
     assert.doesNotMatch(two!, /Georgia/);
   });
 });

@@ -19,7 +19,7 @@ const clip = readFileSync(new URL('../../../e2e/fixtures/docs/clip.mp4', import.
 const SCRIPT = '<!doctype html><script>fetch("/")</script>';
 
 describe('files added to a doc', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'open-artifacts-docs-uploads-'));
+  const dir = mkdtempSync(join(tmpdir(), 'open-handoff-docs-uploads-'));
   const root = join(dir, 'Plan');
   const secret = 'uploads-secret';
   let server: TypeServer;
@@ -36,7 +36,7 @@ describe('files added to a doc', () => {
     await server.listen();
     const opened = await server.open({ root, type: 'docs', title: 'Plan' });
     page = opened.url;
-    const shared = await fetch(new URL('/__open-artifacts/share', page), { method: 'POST', headers: { authorization: `Bearer ${secret}`, 'content-type': 'application/json' }, body: JSON.stringify({ id: opened.id, lan: true }) });
+    const shared = await fetch(new URL('/__open-handoff/share', page), { method: 'POST', headers: { authorization: `Bearer ${secret}`, 'content-type': 'application/json' }, body: JSON.stringify({ id: opened.id, lan: true }) });
     const { links } = (await shared.json()) as { links: { editor: { url: string } } };
     const joined = await fetch(links.editor.url, { method: 'POST', redirect: 'manual', headers: { 'x-test-guest': '1', 'content-type': 'application/x-www-form-urlencoded' }, body: 'name=Eve' });
     editor = joined.headers.get('set-cookie')!.split(';')[0]!;

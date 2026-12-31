@@ -9,7 +9,7 @@ The last section, "Every document", lists the whole store and its limits.
 
 Send it the moment the brief and the story are decided in thought (finalize.md §1; with a design system, after you
 have read it), before anything is drawn, in this order. From then on the film plays, a plain card standing in for each scene not yet written. Under a host it is one
-ArtifactData call; standalone, one `open-artifacts write-db <root> '<writes>'` with the same writes (`path` in place of
+ArtifactData call; standalone, one `open-handoff write-db <root> '<writes>'` with the same writes (`path` in place of
 `collection` and `doc_id`):
 
 ```
@@ -210,7 +210,7 @@ or browser subagent), **always open `view_url` there by default** — do not use
 (`ShowArtifact` only shows an inline card that can collapse or scroll out of view in a long build and does not open a
 browser tab). Only when you have no built-in browser, call `ShowArtifact {url}` if your app visibly renders MCP Apps
 inline, or call `Artifact {action: "open", url}` once if no preview opened visibly. Standalone, open the `url` that
-`open-artifacts open` printed in your app's built-in browser or preview pane, if you have one; if you have none, give
+`open-handoff open` printed in your app's built-in browser or preview pane, if you have one; if you have none, give
 the person the `url` in one line and go on in the same turn. Never show it before this batch (the page would be
 empty), and never open or reload a browser tab again: it updates by itself at every write. That pane is the person's
 view, so look at the film through stills, not by driving their page.

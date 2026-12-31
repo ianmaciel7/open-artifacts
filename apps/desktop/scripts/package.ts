@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Packages the built app: on macOS as `dist/Open Artifacts-darwin-arm64/Open Artifacts.app` (arm64), on Windows as
- * `dist/Open Artifacts-win32-x64/Open Artifacts.exe` and the folder around it (x64).
+ * Packages the built app: on macOS as `dist/Open Handoff-darwin-arm64/Open Handoff.app` (arm64), on Windows as
+ * `dist/Open Handoff-win32-x64/Open Handoff.exe` and the folder around it (x64).
  * Local macOS builds are signed ad hoc. --release on macOS requires Developer ID + notarization credentials and also
  * creates signed, notarized ZIP / DMG assets in dist/release; on Windows it creates the portable ZIP and the Squirrel
  * installer (Setup.exe) there, unsigned (`scripts/windows-distribution.ts`). Run `npm run build` first (`npm run
@@ -16,11 +16,11 @@
  *   `resources\runtime`), where `main.ts` looks for it when packaged (`process.resourcesPath`).
  * - The icon is drawn by `scripts/placeholder-icon.ts` (`.icns` on macOS, `.ico` on Windows); the icons of artifacts
  *   installed as apps are still placeholders (one per type, `Contents/Resources/app-icons/<type>.icns`, copied into
- *   each app; macOS only, as installing an artifact as an app is). The stable bundle id is `dev.openartifact.desktop`.
+ *   each app; macOS only, as installing an artifact as an app is). The stable bundle id is `dev.openhandoff.desktop`.
  * - Electron's fuses are left as they are: `RunAsNode` stays on, the daemon and the type servers run on the app's own
  *   executable as Node.
  * - No URL scheme is declared unless `OA_DESKTOP_URL_SCHEME=1` is set (`scripts/info-plist.ts`: then `Info.plist`
- *   declares `open-artifacts://`); either way nothing is installed or registered (no `lsregister`). macOS only.
+ *   declares `open-handoff://`); either way nothing is installed or registered (no `lsregister`). macOS only.
  * - Electron's zip comes from the cache `@electron/get` keeps (`~/Library/Caches/electron`,
  *   `%LOCALAPPDATA%\electron\Cache`) when it is there, so a package needs no network then; otherwise `@electron/get`
  *   downloads it.
@@ -42,8 +42,8 @@ import { distributeWindows } from './windows-distribution.ts';
 const here = join(import.meta.dirname, '..');
 const dist = join(here, 'dist');
 const stage = join(dist, 'stage');
-const NAME = 'Open Artifacts';
-export const BUNDLE_ID = 'dev.openartifact.desktop';
+const NAME = 'Open Handoff';
+export const BUNDLE_ID = 'dev.openhandoff.desktop';
 
 const fail = (line: string) => {
   console.error(`package: ${line}`);
@@ -61,7 +61,7 @@ if (release && execFileSync('git', ['status', '--porcelain', '--untracked-files=
   fail('release packaging requires committed, clean sources.');
 const signing = release && !windows ? signingConfig() : null;
 if (signing) signingPreflight(signing);
-for (const path of ['out/main.mjs', 'out/preload.cjs', 'out/renderer/index.html', 'out/icon.png', 'out/CHANGELOG.md', 'resources/runtime/scripts/open-artifacts.mjs']) {
+for (const path of ['out/main.mjs', 'out/preload.cjs', 'out/renderer/index.html', 'out/icon.png', 'out/CHANGELOG.md', 'resources/runtime/scripts/open-handoff.mjs']) {
   if (!existsSync(join(here, path))) fail(`${path} is missing: run npm run build in apps/desktop first.`);
 }
 const pkg = readJson<{ name: string; version: string; description: string; license: string }>(join(here, 'package.json'));
@@ -100,7 +100,7 @@ function cachedZipDir() {
 const zipDir = cachedZipDir();
 const urlScheme = windows ? false : urlSchemeFromEnv();
 const extendInfo = infoPlistAdditions({ urlScheme, bundleId: BUNDLE_ID });
-if (urlScheme) console.log('package: OA_DESKTOP_URL_SCHEME=1: Info.plist declares open-artifacts://');
+if (urlScheme) console.log('package: OA_DESKTOP_URL_SCHEME=1: Info.plist declares open-handoff://');
 console.log(`package: Electron ${electronVersion} ${platform}-${arch} ${zipDir ? `from the cache (${zipDir})` : 'downloaded by @electron/get'}`);
 
 const [appDir] = await packager({

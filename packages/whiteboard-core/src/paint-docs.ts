@@ -16,7 +16,7 @@
  * edits and tidied away later ({@link strayPaintUpkeep}).
  */
 
-import type { DocumentMap, DocumentValue } from '@openartifactsai/live-store/engine';
+import type { DocumentMap, DocumentValue } from '@openhandoff/live-store/engine';
 import { ELEMENT_ID_PATTERN, type ElementId } from './schema.ts';
 import { canonicalValuesEqual, escapedJsonByteLength } from './json.ts';
 

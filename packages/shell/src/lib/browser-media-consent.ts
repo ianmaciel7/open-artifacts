@@ -10,7 +10,7 @@
  * - One question per artifact, kind and source; closing the dialog refuses the waiting calls and records nothing.
  */
 
-import { OpenArtifactsError, type GrantAnsweredEvent, type GrantAskEvent, type GrantsFile, type MediaArtifactGrants, type MediaKind } from '@openartifactsai/protocol';
+import { OpenHandoffError, type GrantAnsweredEvent, type GrantAskEvent, type GrantsFile, type MediaArtifactGrants, type MediaKind } from '@openhandoff/protocol';
 
 /** The ids of media asks: `grants.answer` hands them here. */
 export const MEDIA_ASK_PREFIX = 'media_';
@@ -160,10 +160,10 @@ export class BrowserMediaConsent {
     const id = typeof request.ask === 'string' ? request.ask : '';
     const ask = this.#asks.get(id);
     if (!ask) {
-      if (this.#closed.includes(id)) throw new OpenArtifactsError('not_found', 'That question was answered already, or no call waits on it any more.');
-      throw new OpenArtifactsError('not_found', `No question ${id || '(no ask id)'}.`);
+      if (this.#closed.includes(id)) throw new OpenHandoffError('not_found', 'That question was answered already, or no call waits on it any more.');
+      throw new OpenHandoffError('not_found', `No question ${id || '(no ask id)'}.`);
     }
-    if (typeof request.allow !== 'boolean') throw new OpenArtifactsError('invalid_argument', 'allow: true or false.');
+    if (typeof request.allow !== 'boolean') throw new OpenHandoffError('invalid_argument', 'allow: true or false.');
     const { artifactId, media } = ask.event;
     const { kind, source } = media!;
     const at = new Date((this.#o.now ?? Date.now)()).toISOString();

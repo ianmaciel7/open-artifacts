@@ -1,6 +1,6 @@
 /** Font files someone adds, made into the face the deck carries for their family. */
 
-import { faceOrigin, LIMITS, readDeckFace, weightSpan, type DeckFace, type DeckFaceFile } from '@openartifactsai/slides-core';
+import { faceOrigin, LIMITS, readDeckFace, weightSpan, type DeckFace, type DeckFaceFile } from '@openhandoff/slides-core';
 
 const REGULAR = 400;
 /** Puts every slanted file behind every upright one. */

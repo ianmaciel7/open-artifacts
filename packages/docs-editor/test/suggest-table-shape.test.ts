@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it } from 'node:test';
-import { blocksToMarkdown, committed, proposalIds } from '@openartifactsai/docs-core';
+import { blocksToMarkdown, committed, proposalIds } from '@openhandoff/docs-core';
 import type { Node as PMNode } from 'prosemirror-model';
 import { EditorState, TextSelection, type Transaction } from 'prosemirror-state';
 import { addColumnAfter, addRowAfter, deleteColumn, deleteRow } from 'prosemirror-tables';

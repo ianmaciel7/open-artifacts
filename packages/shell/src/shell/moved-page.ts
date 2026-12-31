@@ -5,7 +5,7 @@
  * for it. The Shell notices a restart (the daemon's event stream opened again, or the page's own server said it does
  * not have the page open) and asks for the address, which opens the page. As a rule it is the same one
  * (`OpenRequest.page`), and the page goes on: its calls that came too early are sent again ({@link PageLook}). It is
- * another one after an update of Open Artifacts or of the type, or when the page was closed on purpose; nothing loads
+ * another one after an update of Open Handoff or of the type, or when the page was closed on purpose; nothing loads
  * or saves at the old one any more. The page then opens at the new one by itself when it has nothing that would be
  * lost; else it stays as it is and a line at the top says so (`PageEndedNotice.tsx`), so the person can keep what they
  * wrote first. A deck being presented is looked at again once it no longer fills the screen.
@@ -14,8 +14,8 @@
  * version loads the whole Shell again, and not in such a view (its app opens it anew).
  */
 
-import type { ShellBoot } from '@openartifactsai/protocol';
-import type { PageLook } from '@openartifactsai/runtime';
+import type { ShellBoot } from '@openhandoff/protocol';
+import type { PageLook } from '@openhandoff/runtime';
 import { ApiError } from '../lib/api.ts';
 import { finishedBoot } from './model.ts';
 import { nothingUnsaved } from './saved.ts';

@@ -11,7 +11,7 @@ import type {
   ValueAskedFor,
   ValueContents,
   ValuesOfFilteredColumnAnswer,
-} from '@openartifactsai/sheets-core';
+} from '@openhandoff/sheets-core';
 import { clampBetween, rowRunSpanOnScreen, isInSpan } from '../grid/geometry.ts';
 import {
   ownFilterByKey,

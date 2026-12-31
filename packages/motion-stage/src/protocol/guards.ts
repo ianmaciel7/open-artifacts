@@ -1,4 +1,4 @@
-import { RETOUCH_ID_PATTERN, isBandTrack, isLaidAsset, isLaidSceneKey, parseLaidItem, type LaidRecord } from '@openartifactsai/motion-core';
+import { RETOUCH_ID_PATTERN, isBandTrack, isLaidAsset, isLaidSceneKey, parseLaidItem, type LaidRecord } from '@openhandoff/motion-core';
 import { isClipSoundList } from './clip-guards.ts';
 import { isAskedLook, isLayersReport, isRetouchedRecord } from './layer-guards.ts';
 import { STAGE_CONNECT } from './types.ts';

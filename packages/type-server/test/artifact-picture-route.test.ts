@@ -3,17 +3,17 @@
  * daemon's `type.artifact.picture`; a viewer's page, a free page and a server with no daemon get none.
  */
 
-import { OpenArtifactsError } from '@openartifactsai/protocol';
+import { OpenHandoffError } from '@openhandoff/protocol';
 import assert from 'node:assert/strict';
 import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, beforeEach, describe, it } from 'node:test';
-import type { TypeApi } from '@openartifactsai/server-sdk';
+import type { TypeApi } from '@openhandoff/server-sdk';
 import { createTypeServer, type TypeApiLike, type TypeServer } from '../src/index.ts';
 import type { TypeName } from '../src/types.ts';
 
-const LINK = 'open-artifacts://artifact/art_board00001#board';
+const LINK = 'open-handoff://artifact/art_board00001#board';
 const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47]);
 
 describe('the artifact picture route', () => {
@@ -42,14 +42,14 @@ describe('the artifact picture route', () => {
   const codeOf = async (response: Response): Promise<string> => ((await response.json()) as { code: string }).code;
 
   before(async () => {
-    dir = await mkdtemp(join(tmpdir(), 'open-artifacts-artifact-picture-'));
+    dir = await mkdtemp(join(tmpdir(), 'open-handoff-artifact-picture-'));
     assets = join(dir, 'assets');
     for (const type of ['design', 'slides']) {
       await mkdir(join(assets, 'editors', type), { recursive: true });
       await writeFile(join(assets, 'editors', type, 'index.html'), `<!doctype html><title>${type}</title>`);
     }
     await mkdir(join(assets, 'shell'), { recursive: true });
-    await writeFile(join(assets, 'shell/index.html'), '<script>window.boot = /*__OPEN_ARTIFACTS_BOOT__*/null;</script>');
+    await writeFile(join(assets, 'shell/index.html'), '<script>window.boot = /*__OPEN_HANDOFF_BOOT__*/null;</script>');
     await writeFile(join(assets, 'support.js'), '/* runtime */');
     server = createTypeServer({ assetsDir: assets, secret: 'test-secret', idleMs: 0, downloadsDir: join(dir, 'downloads'), daemon });
     await server.listen();
@@ -85,7 +85,7 @@ describe('the artifact picture route', () => {
   });
 
   it('passes on why there is no picture', async () => {
-    answer = async () => { throw new OpenArtifactsError('unsupported', 'No Chrome on this computer.', { status: 400 }); };
+    answer = async () => { throw new OpenHandoffError('unsupported', 'No Chrome on this computer.', { status: 400 }); };
     const response = await post(await open('art_talk000001'), { link: LINK, width: 960, height: 540 });
     assert.equal(response.status, 400);
     assert.equal(await codeOf(response), 'unsupported');
@@ -96,7 +96,7 @@ describe('the artifact picture route', () => {
     let stopped = 0;
     answer = (signal) => new Promise((_, refuse) => signal.addEventListener('abort', () => {
       stopped += 1;
-      refuse(new OpenArtifactsError('timeout', 'Too long.', { status: 504 }));
+      refuse(new OpenHandoffError('timeout', 'Too long.', { status: 504 }));
     }));
     const until = async (done: () => boolean): Promise<void> => {
       while (!done()) await new Promise((next) => setTimeout(next, 5));

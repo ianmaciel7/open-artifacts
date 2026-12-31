@@ -12,7 +12,7 @@ import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { after, before, describe, it } from 'node:test';
-import type { DaemonState } from '@openartifactsai/protocol';
+import type { DaemonState } from '@openhandoff/protocol';
 import { readDaemon } from '../src/client.ts';
 import { startDaemon, type Daemon } from '../src/daemon.ts';
 
@@ -22,7 +22,7 @@ const kit = (i: number): string => `kit-${String(i).padStart(2, '0')}`;
 function writeTemplate(dir: string, { slug, base, title, when, extra = {} }: { slug: string; base: string | string[]; title: string; when: string; extra?: Record<string, unknown> }): void {
   fs.rmSync(dir, { recursive: true, force: true });
   fs.mkdirSync(dir, { recursive: true });
-  const manifest = { slug, uid: randomUUID(), name: title, title, description: `${title}, a template.`, version: '1.0.0', skill: 'SKILL.md', base, intents: [slug], when, engines: { openArtifacts: '>=1' }, ...extra };
+  const manifest = { slug, uid: randomUUID(), name: title, title, description: `${title}, a template.`, version: '1.0.0', skill: 'SKILL.md', base, intents: [slug], when, engines: { openHandoff: '>=1' }, ...extra };
   fs.writeFileSync(path.join(dir, 'artifact-type.json'), `${JSON.stringify(manifest, null, 2)}\n`);
   fs.writeFileSync(path.join(dir, 'SKILL.md'), `---\nname: ${slug}\ndescription: ${title}, a template.\n---\n\n# ${title}\n\nOnly what it adds to its base.\n`);
 }
@@ -36,7 +36,7 @@ describe('how an agent finds templates', () => {
 
   const cli = (args: string[]) => runTestCli(args, { cwd });
   const tool = async (args: Record<string, unknown>): Promise<Record<string, any>> => {
-    const r = await fetch(`${state.url}/api/open-artifacts.tools.call`, {
+    const r = await fetch(`${state.url}/api/open-handoff.tools.call`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${state.token}` },
       body: JSON.stringify({ name: 'Artifact', arguments: args, caller: { harness: 'dsh', session: 'e2e-template-discovery', workspace } }),
@@ -46,15 +46,15 @@ describe('how an agent finds templates', () => {
     return out;
   };
   const prompt = async (): Promise<string> => {
-    const r = await fetch(`${state.url}/api/open-artifacts.tools?workspace=${encodeURIComponent(workspace)}`, { headers: { Authorization: `Bearer ${state.token}` } });
+    const r = await fetch(`${state.url}/api/open-handoff.tools?workspace=${encodeURIComponent(workspace)}`, { headers: { Authorization: `Bearer ${state.token}` } });
     return ((await r.json()) as { instructions: string }).instructions;
   };
 
   before(async () => {
-    const root = tempDir('open-artifacts-template-discovery-');
+    const root = tempDir('open-handoff-template-discovery-');
     workspace = path.join(root, 'home-workspace');
     cwd = path.join(root, 'cwd');
-    const types = process.env.OPEN_ARTIFACTS_USER_TYPES!;
+    const types = process.env.OPEN_HANDOFF_USER_TYPES!;
     for (const dir of [workspace, cwd]) fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(path.join(TEST_HOME, 'settings.json'), JSON.stringify({ homeWorkspace: workspace }));
 
@@ -91,8 +91,8 @@ describe('how an agent finds templates', () => {
 
   it('the always-on prompt: built-in types in full, templates apart, used last first, cut and counted', async () => {
     for (const used of [kit(20), kit(5)]) {
-      const made = await tool({ action: 'publish', type_url: `open-artifacts://type/${used}`, title: `With ${used}`, open: 'never' });
-      assert.match(String(made.url), /^open-artifacts:\/\/artifact\//);
+      const made = await tool({ action: 'publish', type_url: `open-handoff://type/${used}`, title: `With ${used}`, open: 'never' });
+      assert.match(String(made.url), /^open-handoff:\/\/artifact\//);
       await new Promise((done) => setTimeout(done, 20));
     }
     const text = await prompt();
@@ -146,7 +146,7 @@ describe('how an agent finds templates', () => {
     const named = await tool({ action: 'quickstart', intent: 'slides' });
     assert.equal(named.recommended.id, 'slides');
     assert.equal(named.match, 'exact');
-    assert.equal(named.create.type_url, 'open-artifacts://type/slides');
+    assert.equal(named.create.type_url, 'open-handoff://type/slides');
     assert.deepEqual(named.catalog.templates.map((l: string) => l.slice(2).split(/[ :]/)[0]), ['slides-plus']);
     assert.equal(named.catalog.types, undefined);
     assert.ok(!named.next.includes('did not name it'));
@@ -158,7 +158,7 @@ describe('how an agent finds templates', () => {
     for (const args of [{ intent: 'translate' }, { type: 'translate', intent: 'translate this article' }]) {
       const picked = await tool({ action: 'quickstart', ...args });
       assert.equal(picked.recommended.id, 'translate');
-      assert.equal(picked.create.type_url, 'open-artifacts://type/translate');
+      assert.equal(picked.create.type_url, 'open-handoff://type/translate');
       assert.equal(picked.catalog, undefined);
       assert.match(picked.next, /translate@team is a template: if the person did not name it, say in one line of your reply that you used the template translate@team/);
     }

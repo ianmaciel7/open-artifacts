@@ -7,7 +7,7 @@ export function checkGui(folder) {
   const read = name => readFileSync(join(folder, name), 'utf8');
   const pkg = JSON.parse(read('package.json'));
   if (pkg.exports['./gui-experimental'] !== './gui/plugin.toml' || !pkg.files.includes('gui')) {
-    throw new Error('opencode-open-artifacts must ship gui/ and export its plugin.toml');
+    throw new Error('opencode-open-handoff must ship gui/ and export its plugin.toml');
   }
   if (!/^entry\s*=\s*"init\.js"\s*$/m.test(read('gui/plugin.toml'))) throw new Error('Expected the OpenCode Desktop entry init.js');
   new Script(read('gui/init.js'), { filename: 'gui/init.js' });

@@ -28,7 +28,7 @@ import {
   type ElementId,
   type ElementMeasures,
   type ElementsById,
-} from '@openartifactsai/whiteboard-core';
+} from '@openhandoff/whiteboard-core';
 import type { Point } from '../lib/camera.ts';
 
 /** Screen distances of the lasso: between its points, and the travel that makes it a loop. */

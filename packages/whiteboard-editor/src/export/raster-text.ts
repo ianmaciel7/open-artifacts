@@ -10,7 +10,7 @@
  * picked by hand.
  */
 
-import { TABLE_CELL_PADDING, lineSpanText, listMarkMeasureSample, textLinesWithHang, zeroDigits, type TextAlign } from '@openartifactsai/whiteboard-core';
+import { TABLE_CELL_PADDING, lineSpanText, listMarkMeasureSample, textLinesWithHang, zeroDigits, type TextAlign } from '@openhandoff/whiteboard-core';
 import { ellipsizeLine, isRightToLeftText, rasterSpanFont, wrapRichText, type SpanFontStyle, type SpanKind, type WrappedLine } from './text-layout.ts';
 
 /** How a text is set and colored. */

@@ -46,7 +46,7 @@ import {
   type TableCellPaint,
   type TableElement,
   type TextAlign,
-} from '@openartifactsai/whiteboard-core';
+} from '@openhandoff/whiteboard-core';
 
 /* -------------------------------------------------------------------------- */
 /* Text                                                                       */

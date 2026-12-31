@@ -3,7 +3,7 @@
  * on, a refused key ending the run (the same key fails every line), a progress line after each.
  */
 
-import type { MediaCommandFile, MediaCommandResult, SpeechRequest } from '@openartifactsai/protocol';
+import type { MediaCommandFile, MediaCommandResult, SpeechRequest } from '@openhandoff/protocol';
 import { MediaFailure, toMediaFailure } from './failure.ts';
 import { writeOut } from './files.ts';
 import type { RunContext, SpeechPlan } from './providers/types.ts';

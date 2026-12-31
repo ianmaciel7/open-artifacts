@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { Block, DocState, Inline, Marks } from '@openartifactsai/docs-core';
-import type { DocSuggestion, DocVersion } from '@openartifactsai/runtime/doc-api';
+import type { Block, DocState, Inline, Marks } from '@openhandoff/docs-core';
+import type { DocSuggestion, DocVersion } from '@openhandoff/runtime/doc-api';
 import { type Comparison, attrsSummary, compareVersions, hasChanges, marksSummary, nodeLabel, shortLink, stepChange, textSummary } from '../src/history/compare.ts';
 import { diffSequences, tokensOf } from '../src/history/tokens.ts';
 import { againstLabel, changesLabel, compareStatus, compareTarget, isFirstSaved } from '../src/history/compare-target.ts';

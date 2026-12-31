@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { compileSlide, nodeAt, pinnedRectOf, type ImageNode, type Slide } from '@openartifactsai/slides-core';
+import { compileSlide, nodeAt, pinnedRectOf, type ImageNode, type Slide } from '@openhandoff/slides-core';
 import { applyPictureEdit, CENTER, cleanCrop, cropRefusal, cropTarget, handleState, pictureRect, placePicture, resizedWindow, resizeCropFrame, trimPicture, zoomFits, type CropBox, type PictureEdit } from '../src/components/stage/crop.ts';
 import { cropStart } from '../src/components/stage/crop-start.ts';
 

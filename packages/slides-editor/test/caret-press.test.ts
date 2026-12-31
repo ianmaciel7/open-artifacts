@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { compileSlide } from '@openartifactsai/slides-core';
+import { compileSlide } from '@openhandoff/slides-core';
 import { holdsAll, lastLineOf, wordsTouching } from '../src/lib/caret-press.ts';
 import { isPlaceholder } from '../src/lib/placeholder-text.ts';
 

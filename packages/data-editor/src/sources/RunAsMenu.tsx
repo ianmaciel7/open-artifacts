@@ -1,8 +1,8 @@
 import { uiText } from '../i18n/locale.ts';
 import { useMemo, type ReactElement } from 'react';
 import { ChevronDown, Loader2 } from 'lucide-react';
-import { Button, Menu, MenuRadioGroup, MenuRadioItem, MenuLabel, MenuSeparator } from '@openartifactsai/ui';
-import type { Dataset } from '@openartifactsai/data-core';
+import { Button, Menu, MenuRadioGroup, MenuRadioItem, MenuLabel, MenuSeparator } from '@openhandoff/ui';
+import type { Dataset } from '@openhandoff/data-core';
 import { useSharingSupported } from './sharing.ts';
 import { collectSharedCalls, describeUnsharedQueries, sharedCallKey, useSharedAccess } from '../data/shared-access.ts';
 import { maybeSession } from '../services/session.ts';

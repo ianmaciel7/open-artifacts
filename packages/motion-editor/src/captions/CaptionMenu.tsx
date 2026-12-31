@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react';
-import { HOME_CAPTION, resizeCaption, type CaptionPlace } from '@openartifactsai/motion-core';
-import { Menu, MenuItem, MenuLabel, MenuRadioGroup, MenuRadioItem, MenuSeparator, MenuSubmenu } from '@openartifactsai/ui';
+import { HOME_CAPTION, resizeCaption, type CaptionPlace } from '@openhandoff/motion-core';
+import { Menu, MenuItem, MenuLabel, MenuRadioGroup, MenuRadioItem, MenuSeparator, MenuSubmenu } from '@openhandoff/ui';
 import { uiText } from '../i18n/labels.ts';
 import type { Point } from '../snap/geometry.ts';
 import { EDIT_CAPTIONS } from './words.ts';

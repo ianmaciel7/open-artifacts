@@ -7,7 +7,7 @@
  * landing in the artifact.
  */
 
-import type { SpeechRequest } from '@openartifactsai/protocol';
+import type { SpeechRequest } from '@openhandoff/protocol';
 import { pcmToWav } from '../audio.ts';
 import { KEY_REFUSED_MESSAGE, MediaFailure } from '../failure.ts';
 import { getJson, hostOf } from '../http.ts';

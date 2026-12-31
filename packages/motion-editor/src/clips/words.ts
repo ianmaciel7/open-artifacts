@@ -1,5 +1,5 @@
 import { uiText } from '../i18n/labels.ts';
-import { MAX_FILM_SECONDS } from '@openartifactsai/motion-core';
+import { MAX_FILM_SECONDS } from '@openhandoff/motion-core';
 
 const seconds = (value: number): string => String(Math.round(value * 10) / 10);
 

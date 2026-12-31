@@ -28,7 +28,7 @@ import type {
   ValueIn,
   XlsxFileAnswer,
   CellChangedFromItsDefault,
-} from '@openartifactsai/sheets-core';
+} from '@openhandoff/sheets-core';
 import { someEntryHasDefaultValue, type KindOfPattern } from '../model/cell-format.ts';
 import {
   areaRefBetween,

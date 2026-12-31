@@ -1,5 +1,5 @@
 /**
- * `OPEN_ARTIFACTS_LOADING` through the real bridge (`open-artifacts mcp`): the variable is in the environment the app
+ * `OPEN_HANDOFF_LOADING` through the real bridge (`open-handoff mcp`): the variable is in the environment the app
  * starts it with, and the daemon, which other apps use too, has another.
  */
 
@@ -10,19 +10,19 @@ import { fileURLToPath } from 'node:url';
 import { after, before, test } from 'node:test';
 import { startDaemon, type Daemon } from '../src/daemon.ts';
 
-const BIN = fileURLToPath(new URL('../src/bin/open-artifacts.ts', import.meta.url));
+const BIN = fileURLToPath(new URL('../src/bin/open-handoff.ts', import.meta.url));
 
 let daemon: Daemon;
 before(async () => {
-  daemon = await startDaemon({ port: 0, quiet: true, shellDir: tempDir('open-artifacts-shell-'), homeDir: tempDir('open-artifacts-no-home-') });
+  daemon = await startDaemon({ port: 0, quiet: true, shellDir: tempDir('open-handoff-shell-'), homeDir: tempDir('open-handoff-no-home-') });
 });
 after(() => daemon.close());
 
 /** What an app started with `loading` in its environment has in every request: the instructions and the tools. */
 async function carried(loading: string | undefined): Promise<{ instructions: string; tools: Array<{ name: string; description: string }> }> {
-  const { OPEN_ARTIFACTS_LOADING: _unset, ...rest } = process.env;
-  const env = { ...rest, OPEN_ARTIFACTS_HOME: TEST_HOME, ...(loading === undefined ? {} : { OPEN_ARTIFACTS_LOADING: loading }) };
-  const child = spawn(process.execPath, [BIN, 'mcp', '--harness', 'cursor'], { cwd: tempDir('open-artifacts-loading-ws-'), env, stdio: ['pipe', 'pipe', 'ignore'] });
+  const { OPEN_HANDOFF_LOADING: _unset, ...rest } = process.env;
+  const env = { ...rest, OPEN_HANDOFF_HOME: TEST_HOME, ...(loading === undefined ? {} : { OPEN_HANDOFF_LOADING: loading }) };
+  const child = spawn(process.execPath, [BIN, 'mcp', '--harness', 'cursor'], { cwd: tempDir('open-handoff-loading-ws-'), env, stdio: ['pipe', 'pipe', 'ignore'] });
   const replies: Array<{ id?: number; result?: any }> = [];
   let buffer = '';
   child.stdout!.on('data', (chunk) => {
@@ -43,9 +43,9 @@ async function carried(loading: string | undefined): Promise<{ instructions: str
   }
 }
 
-test('an app has the short texts, and the whole ones with OPEN_ARTIFACTS_LOADING=always in its environment', async () => {
+test('an app has the short texts, and the whole ones with OPEN_HANDOFF_LOADING=always in its environment', async () => {
   // Cursor's `mcp.json` names the variable: unset, the bridge gets the name itself.
-  const [short, named, whole] = await Promise.all([carried(undefined), carried('${env:OPEN_ARTIFACTS_LOADING}'), carried('always')]);
+  const [short, named, whole] = await Promise.all([carried(undefined), carried('${env:OPEN_HANDOFF_LOADING}'), carried('always')]);
   const size = ({ instructions, tools }: typeof short): number => instructions.length + JSON.stringify(tools).length;
   assert.deepEqual(named, short);
   assert.deepEqual(short.tools.map((tool) => tool.name), whole.tools.map((tool) => tool.name));

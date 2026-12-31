@@ -2,7 +2,7 @@
  * The plain geometry of comment marks in a doc: the space they are kept in, boxes, and which block marks hang on. Kept
  * apart from the page (doc-space.ts) so it can be checked without one.
  */
-import type { AnnotationBox, AnnotationSpace } from '@openartifactsai/editor-kit';
+import type { AnnotationBox, AnnotationSpace } from '@openhandoff/editor-kit';
 
 /** The kind of space a doc's marks are in. */
 export const DOC_SPACE = 'doc';

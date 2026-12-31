@@ -1,4 +1,4 @@
-import type { ColumnId, DecimalSignName } from '@openartifactsai/sheets-core';
+import type { ColumnId, DecimalSignName } from '@openhandoff/sheets-core';
 import {
   expectsOperandAtEnd,
   nameBeingTyped,

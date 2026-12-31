@@ -5,7 +5,7 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { ArtifactView } from '@openartifactsai/protocol';
+import type { ArtifactView } from '@openhandoff/protocol';
 import { loadPrincipal } from '../src/core/authz/access.ts';
 import { folderViews } from '../src/core/authz/folders.ts';
 import type { UserRecord } from '../src/core/types.ts';
@@ -32,7 +32,7 @@ async function cost<T>(queries: () => number, run: () => Promise<T>): Promise<{ 
 }
 
 async function artifacts(app: TestApp, cookie: string, folder?: string): Promise<ArtifactView[]> {
-  const response = await app.fetch(`/api/open-artifacts.artifacts${folder ? `?folder=${folder}` : ''}`, { cookie });
+  const response = await app.fetch(`/api/open-handoff.artifacts${folder ? `?folder=${folder}` : ''}`, { cookie });
   assert.equal(response.status, 200, await response.clone().text());
   return ((await response.json()) as { artifacts: ArtifactView[] }).artifacts;
 }

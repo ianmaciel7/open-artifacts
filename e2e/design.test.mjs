@@ -141,10 +141,10 @@ async function framingPage(src) {
     res.end(`<!doctype html><script>window.places = [];
       addEventListener('message', event => {
         const message = event.data;
-        if (message?.openArtifacts === 'shell_hello') event.source.postMessage({ openArtifacts: 'host_hello', caps: {} }, event.origin);
-        if (message?.openArtifacts === 'place') places.push(message.hash);
+        if (message?.openHandoff === 'shell_hello') event.source.postMessage({ openHandoff: 'host_hello', caps: {} }, event.origin);
+        if (message?.openHandoff === 'place') places.push(message.hash);
       });
-      window.goto = hash => document.getElementById('framed').contentWindow.postMessage({ openArtifacts: 'goto', hash }, '*');
+      window.goto = hash => document.getElementById('framed').contentWindow.postMessage({ openHandoff: 'goto', hash }, '*');
     </script><iframe id="framed" src="${src}" style="width:800px;height:520px;border:0"></iframe>`);
   });
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
@@ -155,16 +155,16 @@ async function framingPage(src) {
 async function withDesignShell(ctx, root, ready, check, { before, beforeLoad } = {}) {
   const home = tmpDir('design-frame-shell');
   const env = {
-    ...process.env, HOME: ctx.userHome, OPEN_ARTIFACTS_HOME: home, OPEN_ARTIFACTS_PORT: '0',
-    OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(home, 'type-server'),
-    OPEN_ARTIFACTS_BUILTIN_TYPES: path.dirname(ctx.typeDir),
-    OPEN_ARTIFACTS_SHELL_DIR: path.join(repoRoot, 'dist/daemon/shell'),
+    ...process.env, HOME: ctx.userHome, OPEN_HANDOFF_HOME: home, OPEN_HANDOFF_PORT: '0',
+    OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(home, 'type-server'),
+    OPEN_HANDOFF_BUILTIN_TYPES: path.dirname(ctx.typeDir),
+    OPEN_HANDOFF_SHELL_DIR: path.join(repoRoot, 'dist/daemon/shell'),
   };
-  const bin = path.join(repoRoot, 'packages/daemon/src/bin/open-artifacts.ts');
+  const bin = path.join(repoRoot, 'packages/daemon/src/bin/open-handoff.ts');
   const run = (...args) => promisify(execFile)(process.execPath, [bin, ...args], { cwd: repoRoot, env, timeout: 30000 });
   try {
     await before?.(run);
-    const { stdout } = await run('artifact', JSON.stringify({ action: 'publish', type_url: 'open-artifacts://type/design', folder: root, title: 'Design test' }), '--workspace', path.dirname(root));
+    const { stdout } = await run('artifact', JSON.stringify({ action: 'publish', type_url: 'open-handoff://type/design', folder: root, title: 'Design test' }), '--workspace', path.dirname(root));
     const browser = await ctx.browser();
     await browser.downloadsTo(ctx.downloads);
     const page = await browser.load(JSON.parse(stdout).view_url, { ready, ...(beforeLoad && { beforeLoad }) });
@@ -341,7 +341,7 @@ editorSuite({
           return rect && [rect.x, rect.y, rect.width];
         })()`)).find(Boolean);
         const [x, y, width] = await bounds();
-        const top = await page.evaluate(`document.querySelector('iframe[name="open-artifacts-shell"]').getBoundingClientRect().top`);
+        const top = await page.evaluate(`document.querySelector('iframe[name="open-handoff-shell"]').getBoundingClientRect().top`);
         await page.click(x + 12, top + y + 8);
         assert.ok(await page.waitFor(`${board}?.querySelector('.text-accent')`), 'the board was selected');
         await page.cdp('Input.dispatchMouseEvent', { type: 'mouseWheel', x: 600, y: 400, deltaX: 36, deltaY: 62 });
@@ -387,7 +387,7 @@ editorSuite({
         assert.equal(await read(`document.querySelector('[data-note="deck"] [data-link-kind]').dataset.linkKind`), 'design');
         assert.equal(await read(`document.querySelector('[data-note="deck"] a').getAttribute('aria-label')`), 'Open Spring menu deck');
         assert.equal(await read(`document.querySelector('[data-note="lost"] [data-link-title]').textContent`), 'Doc');
-        const top = await page.evaluate(`document.querySelector('iframe[name="open-artifacts-shell"]').getBoundingClientRect().top`);
+        const top = await page.evaluate(`document.querySelector('iframe[name="open-handoff-shell"]').getBoundingClientRect().top`);
         const [left, y] = await read(`(r => [r.left + 14, r.top + 20])(document.querySelector('[data-note="deck"]').getBoundingClientRect())`);
         await page.click(left, y + top);
         const toggle = async label => {
@@ -430,7 +430,7 @@ editorSuite({
         assert.deepEqual(page.problems, []);
       }, {
         before: async run => {
-          const { stdout } = await run('artifact', JSON.stringify({ action: 'publish', type_url: 'open-artifacts://type/design', folder: deck, title: 'Spring menu deck' }), '--workspace', path.dirname(deck));
+          const { stdout } = await run('artifact', JSON.stringify({ action: 'publish', type_url: 'open-handoff://type/design', folder: deck, title: 'Spring menu deck' }), '--workspace', path.dirname(deck));
           const canvas = canvasOf(root);
           canvas.notes.deck = { x: 0, y: 660, kind: 'link', href: JSON.parse(stdout).view_url, linkKind: 'slides', title: 'Old name' };
           canvas.notes.lost = { x: 980, y: 660, kind: 'link', href: 'http://localhost:1/a/art_gone000000001', linkKind: 'doc' };
@@ -447,7 +447,7 @@ editorSuite({
       await withDesignShell(ctx, root, board, async (page, { browser, url }) => {
         const other = await browser.load(url, { ready: board });
         try {
-          const shellTop = async tab => tab.evaluate(`document.querySelector('iframe[name="open-artifacts-shell"]').getBoundingClientRect().top`);
+          const shellTop = async tab => tab.evaluate(`document.querySelector('iframe[name="open-handoff-shell"]').getBoundingClientRect().top`);
           // The editors are inside the Shell's frame: read them in every frame.
           const read = async (tab, expression) => (await tab.evaluateAll(`(() => { try { return ${expression}; } catch { return null; } })()`)).find(v => v !== null && v !== undefined && v !== false);
           assert.ok(await until(async () => Boolean(await read(page, `document.querySelector('[data-collab-card]') && document.querySelectorAll('[data-collab-card] .rounded-full').length > 0`)), 15000), 'the first tab sees the other viewer');
@@ -556,7 +556,7 @@ editorSuite({
         });
         const browser = await ctx.browser();
         const address = new URL('index.html', url);
-        if (renderer === 'dom') address.searchParams.set('open_artifacts_engine', 'off');
+        if (renderer === 'dom') address.searchParams.set('open_handoff_engine', 'off');
         const page = await browser.load(address.href, { ready: textIn('Smoke canvas') });
         try {
           // A card is titled by what it opens: no host here says, so its kind, with the address under it.
@@ -1109,7 +1109,7 @@ renderVals() { return { count: this.state.count, bump: () => this.setState({ cou
         assert.ok(await shell.waitFor(onPage('Review page')), 'opened the linked page');
         const clickEditorButton = async expression => {
           const point = await shell.evaluate(`(() => {
-            const frame = document.querySelector('iframe[name="open-artifacts-shell"]');
+            const frame = document.querySelector('iframe[name="open-handoff-shell"]');
             const doc = frame.contentDocument;
             const button = ${expression};
             const bounds = button.getBoundingClientRect();
@@ -1164,7 +1164,7 @@ renderVals() { return { count: this.state.count, bump: () => this.setState({ cou
         assert.ok(await playing.waitFor(`document.querySelector('header h1')?.textContent.trim() === 'Main'`), 'the artboard plays full window');
         assert.ok(await playing.waitFor("window === top && location.hash === '#play-main'"), 'the address names it by its readable name');
         const back = await playing.evaluate(`(() => {
-          const frame = document.querySelector('iframe[name="open-artifacts-shell"]');
+          const frame = document.querySelector('iframe[name="open-handoff-shell"]');
           const button = [...frame.contentDocument.querySelectorAll('button')].find(b => b.getAttribute('aria-label') === 'Back to canvas');
           const bounds = button.getBoundingClientRect();
           const offset = frame.getBoundingClientRect();
@@ -1251,7 +1251,7 @@ renderVals() { return { count: this.state.count, bump: () => this.setState({ cou
         };
         window.fetch = async (input, init) => {
           const response = await fetched(input, init);
-          if (!/\\/api\\/open-artifacts\\.shares\\?/.test(String(input?.url ?? input)) || !response.ok) return response;
+          if (!/\\/api\\/open-handoff\\.shares\\?/.test(String(input?.url ?? input)) || !response.ok) return response;
           const shares = await response.clone().json();
           for (const card of shares.sites ?? []) if (card.site?.id === 'local' && card.local) open(card.local);
           return new Response(JSON.stringify(shares), { status: 200, headers: { 'content-type': 'application/json' } });
@@ -1326,7 +1326,7 @@ renderVals() { return { count: this.state.count, bump: () => this.setState({ cou
       let page;
       try {
         const opened = await server.open({ root, type: 'design' });
-        const response = await fetch(new URL('/__open-artifacts/share', opened.url), { method: 'POST',
+        const response = await fetch(new URL('/__open-handoff/share', opened.url), { method: 'POST',
           headers: { authorization: 'Bearer test-owner', 'content-type': 'application/json', 'x-test-owner': 'yes' },
           body: JSON.stringify({ id: opened.id, lan: true }) });
         assert.equal(response.status, 200);
@@ -1343,7 +1343,7 @@ renderVals() { return { count: this.state.count, bump: () => this.setState({ cou
           const shown = ${part(file)}?.firstElementChild?.getBoundingClientRect();
           return shown ? [Math.round(shown.left), Math.round(shown.top), Math.round(shown.width), Math.round(shown.height)].join() : undefined;
         })()`;
-        const frame = `(() => { const r = document.querySelector('iframe[name="open-artifacts-shell"]')?.getBoundingClientRect(); return r ? [r.top, r.width, r.height].join() : '' })()`;
+        const frame = `(() => { const r = document.querySelector('iframe[name="open-handoff-shell"]')?.getBoundingClientRect(); return r ? [r.top, r.width, r.height].join() : '' })()`;
         const checkPreview = async (file, hash, when) => {
           assert.ok(await page.waitFor(`location.hash === ${JSON.stringify(hash)}`, 15000), `${when}: the address is the preview`);
           assert.ok(await until(async () => (await page.evaluateAll(fills(file))).includes('0,0,390,844'), 15000), `${when}: ${file} fills the phone`);
@@ -1387,7 +1387,7 @@ renderVals() { return { count: this.state.count, bump: () => this.setState({ cou
       await server.listen();
       try {
         const opened = await server.open({ root, type: 'design' });
-        const response = await fetch(new URL('/__open-artifacts/share', opened.url), { method: 'POST',
+        const response = await fetch(new URL('/__open-handoff/share', opened.url), { method: 'POST',
           headers: { authorization: 'Bearer test-owner', 'content-type': 'application/json', 'x-test-owner': 'yes' },
           body: JSON.stringify({ id: opened.id, lan: true }) });
         assert.equal(response.status, 200);
@@ -1746,12 +1746,12 @@ renderVals() { return { count: this.state.count, bump: () => this.setState({ cou
           fs.writeFileSync(path.join(root, 'project/canvas.json'), JSON.stringify(canvas));
         });
         const address = new URL('index.html', url);
-        if (renderer === 'dom') address.searchParams.set('open_artifacts_engine', 'off');
+        if (renderer === 'dom') address.searchParams.set('open_handoff_engine', 'off');
         const title = `document.querySelector('[data-board-title="Main.dc.html"]')`;
         const board = `document.querySelector('div[data-board="Main.dc.html"]')`;
         const surface = `document.querySelector('[data-canvas-surface]')`;
         const size = `document.querySelector('[data-board-size]')`;
-        const camera = renderer === 'webgl' ? 'window.__openArtifactsCanvas()?.zoom' : 'window.__openArtifactsLive()?.camera.zoom';
+        const camera = renderer === 'webgl' ? 'window.__openHandoffCanvas()?.zoom' : 'window.__openHandoffLive()?.camera.zoom';
         const page = await (await ctx.browser()).load(address.href, { ready: `${title} && ${camera}` });
         const point = () => page.evaluate(`(() => { const box = ${title}.getBoundingClientRect(); return [box.left + 12, box.top + 10]; })()`);
         const wheel = deltaY => page.cdp('Input.dispatchMouseEvent', { type: 'mouseWheel', x: 720, y: 450, deltaX: 0, deltaY, modifiers: 2 });
@@ -1858,9 +1858,9 @@ renderVals() { return { count: this.state.count, bump: () => this.setState({ cou
         canvas.order.push('Map.dc.html');
         fs.writeFileSync(path.join(root, 'project/canvas.json'), JSON.stringify(canvas));
       });
-      const zoom = 'window.__openArtifactsCanvas()?.zoom';
+      const zoom = 'window.__openHandoffCanvas()?.zoom';
       const resting = `!document.querySelector('[data-canvas-surface]').hasAttribute('data-moving')`;
-      const ready = `Boolean(window.__openArtifactsCanvas && document.querySelector('[data-board-title="Main.dc.html"]'))`;
+      const ready = `Boolean(window.__openHandoffCanvas && document.querySelector('[data-board-title="Main.dc.html"]'))`;
       const steady = async (page) => {
         assert.ok(await page.waitFor(resting));
         const first = await page.evaluate(zoom);
@@ -1902,10 +1902,10 @@ renderVals() { return { count: this.state.count, bump: () => this.setState({ cou
 
     it('keeps the WebGL artboard frame through zoom, then rests and reuses it in the overview', T, async () => {
       const { url } = await ctx.openNew('webgl-zoom-artboard', (_ctx, root) => webFontBoard(root));
-      const page = await (await ctx.browser()).load(new URL('index.html', url).href, { ready: 'window.__openArtifactsCanvas', settle: 0 });
+      const page = await (await ctx.browser()).load(new URL('index.html', url).href, { ready: 'window.__openHandoffCanvas', settle: 0 });
       const board = `document.querySelector('[data-live-board][data-board="Main.dc.html"]')`;
       const surface = `document.querySelector('[data-canvas-surface]')`;
-      const camera = 'window.__openArtifactsCanvas()';
+      const camera = 'window.__openHandoffCanvas()';
       const zoomTo = async (zoom) => {
         await ctrlWheelZoom(page, await page.evaluate(`${camera}.zoom`), zoom);
         assert.ok(await page.evaluate(`new Promise(resolve => {
@@ -1943,7 +1943,7 @@ renderVals() { return { count: this.state.count, bump: () => this.setState({ cou
           const board = ${board};
           const box = board.getBoundingClientRect();
           const viewport = ${surface}.getBoundingClientRect();
-          const camera = window.__openArtifactsLive().camera;
+          const camera = window.__openHandoffLive().camera;
           return { optimized: styles.some(([, willChange]) => willChange === 'transform'),
             hidden: styles.filter(([visibility]) => visibility === 'hidden').length, resizes,
             willChange: getComputedStyle(board).willChange, width: box.width, height: box.height,
@@ -2180,7 +2180,7 @@ renderVals() { return { count: this.state.count, bump: () => this.setState({ cou
         assert.deepEqual(page.problems, []);
       } finally {
         // The switch is remembered by the browser, which the next cases share.
-        await page.evaluate(`localStorage.removeItem('open-artifacts:design:single-keys')`).catch(() => undefined);
+        await page.evaluate(`localStorage.removeItem('open-handoff:design:single-keys')`).catch(() => undefined);
         await page.close();
       }
     });
@@ -2196,8 +2196,8 @@ renderVals() { return { count: this.state.count, bump: () => this.setState({ cou
         }
         fs.writeFileSync(path.join(root, 'project/canvas.json'), JSON.stringify(index));
       });
-      const live = 'window.__openArtifactsLive()';
-      const page = await (await ctx.browser()).load(new URL('index.html#artboard-main', url).href, { ready: 'window.__openArtifactsLive' });
+      const live = 'window.__openHandoffLive()';
+      const page = await (await ctx.browser()).load(new URL('index.html#artboard-main', url).href, { ready: 'window.__openHandoffLive' });
       try {
         assert.ok(await page.waitFor(`(s => s.live.length === 10 && !s.booting && !s.pending)(${live})`, 10000));
         // Give the snapshot queue a chance to run after the last frame settles.
@@ -2217,7 +2217,7 @@ renderVals() { return { count: this.state.count, bump: () => this.setState({ cou
       it(`canvas FPS measures redraws during right-drag and zoom, then idles in ${renderer}`, T, async () => {
         const { url } = await ctx.openNew('canvas-fps');
         const address = new URL('index.html', url);
-        if (renderer === 'dom') address.searchParams.set('open_artifacts_engine', 'off');
+        if (renderer === 'dom') address.searchParams.set('open_handoff_engine', 'off');
         const browser = await ctx.browser();
         const load = () => browser.load(address.href, { ready: textIn('Smoke canvas'), settle: 500 });
         let page = await load();
@@ -2240,7 +2240,7 @@ renderVals() { return { count: this.state.count, bump: () => this.setState({ cou
           await page.dragMouse([270, 240], [420, 300], { button: 'right', steps: 16 });
           assert.ok(await page.waitFor(`${fps} >= 2 && /[1-9][0-9]* ms/.test(${meter}.textContent)`, 5000), 'a drag registers draws and a frame gap');
           assert.ok(await page.waitFor(`${fps} === 0 && window.pageFrames >= 20`, 5000), 'the page animation does not count');
-          const zoom = await page.evaluate('window.__openArtifactsLive().camera.zoom');
+          const zoom = await page.evaluate('window.__openHandoffLive().camera.zoom');
           await ctrlWheelZoom(page, zoom, zoom * 1.8);
           assert.ok(await page.waitFor(`${fps} > 0`, 5000), 'zooming draws again');
           assert.deepEqual(page.problems, []);
@@ -2270,10 +2270,10 @@ renderVals() { return { count: this.state.count, bump: () => this.setState({ cou
           fs.writeFileSync(path.join(root, 'project/canvas.json'), JSON.stringify(index));
         });
         const address = new URL('index.html', url);
-        if (renderer === 'dom') address.searchParams.set('open_artifacts_engine', 'off');
-        const page = await (await ctx.browser()).load(address.href, { ready: 'window.__openArtifactsLive', settle: 0 });
-        const live = 'window.__openArtifactsLive()';
-        const painted = renderer === 'webgl' ? 'window.__openArtifactsCanvas?.().shown'
+        if (renderer === 'dom') address.searchParams.set('open_handoff_engine', 'off');
+        const page = await (await ctx.browser()).load(address.href, { ready: 'window.__openHandoffLive', settle: 0 });
+        const live = 'window.__openHandoffLive()';
+        const painted = renderer === 'webgl' ? 'window.__openHandoffCanvas?.().shown'
           : `[...document.querySelectorAll('div[data-board]')].filter(board =>
               board.querySelector('img[data-board-snapshot]')?.naturalWidth || board.querySelector('iframe')?.contentWindow?.__dc).length`;
         const settled = `(s => !s.pending && !s.booting && !s.capturing && !s.warming.length && s.live.length === 40)(${live}) && ${painted} === 45`;
@@ -2292,7 +2292,7 @@ renderVals() { return { count: this.state.count, bump: () => this.setState({ cou
             }
             requestAnimationFrame(function sample() {
               window.peakFrames = Math.max(window.peakFrames, document.querySelectorAll('iframe[data-board]').length);
-              const next = window.__openArtifactsCanvas?.().shown ?? 0;
+              const next = window.__openHandoffCanvas?.().shown ?? 0;
               if (shown >= 40 && next < shown) window.lostPreview = true;
               shown = next;
               requestAnimationFrame(sample);
@@ -2349,8 +2349,8 @@ renderVals() { return { count: this.state.count, bump: () => this.setState({ cou
         </div></x-dc>`;
         fs.writeFileSync(path.join(root, BOARD), source.replace(/<x-dc>[\s\S]*?<\/x-dc>/, template));
       });
-      const page = await (await ctx.browser()).load(new URL('index.html?open_artifacts_engine=off', url).href, { ready: 'window.__openArtifactsLive', settle: 0 });
-      const live = 'window.__openArtifactsLive()';
+      const page = await (await ctx.browser()).load(new URL('index.html?open_handoff_engine=off', url).href, { ready: 'window.__openHandoffLive', settle: 0 });
+      const live = 'window.__openHandoffLive()';
       const image = `document.querySelector('img[data-board-snapshot]')`;
       try {
         // Catch a gesture starting after the preview has already begun loading a picture.
@@ -2417,8 +2417,8 @@ renderVals() { return { count: this.state.count, bump: () => this.setState({ cou
     it('zoomed out, an artboard shows a sharp snapshot in its web font, and keeps its frame for zooming back in', T, async () => {
       const { url } = await ctx.openNew('web-font-snapshot', (_ctx, root) => webFontBoard(root));
       // The DOM canvas shows a snapshot as an image the test can read (the engine draws it into its own canvas).
-      const page = await (await ctx.browser()).load(new URL('index.html?open_artifacts_engine=off', url).href, { ready: 'window.__openArtifactsLive', settle: 0 });
-      const live = expression => `(live => ${expression})(window.__openArtifactsLive())`;
+      const page = await (await ctx.browser()).load(new URL('index.html?open_handoff_engine=off', url).href, { ready: 'window.__openHandoffLive', settle: 0 });
+      const live = expression => `(live => ${expression})(window.__openHandoffLive())`;
       const frame = `document.querySelector('iframe[data-board="Main.dc.html"]')`;
       const snapshot = `document.querySelector('[data-board="Main.dc.html"] img[data-board-snapshot]')`;
       const zoomUntil = async (deltaY, done) => {
@@ -2469,8 +2469,8 @@ renderVals() { return { count: this.state.count, bump: () => this.setState({ cou
           index.order = Object.keys(index.boards);
           fs.writeFileSync(path.join(root, 'project/canvas.json'), JSON.stringify(index));
         });
-        const page = await (await ctx.browser()).load(new URL('index.html?open_artifacts_engine=off', url).href, { ready: 'window.__openArtifactsLive', settle: 0 });
-        const live = 'window.__openArtifactsLive()';
+        const page = await (await ctx.browser()).load(new URL('index.html?open_handoff_engine=off', url).href, { ready: 'window.__openHandoffLive', settle: 0 });
+        const live = 'window.__openHandoffLive()';
         const image = name => `document.querySelector('[data-board="${name}.dc.html"] img[data-board-snapshot]')`;
         const swatches = async () => {
           const colours = [];
@@ -2503,8 +2503,8 @@ renderVals() { return { count: this.state.count, bump: () => this.setState({ cou
 
     it('zoomed out, an artboard set in a big CJK web font shows its snapshot in a subset of the font', T, async () => {
       const { url } = await ctx.openNew('web-font-subset', (_ctx, root) => webFontBoard(root, {}, { han: true }));
-      const page = await (await ctx.browser()).load(new URL('index.html?open_artifacts_engine=off', url).href, { ready: 'window.__openArtifactsLive', settle: 0 });
-      const live = expression => `(live => ${expression})(window.__openArtifactsLive())`;
+      const page = await (await ctx.browser()).load(new URL('index.html?open_handoff_engine=off', url).href, { ready: 'window.__openHandoffLive', settle: 0 });
+      const live = expression => `(live => ${expression})(window.__openHandoffLive())`;
       const snapshot = `document.querySelector('[data-board="Main.dc.html"] img[data-board-snapshot]')`;
       try {
         assert.ok(await page.waitFor(WEB_FONT_LOADED, 20000), 'the artboard loaded its web font');
@@ -2531,8 +2531,8 @@ renderVals() { return { count: this.state.count, bump: () => this.setState({ cou
         fs.writeFileSync(path.join(root, 'project/Far.dc.html'), source.replace('An artboard the smoke test opens.', 'Fresh <b>spring menu</b>, served all day.'));
       });
       const address = new URL('index.html', url);
-      address.searchParams.set('open_artifacts_engine', 'off');
-      const camera = 'window.__openArtifactsLive()?.camera';
+      address.searchParams.set('open_handoff_engine', 'off');
+      const camera = 'window.__openHandoffLive()?.camera';
       // Zoomed out, the canvas draws the artboards as pictures: the frame with the words is mounted once the view nears it.
       // Where the bold words are on screen, in px.
       const words = `(() => {
@@ -3056,7 +3056,7 @@ renderVals() { return { count: this.state.count, bump: () => this.setState({ cou
         canvas.notes = { r: { x: 0, y: 620, w: 160, h: 100, kind: 'rect', title: 'Box shape' }, o: { x: 240, y: 620, w: 160, h: 100, kind: 'oval', title: 'Round shape' } };
         fs.writeFileSync(file, JSON.stringify(canvas));
       });
-      const page = await (await ctx.browser()).load(new URL('index.html?open_artifacts_engine=off', url).href, { ready: textIn('Smoke canvas'), settle: 800 });
+      const page = await (await ctx.browser()).load(new URL('index.html?open_handoff_engine=off', url).href, { ready: textIn('Smoke canvas'), settle: 800 });
       const field = label => `document.querySelector('input[aria-label="${label}"]')`;
       const typeIn = async (label, text) => {
         await page.evaluate(`${field(label)}.scrollIntoView({ block: 'center' })`);
@@ -3151,7 +3151,7 @@ renderVals() { return { count: this.state.count, bump: () => this.setState({ cou
       const { url } = await ctx.openNew('copy-png-shell');
       const browser = await ctx.browser();
       const shell = await browser.load(url + '#artboard-main', { ready: `document.querySelector('[data-board-title="Main.dc.html"] .text-accent')` });
-      const frame = `document.querySelector('iframe[name="open-artifacts-shell"]')`;
+      const frame = `document.querySelector('iframe[name="open-handoff-shell"]')`;
       try {
         assert.ok(await shell.waitFor(`document.querySelector('[data-board-title="Main.dc.html"] .text-accent')`), 'the artboard is selected');
         await shell.cdp('Browser.grantPermissions', { origin: new URL(url).origin, permissions: ['clipboardReadWrite', 'clipboardSanitizedWrite'] });
@@ -3326,12 +3326,12 @@ renderVals() { return { count: this.state.count, bump: () => this.setState({ cou
       } finally { await reopened.close(); }
 
       // In the Shell, its own address follows the editor's.
-      const shell = await browser.load(url + '#page=review', { ready: `document.querySelector('iframe[name="open-artifacts-shell"]')?.contentDocument?.querySelector('[data-board-title="Main.dc.html"] [data-board-action="expand"]')` });
+      const shell = await browser.load(url + '#page=review', { ready: `document.querySelector('iframe[name="open-handoff-shell"]')?.contentDocument?.querySelector('[data-board-title="Main.dc.html"] [data-board-action="expand"]')` });
       try {
-        const inEditor = code => `(() => { const doc = document.querySelector('iframe[name="open-artifacts-shell"]').contentDocument; return ${code}; })()`;
+        const inEditor = code => `(() => { const doc = document.querySelector('iframe[name="open-handoff-shell"]').contentDocument; return ${code}; })()`;
         const clickInEditor = async expression => {
           const point = await shell.evaluate(`(() => {
-            const frame = document.querySelector('iframe[name="open-artifacts-shell"]');
+            const frame = document.querySelector('iframe[name="open-handoff-shell"]');
             const doc = frame.contentDocument;
             const bounds = (${expression}).getBoundingClientRect();
             const offset = frame.getBoundingClientRect();
@@ -3485,7 +3485,7 @@ renderVals() { return { count: this.state.count, bump: () => this.setState({ cou
       try {
         // A copy of unsaved work left by an earlier visit.
         const source = fs.readFileSync(path.join(root, BOARD), 'utf8').replace('</h1>', ' (edited)</h1>');
-        await first.evaluate(`localStorage.setItem('open-artifacts-design:recovery:' + location.pathname, ${JSON.stringify(JSON.stringify({ v: 1, at: Date.now(), title: 'Smoke canvas', boards: { 'Main.dc.html': source } }))})`);
+        await first.evaluate(`localStorage.setItem('open-handoff-design:recovery:' + location.pathname, ${JSON.stringify(JSON.stringify({ v: 1, at: Date.now(), title: 'Smoke canvas', boards: { 'Main.dc.html': source } }))})`);
       } finally { await first.close(); }
       const page = await browser.load(new URL('index.html', url).href, { ready: textIn('Smoke canvas'), settle: 800 });
       try {
@@ -3814,7 +3814,7 @@ renderVals() { return { count: this.state.count, bump: () => this.setState({ cou
     it('a right-button drag pans the canvas, keeping the selection and opening no menu; a right-click still opens the menu', T, async () => {
       const { url } = await ctx.openNew('right-drag-pan');
       const page = await (await ctx.browser()).load(new URL('index.html', url).href, { ready: textIn('Smoke canvas'), settle: 800 });
-      const camera = () => page.evaluate('window.__openArtifactsLive().camera');
+      const camera = () => page.evaluate('window.__openHandoffLive().camera');
       // Where the selection bar sits from the heading: it stands at the box of what is selected.
       const barFromHeading = `(() => {
         const bar = document.querySelector('[data-selection-bar]')?.getBoundingClientRect();
@@ -3831,7 +3831,7 @@ renderVals() { return { count: this.state.count, bump: () => this.setState({ cou
         // Pressed on another element of the artboard: a right-click there would select it for its menu.
         const from = await elementAt(page, 'p');
         await page.dragMouse(from, [from[0] + 120, from[1] + 60], { button: 'right' });
-        assert.ok(await page.waitFor(`(c => Math.abs(c.x - ${before.camera.x + 120}) <= 2 && Math.abs(c.y - ${before.camera.y + 60}) <= 2)(window.__openArtifactsLive().camera)`, 5000),
+        assert.ok(await page.waitFor(`(c => Math.abs(c.x - ${before.camera.x + 120}) <= 2 && Math.abs(c.y - ${before.camera.y + 60}) <= 2)(window.__openHandoffLive().camera)`, 5000),
           `the camera went from ${JSON.stringify(before.camera)} to ${JSON.stringify(await camera())}`);
         assert.equal((await camera()).zoom, before.camera.zoom);
         await new Promise(resolve => setTimeout(resolve, 300));
@@ -3851,7 +3851,7 @@ renderVals() { return { count: this.state.count, bump: () => this.setState({ cou
     it('with Scroll to zoom on, a plain wheel zooms the canvas; off, it pans', T, async () => {
       const { url } = await ctx.openNew('wheel-zoom');
       const page = await (await ctx.browser()).load(new URL('index.html', url).href, { ready: textIn('Smoke canvas'), settle: 800 });
-      const camera = () => page.evaluate('window.__openArtifactsLive().camera');
+      const camera = () => page.evaluate('window.__openHandoffLive().camera');
       const wheel = async deltaY => {
         const { x, y } = await middleOf(page, "document.querySelector('[data-canvas-surface]')");
         await page.hover(x, y);
@@ -3867,21 +3867,21 @@ renderVals() { return { count: this.state.count, bump: () => this.setState({ cou
       const pans = async () => {
         const before = await camera();
         await wheel(100);
-        assert.ok(await page.waitFor(`(c => Math.abs(c.y - ${before.y}) > 1 && c.zoom === ${before.zoom})(window.__openArtifactsLive().camera)`, 5000),
+        assert.ok(await page.waitFor(`(c => Math.abs(c.y - ${before.y}) > 1 && c.zoom === ${before.zoom})(window.__openHandoffLive().camera)`, 5000),
           `the wheel did not pan: ${JSON.stringify(before)} to ${JSON.stringify(await camera())}`);
       };
       try {
         await pans();
         await toggle();
-        assert.equal(await page.evaluate(`localStorage.getItem('open-artifacts-canvas-wheel-zoom')`), '1');
+        assert.equal(await page.evaluate(`localStorage.getItem('open-handoff-canvas-wheel-zoom')`), '1');
         const before = await camera();
         await wheel(-100);
-        assert.ok(await page.waitFor(`window.__openArtifactsLive().camera.zoom > ${before.zoom} + 0.01`, 5000), `the wheel did not zoom in: ${JSON.stringify(await camera())}`);
+        assert.ok(await page.waitFor(`window.__openHandoffLive().camera.zoom > ${before.zoom} + 0.01`, 5000), `the wheel did not zoom in: ${JSON.stringify(await camera())}`);
         await toggle();
         await pans();
         assert.deepEqual(page.problems, []);
       } finally {
-        await page.evaluate(`localStorage.removeItem('open-artifacts-canvas-wheel-zoom')`).catch(() => {});
+        await page.evaluate(`localStorage.removeItem('open-handoff-canvas-wheel-zoom')`).catch(() => {});
         await page.close();
       }
     });
@@ -3980,7 +3980,7 @@ renderVals() { return { count: this.state.count, bump: () => this.setState({ cou
     it('focused Fit gestures inspect one artboard, reset on Fill and on switching, and leave the canvas where it was', T, async () => {
       const { url } = await ctx.openNew('fit-gestures', gestureBoard(true));
       const page = await (await ctx.browser()).load(new URL('index.html', url).href, { ready: buttonNamed('Play an artboard') });
-      const camera = () => page.evaluate('window.__openArtifactsLive().camera');
+      const camera = () => page.evaluate('window.__openHandoffLive().camera');
       const choice = await page.evaluate("localStorage.getItem('mc-focused/fit')");
       try {
         const original = await camera();
@@ -4006,7 +4006,7 @@ renderVals() { return { count: this.state.count, bump: () => this.setState({ cou
         await clickOn(page, buttonNamed('Fit'));
         assert.deepEqual(await frameBox(page), fit, 'switching back from Fill did not clear the inspection');
         await clickOn(page, buttonNamed('Back to canvas'));
-        assert.ok(await page.waitFor("document.querySelector('[data-canvas-surface]') && window.__openArtifactsLive?.()"));
+        assert.ok(await page.waitFor("document.querySelector('[data-canvas-surface]') && window.__openHandoffLive?.()"));
         assert.deepEqual(await camera(), original, 'the zoom keys changed the canvas while it was hidden');
         assert.deepEqual(page.problems, []);
       } finally {
@@ -4018,8 +4018,8 @@ renderVals() { return { count: this.state.count, bump: () => this.setState({ cou
     // A trackpad pinch outside the canvas element used to zoom the whole page, even across reloads.
     it('pinching the Design title bar leaves both page and canvas alone', T, async () => {
       const { root } = await ctx.openNew('pinch-header');
-      await withDesignShell(ctx, root, '!!window.__openArtifactsLive?.()', async page => {
-        const camera = async () => (await page.evaluateAll('window.__openArtifactsLive?.().camera')).find(Boolean);
+      await withDesignShell(ctx, root, '!!window.__openHandoffLive?.()', async page => {
+        const camera = async () => (await page.evaluateAll('window.__openHandoffLive?.().camera')).find(Boolean);
         const before = await camera();
         const { x, y } = await pinchOver(page, "document.querySelector('header')");
         assert.equal(await page.evaluate('visualViewport.scale'), 1);
@@ -4033,9 +4033,9 @@ renderVals() { return { count: this.state.count, bump: () => this.setState({ cou
       const { url } = await ctx.openNew('pinch-tools');
       for (const renderer of ['engine', 'dom']) {
         const address = new URL('index.html', url);
-        if (renderer === 'dom') address.searchParams.set('open_artifacts_engine', 'off');
+        if (renderer === 'dom') address.searchParams.set('open_handoff_engine', 'off');
         const page = await (await ctx.browser()).load(address.href, { ready: textIn('Smoke canvas') });
-        const camera = () => page.evaluate('window.__openArtifactsLive().camera');
+        const camera = () => page.evaluate('window.__openHandoffLive().camera');
         try {
           // Leave an ordinary scroll alone, and never zoom again if a control already took the pinch.
           const beforeScroll = await camera();
@@ -4073,10 +4073,10 @@ renderVals() { return { count: this.state.count, bump: () => this.setState({ cou
     it('a pinch zooms the canvas as far as the fingers spread: in Chrome, in Safari, and with fingers on an iPad', T, async () => {
       const { url } = await ctx.openNew('pinch-zoom');
       const page = await (await ctx.browser()).load(new URL('index.html', url).href, { ready: textIn('Smoke canvas'), settle: 800 });
-      const zoom = () => page.evaluate('window.__openArtifactsCanvas().zoom');
+      const zoom = () => page.evaluate('window.__openHandoffCanvas().zoom');
       const settled = () => page.evaluate(`new Promise(resolve => setTimeout(resolve, 300))`);
       try {
-        assert.ok(await page.waitFor('Boolean(window.__openArtifactsCanvas?.())'), 'the canvas engine did not start');
+        assert.ok(await page.waitFor('Boolean(window.__openHandoffCanvas?.())'), 'the canvas engine did not start');
         // A spot on the canvas itself, away from the artboard and the chrome.
         const spot = await page.evaluate(`(() => {
           for (const [fx, fy] of [[0.15, 0.8], [0.85, 0.8], [0.15, 0.25], [0.85, 0.3], [0.5, 0.85], [0.3, 0.5]]) {
@@ -5031,7 +5031,7 @@ class Component extends DCLogic { ${logic} }
       try {
         const mod = await selectAcross(page);
         const copied = await copyEvent(page);
-        const payload = Buffer.from(/data-open-artifacts-design="([^"]+)"/.exec(copied)?.[1] ?? '', 'base64').toString('utf8');
+        const payload = Buffer.from(/data-open-handoff-design="([^"]+)"/.exec(copied)?.[1] ?? '', 'base64').toString('utf8');
         assert.ok(payload.includes('rgb(200, 0, 0)') && payload.includes('rgb(0, 0, 200)'), `the copy holds both boxes: ${payload.slice(0, 300)}`);
         assert.ok(!payload.includes('Across note'), 'the copy leaves the note out');
         await page.evaluate(`(() => { const dt = new DataTransfer(); document.querySelector('[data-canvas-surface]').dispatchEvent(new ClipboardEvent('cut', { clipboardData: dt, bubbles: true, cancelable: true })); })()`);
@@ -5487,7 +5487,7 @@ class Component extends DCLogic { ${logic} }
         await page.click(a.x + a.w / 2, a.y + a.h / 2);
         await pause(300);
         const copied = await copyEvent(page);
-        assert.ok(copied.includes('data-open-artifacts-design'), 'the notes were copied');
+        assert.ok(copied.includes('data-open-handoff-design'), 'the notes were copied');
 
         await page.click(...await titleOf(page, 'Main.dc.html'));
         await pause(300);
@@ -5746,12 +5746,12 @@ class Component extends DCLogic { ${logic} }
       await server.listen();
       try {
         const opened = await server.open({ root, type: 'design' });
-        const response = await fetch(new URL('/__open-artifacts/share', opened.url), { method: 'POST',
+        const response = await fetch(new URL('/__open-handoff/share', opened.url), { method: 'POST',
           headers: { authorization: 'Bearer test-owner', 'content-type': 'application/json', 'x-test-owner': 'yes' },
           body: JSON.stringify({ id: opened.id, lan: true }) });
         assert.equal(response.status, 200);
         const { links } = await response.json();
-        const editor = `document.querySelector('iframe[name="open-artifacts-shell"]')`;
+        const editor = `document.querySelector('iframe[name="open-handoff-shell"]')`;
         const inside = `${editor}?.contentDocument`;
         const frame = name => `${inside}?.querySelector('iframe[data-board="${name}.dc.html"]')`;
         const page = await (await ctx.browser()).load(links.viewer.url, { ready: "document.querySelector('input[name=name]')" });
@@ -6201,7 +6201,7 @@ class Component extends DCLogic { ${logic} }
       } finally { await page.close(); }
 
       // The guides are DOM lines on the DOM canvas (the engine draws its own into its canvas).
-      const dom = await (await ctx.browser()).load(new URL('index.html?open_artifacts_engine=off', url).href, { ready: `document.querySelector('[data-note="memo"]')`, settle: 800 });
+      const dom = await (await ctx.browser()).load(new URL('index.html?open_handoff_engine=off', url).href, { ready: `document.querySelector('[data-note="memo"]')`, settle: 800 });
       try {
         const box = await noteBox(dom, 'memo');
         await dom.evaluate(`document.querySelector('[data-canvas-surface]').focus()`);
@@ -6795,7 +6795,7 @@ class Component extends DCLogic { ${logic} }
     // canvas's.
     it('draws on an artboard with the comment tools, posts the marks in its pixels naming the title, and sends them to the agent', T, async () => {
       const { root, url } = await ctx.openNew('marks', (_ctx, root) => marksDesign(root));
-      const shell = await (await ctx.browser()).load(url, { ready: `document.querySelector('[data-comments-button]') && document.querySelector('iframe[name="open-artifacts-shell"]')?.contentDocument?.querySelector('iframe[data-board="Main.dc.html"]')?.contentDocument?.querySelector('h1')` });
+      const shell = await (await ctx.browser()).load(url, { ready: `document.querySelector('[data-comments-button]') && document.querySelector('iframe[name="open-handoff-shell"]')?.contentDocument?.querySelector('iframe[data-board="Main.dc.html"]')?.contentDocument?.querySelector('h1')` });
       const k = marksKit(shell, root);
       const mac = await shell.evaluate("navigator.platform.includes('Mac')");
       const undo = () => k.key('z', { meta: mac, ctrl: !mac });
@@ -6994,7 +6994,7 @@ class Component extends DCLogic { ${logic} }
           messages: [{ id: 'm_gone', author: { kind: 'user', name: 'Ana' }, text: 'Is this step needed?', at }],
         }] }));
       });
-      const shell = await (await ctx.browser()).load(url, { ready: `document.querySelector('[data-comments-button]') && document.querySelector('iframe[name="open-artifacts-shell"]')?.contentDocument?.querySelector('iframe[data-board="${second}"]')` });
+      const shell = await (await ctx.browser()).load(url, { ready: `document.querySelector('[data-comments-button]') && document.querySelector('iframe[name="open-handoff-shell"]')?.contentDocument?.querySelector('iframe[data-board="${second}"]')` });
       const k = marksKit(shell, root);
       const [canvas, artboard] = ['canvas.json', second].map(name => path.join(root, 'project', name));
       const [canvasText, artboardText] = [canvas, artboard].map(file => fs.readFileSync(file, 'utf8'));
@@ -7018,7 +7018,7 @@ class Component extends DCLogic { ${logic} }
 
     it('keeps marks with the box they are drawn round, adds marks to an element comment, and asks before dropping marks or the picture', T, async () => {
       const { root, url } = await ctx.openNew('marks-follow', (_ctx, root) => marksDesign(root));
-      const shell = await (await ctx.browser()).load(url, { ready: `document.querySelector('[data-comments-button]') && document.querySelector('iframe[name="open-artifacts-shell"]')?.contentDocument?.querySelector('iframe[data-board="Main.dc.html"]')?.contentDocument?.querySelector('#box')` });
+      const shell = await (await ctx.browser()).load(url, { ready: `document.querySelector('[data-comments-button]') && document.querySelector('iframe[name="open-handoff-shell"]')?.contentDocument?.querySelector('iframe[data-board="Main.dc.html"]')?.contentDocument?.querySelector('#box')` });
       const k = marksKit(shell, root);
       const file = path.join(root, BOARD);
       try {
@@ -7136,7 +7136,7 @@ class Component extends DCLogic { ${logic} }
 
     it('keeps marks drawn while the comment before them is still being posted, and posts them with the next one', T, async () => {
       const { root, url } = await ctx.openNew('marks-slow-post', (_ctx, root) => marksDesign(root));
-      const shell = await (await ctx.browser()).load(url, { ready: `document.querySelector('[data-comments-button]') && document.querySelector('iframe[name="open-artifacts-shell"]')?.contentDocument?.querySelector('iframe[data-board="Main.dc.html"]')?.contentDocument?.querySelector('#box')` });
+      const shell = await (await ctx.browser()).load(url, { ready: `document.querySelector('[data-comments-button]') && document.querySelector('iframe[name="open-handoff-shell"]')?.contentDocument?.querySelector('iframe[data-board="Main.dc.html"]')?.contentDocument?.querySelector('#box')` });
       const k = marksKit(shell, root);
       try {
         // The page hears of the first post only when the test lets it (`__answer`), as over a slow connection.
@@ -7189,7 +7189,7 @@ class Component extends DCLogic { ${logic} }
 
     it('keeps marks begun on the empty canvas in canvas pixels, and names screens and components of a prototype by their files', T, async () => {
       const { root, url } = await ctx.openNew('marks-prototype', (_ctx, root) => copyFixture('design-prototype', root));
-      const shell = await (await ctx.browser()).load(url, { ready: `document.querySelector('[data-comments-button]') && document.querySelector('iframe[name="open-artifacts-shell"]')?.contentDocument?.querySelector('iframe[data-board="List.dc.html"]')?.contentDocument?.body?.textContent.includes('High Tide')` });
+      const shell = await (await ctx.browser()).load(url, { ready: `document.querySelector('[data-comments-button]') && document.querySelector('iframe[name="open-handoff-shell"]')?.contentDocument?.querySelector('iframe[data-board="List.dc.html"]')?.contentDocument?.body?.textContent.includes('High Tide')` });
       const k = marksKit(shell, root);
       const main = fs.readFileSync(path.join(root, 'project', 'Main.dc.html'), 'utf8');
       try {
@@ -7263,7 +7263,7 @@ class Component extends DCLogic { ${logic} }
 
     it('keeps marks where the pointer was at 25%, 100% and 200%, after a pan, on a screen with twice the pixels', T, async () => {
       const { root, url } = await ctx.openNew('marks-zoom', (_ctx, root) => marksDesign(root));
-      const shell = await (await ctx.browser()).load(url, { ready: `document.querySelector('[data-comments-button]') && document.querySelector('iframe[name="open-artifacts-shell"]')?.contentDocument?.querySelector('iframe[data-board="Main.dc.html"]')?.contentDocument?.querySelector('h1')` });
+      const shell = await (await ctx.browser()).load(url, { ready: `document.querySelector('[data-comments-button]') && document.querySelector('iframe[name="open-handoff-shell"]')?.contentDocument?.querySelector('iframe[data-board="Main.dc.html"]')?.contentDocument?.querySelector('h1')` });
       const k = marksKit(shell, root);
       await shell.cdp('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 2, mobile: false });
       try {
@@ -7346,7 +7346,7 @@ class Component extends DCLogic { ${logic} }
 
     it('reaches the annotation tools, Write comment and the comment field with the keyboard, and goes back', T, async () => {
       const { root, url } = await ctx.openNew('marks-keys', (_ctx, root) => marksDesign(root));
-      const shell = await (await ctx.browser()).load(url, { ready: `document.querySelector('[data-comments-button]') && document.querySelector('iframe[name="open-artifacts-shell"]')?.contentDocument?.querySelector('iframe[data-board="Main.dc.html"]')?.contentDocument?.querySelector('h1')` });
+      const shell = await (await ctx.browser()).load(url, { ready: `document.querySelector('[data-comments-button]') && document.querySelector('iframe[name="open-handoff-shell"]')?.contentDocument?.querySelector('iframe[data-board="Main.dc.html"]')?.contentDocument?.querySelector('h1')` });
       const k = marksKit(shell, root);
       try {
         await k.setComments(true);
@@ -7370,7 +7370,7 @@ class Component extends DCLogic { ${logic} }
           .replace(/<x-dc>[\s\S]*?<\/x-dc>/, rows)
           .replace(/return \{ accent:[^\n]*/, "return { accent: '#666666', rows: ['Alpha', 'Beta', 'Gamma', 'Delta', 'Epsilon'] };"));
       });
-      const editor = `document.querySelector('iframe[name="open-artifacts-shell"]')`;
+      const editor = `document.querySelector('iframe[name="open-handoff-shell"]')`;
       const board = `${editor}?.contentDocument?.querySelector('iframe[data-board="Main.dc.html"]')`;
       const shell = await (await ctx.browser()).load(url, { ready: `${board}?.contentDocument?.querySelectorAll('p').length === 5` });
       const file = path.join(root, 'comments.json');
@@ -8499,7 +8499,7 @@ class Component extends DCLogic { ${logic} }
         fs.writeFileSync(path.join(dir, 'project/canvas.json'), JSON.stringify(canvas));
       });
       // On the DOM canvas, whose resize handles are elements.
-      const page = await (await ctx.browser()).load(new URL('index.html?open_artifacts_engine=off', url).href, { ready: `document.querySelector('[data-note="pic"] img')?.style.width === '200%'`, settle: 800 });
+      const page = await (await ctx.browser()).load(new URL('index.html?open_handoff_engine=off', url).href, { ready: `document.querySelector('[data-note="pic"] img')?.style.width === '200%'`, settle: 800 });
       const pic = () => canvasOf(root).notes.pic;
       try {
         const at = await middleOf(page, `document.querySelector('[data-note="pic"]')`);
@@ -8614,12 +8614,12 @@ class Component extends DCLogic { ${logic} }
       await server.listen();
       try {
         const opened = await server.open({ root, type: 'design' });
-        const response = await fetch(new URL('/__open-artifacts/share', opened.url), { method: 'POST',
+        const response = await fetch(new URL('/__open-handoff/share', opened.url), { method: 'POST',
           headers: { authorization: 'Bearer test-owner', 'content-type': 'application/json', 'x-test-owner': 'yes' },
           body: JSON.stringify({ id: opened.id, lan: true }) });
         assert.equal(response.status, 200);
         const { links } = await response.json();
-        const editor = `document.querySelector('iframe[name="open-artifacts-shell"]')`;
+        const editor = `document.querySelector('iframe[name="open-handoff-shell"]')`;
         const inside = `${editor}?.contentDocument`;
         for (const role of ['viewer', 'commenter']) {
           const page = await (await ctx.browser()).load(links[role].url, { ready: "document.querySelector('input[name=name]')" });
@@ -8665,7 +8665,7 @@ class Component extends DCLogic { ${logic} }
         canvas.notes = { ...canvas.notes, pic: { kind: 'image', x: 0, y: 620, w: 200, h: 100, title: 'Picture', src: picture, css: { 'border-radius': '12px' } } };
         fs.writeFileSync(path.join(dir, 'project/canvas.json'), JSON.stringify(canvas));
       });
-      const editor = `document.querySelector('iframe[name="open-artifacts-shell"]')`;
+      const editor = `document.querySelector('iframe[name="open-handoff-shell"]')`;
       const inside = `${editor}?.contentDocument`;
       const board = `${inside}?.querySelector('iframe[data-board="Main.dc.html"]')`;
       const shell = await (await ctx.browser()).load(url, { ready: `!!${board}?.contentDocument?.querySelector('h1') && !!${inside}.querySelector('[data-note="pic"] img')` });
@@ -8732,7 +8732,7 @@ class Component extends DCLogic { ${logic} }
       assert.equal(await post(new URL('index.html', url), limit + 1), 413, 'one byte more is refused');
       const editor = await (await ctx.browser()).load(new URL('index.html', url).href, { ready: textIn('Smoke canvas'), settle: 300 });
       try {
-        assert.equal(await editor.evaluate(`window.openartifacts.use('assets').then((assets) => assets?.maxBytes)`), limit, 'the page is told the limit');
+        assert.equal(await editor.evaluate(`window.openhandoff.use('assets').then((assets) => assets?.maxBytes)`), limit, 'the page is told the limit');
       } finally { await editor.close(); }
       await withDesignShell(ctx, root, `document.querySelector('[data-board-title="Main.dc.html"]')`, async shell => {
         const pages = (await shell.evaluateAll(`document.querySelector('[data-canvas-surface]') ? location.href : null`)).filter(Boolean);
@@ -8740,7 +8740,7 @@ class Component extends DCLogic { ${logic} }
         // The editor posts its uploads next to its own page: under the daemon, that is the type server it started.
         assert.equal(await post(new URL(pages[0]), limit), 200, 'the type server the daemon started takes it');
         // Through the Shell's broker too, the grant carries the limit.
-        const limits = (await shell.evaluateAll(`document.querySelector('[data-canvas-surface]') ? window.openartifacts.use('assets').then((assets) => assets?.maxBytes) : null`)).filter((value) => value !== null);
+        const limits = (await shell.evaluateAll(`document.querySelector('[data-canvas-surface]') ? window.openhandoff.use('assets').then((assets) => assets?.maxBytes) : null`)).filter((value) => value !== null);
         assert.deepEqual(limits, [limit], 'the framed page is told the limit');
       });
     });
@@ -8860,20 +8860,20 @@ class Component extends DCLogic { ${logic} }
       const input = `${title}.querySelector('input[aria-label="Artboard name"]')`;
       const renameItem = `[...document.querySelectorAll('[role=menuitem]')].find(item => item.textContent.trim() === 'Rename')`;
       try {
-        assert.ok(await page.waitFor('window.__openArtifactsCanvas?.()', 10000), 'the canvas camera is not exposed');
+        assert.ok(await page.waitFor('window.__openHandoffCanvas?.()', 10000), 'the canvas camera is not exposed');
         await clickOn(page, title, 'the artboard title');
         // Zoom in low on the canvas, above the foot toolbar, so the title goes up off the screen.
         const low = await page.evaluate('innerHeight - 100');
         for (let i = 0; i < 6; i++) await page.cdp('Input.dispatchMouseEvent', { type: 'mouseWheel', x: 720, y: low, deltaX: 0, deltaY: -60, modifiers: 2 });
         assert.ok(await page.waitFor(`${title}.getBoundingClientRect().bottom < 0`, 5000), 'the title scrolled off the top');
         // The title is off the screen before the last turn of the wheel has zoomed.
-        const zoom = await stillAt(page, 'window.__openArtifactsCanvas().zoom');
+        const zoom = await stillAt(page, 'window.__openHandoffCanvas().zoom');
         await page.rightClick(720, 600);
         assert.ok(await page.waitFor(renameItem, 5000), 'the artboard menu offers Rename');
         await clickOn(page, renameItem, 'Rename');
         assert.ok(await page.waitFor(`${input} === document.activeElement && ${title}.getBoundingClientRect().top > 56`, 5000), 'the title came into view with its name field focused');
         // The glide frames the rect the camera shows and takes its zoom back from that rect: the last digit may round.
-        const revealed = await page.evaluate('window.__openArtifactsCanvas().zoom');
+        const revealed = await page.evaluate('window.__openHandoffCanvas().zoom');
         assert.ok(Math.abs(revealed - zoom) < 1e-9 * zoom, `revealing the title changed the zoom from ${zoom} to ${revealed}`);
         await page.type('Home screen');
         await page.press('Enter');
@@ -9098,7 +9098,7 @@ class Component extends DCLogic { ${logic} }
         copyFixture('design', dir);
         fs.writeFileSync(path.join(dir, BOARD), source);
       });
-      const editor = 'document.querySelector(\'iframe[name="open-artifacts-shell"]\')';
+      const editor = 'document.querySelector(\'iframe[name="open-handoff-shell"]\')';
       const board = `${editor}?.contentDocument?.querySelector('iframe[data-board="Main.dc.html"]')`;
       const layer = `${editor}.contentDocument.querySelector('[data-comment-layer]')?.shadowRoot`;
       const page = await (await ctx.browser()).load(url, { ready: `${board}?.contentDocument?.querySelector('#card')` });
@@ -9422,7 +9422,7 @@ renderVals() {`)
       const win = `${frame}?.contentWindow`;
       const page = await (await ctx.browser()).load(new URL('index.html', url).href, { ready: `!!${win}?.showBoard`, settle: 250 });
       const bar = `document.querySelector('[role=search]')`;
-      const mark = `[...(${win}?.CSS.highlights.get('open-artifacts-find-current') ?? [])][0]`;
+      const mark = `[...(${win}?.CSS.highlights.get('open-handoff-find-current') ?? [])][0]`;
       try {
         await page.press('f', process.platform === 'darwin' ? { meta: true } : { ctrl: true });
         await typeInto(page, `${bar}.querySelector('input')`, 'Smoke canvas');
@@ -9460,7 +9460,7 @@ renderVals() {`)
       const bar = `document.querySelector('[role=search]')`;
       const active = (name, count) => {
         const frame = `document.querySelector('iframe[data-board="${name}.dc.html"]')`;
-        return `${bar}?.textContent.includes('${count}') && ${frame}?.contentWindow?.CSS.highlights.get('open-artifacts-find-current')?.size === 1`;
+        return `${bar}?.textContent.includes('${count}') && ${frame}?.contentWindow?.CSS.highlights.get('open-handoff-find-current')?.size === 1`;
       };
       const report = `[${bar}?.textContent, ...[...document.querySelectorAll('iframe[data-board]')].map(el=>el.dataset.board)]`;
       try {
@@ -9495,7 +9495,7 @@ renderVals() {`)
       const page = await (await ctx.browser()).load(new URL('index.html', url).href, { ready: `${frame}?.contentDocument?.body?.innerText.includes("Pier")`, settle: 400 });
       const mod = process.platform === 'darwin' ? { meta: true } : { ctrl: true };
       const bar = `document.querySelector('[role=search]')`;
-      const mark = `[...(${frame}?.contentWindow?.CSS.highlights.get('open-artifacts-find-current') ?? [])][0]`;
+      const mark = `[...(${frame}?.contentWindow?.CSS.highlights.get('open-handoff-find-current') ?? [])][0]`;
       try {
         await page.press('f', mod);
         await typeInto(page, `${bar}.querySelector('input')`, 'Cafe Lane');
@@ -9563,7 +9563,7 @@ renderVals() {`)
       const page = await (await ctx.browser()).load(new URL('index.html', url).href, { ready: `!!${frame}?.contentDocument?.querySelector('.verbatim')`, settle: 450 });
       const mod = process.platform === 'darwin' ? { meta: true } : { ctrl: true };
       const bar = `document.querySelector('[role=search]')`;
-      const mark = `[...(${frame}?.contentWindow?.CSS.highlights.get('open-artifacts-find-current') ?? [])][0]`;
+      const mark = `[...(${frame}?.contentWindow?.CSS.highlights.get('open-handoff-find-current') ?? [])][0]`;
       try {
         await page.press('h', { ...mod, shift: !!mod.meta });
         await typeInto(page, `${bar}.querySelector('input')`, 'Oak Bay');
@@ -9604,7 +9604,7 @@ renderVals() {`)
       const mod = process.platform === 'darwin' ? { meta: true } : { ctrl: true };
       const frame = `document.querySelector('iframe[data-board="Main.dc.html"]')`;
       const bar = `document.querySelector('[role=search]')`;
-      const mark = `[...(${frame}?.contentWindow?.CSS.highlights.get('open-artifacts-find-current') ?? [])][0]`;
+      const mark = `[...(${frame}?.contentWindow?.CSS.highlights.get('open-handoff-find-current') ?? [])][0]`;
       const page = await (await ctx.browser()).load(new URL('index.html', url).href, { ready: `${frame}?.contentDocument?.body?.innerText.includes('Pier to Pier')`, settle: 400 });
       try {
         await page.press('h', { ...mod, shift: !!mod.meta });
@@ -9740,7 +9740,7 @@ renderVals() {`)
           };
           fs.writeFileSync(path.join(root, 'project/canvas.json'), JSON.stringify(canvas));
         });
-        const query = renderer === 'dom' ? '?open_artifacts_engine=off' : '';
+        const query = renderer === 'dom' ? '?open_handoff_engine=off' : '';
         const back = `document.querySelector('[data-section-back="zone"]')`;
         const page = await (await ctx.browser()).load(new URL('index.html' + query, url).href, { ready: back, settle: 550 });
         try {
@@ -9795,7 +9795,7 @@ renderVals() {`)
         };
         fs.writeFileSync(path.join(root, 'project/canvas.json'), JSON.stringify(canvas));
       });
-      const frame = `document.querySelector('iframe[name="open-artifacts-shell"]')`;
+      const frame = `document.querySelector('iframe[name="open-handoff-shell"]')`;
       const editor = `${frame}?.contentDocument`;
       const board = `${editor}?.querySelector('iframe[data-board="Main.dc.html"]')`;
       const page = await (await ctx.browser()).load(url, { ready: `${board}?.contentDocument?.querySelector('h1')`, settle: 450 });
@@ -10262,8 +10262,8 @@ renderVals() {`)
         await source.press('a', mod);
         await pause(500);
         html = await copyEvent(source);
-        assert.ok(html.includes('data-open-artifacts-design'), 'copied a selection');
-        const payload = JSON.parse(Buffer.from(html.match(/data-open-artifacts-design="([^"]+)"/)[1], 'base64').toString());
+        assert.ok(html.includes('data-open-handoff-design'), 'copied a selection');
+        const payload = JSON.parse(Buffer.from(html.match(/data-open-handoff-design="([^"]+)"/)[1], 'base64').toString());
         assert.equal(payload.notes.length, 3);
         assert.equal(payload.transfer.images.length, 1, 'one image for both notes and the artboard');
         assert.deepEqual(source.problems, []);
@@ -10312,7 +10312,7 @@ renderVals() {`)
       const { root, url } = await ctx.openNew('offline');
       const page = await (await ctx.browser()).load(new URL('index.html', url).href, { ready: textIn('Smoke canvas'), settle: 600 });
       const sections = () => Object.values(canvasOf(root).notes).filter(n => n.kind === 'section');
-      const key = `'open-artifacts-design:recovery:' + location.pathname`;
+      const key = `'open-handoff-design:recovery:' + location.pathname`;
       try {
         await page.evaluate(`(() => {
           const request = window.fetch;
@@ -10352,7 +10352,7 @@ renderVals() {`)
       const index = path.join(root, 'project/canvas.json');
       const initial = fs.readFileSync(index, 'utf8');
       const open = (ready = textIn('Smoke canvas')) => browser.load(new URL('index.html', url).href, { ready, settle: 550, timeout: 6500 });
-      const stored = `localStorage.getItem('open-artifacts-design:recovery:' + location.pathname)`;
+      const stored = `localStorage.getItem('open-handoff-design:recovery:' + location.pathname)`;
       const denied = await open();
       try {
         await denied.evaluate(`(() => {
@@ -10604,7 +10604,7 @@ renderVals() {`)
         assert.ok(await until(() => Math.abs((canvasOf(root).notes.photo.crop?.zoom ?? 0) - 1.1) < 0.001, 6000), 'only one zoom step was saved');
         assert.deepEqual(page.problems, []);
       } finally {
-        await page.evaluate(`localStorage.removeItem('open-artifacts:design:single-keys')`).catch(() => undefined);
+        await page.evaluate(`localStorage.removeItem('open-handoff:design:single-keys')`).catch(() => undefined);
         await page.close();
       }
     });
@@ -10694,7 +10694,7 @@ renderVals() {`)
         await source.click(...await elementAt(source, '#mint'));
         await pause(450);
         html = await copyEvent(source);
-        const payload = JSON.parse(Buffer.from(html.match(/data-open-artifacts-design="([^"]+)"/)[1], 'base64').toString());
+        const payload = JSON.parse(Buffer.from(html.match(/data-open-handoff-design="([^"]+)"/)[1], 'base64').toString());
         assert.equal(payload.kind, 'elements');
         assert.equal(payload.transfer.images.length, 1);
       } finally { await source.close(); }
@@ -10727,7 +10727,7 @@ renderVals() {`)
       const page = await (await ctx.browser()).load(new URL('index.html', url).href, { ready: textIn('Smoke canvas'), settle: 620 });
       const added = path.join(root, 'project/Botany.dc.html');
       try {
-        await pasteEvent(page, `<meta data-open-artifacts-design="${code}">Botany`);
+        await pasteEvent(page, `<meta data-open-handoff-design="${code}">Botany`);
         await clickOn(page, buttonNamed('Paste without code'));
         assert.ok(await until(() => fs.existsSync(added), 6500));
         const pasted = fs.readFileSync(added, 'utf8');
@@ -10853,7 +10853,7 @@ renderVals() {`)
           .map(label => `<div style="padding: 20px; background: #eff3f8; border-radius: 12px">${label}</div>`).join('');
         const template = `<x-dc><helmet><style>body{margin:0}</style></helmet>
           <div style="width:880px;height:560px;box-sizing:border-box;padding:96px 48px;display:flex;flex-direction:column;gap:88px;font-family:Arial,sans-serif">
-            <h1 style="margin:0;font-size:20px;line-height:24px;font-weight:400">Open Artifact</h1>
+            <h1 style="margin:0;font-size:20px;line-height:24px;font-weight:400">Open Handoff</h1>
             <div id="cards" style="display:grid;grid-template-columns:repeat(4,1fr);gap:24px;height:160px">${cards}</div>
           </div></x-dc>`;
         fs.writeFileSync(path.join(dir, BOARD), fileText(dir, 'Main.dc.html').replace(/<x-dc>[\s\S]*?<\/x-dc>/, template));
@@ -11019,7 +11019,7 @@ class Component extends DCLogic {}
  * Points on an artboard are in its pixels; `root` is the artifact.
  */
 function marksKit(shell, root) {
-  const FRAME = `document.querySelector('iframe[name="open-artifacts-shell"]')`;
+  const FRAME = `document.querySelector('iframe[name="open-handoff-shell"]')`;
   const DOC = `${FRAME}.contentDocument`;
   const board = name => `${DOC}.querySelector('iframe[data-board="${name}"]')`;
   const TOOLS = `${DOC}.querySelector('[data-annotate-toolbar]')?.shadowRoot`;
@@ -11134,7 +11134,7 @@ if (PART.index === 1) describe('design canvas spacing and locked drags', { skip:
     browser = await launch();
     const { dir } = install(typePath('design'), 'design-spacing');
     const folder = tmpDir('design-spacing');
-    serving = cli(dir, { OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(folder, 'state'), OPEN_ARTIFACTS_USER: 'E2E', HOME: folder });
+    serving = cli(dir, { OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(folder, 'state'), OPEN_HANDOFF_USER: 'E2E', HOME: folder });
     root = path.join(folder, 'canvas');
     copyFixture('design', root);
     const html = fs.readFileSync(path.join(root, BOARD), 'utf8');
@@ -11194,7 +11194,7 @@ if (PART.index === 1) describe('design: theme colors written with design-system 
   let commands, browser, root, url;
   before(async () => {
     const { dir } = install(typePath('design'), 'design');
-    commands = cli(dir, { OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmpDir('design-vars-state'), 'state'), HOME: tmpDir('design-vars-home'), OPEN_ARTIFACTS_USER: 'E2E' });
+    commands = cli(dir, { OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmpDir('design-vars-state'), 'state'), HOME: tmpDir('design-vars-home'), OPEN_HANDOFF_USER: 'E2E' });
     root = path.join(tmpDir('design-vars'), 'artifact');
     fs.mkdirSync(root);
     copyFixture('design', root);
@@ -11253,7 +11253,7 @@ if (PART.index === 1) describe('design locked proportions, four corner radii and
 
   before(async () => {
     const { dir } = install(typePath('design'), 'design-ratio');
-    commands = cli(dir, { OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmpDir('design-ratio-state'), 'state'), HOME: tmpDir('design-ratio-home'), OPEN_ARTIFACTS_USER: 'E2E' });
+    commands = cli(dir, { OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmpDir('design-ratio-state'), 'state'), HOME: tmpDir('design-ratio-home'), OPEN_HANDOFF_USER: 'E2E' });
     root = path.join(tmpDir('design-ratio-root'), 'artifact');
     copyFixture('design', root);
     fs.writeFileSync(path.join(root, BOARD), read().replace(/<x-dc>[\s\S]*?<\/x-dc>/, '<x-dc><div style="position: absolute; inset: 0; background: #cc2255"><div id="box" style="position: absolute; left: 100px; top: 100px; width: 100px; height: 50px; background: #3355cc"></div></div></x-dc>'));
@@ -11276,7 +11276,7 @@ if (PART.index === 1) describe('design locked proportions, four corner radii and
   });
 
   const open = async () => {
-    const page = await browser.load(new URL('index.html?open_artifacts_engine=off', url).href, { ready: `document.querySelector('iframe[data-board="Main.dc.html"]')?.contentDocument?.querySelector('#box')`, settle: 800 });
+    const page = await browser.load(new URL('index.html?open_handoff_engine=off', url).href, { ready: `document.querySelector('iframe[data-board="Main.dc.html"]')?.contentDocument?.querySelector('#box')`, settle: 800 });
     return page;
   };
   const showPanel = async page => {
@@ -11414,7 +11414,7 @@ if (PART.index === 1) describe('design played full screen', { skip: skipFor('des
 
   before(async () => {
     const { dir } = install(typePath('design'), 'design-full-screen');
-    commands = cli(dir, { OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmpDir('design-full-screen-state'), 'state'), HOME: tmpDir('design-full-screen-home'), OPEN_ARTIFACTS_USER: 'E2E' });
+    commands = cli(dir, { OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmpDir('design-full-screen-state'), 'state'), HOME: tmpDir('design-full-screen-home'), OPEN_HANDOFF_USER: 'E2E' });
     root = path.join(tmpDir('design-full-screen-root'), 'artifact');
     copyFixture('design', root);
     const canvas = canvasOf(root);
@@ -11606,7 +11606,7 @@ if (PART.index === 1) describe('design PDF structure', { skip: skipFor('design')
     const userHome = tmpDir('design-pdf-home');
     ctx.downloads = path.join(userHome, 'Downloads');
     fs.mkdirSync(ctx.downloads);
-    ctx.cli = cli(dir, { OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmpDir('design-pdf-state'), 'state'), HOME: userHome, OPEN_ARTIFACTS_USER: 'E2E' });
+    ctx.cli = cli(dir, { OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmpDir('design-pdf-state'), 'state'), HOME: userHome, OPEN_HANDOFF_USER: 'E2E' });
     ctx.root = path.join(tmpDir('design-pdf-root'), 'artifact');
     fs.mkdirSync(ctx.root);
     copyFixture('design', ctx.root);
@@ -11697,7 +11697,7 @@ if (PART.index === 1) describe('text controls on the selection bar', { skip: ski
   before(async () => {
     const { dir } = install(typePath('design'), 'design');
     const home = tmpDir('design-text-controls-home');
-    run = cli(dir, { OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmpDir('design-text-controls-state'), 'state'), HOME: home, OPEN_ARTIFACTS_USER: 'E2E' });
+    run = cli(dir, { OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmpDir('design-text-controls-state'), 'state'), HOME: home, OPEN_HANDOFF_USER: 'E2E' });
     root = path.join(tmpDir('design-text-controls'), 'artifact');
     fs.mkdirSync(root);
     copyFixture('design', root);
@@ -11768,7 +11768,7 @@ if (PART.index === 1) describe('design: paste to replace and the align keys', { 
   before(async () => {
     const { dir } = install(typePath('design'), 'design-replace');
     const userHome = tmpDir('design-replace-home');
-    cli_ = cli(dir, { OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmpDir('design-replace-state'), 'state'), HOME: userHome, OPEN_ARTIFACTS_USER: 'E2E' });
+    cli_ = cli(dir, { OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmpDir('design-replace-state'), 'state'), HOME: userHome, OPEN_HANDOFF_USER: 'E2E' });
     browser = await launch();
   });
 
@@ -11896,14 +11896,14 @@ if (PART.index === 1) describe('design live cards', { skip: skipFor('design') ||
   before(async () => {
     const home = tmpDir('design-cards-home');
     const env = {
-      ...process.env, HOME: home, OPEN_ARTIFACTS_HOME: path.join(home, 'daemon'), OPEN_ARTIFACTS_PORT: '0',
-      OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(home, 'type-server'),
-      OPEN_ARTIFACTS_BUILTIN_TYPES: target, OPEN_ARTIFACTS_SHELL_DIR: path.join(repoRoot, 'dist/daemon/shell'),
+      ...process.env, HOME: home, OPEN_HANDOFF_HOME: path.join(home, 'daemon'), OPEN_HANDOFF_PORT: '0',
+      OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(home, 'type-server'),
+      OPEN_HANDOFF_BUILTIN_TYPES: target, OPEN_HANDOFF_SHELL_DIR: path.join(repoRoot, 'dist/daemon/shell'),
     };
-    const bin = path.join(repoRoot, 'packages/daemon/src/bin/open-artifacts.ts');
+    const bin = path.join(repoRoot, 'packages/daemon/src/bin/open-handoff.ts');
     run = (...args) => promisify(execFile)(process.execPath, [bin, ...args], { cwd: repoRoot, env, timeout: 30000 });
     const publishDesign = async (folder, title) => {
-      const { stdout } = await run('artifact', JSON.stringify({ action: 'publish', type_url: 'open-artifacts://type/design', folder, title }), '--workspace', path.dirname(folder));
+      const { stdout } = await run('artifact', JSON.stringify({ action: 'publish', type_url: 'open-handoff://type/design', folder, title }), '--workspace', path.dirname(folder));
       return JSON.parse(stdout).view_url;
     };
     deck = tmpDir('design-cards-linked');
@@ -11919,8 +11919,8 @@ if (PART.index === 1) describe('design live cards', { skip: skipFor('design') ||
     canvas.notes = { edit: card(0, 640, true), view: card(460, 640, false), gone: card(920, 640, false, `${href}#artboard-gone`) };
     fs.writeFileSync(path.join(root, 'project/canvas.json'), JSON.stringify(canvas));
     browser = await launch();
-    page = await browser.load(await publishDesign(root, 'Cards'), { ready: `!!document.querySelector('iframe[name="open-artifacts-shell"]')` });
-    top = await page.evaluate(`document.querySelector('iframe[name="open-artifacts-shell"]').getBoundingClientRect().top`);
+    page = await browser.load(await publishDesign(root, 'Cards'), { ready: `!!document.querySelector('iframe[name="open-handoff-shell"]')` });
+    top = await page.evaluate(`document.querySelector('iframe[name="open-handoff-shell"]').getBoundingClientRect().top`);
     assert.ok(await page.waitFor(`${note('edit')}?.querySelector('iframe')`, 15000), 'the live card framed the linked design');
     shown = `document.querySelector('[data-board-title="Main.dc.html"]')?.textContent.includes('Card board')`;
     assert.ok(await page.waitFor(shown, 15000), 'the linked design loaded in its card');
@@ -11996,7 +11996,7 @@ if (PART.index === 1) describe('design resize handles', { skip: skipFor('design'
 
   before(async () => {
     const { dir } = install(typePath('design'), 'design-handles');
-    commands = cli(dir, { OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmpDir('design-handles-state'), 'state'), HOME: tmpDir('design-handles-home'), OPEN_ARTIFACTS_USER: 'E2E' });
+    commands = cli(dir, { OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmpDir('design-handles-state'), 'state'), HOME: tmpDir('design-handles-home'), OPEN_HANDOFF_USER: 'E2E' });
     root = path.join(tmpDir('design-handles-root'), 'artifact');
     copyFixture('design', root);
     const markup = element('box', 40, 40, 100, 80) + element('oval', 300, 40, 80, 80, '; border-radius: 50%') + element('one', 40, 260, 100, 80) + element('two', 140, 260, 100, 50);
@@ -12121,7 +12121,7 @@ if (PART.index === 1) describe('SVG animations under reduced motion', { skip: sk
 
   before(async () => {
     const { dir } = install(typePath('design'), 'design-still-drawings');
-    commands = cli(dir, { OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmpDir('design-still-drawings-state'), 'state'), HOME: tmpDir('design-still-drawings-home'), OPEN_ARTIFACTS_USER: 'E2E' });
+    commands = cli(dir, { OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmpDir('design-still-drawings-state'), 'state'), HOME: tmpDir('design-still-drawings-home'), OPEN_HANDOFF_USER: 'E2E' });
     root = path.join(tmpDir('design-still-drawings-root'), 'artifact');
     copyFixture('design', root);
     const file = path.join(root, BOARD);
@@ -12191,7 +12191,7 @@ if (PART.index === 1) describe('design: media dropped into and swapped inside an
 
   before(async () => {
     const { dir } = install(typePath('design'), 'design-media-board');
-    cli_ = cli(dir, { OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmpDir('design-media-board-state'), 'state'), HOME: tmpDir('design-media-board-home'), OPEN_ARTIFACTS_USER: 'E2E' });
+    cli_ = cli(dir, { OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmpDir('design-media-board-state'), 'state'), HOME: tmpDir('design-media-board-home'), OPEN_HANDOFF_USER: 'E2E' });
     browser = await launch();
   });
 
@@ -12276,7 +12276,7 @@ if (PART.index === 1) describe('design: layer order and layer keys', { skip: ski
   before(async () => {
     const { dir } = install(typePath('design'), 'design-layers');
     const userHome = tmpDir('design-layers-home');
-    cli_ = cli(dir, { OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmpDir('design-layers-state'), 'state'), HOME: userHome, OPEN_ARTIFACTS_USER: 'E2E' });
+    cli_ = cli(dir, { OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmpDir('design-layers-state'), 'state'), HOME: userHome, OPEN_HANDOFF_USER: 'E2E' });
     browser = await launch();
   });
 
@@ -12380,7 +12380,7 @@ if (PART.index === 1) describe('design: layer order and layer keys', { skip: ski
       assert.deepEqual(page.problems, []);
     } finally { await page.close(); }
     // The same key with the canvas drawn in the DOM.
-    const url = new URL('index.html?open_artifacts_engine=off', (await cli_.json(['open', root, '--json'])).url);
+    const url = new URL('index.html?open_handoff_engine=off', (await cli_.json(['open', root, '--json'])).url);
     const dom = await browser.load(url.href, { ready: `document.querySelector('[data-note="wire"] path')`, settle: 800 });
     const drawn = `[...document.querySelectorAll('[data-note="wire"] path')].map(path => path.getAttribute('d')).join(' ')`;
     try {
@@ -12404,7 +12404,7 @@ if (PART.index === 1) describe('design: exporting every page', { skip: skipFor('
     const userHome = tmpDir('design-pages-home');
     ctx.downloads = path.join(userHome, 'Downloads');
     fs.mkdirSync(ctx.downloads);
-    ctx.cli = cli(dir, { OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmpDir('design-pages-state'), 'state'), HOME: userHome, OPEN_ARTIFACTS_USER: 'E2E' });
+    ctx.cli = cli(dir, { OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmpDir('design-pages-state'), 'state'), HOME: userHome, OPEN_HANDOFF_USER: 'E2E' });
     ctx.root = path.join(tmpDir('design-pages-root'), 'artifact');
     fs.mkdirSync(ctx.root);
     copyFixture('design', ctx.root);
@@ -12501,7 +12501,7 @@ if (PART.index === 1) describe('words inside a box', { skip: skipFor('design') |
   before(async () => {
     const { dir } = install(typePath('design'), 'design');
     const home = tmpDir('design-box-words-home');
-    run = cli(dir, { OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmpDir('design-box-words-state'), 'state'), HOME: home, OPEN_ARTIFACTS_USER: 'E2E' });
+    run = cli(dir, { OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmpDir('design-box-words-state'), 'state'), HOME: home, OPEN_HANDOFF_USER: 'E2E' });
     root = path.join(tmpDir('design-box-words'), 'artifact');
     fs.mkdirSync(root);
     copyFixture('design', root);
@@ -12573,7 +12573,7 @@ if (PART.index === 1) describe('design: views, focus and recovery', { skip: skip
   before(async () => {
     const { dir } = install(typePath('design'), 'design-views');
     const userHome = tmpDir('design-views-home');
-    cli_ = cli(dir, { OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmpDir('design-views-state'), 'state'), HOME: userHome, OPEN_ARTIFACTS_USER: 'E2E' });
+    cli_ = cli(dir, { OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmpDir('design-views-state'), 'state'), HOME: userHome, OPEN_HANDOFF_USER: 'E2E' });
     browser = await launch();
   });
 
@@ -12698,15 +12698,15 @@ if (PART.index === 1) describe('design canvas embedded', { skip: skipFor('design
   before(async () => {
     const home = tmpDir('design-embed-home');
     const env = {
-      ...process.env, HOME: home, OPEN_ARTIFACTS_HOME: path.join(home, 'daemon'), OPEN_ARTIFACTS_PORT: '0',
-      OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(home, 'type-server'),
-      OPEN_ARTIFACTS_BUILTIN_TYPES: target, OPEN_ARTIFACTS_SHELL_DIR: path.join(repoRoot, 'dist/daemon/shell'),
+      ...process.env, HOME: home, OPEN_HANDOFF_HOME: path.join(home, 'daemon'), OPEN_HANDOFF_PORT: '0',
+      OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(home, 'type-server'),
+      OPEN_HANDOFF_BUILTIN_TYPES: target, OPEN_HANDOFF_SHELL_DIR: path.join(repoRoot, 'dist/daemon/shell'),
     };
-    const bin = path.join(repoRoot, 'packages/daemon/src/bin/open-artifacts.ts');
+    const bin = path.join(repoRoot, 'packages/daemon/src/bin/open-handoff.ts');
     run = (...args) => promisify(execFile)(process.execPath, [bin, ...args], { cwd: repoRoot, env, timeout: 30000 });
     const root = tmpDir('design-embed');
     copyFixture('design', root);
-    const { stdout } = await run('artifact', JSON.stringify({ action: 'publish', type_url: 'open-artifacts://type/design', folder: root, title: 'Embedded' }), '--workspace', path.dirname(root));
+    const { stdout } = await run('artifact', JSON.stringify({ action: 'publish', type_url: 'open-handoff://type/design', folder: root, title: 'Embedded' }), '--workspace', path.dirname(root));
     url = JSON.parse(stdout).view_url;
     // An injected pointer never tells a frame in another process that it left; a real one does.
     browser = await launch({ args: ['--disable-site-isolation-trials'] });
@@ -12718,7 +12718,7 @@ if (PART.index === 1) describe('design canvas embedded', { skip: skipFor('design
 
   async function embedded(card, check) {
     const address = new URL(url);
-    for (const [key, value] of [['toolbar', '0'], ['ask', '0'], ['open_artifacts_card', card]]) address.searchParams.set(key, value);
+    for (const [key, value] of [['toolbar', '0'], ['ask', '0'], ['open_handoff_card', card]]) address.searchParams.set(key, value);
     const host = await framingPage(address.href.replaceAll('&', '&amp;'));
     const page = await browser.load(host.url, { ready: `!!document.getElementById('framed')` });
     const read = async expression => (await page.evaluateAll(`(() => { try { return ${expression}; } catch { return null; } })()`))
@@ -12727,7 +12727,7 @@ if (PART.index === 1) describe('design canvas embedded', { skip: skipFor('design
     try {
       assert.ok(await page.waitFor(`document.documentElement.dataset.embedSurface && document.querySelector('[data-board-title="Main.dc.html"]')`, 20000), 'the canvas loaded in the card');
       const frame = await read(`(r => r && [r.left, r.top])(document.getElementById('framed')?.getBoundingClientRect())`);
-      const inner = await read(`(r => r && [r.left, r.top])(document.querySelector('iframe[name="open-artifacts-shell"]')?.getBoundingClientRect())`);
+      const inner = await read(`(r => r && [r.left, r.top])(document.querySelector('iframe[name="open-handoff-shell"]')?.getBoundingClientRect())`);
       // A point of the editor, in the host page's coordinates.
       const at = (x, y) => [frame[0] + inner[0] + x, frame[1] + inner[1] + y];
       await check({ page, read, mouse, at });

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { parseTemplate } from '@openartifactsai/dc';
+import { parseTemplate } from '@openhandoff/dc';
 import { dragKeepsRatio, elementRatio, isFullyRound, shapeRatioLocked, shapeSize, sizeWrite, type ElementRatio } from '../src/lib/keep-ratio.ts';
 import { resizeRect } from '../src/lib/resize-rect.ts';
 

@@ -2,8 +2,8 @@
  * The top bar's Export menu: Word, PDF (Letter or A4), Markdown, HTML or plain text; a doc of several tabs then asks
  * which. On a page with a public address, Copy HTML too, alone where only that is allowed.
  */
-import { useExportAllowed, ChromeButton, ChromeMenu, ChromeMenuItem, ChromeSubmenu } from '@openartifactsai/editor-kit/react';
-import type { DocExportFormat, DocPaper } from '@openartifactsai/runtime/doc-api';
+import { useExportAllowed, ChromeButton, ChromeMenu, ChromeMenuItem, ChromeSubmenu } from '@openhandoff/editor-kit/react';
+import type { DocExportFormat, DocPaper } from '@openhandoff/runtime/doc-api';
 import { Download } from 'lucide-react';
 import { type ReactNode } from 'react';
 import { maybeSession } from '../app/session.ts';
@@ -13,7 +13,7 @@ import { CopyHtmlItem } from './CopyHtml.tsx';
 import { exportAsking, exportKey, mayExportDoc } from './export.ts';
 import { FORMAT_NAMES, defaultPaper } from './words.ts';
 import { useTopBar } from './store.ts';
-import { uiText, uiFormat } from '@openartifactsai/ui/language';
+import { uiText, uiFormat } from '@openhandoff/ui/language';
 
 const DESCRIBED: Record<DocExportFormat, string> = {
   docx: uiText('The document as a Word document'),

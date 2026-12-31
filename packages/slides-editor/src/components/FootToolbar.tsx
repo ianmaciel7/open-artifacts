@@ -10,8 +10,8 @@
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
 import { ArrowUp, ChartColumn, ChevronDown, Circle, Diamond, Image, Images, Link, Loader2, MessageCircle, Minus, MoveRight, RectangleHorizontal, Shapes, Spline, Square, Table, Type, Video } from 'lucide-react';
-import { cn, isComposingKey, MenuGrid, MenuGridItem, menuChordParts, type KeyChord } from '@openartifactsai/ui';
-import { ICON_NAMES } from '@openartifactsai/slides-core';
+import { cn, isComposingKey, MenuGrid, MenuGridItem, menuChordParts, type KeyChord } from '@openhandoff/ui';
+import { ICON_NAMES } from '@openhandoff/slides-core';
 import { ChartKindMenuItems } from '../charts/ChartKindGrid.tsx';
 import { useColorGroups } from './properties/ColorField.tsx';
 import { toolKeys } from './tool-keys.ts';
@@ -26,7 +26,7 @@ import { canEmbedArtifacts } from '../services/linked-artifacts.ts';
 import { useCommentPins } from '../state/comment-pins.ts';
 import { ICON_GLYPHS } from '../render/icons.tsx';
 import { iconLabel } from './properties/ContentSections.tsx';
-import { ArtifactsIcon, ChromeButton, ChromeMenu, ChromeMenuItem, ChromeMenuLabel, ChromeMenuSeparator, FoldDivider, FoldGroup, FoldToolbar, Tip, TipButton } from '@openartifactsai/editor-kit/react';
+import { ArtifactsIcon, ChromeButton, ChromeMenu, ChromeMenuItem, ChromeMenuLabel, ChromeMenuSeparator, FoldDivider, FoldGroup, FoldToolbar, Tip, TipButton } from '@openhandoff/editor-kit/react';
 
 const ICON = { className: 'size-5', strokeWidth: 1.5 } as const;
 const SMALL = { className: 'size-4', strokeWidth: 1.5 } as const;
@@ -157,7 +157,7 @@ function ShapesMenu(): ReactNode {
   }
   const [t, label, icon, keys] = lastShape;
   return (
-    <div className="flex items-center" data-open-artifacts-shapes="">
+    <div className="flex items-center" data-open-handoff-shapes="">
       <Tip label={label} shortcut={menuChordParts(keys)?.label} side="top">
         <ChromeButton size="lg" square pressed={tool === t} aria-label={label} className="rounded-r-none" onClick={() => useView.getState().setTool(tool === t ? 'select' : t)}>
           <span className="flex size-5 items-center justify-center [&>svg]:size-5">{icon}</span>
@@ -193,7 +193,7 @@ function MediaMenu(): ReactNode {
         adding.current = false;
       }}
       trigger={
-        <ChromeButton size="lg" aria-label={uiText('Media')} data-open-artifacts-media="" className="gap-0 pl-1.5 pr-0.5">
+        <ChromeButton size="lg" aria-label={uiText('Media')} data-open-handoff-media="" className="gap-0 pl-1.5 pr-0.5">
           <Images {...ICON} />
           <ChevronDown className="size-3.5 not-in-disabled:text-chrome-muted" strokeWidth={1.5} />
         </ChromeButton>
@@ -317,7 +317,7 @@ function AskField(): ReactNode {
   const open = focused || text.length > 0;
   return (
     <form
-      data-open-artifacts-ask=""
+      data-open-handoff-ask=""
       data-fold-keep=""
       className={cn('flex h-8 shrink-0 items-center gap-1 rounded-[8px] bg-chrome-field pl-2.5 pr-1 transition-[width] duration-150', open ? 'w-64' : 'w-[100px]')}
       onSubmit={(event) => {
@@ -418,7 +418,7 @@ export function FootToolbar({ editing, ask, comment = false, insertBlocked, limi
   return (
     <FoldToolbar
       ref={setBar}
-      data-open-artifacts-toolbar=""
+      data-open-handoff-toolbar=""
       aria-label={editing ? uiText('Insert') : ask ? uiText('Ask') : uiText('Comment')}
       moreLabel={uiText('More tools')}
       rowClassName="gap-1 p-1"

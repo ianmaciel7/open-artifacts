@@ -39,9 +39,9 @@ if (process.argv.at(-1) === 'describe') {
 在**设置 → 发送目标 → 添加目标**里添加它，或者在终端里添加，然后发送：
 
 ```bash
-open-artifacts send targets add blog --label "我的博客" --set folder=/Users/me/blog/posts -- node ~/bin/to-blog.mjs
-open-artifacts send targets test blog
-open-artifacts send <作品> --to blog --field slug=hello
+open-handoff send targets add blog --label "我的博客" --set folder=/Users/me/blog/posts -- node ~/bin/to-blog.mjs
+open-handoff send targets test blog
+open-handoff send <作品> --to blog --field slug=hello
 ```
 
 加上 `--agent-may-send on`，你让 Agent 发时，它也能发到这里（见[让 Agent 替你发](../send.zh-CN.md#让-agent-替你发)）。
@@ -82,7 +82,7 @@ Agent 读取本地文档时，`send_targets` 可以列出你的程序，但不�
   "v": 1,
   "config": {"folder": "/Users/me/blog/posts"},
   "doc": {"title": "Hello", "language": "en", "artifact": "art_…", "tab": "t1"},
-  "file": {"path": "/tmp/open-artifacts-send-Ab12/doc.md", "mime": "text/markdown", "format": "markdown"},
+  "file": {"path": "/tmp/open-handoff-send-Ab12/doc.md", "mime": "text/markdown", "format": "markdown"},
   "fields": {"slug": "hello"},
   "previous": null
 }
@@ -165,13 +165,13 @@ daemon 从不自己重发。
 
 和[媒体来源程序](media.zh-CN.md#它在什么环境里运行)一样：
 
-- **不经过 shell。**第一个词是 `node` 的命令，用运行 Open Artifacts 的那个 Node.js 来跑。`~` 或以 `~/` 开头的词是你的主目录，别的都不展开。
+- **不经过 shell。**第一个词是 `node` 的命令，用运行 Open Handoff 的那个 Node.js 来跑。`~` 或以 `~/` 开头的词是你的主目录，别的都不展开。
 - **工作目录是一个新的空文件夹**，程序结束后删除。文档的文件也一样：要留的自己复制一份。
 - **环境变量很少**：主目录、用户、`PATH`、语言、临时目录和 `XDG_*`、Windows 的系统变量、代理和证书。程序还需要别的，写进目标的设置项。
-- **密钥**在 `OPEN_ARTIFACTS_SEND_KEY` 里（目标有密钥时），从不放进参数或标准输入。在设置页里填，或者用 `--secret-stdin`；也可以用
+- **密钥**在 `OPEN_HANDOFF_SEND_KEY` 里（目标有密钥时），从不放进参数或标准输入。在设置页里填，或者用 `--secret-stdin`；也可以用
   `--secret-env 名字`，运行时再从 daemon 的那个环境变量里读。不要把它打印出来；就算打印了，daemon 也会从程序的输出里去掉。
 - **一次发送最多 10 分钟**，转换文档的时间也算在内。到时间或者用户点**取消**，程序和它启动的一切都会结束：先 `SIGTERM`，2 秒后 `SIGKILL`。
-- **标准错误**写进 daemon 的日志（Open Artifacts 主目录里的 `logs/daemon.log`），密钥会去掉。
+- **标准错误**写进 daemon 的日志（Open Handoff 主目录里的 `logs/daemon.log`），密钥会去掉。
 
 测试用的完整程序在
 [`packages/daemon/test/fixtures/send-program.mjs`](../../packages/daemon/test/fixtures/send-program.mjs)。

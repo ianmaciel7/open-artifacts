@@ -3,8 +3,8 @@
  * change can be undone line by line.
  */
 
-import { announce } from '@openartifactsai/editor-kit';
-import { toast } from '@openartifactsai/ui';
+import { announce } from '@openhandoff/editor-kit';
+import { toast } from '@openhandoff/ui';
 import {
   RETYPED_MODULE,
   filmTextSources,
@@ -17,7 +17,7 @@ import {
   serializeRetypedRecord,
   withRetypedLine,
   type RetypedRecord,
-} from '@openartifactsai/motion-core';
+} from '@openhandoff/motion-core';
 import { currentRecord, sayCopyWords } from '../layers/retouch.ts';
 import { dropUndo, heldEntry, pushUndo, type UndoEntry } from '../engine/undo.ts';
 import { useCameUp } from '../engine/came-up.ts';

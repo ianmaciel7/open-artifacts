@@ -14,7 +14,7 @@
  * | 5xx, a redirect, unreachable       | `upstream_error`    |
  */
 
-import type { MediaErrorCode } from '@openartifactsai/protocol';
+import type { MediaErrorCode } from '@openhandoff/protocol';
 
 /** A media call's failure: a code of `MEDIA_ERROR_CODES` and developer-facing words. */
 export class MediaFailure extends Error {

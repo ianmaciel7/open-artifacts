@@ -4,7 +4,7 @@
  * app declared (`places`), or says that the app does not offer it. Every such sentence goes through here.
  */
 
-import { hostPlace, hostTitle, MARKETPLACE_NOTICE, OFFICIAL_MARKETPLACE, type HostPlace } from '@openartifactsai/protocol';
+import { hostPlace, hostTitle, MARKETPLACE_NOTICE, OFFICIAL_MARKETPLACE, type HostPlace } from '@openhandoff/protocol';
 import { agentInstallMarketplaces, currentHost } from './embedding-host.ts';
 
 /**
@@ -41,7 +41,7 @@ export const oursOnly = <T>(ours: T): T | null => (currentHost() ? null : ours);
 /** What the product is called to the person: the host's name, or ours. */
 export const productName = (): string => {
   const host = currentHost();
-  return host ? hostTitle(host) : 'Open Artifacts';
+  return host ? hostTitle(host) : 'Open Handoff';
 };
 
 /** A marketplace in a sentence. */
@@ -61,6 +61,6 @@ export function marketplaceNotice(): string {
 export function uninstalledNote({ official, more }: { official: boolean; more: number }): string {
   const list = official ? 'official_templates' : 'installable_templates';
   const which = official ? '' : ` from the marketplaces of ${productName()}`;
-  const rest = more ? ` ${more} more${oursOnly(': open-artifacts types search <words>') ?? ' not listed'}.` : '';
+  const rest = more ? ` ${more} more${oursOnly(': open-handoff types search <words>') ?? ' not listed'}.` : '';
   return `${list} lists uninstalled templates${which}. If one fits better, pass its entry (before the colon) as type to quickstart, which installs it.${rest}`;
 }

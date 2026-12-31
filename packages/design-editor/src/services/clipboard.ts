@@ -23,13 +23,13 @@ import {
   VOID_ELEMENTS,
   type HtmlElement,
   type TemplateModel,
-} from '@openartifactsai/dc';
-import { addNoteCopies, isLockedObject, noteFontSize, notesOnPage, withoutLock } from '@openartifactsai/design-core';
+} from '@openhandoff/dc';
+import { addNoteCopies, isLockedObject, noteFontSize, notesOnPage, withoutLock } from '@openhandoff/design-core';
 import { create } from 'zustand';
 import { withContents } from './note-metrics.ts';
 import { staticBoards, systemPayload } from '../lib/board-paste.ts';
 import { clipboardData, joinedPayload, payloadFromHtml, remapBoardReferences, type ClipboardPayload, type ElementsPayload, type MixedPayload, type ObjectsPayload } from '../lib/clipboard-data.ts';
-import { toast } from '@openartifactsai/ui';
+import { toast } from '@openhandoff/ui';
 import { markOtherCopy, ownFreshness } from './own-copy.ts';
 import { pastedFromCanvas } from '../lib/clipboard-images.ts';
 import { bringImages, fromAnotherTab, portableCopy, prepareImages } from './clipboard-images.ts';
@@ -58,7 +58,7 @@ import { liveElementOf, standaloneHtml } from './capture.ts';
 import { writtenDrawingHrefs } from '../lib/still-drawings.ts';
 import { prepareFields, transferredLayers } from './transfer.ts';
 import { carriedCss, dependsOnArtboard, helmetFor, renderedMarkup } from './carry.ts';
-import { isTextField, modKey, writeClipboard, writeClipboardText } from '@openartifactsai/editor-kit';
+import { isTextField, modKey, writeClipboard, writeClipboardText } from '@openhandoff/editor-kit';
 import { refuseIfLocked, refuseLocked } from './locks.ts';
 import { noteTextOf, staggeredSpot, textNoteSize } from '../lib/notes.ts';
 import { announce } from './announce.ts';

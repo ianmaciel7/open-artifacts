@@ -4,7 +4,7 @@
  * from side to side is brought back across it.
  */
 
-import { panCameraToReveal, type Box, type Camera, type ViewSize } from '@openartifactsai/whiteboard-core';
+import { panCameraToReveal, type Box, type Camera, type ViewSize } from '@openhandoff/whiteboard-core';
 
 /** True when the box lies inside the view from left to right and shows at least partly from top to bottom. */
 function lyingAcross(camera: Camera, view: ViewSize, box: Box): boolean {

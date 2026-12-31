@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { ShapeNode } from '@openartifactsai/slides-core';
+import type { ShapeNode } from '@openhandoff/slides-core';
 import { shapeGradientPaint, shapeInk } from '../src/render/shape-paint.ts';
 
 const shape = (background: string, more: Partial<ShapeNode> = {}): ShapeNode => ({ kind: 'shape', shape: 'diamond', style: { background }, ...more });

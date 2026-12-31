@@ -5,8 +5,8 @@
  */
 
 import { deckOrder, useDeck } from '../state/deck.ts';
-import { toast } from '@openartifactsai/ui';
-import type { DeckSize } from '@openartifactsai/slides-core';
+import { toast } from '@openhandoff/ui';
+import type { DeckSize } from '@openhandoff/slides-core';
 import { uiFormat } from '../i18n/locale.ts';
 import { focusStage } from '../lib/focus-landing.ts';
 import { slideSizeName } from '../lib/slide-size-name.ts';

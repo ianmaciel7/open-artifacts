@@ -7,7 +7,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Check, ChevronDown, Eye, History, Trash2 } from 'lucide-react';
-import { Button, Dialog, Menu, MenuItem, MenuLabel, MenuSeparator, cn } from '@openartifactsai/ui';
+import { Button, Dialog, Menu, MenuItem, MenuLabel, MenuSeparator, cn } from '@openhandoff/ui';
 import type { DashboardData } from '../app/data-view.ts';
 import { useShareNotice } from '../app/share-notice.ts';
 import { openPanel } from '../app/panels.ts';

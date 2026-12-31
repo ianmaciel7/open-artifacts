@@ -5,7 +5,7 @@
  * in the page comes back to the card.
  */
 
-import type { ElementId } from '@openartifactsai/whiteboard-core';
+import type { ElementId } from '@openhandoff/whiteboard-core';
 import { create } from 'zustand';
 import { useSelection } from '../state/selection.ts';
 

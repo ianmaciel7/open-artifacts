@@ -1,4 +1,4 @@
-import type { SystemIndex } from '@openartifactsai/design-system-core';
+import type { SystemIndex } from '@openhandoff/design-system-core';
 
 /** A title can give even a plain HTML brand book a namespace. Look for actual component use. */
 function usesComponents(markup: string, globalName: string): boolean {

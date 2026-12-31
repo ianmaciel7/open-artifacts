@@ -9,7 +9,7 @@ const problems = (raw: unknown): string => readEmbeddingHost(raw).problems.join(
 test('a full host file reads, and so does the smallest one', () => {
   const full = host({
     types: { builtins: ['slides', 'docs'], thirdParty: 'templates', local: false },
-    marketplaces: { default: [{ name: 'my-app', source: '/opt/my-app/templates', agentInstall: true }, { name: 'open-artifacts' }], userAdded: false },
+    marketplaces: { default: [{ name: 'my-app', source: '/opt/my-app/templates', agentInstall: true }, { name: 'open-handoff' }], userAdded: false },
     preinstall: ['brief@my-app'],
     places: { templates: 'the Templates page of My App' },
   });
@@ -30,7 +30,7 @@ test('any slip is a problem and leaves no host: a limit is never dropped quietly
     [host({ marketplaces: { default: [{ name: 'a', source: 'o/r' }, { name: 'a', source: 'o/s' }] } }), /there twice/],
     [host({ marketplaces: { sameSourceOnly: 'yes' as never } }), /marketplaces\.sameSourceOnly is true or false/],
     [host({ preinstall: ['brief'] }), /not <template>@<marketplace>/],
-    [host({ marketplaces: { default: [] }, preinstall: ['brief@open-artifacts'] }), /not in marketplaces\.default/],
+    [host({ marketplaces: { default: [] }, preinstall: ['brief@open-handoff'] }), /not in marketplaces\.default/],
     [host({ places: { templates: 'one\ntwo' } }), /places\.templates is one line/],
   ] as Array<[unknown, RegExp]>) {
     assert.match(problems(raw), said);
@@ -45,11 +45,11 @@ test('a marketplace source is checked when it is declared, not when the daemon s
 });
 
 test('the official name cannot be given to another source', () => {
-  assert.match(problems(host({ marketplaces: { default: [{ name: 'open-artifacts', source: 'my-app/templates' }] } })), /official marketplace's name/);
+  assert.match(problems(host({ marketplaces: { default: [{ name: 'open-handoff', source: 'my-app/templates' }] } })), /official marketplace's name/);
 });
 
 test('without a list the official marketplace is there as anywhere; an empty list has none', () => {
-  assert.deepEqual(hostMarketplaces(host()).map((m) => m.name), ['open-artifacts']);
+  assert.deepEqual(hostMarketplaces(host()).map((m) => m.name), ['open-handoff']);
   assert.deepEqual(hostMarketplaces(host({ marketplaces: { default: [] } })), []);
 });
 
@@ -86,7 +86,7 @@ test('a type the runtime was packaged without is refused, with a host and withou
   const packaged = ['docs', 'slides'];
   const builtin = (id: string) => subject({ id, scope: 'builtin', base: [] });
   assert.equal(hostRefusal(null, builtin('docs'), packaged), null);
-  assert.deepEqual(hostRefusal(null, builtin('motion'), packaged), { code: 'package', reason: 'This copy of Open Artifacts was packaged without motion artifacts.' });
+  assert.deepEqual(hostRefusal(null, builtin('motion'), packaged), { code: 'package', reason: 'This copy of Open Handoff was packaged without motion artifacts.' });
   assert.deepEqual(hostRefusal(host(), builtin('motion'), packaged), { code: 'package', reason: 'My App was packaged without motion artifacts.' });
   // What the app itself leaves out is its own choice, packaged or not.
   const h = host({ types: { builtins: ['docs', 'motion'] } });
@@ -98,7 +98,7 @@ test('a type the runtime was packaged without is refused, with a host and withou
   assert.equal(hostBuiltins(host()), undefined);
   // A template follows its bases, as with a host's list.
   assert.equal(hostRefusal(null, subject({ base: ['motion', 'docs'] }), packaged), null);
-  assert.equal(hostRefusal(null, subject({ base: ['motion'] }), packaged)?.reason, 'brief makes motion artifacts, which this copy of Open Artifacts does not offer.');
+  assert.equal(hostRefusal(null, subject({ base: ['motion'] }), packaged)?.reason, 'brief makes motion artifacts, which this copy of Open Handoff does not offer.');
   assert.deepEqual(hostBases(null, ['motion', 'docs'], packaged), ['docs']);
   const both = { base: ['motion', 'docs'], templates: [{ id: 'a', name: 'a', prompt: 'a', base: 'motion' }] };
   assert.deepEqual(hostTemplate(null, both, packaged), { base: ['docs'], templates: [] });

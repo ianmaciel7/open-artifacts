@@ -14,8 +14,8 @@ import { copyFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import type { ImageResult, MediaConfig, MediaOffers, MediaSourceConfig, SampleUsageRecord, SpeechResult, TranscriptResult, TypeApiTask } from '@openartifactsai/protocol';
-import { compactUsage, UsageBook } from '@openartifactsai/model-gateway';
+import type { ImageResult, MediaConfig, MediaOffers, MediaSourceConfig, SampleUsageRecord, SpeechResult, TranscriptResult, TypeApiTask } from '@openhandoff/protocol';
+import { compactUsage, UsageBook } from '@openhandoff/model-gateway';
 import { applyMediaSet, mediaSourceView, readMedia, removeMediaSource, writeMedia } from '../src/media/config.ts';
 import { homeWord, MediaFailure, programOf } from '../src/media/command.ts';
 import { MediaService, silentWav, type MediaCallContext } from '../src/media/service.ts';
@@ -41,7 +41,7 @@ interface Setup {
 }
 
 function setup(config: MediaConfig, options: { env?: NodeJS.ProcessEnv; answerWaitMs?: number } = {}): Setup {
-  const dir = tempDir('open-artifacts-media-');
+  const dir = tempDir('open-handoff-media-');
   const file = join(dir, 'models.json');
   writeModels({ providers: {}, media: config }, file);
   const usage = new UsageLog({ file: join(dir, 'usage', 'models.jsonl') });
@@ -123,7 +123,7 @@ test('no source for a kind: no_source, saying where to set one up', async () => 
   const s = setup({ sources: { other: fixture({ kinds: ['image'] }) }, default: { image: 'other' } });
   await assert.rejects(s.media.call(s.context(), { kind: 'speech', lines: [{ text: 'Hello.' }] }), (error: MediaFailure) => {
     assert.equal(error.code, 'no_source');
-    assert.match(error.fix ?? '', /Settings → Models|open-artifacts media add/);
+    assert.match(error.fix ?? '', /Settings → Models|open-handoff media add/);
     return true;
   });
   const offers = await s.media.offers('art_media_test');
@@ -312,7 +312,7 @@ test('the key goes in its variable only, never to the agent, the log or the usag
   await s.media.call(s.context(), { kind: 'speech', lines: [{ text: 'Keyed.' }] });
   const seen = JSON.parse(readFileSync(dump, 'utf8'));
   assert.equal(seen.hasKey, true);
-  assert.ok(seen.env.includes('OPEN_ARTIFACTS_MEDIA_KEY'));
+  assert.ok(seen.env.includes('OPEN_HANDOFF_MEDIA_KEY'));
   assert.ok(!seen.env.includes('TEST_UNRELATED_SECRET'), 'nothing of the daemon\'s environment beyond the list');
   assert.ok(!JSON.stringify(seen.message).includes(KEY), 'the key is not on standard input');
   assert.notEqual(seen.cwd, process.cwd(), 'it runs in a folder of its own');
@@ -427,8 +427,8 @@ test('doctor: each kind\'s source by name, a key variable that is not set, and n
   const dump = join(dir, 'ran.json');
   const file = join(dir, 'models.json');
   writeModels({ providers: {}, media: { sources: { s: fixture({ kinds: ['speech'], apiKey: '${TEST_MEDIA_DOCTOR_KEY}', options: { dump } }), i: fixture({ kinds: ['image'] }) }, default: { speech: 's', image: 'i' } } }, file);
-  const saved = process.env.OPEN_ARTIFACTS_MODELS;
-  process.env.OPEN_ARTIFACTS_MODELS = file;
+  const saved = process.env.OPEN_HANDOFF_MODELS;
+  process.env.OPEN_HANDOFF_MODELS = file;
   delete process.env.TEST_MEDIA_DOCTOR_KEY;
   try {
     const found = [check.run({} as never)].flat() as Array<{ status: string; message: string; fix?: string }>;
@@ -440,8 +440,8 @@ test('doctor: each kind\'s source by name, a key variable that is not set, and n
     assert.equal(found.find((f) => f.message.startsWith('image:'))!.status, 'ok');
     assert.equal(existsSync(dump), false, 'doctor runs no source');
   } finally {
-    if (saved === undefined) delete process.env.OPEN_ARTIFACTS_MODELS;
-    else process.env.OPEN_ARTIFACTS_MODELS = saved;
+    if (saved === undefined) delete process.env.OPEN_HANDOFF_MODELS;
+    else process.env.OPEN_HANDOFF_MODELS = saved;
   }
 });
 
@@ -583,7 +583,7 @@ test('the preference: set by kind, app written as no entry, kept by a remove, re
   assert.throws(() => applyMediaSet({ sources: {} }, { prefer: ['image'] as never }), /prefer: \{speech\?, transcript\?, image\?, music\?, sfx\?, video\?\}/);
   assert.deepEqual(removeMediaSource({ sources: { f: fixture() }, prefer: { image: 'source' } }, 'f')?.prefer, { image: 'source' });
   // Written alone, it is kept; read back, a value other than source is dropped.
-  const dir = tempDir('open-artifacts-media-prefer-');
+  const dir = tempDir('open-handoff-media-prefer-');
   const file = join(dir, 'models.json');
   writeMedia({ sources: {}, prefer: { image: 'source' } }, file);
   assert.deepEqual(readMedia(file).prefer, { image: 'source' });

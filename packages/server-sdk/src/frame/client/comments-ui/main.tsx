@@ -1,6 +1,6 @@
 /**
  * The frame shell's comment views: the editor kit's pins, composer, thread
- * card and list (`@openartifactsai/editor-kit/react`), the same as every
+ * card and list (`@openhandoff/editor-kit/react`), the same as every
  * editor's, drawn over a frame-host page. Built into `client/comments.js`
  * and `comments.css` (vite.frame.config.ts); the shell (shell.ts, a plain
  * script) loads it first and calls {@link mount}.
@@ -24,10 +24,10 @@ import type { SelectedText } from '../page/selection.ts';
 import { SelectionOffer } from './selection-offer.tsx';
 import { StrictMode, useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { createRoot } from 'react-dom/client';
-import { applyAgentTarget, COMMENT_TEXT_BYTES, COMMENT_TOO_LONG, commentTextBytes, createComments, followAgentTarget, type CommentsController, type PinPlace } from '@openartifactsai/editor-kit';
-import { AllComments, CommentPins, CommentsButton, type AgentBadge } from '@openartifactsai/editor-kit/react';
-import { createAgentTarget, type CommentAnnotation, type CommentPlace, type CommentsCapability, type CommentThread } from '@openartifactsai/runtime';
-import type { PageToShell, ShellToPage } from '@openartifactsai/protocol';
+import { applyAgentTarget, COMMENT_TEXT_BYTES, COMMENT_TOO_LONG, commentTextBytes, createComments, followAgentTarget, type CommentsController, type PinPlace } from '@openhandoff/editor-kit';
+import { AllComments, CommentPins, CommentsButton, type AgentBadge } from '@openhandoff/editor-kit/react';
+import { createAgentTarget, type CommentAnnotation, type CommentPlace, type CommentsCapability, type CommentThread } from '@openhandoff/runtime';
+import type { PageToShell, ShellToPage } from '@openhandoff/protocol';
 
 /** A thread as the shell holds it (the page's shape). */
 export interface PageThread {
@@ -70,8 +70,8 @@ export interface FrameCommentsBridge {
   move?(id: string, at: { x: number; y: number }): void;
   toast(text: string): void;
   /** The Shell around this page, for choosing who gets a comment: its last hello, and a message to it. */
-  shellHello(): Extract<ShellToPage, { openArtifacts: 'chrome_hello' }> | null;
-  toShell(message: Extract<PageToShell, { openArtifacts: 'agent_target' }>): void;
+  shellHello(): Extract<ShellToPage, { openHandoff: 'chrome_hello' }> | null;
+  toShell(message: Extract<PageToShell, { openHandoff: 'agent_target' }>): void;
   /** The person took up the offer to comment on the text they selected, or put it away with Escape. */
   commentOnSelection(): void;
   leaveOffer(): void;
@@ -256,7 +256,7 @@ export function mount(host: HTMLElement, bridge: FrameCommentsBridge, options: F
   };
 
   // Who gets a comment is chosen in the Shell around this page, which this page asks for its views.
-  const link = createAgentTarget((message) => bridge.toShell(message as Extract<PageToShell, { openArtifacts: 'agent_target' }>));
+  const link = createAgentTarget((message) => bridge.toShell(message as Extract<PageToShell, { openHandoff: 'agent_target' }>));
   const hello = bridge.shellHello();
   if (hello) link.hear(hello);
   followAgentTarget({ agentTarget: link.target });
@@ -581,8 +581,8 @@ export function mount(host: HTMLElement, bridge: FrameCommentsBridge, options: F
 
 declare global {
   interface Window {
-    __openArtifactsFrameComments?: { mount: typeof mount };
+    __openHandoffFrameComments?: { mount: typeof mount };
   }
 }
 
-window.__openArtifactsFrameComments = { mount };
+window.__openHandoffFrameComments = { mount };

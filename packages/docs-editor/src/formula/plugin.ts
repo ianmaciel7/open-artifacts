@@ -2,9 +2,9 @@
  * Draws the formulas in the text and keeps the caret, the keys and the mouse to them: over each closed one its source is
  * out of sight (it stays in the doc, so it is copied, found and commented on as text) with its drawing in front of it.
  */
-import { announce, isApplePlatform } from '@openartifactsai/editor-kit';
-import { uiText } from '@openartifactsai/ui/language';
-import { isComposingKey } from '@openartifactsai/ui/keys';
+import { announce, isApplePlatform } from '@openhandoff/editor-kit';
+import { uiText } from '@openhandoff/ui/language';
+import { isComposingKey } from '@openhandoff/ui/keys';
 import { Slice, Fragment, type Node as PMNode } from 'prosemirror-model';
 import { type EditorState, Plugin, TextSelection, type Transaction } from 'prosemirror-state';
 import { Decoration, DecorationSet, type EditorView } from 'prosemirror-view';

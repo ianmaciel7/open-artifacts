@@ -38,7 +38,7 @@ const SOURCE = ['# Plan', '', 'Intro words with a [link](https://example.com).',
 
 async function pointInEditor(page, element) {
   const where = () => page.evaluate(`(() => {
-    const frame = document.querySelector('iframe[name="open-artifacts-shell"]');
+    const frame = document.querySelector('iframe[name="open-handoff-shell"]');
     const rect = (document => (${element})?.getBoundingClientRect())(frame.contentDocument);
     const outer = frame.getBoundingClientRect();
     return rect?.width ? [outer.x + rect.x + rect.width / 2, outer.y + rect.y + rect.height / 2] : null;
@@ -98,7 +98,7 @@ describePart(1, TYPE, { skip: skip() }, () => {
   before(async () => {
     const { dir } = install(typePath(TYPE), TYPE);
     ctx.home = tmpDir('docs-home');
-    ctx.cli = cli(dir, { OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmpDir('docs-state'), 'state'), HOME: ctx.home, OPEN_ARTIFACTS_USER: 'E2E' });
+    ctx.cli = cli(dir, { OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmpDir('docs-state'), 'state'), HOME: ctx.home, OPEN_HANDOFF_USER: 'E2E' });
     ctx.root = path.join(tmpDir('docs-root'), 'plan');
     const source = path.join(tmpDir('docs-src'), 'plan.md');
     fs.writeFileSync(source, SOURCE);
@@ -223,7 +223,7 @@ describePart(1, TYPE, { skip: skip() }, () => {
   });
 
   describe('a new comment on the selection', () => {
-    const WORDS = `(document.querySelector('iframe[name="open-artifacts-shell"]')?.contentDocument)`;
+    const WORDS = `(document.querySelector('iframe[name="open-handoff-shell"]')?.contentDocument)`;
     const marked = `[...(${WORDS}?.querySelectorAll('[data-comment="__new"]') ?? [])].map(el => el.textContent).join('')`;
     const composerBox = `${WORDS}?.querySelector('[data-comment-composer] textarea')`;
 
@@ -231,7 +231,7 @@ describePart(1, TYPE, { skip: skip() }, () => {
     async function pickWord(page, word) {
       let point;
       assert.ok(await until(async () => (point = await page.evaluate(`(() => {
-        const frame = document.querySelector('iframe[name="open-artifacts-shell"]');
+        const frame = document.querySelector('iframe[name="open-handoff-shell"]');
         const doc = frame.contentDocument;
         const walk = doc.createTreeWalker(doc.querySelector('.doc-text'), NodeFilter.SHOW_TEXT);
         for (let node; (node = walk.nextNode());) {
@@ -373,7 +373,7 @@ describePart(1, TYPE, { skip: skip() }, () => {
   it('an HTML export has its diagrams and formulas drawn by the page, on a host with no Chrome of its own', { ...T, skip: chromeSkip() }, async () => {
     const { dir } = install(typePath(TYPE), TYPE);
     const home = tmpDir('docs-no-chrome-home');
-    const noChrome = cli(dir, { OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmpDir('docs-no-chrome-state'), 'state'), HOME: home, OPEN_ARTIFACTS_USER: 'E2E', OPEN_ARTIFACTS_CHROME: path.join(home, 'no-such-browser') });
+    const noChrome = cli(dir, { OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmpDir('docs-no-chrome-state'), 'state'), HOME: home, OPEN_HANDOFF_USER: 'E2E', OPEN_HANDOFF_CHROME: path.join(home, 'no-such-browser') });
     const root = path.join(tmpDir('docs-no-chrome'), 'drawn');
     const source = path.join(tmpDir('docs-no-chrome-src'), 'drawn.md');
     fs.writeFileSync(source, ['# Drawn', '', 'Drawn below.', '', '```mermaid', 'flowchart LR', '  A[Draft] --> B[Sent]', '```', '', '```latex', 'E = mc^2', '```', '', '```latex', String.raw`\frac{1}{2`, '```', ''].join('\n'));
@@ -560,7 +560,7 @@ describePart(1, TYPE, { skip: skip() }, () => {
         assert.ok(await guest.waitFor("document.querySelector('input[name=name]')"));
         await guest.evaluate("document.querySelector('[name=name]').value = 'Guest'; document.querySelector('form').requestSubmit()");
         assert.ok(await guest.waitFor("document.querySelector('.doc-text h1')?.textContent === 'Extra'"), role + ' failed to open the linked tab');
-        assert.equal(await guest.evaluate('window.__OPEN_ARTIFACTS_BOOT__.typeServer.role'), role);
+        assert.equal(await guest.evaluate('window.__OPEN_HANDOFF_BOOT__.typeServer.role'), role);
         if (role === 'viewer') {
           const card = `document.querySelector('[data-comment-card="${threadId}"][data-open]')`;
           assert.ok(await guest.waitFor(card + "?.innerText.includes('Guest feedback on Extra')", 5000), 'linked comment did not open');
@@ -616,8 +616,8 @@ describePart(1, TYPE, { skip: skip() }, () => {
 
   it('keeps the daemon library, editor title and tab links in sync when renaming and copying', { ...T, skip: chromeSkip() }, async () => {
     const overrides = {
-      OPEN_ARTIFACTS_HOME: tmpDir('docs-daemon'), OPEN_ARTIFACTS_TYPE_SERVER_HOME: tmpDir('docs-daemon-state'),
-      OPEN_ARTIFACTS_USER_TYPES: tmpDir('docs-user-types'), OPEN_ARTIFACTS_BROWSER: 'none',
+      OPEN_HANDOFF_HOME: tmpDir('docs-daemon'), OPEN_HANDOFF_TYPE_SERVER_HOME: tmpDir('docs-daemon-state'),
+      OPEN_HANDOFF_USER_TYPES: tmpDir('docs-user-types'), OPEN_HANDOFF_BROWSER: 'none',
     };
     const previous = Object.fromEntries(Object.keys(overrides).map(key => [key, process.env[key]]));
     Object.assign(process.env, overrides);
@@ -628,7 +628,7 @@ describePart(1, TYPE, { skip: skip() }, () => {
       daemon = await startDaemon({ port: 0, idleMs: 0, quiet: true, builtinTypesDir: path.dirname(typePath('docs')) });
       const state = await readDaemon();
       const made = await api(state, 'tools.call', {
-        name: 'Artifact', arguments: { action: 'publish', type_url: 'open-artifacts://type/docs', title: 'Library review' },
+        name: 'Artifact', arguments: { action: 'publish', type_url: 'open-handoff://type/docs', title: 'Library review' },
         caller: { harness: 'e2e', session: 'docs-library', workspace: tmpDir('docs-workspace') },
       });
       assert.equal(made.error, undefined, JSON.stringify(made.error));
@@ -706,7 +706,7 @@ describePart(1, TYPE, { skip: skip() }, () => {
     await call('delete', root, { ref: { object: 'file', id: made.acks[0].minted } });
     const { url } = await ctx.cli.json(['open', root, '--json']);
     const browser = await launch();
-    const toast = `[...document.querySelector('iframe[name="open-artifacts-shell"]').contentDocument.querySelectorAll('[data-toast]')].find(toast => toast.textContent.includes('Tab restored'))`;
+    const toast = `[...document.querySelector('iframe[name="open-handoff-shell"]').contentDocument.querySelectorAll('[data-toast]')].find(toast => toast.textContent.includes('Tab restored'))`;
     try {
       const page = await browser.load(url, { ready: textIn('Intro words'), ignore: [/\/favicon\.ico$/] });
       await clickInEditor(page, `document.querySelector('button[title="Document tabs"]')`);
@@ -938,7 +938,7 @@ describePart(1, TYPE, { skip: skip() }, () => {
     const { f: first, second } = born.lids;
     const onDisk = async tab => (await ctx.cli.run(['export', root, '--tab', tab])).stdout;
     const { url } = await ctx.cli.json(['open', root, '--json']);
-    const editorHas = text => `document.querySelector('iframe[name="open-artifacts-shell"]').contentDocument.querySelector('.doc-text')?.innerText.includes(${JSON.stringify(text)})`;
+    const editorHas = text => `document.querySelector('iframe[name="open-handoff-shell"]').contentDocument.querySelector('.doc-text')?.innerText.includes(${JSON.stringify(text)})`;
     const typeAndLand = async (page, tab, line, key) => {
       await page.type(key);
       const want = line + key;
@@ -1170,7 +1170,7 @@ describe(`${TYPE} in Chrome: wide tables and folded sections (part ${PART} of 3)
   /** Click `element` in the editor once it holds still: the page moves its lines while its fonts and cards come in. */
   const clickStill = async (page, element) => {
     const middle = `(() => {
-      const frame = document.querySelector('iframe[name="open-artifacts-shell"]');
+      const frame = document.querySelector('iframe[name="open-handoff-shell"]');
       const rect = (document => (${element})?.getBoundingClientRect())(frame.contentDocument);
       const outer = frame.getBoundingClientRect();
       return rect?.width ? [outer.x + rect.x + rect.width / 2, outer.y + rect.y + rect.height / 2] : null;
@@ -1188,7 +1188,7 @@ describe(`${TYPE} in Chrome: wide tables and folded sections (part ${PART} of 3)
   before(() => {
     const { dir } = install(typePath(TYPE), TYPE);
     ctx.home = tmpDir('docs-dock-home');
-    ctx.cli = cli(dir, { OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmpDir('docs-dock-state'), 'state'), HOME: ctx.home, OPEN_ARTIFACTS_USER: 'E2E' });
+    ctx.cli = cli(dir, { OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmpDir('docs-dock-state'), 'state'), HOME: ctx.home, OPEN_HANDOFF_USER: 'E2E' });
   });
 
   after(async () => {
@@ -1290,7 +1290,7 @@ describe(`${TYPE} in Chrome: wide tables and folded sections (part ${PART} of 3)
     try {
       await server.listen(0, '127.0.0.1');
       const opened = await server.open({ root: shared, type: 'docs', title: 'Phone' });
-      const share = await fetch(new URL('/__open-artifacts/share', opened.url), {
+      const share = await fetch(new URL('/__open-handoff/share', opened.url), {
         method: 'POST',
         headers: { authorization: `Bearer ${secret}`, 'content-type': 'application/json', 'x-test-owner': 'yes' },
         body: JSON.stringify({ id: opened.id, lan: true }),
@@ -1343,7 +1343,7 @@ describe(`${TYPE} in Chrome: wide tables and folded sections (part ${PART} of 3)
     const browser = await launch();
     // Points on the page from boxes in the editor's frame.
     const onPage = selector => `(() => {
-      const frame = document.querySelector('iframe[name="open-artifacts-shell"]');
+      const frame = document.querySelector('iframe[name="open-handoff-shell"]');
       const box = frame?.contentDocument?.querySelector(${JSON.stringify(selector)})?.getBoundingClientRect();
       const outer = frame?.getBoundingClientRect();
       return box?.width ? { x: outer.x + box.x + box.width / 2, y: outer.y + box.y + box.height / 2 } : null;
@@ -1387,7 +1387,7 @@ describe(`${TYPE} in Chrome: wide tables and folded sections (part ${PART} of 3)
     try {
       const page = await browser.load(url, { ready: "document.querySelector('.doc-media img')?.naturalWidth === 480" });
       const inspect = expression => page.evaluate(`(() => {
-        const doc = document.querySelector('iframe[name="open-artifacts-shell"]').contentDocument;
+        const doc = document.querySelector('iframe[name="open-handoff-shell"]').contentDocument;
         const images = [...doc.querySelectorAll('.doc-media img')];
         const last = images.at(-1);
         const box = last.getBoundingClientRect();
@@ -1425,7 +1425,7 @@ describe(`${TYPE} in Chrome: wide tables and folded sections (part ${PART} of 3)
     await ctx.cli.json(['update', root, JSON.stringify({ tab, ops: [{ op: 'insert', target: { kind: 'root' }, source: { markdown: `![Blue](blob/${blob})\n\nBelow the picture.` } }] })]);
     const { url } = await ctx.cli.json(['open', root, '--json']);
     const browser = await launch();
-    const inFrame = body => `(document => ${body})(document.querySelector('iframe[name="open-artifacts-shell"]')?.contentDocument)`;
+    const inFrame = body => `(document => ${body})(document.querySelector('iframe[name="open-handoff-shell"]')?.contentDocument)`;
     const menuItem = words => `[...document.querySelectorAll('[role="menuitem"]')].find(item => item.textContent.trim() === ${JSON.stringify(words)})`;
     try {
       const page = await browser.load(url, { ready: textIn('Below the picture.'), ignore: [/\/favicon\.ico$/] });
@@ -1445,7 +1445,7 @@ describe(`${TYPE} in Chrome: wide tables and folded sections (part ${PART} of 3)
       const center = async selector => {
         let point;
         assert.ok(await until(async () => (point = await page.evaluate(`(() => {
-          const frame = document.querySelector('iframe[name="open-artifacts-shell"]');
+          const frame = document.querySelector('iframe[name="open-handoff-shell"]');
           const rect = frame?.contentDocument?.querySelector(${JSON.stringify(selector)})?.getBoundingClientRect();
           const outer = frame?.getBoundingClientRect();
           return rect?.width ? [outer.x + rect.x + rect.width / 2, outer.y + rect.y + rect.height / 2] : null;
@@ -1478,14 +1478,14 @@ describe(`${TYPE} in Chrome: wide tables and folded sections (part ${PART} of 3)
     await ctx.cli.json(['update', root, JSON.stringify({ tab: first, ops: [{ op: 'insert', target: { kind: 'find', text: 'next part.' }, side: 'after', source: { markdown: ' <?oa block bare?> and <?oa block path?>', blocks: { bare: { type: 'mention', ref: second }, path: { type: 'mention', ref: `file/${second}` } } } }] })]);
     const { url } = await ctx.cli.json(['open', root, '--json']);
     const browser = await launch();
-    const frame = `document.querySelector('iframe[name="open-artifacts-shell"]')?.contentDocument`;
+    const frame = `document.querySelector('iframe[name="open-handoff-shell"]')?.contentDocument`;
     const chip = index => `document.querySelectorAll('.doc-text .doc-mention-tab')[${index}]`;
     const shows = words => `${frame}?.querySelector('.doc-text')?.innerText.includes(${JSON.stringify(words)})`;
     try {
       const page = await browser.load(url, { ready: textIn('Read the next part.'), ignore: [/\/favicon\.ico$/] });
       assert.ok(await page.waitFor(`${frame}?.querySelectorAll('.doc-text .doc-mention-tab').length === 2`, 10000), 'two tab chips are drawn');
       const back = async () => {
-        await page.evaluate(`document.querySelector('iframe[name="open-artifacts-shell"]').contentWindow.location.hash = '#${first}'`);
+        await page.evaluate(`document.querySelector('iframe[name="open-handoff-shell"]').contentWindow.location.hash = '#${first}'`);
         assert.ok(await page.waitFor(shows('Read the next part.'), 5000), 'back on the first tab');
       };
       for (const index of [0, 1]) {
@@ -1527,7 +1527,7 @@ describe(`${TYPE} in Chrome: wide tables and folded sections (part ${PART} of 3)
     assert.deepEqual(await dates(), ['2026-12-01', '2026-12-24']);
     const { url } = await ctx.cli.json(['open', root, '--json']);
     const browser = await launch();
-    const inFrame = body => `(document => ${body})(document.querySelector('iframe[name="open-artifacts-shell"]')?.contentDocument)`;
+    const inFrame = body => `(document => ${body})(document.querySelector('iframe[name="open-handoff-shell"]')?.contentDocument)`;
     const menuItem = words => `[...document.querySelectorAll('[role="menuitem"]')].find(item => item.textContent.trim() === ${JSON.stringify(words)})`;
     const notice = inFrame(`document.querySelector('[data-suggest-notice]')?.textContent ?? ''`);
     const chip = value => `[...document.querySelectorAll('.doc-text .doc-date')].find(chip => chip.dataset.date === ${JSON.stringify(value)})`;
@@ -1536,7 +1536,7 @@ describe(`${TYPE} in Chrome: wide tables and folded sections (part ${PART} of 3)
       const center = async element => {
         let point;
         assert.ok(await until(async () => (point = await page.evaluate(`(() => {
-          const frame = document.querySelector('iframe[name="open-artifacts-shell"]');
+          const frame = document.querySelector('iframe[name="open-handoff-shell"]');
           const rect = (document => (${element})?.getBoundingClientRect())(frame?.contentDocument);
           const outer = frame?.getBoundingClientRect();
           return rect?.width ? [outer.x + rect.x + rect.width / 2, outer.y + rect.y + rect.height / 2] : null;
@@ -1593,7 +1593,7 @@ describe(`${TYPE} in Chrome: wide tables and folded sections (part ${PART} of 3)
     const { url } = await ctx.cli.json(['open', root, '--json']);
     const onDisk = async () => (await ctx.cli.run(['export', root, '--tab', tab])).stdout;
     const browser = await launch();
-    const inFrame = body => `(document => ${body})(document.querySelector('iframe[name="open-artifacts-shell"]')?.contentDocument)`;
+    const inFrame = body => `(document => ${body})(document.querySelector('iframe[name="open-handoff-shell"]')?.contentDocument)`;
     const notice = inFrame(`document.querySelector('[data-suggest-notice]')?.textContent ?? ''`);
     const toasts = `[...document.querySelectorAll('[data-toast]')].map(item => item.textContent).join(' | ')`;
     const quiet = () => new Promise(resolve => setTimeout(resolve, 1800));
@@ -1869,7 +1869,7 @@ describe(`${TYPE} in Chrome: wide tables and folded sections (part ${PART} of 3)
     assert.ok(id, 'no suggestion was made');
     const { url } = await ctx.cli.json(['open', root, '--json']);
     const browser = await launch();
-    const notice = `document.querySelector('iframe[name="open-artifacts-shell"]')?.contentDocument.querySelector('[data-suggest-notice]')?.textContent ?? ''`;
+    const notice = `document.querySelector('iframe[name="open-handoff-shell"]')?.contentDocument.querySelector('[data-suggest-notice]')?.textContent ?? ''`;
     let page;
     try {
       page = await browser.load(url, { ready: `document.querySelector('[data-suggest-card]')`, ignore: [/\/favicon\.ico$/] });
@@ -2309,7 +2309,7 @@ describe(`${TYPE} in Chrome: wide tables and folded sections (part ${PART} of 3)
     };
     const chinese = await make('chinese', '# 中文文档\n\n## 第一节\n\n外界很多人以为我们是从浏览器插件直接转型做出了现在的产品。事实并非如此：从年初拒绝收购，到年底正式立项，中间隔了整整十一个月。也是在三月组建新团队的时候，首席科学家和我一起加入了这家公司。\n\n第二段也是中文，夹着几个 English words 和 API 名字。');
     const english = await make('english', '# English doc\n\n## First part\n\nPeople often assume the product grew straight out of the browser extension. It did not: eleven months passed between turning down the offer and starting the project.');
-    const browser = await launch({ initialStorage: { 'open-artifacts.docs.wide-tip-done': '1' } });
+    const browser = await launch({ initialStorage: { 'open-handoff.docs.wide-tip-done': '1' } });
     const measure = `(() => {
       const text = document.querySelector('.doc-text'), page = document.querySelector('.doc-page'), p = text?.querySelector('p:not(:empty)'), h2 = text?.querySelector('h2'), h1 = text?.querySelector('h1');
       if (!text || !p || !h2 || !h1) return null;
@@ -2356,7 +2356,7 @@ describe(`${TYPE} in Chrome: wide tables and folded sections (part ${PART} of 3)
     const birth = { name: 'Wide', batch: [widget('hours', '$lid:f', chart)], doc: { markdown: '# Wide\n\nAbove the chart.\n\n<?oa block hours?>\n\nBelow the chart.', blocks: { hours: { type: 'embed', ref: 'node/$lid:hours' } } } };
     const { f: tab } = (await ctx.cli.json(['create', root, JSON.stringify(birth)])).lids;
     const { url } = await ctx.cli.json(['open', root, '--json']);
-    const browser = await launch({ initialStorage: { 'open-artifacts.docs.wide-tip-done': '1' } });
+    const browser = await launch({ initialStorage: { 'open-handoff.docs.wide-tip-done': '1' } });
     const svg = `document.querySelector('.doc-embed svg')`;
     const sizes = `(() => {
       const embed = document.querySelector('.doc-embed'), frame = embed?.querySelector('.doc-visual-frame'), text = document.querySelector('.doc-text');
@@ -2439,7 +2439,7 @@ describe(`${TYPE} in Chrome: wide tables and folded sections (part ${PART} of 3)
     const birth = { name: 'Parts', batch: [{ verb: 'create', object: 'node', engine: 'widget', $lid: 'users', payload: { parent: { object: 'file', id: '$lid:f' }, visual } }], doc: { markdown: '# Parts\n\n<?oa block users?>\n\nBelow the drawing.', blocks: { users: { type: 'embed', ref: 'node/$lid:users' } } } };
     const { users } = (await ctx.cli.json(['create', root, JSON.stringify(birth)])).lids;
     const { url } = await ctx.cli.json(['open', root, '--json']);
-    const browser = await launch({ initialStorage: { 'open-artifacts.docs.wide-tip-done': '1' } });
+    const browser = await launch({ initialStorage: { 'open-handoff.docs.wide-tip-done': '1' } });
     const part = selector => `document.querySelector('.doc-embed svg ${selector}')`;
     const bar = `JSON.stringify([...document.querySelectorAll('[data-visual-bar][data-on-part] button')].map(button => button.getAttribute('aria-label'))) === '["Add a reaction","Comment"]'`;
     const words = `document.querySelector('input[aria-label="Label text"]')`;
@@ -2505,7 +2505,7 @@ describe(`${TYPE} in Chrome: wide tables and folded sections (part ${PART} of 3)
     const doc = { markdown: '# Outlines\n\n<?oa block flow?>\n\n<?oa block signups?>\n\nBelow.', blocks: { flow: { type: 'embed', ref: 'node/$lid:flow' }, signups: { type: 'embed', ref: 'node/$lid:signups' } } };
     const { signups } = (await ctx.cli.json(['create', root, JSON.stringify({ name: 'Outlines', batch, doc })])).lids;
     const { url } = await ctx.cli.json(['open', root, '--json']);
-    const browser = await launch({ initialStorage: { 'open-artifacts.docs.wide-tip-done': '1' } });
+    const browser = await launch({ initialStorage: { 'open-handoff.docs.wide-tip-done': '1' } });
     const drawing = i => `document.querySelectorAll('.doc-embed[data-visual]')[${i}]`;
     const part = (i, selector) => `${drawing(i)}.querySelector('svg ${selector}')`;
     const marks = i => `(() => { const host = ${drawing(i)}; return [host.querySelectorAll('.doc-visual-halo-hover').length, host.querySelectorAll('.doc-visual-halo-picked').length, !host.querySelector('.doc-visual-ring-hover').hidden, !host.querySelector('.doc-visual-ring-picked').hidden]; })()`;
@@ -2567,7 +2567,7 @@ describe(`${TYPE} in Chrome: wide tables and folded sections (part ${PART} of 3)
     const doc = { markdown: '# Teams\n\n<?oa block teams?>\n\nBelow.', blocks: { teams: { type: 'embed', ref: 'node/$lid:teams' } } };
     const { teams } = (await ctx.cli.json(['create', root, JSON.stringify({ name: 'Teams', batch, doc })])).lids;
     const { url } = await ctx.cli.json(['open', root, '--json']);
-    const browser = await launch({ initialStorage: { 'open-artifacts.docs.wide-tip-done': '1' } });
+    const browser = await launch({ initialStorage: { 'open-handoff.docs.wide-tip-done': '1' } });
     const drawing = `document.querySelector('.doc-embed[data-visual]')`;
     // East's values are rows 0–3 of the longer source and West's 4–7.
     const dot = row => `${drawing}.querySelector('svg circle[data-source="history"][data-row="${row}"]')`;
@@ -2776,7 +2776,7 @@ describe(`${TYPE} in Chrome: wide tables and folded sections (part ${PART} of 3)
     const { f: tab, hours } = (await ctx.cli.json(['create', root, JSON.stringify(birth)])).lids;
     const { url } = await ctx.cli.json(['open', root, '--json']);
     // The first-visit width tip can cover the suggestion's Accept button while the chart is being edited.
-    const browser = await launch({ initialStorage: { 'open-artifacts.docs.wide-tip-done': '1' } });
+    const browser = await launch({ initialStorage: { 'open-handoff.docs.wide-tip-done': '1' } });
     const title = `document.querySelector('.doc-embed svg [data-text-id="title"]')`;
     try {
       const page = await browser.load(url, { ready: title, ignore: [/\/favicon\.ico$/] });
@@ -2951,9 +2951,9 @@ describe(`${TYPE} in Chrome: wide tables and folded sections (part ${PART} of 3)
     await ctx.cli.json(['update', root, JSON.stringify({ tab, ops: [{ op: 'insert', target: { kind: 'root' }, source: { markdown: `![Wide](blob/${blob})\n\nBelow the picture.` } }] })]);
     const { url } = await ctx.cli.json(['open', root, '--json']);
     const browser = await launch();
-    const inFrame = body => `(document => ${body})(document.querySelector('iframe[name="open-artifacts-shell"]')?.contentDocument)`;
+    const inFrame = body => `(document => ${body})(document.querySelector('iframe[name="open-handoff-shell"]')?.contentDocument)`;
     const onPage = selector => `(() => {
-      const frame = document.querySelector('iframe[name="open-artifacts-shell"]');
+      const frame = document.querySelector('iframe[name="open-handoff-shell"]');
       const box = frame?.contentDocument?.querySelector(${JSON.stringify(selector)})?.getBoundingClientRect();
       const outer = frame?.getBoundingClientRect();
       return box?.width ? { x: outer.x + box.x + box.width / 2, y: outer.y + box.y + box.height / 2, width: box.width } : null;
@@ -3026,10 +3026,10 @@ describe(`${TYPE} in Chrome: wide tables and folded sections (part ${PART} of 3)
     try {
       const page = await browser.load(url, { ready: textIn('Below the picture.'), ignore: [/\/favicon\.ico$/] });
       assert.match(await mediaLine(), /crop=/, 'the picture starts as a frame');
-      assert.ok(await page.waitFor(`!!document.querySelector('iframe[name="open-artifacts-shell"]')?.contentDocument?.querySelector('.doc-media img')`, 10000), 'the picture shows');
+      assert.ok(await page.waitFor(`!!document.querySelector('iframe[name="open-handoff-shell"]')?.contentDocument?.querySelector('.doc-media img')`, 10000), 'the picture shows');
       await clickInEditor(page, `document.querySelector('.doc-media')`);
       await clickInEditor(page, `document.querySelector('[data-image-bar] button[aria-label="Crop image"]')`);
-      assert.ok(await page.waitFor(`!!document.querySelector('iframe[name="open-artifacts-shell"]')?.contentDocument?.querySelector('.doc-crop')`, 5000), 'crop mode opens');
+      assert.ok(await page.waitFor(`!!document.querySelector('iframe[name="open-handoff-shell"]')?.contentDocument?.querySelector('.doc-crop')`, 5000), 'crop mode opens');
       await page.press('Escape');
       let line = '';
       assert.ok(await until(async () => !(line = await mediaLine()).includes(`blob/${blob}`) && !/crop=/.test(line), 15000), `leaving crop mode cuts the framed picture: ${line}`);
@@ -3949,7 +3949,7 @@ describe(`${TYPE} in Chrome: wide tables and folded sections (part ${PART} of 3)
           await sleep(300);
         };
         const rowEdge = (name, below) => page.evaluate(`(() => {
-          const frame = document.querySelector('iframe[name="open-artifacts-shell"]');
+          const frame = document.querySelector('iframe[name="open-handoff-shell"]');
           const row = (document => (${cell(name)})?.closest('tr')?.getBoundingClientRect())(frame.contentDocument);
           return row ? frame.getBoundingClientRect().y + (${below} ? row.bottom + 4 : row.top - 4) : null;
         })()`);
@@ -4015,7 +4015,7 @@ describe(`${TYPE} in Chrome: wide tables and folded sections (part ${PART} of 3)
         await page.dragMouse(await page.evaluate(placeOf(cell('Pens'))), await page.evaluate(placeOf(cell('Ink'))));
         await page.rightClick(...await page.evaluate(placeOf(cell('Ink'))));
         await clickCellItem(page, 'Merge cells');
-        const cellsNow = `(() => [...document.querySelector('iframe[name="open-artifacts-shell"]').contentDocument.querySelectorAll('.doc-text tr')].map(row => [...row.children].map(td => td.textContent + (td.rowSpan > 1 ? '^' + td.rowSpan : '')).join('|')).join(' / '))()`;
+        const cellsNow = `(() => [...document.querySelector('iframe[name="open-handoff-shell"]').contentDocument.querySelectorAll('.doc-text tr')].map(row => [...row.children].map(td => td.textContent + (td.rowSpan > 1 ? '^' + td.rowSpan : '')).join('|')).join(' / '))()`;
         assert.ok(await page.waitFor(`(${notice}).includes('A suggested row was moved below the merged cell')`, 8000), `no sentence: ${await page.evaluateAll(notice)} ${await page.evaluate(cellsNow)}`);
         // On the server the row is still the agent\u2019s suggestion, below the merged rows.
         assert.ok(
@@ -4049,7 +4049,7 @@ describe(`${TYPE} in Chrome: wide tables and folded sections (part ${PART} of 3)
         assert.ok(await page.waitFor(`(${notice}).includes('Rows can\u2019t be moved or sorted until this table\u2019s suggestions to add or delete columns')`, 8000), `no sentence: ${await page.evaluateAll(notice)}`);
         await sleep(1500);
         assert.equal(await doc.onDisk(), before);
-        assert.equal(await page.evaluate(`(() => [...document.querySelector('iframe[name="open-artifacts-shell"]').contentDocument.querySelectorAll('.doc-text td p')].map(p => p.textContent).join(','))()`), 'Pens,4,Ink,9,Tape,2');
+        assert.equal(await page.evaluate(`(() => [...document.querySelector('iframe[name="open-handoff-shell"]').contentDocument.querySelectorAll('.doc-text td p')].map(p => p.textContent).join(','))()`), 'Pens,4,Ink,9,Tape,2');
         assert.deepEqual(page.problems, []);
       } finally {
         await browser.close();
@@ -4486,7 +4486,7 @@ describe(`${TYPE} in Chrome: wide tables and folded sections (part ${PART} of 3)
       const now = ${height === null ? 'innerHeight' : height};
       Object.defineProperty(visualViewport, 'height', { configurable: true, get: () => now });
       visualViewport.dispatchEvent(new Event('resize'));
-      return document.querySelector('iframe[name="open-artifacts-shell"]').getBoundingClientRect().top;
+      return document.querySelector('iframe[name="open-handoff-shell"]').getBoundingClientRect().top;
     })()`);
 
     it('on a phone the toolbar is a strip above the keyboard, with Comment in reach and the words clear of it', T, async () => {
@@ -4567,7 +4567,7 @@ describe(`${TYPE} in Chrome: wide tables and folded sections (part ${PART} of 3)
     const { url } = await ctx.cli.json(['open', root, '--json']);
     const view = async () => (await ctx.cli.run(['read', root, tab, '--view'])).stdout;
     const browser = await launch();
-    const toastText = `[...document.querySelector('iframe[name="open-artifacts-shell"]').contentDocument.querySelectorAll('[data-toast]')].map(toast => toast.textContent).join('|')`;
+    const toastText = `[...document.querySelector('iframe[name="open-handoff-shell"]').contentDocument.querySelectorAll('[data-toast]')].map(toast => toast.textContent).join('|')`;
     try {
       const page = await browser.load(url, { ready: textIn('Another line.'), ignore: [/\/favicon\.ico$/] });
       await clickInEditor(page, `[...document.querySelectorAll('.doc-text p')].find(p => p.textContent === 'The plan is set.')`);
@@ -5265,7 +5265,7 @@ describe(`${TYPE} in Chrome: wide tables and folded sections (part ${PART} of 3)
     try {
       const ignore = [/\/favicon\.ico$/];
       const page = await browser.load(url, { ready: textIn('After the diagram.'), ignore });
-      assert.ok(await page.waitFor(`!!document.querySelector('iframe[name="open-artifacts-shell"]').contentDocument.querySelector('.code-block[data-live="mermaid"] button[aria-label="View larger"]')`, 15000), 'the diagram has no View larger');
+      assert.ok(await page.waitFor(`!!document.querySelector('iframe[name="open-handoff-shell"]').contentDocument.querySelector('.code-block[data-live="mermaid"] button[aria-label="View larger"]')`, 15000), 'the diagram has no View larger');
       assert.equal(await inDoc(page, `document.querySelectorAll('.doc-text button[aria-label="View larger"]').length`), 1, 'only a diagram has View larger');
       const drawing = `document.querySelector('.doc-text > .code-block[data-live="mermaid"] .code-block-render')`;
       await page.hover(...await pointInEditor(page, drawing));
@@ -5309,7 +5309,7 @@ describe(`${TYPE} in Chrome: wide tables and folded sections (part ${PART} of 3)
       assert.ok(await until(async () => near((await seen(page)).x, start.x - 200), 3000), 'the wheel does not move it');
       const held = await seen(page);
       const under = now => (x - now.x) / now.zoom;
-      await pinchOver(page, `document.querySelector('iframe[name="open-artifacts-shell"]').contentDocument.querySelector('[data-testid="diagram-view"]')`);
+      await pinchOver(page, `document.querySelector('iframe[name="open-handoff-shell"]').contentDocument.querySelector('[data-testid="diagram-view"]')`);
       assert.ok(await until(async () => near((await seen(page)).zoom / held.zoom, 1.2, 0.01), 3000), `a pinch does not zoom it: ${JSON.stringify(await seen(page))}`);
       const pinched = await seen(page);
       assert.ok(near(under(pinched), under(held), 2), `the point under the pointer moved: ${JSON.stringify([held, pinched])}`);
@@ -5342,7 +5342,7 @@ describe(`${TYPE} in Chrome: wide tables and folded sections (part ${PART} of 3)
       await phone.cdp('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, mobile: true, deviceScaleFactor: 1 });
       await phone.cdp('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
       await phone.cdp('Page.navigate', { url });
-      assert.ok(await phone.waitFor(`!!document.querySelector('iframe[name="open-artifacts-shell"]')?.contentDocument?.querySelector('.code-block[data-live="mermaid"] button[aria-label="View larger"]')`, 15000), 'the phone has no View larger');
+      assert.ok(await phone.waitFor(`!!document.querySelector('iframe[name="open-handoff-shell"]')?.contentDocument?.querySelector('.code-block[data-live="mermaid"] button[aria-label="View larger"]')`, 15000), 'the phone has no View larger');
       await tap(phone, larger);
       const small = await seen(phone);
       assert.ok(fits(small), JSON.stringify(small));
@@ -5457,7 +5457,7 @@ describe(`${TYPE} in Chrome: wide tables and folded sections (part ${PART} of 3)
   const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
   /** Where `element` (in the editor's frame) is in the top page: its left edge plus `dx` (its middle when null), and its middle. */
   const placeOf = (element, dx = null) => `(() => {
-    const frame = document.querySelector('iframe[name="open-artifacts-shell"]');
+    const frame = document.querySelector('iframe[name="open-handoff-shell"]');
     const rect = (document => (${element})?.getBoundingClientRect())(frame.contentDocument);
     const outer = frame.getBoundingClientRect();
     return rect?.width ? [outer.x + rect.x + ${dx ?? 'rect.width / 2'}, outer.y + rect.y + rect.height / 2] : null;
@@ -5506,7 +5506,7 @@ describe(`${TYPE} in Chrome: wide tables and folded sections (part ${PART} of 3)
       assert.deepEqual(fold, { onFirstLine: true, besideText: true });
       // The chevron as drawn: the rows it inks are centered in the button (before, it sat on the text's baseline).
       const clip = await page.evaluate(`(() => {
-        const frame = document.querySelector('iframe[name="open-artifacts-shell"]');
+        const frame = document.querySelector('iframe[name="open-handoff-shell"]');
         const rect = (${heading.replaceAll('document', 'frame.contentDocument')}).querySelector('.doc-fold-button').getBoundingClientRect();
         const outer = frame.getBoundingClientRect();
         return { x: outer.x + rect.x, y: outer.y + rect.y, width: rect.width, height: rect.height, scale: 1 };
@@ -5667,12 +5667,12 @@ describe(`${TYPE} in Chrome: wide tables and folded sections (part ${PART} of 3)
       // Across the page: at least the text's width, and no alignment to choose.
       assert.ok(await inEditor(page, `document.querySelector('.doc-text table').getBoundingClientRect().width >= document.querySelector('.doc-text > p').getBoundingClientRect().width - 1`), 'a full width table narrower than the text');
       // Its inner edge trades width between the two columns, the table as wide as before; its last edge has no handle.
-      const edgeAt = right => `(cell => { const frame = document.querySelector('iframe[name="open-artifacts-shell"]').getBoundingClientRect(); const box = cell.getBoundingClientRect(); return [frame.x + box.right - 2, frame.y + box.top + box.height / 2]; })(document.querySelector('iframe[name="open-artifacts-shell"]').contentDocument.querySelectorAll('.doc-text tr:first-child > *')[${right ? 1 : 0}])`;
+      const edgeAt = right => `(cell => { const frame = document.querySelector('iframe[name="open-handoff-shell"]').getBoundingClientRect(); const box = cell.getBoundingClientRect(); return [frame.x + box.right - 2, frame.y + box.top + box.height / 2]; })(document.querySelector('iframe[name="open-handoff-shell"]').contentDocument.querySelectorAll('.doc-text tr:first-child > *')[${right ? 1 : 0}])`;
       const tableWidth = `Math.round(document.querySelector('.doc-text table')?.getBoundingClientRect().width ?? 0) || null`;
       const wide = await inEditor(page, tableWidth);
       const inner = await page.evaluate(edgeAt(false));
       await page.hover(...inner);
-      assert.ok(await page.waitFor(`!!document.querySelector('iframe[name="open-artifacts-shell"]').contentDocument.querySelector('.doc-text .column-resize-handle')`, 5000), 'no handle on the inner edge');
+      assert.ok(await page.waitFor(`!!document.querySelector('iframe[name="open-handoff-shell"]').contentDocument.querySelector('.doc-text .column-resize-handle')`, 5000), 'no handle on the inner edge');
       await page.dragMouse(inner, [inner[0] + 60, inner[1]]);
       const cells = async () => (await ctx.cli.run(['read', root, tab, '--parent', (await saved()).match(/<table id='([^']+)'/)[1]])).stdout;
       assert.ok(await until(async () => /colwidth='\d+'[\s\S]*colwidth='\d+'/.test(await cells()), 10000), `the widths were not saved: ${await cells()}`);
@@ -6379,7 +6379,7 @@ describePart(2, `${TYPE}: long links and refused comments`, { skip: skip() }, ()
   async function clickSteady(page, element, dy = null) {
     const where = () =>
       page.evaluate(`(() => {
-        const frame = document.querySelector('iframe[name="open-artifacts-shell"]');
+        const frame = document.querySelector('iframe[name="open-handoff-shell"]');
         const el = (document => (${element}))(frame.contentDocument);
         el?.scrollIntoView({ block: 'nearest' });
         const rect = el?.getBoundingClientRect();
@@ -6401,7 +6401,7 @@ describePart(2, `${TYPE}: long links and refused comments`, { skip: skip() }, ()
 
   before(async () => {
     const { dir } = install(typePath(TYPE), TYPE);
-    ctx.cli = cli(dir, { OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmpDir('docs-links-state'), 'state'), HOME: tmpDir('docs-links-home'), OPEN_ARTIFACTS_USER: 'E2E' });
+    ctx.cli = cli(dir, { OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmpDir('docs-links-state'), 'state'), HOME: tmpDir('docs-links-home'), OPEN_HANDOFF_USER: 'E2E' });
     ctx.root = path.join(tmpDir('docs-links-root'), 'route');
     const source = path.join(tmpDir('docs-links-src'), 'route.md');
     fs.writeFileSync(source, '# Route\n\nwhole route\n\nThe ferry leaves at nine.\n');
@@ -6635,7 +6635,7 @@ describePart(2, `${TYPE} in Chrome: Ask Agent as a comment on an agent chip`, { 
 
   before(async () => {
     const { dir } = install(typePath(TYPE), TYPE);
-    ctx.cli = cli(dir, { OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmpDir('docs-ask-state'), 'state'), HOME: tmpDir('docs-ask-home'), OPEN_ARTIFACTS_USER: 'E2E' });
+    ctx.cli = cli(dir, { OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmpDir('docs-ask-state'), 'state'), HOME: tmpDir('docs-ask-home'), OPEN_HANDOFF_USER: 'E2E' });
     Object.assign(ctx, await make('harbour', '# Harbour\n\nThe ferry leaves at nine.\n\nTickets are sold on board.\n\nBikes ride free.\n'));
   });
 
@@ -7019,7 +7019,7 @@ describePart(2, `${TYPE} in Chrome: unread comments, comments involving you, lin
 
   before(async () => {
     const { dir } = install(typePath(TYPE), TYPE);
-    ctx.cli = cli(dir, { OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmpDir('docs-unread-state'), 'state'), HOME: tmpDir('docs-unread-home'), OPEN_ARTIFACTS_USER: 'E2E' });
+    ctx.cli = cli(dir, { OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmpDir('docs-unread-state'), 'state'), HOME: tmpDir('docs-unread-home'), OPEN_HANDOFF_USER: 'E2E' });
     ctx.root = path.join(tmpDir('docs-unread-root'), 'trips');
     const source = path.join(tmpDir('docs-unread-src'), 'trips.md');
     fs.writeFileSync(source, '# Trips\n\nThe ferry leaves at nine.\n\nThe bus leaves at ten.\n\nThe train leaves at noon.\n');
@@ -7152,7 +7152,7 @@ describePart(2, `${TYPE} in Chrome: the oldest version, copies of versions, a pa
 
   before(async () => {
     const { dir } = install(typePath(TYPE), TYPE);
-    ctx.cli = cli(dir, { OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmpDir('docs-v-state'), 'state'), HOME: tmpDir('docs-v-home'), OPEN_ARTIFACTS_USER: 'E2E' });
+    ctx.cli = cli(dir, { OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmpDir('docs-v-state'), 'state'), HOME: tmpDir('docs-v-home'), OPEN_HANDOFF_USER: 'E2E' });
   });
 
   after(async () => {
@@ -7273,7 +7273,7 @@ describePart(2, `${TYPE} in Chrome: the oldest version, copies of versions, a pa
       await page.evaluate(`(document => {
         (${menuItem('Make a copy')}).click();
         document.querySelector('[data-testid="history-version"] button[aria-pressed]').click();
-      })(document.querySelector('iframe[name="open-artifacts-shell"]').contentDocument)`);
+      })(document.querySelector('iframe[name="open-handoff-shell"]').contentDocument)`);
       assert.ok(await page.waitFor(pageSays('Copy created'), 10000), 'no word that the copy was made');
       assert.equal(await page.waitFor(pageSays('Copy opened in a new tab'), 500), false, 'the copy opened over the version picked since');
       assert.ok(await page.waitFor(`document.querySelector('[data-testid="version-preview"]')`, 3000), 'the preview of the version picked since closed');
@@ -7446,7 +7446,7 @@ describePart(2, `${TYPE} in Chrome: the oldest version, copies of versions, a pa
     try {
       assert.equal(await page.waitFor(notice, 1000), false);
       // What a page whose saving stopped leaves behind for the next load of the same tab.
-      await page.evaluate(`sessionStorage.setItem(${JSON.stringify(`open-artifacts.docs.left-unsaved.${doc}.${tab}`)}, String(Date.now()))`);
+      await page.evaluate(`sessionStorage.setItem(${JSON.stringify(`open-handoff.docs.left-unsaved.${doc}.${tab}`)}, String(Date.now()))`);
       await page.evaluate('setTimeout(() => location.reload(), 0)');
       assert.ok(await page.waitFor(`${notice}?.textContent.includes('If anything is missing, Version history may have it')`, 8000), 'no warning after the reload');
       await clickInEditor(page, `document.querySelector('[data-testid="reload-notice"] button[aria-label="Dismiss"]')`);
@@ -7463,7 +7463,7 @@ describePart(2, `${TYPE} in Chrome: the oldest version, copies of versions, a pa
 
 /** The middle of an element in the Shell's frame, for the real mouse; `dx` from its left edge instead. */
 const contentsPlace = (element, dx = null) => `(() => {
-  const frame = document.querySelector('iframe[name="open-artifacts-shell"]');
+  const frame = document.querySelector('iframe[name="open-handoff-shell"]');
   const rect = (document => (${element})?.getBoundingClientRect())(frame.contentDocument);
   const outer = frame.getBoundingClientRect();
   return rect ? [outer.x + rect.x + (${dx} ?? rect.width / 2), outer.y + rect.y + rect.height / 2] : null;
@@ -7490,7 +7490,7 @@ describePart(2, `${TYPE} in Chrome: tables of contents`, { skip: skip() || chrom
 
   before(() => {
     const { dir } = install(typePath(TYPE), TYPE);
-    ctx.cli = cli(dir, { OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmpDir('docs-toc-state'), 'state'), HOME: tmpDir('docs-toc-home'), OPEN_ARTIFACTS_USER: 'E2E' });
+    ctx.cli = cli(dir, { OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmpDir('docs-toc-state'), 'state'), HOME: tmpDir('docs-toc-home'), OPEN_HANDOFF_USER: 'E2E' });
   });
 
   after(async () => {
@@ -7740,7 +7740,7 @@ describePart(3, `${TYPE} in Chrome: a table of contents' bar, and what inserting
 
   before(() => {
     const { dir } = install(typePath(TYPE), TYPE);
-    ctx.cli = cli(dir, { OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmpDir('docs-toc-bar-state'), 'state'), HOME: tmpDir('docs-toc-bar-home'), OPEN_ARTIFACTS_USER: 'E2E' });
+    ctx.cli = cli(dir, { OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmpDir('docs-toc-bar-state'), 'state'), HOME: tmpDir('docs-toc-bar-home'), OPEN_HANDOFF_USER: 'E2E' });
   });
 
   after(async () => {
@@ -7882,7 +7882,7 @@ describePart(3, `${TYPE} in Chrome: the comments button's news, refused replies 
   async function clickOnTop(page, element) {
     const where = () =>
       page.evaluate(`(() => {
-        const frame = document.querySelector('iframe[name="open-artifacts-shell"]');
+        const frame = document.querySelector('iframe[name="open-handoff-shell"]');
         const el = (document => (${element}))(frame.contentDocument);
         const rect = el?.getBoundingClientRect();
         if (!rect?.width) return null;
@@ -7903,7 +7903,7 @@ describePart(3, `${TYPE} in Chrome: the comments button's news, refused replies 
 
   before(async () => {
     const { dir } = install(typePath(TYPE), TYPE);
-    ctx.cli = cli(dir, { OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmpDir('docs-g2-state'), 'state'), HOME: tmpDir('docs-g2-home'), OPEN_ARTIFACTS_USER: 'E2E' });
+    ctx.cli = cli(dir, { OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmpDir('docs-g2-state'), 'state'), HOME: tmpDir('docs-g2-home'), OPEN_HANDOFF_USER: 'E2E' });
     ctx.root = path.join(tmpDir('docs-g2-root'), 'trips');
     const source = path.join(tmpDir('docs-g2-src'), 'trips.md');
     fs.writeFileSync(source, '# Trips\n\nThe ferry leaves at nine.\n\nThe bus leaves at ten.\n');
@@ -7974,7 +7974,7 @@ describePart(3, `${TYPE} in Chrome: the comments button's news, refused replies 
       // Escape in the list, with no thread open in it, closes it.
       await commentsList(page);
       assert.ok(await page.waitFor(list, 5000), 'the list did not open again');
-      await page.evaluate(`document.querySelector('iframe[name="open-artifacts-shell"]').contentDocument.querySelector('aside[aria-label="Comments"] button[aria-label="Close comments"]').focus()`);
+      await page.evaluate(`document.querySelector('iframe[name="open-handoff-shell"]').contentDocument.querySelector('aside[aria-label="Comments"] button[aria-label="Close comments"]').focus()`);
       await page.press('Escape');
       assert.ok(await until(() => nowhere(list), 5000), 'Escape did not close the list');
 
@@ -8214,7 +8214,7 @@ describePart(3, `${TYPE} in Chrome: word count in the More menu`, { skip: skip()
 
   before(() => {
     const { dir } = install(typePath(TYPE), TYPE);
-    ctx.cli = cli(dir, { OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmpDir('docs-count-state'), 'state'), HOME: tmpDir('docs-count-home'), OPEN_ARTIFACTS_USER: 'E2E' });
+    ctx.cli = cli(dir, { OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmpDir('docs-count-state'), 'state'), HOME: tmpDir('docs-count-home'), OPEN_HANDOFF_USER: 'E2E' });
   });
 
   after(async () => {
@@ -8305,7 +8305,7 @@ describePart(3, `${TYPE} in Chrome: the cards over the page and the toolbar at i
 
   before(() => {
     const { dir } = install(typePath(TYPE), TYPE);
-    ctx.cli = cli(dir, { OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmpDir('docs-layout-state'), 'state'), HOME: tmpDir('docs-layout-home'), OPEN_ARTIFACTS_USER: 'E2E' });
+    ctx.cli = cli(dir, { OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmpDir('docs-layout-state'), 'state'), HOME: tmpDir('docs-layout-home'), OPEN_HANDOFF_USER: 'E2E' });
   });
 
   after(async () => {
@@ -8322,7 +8322,7 @@ describePart(3, `${TYPE} in Chrome: the cards over the page and the toolbar at i
     const browser = await launch();
     try {
       const page = await browser.load(url, { ready: textIn('Intro words'), ignore: [/\/favicon\.ico$/] });
-      const doc = `document.querySelector('iframe[name="open-artifacts-shell"]').contentDocument`;
+      const doc = `document.querySelector('iframe[name="open-handoff-shell"]').contentDocument`;
       const camera = () => page.evaluate(`({ zoom: Number(${doc}.querySelector('[data-doc-zoom]').style.zoom) })`);
       const zoom = `${doc}.querySelector('[data-testid="doc-zoom"]')`;
       await pinchOver(page, "document.querySelector('header')");
@@ -9104,7 +9104,7 @@ describePart(3, 'docs in Chrome: footnotes', { skip: skip() || chromeSkip() }, (
 
   before(() => {
     const { dir } = install(typePath(TYPE), TYPE);
-    ctx.cli = cli(dir, { OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmpDir('docs-footnote-state'), 'state'), HOME: tmpDir('docs-footnote-home'), OPEN_ARTIFACTS_USER: 'E2E' });
+    ctx.cli = cli(dir, { OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmpDir('docs-footnote-state'), 'state'), HOME: tmpDir('docs-footnote-home'), OPEN_HANDOFF_USER: 'E2E' });
   });
 
   after(async () => {
@@ -9163,7 +9163,7 @@ describePart(3, 'docs in Chrome: toggles', { skip: skip() || chromeSkip() }, () 
 
   before(() => {
     const { dir } = install(typePath(TYPE), TYPE);
-    ctx.cli = cli(dir, { OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmpDir('docs-toggle-state'), 'state'), HOME: tmpDir('docs-toggle-home'), OPEN_ARTIFACTS_USER: 'E2E' });
+    ctx.cli = cli(dir, { OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmpDir('docs-toggle-state'), 'state'), HOME: tmpDir('docs-toggle-home'), OPEN_HANDOFF_USER: 'E2E' });
   });
 
   after(async () => {
@@ -9220,7 +9220,7 @@ describePart(3, 'docs in Chrome: toggles', { skip: skip() || chromeSkip() }, () 
 
 describePart(3, `${TYPE} in Chrome: comment marks`, { skip: skip() || chromeSkip() }, () => {
   const ctx = {};
-  const FRAME = `document.querySelector('iframe[name="open-artifacts-shell"]')`;
+  const FRAME = `document.querySelector('iframe[name="open-handoff-shell"]')`;
   const shots = screenshots(process.env.OA_E2E_SHOTS || process.env.E2E_SHOTS || null);
   const FILLER = Array.from({ length: 40 }, (_, n) => `Filler paragraph ${n + 1} carries enough words to wrap across the column when the window is narrow, and keeps the page long.`);
   const SOURCE = ['# Marks', '', 'The ferry leaves at nine every morning.', '', '## Plans', '', 'The bus leaves at ten and comes back at six.', '', '- First stop', '- Second stop', '', '| Owner | Task |', '| --- | --- |', '| Ana | Design |', '', ...FILLER.flatMap(line => [line, '']), 'The end is here.', ''].join('\n');
@@ -9374,14 +9374,14 @@ describePart(3, `${TYPE} in Chrome: comment marks`, { skip: skip() || chromeSkip
 
   before(async () => {
     const { dir } = install(typePath(TYPE), TYPE);
-    ctx.cli = cli(dir, { OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmpDir('docs-marks-state'), 'state'), HOME: tmpDir('docs-marks-home'), OPEN_ARTIFACTS_USER: 'E2E' });
+    ctx.cli = cli(dir, { OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmpDir('docs-marks-state'), 'state'), HOME: tmpDir('docs-marks-home'), OPEN_HANDOFF_USER: 'E2E' });
     ctx.root = path.join(tmpDir('docs-marks-root'), 'marks');
     const source = path.join(tmpDir('docs-marks-src'), 'marks.md');
     fs.writeFileSync(source, SOURCE);
     const created = await ctx.cli.json(['create', ctx.root, '--markdown', source, '--name', 'Marks']);
     ctx.tab = created.lids.f;
     const { url } = await ctx.cli.json(['open', ctx.root, '--json']);
-    ctx.browser = await launch({ initialStorage: { 'open-artifacts.docs.wide-tip-done': '1' } });
+    ctx.browser = await launch({ initialStorage: { 'open-handoff.docs.wide-tip-done': '1' } });
     page = await ctx.browser.load(url, { ready: textIn('The ferry leaves'), settle: 1000, ignore: [/\/favicon\.ico$/] });
     await page.cdp('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
     mac = await page.evaluate("navigator.platform.includes('Mac')");
@@ -9882,8 +9882,8 @@ describePart(3, `${TYPE} in Chrome: comment marks`, { skip: skip() || chromeSkip
   });
   it('reaches the annotation tools, Write comment and the comment field with the keyboard, and goes back', T, async () => {
     await setComments(true);
-    const doc = `document.querySelector('iframe[name="open-artifacts-shell"]').contentDocument`;
-    const seen = await walkAnnotateKeys(page, { doc, frame: `document.querySelector('iframe[name="open-artifacts-shell"]')`, artifact: `${doc}.querySelector('.ProseMirror')` });
+    const doc = `document.querySelector('iframe[name="open-handoff-shell"]').contentDocument`;
+    const seen = await walkAnnotateKeys(page, { doc, frame: `document.querySelector('iframe[name="open-handoff-shell"]')`, artifact: `${doc}.querySelector('.ProseMirror')` });
     if (process.env.E2E_ANNOTATE_KEYS) console.log('annotate keys', JSON.stringify(seen));
   });
 });

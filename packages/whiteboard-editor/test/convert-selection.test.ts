@@ -1,7 +1,7 @@
 
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
-import type { BoardElement } from '@openartifactsai/whiteboard-core';
+import type { BoardElement } from '@openhandoff/whiteboard-core';
 import { selectionBrief, conversionRefusal, destinations } from '../src/lib/convert-selection.ts';
 
 const group: BoardElement = { id: 'section', type: 'container', x: 0, y: 0, w: 1200, h: 640, color: 'white', text: 'Idea' };

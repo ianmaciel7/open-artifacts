@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
-import type { Peer } from '@openartifactsai/runtime';
+import type { Peer } from '@openhandoff/runtime';
 import { accept, decline, invite, leave, offTour, prompt, reconcile, visitors, type Visitor } from '../src/collaboration/visitors.ts';
 
 const ada: Visitor = { id: 'a', kind: 'person', name: 'Ada', viewer: 'ada', color: '#002233', panel: 0, progress: 0 };

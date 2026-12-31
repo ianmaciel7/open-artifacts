@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "mcpServers": {
+    "open-handoff": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["./skills/open-handoff/scripts/open-handoff.mjs", "mcp", "--harness", "minimax", "--no-workspace"],
+      "description": "Make, open and change artifacts, and read the comments sent from their pages.",
+      "timeout": 600000
+    }
+  }
+}

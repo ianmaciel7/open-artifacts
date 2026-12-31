@@ -2,9 +2,9 @@
  * Contextual Format inspector panel: reflects the current text/paragraph/table selection and lets the editor
  * adjust typography, colors, spacing, alignment, lists, and table layout without leaving the page.
  */
-import { DOC_FONTS, isDocFont } from '@openartifactsai/docs-core';
-import { Button, cn, isComposingKey } from '@openartifactsai/ui';
-import { uiFormat, uiText } from '@openartifactsai/ui/language';
+import { DOC_FONTS, isDocFont } from '@openhandoff/docs-core';
+import { Button, cn, isComposingKey } from '@openhandoff/ui';
+import { uiFormat, uiText } from '@openhandoff/ui/language';
 import {
   AlignCenter,
   AlignJustify,

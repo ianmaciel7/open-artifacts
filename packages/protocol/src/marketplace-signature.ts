@@ -21,7 +21,7 @@ import { OFFICIAL_MARKETPLACE } from './marketplace.ts';
 export const SIGNED_LIST_FILE = 'marketplace.signed.json';
 
 /** What every signed text starts with (followed by the payload): a signature made for this is good for nothing else. */
-export const SIGNED_LIST_CONTEXT = 'open-artifacts official templates v1\n';
+export const SIGNED_LIST_CONTEXT = 'open-handoff official templates v1\n';
 
 /** Limits on the signed file. */
 export const SIGNED_LIST_LIMITS = Object.freeze({
@@ -173,7 +173,7 @@ export function withdrawnReason(w: Pick<WithdrawnTemplate, 'reason' | 'reasons'>
 
 // ---- what the Library API answers -----------------------------------------------------------------------------------
 
-/** A withdrawn version that is, or was, on this computer (`GET /api/open-artifacts.marketplaces.withdrawn`). */
+/** A withdrawn version that is, or was, on this computer (`GET /api/open-handoff.marketplaces.withdrawn`). */
 export interface WithdrawnNotice {
   /** The installed type's id. */
   id: string;
@@ -201,7 +201,7 @@ export interface WithdrawnNotice {
   count: number;
 }
 
-/** `GET /api/open-artifacts.marketplaces.withdrawn`: those the person did not put away yet. */
+/** `GET /api/open-handoff.marketplaces.withdrawn`: those the person did not put away yet. */
 export interface WithdrawnResponse {
   withdrawn: WithdrawnNotice[];
 }

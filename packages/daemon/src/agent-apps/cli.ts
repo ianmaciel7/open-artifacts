@@ -1,8 +1,8 @@
 /**
- * `open-artifacts agents …`: the agent apps on this computer and their Open Artifacts plugin.
+ * `open-handoff agents …`: the agent apps on this computer and their Open Handoff plugin.
  *
  *   agents list [--json]
- *   agents install | update | uninstall | migrate | repair | remove-legacy <app> [--replace] [--restart-daemon] [--approve <fingerprint>] [--json]
+ *   agents install | update | uninstall | repair <app> [--replace] [--restart-daemon] [--approve <fingerprint>] [--json]
  *   agents prepare <app> [--restart-daemon] [--json]
  *   agents update --all [--restart-daemon] [--json]
  *   agents guide <app> [--json]
@@ -22,7 +22,7 @@
  * that did not work exits 1.
  */
 
-import { OpenArtifactsError } from '@openartifactsai/protocol';
+import { OpenHandoffError } from '@openhandoff/protocol';
 import type { PersonAct, PluginAct } from '../agent-session.ts';
 import { agentText, type AgentAction, type AgentAppStatus, type AgentGuide, type AgentSkillsReport, type AgentsActionResult, type AgentsBatchResult, type AgentsReport } from './contract.ts';
 import { defaultContext, type AgentsContext } from './context.ts';
@@ -43,7 +43,7 @@ export interface AgentsCommandIo {
 }
 
 export const AGENTS_USAGE = `agents list [--json]
-agents install | update | uninstall | migrate | repair | remove-legacy <app> [--replace] [--restart-daemon] [--approve <fingerprint>] [--json]
+agents install | update | uninstall | repair <app> [--replace] [--restart-daemon] [--approve <fingerprint>] [--json]
 agents prepare <app> [--restart-daemon] [--json]
 agents update --all [--restart-daemon] [--json]
 agents guide <app> [--json]
@@ -51,7 +51,7 @@ agents skill list [--json]
 agents skill install (--global [--dir <dir>] | --project <dir> [--subdir <dir>] [--link <dir>]... [--light]) [--restart-daemon] [--json]
 agents skill update | remove <path> [--restart-daemon] [--json]`;
 
-const ACTIONS: readonly AgentAction[] = ['install', 'update', 'uninstall', 'migrate', 'repair', 'remove-legacy', 'prepare'];
+const ACTIONS: readonly AgentAction[] = ['install', 'update', 'uninstall', 'repair', 'prepare'];
 
 const has = (args: string[], name: string): boolean => {
   const i = args.indexOf(`--${name}`);
@@ -63,7 +63,7 @@ const valueOf = (args: string[], name: string): string | undefined => {
   const i = args.indexOf(`--${name}`);
   if (i < 0) return undefined;
   const [, value] = args.splice(i, 2);
-  if (value === undefined || value.startsWith('--')) throw new OpenArtifactsError('invalid_argument', `--${name} needs a value.`, { fix: AGENTS_USAGE });
+  if (value === undefined || value.startsWith('--')) throw new OpenHandoffError('invalid_argument', `--${name} needs a value.`, { fix: AGENTS_USAGE });
   return value;
 };
 
@@ -74,7 +74,7 @@ const valuesOf = (args: string[], name: string): string[] => {
   return values;
 };
 
-/** Runs `open-artifacts agents <sub>`; returns the exit code. Throws `OpenArtifactsError` on a usage error. */
+/** Runs `open-handoff agents <sub>`; returns the exit code. Throws `OpenHandoffError` on a usage error. */
 export async function agentsCommand(sub: string | undefined, io: AgentsCommandIo): Promise<number> {
   const { args, out } = io;
   const json = has(args, 'json');
@@ -89,7 +89,7 @@ export async function agentsCommand(sub: string | undefined, io: AgentsCommandIo
     }
     case 'guide': {
       const id = args[0];
-      if (!id) throw new OpenArtifactsError('invalid_argument', 'agents guide <app>', { fix: AGENTS_USAGE });
+      if (!id) throw new OpenHandoffError('invalid_argument', 'agents guide <app>', { fix: AGENTS_USAGE });
       const guide = await guideFor(ctx(), id);
       out(json ? guide : guideText(guide));
       return 0;
@@ -98,19 +98,19 @@ export async function agentsCommand(sub: string | undefined, io: AgentsCommandIo
       return skillCommand(args.shift(), io, json, flags.restartDaemon, ctx);
     default: {
       const action = sub as AgentAction;
-      if (!ACTIONS.includes(action)) throw new OpenArtifactsError('invalid_argument', `unknown agents command ${sub}`, { fix: AGENTS_USAGE });
+      if (!ACTIONS.includes(action)) throw new OpenHandoffError('invalid_argument', `unknown agents command ${sub}`, { fix: AGENTS_USAGE });
       if (action === 'update' && has(args, 'all')) {
-        io.personOnly('agent-plugin', tail(['open-artifacts agents update --all', flags.restartDaemon ? '--restart-daemon' : '']));
+        io.personOnly('agent-plugin', tail(['open-handoff agents update --all', flags.restartDaemon ? '--restart-daemon' : '']));
         const batch = await updateAllAgents(ctx(), { restartDaemon: flags.restartDaemon });
         out(json ? batch : batchText(batch));
         return batch.ok ? 0 : 1;
       }
       const approve = valueOf(args, 'approve');
       const id = args[0];
-      if (!id) throw new OpenArtifactsError('invalid_argument', `agents ${action} <app>`, { fix: AGENTS_USAGE });
+      if (!id) throw new OpenHandoffError('invalid_argument', `agents ${action} <app>`, { fix: AGENTS_USAGE });
       // A plain install or update names the plugin it changes (Doubao Work's agent may do its own); with a flag, none.
       const plain = !flags.replace && !flags.restartDaemon && !approve && (action === 'install' || action === 'update');
-      io.personOnly('agent-plugin', tail([`open-artifacts agents ${action} ${id}`, flags.replace ? '--replace' : '', flags.restartDaemon ? '--restart-daemon' : '', approve ? `--approve ${approve}` : '']), plain ? { app: id, action } : undefined);
+      io.personOnly('agent-plugin', tail([`open-handoff agents ${action} ${id}`, flags.replace ? '--replace' : '', flags.restartDaemon ? '--restart-daemon' : '', approve ? `--approve ${approve}` : '']), plain ? { app: id, action } : undefined);
       const result = await runAgentAction(ctx(), id, action, { ...flags, ...(approve ? { approve } : {}) });
       out(json ? result : resultText(result));
       return result.ok ? 0 : 1;
@@ -138,14 +138,14 @@ async function skillCommand(sub: string | undefined, io: AgentsCommandIo, json: 
       // A whole copy is the default; `--full` (which asked for it before) is still taken.
       const full = has(args, 'full');
       const light = has(args, 'light');
-      if (global === !!project) throw new OpenArtifactsError('invalid_argument', 'agents skill install --global [--dir <dir>] | --project <dir> [--subdir <dir>] [--link <dir>]... [--light]', { fix: AGENTS_USAGE });
-      if (global && links.length) throw new OpenArtifactsError('invalid_argument', '--link links a project’s other skills folders to its copy: it goes with --project.', { fix: AGENTS_USAGE });
-      if (global && light) throw new OpenArtifactsError('invalid_argument', '--light makes a project’s copy run the global one: it goes with --project.', { fix: AGENTS_USAGE });
-      if (full && light) throw new OpenArtifactsError('invalid_argument', '--full and --light ask for different copies: give one.', { fix: AGENTS_USAGE });
+      if (global === !!project) throw new OpenHandoffError('invalid_argument', 'agents skill install --global [--dir <dir>] | --project <dir> [--subdir <dir>] [--link <dir>]... [--light]', { fix: AGENTS_USAGE });
+      if (global && links.length) throw new OpenHandoffError('invalid_argument', '--link links a project’s other skills folders to its copy: it goes with --project.', { fix: AGENTS_USAGE });
+      if (global && light) throw new OpenHandoffError('invalid_argument', '--light makes a project’s copy run the global one: it goes with --project.', { fix: AGENTS_USAGE });
+      if (full && light) throw new OpenHandoffError('invalid_argument', '--full and --light ask for different copies: give one.', { fix: AGENTS_USAGE });
       const place: SkillPlace = global ? { global: true, ...(dir ? { dir } : {}) } : { global: false, project: project!, ...(subdir ? { subdir } : {}), ...(links.length ? { links } : {}), ...(light ? { light } : {}) };
       const command = global
-        ? `open-artifacts agents skill install --global${dir ? ` --dir ${dir}` : ''}${restart}`
-        : `open-artifacts agents skill install --project ${project}${subdir ? ` --subdir ${subdir}` : ''}${links.map((link) => ` --link ${link}`).join('')}${light ? ' --light' : ''}${restart}`;
+        ? `open-handoff agents skill install --global${dir ? ` --dir ${dir}` : ''}${restart}`
+        : `open-handoff agents skill install --project ${project}${subdir ? ` --subdir ${subdir}` : ''}${links.map((link) => ` --link ${link}`).join('')}${light ? ' --light' : ''}${restart}`;
       io.personOnly('agent-skill', command);
       const result = await installSkill(ctx(), place, { restartDaemon });
       out(json ? result : resultText(result));
@@ -154,14 +154,14 @@ async function skillCommand(sub: string | undefined, io: AgentsCommandIo, json: 
     case 'update':
     case 'remove': {
       const path = args[0];
-      if (!path) throw new OpenArtifactsError('invalid_argument', `agents skill ${sub} <path>`, { fix: AGENTS_USAGE });
-      io.personOnly('agent-skill', `open-artifacts agents skill ${sub} ${path}${restart}`);
+      if (!path) throw new OpenHandoffError('invalid_argument', `agents skill ${sub} <path>`, { fix: AGENTS_USAGE });
+      io.personOnly('agent-skill', `open-handoff agents skill ${sub} ${path}${restart}`);
       const result = sub === 'update' ? await updateSkill(ctx(), path, { restartDaemon }) : await removeSkill(ctx(), path, { restartDaemon });
       out(json ? result : resultText(result));
       return result.ok ? 0 : 1;
     }
     default:
-      throw new OpenArtifactsError('invalid_argument', `unknown agents skill command ${sub}`, { fix: AGENTS_USAGE });
+      throw new OpenHandoffError('invalid_argument', `unknown agents skill command ${sub}`, { fix: AGENTS_USAGE });
   }
 }
 
@@ -184,7 +184,6 @@ function appText(app: AgentAppStatus): string[] {
   const where = app.app.found ? `found by ${app.app.by}${at ? `: ${at}` : ''}` : 'not found';
   const lines = [`${app.title} [${app.id}]  ${plugin.state}${version}${source}  ${where}`];
   if (plugin.path) lines.push(`  plugin: ${plugin.path}`);
-  if (plugin.legacy) lines.push(`  old name: open-artifact ${plugin.legacy.version ?? '?'} at ${plugin.legacy.path ?? '?'}`);
   for (const note of app.notes) lines.push(`  - ${agentText(note)}`);
   if (app.actions.length) lines.push(`  actions: ${app.actions.join(', ')}`);
   return lines;
@@ -192,7 +191,7 @@ function appText(app: AgentAppStatus): string[] {
 
 function listText(report: AgentsReport): string {
   const node = report.node.path ? `node ${report.node.version ?? '?'} (${report.node.path})${report.node.ok ? '' : ': older than 22.18, the plugins need 22.18 or newer'}` : 'node not found: the plugins need Node.js 22.18 or newer';
-  const lines = [`Open Artifacts plugin ${report.version}; ${node}`, ''];
+  const lines = [`Open Handoff plugin ${report.version}; ${node}`, ''];
   for (const app of report.apps) lines.push(...appText(app), '');
   lines.push(...skillsText(report).split('\n'));
   return lines.join('\n').replace(/\n+$/, '');
@@ -220,7 +219,7 @@ function skillsText(report: Pick<AgentSkillsReport, 'skills' | 'skillTargets' | 
     const linked = skill.links?.length ? `, linked from ${skill.links.join(', ')}` : '';
     lines.push(`  ${skill.project?.display ?? skill.display}${skill.project ? ` (${skill.project.subdir}${linked})` : ''}  ${copy(skill)}`);
   }
-  if (report.skillUpdates) lines.push(`${report.skillUpdates} cop${report.skillUpdates === 1 ? 'y' : 'ies'} can be updated: open-artifacts agents skill update <path>`);
+  if (report.skillUpdates) lines.push(`${report.skillUpdates} cop${report.skillUpdates === 1 ? 'y' : 'ies'} can be updated: open-handoff agents skill update <path>`);
   if (report.mcp) lines.push(`MCP server: ${[report.mcp.command, ...report.mcp.args].join(' ')}`);
   return lines.join('\n');
 }

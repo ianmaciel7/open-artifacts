@@ -1,4 +1,4 @@
-import { LIBRARY_ROUTES, SITES_ROUTES, type SitesView } from '@openartifactsai/protocol';
+import { LIBRARY_ROUTES, SITES_ROUTES, type SitesView } from '@openhandoff/protocol';
 import { errorInfo } from './errors.ts';
 import type { LibraryClient, RemoteRecord } from './library.ts';
 import { siteReachable, siteTabOrigins } from './sites.ts';

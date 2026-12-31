@@ -2,7 +2,7 @@ import { uiText } from '../i18n/locale.ts';
 import { useEffect, useState } from 'react';
 import { create } from 'zustand';
 import { formatConjunctionList } from '../data/util.ts';
-import type { Peer } from '@openartifactsai/runtime';
+import type { Peer } from '@openhandoff/runtime';
 import { maybeSession } from '../services/session.ts';
 
 interface PeopleState {

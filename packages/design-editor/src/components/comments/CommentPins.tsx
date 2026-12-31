@@ -1,13 +1,13 @@
 /**
  * The Design's comment layers: the shared capture layer and pins
- * (`@openartifactsai/editor-kit`, CommentViews.tsx) wired to the canvas: its camera, its current
+ * (`@openhandoff/editor-kit`, CommentViews.tsx) wired to the canvas: its camera, its current
  * page, and what lies under a point (an element of an artboard, an
  * artboard, a note, or the empty canvas). The capture layer also draws the
  * marks of the annotation tools (services/annotate.ts).
  */
 
 import { useCallback, useEffect, type ReactNode } from 'react';
-import { CommentCapture as SharedCapture, CommentPins as SharedPins } from '@openartifactsai/editor-kit/react';
+import { CommentCapture as SharedCapture, CommentPins as SharedPins } from '@openhandoff/editor-kit/react';
 import type { DesignAnchor } from '../../lib/comment-anchors.ts';
 import { useDocument } from '../../state/document.ts';
 import { pinChoice } from '../../services/comments.ts';

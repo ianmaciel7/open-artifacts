@@ -1,4 +1,4 @@
-import { convertVideoPart, VideoPartError, type VideoFileFacts, type VideoPartOptions } from '@openartifactsai/motion-export';
+import { convertVideoPart, VideoPartError, type VideoFileFacts, type VideoPartOptions } from '@openhandoff/motion-export';
 import { hasHandle, keepAbove, linkFile, maximumLocalBytes } from './files.ts';
 
 export type LocalPart = {

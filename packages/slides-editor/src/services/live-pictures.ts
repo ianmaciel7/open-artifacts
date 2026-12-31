@@ -4,8 +4,8 @@
  * becomes of a slide with and without its pictures is in lib/live-pictures.ts.
  */
 
-import { blobToDataUrl, canvasBlob, decodePicture } from '@openartifactsai/export-kit';
-import { walkNodes, type Slide } from '@openartifactsai/slides-core';
+import { blobToDataUrl, canvasBlob, decodePicture } from '@openhandoff/export-kit';
+import { walkNodes, type Slide } from '@openhandoff/slides-core';
 import { cardDestination, isCard, type CardNode } from '../lib/cards.ts';
 import { gatherPictures, pictureAsks, withPictures, type PictureAsk, type ShownArtifact, type TakePicture } from '../lib/live-pictures.ts';
 import { cardHost, cardInfo } from './linked-artifacts.ts';

@@ -1,6 +1,6 @@
 import { uiText } from '../i18n/locale.ts';
-import { announce } from '@openartifactsai/editor-kit';
-import { toast } from '@openartifactsai/ui';
+import { announce } from '@openhandoff/editor-kit';
+import { toast } from '@openhandoff/ui';
 import { useView } from '../state/view.ts';
 import { boardApi } from './frames.ts';
 

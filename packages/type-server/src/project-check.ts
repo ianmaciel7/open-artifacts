@@ -8,7 +8,7 @@
 import { existsSync, lstatSync, readFileSync, readdirSync, statSync, type Dirent } from 'node:fs';
 import { lstat, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
-import { dashboardCheckSummary, type DashboardCheckSummary } from '@openartifactsai/data-core';
+import { dashboardCheckSummary, type DashboardCheckSummary } from '@openhandoff/data-core';
 import { connectorsFile, parseConnectors } from './connectors.ts';
 import { readDbFiles } from './db-host.ts';
 import { staleCopyFindings, type ResolveSource } from './ds-sync.ts';

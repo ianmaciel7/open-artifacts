@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { it, describe } from 'node:test';
-import { type Block, type DocState, applyOps } from '@openartifactsai/docs-core';
+import { type Block, type DocState, applyOps } from '@openhandoff/docs-core';
 import { history, undo } from 'prosemirror-history';
 import { EditorState, NodeSelection } from 'prosemirror-state';
 import { anchorLocation, parseAnchor, serializeAnchor } from '../src/comments/anchor.ts';

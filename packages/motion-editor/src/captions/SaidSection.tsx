@@ -1,7 +1,7 @@
 import { useId, useState, type ReactElement } from 'react';
-import { Button, isComposingKey, toast } from '@openartifactsai/ui';
+import { Button, isComposingKey, toast } from '@openhandoff/ui';
 import { AudioLines } from 'lucide-react';
-import { cleanSaidText, saidLinesFit, spliceClipCaptions, splitSaidText, timeSaidLines, visibleCaptionIndices } from '@openartifactsai/motion-core';
+import { cleanSaidText, saidLinesFit, spliceClipCaptions, splitSaidText, timeSaidLines, visibleCaptionIndices } from '@openhandoff/motion-core';
 import { pause } from '../engine/actions.ts';
 import { FoldSection } from '../panels/FoldSection.tsx';
 import { sceneClip, useFilmDocuments } from '../clips/scene-clip.ts';

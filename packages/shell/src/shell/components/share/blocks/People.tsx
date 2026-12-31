@@ -6,7 +6,7 @@
  * site's own Shell's `artifact.share`): the block does not know which.
  */
 
-import type { CloudMember, ShareCloudView, ShareGuest, ShareRequest, ShareRole, ShareView, SitePeopleKind } from '@openartifactsai/protocol';
+import type { CloudMember, ShareCloudView, ShareGuest, ShareRequest, ShareRole, ShareView, SitePeopleKind } from '@openhandoff/protocol';
 import { ChevronDown } from 'lucide-react';
 import { AddPeople as SharedAddPeople, CloudOwnerRow as SharedOwnerRow, GuestRow as SharedGuestRow, MemberRow as SharedMemberRow } from '../../../../components/CloudShare.tsx';
 import { sortedMembers } from '../../../../lib/cloud.ts';

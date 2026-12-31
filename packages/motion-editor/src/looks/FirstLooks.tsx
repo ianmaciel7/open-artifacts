@@ -2,9 +2,9 @@
 
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactElement } from 'react';
 import { LoaderCircle, X } from 'lucide-react';
-import { announce } from '@openartifactsai/editor-kit';
-import { Button, IconButton } from '@openartifactsai/ui';
-import { lookFrameCount, type FirstLook, type FirstLooks as Looks } from '@openartifactsai/motion-core';
+import { announce } from '@openhandoff/editor-kit';
+import { Button, IconButton } from '@openhandoff/ui';
+import { lookFrameCount, type FirstLook, type FirstLooks as Looks } from '@openhandoff/motion-core';
 import { storedFilmDocuments } from '../host/live-film.ts';
 import { OPEN_OVERLAY } from '../keyboard/install.ts';
 import { filmAssets, lookFrameStill, LOOK_STILL_WAIT_MS } from './stills.ts';

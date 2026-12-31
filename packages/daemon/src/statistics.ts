@@ -44,12 +44,12 @@ import {
   usageStatistic,
   usageStatistics,
   type DayCounts,
-  type OpenArtifactsSettings,
+  type OpenHandoffSettings,
   type SentStatistic,
   type StatisticsGate,
   type StatisticsNoticePlace,
   type StatisticsView,
-} from '@openartifactsai/protocol';
+} from '@openhandoff/protocol';
 import { sameSourceOnly } from './embedding-host.ts';
 import { withFileLock } from './file-lock.ts';
 import { files, readJson, writeJson } from './paths.ts';
@@ -83,7 +83,7 @@ interface State {
   sending: { by: string; at: number } | null;
 }
 
-/** `<home>/marketplaces/open-artifacts/installs.json`: the templates' install counts, as last read. */
+/** `<home>/marketplaces/open-handoff/installs.json`: the templates' install counts, as last read. */
 interface KeptCounts {
   /** When they were last asked for, whether an answer came or not. */
   askedAt: number;
@@ -106,7 +106,7 @@ export interface CreatedArtifact {
 
 export interface StatisticsOptions {
   /** The settings in effect, read from the file each time: a change written there by hand counts at once. */
-  settings: () => Pick<OpenArtifactsSettings, 'statistics'>;
+  settings: () => Pick<OpenHandoffSettings, 'statistics'>;
   /** The runtime's version. */
   version: string;
   log: (line: string) => void;
@@ -120,7 +120,7 @@ export interface StatisticsOptions {
 
 /** Where the statistics go: the official service, or the one a test names. */
 export const statisticsEndpoint = (env: Readonly<Record<string, string | undefined>> = process.env): string =>
-  (env.OPEN_ARTIFACTS_STATISTICS_ENDPOINT || STATISTICS_ENDPOINT).trim().replace(/\/+$/, '');
+  (env.OPEN_HANDOFF_STATISTICS_ENDPOINT || STATISTICS_ENDPOINT).trim().replace(/\/+$/, '');
 
 const isObject = (value: unknown): value is Record<string, unknown> => !!value && typeof value === 'object' && !Array.isArray(value);
 const messageOf = (error: unknown): string => {
@@ -290,7 +290,7 @@ export class Statistics {
 
   // ---- counting ---------------------------------------------------------------------------------------------------
 
-  /** Open Artifacts was used today: a person or an agent did something with an artifact, or a person opened the home page. */
+  /** Open Handoff was used today: a person or an agent did something with an artifact, or a person opened the home page. */
   used(): void {
     if (this.usedOn !== this.today()) this.count(() => undefined);
   }
@@ -382,7 +382,7 @@ export class Statistics {
   /**
    * The templates' install counts for their cards: asked for when the last asking is an hour old, and waited for
    * {@link COUNTS_WAIT_MS} at most. An answer that comes later is announced (`changed`). Null: none, or statistics are off,
-   * or the app that carries Open Artifacts keeps marketplaces to their own source (the counts are the website's).
+   * or the app that carries Open Handoff keeps marketplaces to their own source (the counts are the website's).
    */
   async installs(): Promise<Record<string, number> | null> {
     if (!this.sending().on || sameSourceOnly()) return null;
@@ -431,7 +431,7 @@ export class Statistics {
   private fetch(url: string, init: RequestInit): Promise<Response> {
     return (this.o.fetcher ?? fetch)(url, {
       ...init,
-      headers: { accept: 'application/json', 'user-agent': 'open-artifacts', ...(init.headers ?? {}) },
+      headers: { accept: 'application/json', 'user-agent': 'open-handoff', ...(init.headers ?? {}) },
       credentials: 'omit',
       redirect: 'manual',
       signal: AbortSignal.timeout(REQUEST_MS),
@@ -558,7 +558,7 @@ export class Statistics {
   private some(from: number, to: number): number {
     // Tests against a server of their own do not wait.
     const env = this.env();
-    const delay = env.OPEN_ARTIFACTS_STATISTICS_ENDPOINT ? Number(env.OPEN_ARTIFACTS_STATISTICS_DELAY_MS || NaN) : NaN;
+    const delay = env.OPEN_HANDOFF_STATISTICS_ENDPOINT ? Number(env.OPEN_HANDOFF_STATISTICS_DELAY_MS || NaN) : NaN;
     if (Number.isFinite(delay)) return delay;
     return Math.round((from + (this.o.random ?? Math.random)() * (to - from)) * MINUTE);
   }

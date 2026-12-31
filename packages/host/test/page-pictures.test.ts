@@ -5,14 +5,14 @@ import { mkdirSync, mkdtempSync, rmSync, symlinkSync, utimesSync, writeFileSync 
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test, type TestContext } from 'node:test';
-import { PAGE_THUMBNAIL_MAX_BYTES } from '@openartifactsai/protocol';
+import { PAGE_THUMBNAIL_MAX_BYTES } from '@openhandoff/protocol';
 import { pagePictureIn } from '../src/node/page-pictures.ts';
 
 const dark = 'media="(prefers-color-scheme: dark)"';
 const link = (href: string, media = ''): string => `<link rel="artifact-thumbnail" ${media} href="${href}">`;
 
 function folder(t: TestContext, files: Record<string, string | Uint8Array>): string {
-  const dir = mkdtempSync(join(tmpdir(), 'open-artifacts-page-pictures-'));
+  const dir = mkdtempSync(join(tmpdir(), 'open-handoff-page-pictures-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const root = join(dir, 'art');
   for (const [path, content] of Object.entries(files)) {

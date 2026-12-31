@@ -1,13 +1,13 @@
 import { TEST_HOME, tempDir } from './helpers.ts';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createHarness } from '@openartifactsai/harness-kit';
+import { createHarness } from '@openhandoff/harness-kit';
 import { startDaemon } from '../src/daemon.ts';
 
 /** An app whose artifacts are cards in its conversation (`caps.library: "cards"`), over a real daemon. */
 
 test('an app that shows cards: a page no window could show is ready, and the agent gets no address to give', async () => {
-  const workspace = tempDir('open-artifacts-cards-ws-');
+  const workspace = tempDir('open-handoff-cards-ws-');
   const daemon = await startDaemon({ port: 0 });
   const chat = { session: 'chat-cards', workspace };
   const cards = await createHarness({ harness: 'cards-app', home: TEST_HOME, autoStart: false, caps: { library: 'cards' }, open: () => false, log: () => undefined });
@@ -15,7 +15,7 @@ test('an app that shows cards: a page no window could show is ready, and the age
   try {
     await cards.ready();
     await cards.attach(chat);
-    const made = (await cards.call('Artifact', { action: 'publish', type_url: 'open-artifacts://type/docs', title: 'Carded', open: 'never' }, chat)) as { url: string; instructions: string; next: string };
+    const made = (await cards.call('Artifact', { action: 'publish', type_url: 'open-handoff://type/docs', title: 'Carded', open: 'never' }, chat)) as { url: string; instructions: string; next: string };
     assert.match(made.next, /your app shows a card for it/);
     assert.doesNotMatch(made.next + made.instructions.split('\n---\n')[0], /open view_url in your app's built-in browser/);
     const shown = (await cards.call('Artifact', { action: 'open', url: made.url }, chat)) as { opened: boolean; view_url?: string; next: string };

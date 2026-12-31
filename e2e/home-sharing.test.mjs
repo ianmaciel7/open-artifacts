@@ -1,5 +1,5 @@
 // End-to-end test of Settings → Sharing on the daemon's home page, in Chrome: a real daemon (in this process, from
-// source, in a temporary home) whose official site is a fake share service (`OPEN_ARTIFACTS_OFFICIAL_SITE_URL`), a
+// source, in a temporary home) whose official site is a fake share service (`OPEN_HANDOFF_OFFICIAL_SITE_URL`), a
 // second fake added by its address from the page, and a fake Link host added as a live site.
 //
 // The sites in the daemon's order (this network, the official site, the added ones), each with what it offers in
@@ -76,7 +76,7 @@ describe('Settings → Sharing on the home page: the sites, adding one, signing 
     await clickOn(page, `[role=menu] [data-site-action=${action}]`);
   };
   const call = async (name, body) => {
-    const res = await fetch(`${ctx.daemon.origin}/api/open-artifacts.${name}`, {
+    const res = await fetch(`${ctx.daemon.origin}/api/open-handoff.${name}`, {
       method: body === undefined ? 'GET' : 'POST',
       headers: { authorization: `Bearer ${ctx.daemon.token}`, ...(body === undefined ? {} : { 'content-type': 'application/json' }) },
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
@@ -89,7 +89,7 @@ describe('Settings → Sharing on the home page: the sites, adding one, signing 
   /** An artifact made as an agent makes one. */
   const make = async title => {
     const caller = { harness: 'e2e-sharing', session: 's1', workspace: ctx.workspace };
-    const made = await ctx.daemon.tools.call('Artifact', { action: 'publish', type_url: 'open-artifacts://type/page', title, open: 'never' }, caller);
+    const made = await ctx.daemon.tools.call('Artifact', { action: 'publish', type_url: 'open-handoff://type/page', title, open: 'never' }, caller);
     assert.equal(made.error, undefined, JSON.stringify(made.error));
     await ctx.daemon.tools.call('Artifact', { action: 'publish', url: made.url, files: { 'index.html': `<!doctype html><title>${title}</title><p>${title}</p>` } }, caller);
     return ctx.daemon.store.require(made.url);
@@ -115,8 +115,8 @@ describe('Settings → Sharing on the home page: the sites, adding one, signing 
     // The official site: snapshots now, comments and edits to come.
     ctx.official = await startFakeShareServer({
       discovery: origin => ({
-        open_artifacts: 1,
-        site: { name: 'Open Artifacts', account_url: `${origin}/account`, terms_url: `${origin}/terms` },
+        open_handoff: 1,
+        site: { name: 'Open Handoff', account_url: `${origin}/account`, terms_url: `${origin}/terms` },
         snapshot: { protocol: 1, api: `${origin}/api/v1`, access: ['link'], roles: ['viewer'], copy: true },
         upcoming: { roles: ['commenter', 'editor'] },
       }),
@@ -125,22 +125,22 @@ describe('Settings → Sharing on the home page: the sites, adding one, signing 
     ctx.team = await startFakeShareServer({
       user: { id: 'usr_2', name: 'Robin' },
       discovery: origin => ({
-        open_artifacts: 1,
+        open_handoff: 1,
         site: { name: 'Team Share', account_url: `${origin}/account`, terms_url: `${origin}/terms`, privacy_url: `${origin}/privacy` },
         snapshot: { protocol: 1, api: `${origin}/api/v1`, access: ['link'], roles: ['viewer'], copy: true },
       }),
     });
     const { FakeHost } = await import('../packages/daemon/test/fake-host.ts');
     ctx.host = await new FakeHost().start();
-    for (const name of ['OPEN_ARTIFACTS_EXTRA_TYPES', 'OPEN_ARTIFACTS_SHELL_DIR', 'OPEN_ARTIFACTS_HOME_DIR', 'OPEN_ARTIFACTS_REMOTE', 'OPEN_ARTIFACTS_REMOTE_TOKEN', 'OPEN_ARTIFACTS_HARNESS', 'OPEN_ARTIFACTS_SESSION', 'OPEN_ARTIFACTS_TRUST_PROJECTS', 'OPEN_ARTIFACTS_OFFICIAL_SITE', 'OPEN_ARTIFACTS_DEFAULT_SITE']) delete process.env[name];
+    for (const name of ['OPEN_HANDOFF_EXTRA_TYPES', 'OPEN_HANDOFF_SHELL_DIR', 'OPEN_HANDOFF_HOME_DIR', 'OPEN_HANDOFF_REMOTE', 'OPEN_HANDOFF_REMOTE_TOKEN', 'OPEN_HANDOFF_HARNESS', 'OPEN_HANDOFF_SESSION', 'OPEN_HANDOFF_TRUST_PROJECTS', 'OPEN_HANDOFF_OFFICIAL_SITE', 'OPEN_HANDOFF_DEFAULT_SITE']) delete process.env[name];
     const port = await freePort();
     Object.assign(process.env, {
-      OPEN_ARTIFACTS_HOME: ctx.home,
-      OPEN_ARTIFACTS_USER_TYPES: path.join(tmp, 'types'),
-      OPEN_ARTIFACTS_INSTALLED_TYPES: path.join(tmp, 'installed-types'),
-      OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmp, 'servers'),
-      OPEN_ARTIFACTS_PORT: String(port),
-      OPEN_ARTIFACTS_OFFICIAL_SITE_URL: ctx.official.origin,
+      OPEN_HANDOFF_HOME: ctx.home,
+      OPEN_HANDOFF_USER_TYPES: path.join(tmp, 'types'),
+      OPEN_HANDOFF_INSTALLED_TYPES: path.join(tmp, 'installed-types'),
+      OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmp, 'servers'),
+      OPEN_HANDOFF_PORT: String(port),
+      OPEN_HANDOFF_OFFICIAL_SITE_URL: ctx.official.origin,
     });
     const { startDaemon } = await import('../packages/daemon/src/daemon.ts');
     ctx.daemon = await startDaemon({ port, idleMs: 0, quiet: true, browse: null, harnessCli: async () => [] });
@@ -324,7 +324,7 @@ describe('Settings → Sharing on the home page: the sites, adding one, signing 
       assert.ok(await page.waitFor("document.querySelectorAll('.oa-submenu [role=menuitemradio]').length >= 4", 5000), 'the Sharing choices');
       assert.deepEqual(
         await page.evaluate("[...document.querySelectorAll('.oa-submenu [role=menuitemradio]')].map(b => [b.querySelector('.oa-menu-label').textContent, b.querySelector('.oa-menu-count')?.textContent ?? ''])"),
-        [['Any', ''], ['Shared', ''], ['Not shared', ''], ['On Open Artifacts', '1']],
+        [['Any', ''], ['Shared', ''], ['Not shared', ''], ['On Open Handoff', '1']],
       );
       await clickOn(page, '.oa-submenu [role=menuitemradio]', 'Shared');
       assert.ok(await page.waitFor("document.querySelectorAll('.oa-item').length === 1", 10000), 'Shared lists one artifact');
@@ -333,12 +333,12 @@ describe('Settings → Sharing on the home page: the sites, adding one, signing 
       // The list's mark names the site.
       await clickOn(page, '.oa-tool[aria-label="List view"]');
       assert.ok(await page.waitFor("!!document.querySelector('.oa-item [data-shared-on]')", 10000), 'the mark');
-      assert.deepEqual(await page.evaluate("[...document.querySelectorAll('.oa-item [data-shared-on]')].map(e => [e.dataset.sharedOn, e.title])"), [['official', 'Shared on Open Artifacts']]);
+      assert.deepEqual(await page.evaluate("[...document.querySelectorAll('.oa-item [data-shared-on]')].map(e => [e.dataset.sharedOn, e.title])"), [['official', 'Shared on Open Handoff']]);
       await shots(page, 'sharing-6-library-shared.png');
       // On one site: the same artifact.
       await clickOn(page, '.oa-tool[aria-label="Sort and filter"]');
       await hoverOn(page, '[role=menu] [role=menuitem][aria-haspopup=menu]', 'Sharing');
-      await clickOn(page, '.oa-submenu [role=menuitemradio]', 'On Open Artifacts');
+      await clickOn(page, '.oa-submenu [role=menuitemradio]', 'On Open Handoff');
       assert.ok(await page.waitFor("[...document.querySelectorAll('.oa-item .oa-name')].map(e => e.textContent).join() === 'Harbour notes'", 10000));
       await page.press('Escape');
       // Back to the grid for the next pages (the layout is kept).

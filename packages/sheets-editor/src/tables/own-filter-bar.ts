@@ -1,4 +1,4 @@
-import type { ColumnId, RowId, SheetId } from '@openartifactsai/sheets-core';
+import type { ColumnId, RowId, SheetId } from '@openhandoff/sheets-core';
 import { drawnOwnFiltersOfSheet, rowsOutOfViewByOwnFiltersOn, lookStampOfWorkbook, areOwnFiltersInForce, areSortedRowsInOrder, isFilterTableEmpty, isConnectedTableFilterUnlooked, isOwnFilterOfConnectedTable, isOwnFilterSortable } from './own-filters.ts';
 import { onceLazily, sortColumnsSaid } from './filter-button.ts';
 import type { SortColumnSaid } from './filter-button.ts';

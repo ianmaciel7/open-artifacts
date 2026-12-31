@@ -3,8 +3,8 @@
  * plus any other places the same words were pasted), a table cell, several cells of one table (a range, a row, a
  * column or the whole table: `{tab, table, cells: [ids]}`), or a block with no words yet (an empty paragraph).
  */
-import type { JsonRecord } from '@openartifactsai/runtime';
-import { uiFormat, uiText } from '@openartifactsai/ui/language';
+import type { JsonRecord } from '@openhandoff/runtime';
+import { uiFormat, uiText } from '@openhandoff/ui/language';
 import { uiSense } from '../i18n/sense.ts';
 import { type VisualPart, visualPart } from '../visuals/model.ts';
 

@@ -10,7 +10,7 @@
  * agent knows its tools). Offers without `first` (not an agent's) read as `either`.
  */
 
-import { MEDIA_KINDS, type MediaFirst, type MediaKind, type MediaKindOffer, type MediaOffers } from '@openartifactsai/protocol';
+import { MEDIA_KINDS, type MediaFirst, type MediaKind, type MediaKindOffer, type MediaOffers } from '@openhandoff/protocol';
 import { CLIP_BEYOND, CLIP_MADE, CLIP_SHAPES, CLIP_TOOL, clipCapsParts } from './status-clips.ts';
 
 /** Where the section stands: before an artifact's instructions, or a type's read before any artifact. */

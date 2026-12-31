@@ -6,7 +6,7 @@
 
 import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'node:test';
-import type { AnnotationSpace, CommentsCapability, CommentThread } from '@openartifactsai/runtime';
+import type { AnnotationSpace, CommentsCapability, CommentThread } from '@openhandoff/runtime';
 import { createComments, isApplePlatform, type AnnotateSurface, type CommentsAdapter } from '../src/index.ts';
 import { useAnnouncer } from '../src/announce.ts';
 

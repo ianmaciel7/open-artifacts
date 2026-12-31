@@ -4,8 +4,8 @@
  */
 
 import { useSyncExternalStore } from 'react';
-import { announce } from '@openartifactsai/editor-kit';
-import { toast } from '@openartifactsai/ui';
+import { announce } from '@openhandoff/editor-kit';
+import { toast } from '@openhandoff/ui';
 import {
   FILM_COVER_PATH,
   coverAtPlay,
@@ -16,7 +16,7 @@ import {
   readFilmCover,
   sameCover,
   type FilmCover,
-} from '@openartifactsai/motion-core';
+} from '@openhandoff/motion-core';
 import { pause, seekTo } from '../engine/actions.ts';
 import { pushUndo } from '../engine/undo.ts';
 import { filmSource, storedFilmDocuments, writeStoredFilmDocuments } from '../host/live-film.ts';

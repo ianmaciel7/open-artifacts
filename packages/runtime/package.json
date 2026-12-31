@@ -1,9 +1,9 @@
 {
-  "name": "@openartifactsai/runtime",
+  "name": "@openhandoff/runtime",
   "version": "0.43.2",
   "private": true,
   "type": "module",
-  "description": "The window.openartifacts page runtime: capability contracts, the local provider and the Shell protocol.",
+  "description": "The window.openhandoff page runtime: capability contracts, the local provider and the Shell protocol.",
   "exports": {
     ".": "./src/index.ts",
     "./capabilities": "./src/capabilities.ts",
@@ -12,12 +12,11 @@
     "./sheet-api": "./src/sheet-api.ts",
     "./doc-api": "./src/doc-api.ts",
     "./roles": "./src/roles.ts",
-    "./legacy-storage": "./src/legacy-storage.ts",
     "./unused-keys": "./src/unused-keys.ts",
     "./unused-gestures": "./src/unused-gestures.ts"
   },
   "dependencies": {
-    "@openartifactsai/protocol": "0.43.2"
+    "@openhandoff/protocol": "0.43.2"
   },
   "license": "Apache-2.0"
 }

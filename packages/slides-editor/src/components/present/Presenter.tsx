@@ -35,10 +35,10 @@ import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRe
 import { createPortal } from 'react-dom';
 import { useShallow } from 'zustand/react/shallow';
 import { ArrowUpRight, ChevronLeft, ChevronRight, LayoutGrid, Maximize, Minimize, Pause, Play, StickyNote, X } from 'lucide-react';
-import { SLIDE_HEIGHT, SLIDE_WIDTH, slideTitle, type Slide } from '@openartifactsai/slides-core';
-import { Button, IconButton, cn, isComposingKey, toast } from '@openartifactsai/ui';
-import { keepAwake } from '@openartifactsai/editor-kit';
-import { NO_STEPS, type DeckWalk } from '@openartifactsai/editor-kit/show-steps';
+import { SLIDE_HEIGHT, SLIDE_WIDTH, slideTitle, type Slide } from '@openhandoff/slides-core';
+import { Button, IconButton, cn, isComposingKey, toast } from '@openhandoff/ui';
+import { keepAwake } from '@openhandoff/editor-kit';
+import { NO_STEPS, type DeckWalk } from '@openhandoff/editor-kit/show-steps';
 import { useDeck } from '../../state/deck.ts';
 import { useView } from '../../state/view.ts';
 import { buildSteps, playableSlides, playbackOptions, playedNumber, shownSlide, type BuildStep } from '../../services/present.ts';
@@ -121,7 +121,7 @@ interface Leaving {
   look?: LeavingLook;
 }
 
-const ownsPress = 'button, input, textarea, select, video, iframe, [contenteditable], [data-open-artifacts-clip-controls], [data-presenter-controls], [data-presenter-notes], [data-presenter-link], [data-presenter-trigger], [data-presenter-grid]';
+const ownsPress = 'button, input, textarea, select, video, iframe, [contenteditable], [data-open-handoff-clip-controls], [data-presenter-controls], [data-presenter-notes], [data-presenter-link], [data-presenter-trigger], [data-presenter-grid]';
 /** What Enter presses instead of moving the show on. */
 const pressedByEnter = 'a, button, video, [role="button"], [role="link"]';
 
@@ -131,7 +131,7 @@ const NOTHING_FIRED: readonly Firing[] = [];
 function cycleShow(root: HTMLElement, current: HTMLElement | null, backward: boolean, blank: boolean): void {
   const stops = [...root.querySelectorAll<HTMLElement>('button, a[href], textarea, input, select, [tabindex]')].filter((item) => {
     if (item.tabIndex < 0 || item.matches(':disabled') || item.closest('[hidden], [inert], [aria-hidden="true"], [data-base-ui-focus-guard], [data-focus-guard]')) return false;
-    if (item.closest('[data-open-artifacts-mode="present"]') && (blank || !current?.contains(item))) return false;
+    if (item.closest('[data-open-handoff-mode="present"]') && (blank || !current?.contains(item))) return false;
     return item.getClientRects().length > 0 && getComputedStyle(item).visibility === 'visible';
   });
   const now = stops.indexOf(root.ownerDocument.activeElement as HTMLElement);
@@ -528,7 +528,7 @@ function Show({ start, speaker, only, awake, mode }: { start: string; speaker: b
     }
     const inGrid = on('[data-presenter-grid]');
     if (event.key === ' ' && !inGrid && on('button, video')) return;
-    if (event.key !== 'Escape' && on('video,[data-open-artifacts-clip-controls]')) return;
+    if (event.key !== 'Escape' && on('video,[data-open-handoff-clip-controls]')) return;
 
     const gridOpen = beside ? notesGrid : stageGrid;
     const grid = beside ? notesGridKeys.current : stageGridKeys.current;
@@ -672,7 +672,7 @@ function Show({ start, speaker, only, awake, mode }: { start: string; speaker: b
     if (only || !owner || !page?.hasFocus()) return;
     const focused = page.activeElement;
     const reachable = !covered && currentRoot.current?.contains(focused) && focused?.checkVisibility({ opacityProperty: true, visibilityProperty: true });
-    if (focused === page.body || (focused?.closest('[data-open-artifacts-mode="present"]') && !reachable)) owner.focus({ preventScroll: true });
+    if (focused === page.body || (focused?.closest('[data-open-handoff-mode="present"]') && !reachable)) owner.focus({ preventScroll: true });
   }, [only, position.id, position.done, covered]);
 
   // When this window last gained focus: a press right after only focuses it.

@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { readFile, readdir, rename, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { LINK_API_PREFIX, type LinkChanges, type LinkEvent, type LinkFilesResult, type LinkManifest } from '@openartifactsai/protocol';
+import { LINK_API_PREFIX, type LinkChanges, type LinkEvent, type LinkFilesResult, type LinkManifest } from '@openhandoff/protocol';
 import { LINK_CHANGES_MAX, LINK_CHANGES_MAX_EVENTS } from '../src/core/link/changes.ts';
 import type { AppCtx } from '../src/core/app/index.ts';
 import { cloudAgent } from '../src/core/app/views.ts';

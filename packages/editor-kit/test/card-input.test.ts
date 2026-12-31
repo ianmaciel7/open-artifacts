@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it } from 'node:test';
-import type { CardTakes } from '@openartifactsai/runtime';
+import type { CardTakes } from '@openhandoff/runtime';
 import { watchCardInput } from '../src/card-input.ts';
 
 const ALL: CardTakes = { keys: true, wheel: true, zoom: true, drag: true };
@@ -44,7 +44,7 @@ describe('what a live card leaves, done again on its board', () => {
   const say = (data: unknown, origin = 'http://cards.test', source: unknown = frame.contentWindow): void => {
     view.dispatchEvent(Object.assign(new Event('message'), { data, source, origin }));
   };
-  const gesture = (fields: object): void => say({ openArtifacts: 'card_gesture', gesture: fields });
+  const gesture = (fields: object): void => say({ openHandoff: 'card_gesture', gesture: fields });
   const mouse = (clientX: number, screenX: number, buttons = 0): void => {
     window.dispatchEvent(Object.defineProperty(Object.assign(new Event('pointermove'), { pointerType: 'mouse', pointerId: 1, clientX, clientY: 0, screenX, screenY: 0, buttons }), 'isTrusted', { value: true }));
   };
@@ -65,18 +65,18 @@ describe('what a live card leaves, done again on its board', () => {
   afterEach(() => stop());
 
   it('the card hears what the board takes, at once and when it says it listens', () => {
-    const said = { openArtifacts: 'card_takes', takes: ALL };
+    const said = { openHandoff: 'card_takes', takes: ALL };
     assert.deepEqual(frame.told, [said]);
-    say({ openArtifacts: 'card_ready' });
+    say({ openHandoff: 'card_ready' });
     assert.deepEqual(frame.told, [said, said]);
   });
 
   it("a key goes to the board, from the card's own frame and address only", () => {
-    say({ openArtifacts: 'card_key', key: 'PageDown' }, 'http://other.test');
-    say({ openArtifacts: 'card_key', key: 'PageDown' }, undefined, {});
-    say({ openArtifacts: 'card_key', key: 'Enter' });
+    say({ openHandoff: 'card_key', key: 'PageDown' }, 'http://other.test');
+    say({ openHandoff: 'card_key', key: 'PageDown' }, undefined, {});
+    say({ openHandoff: 'card_key', key: 'Enter' });
     say(null);
-    say({ openArtifacts: 'card_key', key: 'PageDown' });
+    say({ openHandoff: 'card_key', key: 'PageDown' });
     assert.deepEqual(keys, ['PageDown']);
   });
 
@@ -148,6 +148,6 @@ describe('what a live card leaves, done again on its board', () => {
     Object.defineProperty(globalThis, 'navigator', { value: { vendor: 'Apple Computer, Inc.' }, configurable: true });
     watch(ALL);
     Object.defineProperty(globalThis, 'navigator', { value: navigator, configurable: true });
-    assert.deepEqual(frame.told.at(-1), { openArtifacts: 'card_takes', takes: { ...ALL, drag: false } });
+    assert.deepEqual(frame.told.at(-1), { openHandoff: 'card_takes', takes: { ...ALL, drag: false } });
   });
 });

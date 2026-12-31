@@ -1,5 +1,5 @@
 /**
- * WorkBuddy: where its command line is (only inside its `.app`, or named by `OPEN_ARTIFACTS_WORKBUDDY_BIN`), which folder
+ * WorkBuddy: where its command line is (only inside its `.app`, or named by `OPEN_HANDOFF_WORKBUDDY_BIN`), which folder
  * its files are in (its `product.json`'s `dataFolderName`), what the engine finds there (the fixtures, in the shapes
  * WorkBuddy's command line wrote), what it runs and with which variables (the fake in `e2e/lib/fake-agent-apps.mjs`,
  * run in process), a signed-out app and a printed failure, the steps by hand, and its plugin's skill at the plugin's
@@ -53,7 +53,7 @@ const answering = (ctx: AgentsContext, when: (args: readonly string[]) => boolea
 
 // ---- where it is
 
-test('workbuddy: its command line is only the one inside its .app (or the one OPEN_ARTIFACTS_WORKBUDDY_BIN names)', async () => {
+test('workbuddy: its command line is only the one inside its .app (or the one OPEN_HANDOFF_WORKBUDDY_BIN names)', async () => {
   // A codebuddy on PATH is CodeBuddy Code: never WorkBuddy's.
   const none = world({ programs: ['codebuddy', 'workbuddy'] });
   const missing = await statusOf(none.ctx);
@@ -78,7 +78,7 @@ test('workbuddy: its command line is only the one inside its .app (or the one OP
   // Named by its variable.
   const named = world();
   const file = named.install('workbuddy');
-  assert.equal((await statusOf({ ...named.ctx, env: { ...named.ctx.env, OPEN_ARTIFACTS_WORKBUDDY_BIN: file } })).app.cli, file);
+  assert.equal((await statusOf({ ...named.ctx, env: { ...named.ctx.env, OPEN_HANDOFF_WORKBUDDY_BIN: file } })).app.cli, file);
 
   // The .app without its command line, and the folder alone: found, nothing to run.
   const bare = world();
@@ -88,7 +88,7 @@ test('workbuddy: its command line is only the one inside its .app (or the one OP
   assert.deepEqual(bundleOnly.actions, ['guide', 'prepare']);
   const refused = await runAgentAction(onMac(bare, { cli: false }), 'workbuddy', 'install');
   assert.equal(refused.error?.code, 'cli_not_found');
-  assert.match(refused.error!.message, /OPEN_ARTIFACTS_WORKBUDDY_BIN/);
+  assert.match(refused.error!.message, /OPEN_HANDOFF_WORKBUDDY_BIN/);
 
   // Elsewhere than on macOS the .app is not looked in; its folder still says it is used here.
   const linux = world();
@@ -135,12 +135,11 @@ test('workbuddy: installed from the managed marketplace is current, outdated, tu
   w.plant('workbuddy/installed');
   const ctx = onMac(w);
   const status = await statusOf(ctx);
-  assert.deepEqual(status.plugin, { state: 'current', version: '0.25.0', path: join(configOf(w), 'plugins', 'cache', 'open-artifacts', 'open-artifacts', '0.25.0'), source: 'managed', legacy: null });
+  assert.deepEqual(status.plugin, { state: 'current', version: '0.25.0', path: join(configOf(w), 'plugins', 'cache', 'open-handoff', 'open-handoff', '0.25.0'), source: 'managed' });
   assert.deepEqual(status.actions, ['uninstall', 'repair', 'guide']);
   assert.deepEqual(codes(status), []);
   const detection = driverOf('workbuddy')!.detect(ctx);
   assert.deepEqual(detection.folders, [join(w.market, 'workbuddy')], 'the marketplace folder’s plugin is read live');
-  assert.equal(detection.legacy, null);
   const later = await statusOf(onMac(w, { ctx: w.withVersion('0.25.1') }));
   assert.equal(later.plugin.state, 'outdated');
   assert.deepEqual(later.actions, ['update', 'uninstall', 'repair', 'guide']);
@@ -164,18 +163,18 @@ test('workbuddy: installed from the managed marketplace is current, outdated, tu
 
   // A marketplace of the name from GitHub, with nothing installed from it: an install replaces it.
   const github = world();
-  writeJsonAt(join(configOf(github), 'plugins', 'known_marketplaces.json'), { 'open-artifacts': { manifestName: 'open-artifacts', type: 'github', source: { source: 'github', repo: 'someone/open-artifacts' }, installLocation: join(configOf(github), 'plugins', 'marketplaces', 'open-artifacts') } });
+  writeJsonAt(join(configOf(github), 'plugins', 'known_marketplaces.json'), { 'open-handoff': { manifestName: 'open-handoff', type: 'github', source: { source: 'github', repo: 'someone/open-handoff' }, installLocation: join(configOf(github), 'plugins', 'marketplaces', 'open-handoff') } });
   const fromGit = await statusOf(onMac(github));
   assert.equal(fromGit.plugin.state, 'absent');
-  assert.deepEqual(fromGit.notes, [{ code: 'replaces-other-source', args: { path: 'someone/open-artifacts', source: 'git' } }]);
+  assert.deepEqual(fromGit.notes, [{ code: 'replaces-other-source', args: { path: 'someone/open-handoff', source: 'git' } }]);
 });
 
 test('workbuddy: its plugin carries the skill at its root, whose vendor/runtime.json is the one read; a skills/ folder is not', async () => {
   const w = world();
   w.plant('workbuddy/installed');
   const ctx = onMac(w);
-  const installed = join(configOf(w), 'plugins', 'cache', 'open-artifacts', 'open-artifacts', '0.25.0');
-  writeJsonAt(join(installed, 'skills', 'open-artifacts', 'vendor', 'runtime.json'), { version: '0.24.0' });
+  const installed = join(configOf(w), 'plugins', 'cache', 'open-handoff', 'open-handoff', '0.25.0');
+  writeJsonAt(join(installed, 'skills', 'open-handoff', 'vendor', 'runtime.json'), { version: '0.24.0' });
   assert.equal((await statusOf(ctx)).plugin.state, 'current', 'a skills/ folder is not where it carries the skill');
   writeJsonAt(join(installed, 'vendor', 'runtime.json'), { version: '0.24.0' });
   const status = await statusOf(ctx);
@@ -193,7 +192,7 @@ test('workbuddy install, update, uninstall: its commands, run with the two varia
   const cli = cliIn(ctx);
   const result = await runAgentAction(ctx, 'workbuddy', 'install');
   assert.equal(result.ok, true, JSON.stringify(result.error));
-  assert.deepEqual(argv(w.calls), [`workbuddy plugin marketplace add ${w.market}`, 'workbuddy plugin install open-artifacts@open-artifacts --scope user']);
+  assert.deepEqual(argv(w.calls), [`workbuddy plugin marketplace add ${w.market}`, 'workbuddy plugin install open-handoff@open-handoff --scope user']);
   for (const call of w.calls) {
     assert.equal(call.env.CODEBUDDY_FORCE_LITE_WB_BUNDLE, '1');
     assert.equal(call.env.CODEBUDDY_CONFIG_DIR, configOf(w));
@@ -203,14 +202,14 @@ test('workbuddy install, update, uninstall: its commands, run with the two varia
   // The command a step shows is one to copy: the variables come first.
   const prefix = `CODEBUDDY_FORCE_LITE_WB_BUNDLE=1 CODEBUDDY_CONFIG_DIR=${shellWord(configOf(w), 'darwin')} ${shellWord(cli, 'darwin')}`;
   assert.equal(result.steps[2]!.command, `${prefix} plugin marketplace add ${shellWord(w.market, 'darwin')}`);
-  assert.deepEqual(result.app?.plugin, { state: 'current', version: '0.25.0', path: join(configOf(w), 'plugins', 'cache', 'open-artifacts', 'open-artifacts', '0.25.0'), source: 'managed', legacy: null });
+  assert.deepEqual(result.app?.plugin, { state: 'current', version: '0.25.0', path: join(configOf(w), 'plugins', 'cache', 'open-handoff', 'open-handoff', '0.25.0'), source: 'managed' });
   assert.deepEqual(result.next, [{ code: 'workbuddy-new-task' }]);
   assert.equal(agentText(result.next[0]!), 'Start a new task in WorkBuddy to load the plugin.');
-  assert.deepEqual(JSON.parse(readFileSync(join(w.market, '.codebuddy-plugin', 'marketplace.json'), 'utf8')).plugins, [{ name: 'open-artifacts', source: './workbuddy' }]);
+  assert.deepEqual(JSON.parse(readFileSync(join(w.market, '.codebuddy-plugin', 'marketplace.json'), 'utf8')).plugins, [{ name: 'open-handoff', source: './workbuddy' }]);
   // The plugin it assembled carries the skill at its root.
-  for (const entry of ['SKILL.md', join('scripts', 'open-artifacts.mjs'), join('vendor', 'runtime.json'), join('.codebuddy-plugin', 'plugin.json')]) assert.ok(existsSync(join(w.market, 'workbuddy', entry)), entry);
+  for (const entry of ['SKILL.md', join('scripts', 'open-handoff.mjs'), join('vendor', 'runtime.json'), join('.codebuddy-plugin', 'plugin.json')]) assert.ok(existsSync(join(w.market, 'workbuddy', entry)), entry);
   assert.equal(existsSync(join(w.market, 'workbuddy', 'skills')), false);
-  assert.equal(JSON.parse(readFileSync(join(configOf(w), 'settings.json'), 'utf8')).enabledPlugins['open-artifacts@open-artifacts'], true);
+  assert.equal(JSON.parse(readFileSync(join(configOf(w), 'settings.json'), 'utf8')).enabledPlugins['open-handoff@open-handoff'], true);
   assert.equal(readLedger(w.ctx).apps.workbuddy?.method, 'cli');
 
   // The marketplace already points at the managed folder: an update only updates.
@@ -218,14 +217,14 @@ test('workbuddy install, update, uninstall: its commands, run with the two varia
   const later = onMac(w, { ctx: w.withVersion('0.25.1') });
   const updated = await runAgentAction(later, 'workbuddy', 'update');
   assert.equal(updated.ok, true, JSON.stringify(updated.error));
-  assert.deepEqual(argv(w.calls), ['workbuddy plugin update open-artifacts@open-artifacts']);
+  assert.deepEqual(argv(w.calls), ['workbuddy plugin update open-handoff@open-handoff']);
   assert.equal(updated.app?.plugin.version, '0.25.1');
   assert.deepEqual(updated.next, [{ code: 'workbuddy-new-task' }]);
 
   w.calls.length = 0;
   const removed = await runAgentAction(later, 'workbuddy', 'uninstall');
   assert.equal(removed.ok, true, JSON.stringify(removed.error));
-  assert.deepEqual(argv(w.calls), ['workbuddy plugin uninstall open-artifacts@open-artifacts', 'workbuddy plugin marketplace remove open-artifacts']);
+  assert.deepEqual(argv(w.calls), ['workbuddy plugin uninstall open-handoff@open-handoff', 'workbuddy plugin marketplace remove open-handoff']);
   assert.ok(w.calls.every((call) => call.env.CODEBUDDY_CONFIG_DIR === configOf(w)));
   assert.equal(removed.app?.plugin.state, 'absent');
   assert.deepEqual(JSON.parse(readFileSync(join(configOf(w), 'plugins', 'known_marketplaces.json'), 'utf8')), {});
@@ -255,7 +254,7 @@ test('workbuddy: the name from another folder needs --replace (nothing runs); wi
   assert.equal(existsSync(w.market), false, 'nothing is assembled before the refusal');
   const replaced = await runAgentAction(ctx, 'workbuddy', 'update', { replace: true });
   assert.equal(replaced.ok, true, JSON.stringify(replaced.error));
-  assert.deepEqual(argv(w.calls), [`workbuddy plugin marketplace add ${w.market}`, 'workbuddy plugin update open-artifacts@open-artifacts']);
+  assert.deepEqual(argv(w.calls), [`workbuddy plugin marketplace add ${w.market}`, 'workbuddy plugin update open-handoff@open-handoff']);
   assert.deepEqual([replaced.app?.plugin.state, replaced.app?.plugin.source], ['current', 'managed']);
 
   // The person's own marketplace stays on an uninstall.
@@ -264,8 +263,8 @@ test('workbuddy: the name from another folder needs --replace (nothing runs); wi
   const mine = onMac(own);
   const removed = await runAgentAction(mine, 'workbuddy', 'uninstall');
   assert.equal(removed.ok, true, JSON.stringify(removed.error));
-  assert.deepEqual(argv(own.calls), ['workbuddy plugin uninstall open-artifacts@open-artifacts']);
-  assert.ok(JSON.parse(readFileSync(join(configOf(own), 'plugins', 'known_marketplaces.json'), 'utf8'))['open-artifacts']);
+  assert.deepEqual(argv(own.calls), ['workbuddy plugin uninstall open-handoff@open-handoff']);
+  assert.ok(JSON.parse(readFileSync(join(configOf(own), 'plugins', 'known_marketplaces.json'), 'utf8'))['open-handoff']);
 });
 
 test('workbuddy signed out: every action stops with app_signed_out, whatever the exit code, and leaves nothing', async () => {
@@ -298,7 +297,7 @@ test('workbuddy signed out: every action stops with app_signed_out, whatever the
 test('workbuddy: a printed ✘ Failed stops a step that must work, exit code 0 or not; an uninstall leaves it to detection', async () => {
   const w = world();
   const ctx = onMac(w);
-  const failing = answering(ctx, (args) => args[1] === 'install', { code: 0, stdout: '✘ Failed to install plugin open-artifacts@open-artifacts: disk full', stderr: '' });
+  const failing = answering(ctx, (args) => args[1] === 'install', { code: 0, stdout: '✘ Failed to install plugin open-handoff@open-handoff: disk full', stderr: '' });
   const result = await runAgentAction(failing, 'workbuddy', 'install');
   assert.equal(result.error?.code, 'step_failed');
   assert.match(result.error!.message, /^A step failed: Install the plugin with the app\. \(CODEBUDDY_FORCE_LITE_WB_BUNDLE=1 /);
@@ -314,27 +313,12 @@ test('workbuddy: a printed ✘ Failed stops a step that must work, exit code 0 o
   // Installed; a marketplace remove that prints a failure does not stop the uninstall, whose plugin is gone.
   w.calls.length = 0;
   assert.equal((await runAgentAction(ctx, 'workbuddy', 'install')).ok, true);
-  const removeFails = answering(ctx, (args) => args[1] === 'marketplace', { code: 0, stdout: '✘ Failed to remove marketplace: Marketplace open-artifacts not found', stderr: '' });
+  const removeFails = answering(ctx, (args) => args[1] === 'marketplace', { code: 0, stdout: '✘ Failed to remove marketplace: Marketplace open-handoff not found', stderr: '' });
   const removed = await runAgentAction(removeFails, 'workbuddy', 'uninstall');
   assert.equal(removed.ok, true, JSON.stringify(removed.error));
   assert.equal(removed.app?.plugin.state, 'absent');
 });
 
-test('workbuddy remove-legacy: only what its files list (it never had the old name)', async () => {
-  const w = world();
-  w.plant('workbuddy/installed');
-  const ctx = onMac(w);
-  assert.ok(!(await statusOf(ctx)).actions.includes('remove-legacy'));
-  writeJsonAt(join(configOf(w), 'plugins', 'known_marketplaces.json'), {
-    ...JSON.parse(readFileSync(join(configOf(w), 'plugins', 'known_marketplaces.json'), 'utf8')),
-    'open-artifact': { source: { source: 'directory', path: w.other }, installLocation: w.other },
-  });
-  const status = await statusOf(ctx);
-  assert.deepEqual(status.actions, ['uninstall', 'repair', 'remove-legacy', 'guide']);
-  const result = await runAgentAction(ctx, 'workbuddy', 'remove-legacy');
-  assert.equal(result.ok, true, JSON.stringify(result.error));
-  assert.deepEqual(argv(w.calls), ['workbuddy plugin marketplace remove open-artifact']);
-});
 
 // ---- by hand
 
@@ -344,13 +328,13 @@ test('workbuddy guide: prepare the folder, add it in the app as a marketplace, i
   const cli = cliIn(ctx);
   const before = await guideFor(ctx, 'workbuddy');
   assert.deepEqual(stepCodes(before), ['guide-use-install', 'guide-prepare', 'guide-workbuddy-add-marketplace', 'guide-workbuddy-install', 'guide-workbuddy-cli', 'guide-run', 'guide-run']);
-  assert.equal(before.steps[0]!.command, 'open-artifacts agents install workbuddy');
+  assert.equal(before.steps[0]!.command, 'open-handoff agents install workbuddy');
   assert.equal(before.steps[1]!.path, join(w.market, 'workbuddy'));
   assert.equal(before.steps[2]!.path, w.market);
   assert.equal(agentText(before.steps[2]!), `In WorkBuddy, add the folder ${w.market} as a plugin marketplace.`);
   const prefix = `CODEBUDDY_FORCE_LITE_WB_BUNDLE=1 CODEBUDDY_CONFIG_DIR=${shellWord(configOf(w), 'darwin')} ${shellWord(cli, 'darwin')}`;
   assert.ok(prefix.includes('"'), 'the path inside "WorkBuddy AI.app" is quoted');
-  assert.deepEqual(before.steps.slice(-2).map((step) => step.command), [`${prefix} plugin marketplace add ${shellWord(w.market, 'darwin')}`, `${prefix} plugin install open-artifacts@open-artifacts --scope user`]);
+  assert.deepEqual(before.steps.slice(-2).map((step) => step.command), [`${prefix} plugin marketplace add ${shellWord(w.market, 'darwin')}`, `${prefix} plugin install open-handoff@open-handoff --scope user`]);
 
   const prepared = await runAgentAction(ctx, 'workbuddy', 'prepare');
   assert.equal(prepared.ok, true, JSON.stringify(prepared.error));

@@ -2,8 +2,8 @@
  * The page's calls to its Host routes (src/server/routes.ts). Paths are fetched relative to the document, as the app's
  * own pages call their routes, so the page works under whatever prefix the app is served at.
  */
-import type { ChangelogReader, FolderApi, PageApi, SettingsApi, StartRequest } from '@openartifactsai/library-page';
-import { RouteError, startedCreateBody, startFileUploads, type ChangelogAnswer, type FolderList, type PageFolder } from '@openartifactsai/library-page/library';
+import type { ChangelogReader, FolderApi, PageApi, SettingsApi, StartRequest } from '@openhandoff/library-page';
+import { RouteError, startedCreateBody, startFileUploads, type ChangelogAnswer, type FolderList, type PageFolder } from '@openhandoff/library-page/library';
 import { PATHS, type ArtifactList, type DeleteAnswer, type ImportedArtifact, type OpenAnswer, type PageArtifact, type StartedArtifact } from '../shared/routes.ts';
 import { followEvents } from './events.ts';
 

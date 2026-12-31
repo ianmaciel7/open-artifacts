@@ -6,7 +6,7 @@
 
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { decodeCommentAnchor, createAnchorIdLookup, type BoardElement, type ContainerElement, type NoteElement, type TableElement } from '@openartifactsai/whiteboard-core';
+import { decodeCommentAnchor, createAnchorIdLookup, type BoardElement, type ContainerElement, type NoteElement, type TableElement } from '@openhandoff/whiteboard-core';
 import { areaCommentDraft, boxMatch, itemCommentDraft, marksCommentDraft, pointCommentDraft } from '../src/collab/comment-places.ts';
 import { buildViewContext, type ViewContextInput } from '../src/collab/view-context.ts';
 

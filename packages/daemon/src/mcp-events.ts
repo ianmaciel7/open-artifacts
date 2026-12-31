@@ -36,7 +36,7 @@ import {
   type McpEventsRequest,
   type McpRequestId,
   type SessionRef,
-} from '@openartifactsai/protocol';
+} from '@openhandoff/protocol';
 import type { Inbox } from './inbox.ts';
 import { EventLog, eventCursor, parseEventCursor, type EventLogEntry } from './mcp-event-log.ts';
 import { sessionKeyOf } from './store.ts';
@@ -225,7 +225,7 @@ export class McpEventsHub {
     if (key) return key;
     throw new McpEventsError(
       MCP_EVENTS_ERRORS.forbidden,
-      'No session to subscribe for: name it with the X-Open-Artifacts-Session header (open-artifacts mcp sends OPEN_ARTIFACTS_SESSION), or sessionId in the request\'s _meta, or call from the session\'s folder.',
+      'No session to subscribe for: name it with the X-Open-Handoff-Session header (open-handoff mcp sends OPEN_HANDOFF_SESSION), or sessionId in the request\'s _meta, or call from the session\'s folder.',
       { reason: 'no_session' },
     );
   }

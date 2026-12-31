@@ -148,9 +148,9 @@ class PagePrint {
 
 const w: Window & {
   /** Set by client/page.ts while it waits for this script. */
-  __openArtifactsPrint?: (start: (env: ModuleStart & PrintRecords) => (message: Fields) => void) => void;
+  __openHandoffPrint?: (start: (env: ModuleStart & PrintRecords) => (message: Fields) => void) => void;
 } = window;
-w.__openArtifactsPrint?.((env) => {
+w.__openHandoffPrint?.((env) => {
   const print = new PagePrint(env);
   return (message) => {
     if (message.__frame_print_done === true) print.end(message.printed === true);

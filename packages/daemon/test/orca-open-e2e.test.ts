@@ -1,10 +1,10 @@
 /**
- * An agent's page in Orca (`OPEN_ARTIFACTS_BROWSER=orca` + stand-in `#!` Orca CLI script):
+ * An agent's page in Orca (`OPEN_HANDOFF_BROWSER=orca` + stand-in `#!` Orca CLI script):
  *
  *  (a) `Artifact open`: Orca lists no tab of the artifact, so `tab create --url <view_url> --worktree active --json
  *      --focus` opens one in the agent's folder without the daemon's stale `ORCA_WORKTREE_ID` / `ORCA_CLI_CWD`.
  *  (b) The same artifact again: `tab switch` brings it to the front, no second tab is opened.
- *  (c) `OPEN_ARTIFACTS_BROWSER=none`: nothing opens by itself, Orca is never asked, and the agent gets the link.
+ *  (c) `OPEN_HANDOFF_BROWSER=none`: nothing opens by itself, Orca is never asked, and the agent gets the link.
  */
 
 import { tempDir } from './helpers.ts';
@@ -33,24 +33,24 @@ describe("an agent's page in Orca, where the browser does not open it", { skip }
       : [];
 
   async function bootDaemon(label: string, envOverlay: Record<string, string | undefined>): Promise<string> {
-    const root = tempDir(`open-artifacts-orca-${label}-`);
+    const root = tempDir(`open-handoff-orca-${label}-`);
     const home = path.join(root, 'home');
     const shellDir = path.join(root, 'shell');
     fs.mkdirSync(home, { recursive: true });
     fs.mkdirSync(shellDir, { recursive: true });
-    const prevHome = process.env.OPEN_ARTIFACTS_HOME;
-    const prevBrowser = process.env.OPEN_ARTIFACTS_BROWSER;
-    const prevOrca = process.env.OPEN_ARTIFACTS_ORCA;
-    const prevServers = process.env.OPEN_ARTIFACTS_TYPE_SERVER_HOME;
+    const prevHome = process.env.OPEN_HANDOFF_HOME;
+    const prevBrowser = process.env.OPEN_HANDOFF_BROWSER;
+    const prevOrca = process.env.OPEN_HANDOFF_ORCA;
+    const prevServers = process.env.OPEN_HANDOFF_TYPE_SERVER_HOME;
     const prevOrcaVars: Record<string, string | undefined> = {};
     for (const key of ['ORCA_WORKTREE_ID', 'ORCA_CLI_CWD', 'ORCA_PANE_KEY', 'ORCA_USER_DATA_PATH']) {
       prevOrcaVars[key] = process.env[key];
       delete process.env[key];
     }
-    process.env.OPEN_ARTIFACTS_HOME = home;
-    process.env.OPEN_ARTIFACTS_USER_TYPES = typesDir;
-    process.env.OPEN_ARTIFACTS_TYPE_SERVER_HOME = path.join(root, 'type-servers');
-    process.env.OPEN_ARTIFACTS_ORCA = scriptFile;
+    process.env.OPEN_HANDOFF_HOME = home;
+    process.env.OPEN_HANDOFF_USER_TYPES = typesDir;
+    process.env.OPEN_HANDOFF_TYPE_SERVER_HOME = path.join(root, 'type-servers');
+    process.env.OPEN_HANDOFF_ORCA = scriptFile;
     for (const [k, v] of Object.entries(envOverlay)) {
       if (v === undefined) delete process.env[k];
       else process.env[k] = v;
@@ -59,14 +59,14 @@ describe("an agent's page in Orca, where the browser does not open it", { skip }
       const daemon = await startDaemon({ port: 0, quiet: true, shellDir, homeDir: path.join(shellDir, 'no-home') });
       daemons.push(daemon);
     } finally {
-      if (prevHome === undefined) delete process.env.OPEN_ARTIFACTS_HOME;
-      else process.env.OPEN_ARTIFACTS_HOME = prevHome;
-      if (prevBrowser === undefined) delete process.env.OPEN_ARTIFACTS_BROWSER;
-      else process.env.OPEN_ARTIFACTS_BROWSER = prevBrowser;
-      if (prevOrca === undefined) delete process.env.OPEN_ARTIFACTS_ORCA;
-      else process.env.OPEN_ARTIFACTS_ORCA = prevOrca;
-      if (prevServers === undefined) delete process.env.OPEN_ARTIFACTS_TYPE_SERVER_HOME;
-      else process.env.OPEN_ARTIFACTS_TYPE_SERVER_HOME = prevServers;
+      if (prevHome === undefined) delete process.env.OPEN_HANDOFF_HOME;
+      else process.env.OPEN_HANDOFF_HOME = prevHome;
+      if (prevBrowser === undefined) delete process.env.OPEN_HANDOFF_BROWSER;
+      else process.env.OPEN_HANDOFF_BROWSER = prevBrowser;
+      if (prevOrca === undefined) delete process.env.OPEN_HANDOFF_ORCA;
+      else process.env.OPEN_HANDOFF_ORCA = prevOrca;
+      if (prevServers === undefined) delete process.env.OPEN_HANDOFF_TYPE_SERVER_HOME;
+      else process.env.OPEN_HANDOFF_TYPE_SERVER_HOME = prevServers;
       for (const [k, v] of Object.entries(prevOrcaVars)) {
         if (v === undefined) delete process.env[k];
         else process.env[k] = v;
@@ -79,10 +79,10 @@ describe("an agent's page in Orca, where the browser does not open it", { skip }
     const r = await runCli(['artifact', JSON.stringify(args), '--session', 'orca-e2e', '--harness', 'claude-code'], {
       cwd: workspace,
       env: {
-        OPEN_ARTIFACTS_HOME: home,
-        OPEN_ARTIFACTS_USER_TYPES: typesDir,
-        OPEN_ARTIFACTS_ORCA: scriptFile,
-        OPEN_ARTIFACTS_BROWSER: browser,
+        OPEN_HANDOFF_HOME: home,
+        OPEN_HANDOFF_USER_TYPES: typesDir,
+        OPEN_HANDOFF_ORCA: scriptFile,
+        OPEN_HANDOFF_BROWSER: browser,
         ORCA_WORKTREE_ID: undefined,
         ORCA_CLI_CWD: undefined,
         ORCA_PANE_KEY: undefined,
@@ -97,7 +97,7 @@ describe("an agent's page in Orca, where the browser does not open it", { skip }
   };
 
   before(async () => {
-    const root = tempDir('open-artifacts-orca-open-');
+    const root = tempDir('open-handoff-orca-open-');
     typesDir = path.join(root, 'types');
     const note = path.join(typesDir, 'note');
     fs.mkdirSync(note, { recursive: true });
@@ -131,7 +131,7 @@ describe("an agent's page in Orca, where the browser does not open it", { skip }
     );
 
     orcaHome = await bootDaemon('daemon', {
-      OPEN_ARTIFACTS_BROWSER: 'orca',
+      OPEN_HANDOFF_BROWSER: 'orca',
       ORCA_WORKTREE_ID: 'stale-worktree',
       ORCA_CLI_CWD: '/',
       ORCA_PANE_KEY: 'stale-pane',
@@ -147,7 +147,7 @@ describe("an agent's page in Orca, where the browser does not open it", { skip }
   });
 
   it("(a) Artifact open: a new tab in the Orca workspace that holds the agent's folder, without the daemon's stale Orca variables", async () => {
-    made = await artifact(orcaHome, { action: 'publish', type_url: 'open-artifacts://type/note', title: 'Server notes', open: 'never' }, 'orca');
+    made = await artifact(orcaHome, { action: 'publish', type_url: 'open-handoff://type/note', title: 'Server notes', open: 'never' }, 'orca');
     assert.equal(made.error, undefined, JSON.stringify(made.error));
     const opened = await artifact(orcaHome, { action: 'open', url: made.url }, 'orca');
     assert.equal(opened.error, undefined, JSON.stringify(opened.error));
@@ -178,9 +178,9 @@ describe("an agent's page in Orca, where the browser does not open it", { skip }
     );
   });
 
-  it('(c) OPEN_ARTIFACTS_BROWSER=none: nothing opens by itself, Orca is never asked, and the agent gets the link', async () => {
-    const noneHome = await bootDaemon('none', { OPEN_ARTIFACTS_BROWSER: 'none' });
-    const quiet = await artifact(noneHome, { action: 'publish', type_url: 'open-artifacts://type/note', title: 'Quiet notes', open: 'never' }, 'none');
+  it('(c) OPEN_HANDOFF_BROWSER=none: nothing opens by itself, Orca is never asked, and the agent gets the link', async () => {
+    const noneHome = await bootDaemon('none', { OPEN_HANDOFF_BROWSER: 'none' });
+    const quiet = await artifact(noneHome, { action: 'publish', type_url: 'open-handoff://type/note', title: 'Quiet notes', open: 'never' }, 'none');
     assert.equal(quiet.error, undefined, JSON.stringify(quiet.error));
     const beforeCount = runs().length;
     const opened = await artifact(noneHome, { action: 'open', url: quiet.url }, 'none');

@@ -27,7 +27,7 @@ import {
   type SampleToolResult,
   type SampleWireOptions,
   type TypeApiSampleRequest,
-} from '@openartifactsai/protocol';
+} from '@openhandoff/protocol';
 import type { FrameReply, FrameSampleService } from './env.ts';
 
 /**

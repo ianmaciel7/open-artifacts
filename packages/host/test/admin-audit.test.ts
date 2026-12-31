@@ -1,6 +1,6 @@
 /**
- * The audit log, read: `GET /api/open-artifacts.admin.audit` for site admins only (no agent tokens), its filters, its
- * cap and its pages, newest first; and the Node host's `open-artifacts-host audit` over the same data.
+ * The audit log, read: `GET /api/open-handoff.admin.audit` for site admins only (no agent tokens), its filters, its
+ * cap and its pages, newest first; and the Node host's `open-handoff-host audit` over the same data.
  */
 
 import assert from 'node:assert/strict';
@@ -64,8 +64,8 @@ test('admin.audit: site admins only, filters, newest first, pages without repeat
   }
 });
 
-test('open-artifacts-host audit: lines or --json, the same filters', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'open-artifacts-host-audit-'));
+test('open-handoff-host audit: lines or --json, the same filters', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'open-handoff-host-audit-'));
   const env = { OA_DATA_DIR: join(dir, 'data'), OA_SIGNING_KEYS: 'e'.repeat(40) };
   const { catalog, driver } = await openCatalog(env.OA_DATA_DIR, parseConfig(env));
   await catalog.appendAudit({ actorKind: 'system', action: 'plugin.failed', detail: { plugin: 'groups', error: 'threw: boom' } });

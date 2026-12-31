@@ -3,7 +3,7 @@
  * out of sight, unless it is the one the person opened. Which one is open is kept in the editor's state, with the place
  * of one just started that has no LaTeX yet.
  */
-import { drawsAsFormula } from '@openartifactsai/docs-core';
+import { drawsAsFormula } from '@openhandoff/docs-core';
 import { isHistoryTransaction } from 'prosemirror-history';
 import { Mark, type Node as PMNode } from 'prosemirror-model';
 import { type EditorState, PluginKey, TextSelection, type Transaction } from 'prosemirror-state';

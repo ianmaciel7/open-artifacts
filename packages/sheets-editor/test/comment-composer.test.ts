@@ -3,8 +3,8 @@
 import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
 import { afterEach, beforeEach, it } from 'node:test';
-import { roleAbilities, type ShellBridge } from '@openartifactsai/editor-kit';
-import type { AgentStatus, CommentsCapability } from '@openartifactsai/runtime';
+import { roleAbilities, type ShellBridge } from '@openhandoff/editor-kit';
+import type { AgentStatus, CommentsCapability } from '@openhandoff/runtime';
 import { createHostComments } from '../src/comments/agent-ai-comments.ts';
 import type { CommentsUi, CommentsUiPatch, CommentsUiState, PageComments } from '../src/comments/page-comments.ts';
 import type { PageApi } from '../src/host/sheets-host.ts';

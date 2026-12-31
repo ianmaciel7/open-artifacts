@@ -6,7 +6,7 @@
  * unanswered twice, or a timer that fired much too late (this computer slept), ends it, so the caller connects again.
  */
 
-import { EVENT_SOCKET_PING, EVENT_SOCKET_PING_MS, EVENT_SOCKET_PONG } from '@openartifactsai/protocol';
+import { EVENT_SOCKET_PING, EVENT_SOCKET_PING_MS, EVENT_SOCKET_PONG } from '@openhandoff/protocol';
 
 /** The longest a handshake may take, ms. */
 const HANDSHAKE_MS = 15_000;

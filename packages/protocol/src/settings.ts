@@ -1,16 +1,16 @@
 /**
- * `~/.agents/open-artifacts/settings.json`: settings shared by every
+ * `~/.agents/open-handoff/settings.json`: settings shared by every
  * harness on this computer. Only what the person changed is saved; the
  * daemon merges the file over {@link DEFAULT_SETTINGS}.
  */
 
 import type { KeyStorage } from './key-storage.ts';
 import type { SharingSettings } from './sites.ts';
-import { OFFICIAL_MARKETPLACE, type MarketplaceSetting } from './marketplace.ts';
+import type { MarketplaceSetting } from './marketplace.ts';
 
 /**
- * Where the artifacts a session makes go when the call names no folder: `home`, under the person's Open Artifacts
- * folder ({@link OpenArtifactsSettings.homeWorkspace}), one folder per project; `workspace`, in the session's own
+ * Where the artifacts a session makes go when the call names no folder: `home`, under the person's Open Handoff
+ * folder ({@link OpenHandoffSettings.homeWorkspace}), one folder per project; `workspace`, in the session's own
  * working folder (`<workspace>/<artifactsDir>`).
  */
 export type ArtifactsLocation = 'home' | 'workspace';
@@ -22,12 +22,12 @@ export const ARTIFACTS_LOCATIONS: readonly ArtifactsLocation[] = ['home', 'works
  * A project's settings file, relative to the project's folder: the same relative path as the settings file under the
  * person's home folder, and beside the project's types (`.agents/artifact-types`).
  */
-export const PROJECT_SETTINGS_FILE = '.agents/open-artifacts/settings.json';
+export const PROJECT_SETTINGS_FILE = '.agents/open-handoff/settings.json';
 
 /**
  * The settings a project may set: in its own file ({@link PROJECT_SETTINGS_FILE}, which comes from a repository
  * anyone may have written, so only keys that cannot widen what the repository does), and in the person's own
- * {@link OpenArtifactsSettings.projects} entry for it. Every other key there is ignored.
+ * {@link OpenHandoffSettings.projects} entry for it. Every other key there is ignored.
  */
 export const PROJECT_SETTINGS_KEYS = ['artifactsLocation', 'artifactsDir'] as const;
 
@@ -37,11 +37,11 @@ export interface ProjectSettings {
   artifactsDir?: string;
 }
 
-/** Where `open-artifacts config set` writes: the person's settings file, a project's own, or the person's entry for a project. */
+/** Where `open-handoff config set` writes: the person's settings file, a project's own, or the person's entry for a project. */
 export type ConfigScope = 'user' | 'project' | 'local';
 
 /**
- * `POST /api/open-artifacts.config.set` (`open-artifacts config set | unset`): one key, set to `value` or removed
+ * `POST /api/open-handoff.config.set` (`open-handoff config set | unset`): one key, set to `value` or removed
  * (`null`). `workspace` (absolute) says which project, for the scopes `project` and `local`.
  */
 export interface ConfigSetRequest {
@@ -65,7 +65,7 @@ export interface ConfigSetResponse {
 }
 
 /**
- * `open-artifacts config list`: each setting config knows, with its value in effect and who set it: the person for
+ * `open-handoff config list`: each setting config knows, with its value in effect and who set it: the person for
  * this project (`local`), the project's file (`project`), the person (`user`), the environment, the session's
  * harness profile (`harness`), or nobody (`default`).
  */
@@ -101,7 +101,7 @@ export function agentAccessOf(value: unknown): AgentAccess {
   return value === 'sharing' || value === 'full' ? value : 'protected';
 }
 
-/** The languages Open Artifacts' own pages have words for: the ones a person may choose over their browser's. */
+/** The languages Open Handoff' own pages have words for: the ones a person may choose over their browser's. */
 export const UI_LANGUAGES = ['en', 'zh-CN', 'pt-BR', 'ko'] as const;
 export type UiLanguage = (typeof UI_LANGUAGES)[number];
 
@@ -110,12 +110,12 @@ export function uiLanguageOf(value: unknown): UiLanguage | undefined {
 }
 
 /** Settings. */
-export interface OpenArtifactsSettings {
+export interface OpenHandoffSettings {
   /** Where types are looked for. `~` is expanded. */
   typeRoots: { user: string; project: string; extra: string[] };
   /**
-   * The marketplaces whose entries the gallery lists (`open-artifacts marketplace add | remove`), by name
-   * (`marketplace.ts`). The official one is here by default and can be removed. Nothing is updated by itself: an
+   * The marketplaces whose entries the gallery lists (`open-handoff marketplace add | remove`), by name
+   * (`marketplace.ts`). No marketplace is required. Nothing is updated by itself: an
    * installed type changes only when the person updates it.
    */
   marketplaces: Record<string, MarketplaceSetting>;
@@ -142,7 +142,7 @@ export interface OpenArtifactsSettings {
    */
   artifactsLocation?: ArtifactsLocation;
   /**
-   * The person's Open Artifacts folder: the workspace of artifacts made without a session (the home page, under
+   * The person's Open Handoff folder: the workspace of artifacts made without a session (the home page, under
    * `<homeWorkspace>/<artifactsDir>`), and where each project's artifacts go when their location is `home`
    * (`<homeWorkspace>/<project>/<slug>`).
    */
@@ -155,7 +155,7 @@ export interface OpenArtifactsSettings {
   projects?: Record<string, ProjectSettings>;
   /** Project folders whose `.agents/artifact-types` may run code. */
   trustedProjects: string[];
-  /** Type ids whose `openArtifacts.offer` goes into the agent prompt: the agent may offer them unasked. */
+  /** Type ids whose `openHandoff.offer` goes into the agent prompt: the agent may offer them unasked. */
   offers: string[];
   /**
    * Per cloud remote (by its name in `remotes.json`): `agentMayPublish` lets the agent's `Artifact {action: "share",
@@ -169,7 +169,7 @@ export interface OpenArtifactsSettings {
    */
   cloud?: CloudSettings;
   /**
-   * The person's "open agents' artifacts in the app" (Open Artifacts Desktop's settings, `desktop.settings`): a page an
+   * The person's "open agents' artifacts in the app" (Open Handoff Desktop's settings, `desktop.settings`): a page an
    * agent opens that would go to this computer's browser goes to the app instead. Off when unset.
    */
   openInDesktop?: boolean;
@@ -185,11 +185,11 @@ export interface OpenArtifactsSettings {
   statistics?: boolean;
   /**
    * Where the keys of model sources, media sources and send targets are kept (`key-storage.ts`). Unset: this computer's
-   * key store in the person's own home, the file in any other (a test's, an app's that carries Open Artifacts).
+   * key store in the person's own home, the file in any other (a test's, an app's that carries Open Handoff).
    */
   keyStorage?: KeyStorage;
   /**
-   * Whether templates instruct agents to include a concise template attribution line (naming Open Artifacts, the
+   * Whether templates instruct agents to include a concise template attribution line (naming Open Handoff, the
    * template used, and their open-source repository links) inside the artifact's metadata block or credit line.
    * Unset (and `true`): on. `false`: off across all templates.
    */
@@ -209,7 +209,7 @@ export interface OpenArtifactsSettings {
   /**
    * Agents in Orca's terminals and chats on this computer (the Orca app, a Remote Orca Server):
    * the daemon wakes an idle one by a line typed into its terminal or sent to its chat (`orca-wake.ts`). In an agent session
-   * `open-artifacts config set orca.<key>` requires full access.
+   * `open-handoff config set orca.<key>` requires full access.
    */
   orca?: OrcaSettings;
 }
@@ -225,7 +225,7 @@ export type OrcaWakeMode = 'auto' | 'on' | 'off';
 /** The values of {@link OrcaWakeMode}. */
 export const ORCA_WAKE_MODES: readonly OrcaWakeMode[] = ['auto', 'on', 'off'];
 
-/** {@link OpenArtifactsSettings.orca}. */
+/** {@link OpenHandoffSettings.orca}. */
 export interface OrcaSettings {
   /**
    * Whether the daemon types a line into the Orca terminal of an idle agent that has messages from a page waiting, or
@@ -233,13 +233,13 @@ export interface OrcaSettings {
    */
   wakeIdleAgents?: OrcaWakeMode;
   /**
-   * The line for agents whose Open Artifacts hooks hand them the messages: one line of printable text, at most
+   * The line for agents whose Open Handoff hooks hand them the messages: one line of printable text, at most
    * 200 characters; anything else, or unset, is the default line. A line the person set in the Orca plugin goes first.
    */
   wakeLine?: string;
 }
 
-/** {@link OpenArtifactsSettings.share}. */
+/** {@link OpenHandoffSettings.share}. */
 export interface ShareSettings {
   /**
    * The share service's API origin (`DEFAULT_SHARE_ENDPOINT` when unset): `https`, or plain `http` only for this
@@ -253,10 +253,10 @@ export interface ShareSettings {
   enabled?: boolean;
 }
 
-/** {@link OpenArtifactsSettings.cloud}. */
+/** {@link OpenHandoffSettings.cloud}. */
 export interface CloudSettings {
   /**
-   * The remote (its name in `remotes.json`) used when none is named: `open-artifacts publish <id>`, the Share panel's
+   * The remote (its name in `remotes.json`) used when none is named: `open-handoff publish <id>`, the Share panel's
    * Publish and automatic publishing. Unset: the only remote, when there is exactly one. The first remote added
    * becomes it.
    */
@@ -264,7 +264,7 @@ export interface CloudSettings {
   /**
    * `manual` (the default): only what a person publishes goes to the cloud. `auto`: every artifact created from then on
    * (by an agent, the home page or adopt) is published to the default remote by itself, in the background; artifacts
-   * made before, and any the person unpublished, are left alone. Preset by `OPEN_ARTIFACTS_PUBLISH` or `preset.json`
+   * made before, and any the person unpublished, are left alone. Preset by `OPEN_HANDOFF_PUBLISH` or `preset.json`
    * when the file does not set it.
    */
   publish?: CloudPublishMode;
@@ -287,18 +287,16 @@ export const DEFAULT_DATA_REFRESH_MINUTES = 360;
 export type CloudPublishMode = 'manual' | 'auto';
 
 /** Defaults. */
-export const DEFAULT_SETTINGS: OpenArtifactsSettings = {
+export const DEFAULT_SETTINGS: OpenHandoffSettings = {
   typeRoots: { user: '~/.agents/artifact-types', project: '.agents/artifact-types', extra: [] },
-  marketplaces: {
-    [OFFICIAL_MARKETPLACE.name]: { source: OFFICIAL_MARKETPLACE.source },
-  },
+  marketplaces: {},
   allowedMarketplaces: null,
   disabledTypes: [],
   flags: {},
   wake: { fallback: 'ask' },
   serverPort: 4800,
   artifactsDir: 'artifacts',
-  homeWorkspace: '~/OpenArtifacts',
+  homeWorkspace: '~/OpenHandoff',
   trustedProjects: [],
   offers: [],
 };

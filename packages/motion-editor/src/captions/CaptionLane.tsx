@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState, type ReactElement } from 'react';
-import { announce } from '@openartifactsai/editor-kit';
-import { cn } from '@openartifactsai/ui';
+import { announce } from '@openhandoff/editor-kit';
+import { cn } from '@openhandoff/ui';
 import { goTo } from '../engine/actions.ts';
 import { useFilm } from '../stores/film.ts';
 import { usePlayback } from '../stores/playback.ts';

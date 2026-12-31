@@ -1,9 +1,9 @@
 /**
- * `open-artifacts://` links and what a start asks to open.
+ * `open-handoff://` links and what a start asks to open.
  *
- * The app takes two links. `open-artifacts://artifact/<id>`, with an id `idArg` accepts (`library.ts`), and the same
- * link of before the rename, `open-artifact://artifact/<id>` (`LEGACY_SCHEME`, `legacy.ts`: links people wrote down
- * then), open an artifact. `open-artifacts://install?entry=<slug>@<marketplace>` (this scheme only: it came after the
+ * The app takes two links. `open-handoff://artifact/<id>`, with an id `idArg` accepts (`library.ts`), and the same
+ * link of before the rename, `open-handoff://artifact/<id>` (`LEGACY_SCHEME`, `legacy.ts`: links people wrote down
+ * then), open an artifact. `open-handoff://install?entry=<slug>@<marketplace>` (this scheme only: it came after the
  * rename) opens that gallery entry's details, where Install waits for the person's click: a link never
  * installs anything. Any other form (another host, a path or query after the id, a Shell address, a type link) is
  * refused: the caller logs it and does nothing. Links come from three places: a start's arguments, macOS's `open-url` event (which may come
@@ -14,20 +14,19 @@
  *
  * Pure functions: the tests check them without Electron.
  */
-import { entryKey, parseEntryKey } from '@openartifactsai/protocol';
-import { LEGACY_SCHEME } from './legacy.ts';
+import { entryKey, parseEntryKey } from '@openhandoff/protocol';
 import { idArg } from './library.ts';
 
 /** The scheme. */
-export const SCHEME = 'open-artifacts';
+export const SCHEME = 'open-handoff';
 /** The schemes taken: this one, and the one of before the rename. */
-export const SCHEMES = [SCHEME, LEGACY_SCHEME] as const;
+export const SCHEMES = [SCHEME] as const;
 /** An artifact's link of one of {@link SCHEMES}: group 1 is the id as written. */
 export const ARTIFACT_LINK = new RegExp(`^(?:${SCHEMES.join('|')}):\\/\\/artifact\\/([^/?#\\s]+)$`, 'i');
 /** The longest link looked at. */
 const LINK_MAX = 300;
 
-/** The artifact id of `open-artifacts://artifact/<id>` (or `open-artifact://artifact/<id>`), or null for anything else. */
+/** The artifact id of `open-handoff://artifact/<id>` (or `open-handoff://artifact/<id>`), or null for anything else. */
 export function linkedArtifact(url: unknown) {
   if (typeof url !== 'string' || url.length > LINK_MAX) return null;
   const match = ARTIFACT_LINK.exec(url);
@@ -42,7 +41,7 @@ export function linkedArtifact(url: unknown) {
 /** A gallery entry's install link: group 1 is the entry as written (`<slug>@<marketplace>`, maybe percent-encoded). */
 export const INSTALL_LINK = new RegExp(`^${SCHEME}:\\/\\/install\\/?\\?entry=([^&#\\s]+)$`, 'i');
 
-/** The gallery entry (`<slug>@<marketplace>`) of `open-artifacts://install?entry=<slug>@<marketplace>`, or null for anything else. */
+/** The gallery entry (`<slug>@<marketplace>`) of `open-handoff://install?entry=<slug>@<marketplace>`, or null for anything else. */
 export function linkedEntry(url: unknown) {
   if (typeof url !== 'string' || url.length > LINK_MAX) return null;
   const match = INSTALL_LINK.exec(url);
@@ -70,7 +69,7 @@ export const isLink = (value: unknown) => typeof value === 'string' && SCHEMES.s
 
 /**
  * What a start's arguments ask to open, in order: each `--open <ref>` (an id, a link, a Shell address; a link is
- * checked as `linkOf` checks it) and each bare `open-artifacts:` (or `open-artifact:`) argument. `installs`: the gallery
+ * checked as `linkOf` checks it) and each bare `open-handoff:` (or `open-handoff:`) argument. `installs`: the gallery
  * entries install links ask for. `refused`: the links that are not of an accepted form.
  */
 export function opensOf(argv: readonly string[] | undefined) {

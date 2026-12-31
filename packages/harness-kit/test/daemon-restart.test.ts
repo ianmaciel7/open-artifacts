@@ -29,17 +29,17 @@ afterEach(() => {
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
 });
 
-/** A home, and an `open-artifacts` entry that runs the fake daemon there as a process of its own (`daemon run`). */
+/** A home, and an `open-handoff` entry that runs the fake daemon there as a process of its own (`daemon run`). */
 function setup(): { home: string; bin: string; env: NodeJS.ProcessEnv } {
   const dir = mkdtempSync(join(tmpdir(), 'oa-kit-restart-'));
   dirs.push(dir);
   const home = join(dir, 'home');
   homes.push(home);
-  const bin = join(dir, 'open-artifacts.mjs');
+  const bin = join(dir, 'open-handoff.mjs');
   // An import names a file by its URL: a Windows path (`C:\…`) would be read as a URL of the scheme `c:`.
-  writeFileSync(bin, `import { startFakeDaemon } from ${JSON.stringify(pathToFileURL(TESTING).href)};\nawait startFakeDaemon({ home: process.env.OPEN_ARTIFACTS_HOME });\n`);
-  const env: NodeJS.ProcessEnv = { ...process.env, OPEN_ARTIFACTS_HOME: home };
-  delete env.OPEN_ARTIFACTS_DAEMON_BIN;
+  writeFileSync(bin, `import { startFakeDaemon } from ${JSON.stringify(pathToFileURL(TESTING).href)};\nawait startFakeDaemon({ home: process.env.OPEN_HANDOFF_HOME });\n`);
+  const env: NodeJS.ProcessEnv = { ...process.env, OPEN_HANDOFF_HOME: home };
+  delete env.OPEN_HANDOFF_DAEMON_BIN;
   return { home, bin, env };
 }
 
@@ -97,8 +97,8 @@ describe('restarting the daemon', () => {
 
       // Well past the reconnect delay, and calls that would connect: no daemon comes back.
       await new Promise((done) => setTimeout(done, 600));
-      await assert.rejects(harness.call('Artifact', { action: 'read', url: 'open-artifacts://artifact/x' }), (error: Error & { code?: string }) => error.code === 'disconnected');
-      await assert.rejects(harness.view('open-artifacts://artifact/x'), (error: Error & { code?: string }) => error.code === 'disconnected');
+      await assert.rejects(harness.call('Artifact', { action: 'read', url: 'open-handoff://artifact/x' }), (error: Error & { code?: string }) => error.code === 'disconnected');
+      await assert.rejects(harness.view('open-handoff://artifact/x'), (error: Error & { code?: string }) => error.code === 'disconnected');
       assert.ok((await harness.tools()).length > 0, "the kit's own tool definitions");
       assert.equal(await readDaemon(home), null, 'nothing started the daemon again');
       assert.deepEqual(states, ['stopped']);

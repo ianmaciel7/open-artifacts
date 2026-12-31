@@ -9,7 +9,7 @@
 import { uiText } from '../i18n/locale.ts';
 import { useEffect, useRef, type PointerEvent as ReactPointerEvent } from 'react';
 import { followCropModifiers } from '../services/crop-modifiers.ts';
-import { useStillPicture } from '@openartifactsai/editor-kit/react';
+import { useStillPicture } from '@openhandoff/editor-kit/react';
 import { svgPicture } from '../lib/note-look.ts';
 import { useDocument } from '../state/document.ts';
 import { useView } from '../state/view.ts';

@@ -6,8 +6,8 @@
  */
 
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
-import { isApplePlatform } from '@openartifactsai/editor-kit';
-import { pathKey } from '@openartifactsai/slides-core';
+import { isApplePlatform } from '@openhandoff/editor-kit';
+import { pathKey } from '@openhandoff/slides-core';
 import { insetBox, type Box } from '../lib/reveal.ts';
 import { maxStageScale, type Zoom } from '../lib/stage-zoom.ts';
 import { aboveKeyboard, isLowPage, steadyScale, zoomForEditing } from '../lib/zoom-to-edit.ts';
@@ -129,7 +129,7 @@ function textZoom(stage: () => StageView | null, area: (stage: HTMLElement) => B
     const view = stage();
     const state = useView.getState();
     const edit = state.textEdit;
-    const element = edit && view?.root.querySelector<HTMLElement>(`[data-open-artifacts-path="${pathKey(edit.path)}"]`);
+    const element = edit && view?.root.querySelector<HTMLElement>(`[data-open-handoff-path="${pathKey(edit.path)}"]`);
     if (!view || !edit || !element || own) return;
     const apple = isApplePlatform();
     const free = area(view.scroller);
@@ -193,7 +193,7 @@ function textZoom(stage: () => StageView | null, area: (stage: HTMLElement) => B
       window.addEventListener('pointerdown', (event) => {
         const { textEdit } = useView.getState();
         if (!textEdit || event.pointerType !== 'touch' || !(event.target instanceof Element)) return;
-        const path = stage()?.root.contains(event.target) && event.target.closest('[data-open-artifacts-path]')?.getAttribute('data-open-artifacts-path');
+        const path = stage()?.root.contains(event.target) && event.target.closest('[data-open-handoff-path]')?.getAttribute('data-open-handoff-path');
         if (path && path !== pathKey(textEdit.path)) tappedAnother = performance.now();
       }, { signal, capture: true });
       return () => {

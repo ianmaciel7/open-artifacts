@@ -1,6 +1,6 @@
-import { announce } from '@openartifactsai/editor-kit';
+import { announce } from '@openhandoff/editor-kit';
 import { uiText } from '../i18n/labels.ts';
-import { keepViewRatio, sameFilmView, versionFilmDocuments } from '@openartifactsai/motion-core';
+import { keepViewRatio, sameFilmView, versionFilmDocuments } from '@openhandoff/motion-core';
 import { play, seekTo, setMuted } from '../engine/actions.ts';
 import type { FilmEngine } from '../engine/film-engine.ts';
 import { filmSource, storedFilmDocuments } from '../host/live-film.ts';

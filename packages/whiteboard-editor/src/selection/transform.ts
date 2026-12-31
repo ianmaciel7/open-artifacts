@@ -70,7 +70,7 @@ import {
   type ResizePlan,
   type RoutePoint,
   detouredArrow,
-} from '@openartifactsai/whiteboard-core';
+} from '@openhandoff/whiteboard-core';
 import { create } from 'zustand';
 import { ARROW_ROUTE_MOVED_MESSAGE, addedMessage, announce, turnedMessage } from '../services/announce.ts';
 import { boardElements, editContent, selectedIds, viewerAuthor } from '../services/actions.ts';

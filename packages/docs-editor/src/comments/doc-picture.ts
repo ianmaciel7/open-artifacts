@@ -9,13 +9,13 @@
  * another site, an embedded frame) makes the picture fail, so the comment asks to try again or to post without it,
  * never a blank or a wrong picture.
  */
-import type { AnnotationBox } from '@openartifactsai/editor-kit';
+import type { AnnotationBox } from '@openhandoff/editor-kit';
 import { type ShownTab, shownTab, toSpace } from './doc-space.ts';
 
-type ExportKit = typeof import('@openartifactsai/export-kit');
+type ExportKit = typeof import('@openhandoff/export-kit');
 
 let kit: Promise<ExportKit> | null = null;
-const exportKit = (): Promise<ExportKit> => (kit ??= import('@openartifactsai/export-kit'));
+const exportKit = (): Promise<ExportKit> => (kit ??= import('@openhandoff/export-kit'));
 
 /** Web font data one picture carries at most, characters of `data:` URL. */
 const FONT_BYTES = 12 * 1024 * 1024;

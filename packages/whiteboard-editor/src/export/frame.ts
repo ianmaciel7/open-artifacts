@@ -17,7 +17,7 @@ import {
   type Box,
   type ElementMeasures,
   type ImageElement,
-} from '@openartifactsai/whiteboard-core';
+} from '@openhandoff/whiteboard-core';
 import { stickerOutlinePadding } from './look.ts';
 
 /** Margin around the board's content, board units. */

@@ -3,7 +3,7 @@
  * text it could not read (red). Fields name the edge as their visible labels do ("Start", "End").
  */
 
-import { heldAtLimitMessage, notANumberMessage } from '@openartifactsai/ui/number-entry';
+import { heldAtLimitMessage, notANumberMessage } from '@openhandoff/ui/number-entry';
 import * as words from './words.ts';
 
 export type PartEdge = 'start' | 'end';

@@ -3,7 +3,7 @@
  * `replica.ts`): the mark on a card, what a sync asked for here ended with, and how often sites are checked. No DOM and
  * no React.
  */
-import { REPLICA_EVENT, type ReplicaStatus } from '@openartifactsai/protocol';
+import { REPLICA_EVENT, type ReplicaStatus } from '@openhandoff/protocol';
 import type { Key, Translate } from './i18n.ts';
 import type { PageArtifact } from './library/routes.ts';
 

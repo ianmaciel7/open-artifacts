@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactElement, type ReactNode } from 'react';
 import { Plus, Upload } from 'lucide-react';
-import { announce } from '@openartifactsai/editor-kit';
-import { Button, ScrubNumberField, cn, isComposingKey, toast } from '@openartifactsai/ui';
+import { announce } from '@openhandoff/editor-kit';
+import { Button, ScrubNumberField, cn, isComposingKey, toast } from '@openhandoff/ui';
 import {
   MAX_CAPTION_FIELD_LENGTH,
   clipTimedCaptions,
@@ -21,7 +21,7 @@ import {
   visibleCaptionIndices,
   type CaptionCueRead,
   type SaidLine,
-} from '@openartifactsai/motion-core';
+} from '@openhandoff/motion-core';
 import { goTo, pause } from '../engine/actions.ts';
 import { usePlayback } from '../stores/playback.ts';
 import { useWorking } from '../stores/working.ts';

@@ -1,9 +1,9 @@
 import { withEditOrigin } from '../engine/edit-origin.ts';
 import { captureDrag } from '../objects/press.ts';
 import { memo, useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
-import type { VoiceoverLine } from '@openartifactsai/motion-audio';
-import { cn } from '@openartifactsai/ui';
-import { takeHushSpans } from '@openartifactsai/motion-core';
+import type { VoiceoverLine } from '@openhandoff/motion-audio';
+import { cn } from '@openhandoff/ui';
+import { takeHushSpans } from '@openhandoff/motion-core';
 import { useLaidParts, useLaidRecord } from '../laid/state.ts';
 import { useComments } from '../comments/comments.ts';
 import { pause } from '../engine/actions.ts';

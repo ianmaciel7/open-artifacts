@@ -74,16 +74,16 @@ describe('the page type', { skip: skip() }, () => {
     const tmp = tmpDir('page');
     const workspace = path.join(tmp, 'workspace');
     fs.mkdirSync(workspace, { recursive: true });
-    for (const name of ['OPEN_ARTIFACTS_EXTRA_TYPES', 'OPEN_ARTIFACTS_SHELL_DIR', 'OPEN_ARTIFACTS_HOME_DIR', 'OPEN_ARTIFACTS_REMOTE', 'OPEN_ARTIFACTS_REMOTE_TOKEN', 'OPEN_ARTIFACTS_HARNESS', 'OPEN_ARTIFACTS_SESSION']) delete process.env[name];
+    for (const name of ['OPEN_HANDOFF_EXTRA_TYPES', 'OPEN_HANDOFF_SHELL_DIR', 'OPEN_HANDOFF_HOME_DIR', 'OPEN_HANDOFF_REMOTE', 'OPEN_HANDOFF_REMOTE_TOKEN', 'OPEN_HANDOFF_HARNESS', 'OPEN_HANDOFF_SESSION']) delete process.env[name];
     Object.assign(process.env, {
-      OPEN_ARTIFACTS_HOME: path.join(tmp, 'home'),
-      OPEN_ARTIFACTS_USER_TYPES: path.join(tmp, 'types'),
-      OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmp, 'servers'),
+      OPEN_HANDOFF_HOME: path.join(tmp, 'home'),
+      OPEN_HANDOFF_USER_TYPES: path.join(tmp, 'types'),
+      OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmp, 'servers'),
     });
     const { startDaemon } = await import('../packages/daemon/src/daemon.ts');
     ctx.daemon = await startDaemon({ port: await freePort(), idleMs: 0, quiet: true, browse: null });
     ctx.caller = { harness: 'dsh', session: 'e2e-page', workspace };
-    const made = await tool({ action: 'publish', type_url: 'open-artifacts://type/page', title: 'Untitled page', capabilities: { db: true, network: true }, open: 'never' });
+    const made = await tool({ action: 'publish', type_url: 'open-handoff://type/page', title: 'Untitled page', capabilities: { db: true, network: true }, open: 'never' });
     assert.deepEqual(made.capabilities, { db: true, network: true });
     ctx.url = made.url;
     ctx.root = made.root;
@@ -99,7 +99,7 @@ describe('the page type', { skip: skip() }, () => {
 
   it('shows a neutral empty state before index.html exists', T, async () => {
     assert.equal(fs.existsSync(path.join(ctx.root, 'index.html')), false);
-    ctx.page = await ctx.browser.load(`${ctx.daemon.origin}/a/${ctx.id}`, { ready: `${IN_PAGE} && !!document.querySelector('[data-open-artifacts-empty]')`, ignore: [/favicon\.ico/] });
+    ctx.page = await ctx.browser.load(`${ctx.daemon.origin}/a/${ctx.id}`, { ready: `${IN_PAGE} && !!document.querySelector('[data-open-handoff-empty]')`, ignore: [/favicon\.ico/] });
     assert.deepEqual(ctx.page.problems, []);
     assert.match(String(await inPage('document.body.innerText')), /empty for now/);
   });
@@ -108,7 +108,7 @@ describe('the page type', { skip: skip() }, () => {
     await tool({ action: 'publish', url: ctx.url, files: { 'index.html': fs.readFileSync(FIXTURE, 'utf8') } });
     assert.ok(await ctx.page.waitFor(`${IN_PAGE} && document.getElementById('status')?.textContent === 'voted'`, 20000), `the page did not vote: ${await inPage("document.getElementById('status')?.textContent")}`);
     assert.equal(await inPage("document.querySelector('h1').textContent"), 'Lunch vote');
-    assert.equal(await inPage('claude === window.openArtifacts && window.claude === window.openArtifacts'), true, 'the page\'s own top-level const claude ran');
+    assert.equal(await inPage('claude === window.openHandoff && window.claude === window.openHandoff'), true, 'the page\'s own top-level const claude ran');
     assert.ok(await ctx.page.waitFor(`${IN_PAGE} && document.querySelector('[data-vote="first"]')?.textContent === 'noodles'`, 10000), 'the snapshot did not render the vote');
     const file = path.join(ctx.root, 'db', 'votes', 'first.json');
     assert.deepEqual(JSON.parse(fs.readFileSync(file, 'utf8')), { choice: 'noodles', at: 1 });
@@ -117,8 +117,8 @@ describe('the page type', { skip: skip() }, () => {
 
   it('reads immutable snapshots and the external origins granted to this page', T, async () => {
     const result = await inPage(`(async () => {
-      const db = await window.openArtifacts.use('db');
-      const network = await window.openArtifacts.use('network');
+      const db = await window.openHandoff.use('db');
+      const network = await window.openHandoff.use('network');
       const votes = await db.collection('votes').get();
       const origins = await network.origins();
       origins.push('https://discard.example');
@@ -156,14 +156,14 @@ describe('the page type', { skip: skip() }, () => {
     const after = await tool({ action: 'call', url: ctx.url, name: 'info' });
     assert.ok(!after.info.files.some(f => f.path.startsWith('_agent')), JSON.stringify(after.info.files));
     // A built-in type's snapshot (the type server's) still draws.
-    const design = await tool({ action: 'publish', type_url: 'open-artifacts://type/design', title: 'Snapshot check', open: 'never' });
+    const design = await tool({ action: 'publish', type_url: 'open-handoff://type/design', title: 'Snapshot check', open: 'never' });
     const builtIn = await tool({ action: 'call', url: design.url, name: 'snapshot', args: { width: 640, height: 480 } });
     assert.ok(fs.existsSync(builtIn.image), JSON.stringify(builtIn));
     assert.deepEqual([readPng(fs.readFileSync(builtIn.image)).width, builtIn.height], [640, 480]);
   });
 
   it('snapshot: names a picture that did not load, lists the tabs, and a click on one shows it in the next picture', T, async () => {
-    const made = await tool({ action: 'publish', type_url: 'open-artifacts://type/page', title: 'Plans', open: 'never' });
+    const made = await tool({ action: 'publish', type_url: 'open-handoff://type/page', title: 'Plans', open: 'never' });
     await tool({ action: 'publish', url: made.url, files: { 'index.html': TABS_PAGE } });
     const snap = await tool({ action: 'call', url: made.url, name: 'snapshot', args: { width: 600, height: 400, clicks: ['role=tab[name="Yearly"]'] } });
     assert.ok(snap.problems.includes('failed to load: image images/missing-hero.png (404 Not Found)'), snap.problems.join('\n'));
@@ -182,7 +182,7 @@ describe('the page type', { skip: skip() }, () => {
   it('room: a view is connected and sees who has the page open from the start, after a reload too', T, async () => {
     const out = await tool({ action: 'publish', url: ctx.url, capabilities: { db: true, network: true, room: true } });
     assert.deepEqual(out.capabilities, { db: true, network: true, room: true });
-    const state = `window.openArtifacts.use('room').then(r => r && { connected: r.connected(), peers: r.peers().length, me: r.peers().filter(p => p.isMe).length })`;
+    const state = `window.openHandoff.use('room').then(r => r && { connected: r.connected(), peers: r.peers().length, me: r.peers().filter(p => p.isMe).length })`;
     // The capability change reloads the open view: its shell's stream stays up, so no new hello comes.
     let seen;
     for (let i = 0; i < 100 && seen?.connected !== true; i++) {
@@ -194,7 +194,7 @@ describe('the page type', { skip: skip() }, () => {
     try {
       const inSecond = async expression => (await second.evaluateAll(`${IN_PAGE} ? (${expression}) : undefined`).catch(() => [])).find(v => v !== undefined);
       assert.deepEqual(await inSecond(state), { connected: true, peers: 2, me: 1 }, 'a second view, as it opens');
-      assert.ok(await ctx.page.waitFor(`${IN_PAGE} && window.openArtifacts.room?.peers().length === 2`, 10000), 'the first view sees the second');
+      assert.ok(await ctx.page.waitFor(`${IN_PAGE} && window.openHandoff.room?.peers().length === 2`, 10000), 'the first view sees the second');
     } finally {
       await second.close();
     }
@@ -202,7 +202,7 @@ describe('the page type', { skip: skip() }, () => {
 
   /** A long read of its own, under a header that stays put: the page artifact's address. */
   const longRead = async () => {
-    const made = await tool({ action: 'publish', type_url: 'open-artifacts://type/page', title: 'Long read', open: 'never' });
+    const made = await tool({ action: 'publish', type_url: 'open-handoff://type/page', title: 'Long read', open: 'never' });
     const sections = Array.from({ length: 40 }, (_, i) => `<h2 id="s${i + 1}">Section ${i + 1}</h2><p>${'Words of a long explainer. '.repeat(14)}</p>`).join('');
     await tool({ action: 'publish', url: made.url, files: { 'index.html': `<!doctype html><html><head><meta charset="utf-8"><title>Long read</title><style>body{font:16px/1.6 sans-serif;margin:40px}header{position:fixed;top:0;left:0;right:0;height:56px;background:#eee}main{margin-top:72px}</style></head><body><header>A header that stays put</header><main>${sections}</main></body></html>` } });
     return `${ctx.daemon.origin}/a/${ctx.daemon.store.require(made.url).id}`;
@@ -425,16 +425,16 @@ describe('page comment places', { skip: skip() }, () => {
     const tmp = tmpDir('page-places');
     const workspace = path.join(tmp, 'workspace');
     fs.mkdirSync(workspace, { recursive: true });
-    for (const name of ['OPEN_ARTIFACTS_EXTRA_TYPES', 'OPEN_ARTIFACTS_SHELL_DIR', 'OPEN_ARTIFACTS_HOME_DIR', 'OPEN_ARTIFACTS_REMOTE', 'OPEN_ARTIFACTS_REMOTE_TOKEN', 'OPEN_ARTIFACTS_HARNESS', 'OPEN_ARTIFACTS_SESSION']) delete process.env[name];
+    for (const name of ['OPEN_HANDOFF_EXTRA_TYPES', 'OPEN_HANDOFF_SHELL_DIR', 'OPEN_HANDOFF_HOME_DIR', 'OPEN_HANDOFF_REMOTE', 'OPEN_HANDOFF_REMOTE_TOKEN', 'OPEN_HANDOFF_HARNESS', 'OPEN_HANDOFF_SESSION']) delete process.env[name];
     Object.assign(process.env, {
-      OPEN_ARTIFACTS_HOME: path.join(tmp, 'home'),
-      OPEN_ARTIFACTS_USER_TYPES: path.join(tmp, 'types'),
-      OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmp, 'servers'),
+      OPEN_HANDOFF_HOME: path.join(tmp, 'home'),
+      OPEN_HANDOFF_USER_TYPES: path.join(tmp, 'types'),
+      OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmp, 'servers'),
     });
     const { startDaemon } = await import('../packages/daemon/src/daemon.ts');
     ctx.daemon = await startDaemon({ port: await freePort(), idleMs: 0, quiet: true, browse: null });
     ctx.caller = { harness: 'dsh', session: 'e2e-page-places', workspace };
-    const made = await call('Artifact', { action: 'publish', type_url: 'open-artifacts://type/page', title: 'Untitled page', capabilities: { comments: true }, open: 'never' });
+    const made = await call('Artifact', { action: 'publish', type_url: 'open-handoff://type/page', title: 'Untitled page', capabilities: { comments: true }, open: 'never' });
     await call('Artifact', { action: 'publish', url: made.url, files: { 'index.html': PAGE } });
     ctx.url = made.url;
     ctx.root = made.root;
@@ -664,7 +664,7 @@ describe('page comment places', { skip: skip() }, () => {
     assert.equal(face('1024').activity, undefined);
     assert.ok(b.x >= a.x + a.w, 'stacking takes the participants and badge into account');
     // What the inner shell shows is final (the reload's cover gone) before the picture.
-    assert.ok(await until(() => inShell("document.documentElement.dataset.openArtifactsShell === 'revealed' && !document.querySelector('[aria-busy=true]')"), 8000), 'the inner shell did not settle');
+    assert.ok(await until(() => inShell("document.documentElement.dataset.openHandoffShell === 'revealed' && !document.querySelector('[aria-busy=true]')"), 8000), 'the inner shell did not settle');
     await sleep(400);
     await shot('seeded-pins-light');
     await inShell(`(${deep('[data-comment-pin]')}.find(p => p.dataset.commentNumber === '128').click(), 1)`);
@@ -731,7 +731,7 @@ describe('page comment places', { skip: skip() }, () => {
   it('reports saved comments, reopens a placed draft and reveals its group without sharing private text', T, async () => {
     await setComments(true);
     const start = await inPage(`(async () => {
-      const api = await window.openArtifacts.use('comments');
+      const api = await window.openHandoff.use('comments');
       const events = { saved: [], drafts: [], reveals: [], pins: [] };
       const ctl = await api.customAnchors({
         drafts(rows) {
@@ -797,9 +797,9 @@ describe('page comment places', { skip: skip() }, () => {
       const body = document.body;
       window.scrollTo(0, 0);
       root.style.overflow = 'hidden';
-      body.style.cssText = 'height:320px;overflow:auto;padding-bottom:96px;--open-artifacts-comment-tail:96px';
+      body.style.cssText = 'height:320px;overflow:auto;padding-bottom:96px;--open-handoff-comment-tail:96px';
       body.scrollTop = 180;
-      const api = await window.openArtifacts.use('comments');
+      const api = await window.openHandoff.use('comments');
       const ctl = await api.customAnchors({});
       const anchor = ctl.domAnchor(body, new MouseEvent('click', { clientX: 630, clientY: 215 }));
       ctl.release();
@@ -817,7 +817,7 @@ describe('page comment places', { skip: skip() }, () => {
       return point && Math.abs(point[0] - 630) < 2 && Math.abs(point[1] - y) < 2;
     });
     assert.ok(await follows(215));
-    await inPage(`(document.body.style.removeProperty('--open-artifacts-comment-tail'), document.body.style.removeProperty('padding-bottom'), document.body.scrollTop += 70)`);
+    await inPage(`(document.body.style.removeProperty('--open-handoff-comment-tail'), document.body.style.removeProperty('padding-bottom'), document.body.scrollTop += 70)`);
     assert.ok(await follows(145), 'only scrolling should move the pin');
     await inPage(`(document.body.removeAttribute('style'), document.documentElement.style.removeProperty('overflow'), 1)`);
     await setComments(false);

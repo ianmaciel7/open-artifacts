@@ -7,7 +7,7 @@
 
 import { useMemo, type ReactNode } from 'react';
 import { BringToFront, EyeOff, Layers, SendToBack } from 'lucide-react';
-import { imageDrawingLook, type DrawingLayer, type ImageElement, type LayerBox } from '@openartifactsai/whiteboard-core';
+import { imageDrawingLook, type DrawingLayer, type ImageElement, type LayerBox } from '@openhandoff/whiteboard-core';
 import { drawnImageSrc, drawnPenScheme, type DrawnPen } from '../export/drawn-svg.ts';
 import { useDrawingEdits } from '../elements/DrawingEdits.tsx';
 import { layerThumbnailBox, strokePlacement } from '../lib/drawing-paint.ts';

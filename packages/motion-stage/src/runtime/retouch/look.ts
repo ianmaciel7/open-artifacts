@@ -1,4 +1,4 @@
-import { isLayerWidth } from '@openartifactsai/motion-core';
+import { isLayerWidth } from '@openhandoff/motion-core';
 import { inOwnColors } from '../snapshot/serialize.ts';
 import { PAINT, PAINT_KEYS, SHAPE, isArtWords, isPart, styleOf } from '../layers/parts.ts';
 import type { PaintKey } from '../layers/parts.ts';

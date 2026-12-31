@@ -11,7 +11,7 @@
  * latest one, and all of them go when it leaves the board.
  */
 
-import { isWetBrush, wetStrokeSeed, type ColorScheme, type WetBrush } from '@openartifactsai/whiteboard-core';
+import { isWetBrush, wetStrokeSeed, type ColorScheme, type WetBrush } from '@openhandoff/whiteboard-core';
 import { drawingLookScale } from '../lib/drawing-looks.ts';
 import { penNib } from '../lib/pen-kit.ts';
 import { wetStrokeKey, type WetStrokeFields } from '../lib/wet-strokes.ts';

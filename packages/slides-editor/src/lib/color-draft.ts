@@ -4,7 +4,7 @@
  */
 
 import { uiFormat, uiText } from '../i18n/locale.ts';
-import { rgbaToHex, toRgba, type Rgba } from '@openartifactsai/slides-core';
+import { rgbaToHex, toRgba, type Rgba } from '@openhandoff/slides-core';
 import { sameColor } from './colorspace.ts';
 
 /** One stretch of typing in a field of the picker, until the field is left. */

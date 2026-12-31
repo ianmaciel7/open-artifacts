@@ -4,12 +4,12 @@ Load this reference when modifying an existing artifact type, adding a new type,
 
 ## Built-in artifact types & storage styles
 
-Open Artifacts supports three storage architectures across its 8 editor-backed built-in types, plus the free page (`page`), the ninth:
+Open Handoff supports three storage architectures across its 8 editor-backed built-in types, plus the free page (`page`), the ninth:
 
 | Style | Types | On-disk layout | How agents write |
 | --- | --- | --- | --- |
 | **Project files (`project`)** | `slides`, `design`, `design-system` | Index JSON + content files under `<root>/project/` (e.g., `project/deck.json`, `project/canvas.json`, `project/design-system.json`) | Direct file writes under `<root>/project/` (or `Artifact publish`), plus `check` / `upload` actions. |
-| **Live document store (`db`)** | `whiteboard`, `data`, `motion` | Small JSON documents under `<root>/db/<collection>/<id>.json`, synced via `@openartifactsai/live-store` | `ArtifactData` (`get`/`list`/`query`/`set`/`update`/`delete`/`str_replace`/`batch`) or standalone `open-artifacts write-db`. |
+| **Live document store (`db`)** | `whiteboard`, `data`, `motion` | Small JSON documents under `<root>/db/<collection>/<id>.json`, synced via `@openhandoff/live-store` | `ArtifactData` (`get`/`list`/`query`/`set`/`update`/`delete`/`str_replace`/`batch`) or standalone `open-handoff write-db`. |
 | **Operational log / structured store (`sheet` / `doc`)** | `sheets`, `docs` | `sheet/sheet.json` + `sheet/edits.jsonl` (Sheets); `doc/doc.json` + character/block-ID tabs (Docs) | Structured `Artifact {action: "call", name: "read" \| "update" \| "batch" \| ...}` or standalone CLI commands; never hand-edit raw store files. |
 | **Free page** | `page` | The folder itself: `<root>/index.html` written whole by the agent, files beside it; data through the runtime capabilities it declares (`db/`, `_blobs/`, `comments.json`) | File writes (or `Artifact publish`), capabilities through `publish`'s `capabilities` argument. |
 
@@ -24,7 +24,7 @@ Shared folder conventions across all types:
 
 | File / Dir | Tracked in git? | Purpose |
 | --- | --- | --- |
-| `artifact-type.json` | Yes | Machine-readable manifest read by the daemon and hosts: `slug`, `name`, `title`, `description`, `intents`, `when`, `detect`, `titleFrom`, `entry`, `openArtifacts` (`style`, `store`, `comments`, `exports`, `uses`, `openEarly`), `media` (the kinds of generated media the type uses most, such as `["image"]`: only their order in the instructions' section on what can be generated, and Settings → Models' list of types per kind; every local type can use every kind; type and template checks warn `media_invalid` on a non-list, an unknown kind or a duplicate). |
+| `artifact-type.json` | Yes | Machine-readable manifest read by the daemon and hosts: `slug`, `name`, `title`, `description`, `intents`, `when`, `detect`, `titleFrom`, `entry`, `openHandoff` (`style`, `store`, `comments`, `exports`, `uses`, `openEarly`), `media` (the kinds of generated media the type uses most, such as `["image"]`: only their order in the instructions' section on what can be generated, and Settings → Models' list of types per kind; every local type can use every kind; type and template checks warn `media_invalid` on a non-list, an unknown kind or a duplicate). |
 | `SKILL.md` | Yes | Authoritative instructions returned to agents when creating/editing an artifact of this type. Only what every artifact of the type needs: see "What goes in `SKILL.md`" below. |
 | `reference/` | Yes | Progressive-loading format/craft/workflow docs referenced by `SKILL.md`, one file per kind of work. |
 | `scripts/` | No (gitignored) | Built output copied from `dist/server/` by `npm run build` (`cli.mjs`, `support.js`, `editors/`, `sheets.wasm`, etc.) so the type folder can run standalone. A packaged runtime has this once for all types, in `vendor/type-server/`, each file once: see "Shared page files" in [build-test-release.md](build-test-release.md). |
@@ -59,10 +59,10 @@ host reads the folder, the Cloudflare build puts each type's `reference/*.{md,js
 `reference/` is served that way — including the `page` type's references (`capabilities.md`, `capabilities.d.ts`,
 `design.md`, `diagrams.md`, `charts.md`, `from-a-page.md`).
 
-## Page types (`openArtifacts.style: "page"`)
+## Page types (`openHandoff.style: "page"`)
 
 `artifact-types/page/` has no `index.html`, no `scripts/` and no `*-core` / `*-editor` pair. Its manifest sets
-`openArtifacts.style: "page"`, which `entryOf` (`packages/daemon/src/types.ts`) resolves to frame-host (runtime `frame`).
+`openHandoff.style: "page"`, which `entryOf` (`packages/daemon/src/types.ts`) resolves to frame-host (runtime `frame`).
 frame-host then runs in page mode (`ctx.page` in `packages/server-sdk/src/frame/local.ts`, `FrameEnv.page` in `core.ts`):
 
 - The page is the artifact's own root `index.html` (an empty state while it is missing), and `index.html` is the
@@ -88,7 +88,7 @@ artifact's folder, and `artifact.publish(html)` is refused.
   `newType` (the `page` and `data` starters, `starterFiles`), `typeFromPage` (a `page` artifact's `index.html` and
   `artifact-type/`, its record's capabilities as the inline declaration), `checkType` (errors and warnings by stable
   `code`, plus `--for-share` limits `TYPE_SHARE_LIMITS`), `setTypeEnabled` (`disabledTypes`) and `setProjectTrusted`
-  (`trustedProjects`). The CLI is `open-artifacts types new | check | from | enable | disable | trust | untrust | list`;
+  (`trustedProjects`). The CLI is `open-handoff types new | check | from | enable | disable | trust | untrust | list`;
   the Library routes are `types.new`, `types.check`, `types.from`, `types.enable`, `types.disable`, `types.trust`.
 - **The declaration, statically** (`packages/protocol/src/declaration.ts`): `declarationSource` finds the block (to
   the next full-line `//` comment, or 64 KB) and `readStaticDeclaration` parses it as literal data without running it.
@@ -96,8 +96,8 @@ artifact's folder, and `artifact.publish(html)` is refused.
   only `var`; `types check` reports `let`/`const` (`declaration_lexical`). `packages/server-sdk/test/declaration-parity.test.ts`
   keeps the two in step.
 - `manifest.uid` names a type apart from others of the same id (`types new` and `types from` write one).
-- The guides for agents are `skills/open-artifacts/reference/new-template.md` (`/open-artifacts new-template`: a
-  template from the person's sentence) and `skills/open-artifacts/reference/new-type.md` (`/open-artifacts new-type`;
+- The guides for agents are `skills/open-handoff/reference/new-template.md` (`/open-handoff new-template`: a
+  template from the person's sentence) and `skills/open-handoff/reference/new-type.md` (`/open-handoff new-type`;
   templates' reference in its section 11), both in the `NEW_TYPE_TEXT` sections of `packages/protocol/src/skill.ts`;
   `new-template` and `new-type` are reserved ids (`RESERVED_TYPE_IDS`), and quickstart for one answers with the guide's
   path and published address (`AUTHORING_GUIDE_URL`). People's guides: `docs/templates.md` and `docs/custom-types.md`.
@@ -116,14 +116,14 @@ not read, and `openPage` refuses a template (`type_not_runnable`), since its art
   design-system and page, never over an existing file; a docs starter (one `.md`) goes through the docs type's
   `create` action after `openPage`. `instructions` = the base type's + `templateSection` (`# Template: <name>`, the
   notice and `TEMPLATE_INSTRUCTION_LIMIT` for an untrusted root, language guidance, `templateAttributionLine` with
-  `OPEN_ARTIFACTS_REPO_URL` and the template's resolved `templateRepoUrl`, then the `SKILL.md` body); `adopt` and `read` give it
+  `OPEN_HANDOFF_REPO_URL` and the template's resolved `templateRepoUrl`, then the `SKILL.md` body); `adopt` and `read` give it
   again via `laterTemplateText`, or `missingTemplateLine` when no template of that uid is here; `ArtifactComments read`
   (what a woken session reads first) adds `template_note`.
 - **A page, design or design system from an untrusted template** (`SCRIPTED_BASES` in `templates.ts`: the bases whose
   files hold scripts) gets `ArtifactRecord.restricted` (`templateRestriction`: the template's
-  `openArtifacts.network` and capability names) and the template's `openArtifacts.capabilities` as its own. frame-host
+  `openHandoff.network` and capability names) and the template's `openHandoff.capabilities` as its own. frame-host
   asks the Type API (`TypeApiArtifact.restricted`) at each mount and runs it with `installedTypeCsp`, the restricted
-  sandbox and `FrameEnv.capabilityLimit`. `artifacts.unrestrict` (CLI `open-artifacts unrestrict`) clears it and reopens
+  sandbox and `FrameEnv.capabilityLimit`. `artifacts.unrestrict` (CLI `open-handoff unrestrict`) clears it and reopens
   the page. The owner or an agent with full access can do this. A request from another web origin is refused.
 - **Authoring** (`packages/daemon/src/template-authoring.ts`): `newTemplate` (`types new --base`), `templateFromArtifact`
   (`types from --as-template`; a doc's starter is its Markdown export, `docMarkdown` in the daemon) and
@@ -150,7 +150,7 @@ Types declaring `"uses": ["design-system"]` in `artifact-type.json` (`slides`, `
 ## Checklist for adding a new artifact type
 
 1. **Core & Editor packages**:
-   - Create `packages/<type>-core` (schema, validation, checks, pure logic testable in `node --test`) and `packages/<type>-editor` (Vite + React editor adopting `@openartifactsai/ui` and `@openartifactsai/editor-kit`).
+   - Create `packages/<type>-core` (schema, validation, checks, pure logic testable in `node --test`) and `packages/<type>-editor` (Vite + React editor adopting `@openhandoff/ui` and `@openhandoff/editor-kit`).
 2. **Server & Build integration**:
    - Register the type in `packages/type-server` (server routes, actions, scaffold, check/export handlers).
    - Add `<type>: 'packages/<type>-editor'` to `EDITORS` in `scripts/build.mjs`.
@@ -161,6 +161,6 @@ Types declaring `"uses": ["design-system"]` in `artifact-type.json` (`slides`, `
    - Add unit tests in `packages/<type>-core/test/` and `packages/<type>-editor/test/`.
    - Add an E2E suite `e2e/<type>.test.mjs` and test fixture in `test-artifacts/<type>/`.
 5. **Documentation sync (mandatory)**:
-   - Update `skills/open-artifacts/SKILL.md`.
+   - Update `skills/open-handoff/SKILL.md`.
    - Add `docs/types/<type>.md` and `docs/types/<type>.zh-CN.md`.
    - Update `docs/artifact-types.md` & `.zh-CN.md`, `docs/README.md` & `.zh-CN.md`, `README.md` & `README.zh-CN.md`, `plugins/README.md`, and this file.

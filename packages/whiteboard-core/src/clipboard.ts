@@ -13,7 +13,7 @@
  * artifacts get the structured data back.
  */
 
-import { ARTIFACT_ID } from '@openartifactsai/protocol';
+import { ARTIFACT_ID } from '@openhandoff/protocol';
 import { parseBoardContent } from './normalize.ts';
 import { orderCopyForReading } from './reading-order.ts';
 import { HEX_COLOR_PATTERN, arrowEndIds, omitAuthorshipFields, type BoardElement, type ElementId, type TableElement } from './schema.ts';
@@ -42,10 +42,10 @@ export const ARTIFACT_CLIPBOARD_ATTRIBUTE = 'data-appifact-object';
 const CLIPBOARD_PREFIX = ARTIFACT_CLIPBOARD_ATTRIBUTE.slice(0, -'object'.length);
 
 /**
- * Finds the payload attribute in clipboard HTML; group 1 is the base64 payload. `data-open-artifact-object` is the
+ * Finds the payload attribute in clipboard HTML; group 1 is the base64 payload. `data-open-handoff-object` is the
  * name a copy from before the rename carries (it also carries `data-appifact-object`, first).
  */
-export const ARTIFACT_CLIPBOARD_PATTERN = /\bdata-(?:open-artifacts?|appifact)-object="([A-Za-z0-9+/=]+)"/;
+export const ARTIFACT_CLIPBOARD_PATTERN = /\bdata-(?:open-handoff|appifact)-object="([A-Za-z0-9+/=]+)"/;
 
 /** The version marker inside every payload (bumped on incompatible changes). */
 export const ARTIFACT_CLIPBOARD_VERSION = 1;
@@ -59,9 +59,7 @@ export interface ClipboardPayload<T = unknown> {
 
 /** The JSON stored in the payload attribute. */
 interface StoredClipboardPayload {
-  openArtifacts?: typeof ARTIFACT_CLIPBOARD_VERSION;
-  /** The version marker of a copy from before the rename (beside `appifact`). */
-  openArtifact?: typeof ARTIFACT_CLIPBOARD_VERSION;
+  openHandoff?: typeof ARTIFACT_CLIPBOARD_VERSION;
   appifact?: typeof ARTIFACT_CLIPBOARD_VERSION;
   kind: string;
   data: unknown;
@@ -112,10 +110,10 @@ export function artifactClipboardHtml(payload: ClipboardPayload, text: string, h
 
 /** The attributes that carry a payload on an element of clipboard HTML (the copy's `<span>`, or a picture of it). */
 export function artifactClipboardAttributes(payload: ClipboardPayload): string {
-  const stored: StoredClipboardPayload = { appifact: ARTIFACT_CLIPBOARD_VERSION, openArtifacts: ARTIFACT_CLIPBOARD_VERSION, kind: payload.kind, data: payload.data };
+  const stored: StoredClipboardPayload = { appifact: ARTIFACT_CLIPBOARD_VERSION, openHandoff: ARTIFACT_CLIPBOARD_VERSION, kind: payload.kind, data: payload.data };
   if (payload.from !== undefined) stored.from = payload.from;
   const encoded = encodeClipboardUtf8(JSON.stringify(stored));
-  return `${ARTIFACT_CLIPBOARD_ATTRIBUTE}="${encoded}" data-open-artifacts-object="${encoded}"`;
+  return `${ARTIFACT_CLIPBOARD_ATTRIBUTE}="${encoded}" data-open-handoff-object="${encoded}"`;
 }
 
 /** The payload inside clipboard HTML, or `undefined` when it carries none (or a broken one). */
@@ -128,7 +126,7 @@ export function parseArtifactClipboardHtml(html: string): ClipboardPayload | und
     const value: unknown = JSON.parse(json);
     if (typeof value !== 'object' || value === null) return undefined;
     const record = value as Partial<StoredClipboardPayload>;
-    if ((record.appifact ?? record.openArtifacts ?? record.openArtifact) !== ARTIFACT_CLIPBOARD_VERSION || typeof record.kind !== 'string' || !Object.hasOwn(record, 'data')) return undefined;
+    if ((record.appifact ?? record.openHandoff) !== ARTIFACT_CLIPBOARD_VERSION || typeof record.kind !== 'string' || !Object.hasOwn(record, 'data')) return undefined;
     return { kind: record.kind, data: record.data, ...(typeof record.from === 'string' && ARTIFACT_ID.test(record.from) ? { from: record.from } : {}) };
   } catch {
     return undefined;
@@ -169,7 +167,7 @@ export function clipboardTextIsFileNames(files: readonly { name: string }[], tex
 
 /** Whether clipboard HTML was written by an open artifact (a board, a text field, another artifact). */
 export function ownClipboardHtml(html: string): boolean {
-  return html.includes(CLIPBOARD_PREFIX) || html.includes('data-open-artifacts-');
+  return html.includes(CLIPBOARD_PREFIX) || html.includes('data-open-handoff-');
 }
 
 /** Opening tags a page wraps a copied picture in. */

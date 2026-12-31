@@ -1,5 +1,5 @@
 /** Pasted and dropped words, read as typed ones are: a web address is a link, and signs around words are their look. */
-import { inStartedFormula, NOT_TEXT } from '@openartifactsai/docs-core';
+import { inStartedFormula, NOT_TEXT } from '@openhandoff/docs-core';
 import type { Slice } from 'prosemirror-model';
 import { type EditorState, Plugin } from 'prosemirror-state';
 import type { EditorView } from 'prosemirror-view';

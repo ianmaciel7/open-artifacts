@@ -6,7 +6,7 @@
 import {
   arrowEndIds, capitalizeFirstLetter, estimateTextBlockSize, fillTone, FILL_TONES, plainTextOfMarkup,
   TEXT_LINE_HEIGHT, textStyleForSize, type BoardElement, type FillColor, type ShapeElement, type TextElement,
-} from '@openartifactsai/whiteboard-core';
+} from '@openhandoff/whiteboard-core';
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { isVote } from './votes.ts';
 

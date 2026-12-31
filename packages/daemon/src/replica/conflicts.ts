@@ -7,7 +7,7 @@
 import { isUtf8 } from 'node:buffer';
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, rmdirSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { REPLICA_TEXT_BYTES, artifactUrl, type ArtifactRecord, type ConflictChoice, type ConflictKind, type ReplicaConflict, type ReplicaSide, type ReplicaVersionText } from '@openartifactsai/protocol';
+import { REPLICA_TEXT_BYTES, artifactUrl, type ArtifactRecord, type ConflictChoice, type ConflictKind, type ReplicaConflict, type ReplicaSide, type ReplicaVersionText } from '@openhandoff/protocol';
 import { inside, writeFileAtomic } from '../paths.ts';
 import { FileParts, SHEET_LOG, fileOf, partOf } from './parts.ts';
 import { whenFree, type KeptConflict } from './store.ts';
@@ -224,13 +224,13 @@ export const joinByHand = (conflicts: readonly ReplicaConflict[]): string => {
 
 const bothChanged = (id: string): string => `(${artifactUrl(id)}) was changed both on this computer and on `;
 /** Whether a message is a {@link conflictNote} of this artifact. */
-export const isConflictNote = (text: string, id: string): boolean => text.startsWith('[Open Artifacts] ') && text.includes(bothChanged(id));
+export const isConflictNote = (text: string, id: string): boolean => text.startsWith('[Open Handoff] ') && text.includes(bothChanged(id));
 
 /** What the session is told of new conflicts. */
 export function conflictNote(record: ArtifactRecord, host: string, conflicts: readonly ReplicaConflict[]): string {
   const what = conflictNames(conflicts, (c) => `${c.path}${c.label ? ` ("${c.label}")` : ''}${c.fields?.length ? ` [${c.fields.join(', ')}]` : ''}${c.kind === 'deleted-here' ? ', deleted here and changed there' : c.kind === 'deleted-there' ? ', changed here and deleted there' : ''}`, '; ');
   return (
-    `[Open Artifacts] "${record.title}" ${bothChanged(record.id)}${host}, in ways that cannot be joined by themselves: ${what}. ` +
+    `[Open Handoff] "${record.title}" ${bothChanged(record.id)}${host}, in ways that cannot be joined by themselves: ${what}. ` +
     `Nothing was sent and the folder is as you left it; its sync waits for an answer to each. The three versions of each file are under ${record.root}/${DIR}/<path>/ (base, local, site). ` +
     `Tell the person and ask which to keep, or join them yourself (${joinByHand(conflicts)}) and answer "mine": Artifact {action: "sync", url, answers: [{path, use: "mine" | "site" | "both"}]} (each conflict lists what it offers; the path "all" answers every one left).`
   );

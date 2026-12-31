@@ -4,9 +4,9 @@
  * or not in time, leaves them as they are.
  */
 
-import { blobToDataUrl, canvasBlob } from '@openartifactsai/export-kit';
-import { canWriteClipboard, writeClipboard } from '@openartifactsai/editor-kit';
-import { nodeAt, type ImageNode, type NodePath, type Slide } from '@openartifactsai/slides-core';
+import { blobToDataUrl, canvasBlob } from '@openhandoff/export-kit';
+import { canWriteClipboard, writeClipboard } from '@openhandoff/editor-kit';
+import { nodeAt, type ImageNode, type NodePath, type Slide } from '@openhandoff/slides-core';
 import { elementOf, measure } from '../components/stage/geometry.ts';
 import { hasPicture, holdsLetters, isSeeThrough, looksLikeFile, pictureArea, pictureScale, pictureSlide, pictureWait, shownPart, type PictureSlide } from '../lib/copied-picture.ts';
 import type { RenderOptions } from '../render/SlideView.tsx';
@@ -28,7 +28,7 @@ export interface CopiedPicture {
 const FONT_WAIT = 1000;
 const MOST_FONT_BYTES = 32 * 1024 * 1024;
 
-const isSlideLevel = (el: Element): boolean => el.matches('[data-open-artifacts-path]:not([data-open-artifacts-path*="."])');
+const isSlideLevel = (el: Element): boolean => el.matches('[data-open-handoff-path]:not([data-open-handoff-path*="."])');
 
 function cutsOff(frame: Element, box: Element): boolean {
   const [outer, inner] = [frame.getBoundingClientRect(), box.getBoundingClientRect()];
@@ -64,7 +64,7 @@ function hideOthers(el: Element, shown: readonly HTMLElement[]): void {
   for (const child of el.children) {
     if (!(child instanceof HTMLElement || child instanceof SVGElement)) continue;
     if (shown.some((one) => one === child)) {
-      if (!child.closest('.open-artifacts-build-hidden')) child.style.setProperty('visibility', 'visible', 'important');
+      if (!child.closest('.open-handoff-build-hidden')) child.style.setProperty('visibility', 'visible', 'important');
     } else if (shown.some((one) => child.contains(one))) {
       child.style.setProperty('visibility', 'hidden', 'important');
       hideOthers(child, shown);

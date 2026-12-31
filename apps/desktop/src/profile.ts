@@ -3,20 +3,20 @@ import type { ArtifactAppManifest } from './types.ts';
 /**
  * Where the app keeps things, decided before anything else runs.
  *
- * - The Open Artifacts home (the profile: the daemon, the library, the settings): `--home <dir>`, else
- *   `$OPEN_ARTIFACTS_HOME`, else `~/.agents/open-artifacts`. A run that may use the person's own home (a packaged app, a
- *   shared one) finds it with harness-kit's `resolveHome`: the home before 0.23, `~/.agents/open-artifact`, is moved
+ * - The Open Handoff home (the profile: the daemon, the library, the settings): `--home <dir>`, else
+ *   `$OPEN_HANDOFF_HOME`, else `~/.agents/open-handoff`. A run that may use the person's own home (a packaged app, a
+ *   shared one) finds it with harness-kit's `resolveHome`: the home before 0.23, `~/.agents/open-handoff`, is moved
  *   there once, or used while both exist.
- * - The daemon's port: `--port <n>`, else `$OPEN_ARTIFACTS_PORT`, else the daemon's own setting (4800, or the next free one).
+ * - The daemon's port: `--port <n>`, else `$OPEN_HANDOFF_PORT`, else the daemon's own setting (4800, or the next free one).
  * - Electron's own folders (`userData`, `sessionData`, `logs`, `crashDumps`): a packaged app run by the person,
  *   Electron's defaults; a development run, or any run in test mode (the packaged app's too), `<home>/desktop/…`, so it
  *   never writes beside the installed app and does not depend on HOME.
- * - The Open Artifacts folder new artifacts go into (`homeWorkspace`): the home's `settings.json`, else, in a guarded
- *   run, `$OPEN_ARTIFACTS_HOME_WORKSPACE` or `<home>-workspace` (passed to the daemon), else the daemon's default
- *   (`~/OpenArtifacts`). A guarded run never makes folders in the person's own one, where their agents' daemon writes.
+ * - The Open Handoff folder new artifacts go into (`homeWorkspace`): the home's `settings.json`, else, in a guarded
+ *   run, `$OPEN_HANDOFF_HOME_WORKSPACE` or `<home>-workspace` (passed to the daemon), else the daemon's default
+ *   (`~/OpenHandoff`). A guarded run never makes folders in the person's own one, where their agents' daemon writes.
  *
  * Guarded (not packaged, or in test mode: how the tests start the packaged app), two things refuse to start, before
- * the app connects to anything: the default home (`~/.agents/open-artifacts`, the person's own library), and port 4800
+ * the app connects to anything: the default home (`~/.agents/open-handoff`, the person's own library), and port 4800
  * (the person's own daemon), or no port at all (the daemon would take 4800 when it is free).
  *
  * `--shared-home` (a development run only, never a packaged app or test mode) asks for the opposite on purpose: the
@@ -28,7 +28,7 @@ import type { ArtifactAppManifest } from './types.ts';
 import { existsSync, readFileSync } from 'node:fs';
 import { homedir, userInfo } from 'node:os';
 import { basename, dirname, isAbsolute, join, normalize, resolve } from 'node:path';
-import { DEFAULT_HOME, LEGACY_HOME, envValue, legacyEnvName, resolveHome } from '@openartifactsai/harness-kit/legacy';
+import { DEFAULT_HOME, envValue, resolveHome } from '@openhandoff/harness-kit/legacy';
 
 /** The home the person's own agents use. */
 export { DEFAULT_HOME };
@@ -122,16 +122,16 @@ export function resolveProfile({
 }: ProfileOptions = {}): Profile {
   const problems: string[] = [];
   // The variables by either name: this runs before anything adopts the names from before 0.23.
-  const homeArg = argValue(argv, 'home') ?? envValue(env, 'OPEN_ARTIFACTS_HOME');
+  const homeArg = argValue(argv, 'home') ?? envValue(env, 'OPEN_HANDOFF_HOME');
   let home = expandHome(homeArg || DEFAULT_HOME, userHome);
   const defaultHome = expandHome(DEFAULT_HOME, userHome);
   // The default home under HOME, and under the account's real home folder (HOME may point elsewhere), each also by its
   // name before 0.23 (an older launcher or adapter names it).
   const userHomes = [userHome, ...(accountHome && accountHome !== userHome ? [accountHome] : [])];
-  const ownHomeUnder = (path: string) => userHomes.find((dir) => path === expandHome(DEFAULT_HOME, dir) || path === expandHome(LEGACY_HOME, dir));
+  const ownHomeUnder = (path: string) => userHomes.find((dir) => path === expandHome(DEFAULT_HOME, dir));
   const isOwnHome = (path: string) => ownHomeUnder(path) !== undefined;
 
-  const portArg = argValue(argv, 'port') ?? envValue(env, 'OPEN_ARTIFACTS_PORT');
+  const portArg = argValue(argv, 'port') ?? envValue(env, 'OPEN_HANDOFF_PORT');
   let port: number | null = null;
   if (portArg !== undefined && portArg !== '') {
     port = Number(portArg);
@@ -151,7 +151,7 @@ export function resolveProfile({
       : packaged
         ? '--shared-home is for development runs: a packaged app uses the default home already.'
         : !isOwnHome(home)
-          ? `--shared-home uses the default home (${defaultHome}): leave out --home and OPEN_ARTIFACTS_HOME.`
+          ? `--shared-home uses the default home (${defaultHome}): leave out --home and OPEN_HANDOFF_HOME.`
           : null;
   if (sharedRefusal) problems.push(sharedRefusal);
   const sharedHome = sharedAsked && !sharedRefusal;
@@ -161,14 +161,14 @@ export function resolveProfile({
   if (guarded) {
     if (isOwnHome(home))
       problems.push(
-        `This development or test run does not use the default home (${defaultHome}): pass --home <dir> or set OPEN_ARTIFACTS_HOME to a folder of its own.`,
+        `This development or test run does not use the default home (${defaultHome}): pass --home <dir> or set OPEN_HANDOFF_HOME to a folder of its own.`,
       );
     if (port === DEFAULT_PORT)
       problems.push(
-        `This development or test run does not use port ${DEFAULT_PORT}, the port of your own Open Artifacts daemon: pass --port <n> with another port.`,
+        `This development or test run does not use port ${DEFAULT_PORT}, the port of your own Open Handoff daemon: pass --port <n> with another port.`,
       );
     else if (port === null && !problems.some((line) => line.startsWith('--port')))
-      problems.push(`This development or test run needs a port of its own for its daemon: pass --port <n> (not ${DEFAULT_PORT}) or set OPEN_ARTIFACTS_PORT.`);
+      problems.push(`This development or test run needs a port of its own for its daemon: pass --port <n> (not ${DEFAULT_PORT}) or set OPEN_HANDOFF_PORT.`);
   } else {
     // The person's own home: where it is now (the home before 0.23 is moved to the new place, or used while both exist).
     const ownUnder = ownHomeUnder(home);
@@ -176,9 +176,9 @@ export function resolveProfile({
   }
 
   const appDir = guarded || sharedHome ? join(home, 'desktop') : null;
-  // The Open Artifacts folder (`homeWorkspace`, where new artifacts go) of a guarded run stays in its home too: the
-  // daemon's default, ~/OpenArtifacts, is the person's own, which their agents' daemon also writes into.
-  const workspaceEnv = envValue(env, 'OPEN_ARTIFACTS_HOME_WORKSPACE');
+  // The Open Handoff folder (`homeWorkspace`, where new artifacts go) of a guarded run stays in its home too: the
+  // daemon's default, ~/OpenHandoff, is the person's own, which their agents' daemon also writes into.
+  const workspaceEnv = envValue(env, 'OPEN_HANDOFF_HOME_WORKSPACE');
   const workspace = guarded ? (workspaceEnv ? expandHome(workspaceEnv, userHome) : `${home}-workspace`) : null;
   const debugRaw = argValue(argv, 'devtools-port') ?? env.OA_DESKTOP_DEBUG_PORT;
   const debugPort = debugRaw ? Number(debugRaw) : null;
@@ -213,8 +213,8 @@ export function resolveProfile({
     home,
     port,
     /**
-     * A guarded run: the Open Artifacts folder its daemon takes while the home's `settings.json` names none,
-     * `<home>-workspace` (or `$OPEN_ARTIFACTS_HOME_WORKSPACE`). null: the daemon's own default, `~/OpenArtifacts`.
+     * A guarded run: the Open Handoff folder its daemon takes while the home's `settings.json` names none,
+     * `<home>-workspace` (or `$OPEN_HANDOFF_HOME_WORKSPACE`). null: the daemon's own default, `~/OpenHandoff`.
      */
     workspace,
     /** Electron's folders (null: Electron's defaults, in a packaged app the person runs). */
@@ -223,7 +223,7 @@ export function resolveProfile({
       : null,
     testMode,
     debugPort: problems.length ? null : debugPort,
-    /** Artifacts to open in tabs at start (`--open <id or open-artifacts:// link>`, repeatable). */
+    /** Artifacts to open in tabs at start (`--open <id or open-handoff:// link>`, repeatable). */
     open: argValues(argv, 'open'),
     /** Test mode: `--locale en|zh` (null: the system's language). */
     locale: testMode && (testOnly.locale === 'en' || testOnly.locale === 'zh') ? testOnly.locale : null,
@@ -255,30 +255,27 @@ export type DaemonProfile = Pick<Profile, 'home' | 'port'> & Partial<Pick<Profil
 
 /**
  * The environment the daemon starts with: this app's, without what would point it elsewhere (another daemon's entry
- * or address, an agent's harness and session), plus the home, the port and (a guarded run) the Open Artifacts folder of
+ * or address, an agent's harness and session), plus the home, the port and (a guarded run) the Open Handoff folder of
  * this profile.
  */
 export function daemonEnv(env: NodeJS.ProcessEnv, profile: DaemonProfile) {
   const out = { ...env };
   for (const name of [
-    'OPEN_ARTIFACTS_DAEMON_BIN',
-    'OPEN_ARTIFACTS_DAEMON_URL',
-    'OPEN_ARTIFACTS_DAEMON_PID',
-    'OPEN_ARTIFACTS_APP_PID',
-    'OPEN_ARTIFACTS_HARNESS',
-    'OPEN_ARTIFACTS_SESSION',
+    'OPEN_HANDOFF_DAEMON_BIN',
+    'OPEN_HANDOFF_DAEMON_URL',
+    'OPEN_HANDOFF_DAEMON_PID',
+    'OPEN_HANDOFF_APP_PID',
+    'OPEN_HANDOFF_HARNESS',
+    'OPEN_HANDOFF_SESSION',
     'ELECTRON_RUN_AS_NODE',
     'OA_DESKTOP_TEST',
     'OA_DESKTOP_DEBUG_PORT',
   ]) {
     delete out[name];
-    // Its name before 0.23 too, which the daemon would otherwise take for the new one.
-    const legacy = legacyEnvName(name);
-    if (legacy) delete out[legacy];
   }
-  out.OPEN_ARTIFACTS_HOME = profile.home;
-  if (profile.port) out.OPEN_ARTIFACTS_PORT = String(profile.port);
-  if (profile.workspace) out.OPEN_ARTIFACTS_HOME_WORKSPACE = profile.workspace;
+  out.OPEN_HANDOFF_HOME = profile.home;
+  if (profile.port) out.OPEN_HANDOFF_PORT = String(profile.port);
+  if (profile.workspace) out.OPEN_HANDOFF_HOME_WORKSPACE = profile.workspace;
   return out;
 }
 
@@ -343,7 +340,7 @@ export function checkArtifactApp(
     problems.push(`${ARTIFACT_APP_FILE}: artifactId is missing or not an artifact id.`);
   if (typeof raw.home !== 'string' || !isAbsolute(raw.home) || normalize(raw.home) !== raw.home || raw.home.includes('\0'))
     problems.push(`${ARTIFACT_APP_FILE}: home is missing or not an absolute folder.`);
-  else if (!exists(raw.home)) problems.push(`The Open Artifacts home of this app is not there: ${raw.home}`);
+  else if (!exists(raw.home)) problems.push(`The Open Handoff home of this app is not there: ${raw.home}`);
   if (typeof raw.templateVersion !== 'string' || !raw.templateVersion) problems.push(`${ARTIFACT_APP_FILE}: templateVersion is missing.`);
   if (problems.length) return { manifest: null, problems };
   return {
@@ -370,8 +367,8 @@ function withoutArg(argv: readonly string[], name: string) {
 
 /**
  * The profile of a single-artifact app's run (see {@link resolveProfile}): the same switches and the same guards, but
- * the home is the one its own `artifact-app.json` names, never `--home`, never `$OPEN_ARTIFACTS_HOME` (or its name
- * before 0.23, `$OPEN_ARTIFACT_HOME`), never the default (`ignoredHome` says what was given and not used). A file that
+ * the home is the one its own `artifact-app.json` names, never `--home`, never `$OPEN_HANDOFF_HOME` (or its name
+ * before 0.23, `$OPEN_HANDOFF_HOME`), never the default (`ignoredHome` says what was given and not used). A file that
  * names the person's own home, by its name before 0.23 too (an app installed then), gets it where it is now. Electron's folders are this app's own,
  * `<home>/desktop/apps/<installId>/`, in every run (the person's too): Electron's single-instance lock is on that
  * folder, so the app never meets the desktop app's lock (which would make it a second desktop app) or another
@@ -386,9 +383,9 @@ export function resolveArtifactAppProfile({
   accountHome = accountHomeDir(),
   findHome = findOwnHome,
 }: ProfileOptions & { manifest: ArtifactAppManifest }) {
-  const ignoredHome = argValue(argv, 'home') ?? envValue(env, 'OPEN_ARTIFACTS_HOME') ?? null;
+  const ignoredHome = argValue(argv, 'home') ?? envValue(env, 'OPEN_HANDOFF_HOME') ?? null;
   const ownEnv = { ...env };
-  for (const name of ['OPEN_ARTIFACTS_HOME', legacyEnvName('OPEN_ARTIFACTS_HOME')]) if (name) delete ownEnv[name];
+  delete ownEnv.OPEN_HANDOFF_HOME;
   const base = resolveProfile({
     argv: [...withoutArg(withoutArg(argv, 'home'), 'open'), '--home', manifest.home],
     env: ownEnv,

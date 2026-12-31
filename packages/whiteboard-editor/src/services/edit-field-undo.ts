@@ -8,7 +8,7 @@
  */
 
 import { uiText } from '../i18n/locale.ts';
-import { followTextFrame, type ElementId } from '@openartifactsai/whiteboard-core';
+import { followTextFrame, type ElementId } from '@openhandoff/whiteboard-core';
 import { adjustFieldStep, fieldStepFits, fieldStepOf, includeRiders, joinFieldSteps, replayFieldStep, type FieldStep } from '../lib/edit-field-steps.ts';
 import { isGestureKey } from '../tools/gesture.ts';
 import { changeElements, onLocalChange, onRemoteChange, useBoard } from '../state/board.ts';

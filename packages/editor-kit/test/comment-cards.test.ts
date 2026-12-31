@@ -78,7 +78,7 @@ describe('the width of a comment card', () => {
   it('is kept in the browser for the next visit', () => {
     useCardWidth.setState({ chosen: 420.5 });
     keepCardWidth();
-    assert.deepEqual([...items], [['open-artifacts:comment-card-width', '420.5']]);
+    assert.deepEqual([...items], [['open-handoff:comment-card-width', '420.5']]);
     useCardWidth.setState({ chosen: 0 });
     keepCardWidth();
     assert.equal(items.size, 0);

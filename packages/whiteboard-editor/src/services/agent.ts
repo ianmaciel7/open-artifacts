@@ -6,8 +6,8 @@
 
 import { uiText } from '../i18n/locale.ts';
 import { create } from 'zustand';
-import { watchAgentStatus } from '@openartifactsai/editor-kit';
-import type { AgentRequest, AgentSendResult, AgentStatus } from '@openartifactsai/runtime';
+import { watchAgentStatus } from '@openhandoff/editor-kit';
+import type { AgentRequest, AgentSendResult, AgentStatus } from '@openhandoff/runtime';
 import { sendMayHaveArrived } from '../collab/ask-status.ts';
 import { maybeSession } from './session.ts';
 import { boardScope } from './storage-scope.ts';

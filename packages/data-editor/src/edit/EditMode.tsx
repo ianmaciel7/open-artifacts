@@ -11,12 +11,12 @@
 
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react';
-import { isComposingKey } from '@openartifactsai/ui/keys';
+import { isComposingKey } from '@openhandoff/ui/keys';
 import { createPortal, flushSync } from 'react-dom';
-import { announce, isApplePlatform, writeClipboardText } from '@openartifactsai/editor-kit';
-import { LinkCard, LinkDetailsCard, LINK_COPIED_MESSAGE, LINK_COPY_FAILED_MESSAGE, toast } from '@openartifactsai/ui';
-import { canOpenLink, screenBox, type ScreenBox } from '@openartifactsai/ui/link-card';
-import { ChromeMenu, ChromeMenuItem } from '@openartifactsai/editor-kit/react';
+import { announce, isApplePlatform, writeClipboardText } from '@openhandoff/editor-kit';
+import { LinkCard, LinkDetailsCard, LINK_COPIED_MESSAGE, LINK_COPY_FAILED_MESSAGE, toast } from '@openhandoff/ui';
+import { canOpenLink, screenBox, type ScreenBox } from '@openhandoff/ui/link-card';
+import { ChromeMenu, ChromeMenuItem } from '@openhandoff/editor-kit/react';
 import { commentHere, pageComments, useComments } from '../app/comments.ts';
 import { selectionCells } from '../ask/prompt.ts';
 import { describeElementPoint, describeElementSelection, describeRangePoint, describeRangeSelection, type ElementSelection, type SelectionPoint } from '../page/selection.ts';

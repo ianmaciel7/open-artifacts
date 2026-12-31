@@ -5,9 +5,9 @@
  * Returns what puts everything back.
  */
 
-import { canLinkNode, walkNodes, type Slide } from '@openartifactsai/slides-core';
-import { isComposingKey } from '@openartifactsai/ui';
-import { onApplePlatform } from '@openartifactsai/ui/key-chord';
+import { canLinkNode, walkNodes, type Slide } from '@openhandoff/slides-core';
+import { isComposingKey } from '@openhandoff/ui';
+import { onApplePlatform } from '@openhandoff/ui/key-chord';
 import { namesItself, opensLink, type LinkLead } from '../../lib/show-link.ts';
 
 /** Marks a link that opens, so a click on it does not turn the slide. */
@@ -96,7 +96,7 @@ export function armLinks(box: HTMLElement, slide: Slide, about: (href: string) =
 
   walkNodes(slide, (node, path) => {
     const href = node.link;
-    const element = href && canLinkNode(node) ? box.querySelector(`[data-open-artifacts-path="${path.join('.')}"]`) : null;
+    const element = href && canLinkNode(node) ? box.querySelector(`[data-open-handoff-path="${path.join('.')}"]`) : null;
     if (!href || !element) return;
     const link = about(href);
     if (link.lead === 'dead') element.addEventListener('click', (event) => event.stopPropagation(), listen);

@@ -1,8 +1,8 @@
 /** Edits made apart that met others' in one place: whose those are, and what is said of them. */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { type DocState, parseMarkdown } from '@openartifactsai/docs-core';
-import type { DocVersion } from '@openartifactsai/runtime/doc-api';
+import { type DocState, parseMarkdown } from '@openhandoff/docs-core';
+import type { DocVersion } from '@openhandoff/runtime/doc-api';
 import { type MergeNotice, mergeWords, quotedWords } from '../src/offline/merge-words.ts';
 import { type Sought, type TabPast, writersOf } from '../src/offline/writers.ts';
 

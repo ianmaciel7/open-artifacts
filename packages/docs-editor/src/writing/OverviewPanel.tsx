@@ -1,9 +1,9 @@
 /** Overview / What's new panel: who changed what, mentions & replies, and on-demand change recap. */
 import { changesSinceVisit, lastVisit } from './Activity.tsx';
-import { announce } from '@openartifactsai/editor-kit';
-import type { DocVersion } from '@openartifactsai/runtime/doc-api';
-import { Button } from '@openartifactsai/ui';
-import { uiFormat, uiText } from '@openartifactsai/ui/language';
+import { announce } from '@openhandoff/editor-kit';
+import type { DocVersion } from '@openhandoff/runtime/doc-api';
+import { Button } from '@openhandoff/ui';
+import { uiFormat, uiText } from '@openhandoff/ui/language';
 import { CheckCircle2, LoaderCircle, MessageSquare, Sparkles, Users } from 'lucide-react';
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { maybeSession } from '../app/session.ts';

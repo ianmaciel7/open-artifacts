@@ -1,6 +1,6 @@
 /**
  * The embed channel: a page artifact shows this Shell inside one of its elements, framing its address with
- * `open_artifacts_embed=1` (`SHELL_PARAMS.embed`). The page that embeds it gives the artifact its input
+ * `open_handoff_embed=1` (`SHELL_PARAMS.embed`). The page that embeds it gives the artifact its input
  * (`embed_input`), which goes on to the page frame now and after each of its loads; the page frame's height
  * (`embed_size`), messages (`embed_emit`) and whether the part it was opened at is there (`embed_part`) go back to
  * that page's origin, held until an `embed_input` named it.
@@ -9,13 +9,13 @@
  * Pure (the windows are `send`).
  */
 
-import { SHELL_PARAMS, hostToShellOf, pageEmbedOf, type EmbedSize, type ShellToHost, type ShellToPage } from '@openartifactsai/protocol';
+import { SHELL_PARAMS, hostToShellOf, pageEmbedOf, type EmbedSize, type ShellToHost, type ShellToPage } from '@openhandoff/protocol';
 
 /** Most `embed_emit` messages kept while no `embed_input` has named the page that embeds the Shell. */
 export const MAX_HELD_EMITS = 32;
 
 /**
- * Whether the embed channel is open: the Shell is framed, its address has `open_artifacts_embed=1`, and it holds no
+ * Whether the embed channel is open: the Shell is framed, its address has `open_handoff_embed=1`, and it holds no
  * view ticket (its host is then the adapter, not the parent frame). A Shell of this computer speaks to the page that
  * frames it. A site's Shell speaks only to a parent on its own origin (`parentOwnOrigin`): the site's Shell that draws
  * it over a page (`embed-overlay.ts`); any other parent hears nothing.
@@ -52,7 +52,7 @@ export function parentOnOwnOrigin(win: ParentCheckWindow): boolean {
  * frames a site's artifact, nor, where the browser can't name the parent, on a site that lists portals.
  */
 export function isBoardCard(shellHref: string, parentOrigin: string | undefined, portals: readonly string[] = []): boolean {
-  const card = new URL(shellHref).searchParams.get('open_artifacts_card');
+  const card = new URL(shellHref).searchParams.get('open_handoff_card');
   if (card !== 'read' && card !== 'edit') return false;
   return portals.length === 0 || (parentOrigin !== undefined && !portals.includes(parentOrigin));
 }
@@ -60,9 +60,9 @@ export function isBoardCard(shellHref: string, parentOrigin: string | undefined,
 /** Where the relay sends. */
 export interface EmbedSend {
   /** To the page that embeds the Shell (the parent window), at `origin`. */
-  toParent(message: Extract<ShellToHost, { openArtifacts: 'embed_size' | 'embed_emit' | 'embed_part' }>, origin: string): void;
+  toParent(message: Extract<ShellToHost, { openHandoff: 'embed_size' | 'embed_emit' | 'embed_part' }>, origin: string): void;
   /** To the page frame. */
-  toPage(message: Extract<ShellToPage, { openArtifacts: 'embed_input' }>): void;
+  toPage(message: Extract<ShellToPage, { openHandoff: 'embed_input' }>): void;
 }
 
 /** A relay made by {@link createEmbedRelay}. */
@@ -90,21 +90,21 @@ export function createEmbedRelay(send: EmbedSend): EmbedRelay {
   let heldPart: boolean | undefined;
 
   const passInput = (): void => {
-    if (input) send.toPage({ openArtifacts: 'embed_input', input: input.value });
+    if (input) send.toPage({ openHandoff: 'embed_input', input: input.value });
   };
 
   return {
     input(message, from) {
       const parsed = hostToShellOf(message);
       // An opaque origin (`null`) cannot be named as the one to send to.
-      if (parsed?.openArtifacts !== 'embed_input' || !from || from === 'null') return false;
+      if (parsed?.openHandoff !== 'embed_input' || !from || from === 'null') return false;
       origin = from;
       input = { value: parsed.input };
       passInput();
       if (heldSize !== undefined) send.toParent(heldSize, origin);
       heldSize = undefined;
-      for (const data of heldEmits.splice(0)) send.toParent({ openArtifacts: 'embed_emit', data }, origin);
-      if (heldPart !== undefined) send.toParent({ openArtifacts: 'embed_part', found: heldPart }, origin);
+      for (const data of heldEmits.splice(0)) send.toParent({ openHandoff: 'embed_emit', data }, origin);
+      if (heldPart !== undefined) send.toParent({ openHandoff: 'embed_part', found: heldPart }, origin);
       heldPart = undefined;
       return true;
     },
@@ -113,8 +113,8 @@ export function createEmbedRelay(send: EmbedSend): EmbedRelay {
       const parsed = pageEmbedOf(message);
       if (!parsed) return false;
       if (origin) send.toParent(parsed, origin);
-      else if (parsed.openArtifacts === 'embed_size') heldSize = parsed;
-      else if (parsed.openArtifacts === 'embed_part') heldPart = parsed.found;
+      else if (parsed.openHandoff === 'embed_size') heldSize = parsed;
+      else if (parsed.openHandoff === 'embed_part') heldPart = parsed.found;
       else if (heldEmits.length < MAX_HELD_EMITS) heldEmits.push(parsed.data);
       return true;
     },

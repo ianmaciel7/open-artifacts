@@ -1,6 +1,6 @@
 /** A single, immutable film snapshot. This page has neither editing commands nor background saves. */
 import { uiText } from '../i18n/labels.ts';
-import { decodeFilm, isVersionId } from '@openartifactsai/motion-core';
+import { decodeFilm, isVersionId } from '@openhandoff/motion-core';
 import {
   fitExportDimensions,
   createExportEngine,
@@ -8,8 +8,8 @@ import {
   type ExportEngine,
   type FilmFacts,
   type ExportProgress,
-} from '@openartifactsai/motion-export';
-import { toBase64 } from '@openartifactsai/motion-stage';
+} from '@openhandoff/motion-export';
+import { toBase64 } from '@openhandoff/motion-stage';
 import { readSnapshot } from '../host/snapshot.ts';
 import runtime from 'virtual:motion-stage-runtime';
 import { FilmEngine } from '../engine/film-engine.ts';

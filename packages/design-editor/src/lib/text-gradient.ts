@@ -6,7 +6,7 @@
  */
 
 import { uiText } from '../i18n/locale.ts';
-import type { StylePatch } from '@openartifactsai/dc';
+import type { StylePatch } from '@openhandoff/dc';
 import { clipsToText } from './paint.ts';
 
 /** The editor's accent (the `ui` accent token), the color a new gradient leans toward. */

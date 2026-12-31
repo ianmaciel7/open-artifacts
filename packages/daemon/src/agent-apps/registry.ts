@@ -1,5 +1,5 @@
 /**
- * The agent apps `open-artifacts agents` knows, in the order the list shows them.
+ * The agent apps `open-handoff agents` knows, in the order the list shows them.
  *
  * Adding an app is one file and one line:
  *   1. `drivers/<app>.ts` exports an {@link AgentDriver} (see `driver.ts`): its `id` is the app's harness profile name;

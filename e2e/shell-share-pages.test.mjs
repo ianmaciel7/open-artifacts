@@ -66,10 +66,10 @@ describe('The Share panel’s pages', { skip: skip() }, () => {
     const env = {
       HOME: ctx.root,
       USERPROFILE: ctx.root,
-      OPEN_ARTIFACTS_HOME: path.join(ctx.root, 'oa-home'),
-      OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(ctx.root, 'type-server'),
-      OPEN_ARTIFACTS_USER_TYPES: path.join(ctx.root, 'types'),
-      OPEN_ARTIFACTS_BROWSER: 'none',
+      OPEN_HANDOFF_HOME: path.join(ctx.root, 'oa-home'),
+      OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(ctx.root, 'type-server'),
+      OPEN_HANDOFF_USER_TYPES: path.join(ctx.root, 'types'),
+      OPEN_HANDOFF_BROWSER: 'none',
     };
     ctx.previous = Object.fromEntries(Object.keys(env).map(key => [key, process.env[key]]));
     Object.assign(process.env, env);

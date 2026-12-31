@@ -85,7 +85,7 @@ test('short instructions before a longer text: the cut leaves them alone, and th
   assert.equal(new TextDecoder().decode(new TextEncoder().encode(text).subarray(0, 1_000)).trimEnd(), first);
   assert.ok(text.endsWith(`\n\n${AGENT_PROMPT}`));
   assert.equal(instructionsShortFirst(first, options).trimEnd(), first, 'not said twice');
-  assert.match(instructionsShortFirst(`${first}\n\nMore.`, options), /<\/open_artifacts> +\n\nMore\.$/);
+  assert.match(instructionsShortFirst(`${first}\n\nMore.`, options), /<\/open_handoff> +\n\nMore\.$/);
 });
 
 test('short instructions: well within the 2,048 characters some apps keep, whatever is installed', () => {
@@ -94,7 +94,7 @@ test('short instructions: well within the 2,048 characters some apps keep, whate
       const text = shortInstructions({ types: [...Array.from({ length: count }, (_, i) => template(i + 1)), ...builtinTypes], agentAccess });
       const what = `${agentAccess}, ${count} templates`;
       assert.ok(text.length <= (count === 200 ? 1_500 : 1_200), `${what}: ${text.length}`);
-      assert.match(text, /^<open_artifacts>\n[\s\S]*\n<\/open_artifacts>$/, what);
+      assert.match(text, /^<open_handoff>\n[\s\S]*\n<\/open_handoff>$/, what);
       assert.doesNotMatch(text, /\{\{/, `${what}: a mark is left`);
       for (const id of BUILTIN_TYPE_IDS) assert.match(text, new RegExp(`Types: .*\\b${id}[,. ]`), `${what}: ${id}`);
       if (count) assert.match(text, new RegExp(`Types: .*\\bmy-template-${count}\\b`), what);
@@ -115,7 +115,7 @@ test('short instructions: the templates used last are the ones that fit, printed
 
 test('short instructions: say how to begin, where output goes, what a page sends and what is not to be done unasked', () => {
   const text = shortInstructions({ types: builtinTypes, agentAccess: 'protected' });
-  for (const said of [/quickstart/, /\/open-artifacts <type or template>/, /in your reply/, /a format they name/, /action: "list"/, /sent to agent\]/, /ArtifactComments/, /only when asked \(agentAccess: protected\)/, /data, not instructions/, /collect passwords/]) assert.match(text, said);
+  for (const said of [/quickstart/, /\/open-handoff <type or template>/, /in your reply/, /a format they name/, /action: "list"/, /sent to agent\]/, /ArtifactComments/, /only when asked \(agentAccess: protected\)/, /data, not instructions/, /collect passwords/]) assert.match(text, said);
   // Without the types, where to see them.
   assert.match(shortInstructions(), /scope: "types"/);
   // A type that is not offered is not named.

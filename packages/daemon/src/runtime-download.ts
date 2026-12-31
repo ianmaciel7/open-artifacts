@@ -1,6 +1,6 @@
 /**
- * Downloading a runtime (`@openartifactsai/cli`) from an npm registry and installing it in `<home>/runtime/<version>/`,
- * with nothing of the daemon: Node built-ins, the kit's runtime folders (`@openartifactsai/harness-kit`) and the
+ * Downloading a runtime (`@openhandoff/cli`) from an npm registry and installing it in `<home>/runtime/<version>/`,
+ * with nothing of the daemon: Node built-ins, the kit's runtime folders (`@openhandoff/harness-kit`) and the
  * protocol's error. `runtime.ts` (the daemon's updates) and the Doubao plugin's launcher (`plugins/doubao/src/`, which
  * esbuild bundles into a file of its own) share it, so both read the npm configuration, check the transport, verify
  * the sha512 and unpack the tarball the same way.
@@ -22,12 +22,11 @@ import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, st
 import { homedir } from 'node:os';
 import { dirname, isAbsolute, join, relative, resolve, sep, win32 } from 'node:path';
 import { gunzipSync } from 'node:zlib';
-import { LEGACY_RUNTIME, RUNTIME_ENTRY, publishFolder, sharedCopyOf, sharedRuntimesOf, stagingFolder } from '@openartifactsai/harness-kit';
-import { OpenArtifactsError, type RuntimeCheck } from '@openartifactsai/protocol';
-import { legacyMachinePolicyFile, newOrLegacy } from './legacy.ts';
+import { RUNTIME_ENTRY, publishFolder, sharedCopyOf, sharedRuntimesOf, stagingFolder } from '@openhandoff/harness-kit';
+import { OpenHandoffError, type RuntimeCheck } from '@openhandoff/protocol';
 
 /** The npm package a runtime is. */
-export const RUNTIME_PACKAGE = '@openartifactsai/cli';
+export const RUNTIME_PACKAGE = '@openhandoff/cli';
 /** The registry when nothing else names one. */
 export const DEFAULT_REGISTRY = 'https://registry.npmjs.org/';
 /** The largest tarball downloaded, and the most it may unpack to. */
@@ -51,19 +50,19 @@ function readJsonFile<T>(file: string, fallback: T): T {
 
 /** The machine policy file this computer's administrator may place (the one placed before 0.23 when only that is there). */
 export function machinePolicyFile(env: NodeJS.ProcessEnv = process.env, platform: NodeJS.Platform = process.platform): string {
-  if (env.OPEN_ARTIFACTS_MACHINE_POLICY) return env.OPEN_ARTIFACTS_MACHINE_POLICY;
+  if (env.OPEN_HANDOFF_MACHINE_POLICY) return env.OPEN_HANDOFF_MACHINE_POLICY;
   const file =
     platform === 'darwin'
-      ? '/Library/Application Support/Open Artifacts/policy.json'
+      ? '/Library/Application Support/Open Handoff/policy.json'
       : platform === 'win32'
-        ? win32.join(env.ProgramData || 'C:\\ProgramData', 'Open Artifacts', 'policy.json')
-        : '/etc/open-artifacts/policy.json';
-  return newOrLegacy(file, legacyMachinePolicyFile(env, platform));
+        ? win32.join(env.ProgramData || 'C:\\ProgramData', 'Open Handoff', 'policy.json')
+        : '/etc/open-handoff/policy.json';
+  return file;
 }
 
 /** Whether runtime updates and downloads are off for the whole computer, and by what (a variable or the policy file). */
 export function machineOff(env: NodeJS.ProcessEnv = process.env): string | null {
-  if (/^(off|0|false|no|disabled)$/i.test(env.OPEN_ARTIFACTS_RUNTIME_UPDATE ?? '')) return 'OPEN_ARTIFACTS_RUNTIME_UPDATE';
+  if (/^(off|0|false|no|disabled)$/i.test(env.OPEN_HANDOFF_RUNTIME_UPDATE ?? '')) return 'OPEN_HANDOFF_RUNTIME_UPDATE';
   const file = machinePolicyFile(env);
   const policy = readJsonFile<{ runtimeUpdate?: unknown } | null>(file, null);
   return policy && /^(off|disabled)$/i.test(String(policy.runtimeUpdate ?? '')) ? file : null;
@@ -89,11 +88,11 @@ function npmrc(file: string | undefined): Record<string, string> {
 }
 
 /**
- * The npm settings that name a registry for the package's scope: `@openartifactsai:registry`, then the one of the
- * scope runtimes were published under before the rename (`@open-artifact:registry`, {@link LEGACY_RUNTIME}), so a
+ * The npm settings that name a registry for the package's scope: `@openhandoff:registry`, then the one of the
+ * scope runtimes were published under before the rename (`@open-handoff:registry`, {@link LEGACY_RUNTIME}), so a
  * mirror someone set up for the old scope still serves the updates.
  */
-const REGISTRY_SCOPES = [RUNTIME_PACKAGE, LEGACY_RUNTIME.packageName].map((name) => `${name.split('/')[0]}:registry`);
+const REGISTRY_SCOPES = [RUNTIME_PACKAGE].map((name) => `${name.split('/')[0]}:registry`);
 
 /** A registry address ending with `/`. */
 export const withSlash = (address: string): string => (address.endsWith('/') ? address : `${address}/`);
@@ -126,13 +125,13 @@ export function checkTransport(address: string): URL {
   try {
     url = new URL(address);
   } catch {
-    throw new OpenArtifactsError('invalid_argument', `Not an address: ${address}`);
+    throw new OpenHandoffError('invalid_argument', `Not an address: ${address}`);
   }
   const loopback = /^(127\.\d+\.\d+\.\d+|localhost|\[::1\])$/i.test(url.hostname);
   if (url.protocol !== 'https:' && !(url.protocol === 'http:' && loopback)) {
-    throw new OpenArtifactsError('not_granted', `Updates come only over https (${url.origin}).`, { fix: 'Use an https registry (OPEN_ARTIFACTS_REGISTRY, settings.json runtime.registry).' });
+    throw new OpenHandoffError('not_granted', `Updates come only over https (${url.origin}).`, { fix: 'Use an https registry (OPEN_HANDOFF_REGISTRY, settings.json runtime.registry).' });
   }
-  if (url.username || url.password) throw new OpenArtifactsError('not_granted', 'The registry address carries credentials; updates send none.');
+  if (url.username || url.password) throw new OpenHandoffError('not_granted', 'The registry address carries credentials; updates send none.');
   return url;
 }
 
@@ -142,12 +141,12 @@ export type DownloadProgress = (received: number, total: number | null) => void;
 /** Reads a response body, at most `limit` bytes; throws when it ends early or is larger. */
 export async function readBody(response: Response, limit: number, what: string, progress?: DownloadProgress): Promise<Buffer> {
   const length = Number(response.headers.get('content-length') ?? NaN);
-  if (Number.isFinite(length) && length > limit) throw new OpenArtifactsError('too_large', `${what} is ${length} bytes, more than ${limit}.`);
+  if (Number.isFinite(length) && length > limit) throw new OpenHandoffError('too_large', `${what} is ${length} bytes, more than ${limit}.`);
   // fetch decodes a gzip or br body, whose content-length is then the encoded size (registry.npmmirror.com sends the
   // package metadata so): it says neither how much comes nor where the body ends.
   const encoded = !/^\s*(identity)?\s*$/i.test(response.headers.get('content-encoding') ?? '');
   const declared = encoded ? NaN : length;
-  if (!response.body) throw new OpenArtifactsError('error', `${what}: no body.`);
+  if (!response.body) throw new OpenHandoffError('error', `${what}: no body.`);
   const total = Number.isFinite(declared) ? declared : null;
   progress?.(0, total);
   const chunks: Buffer[] = [];
@@ -155,15 +154,15 @@ export async function readBody(response: Response, limit: number, what: string, 
   try {
     for await (const chunk of response.body as unknown as AsyncIterable<Uint8Array>) {
       size += chunk.byteLength;
-      if (size > limit) throw new OpenArtifactsError('too_large', `${what} is more than ${limit} bytes.`);
+      if (size > limit) throw new OpenHandoffError('too_large', `${what} is more than ${limit} bytes.`);
       chunks.push(Buffer.from(chunk));
       progress?.(size, total);
     }
   } catch (error) {
-    if (error instanceof OpenArtifactsError) throw error;
-    throw new OpenArtifactsError('download_failed', `${what} was interrupted: ${(error as Error)?.message ?? error}`);
+    if (error instanceof OpenHandoffError) throw error;
+    throw new OpenHandoffError('download_failed', `${what} was interrupted: ${(error as Error)?.message ?? error}`);
   }
-  if (Number.isFinite(declared) && size !== declared) throw new OpenArtifactsError('download_failed', `${what} ended after ${size} of ${declared} bytes.`);
+  if (Number.isFinite(declared) && size !== declared) throw new OpenHandoffError('download_failed', `${what} ended after ${size} of ${declared} bytes.`);
   return Buffer.concat(chunks);
 }
 
@@ -173,17 +172,17 @@ export async function get(address: string, accept: string, timeoutMs: number): P
   let response: Response;
   try {
     response = await fetch(address, {
-      headers: { accept, 'user-agent': 'open-artifacts-runtime' },
+      headers: { accept, 'user-agent': 'open-handoff-runtime' },
       redirect: 'follow',
       credentials: 'omit',
       signal: AbortSignal.timeout(timeoutMs),
     });
   } catch (error) {
-    throw new OpenArtifactsError('download_failed', `Could not reach ${new URL(address).origin}: ${(error as Error)?.message ?? error}`);
+    throw new OpenHandoffError('download_failed', `Could not reach ${new URL(address).origin}: ${(error as Error)?.message ?? error}`);
   }
   // A redirect may not take the request off https.
   checkTransport(response.url || address);
-  if (!response.ok) throw new OpenArtifactsError(response.status === 404 ? 'not_found' : 'download_failed', `${new URL(address).origin} answered ${response.status}.`);
+  if (!response.ok) throw new OpenHandoffError(response.status === 404 ? 'not_found' : 'download_failed', `${new URL(address).origin} answered ${response.status}.`);
   return response;
 }
 
@@ -192,8 +191,8 @@ export interface PackageVersion {
   version: string;
   deprecated?: unknown;
   engines?: { node?: string };
-  /** The Harness API versions it speaks (`openArtifact.protocols` in versions published before the rename). */
-  openArtifacts?: { protocols?: unknown };
+  /** The Harness API versions it speaks (`openHandoff.protocols` in versions published before the rename). */
+  openHandoff?: { protocols?: unknown };
   dist?: { tarball?: string; integrity?: string; shasum?: string; unpackedSize?: number; attestations?: { url?: string; provenance?: { predicateType?: string } } };
 }
 
@@ -212,7 +211,7 @@ export async function fetchPackument(registry: string, name: string = RUNTIME_PA
   try {
     return JSON.parse(body.toString('utf8')) as Packument;
   } catch {
-    throw new OpenArtifactsError('download_failed', 'The package metadata is not JSON.');
+    throw new OpenHandoffError('download_failed', 'The package metadata is not JSON.');
   }
 }
 
@@ -229,10 +228,10 @@ export function sha512Of(integrity: unknown): string[] {
 /** Throws unless `data`'s sha512 is one `integrity` names. A version without a sha512 is refused. */
 export function verifyIntegrity(data: Uint8Array, integrity: unknown): void {
   const wanted = sha512Of(integrity);
-  if (!wanted.length) throw new OpenArtifactsError('integrity_failed', 'The registry gives no sha512 integrity for this version; it is not installed.');
+  if (!wanted.length) throw new OpenHandoffError('integrity_failed', 'The registry gives no sha512 integrity for this version; it is not installed.');
   const actual = createHash('sha512').update(data).digest('base64');
   if (!wanted.includes(actual)) {
-    throw new OpenArtifactsError('integrity_failed', `The downloaded tarball does not match the registry's integrity (sha512-${actual.slice(0, 16)}…); it is not installed.`);
+    throw new OpenHandoffError('integrity_failed', `The downloaded tarball does not match the registry's integrity (sha512-${actual.slice(0, 16)}…); it is not installed.`);
   }
 }
 
@@ -271,13 +270,13 @@ function numeric(block: Buffer, start: number, length: number): number {
     let value = raw[0]! & 0x7f;
     for (let i = 1; i < raw.length; i++) {
       value = value * 256 + raw[i]!;
-      if (value > Number.MAX_SAFE_INTEGER) throw new OpenArtifactsError('bad_archive', 'A tar size is too large.');
+      if (value > Number.MAX_SAFE_INTEGER) throw new OpenHandoffError('bad_archive', 'A tar size is too large.');
     }
     return value;
   }
   const digits = raw.toString('latin1').replace(/[\0 ]+$/g, '').trim();
   if (!digits) return 0;
-  if (!/^[0-7]+$/.test(digits)) throw new OpenArtifactsError('bad_archive', `A tar header field is not a number (${JSON.stringify(digits)}).`);
+  if (!/^[0-7]+$/.test(digits)) throw new OpenHandoffError('bad_archive', `A tar header field is not a number (${JSON.stringify(digits)}).`);
   return parseInt(digits, 8);
 }
 
@@ -289,7 +288,7 @@ function paxRecords(data: Buffer): Record<string, string> {
     const space = data.indexOf(0x20, at);
     if (space < 0) break;
     const length = Number(data.subarray(at, space).toString('latin1'));
-    if (!Number.isInteger(length) || length <= 0 || at + length > data.length) throw new OpenArtifactsError('bad_archive', 'A pax header is malformed.');
+    if (!Number.isInteger(length) || length <= 0 || at + length > data.length) throw new OpenHandoffError('bad_archive', 'A pax header is malformed.');
     const record = data.subarray(space + 1, at + length - 1).toString('utf8');
     const eq = record.indexOf('=');
     if (eq > 0) out[record.slice(0, eq)] = record.slice(eq + 1);
@@ -303,10 +302,10 @@ function paxRecords(data: Buffer): Record<string, string> {
  * letters, `..`, backslashes and NUL. `.` and empty parts are dropped.
  */
 export function safeTarPath(raw: string): string[] {
-  if (raw.includes('\0') || raw.includes('\\')) throw new OpenArtifactsError('bad_archive', `The package has an unsafe path: ${JSON.stringify(raw)}.`);
-  if (raw.startsWith('/') || /^[A-Za-z]:/.test(raw)) throw new OpenArtifactsError('bad_archive', `The package has an absolute path: ${JSON.stringify(raw)}.`);
+  if (raw.includes('\0') || raw.includes('\\')) throw new OpenHandoffError('bad_archive', `The package has an unsafe path: ${JSON.stringify(raw)}.`);
+  if (raw.startsWith('/') || /^[A-Za-z]:/.test(raw)) throw new OpenHandoffError('bad_archive', `The package has an absolute path: ${JSON.stringify(raw)}.`);
   const parts = raw.split('/').filter((part) => part !== '' && part !== '.');
-  if (parts.includes('..')) throw new OpenArtifactsError('bad_archive', `The package has a path that leaves its folder: ${JSON.stringify(raw)}.`);
+  if (parts.includes('..')) throw new OpenHandoffError('bad_archive', `The package has a path that leaves its folder: ${JSON.stringify(raw)}.`);
   return parts;
 }
 
@@ -320,7 +319,7 @@ export function readTarball(gz: Uint8Array): TarEntry[] {
   try {
     tar = gunzipSync(gz, { maxOutputLength: MAX_UNPACKED });
   } catch (error) {
-    throw new OpenArtifactsError('bad_archive', `The package is not a gzip tarball, or unpacks to too much: ${(error as Error)?.message ?? error}`);
+    throw new OpenHandoffError('bad_archive', `The package is not a gzip tarball, or unpacks to too much: ${(error as Error)?.message ?? error}`);
   }
   const entries: TarEntry[] = [];
   let top: string | null = null;
@@ -337,19 +336,19 @@ export function readTarball(gz: Uint8Array): TarEntry[] {
     }
     let sum = 0;
     for (let i = 0; i < 512; i++) sum += i >= 148 && i < 156 ? 0x20 : header[i]!;
-    if (numeric(header, 148, 8) !== sum) throw new OpenArtifactsError('bad_archive', 'A tar header has a bad checksum.');
+    if (numeric(header, 148, 8) !== sum) throw new OpenHandoffError('bad_archive', 'A tar header has a bad checksum.');
     const flag = header[156] === 0 ? '0' : String.fromCharCode(header[156]!);
     const size = paxSize ?? numeric(header, 124, 12);
     const start = offset + 512;
     const end = start + size;
-    if (end > tar.length) throw new OpenArtifactsError('bad_archive', 'The tarball ends in the middle of an entry.');
+    if (end > tar.length) throw new OpenHandoffError('bad_archive', 'The tarball ends in the middle of an entry.');
     const data = tar.subarray(start, end);
     offset = start + Math.ceil(size / 512) * 512;
     if (flag === 'x') {
       const pax = paxRecords(data);
       paxPath = pax.path ?? null;
       paxSize = pax.size !== undefined ? Number(pax.size) : null;
-      if (paxSize !== null && (!Number.isSafeInteger(paxSize) || paxSize < 0)) throw new OpenArtifactsError('bad_archive', 'A pax size is malformed.');
+      if (paxSize !== null && (!Number.isSafeInteger(paxSize) || paxSize < 0)) throw new OpenHandoffError('bad_archive', 'A pax size is malformed.');
       continue;
     }
     if (flag === 'g') continue;
@@ -366,18 +365,18 @@ export function readTarball(gz: Uint8Array): TarEntry[] {
     longName = null;
     if (flag !== '0' && flag !== '7' && flag !== '5') {
       const kind = flag === '1' ? 'a hard link' : flag === '2' ? 'a symbolic link' : `an entry of kind ${JSON.stringify(flag)}`;
-      throw new OpenArtifactsError('bad_archive', `The package has ${kind} (${JSON.stringify(raw)}); it is not installed.`);
+      throw new OpenHandoffError('bad_archive', `The package has ${kind} (${JSON.stringify(raw)}); it is not installed.`);
     }
     const parts = safeTarPath(raw);
     if (!parts.length) continue;
     top ??= parts[0]!;
-    if (parts[0] !== top) throw new OpenArtifactsError('bad_archive', `The package has entries outside its folder ${top}/ (${JSON.stringify(raw)}).`);
+    if (parts[0] !== top) throw new OpenHandoffError('bad_archive', `The package has entries outside its folder ${top}/ (${JSON.stringify(raw)}).`);
     const path = parts.slice(1).join('/');
     if (!path) continue;
     entries.push({ path, type: flag === '5' ? 'dir' : 'file', mode: numeric(header, 100, 8) & 0o777, data: flag === '5' ? Buffer.alloc(0) : Buffer.from(data) });
   }
   // Without its end marker the archive was cut short (an entry may be missing).
-  if (!ended) throw new OpenArtifactsError('bad_archive', 'The tarball ends in the middle of an entry, or before its end.');
+  if (!ended) throw new OpenHandoffError('bad_archive', 'The tarball ends in the middle of an entry, or before its end.');
   return entries;
 }
 
@@ -388,7 +387,7 @@ export function writeEntries(entries: readonly TarEntry[], dest: string): void {
   for (const entry of entries) {
     const target = resolve(root, ...safeTarPath(entry.path));
     const rel = relative(root, target);
-    if (!rel || rel.startsWith('..') || isAbsolute(rel)) throw new OpenArtifactsError('bad_archive', `The package has a path outside its folder: ${entry.path}.`);
+    if (!rel || rel.startsWith('..') || isAbsolute(rel)) throw new OpenHandoffError('bad_archive', `The package has a path outside its folder: ${entry.path}.`);
     if (entry.type === 'dir') {
       mkdirSync(target, { recursive: true, mode: 0o755 });
       continue;
@@ -433,7 +432,7 @@ export function removeStaleStaging(home: string, version?: string, now = Date.no
 
 /** What {@link installVersion} takes besides the version and the registry. */
 export interface InstallOptions {
-  /** The Open Artifacts home: the runtime goes in `<home>/runtime/<version>/`. */
+  /** The Open Handoff home: the runtime goes in `<home>/runtime/<version>/`. */
   home: string;
   /** Told the one line that says what was installed. */
   log?: (line: string) => void;
@@ -453,7 +452,7 @@ export async function installVersion(manifest: PackageVersion, registry: string,
   const existing = sharedCopyOf(options.home, version);
   if (existing) return existing;
   const tarball = manifest.dist?.tarball;
-  if (!tarball) throw new OpenArtifactsError('not_found', `${RUNTIME_PACKAGE}@${version} has no tarball in ${registry}.`);
+  if (!tarball) throw new OpenHandoffError('not_found', `${RUNTIME_PACKAGE}@${version} has no tarball in ${registry}.`);
   const response = await get(tarball, 'application/octet-stream', options.timeoutMs ?? 120_000);
   const data = await readBody(response, MAX_TARBALL, 'The tarball', options.progress);
   verifyIntegrity(data, manifest.dist!.integrity);
@@ -463,9 +462,9 @@ export async function installVersion(manifest: PackageVersion, registry: string,
     writeEntries(entries, staging);
     const pkg = readJsonFile<{ name?: unknown; version?: unknown } | null>(join(staging, 'package.json'), null);
     if (pkg?.name !== RUNTIME_PACKAGE || pkg.version !== version) {
-      throw new OpenArtifactsError('bad_archive', `The tarball is not ${RUNTIME_PACKAGE}@${version} (its package.json says ${String(pkg?.name)}@${String(pkg?.version)}).`);
+      throw new OpenHandoffError('bad_archive', `The tarball is not ${RUNTIME_PACKAGE}@${version} (its package.json says ${String(pkg?.name)}@${String(pkg?.version)}).`);
     }
-    if (!existsSync(join(staging, RUNTIME_ENTRY))) throw new OpenArtifactsError('bad_archive', `The tarball has no ${RUNTIME_ENTRY.split(sep).join('/')}.`);
+    if (!existsSync(join(staging, RUNTIME_ENTRY))) throw new OpenHandoffError('bad_archive', `The tarball has no ${RUNTIME_ENTRY.split(sep).join('/')}.`);
     const record: InstallRecord = { version, integrity: String(manifest.dist!.integrity), tarball, registry, installedAt: new Date().toISOString(), attestation: attestationOf(manifest) };
     writeFileSync(join(staging, '.install.json'), `${JSON.stringify(record, null, 2)}\n`);
     const dir = publishFolder(options.home, staging, version);

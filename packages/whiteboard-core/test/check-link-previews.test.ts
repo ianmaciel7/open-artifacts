@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { it } from 'node:test';
 import { checkBoardDocuments, linkPreviewFindings } from '../src/check.ts';
 
-const href = 'open-artifacts://artifact/art_1234567890';
+const href = 'open-handoff://artifact/art_1234567890';
 const levels = (link: { href: string; preview?: unknown }): string[] => linkPreviewFindings(link).map(([level]) => level);
 
 it('says when the preview of a card is dropped or changed', () => {

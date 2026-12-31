@@ -1,7 +1,7 @@
 import { uiText } from '../i18n/labels.ts';
 import { useEffect, useMemo, useRef, useState, type ReactElement, type KeyboardEvent } from 'react';
 import { Play, RotateCcw, Trash2 } from 'lucide-react';
-import { Button, IconButton, Row, ScrubNumberField, SelectInput } from '@openartifactsai/ui';
+import { Button, IconButton, Row, ScrubNumberField, SelectInput } from '@openhandoff/ui';
 import {
   BAND_EFFECTS,
   FX_NAMES,
@@ -13,7 +13,7 @@ import {
   cuePitchLimit,
   type LaidBandName,
   type LaidRecord,
-} from '@openartifactsai/motion-core';
+} from '@openhandoff/motion-core';
 import { useFilm } from '../stores/film.ts';
 import { useLaidRecord } from '../laid/state.ts';
 import type { LaneContext } from '../timeline/lanes.ts';

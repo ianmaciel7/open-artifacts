@@ -5,7 +5,7 @@
 
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { arrowEndNeighbor, type ArrowElement, type ArrowGeometry, type NoteElement, type StickerElement, type TextElement } from '@openartifactsai/whiteboard-core';
+import { arrowEndNeighbor, type ArrowElement, type ArrowGeometry, type NoteElement, type StickerElement, type TextElement } from '@openhandoff/whiteboard-core';
 import { boardPngFilename, EXPORT_MAX_SCALE, PNG_FILENAME_MAX_CHARS, EXPORT_PADDING, EXPORT_TITLE_BAR_PX, exportFrameFor, framedElements } from '../src/export/frame.ts';
 import { arrowPathData, rectPathData, stickerOutlinePadding, stickerOutlineShadows, tableHeadColors, TABLE_HEAD_FILLS, TABLE_PLAIN_HEAD_INKS } from '../src/export/look.ts';
 

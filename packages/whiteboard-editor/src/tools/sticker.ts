@@ -33,7 +33,7 @@ import {
   type ElementId,
   type ImageElement,
   type StickerElement,
-} from '@openartifactsai/whiteboard-core';
+} from '@openhandoff/whiteboard-core';
 import type { Point } from '../lib/camera.ts';
 import { FACE_STICKER_GLYPH, FACE_STICKER_SIZE, createVote, voteSpotOn } from '../lib/votes.ts';
 import { addedMessage, announce } from '../services/announce.ts';

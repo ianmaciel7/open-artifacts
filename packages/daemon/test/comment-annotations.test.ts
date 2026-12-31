@@ -18,8 +18,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { deflateSync } from 'node:zlib';
 import { after, before, describe, it } from 'node:test';
-import { createHarness, type Harness } from '@openartifactsai/harness-kit';
-import type { DaemonState } from '@openartifactsai/protocol';
+import { createHarness, type Harness } from '@openhandoff/harness-kit';
+import type { DaemonState } from '@openhandoff/protocol';
 import { api, readDaemon } from '../src/client.ts';
 import { startDaemon, type Daemon } from '../src/daemon.ts';
 
@@ -77,12 +77,12 @@ describe('annotated comments reach the agent with their number, marks and pictur
   const post = (name: string, body: unknown) => route(name, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
 
   before(async () => {
-    process.env.OPEN_ARTIFACTS_BUILTIN_TYPES = BUILTIN_TYPES;
+    process.env.OPEN_HANDOFF_BUILTIN_TYPES = BUILTIN_TYPES;
     // Node on Windows does not resolve `*.localhost` (browsers do): the test reaches the type server by its port there.
-    if (process.platform === 'win32') process.env.OPEN_ARTIFACTS_EDITOR_ADDRESSES = 'ports';
-    process.env.OPEN_ARTIFACTS_TYPE_SERVER_HOME = tempDir('open-artifacts-annotate-servers-');
-    workspace = tempDir('open-artifacts-annotate-ws-');
-    const shellDir = tempDir('open-artifacts-shell-');
+    if (process.platform === 'win32') process.env.OPEN_HANDOFF_EDITOR_ADDRESSES = 'ports';
+    process.env.OPEN_HANDOFF_TYPE_SERVER_HOME = tempDir('open-handoff-annotate-servers-');
+    workspace = tempDir('open-handoff-annotate-ws-');
+    const shellDir = tempDir('open-handoff-shell-');
     daemon = await startDaemon({ port: 0, quiet: true, shellDir, homeDir: path.join(shellDir, 'no-home') });
     state = (await readDaemon())!;
 
@@ -108,7 +108,7 @@ describe('annotated comments reach the agent with their number, marks and pictur
   });
 
   it('(a) a comment with marks and a picture is kept beside comments.json and served back', async () => {
-    const made = (await call('Artifact', { action: 'publish', type_url: 'open-artifacts://type/slides', title: 'Coast', open: 'never' })) as { url: string; root: string };
+    const made = (await call('Artifact', { action: 'publish', type_url: 'open-handoff://type/slides', title: 'Coast', open: 'never' })) as { url: string; root: string };
     deck = made;
     const preview = await api<{ page_url?: string }>(state, 'artifacts.preview', { url: made.url });
     assert.ok(preview.page_url, JSON.stringify(preview));

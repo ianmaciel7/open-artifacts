@@ -15,7 +15,7 @@
  */
 
 import { uiText } from '../i18n/locale.ts';
-import { SHAPE_FILL_COLORS } from '@openartifactsai/whiteboard-core';
+import { SHAPE_FILL_COLORS } from '@openhandoff/whiteboard-core';
 import { TIP_SCENE_MS, type TipSceneKey } from './empty-tips.ts';
 
 /** The drawing's size, in its own units. */

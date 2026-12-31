@@ -1,4 +1,4 @@
-import { isComposingKey } from '@openartifactsai/ui/keys';
+import { isComposingKey } from '@openhandoff/ui/keys';
 import { IS_ANDROID_SHEET_BROWSER } from '../agent/changes-by-agent-marks.tsx';
 /** A key press that belongs to text being composed: as `isAddressKeyComposing`, and also a Hangul syllable still open before the caret. */
 export function isAddressComposing(event: Pick<KeyboardEvent, 'key' | 'code' | 'keyCode' | 'isComposing' | 'target'>, isAndroid = IS_ANDROID_SHEET_BROWSER): boolean {

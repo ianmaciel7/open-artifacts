@@ -8,8 +8,8 @@
  */
 
 import { uiText } from '../i18n/locale.ts';
-import { attributeValue, elementChildren, elementPath, resolveElement, styleMap, type HtmlElement, type MeasuredBox, type StylePatch, type TemplateModel } from '@openartifactsai/dc';
-import { toast } from '@openartifactsai/ui';
+import { attributeValue, elementChildren, elementPath, resolveElement, styleMap, type HtmlElement, type MeasuredBox, type StylePatch, type TemplateModel } from '@openhandoff/dc';
+import { toast } from '@openhandoff/ui';
 import {
   GROUP_REFUSALS,
   MOVE_UNMEASURED,

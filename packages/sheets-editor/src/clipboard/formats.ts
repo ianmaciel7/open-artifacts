@@ -1,6 +1,6 @@
-import { parseTsv } from '@openartifactsai/editor-kit';
-export { normalizeLineEnds, parseTsv, TSV_PLAIN_FIELD_PATTERN, TSV_QUOTED_FIELD_PATTERN } from '@openartifactsai/editor-kit';
-import type { Mark } from '@openartifactsai/sheets-core';
+import { parseTsv } from '@openhandoff/editor-kit';
+export { normalizeLineEnds, parseTsv, TSV_PLAIN_FIELD_PATTERN, TSV_QUOTED_FIELD_PATTERN } from '@openhandoff/editor-kit';
+import type { Mark } from '@openhandoff/sheets-core';
 import type { LinkPart } from '../grid/grid-drawing.tsx';
 import type { CellPosition } from '../selection/model.ts';
 import type { ClipboardContent, ValuesOfCopiedCells } from '../state/controller.ts';

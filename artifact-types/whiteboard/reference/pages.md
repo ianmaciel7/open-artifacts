@@ -23,7 +23,7 @@ When a deletion or undo removes the open page, the board shows the first remaini
 - An element's `page` field holds its page's id. An element without one is on the first page, `p1`.
 - Write `page` as the first field of every element you add to any other page, so none slips onto `p1`.
   The area of your claim takes the same `page`.
-- An arrow connects two things on the same page. `open-artifacts check` warns about an arrow whose ends sit on
+- An arrow connects two things on the same page. `open-handoff check` warns about an arrow whose ends sit on
   different pages: it shows on neither.
 - To move an element to another page, `update` its `page`; move the arrows, stickers and highlighter strokes on it
   with it, in one batch. A sticker left behind stays on its page and lets go of the element.

@@ -13,7 +13,7 @@ import {
   type CalculationResult,
   type LoadWording,
   type Parameters,
-} from '@openartifactsai/data-core';
+} from '@openhandoff/data-core';
 import { cloneJsonData, errorToMessage, joinConjunction, stableStringify } from './util.ts';
 
 export const CALC_SPEC_MESSAGE = 'dash.calc takes an id and {inputs, fn, description}, with each source that fn reads in inputs, once.';

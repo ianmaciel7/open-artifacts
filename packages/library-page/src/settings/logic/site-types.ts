@@ -5,7 +5,7 @@
  * Everything a publisher wrote (a name, a description) stays text: it is never drawn as HTML or Markdown.
  */
 
-import { SITE_TYPE_VISIBILITIES, type LinkSiteType, type SiteTypeVisibility } from '@openartifactsai/protocol';
+import { SITE_TYPE_VISIBILITIES, type LinkSiteType, type SiteTypeVisibility } from '@openhandoff/protocol';
 
 const str = (value: unknown): value is string => typeof value === 'string';
 const strings = (value: unknown): string[] => (Array.isArray(value) ? value.filter(str) : []);

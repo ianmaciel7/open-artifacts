@@ -8,7 +8,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { after, before, beforeEach, describe, it } from 'node:test';
-import type { ArtifactRecord } from '@openartifactsai/protocol';
+import type { ArtifactRecord } from '@openhandoff/protocol';
 import { files } from '../src/paths.ts';
 import { Thumbnails } from '../src/thumbnails.ts';
 
@@ -45,13 +45,13 @@ describe('thumbnails', () => {
   const same = (a: Uint8Array | null, b: Buffer, message?: string) => assert.ok(a !== null && Buffer.from(a).equals(b), message);
 
   before(() => {
-    homeBefore = process.env.OPEN_ARTIFACTS_HOME;
-    home = mkdtempSync(join(tmpdir(), 'open-artifacts-thumbnails-'));
-    process.env.OPEN_ARTIFACTS_HOME = home;
+    homeBefore = process.env.OPEN_HANDOFF_HOME;
+    home = mkdtempSync(join(tmpdir(), 'open-handoff-thumbnails-'));
+    process.env.OPEN_HANDOFF_HOME = home;
   });
   after(() => {
-    if (homeBefore === undefined) delete process.env.OPEN_ARTIFACTS_HOME;
-    else process.env.OPEN_ARTIFACTS_HOME = homeBefore;
+    if (homeBefore === undefined) delete process.env.OPEN_HANDOFF_HOME;
+    else process.env.OPEN_HANDOFF_HOME = homeBefore;
     rmSync(home, { recursive: true, force: true });
   });
   beforeEach(() => {

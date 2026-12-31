@@ -9,7 +9,7 @@
  */
 
 import { uiText } from '../../i18n/locale.ts';
-import type { DeckIndex } from '@openartifactsai/slides-core';
+import type { DeckIndex } from '@openhandoff/slides-core';
 import { useDeck, type HistoryStep } from '../../state/deck.ts';
 import { useDesignSystems } from '../design-systems.ts';
 import { slotRole, type DeckAnalysis, type PaletteSlot } from './analysis.ts';

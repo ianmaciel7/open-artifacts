@@ -140,7 +140,7 @@ export async function cleanRecording(
     const available = Math.max(1, (navigator.hardwareConcurrency || 2) - 1);
     const count = Math.min(3, available, voiceRanges(pcm.length).length);
     for (let n = 0; n < count; n++) {
-      pool.push(new Worker(new URL('./voice-worker.ts', import.meta.url), { type: 'module', name: 'open-artifacts-voice' }));
+      pool.push(new Worker(new URL('./voice-worker.ts', import.meta.url), { type: 'module', name: 'open-handoff-voice' }));
     }
     return waveFromVoice(await filterTake(pcm, pool.map(service), update, polish));
   }

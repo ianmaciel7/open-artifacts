@@ -376,7 +376,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
 
 [[package]]
-name = "open-artifacts-canvas"
+name = "open-handoff-canvas"
 version = "0.1.0"
 dependencies = [
  "etagere",
@@ -388,7 +388,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "open-artifacts-data-rules"
+name = "open-handoff-data-rules"
 version = "0.1.0"
 dependencies = [
  "regex",
@@ -396,7 +396,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "open-artifacts-export"
+name = "open-handoff-export"
 version = "0.1.0"
 dependencies = [
  "crc32fast",
@@ -405,7 +405,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "open-artifacts-motion"
+name = "open-handoff-motion"
 version = "0.1.0"
 dependencies = [
  "gif",
@@ -413,7 +413,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "open-artifacts-sheets"
+name = "open-handoff-sheets"
 version = "0.1.0"
 dependencies = [
  "hashbrown",
@@ -427,7 +427,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "open-artifacts-wb-geom"
+name = "open-handoff-wb-geom"
 version = "0.1.0"
 dependencies = [
  "libm",

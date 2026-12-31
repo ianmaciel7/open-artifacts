@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { DIAGRAM_KINDS } from '@openartifactsai/slides-core';
+import { DIAGRAM_KINDS } from '@openhandoff/slides-core';
 import { DIAGRAM_PICTURE, diagramPicture } from '../src/lib/diagram-pictures.ts';
 
 describe('the pictures of the diagram types', () => {

@@ -3,7 +3,7 @@
  * own list (`models.catalog`, read on opening, kept a day by the daemon) and its suggested names; a model the list
  * lacks can be typed. Each field left as it is keeps the app's own default.
  */
-import type { HarnessSourceView, ModelCatalogEntry, ModelEffort, ModelsCatalogResponse, ModelTier } from '@openartifactsai/protocol';
+import type { HarnessSourceView, ModelCatalogEntry, ModelEffort, ModelsCatalogResponse, ModelTier } from '@openhandoff/protocol';
 import { useEffect, useMemo, useState } from 'react';
 import { EFFORT_LABELS, harnessChoiceOf, harnessDraftOf, pickerModels, type HarnessChoiceDraft } from './logic/model-picker.ts';
 import { ModelPicker } from './ModelPicker.tsx';

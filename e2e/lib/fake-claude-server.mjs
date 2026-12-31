@@ -1,4 +1,4 @@
-// A fake of claude.ai's shared artifacts, in-process, for the end-to-end suites: what `open-artifacts import <link>`
+// A fake of claude.ai's shared artifacts, in-process, for the end-to-end suites: what `open-handoff import <link>`
 // and `Artifact {action: "import"}` read to copy a design canvas, a slide deck, a design system or a page shared on
 // claude.ai (packages/daemon/src/claude-artifact.ts), and to tell another kind of artifact from them.
 //

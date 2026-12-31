@@ -1,6 +1,6 @@
 import { uiFormat, uiText } from '../i18n/locale.ts';
-import type { AgentRequest } from '@openartifactsai/runtime';
-import type { ConnectionFix } from '@openartifactsai/data-core';
+import type { AgentRequest } from '@openhandoff/runtime';
+import type { ConnectionFix } from '@openhandoff/data-core';
 
 /**
  * What a connection fix does here: connectors are set up on the owner's computer, so a missing or signed-out one is
@@ -28,7 +28,7 @@ export function connectorSetupRequest(connector: string, fix: ConnectionFix): Ag
     fix === 'reconnect' ? `The ${connector} connector needs to be signed in again` : `The ${connector} connector isn’t set up or isn’t connected`;
   return {
     title: fix === 'reconnect' ? `Reconnect ${connector}` : `Connect ${connector}`,
-    text: `${problem}, so this dashboard’s queries can’t load. Tell me what to add or fix for it in my connectors.json (~/.agents/open-artifacts/connectors.json unless configured elsewhere); I’ll add the server and its credentials myself.`,
+    text: `${problem}, so this dashboard’s queries can’t load. Tell me what to add or fix for it in my connectors.json (~/.agents/open-handoff/connectors.json unless configured elsewhere); I’ll add the server and its credentials myself.`,
     context: { connector, fix },
   };
 }

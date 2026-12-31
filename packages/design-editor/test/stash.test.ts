@@ -88,7 +88,7 @@ describe('stash storage', () => {
     const { stashKey } = await import('../src/lib/stash.ts');
     assert.equal(stashKey('art_x', 'u1', '/design/before/'), stashKey('art_x', 'u1', '/design/after/'));
     assert.notEqual(stashKey('art_x', 'u1', '/design/t/'), stashKey('art_x', 'u2', '/design/t/'));
-    assert.equal(stashKey(null, 'u1', '/design/t/'), 'open-artifacts-design:recovery:/design/t/');
+    assert.equal(stashKey(null, 'u1', '/design/t/'), 'open-handoff-design:recovery:/design/t/');
   });
 
   it('round-trips through a Storage and survives a throwing one', async () => {

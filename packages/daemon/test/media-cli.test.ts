@@ -1,5 +1,5 @@
 /**
- * `open-artifacts media`: what each subcommand asks the daemon, that every one but `list` is the person's (refused
+ * `open-handoff media`: what each subcommand asks the daemon, that every one but `list` is the person's (refused
  * inside an agent session before any call), that a key comes from a variable's name or standard input and never from
  * the command line, and the list's words, which never carry a key.
  */
@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import type { MediaListResponse } from '@openartifactsai/protocol';
+import type { MediaListResponse } from '@openhandoff/protocol';
 import { mediaCommand, mediaListText, mediaToolsText, type MediaCommandIo } from '../src/cli-media.ts';
 
 const LIST: MediaListResponse = {
@@ -119,7 +119,7 @@ test('inside an agent session everything but list is refused before any call', a
   for (const argv of [['add', 'x', '--provider', 'acme', '--kinds', 'speech'], ['use', 'speech', 'voice'], ['remove', 'voice'], ['limit', 'speech', '3'], ['test', 'voice'], ['install'], ['prefer', 'image', 'source']]) {
     const run = await media(argv, { agent: true });
     assert.deepEqual(run.calls, [], argv.join(' '));
-    assert.match(run.refused[0] ?? '', /^media-sources: open-artifacts media /);
+    assert.match(run.refused[0] ?? '', /^media-sources: open-handoff media /);
   }
   assert.equal((await media(['list'], { agent: true })).calls.length, 1);
 });

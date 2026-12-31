@@ -8,7 +8,7 @@
  */
 
 import { uiText } from '../i18n/locale.ts';
-import { contrastRatio, rgbaToHex, toRgba, type Rgba } from '@openartifactsai/slides-core';
+import { contrastRatio, rgbaToHex, toRgba, type Rgba } from '@openhandoff/slides-core';
 
 /** A color in HSV with alpha. */
 export interface Hsva {

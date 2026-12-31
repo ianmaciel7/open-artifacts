@@ -5,7 +5,7 @@
  */
 
 import { ChevronDown, ChevronUp, Search, X } from 'lucide-react';
-import { androidBack, isComposingKey } from '@openartifactsai/ui';
+import { androidBack, isComposingKey } from '@openhandoff/ui';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Card, ChromeButton, Tip } from './chrome.tsx';
 

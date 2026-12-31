@@ -29,7 +29,7 @@ import {
   type LayerGesture,
   type LayerRef,
   type SvgMatrix,
-} from '@openartifactsai/whiteboard-core';
+} from '@openhandoff/whiteboard-core';
 import { LAYER_EDIT_LABELS, layerResizedMessage } from '../lib/layer-picking.ts';
 import { partMovedMessage, partWayOf, type PartWay } from '../lib/screen-parts.ts';
 import { SIZE_UNCHANGED_MESSAGE } from '../selection/key-shape.ts';

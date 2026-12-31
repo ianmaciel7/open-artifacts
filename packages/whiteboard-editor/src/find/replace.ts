@@ -4,7 +4,7 @@ import {
   pinColumnWidths, sanitizeAltText, setTableCells, tableCellValue, tableColumnIds,
   tableContentBytes, tableRowIds, textProfileForElement,
   type BoardElement, type InlineToken, type TableCellEdit, type TextProfile,
-} from '@openartifactsai/whiteboard-core';
+} from '@openhandoff/whiteboard-core';
 import { mapBlockTokens, storedText } from '../elements/mark-across.ts';
 import { editorBlocks } from '../elements/rich-text.ts';
 import { collapseFindSpaces, findOffsets } from './find-text.ts';

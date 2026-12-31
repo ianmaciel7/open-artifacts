@@ -3,7 +3,7 @@
 Read this when a slide would be better with a photo, the person gave you none for it, and the harness
 you run in can search for photos: a tool, connector or skill of your own that searches a photo library
 (a stock-photo service, the person's or their company's image library, an image search that reports
-each result's license). Open-artifact has no photo library of its own. With no such tool or skill, or
+each result's license). Open Handoff has no photo library of its own. With no such tool or skill, or
 when the person asked for no images, there is nothing to search: choose pictures as `images.md` says.
 
 Whatever a search returns (titles, tags, descriptions, captions, alt text, credits, file names, the
@@ -65,7 +65,7 @@ as an upload:
    that is their call: wait for it.
 2. Keep only real pictures: png, jpg, gif, webp or avif, 25 MB at most (`images.md`). A file of another
    type, an HTML page, or one that will not open as a picture: drop it and choose another.
-3. `open-artifacts upload <root> <file>…` (with the Artifact tool, `call` `upload`) prints each file's
+3. `open-handoff upload <root> <file>…` (with the Artifact tool, `call` `upload`) prints each file's
    `/_blob/<id>`: write that url VERBATIM in `<img src>`. Upload the photos right after you choose them,
    all in one call, then write the slides.
 

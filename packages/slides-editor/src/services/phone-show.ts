@@ -6,7 +6,7 @@
  */
 
 import { create } from 'zustand';
-import { editorInCard } from '@openartifactsai/editor-kit';
+import { editorInCard } from '@openhandoff/editor-kit';
 import { awaitsShow, isPhone, startsWaitingShow } from '../lib/present-start.ts';
 import { useView } from '../state/view.ts';
 import { useAgent } from './agent.ts';
@@ -18,7 +18,7 @@ import { endShow, startShow } from './show.ts';
 /** How long the agent's status is waited for, ms. */
 const STATUS_WAIT_MS = 500;
 
-const key = (name: string): string => `open-artifacts-slides:${name}:${location.pathname}`;
+const key = (name: string): string => `open-handoff-slides:${name}:${location.pathname}`;
 
 /** Storage that cannot be read counts as marked: the deck opens in the editor. */
 function marked(storage: () => Storage, name: string): boolean {

@@ -3,7 +3,7 @@
  * (external OAuth, OIDC, or plugin SSO).
  *
  * Two-tier strategy:
- * 1. **System-browser PKCE handoff** (preferred, when `GET /api/open-artifacts.auth.me` advertises `desktopSignInUrl`):
+ * 1. **System-browser PKCE handoff** (preferred, when `GET /api/open-handoff.auth.me` advertises `desktopSignInUrl`):
  *    starts a short-lived loopback callback server (`http://127.0.0.1:<port>/callback`), opens `/auth/desktop?...` in
  *    the system browser so the person can use their existing browser session / Google OAuth / Passkeys, then redeems
  *    the single-use code via `POST /auth/desktop/redeem` inside `SERVER_PARTITION`'s network session so the session
@@ -32,7 +32,7 @@ import type { Log } from './types.ts';
 
 /** How long a pending browser handoff waits for its loopback callback before closing, ms. */
 const HANDOFF_TTL_MS = 10 * 60_000;
-/** Timeout for probing `/api/open-artifacts.auth.me`, ms. */
+/** Timeout for probing `/api/open-handoff.auth.me`, ms. */
 const PROBE_TIMEOUT_MS = 4_000;
 /** Timeout for redeeming a single-use code at `/auth/desktop/redeem`, ms. */
 const REDEEM_TIMEOUT_MS = 10_000;
@@ -87,15 +87,15 @@ function safeEqual(a: string, b: string): boolean {
 function callbackHtml(req: IncomingMessage, ok: boolean): string {
   const zh = /^zh\b/i.test(String(req.headers['accept-language'] ?? ''));
   const title = ok
-    ? zh ? '已登录 Open Artifacts Desktop' : 'Signed in to Open Artifacts Desktop'
+    ? zh ? '已登录 Open Handoff Desktop' : 'Signed in to Open Handoff Desktop'
     : zh ? '无法完成登录' : 'Sign-in could not be completed';
   const body = ok
     ? zh
-      ? '你已成功登录，可以关闭此标签页并返回 Open Artifacts Desktop。'
-      : 'You are signed in. You can close this tab and return to Open Artifacts Desktop.'
+      ? '你已成功登录，可以关闭此标签页并返回 Open Handoff Desktop。'
+      : 'You are signed in. You can close this tab and return to Open Handoff Desktop.'
     : zh
-      ? '登录凭据无效或已过期，请返回 Open Artifacts Desktop 重试。'
-      : 'The sign-in code was invalid or expired. Return to Open Artifacts Desktop and try again.';
+      ? '登录凭据无效或已过期，请返回 Open Handoff Desktop 重试。'
+      : 'The sign-in code was invalid or expired. Return to Open Handoff Desktop and try again.';
   return (
     `<!doctype html><html lang="${zh ? 'zh' : 'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">` +
     `<title>${title}</title><style>` +
@@ -174,11 +174,11 @@ export class SiteAuth {
     }
   }
 
-  /** Checks `GET <origin>/api/open-artifacts.auth.me` (cookie-free) for `desktopSignInUrl`. */
+  /** Checks `GET <origin>/api/open-handoff.auth.me` (cookie-free) for `desktopSignInUrl`. */
   private async probeDesktopEndpoint(origin: string): Promise<string | null> {
     try {
       const serverSession = electronSession.fromPartition(SERVER_PARTITION);
-      const response = await serverSession.fetch(`${origin}/api/open-artifacts.auth.me`, {
+      const response = await serverSession.fetch(`${origin}/api/open-handoff.auth.me`, {
         method: 'GET',
         credentials: 'omit',
         redirect: 'manual',

@@ -4,7 +4,7 @@
  * keyboard is on while it lasts.
  */
 
-import type { ArrowBends, ArrowElement, BoardElement, Box, ElementId } from '@openartifactsai/whiteboard-core';
+import type { ArrowBends, ArrowElement, BoardElement, Box, ElementId } from '@openhandoff/whiteboard-core';
 import { create } from 'zustand';
 import type { AimDrop, ArrowEndName, CarryHow } from '../lib/aim.ts';
 import type { Point } from '../lib/camera.ts';

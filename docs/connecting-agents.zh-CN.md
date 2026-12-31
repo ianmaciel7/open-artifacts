@@ -4,11 +4,11 @@
 
 要在私有网络里的另一台设备上打开原来的作品库，可以用[内置 HTTPS 入口](settings.zh-CN.md#通过-https-打开自己的作品库)。无需部署站点，Agent 仍通过本机回环接口连接。
 
-**做完以后**，你电脑上的 Open Artifacts 连上了一个站点，你发布的作品有了一个网址，电脑关机也能打开；如果你愿意，新建的
-作品还会自动发布。没法在本地运行 Open Artifacts 的 Agent，可以通过远程 MCP 使用站点。
+**做完以后**，你电脑上的 Open Handoff 连上了一个站点，你发布的作品有了一个网址，电脑关机也能打开；如果你愿意，新建的
+作品还会自动发布。没法在本地运行 Open Handoff 的 Agent，可以通过远程 MCP 使用站点。
 
 **开始之前**你需要一个运行中的站点（[hosting.zh-CN.md](hosting.zh-CN.md)）、站点上的一个账号（owner key，或者别人为你
-配置好的登录方式），以及在你的 Agent 应用里装好的 Open Artifacts（见主 [README](../README.zh-CN.md)）。
+配置好的登录方式），以及在你的 Agent 应用里装好的 Open Handoff（见主 [README](../README.zh-CN.md)）。
 
 > **如果你是替人操作的 Agent**
 >
@@ -20,48 +20,48 @@
 > - 每一步确认后再做下一步。同一步失败两次就停下来报告。
 
 **用词。** “连接站点”在命令行里是 `remote add`：一个 **remote** 就是这台电脑连接的一个站点，用你起的短名字称呼（`work`、
-`home`）。这个连接在代码和日志里叫 **Link**。你电脑上的 Open Artifacts 就是 **daemon**。
+`home`）。这个连接在代码和日志里叫 **Link**。你电脑上的 Open Handoff 就是 **daemon**。
 
-**站点。**你连接的站点是作品可以分享到的**站点**之一（见[分享](sharing.zh-CN.md#站点)）：同一份列表里有本网络、官方分享服务和你添加的站点。本指南里这些命令的新写法是：`open-artifacts site add <url> --name <name>` 对应 `remote add <name> <url>`，`site list | status | remove | default` 对应 `remote list | status | remove | default`，`share <id> --site <name> --sync live` 对应 `publish <id>`，`share <id> --stop --site <name>` 对应 `unpublish <id>`，`config set sharing.autoShare auto|manual` 对应 `remote auto on|off`。两种写法都能用，做的是同一件事；用哪种添加的站点，在 `remote list` 和 `site list` 里都有。下面的步骤用的是旧写法，它们的输出是实际运行过的。
+**站点。**你连接的站点是作品可以分享到的**站点**之一（见[分享](sharing.zh-CN.md#站点)）：同一份列表里有本网络、官方分享服务和你添加的站点。本指南里这些命令的新写法是：`open-handoff site add <url> --name <name>` 对应 `remote add <name> <url>`，`site list | status | remove | default` 对应 `remote list | status | remove | default`，`share <id> --site <name> --sync live` 对应 `publish <id>`，`share <id> --stop --site <name>` 对应 `unpublish <id>`，`config set sharing.autoShare auto|manual` 对应 `remote auto on|off`。两种写法都能用，做的是同一件事；用哪种添加的站点，在 `remote list` 和 `site list` 里都有。下面的步骤用的是旧写法，它们的输出是实际运行过的。
 
-**命令。** 下文的 `open-artifacts` 是每个插件和 skill 都带的命令行工具。怎么运行它，看你在哪里：
+**命令。** 下文的 `open-handoff` 是每个插件和 skill 都带的命令行工具。怎么运行它，看你在哪里：
 
 | 在哪里 | 运行 | 检查过 |
 | --- | --- | --- |
-| 装了 Open Artifacts 插件或 skill 的 Agent 应用所在的电脑 | `node <skill folder>/scripts/open-artifacts.mjs`，`<skill folder>` 是装好的 `open-artifacts` skill（比如解压后的 `open-artifacts-codex/` 下的 `codex/skills/open-artifacts`） | 运行过（从仓库里，见下一行） |
-| 这个仓库的克隆 | `node skills/open-artifacts/scripts/open-artifacts.mjs`。它运行的是 `skills/open-artifacts/vendor/`；`npm run build` **不会**重建这个文件夹，所以拉取新代码后要运行 `node scripts/build-skill.mjs`（没有 `vendor/` 时它直接从源码运行 daemon） | 运行过 |
-| 任何装了 Node 22.18 或更高版本的地方 | `npm install -g @openartifactsai/cli`，然后用 `open-artifacts` | 没有运行（这个包在 npm 上：`npm view @openartifactsai/cli bin` 回答 `{ 'open-artifacts': 'scripts/open-artifacts.mjs' }`） |
+| 装了 Open Handoff 插件或 skill 的 Agent 应用所在的电脑 | `node <skill folder>/scripts/open-handoff.mjs`，`<skill folder>` 是装好的 `open-handoff` skill（比如解压后的 `open-handoff-codex/` 下的 `codex/skills/open-handoff`） | 运行过（从仓库里，见下一行） |
+| 这个仓库的克隆 | `node skills/open-handoff/scripts/open-handoff.mjs`。它运行的是 `skills/open-handoff/vendor/`；`npm run build` **不会**重建这个文件夹，所以拉取新代码后要运行 `node scripts/build-skill.mjs`（没有 `vendor/` 时它直接从源码运行 daemon） | 运行过 |
+| 任何装了 Node 22.18 或更高版本的地方 | `npm install -g @openhandoff/cli`，然后用 `open-handoff` | 没有运行（这个包在 npm 上：`npm view @openhandoff/cli bin` 回答 `{ 'open-handoff': 'scripts/open-handoff.mjs' }`） |
 
-设个别名能少打字：`alias open-artifacts='node /path/to/skills/open-artifacts/scripts/open-artifacts.mjs'`。
+设个别名能少打字：`alias open-handoff='node /path/to/skills/open-handoff/scripts/open-handoff.mjs'`。
 
-**一台电脑的 Open Artifacts 都放在一个文件夹里**，即 `OPEN_ARTIFACTS_HOME`（默认 `~/.agents/open-artifacts`）：设置、站点、
-它认识的作品，还有日志 `<OPEN_ARTIFACTS_HOME>/logs/daemon.log`。这个文件夹没有 daemon 在运行时，任何 `open-artifacts` 命令都
+**一台电脑的 Open Handoff 都放在一个文件夹里**，即 `OPEN_HANDOFF_HOME`（默认 `~/.agents/open-handoff`）：设置、站点、
+它认识的作品，还有日志 `<OPEN_HANDOFF_HOME>/logs/daemon.log`。这个文件夹没有 daemon 在运行时，任何 `open-handoff` 命令都
 会启动一个，端口取自它的 `settings.json`（`serverPort`，默认 4800，被占用时用下一个空闲端口）。daemon 启动时日志里有
-`daemon <version> listening at …`，自己停下时有 `daemon <version> stopped (<原因>)`：`SIGTERM`（`open-artifacts daemon stop`
+`daemon <version> listening at …`，自己停下时有 `daemon <version> stopped (<原因>)`：`SIGTERM`（`open-handoff daemon stop`
 发的就是它）、`SIGINT`、`SIGHUP`、`idle`，或 `leaving for runtime <version>`。日志结尾没有这一行，说明那个 daemon 是被
-强行结束的。`open-artifacts daemon status` 显示这个文件夹的 daemon：`running`，以及在它运行着但没有及时回答（正忙，或被挂起）
-时的 `answering: false`。`daemon stop` 不会停掉这样的 daemon，而是报错并给出它的进程号。想**不碰你自己的 Open Artifacts** 试一个站点，就在第一条命令之前，给这次试用单独的文件夹和端口：
+强行结束的。`open-handoff daemon status` 显示这个文件夹的 daemon：`running`，以及在它运行着但没有及时回答（正忙，或被挂起）
+时的 `answering: false`。`daemon stop` 不会停掉这样的 daemon，而是报错并给出它的进程号。想**不碰你自己的 Open Handoff** 试一个站点，就在第一条命令之前，给这次试用单独的文件夹和端口：
 
 ```bash
-export OPEN_ARTIFACTS_HOME=/tmp/oa-try
-mkdir -p $OPEN_ARTIFACTS_HOME
-echo '{"serverPort": 4978}' > $OPEN_ARTIFACTS_HOME/settings.json
+export OPEN_HANDOFF_HOME=/tmp/oa-try
+mkdir -p $OPEN_HANDOFF_HOME
+echo '{"serverPort": 4978}' > $OPEN_HANDOFF_HOME/settings.json
 ```
 
-（`OPEN_ARTIFACTS_PORT=4978` 在一个 shell 里有同样效果。）也可以自己启动 daemon，让它在单独的终端里一直运行：
+（`OPEN_HANDOFF_PORT=4978` 在一个 shell 里有同样效果。）也可以自己启动 daemon，让它在单独的终端里一直运行：
 
 ```bash
-open-artifacts daemon run --port 4978
+open-handoff daemon run --port 4978
 ```
 
-**预期：** `open-artifacts daemon at http://127.0.0.1:4978`
+**预期：** `open-handoff daemon at http://127.0.0.1:4978`
 
-> **注意。** 换了新的 `OPEN_ARTIFACTS_HOME` 却没给它自己的端口，第一条命令会在 4800 上再启动一个 daemon，而 4800 正是你自己
+> **注意。** 换了新的 `OPEN_HANDOFF_HOME` 却没给它自己的端口，第一条命令会在 4800 上再启动一个 daemon，而 4800 正是你自己
 > 的 daemon 用的端口：如果那时你的 daemon 恰好停着，试用的 daemon 就占了这个端口，你的 Agent 应用下次启动的 daemon 只能用
 > 4801，它们之前给出的页面地址就打不开了。
 
 **运行了什么。** 下面的命令行步骤，除了本地副本的那些（`sync`、`pull`），都在写这篇指南时对同一台电脑上的一个站点运行过（`http://127.0.0.1:4977`，作品在
-`127-0-0-1.nip.io` 上），用的是上面那样单独的 `OPEN_ARTIFACTS_HOME` 和 4978 端口；**预期：**里的内容抄自那次运行，只是把
+`127-0-0-1.nip.io` 上），用的是上面那样单独的 `OPEN_HANDOFF_HOME` 和 4978 端口；**预期：**里的内容抄自那次运行，只是把
 站点地址写成了 `https://artifacts.example.com`。各个应用的说明来自 `plugins/README.md`，那里写了每个应用是怎么检查的。
 远程 MCP 是用 curl 充当客户端运行的。
 
@@ -70,7 +70,7 @@ open-artifacts daemon run --port 4978
 ### 1. 添加站点
 
 ```bash
-open-artifacts remote add work https://artifacts.example.com
+open-handoff remote add work https://artifacts.example.com
 ```
 
 **预期**（浏览器打开批准页面）：
@@ -84,7 +84,7 @@ Waiting for the approval...
 批准，加 `--no-browser`：
 
 ```bash
-open-artifacts remote add work https://artifacts.example.com --no-browser
+open-handoff remote add work https://artifacts.example.com --no-browser
 ```
 
 **预期：**
@@ -100,7 +100,7 @@ Waiting for the approval...
 
 页面上写着（带你自己的代码）：
 
-> **Link a computer**：Open Artifacts daemon 请求关联到你的账号，自称 open-artifacts 0.16.1，代码 HRHX-MHGN，你当前以
+> **Link a computer**：Open Handoff daemon 请求关联到你的账号，自称 open-handoff 0.16.1，代码 HRHX-MHGN，你当前以
 > Owner 身份登录。关联后，它可以把作品发布到这个站点，读取和修改你在这里拥有的作品，并收到发给你的 Agent 的评论和请求。
 > 它还可以更改谁能打开你在这里拥有的作品：分享给别人、打开或关闭分享链接，以及在站点允许时设为公开。
 > 页面提醒：只批准你自己发起的代码。
@@ -116,7 +116,7 @@ Linked work (https://artifacts.example.com) as Owner.
 **关联后这台电脑能做什么。** 它发布、同步、取消发布你在站点上拥有的作品，并收到发给你的 Agent 的评论和请求。它会告诉站点每个作品
 现在归哪个 Agent、那个 Agent 是否在听（只有 Agent 的名字，没有会话的 id 和标题）。你在站点的作品页面上问 Agent 的话，回答也会发到站点，显示在那里 Ask 面板的问题下面，只有你自己看得到，保留七天。Agent 没在听时，站点上的作品页面会给你（所有者）
 两个按钮：在这台电脑上打开那个会话，或在它的应用里新开一个（应用支持哪个就有哪个），消息由你自己发出；给 daemon 设
-`OPEN_ARTIFACTS_APP_LINKS=off` 就不提供。它还可以读取和修改这些作品的分享设置（分享给了谁、通用访问权限、各角色的分享链接和
+`OPEN_HANDOFF_APP_LINKS=off` 就不提供。它还可以读取和修改这些作品的分享设置（分享给了谁、通用访问权限、各角色的分享链接和
 通过链接加入的访客、导出和请 Agent 的设置），这样你电脑上的分享面板不用打开站点就能管理一个已发布的
 作品。这些修改走站点自己的规则：站点的限制（`OA_LINK_MAX_ROLE`、`OA_PUBLIC_ACCESS`）、
 插件的 `share.change` guard，以及审计日志（日志里写明是哪台电脑改的）。它永远管不了别人拥有的作品，哪怕那个作品分享给了你。
@@ -143,14 +143,14 @@ curl -s -b jar -H 'Origin: https://artifacts.example.com' \
   --data 'user_code=GXKR-DLVC&decision=approve' https://artifacts.example.com/link/device
 ```
 
-第二条回答 200，页面上写着 “Open Artifacts daemon is linked.”；还在等待的 `remote add` 随后输出
+第二条回答 200，页面上写着 “Open Handoff daemon is linked.”；还在等待的 `remote add` 随后输出
 `Linked work (…) as Owner.`（`decision=deny` 是拒绝。）`Origin` 头可以不带（没有浏览器 `Sec-Fetch-Site` 头的客户端，站点
 看的就是它）；写成别的源会被拒绝，返回 403 `Cross-site requests may not change anything here.`
 
 **检查：**
 
 ```bash
-open-artifacts remote status
+open-handoff remote status
 ```
 
 **预期：**
@@ -169,11 +169,11 @@ work (https://artifacts.example.com): signed in as Owner, connected
 
 在任意作品的分享面板里也能做同样的事：**发布到网上 > 连接一个站点…**。
 
-登录信息保存在 `<OPEN_ARTIFACTS_HOME>/remotes.json`（权限 600）。daemon 把它对站点做的事写进
-`<OPEN_ARTIFACTS_HOME>/logs/daemon.log`；做完上面几步后，里面有：
+登录信息保存在 `<OPEN_HANDOFF_HOME>/remotes.json`（权限 600）。daemon 把它对站点做的事写进
+`<OPEN_HANDOFF_HOME>/logs/daemon.log`；做完上面几步后，里面有：
 
 ```
-audit: connecting the site work (https://artifacts.example.com), asked by the open-artifacts command line, route remotes.add
+audit: connecting the site work (https://artifacts.example.com), asked by the open-handoff command line, route remotes.add
 link: signed in to work (https://artifacts.example.com) as Owner
 ```
 
@@ -183,24 +183,24 @@ link: signed in to work (https://artifacts.example.com) as Owner
 **移除站点：**
 
 ```bash
-open-artifacts remote remove work
+open-handoff remote remove work
 ```
 
 **预期：** `Removed the site work: this computer no longer publishes or syncs there.`（加 `--json` 输出同样内容的 JSON。）
 如果新作品原本自动发布到这个站点，下一行会说自动发布已经关掉：
 
 ```
-Automatic publishing went to that site, so it is now off: new artifacts stay on this computer until you publish them. After connecting a site, turn it back on with open-artifacts remote auto on.
+Automatic publishing went to that site, so it is now off: new artifacts stay on this computer until you publish them. After connecting a site, turn it back on with open-handoff remote auto on.
 ```
 
 站点上还有已发布的作品时会被拒绝，状态码 1：
 
 ```
-open-artifacts: 1 artifact is published to work: art_0mwrwt1jtf8c269e185698c2e.
-  Unpublish it first (open-artifacts unpublish <id>), or pass --force to keep it local only.
+open-handoff: 1 artifact is published to work: art_0mwrwt1jtf8c269e185698c2e.
+  Unpublish it first (open-handoff unpublish <id>), or pass --force to keep it local only.
 ```
 
-登录了某个站点的电脑，也可以凭页面地址安装发布在那里的类型：`open-artifacts types install https://artifacts.example.com/t/<id>`
+登录了某个站点的电脑，也可以凭页面地址安装发布在那里的类型：`open-handoff types install https://artifacts.example.com/t/<id>`
 以你的身份通过那个远端取得安装包，`types update <id>` 会再从那里读取。没有地址完全相同的远端时，就从站点的公开地址下载，
 只有允许公开访问的站点上的 `link` 类型才会回应（见[网站上类型的页面](custom-types.zh-CN.md#网站上类型的页面)）。
 
@@ -212,15 +212,15 @@ open-artifacts: 1 artifact is published to work: art_0mwrwt1jtf8c269e185698c2e.
 `db/board/meta.json`），不管这台电脑认不认识它。新的文件夹会先被加进来，再发布，命令行会多输出一行：
 
 ```bash
-open-artifacts publish ./team-board
+open-handoff publish ./team-board
 ```
 
 **预期：**
 
 ```
-Added /path/to/team-board as open-artifacts://artifact/art_0mwrwt1jtf8c269e185698c2e (whiteboard, "Whiteboard element test").
+Added /path/to/team-board as open-handoff://artifact/art_0mwrwt1jtf8c269e185698c2e (whiteboard, "Whiteboard element test").
 Published to work: https://artifacts.example.com/a/art_0mwrwt1jtf8c269e185698c2e
-A copy stays on this computer, at http://127.0.0.1:4978/a/art_0mwrwt1jtf8c269e185698c2e: go on working there. It syncs by itself, or with open-artifacts sync art_0mwrwt1jtf8c269e185698c2e.
+A copy stays on this computer, at http://127.0.0.1:4978/a/art_0mwrwt1jtf8c269e185698c2e: go on working there. It syncs by itself, or with open-handoff sync art_0mwrwt1jtf8c269e185698c2e.
 ```
 
 在站点上编辑的作品没有最后一行（见[下文](#在站点上编辑实时)）；站点需要更新才支持 Docs 和 Sheets 的副本时，它们就是这样。
@@ -228,11 +228,11 @@ A copy stays on this computer, at http://127.0.0.1:4978/a/art_0mwrwt1jtf8c269e18
 标题用内容里声明的标题（文档或白板的名字），没有的话用文件夹名，站点也会让标题跟着内容走。看不出类型的文件夹会被拒绝，
 提示 `No artifact in <folder>.`，修复建议里给出带 `type_url` 的 `adopt` 调用。
 
-这台电脑已经有的作品，用它的 id 发布：`open-artifacts publish art_0mwrnigw79b6e26beae1fac85` 回答
+这台电脑已经有的作品，用它的 id 发布：`open-handoff publish art_0mwrnigw79b6e26beae1fac85` 回答
 `Published to work: https://artifacts.example.com/a/art_0mwrnigw79b6e26beae1fac85`。`--remote <name>` 指定默认站点以外的
 站点。在分享面板里：**发布到网上 > 发布**。Agent 发布作品需要单独的站点授权，或[允许分享或完整访问](settings.zh-CN.md#agent-权限)。
 
-**检查：** `open-artifacts remote status` 列出了它：
+**检查：** `open-handoff remote status` 列出了它：
 
 ```
 work (https://artifacts.example.com): signed in as Owner, connected
@@ -265,13 +265,13 @@ work (https://artifacts.example.com): signed in as Owner, connected
 - 你打开作品，或者 Agent 开始处理它时：daemon 问站点有没有新东西，每个站点 15 秒内最多问一次（在这之内又打开作品，会等时间到了再问）；
 - Agent 的一轮结束时、你关掉作品的最后一个页面时，或者最后一次改动两分钟后，以先到的为准；
 - daemon 启动时，如果有还没送出的改动；
-- 每隔若干分钟，如果你这样设置：`open-artifacts config set sharing.syncEvery 30`（5 到 1440；默认 0，表示关闭）。别人常在
+- 每隔若干分钟，如果你这样设置：`open-handoff config set sharing.syncEvery 30`（5 到 1440；默认 0，表示关闭）。别人常在
   站点上给你的 Agent 留言、而你很少在这台电脑上打开作品时，可以用它。
 
-运行 `open-artifacts config set sharing.sync manual` 之后，只有你要求时才同步：在分享面板里，或者用命令：
+运行 `open-handoff config set sharing.sync manual` 之后，只有你要求时才同步：在分享面板里，或者用命令：
 
 ```bash
-open-artifacts sync
+open-handoff sync
 ```
 
 它会同步所有本地副本，有东西要送出或取回的各输出一行，最后说有多少个已经是最新的：
@@ -281,16 +281,16 @@ art_0mwrwt1jtf8c269e185698c2e "Team board": Sent 1 file to work.
 3 other local copies are up to date.
 ```
 
-`open-artifacts sync <id>` 只同步一个作品，`--json` 以 JSON 输出全部结果。也可以让 Agent 同步，效果一样
+`open-handoff sync <id>` 只同步一个作品，`--json` 以 JSON 输出全部结果。也可以让 Agent 同步，效果一样
 （`Artifact {action: "sync", url}`）。
 
 一次同步要么全部完成，要么什么都没发生：站点上的人不会看到一半的结果。站点没有回应时，改动留在你的副本里，daemon 会再试，
 先是 30 秒后，最后是每 30 分钟一次。站点回答说收不下某个文档或表格时（所有者在那里锁定了它、它对站点来说太大，或者站点退回了
-不支持它们的版本），副本会写明原因，保留你的改动；你再改动或要求同步时会再试，另外每 30 分钟试一次。`open-artifacts remote status` 说明每个作品的情况：`in sync`、
+不支持它们的版本），副本会写明原因，保留你的改动；你再改动或要求同步时会再试，另外每 30 分钟试一次。`open-handoff remote status` 说明每个作品的情况：`in sync`、
 `2 changes waiting for the next sync`、`sync failed (…): …`，或者在等你选择。细节在 `daemon.log` 里。
 
 如果 daemon 无法替换文件夹里的某个文件（`EPERM`、`EACCES`），会保留原文件，稍后再试。请检查应用能否写入那个文件，再运行
-`open-artifacts sync <id>`。
+`open-handoff sync <id>`。
 
 ### 两边改了同一处时
 
@@ -302,7 +302,7 @@ art_0mwrwt1jtf8c269e185698c2e "Team board": Sent 1 file to work.
 其他作品照常同步。
 
 ```bash
-open-artifacts sync art_0mwrwt1jtf8c269e185698c2e
+open-handoff sync art_0mwrwt1jtf8c269e185698c2e
 ```
 
 ```
@@ -310,7 +310,7 @@ art_0mwrwt1jtf8c269e185698c2e "Launch plan": Nothing was sent to work: 1 file ch
   slides/title.html (Title): changed here and on work
     take this computer's: --mine slides/title.html   the site's: --site slides/title.html
     to compare: base _agent/conflicts/slides/title.html/base, local _agent/conflicts/slides/title.html/local, site _agent/conflicts/slides/title.html/site
-  Answer all of them: open-artifacts sync art_0mwrwt1jtf8c269e185698c2e --mine <path>   (the files are in /path/to/launch-plan)
+  Answer all of them: open-handoff sync art_0mwrwt1jtf8c269e185698c2e --mine <path>   (the files are in /path/to/launch-plan)
 ```
 
 - `--mine <path>` 用你电脑上的版本，`--site <path>` 用站点上的版本，`--both <path>`（有这个选项时）把两份都留下，成为两项。
@@ -343,8 +343,8 @@ art_0mwrwt1jtf8c269e185698c2e "Budget": Nothing was sent to work: 2 places chang
 想和别人同时编辑一个作品，就在站点上编辑：每处改动大家立刻都能看到。
 
 ```bash
-open-artifacts sync art_0mwrwt1jtf8c269e185698c2e --live
-open-artifacts sync art_0mwrwt1jtf8c269e185698c2e --local
+open-handoff sync art_0mwrwt1jtf8c269e185698c2e --live
+open-handoff sync art_0mwrwt1jtf8c269e185698c2e --local
 ```
 
 - `--live` 先同步一次，之后作品都在站点的地址打开：你电脑上的 `/a/<id>` 会跳过去。Agent 在文件夹里写的文件几秒内就到站点，
@@ -365,11 +365,11 @@ open-artifacts sync art_0mwrwt1jtf8c269e185698c2e --local
 再把作品的地址交给 `pull`：
 
 ```bash
-open-artifacts pull https://artifacts.example.com/a/art_0mwrwt1jtf8c269e185698c2e
+open-handoff pull https://artifacts.example.com/a/art_0mwrwt1jtf8c269e185698c2e
 ```
 
 ```
-Copied to this computer: open-artifacts://artifact/art_0mwrwt1jtf8c269e185698c2e
+Copied to this computer: open-handoff://artifact/art_0mwrwt1jtf8c269e185698c2e
 It opens at http://127.0.0.1:4800/a/art_0mwrwt1jtf8c269e185698c2e
 ```
 
@@ -380,11 +380,11 @@ It opens at http://127.0.0.1:4800/a/art_0mwrwt1jtf8c269e185698c2e
 站点上别人的作品，只要分享给了你，也可以把它的地址交给 `pull`：
 
 ```bash
-open-artifacts pull https://artifacts.example.com/a/art_0mwrwt1jtf8c269e185698c2e
+open-handoff pull https://artifacts.example.com/a/art_0mwrwt1jtf8c269e185698c2e
 ```
 
 ```
-Copied to this computer: open-artifacts://artifact/art_0mwrwt1jtf8c269e185698c2e
+Copied to this computer: open-handoff://artifact/art_0mwrwt1jtf8c269e185698c2e
 It opens at http://127.0.0.1:4800/a/art_0mwrwt1jtf8c269e185698c2e
 It is Ada's artifact, which you may edit: this copy syncs with it.
 ```
@@ -423,16 +423,16 @@ It is Ada's artifact, which you may edit: this copy syncs with it.
   在那之前已经在这台电脑上的内容，仍然可以打开和复制。
 - 不能留在电脑上的内容，请只在站点上编辑：打开站点的地址，Agent 用[远程 MCP](#远程-mcp)。
 
-为了比较两边，daemon 还在 `<OPEN_ARTIFACTS_HOME>/replicas/<id>/` 里保存上一次同步时的内容，只有你的系统用户能读。取消发布或
+为了比较两边，daemon 还在 `<OPEN_HANDOFF_HOME>/replicas/<id>/` 里保存上一次同步时的内容，只有你的系统用户能读。取消发布或
 删除作品时会一起删掉。
 
 ### 取消发布
 
 ```bash
-open-artifacts unpublish art_0mwrwt1jtf8c269e185698c2e
+open-handoff unpublish art_0mwrwt1jtf8c269e185698c2e
 ```
 
-**预期：** `Unpublished open-artifacts://artifact/art_0mwrwt1jtf8c269e185698c2e; it opens at http://127.0.0.1:4978/a/art_0mwrwt1jtf8c269e185698c2e again.`
+**预期：** `Unpublished open-handoff://artifact/art_0mwrwt1jtf8c269e185698c2e; it opens at http://127.0.0.1:4978/a/art_0mwrwt1jtf8c269e185698c2e again.`
 取消之前会先同步一次，所以文件夹里有站点上的最新改动。两边改了同一处时，这次同步会等你选择，在那之前作品仍是已发布的。之后站点上
 那份进入站点的回收站，网址失效。文件夹保留。以后还可以再发布。
 
@@ -455,42 +455,42 @@ open-artifacts unpublish art_0mwrwt1jtf8c269e185698c2e
 | `DOUBAO_OFFICE_AGENT_NAME`、`MCP_VM_CONVERSATION_ID` | 豆包工作 |
 | `SAND_LOCAL_EXEC_GENERATION`，或命令前的 `--harness grok-bot` | Grok Bot |
 | `KIMI_CODE_SESSION_ID` | Kimi Work |
-| 每个 Agent 应用配置的 `markers` 和 `sessionEnv` | `<OPEN_ARTIFACTS_HOME>/harnesses/*.json` 里的配置，以及 Open Artifacts 自带的配置（自带的没有比上面更多的变量） |
+| 每个 Agent 应用配置的 `markers` 和 `sessionEnv` | `<OPEN_HANDOFF_HOME>/harnesses/*.json` 里的配置，以及 Open Handoff 自带的配置（自带的没有比上面更多的变量） |
 
 `remote status`、`remote list`、`daemon …` 和 Agent 自己的工具不受影响。在这里只设了 `CLAUDE_CODE_SESSION_ID` 时运行过：
 
 ```
-open-artifacts: This requires Full access in Settings → Access & limits → Agent permissions.
+open-handoff: This requires Full access in Settings → Access & limits → Agent permissions.
 Turning automatic publishing on or off is the person's decision, and this command runs inside an agent session (claude-code: CLAUDE_CODE_SESSION_ID is set), so it was not done.
-Ask the person to switch it in an artifact’s Share panel, or to run `open-artifacts remote auto on` in their own terminal.
+Ask the person to switch it in an artifact’s Share panel, or to run `open-handoff remote auto on` in their own terminal.
 ```
 
 设了 `CODEX_THREAD_ID` 时：
 
 ```
-open-artifacts: This requires Allow sharing or Full access in Settings → Access & limits → Agent permissions.
+open-handoff: This requires Allow sharing or Full access in Settings → Access & limits → Agent permissions.
 Taking an artifact off its site is the person's decision, and this command runs inside an agent session (codex: CODEX_THREAD_ID is set), so it was not done.
-Ask the person to unpublish it from the artifact’s Share panel, or to run `open-artifacts unpublish art_0mwrwt1jtf8c269e185698c2e` in their own terminal.
+Ask the person to unpublish it from the artifact’s Share panel, or to run `open-handoff unpublish art_0mwrwt1jtf8c269e185698c2e` in their own terminal.
 ```
 
 命令以状态 1 结束。Agent 应把最后一行转告用户，方便他们打开分享面板或在自己的终端里运行那条命令，然后
 等着。不要取消那个变量、不要改 `settings.json`、也不要直接调用 daemon 的接口来绕过它。人说做好了之后，用
-`open-artifacts remote status` 检查（在 Agent 会话里可以运行）。
+`open-handoff remote status` 检查（在 Agent 会话里可以运行）。
 
 `agentMayPublish`（见下文）只对那一个站点放行 `publish` 和 `unpublish`（以及对实时分享的 `share <id> --site <site>` 和它的 `--stop`）；修改邀请或转换分享方式需要允许分享或完整访问。这是护栏，不是锁：Agent 以
 这个人自己的系统用户运行。每次发布、取消发布、数据确认和站点变更，daemon 都会连同是谁要求的一起记进日志
-（`asked by the open-artifacts command line, route …`）。
+（`asked by the open-handoff command line, route …`）。
 
 **没有终端时，仪表盘上去不带数据行。** 对带实时查询的仪表盘，`publish` 会在终端里问 “This publishes the rows from your
 connectors to everyone the dashboard is shared with. Publish the data too? [y/N]”。没有终端可问时（脚本、CI、输出被管道
 接走），以及在 Agent 会话里时，它都只发布页面、不带数据行，并说：
 
 ```
-Its live data was not published: the page there shows no figures until the person publishes the data, from the dashboard's Share panel ("Publish its data") or with `open-artifacts publish art_…` in their own terminal, which asks.
+Its live data was not published: the page there shows no figures until the person publishes the data, from the dashboard's Share panel ("Publish its data") or with `open-handoff publish art_…` in their own terminal, which asks.
 ```
 
 Agent 使用 `publish` 时不会附带尚未确认的实时数据。拥有完整访问权限且用户明确要求发布数据时，可以用
-`open-artifacts share <id> --site <site> --sync live --data --yes`。
+`open-handoff share <id> --site <site> --sync live --data --yes`。
 
 ### 给已发布的作品改名
 
@@ -503,7 +503,7 @@ Agent 使用 `publish` 时不会附带尚未确认的实时数据。拥有完整
 - **默认站点**是 `publish` 和分享面板在没有指定时用的站点。你还没选过时，第一个添加的站点就是默认站点；只有一个站点时，永远是它。它在设置里是 `sharing.defaultSite`（旧的 `cloud.default` 仍然会被读取）；`site default <site>` 是下面这条命令的新写法，`site default --clear` 表示你不想选。
 
   ```bash
-  open-artifacts remote default work
+  open-handoff remote default work
   ```
 
   **预期：** `The default remote is work.`（`remote default --clear` 清掉这个选择；只有一个站点时，它仍然是默认站点。）
@@ -513,7 +513,7 @@ Agent 使用 `publish` 时不会附带尚未确认的实时数据。拥有完整
   作品，都不会动。
 
   ```bash
-  open-artifacts remote auto on
+  open-handoff remote auto on
   ```
 
   **预期：** `New artifacts are now published to work by themselves (artifacts made before are left as they are).`
@@ -523,8 +523,8 @@ Agent 使用 `publish` 时不会附带尚未确认的实时数据。拥有完整
   这个开关在设置里是 `sharing.autoShare`（`auto` 或 `manual`）；旧的 `cloud.publish` 仍然会被读取，`config set sharing.autoShare auto` 和 `remote auto on` 做的是同一件事。
 
 - **允许 Agent 发布。** 默认情况下，`Artifact {action: "share", url, cloud: "<site>"}` 会被拒绝，提示
-  “Only the person publishes an artifact to the cloud”。人可以在 `<OPEN_ARTIFACTS_HOME>/settings.json` 里为某一个站点允许：
-  `{"sharing": {"sites": {"work": {"agentMayPublish": true}}}}`（用户在自己的终端里运行 `open-artifacts site <site> --agent-may-publish on` 会写入它）；旧的 `{"remotes": {"work": {"agentMayPublish": true}}}` 仍然会被读取。在这里没有运行。
+  “Only the person publishes an artifact to the cloud”。人可以在 `<OPEN_HANDOFF_HOME>/settings.json` 里为某一个站点允许：
+  `{"sharing": {"sites": {"work": {"agentMayPublish": true}}}}`（用户在自己的终端里运行 `open-handoff site <site> --agent-may-publish on` 会写入它）；旧的 `{"remotes": {"work": {"agentMayPublish": true}}}` 仍然会被读取。在这里没有运行。
 
 ## 提前配置电脑
 
@@ -532,31 +532,31 @@ Agent 使用 `publish` 时不会附带尚未确认的实时数据。拥有完整
 
 | 环境变量（也是 `preset.json` 的键） | 含义 |
 | --- | --- |
-| `OPEN_ARTIFACTS_REMOTE` | 站点地址。只添加一次，作为默认站点。 |
-| `OPEN_ARTIFACTS_REMOTE_NAME` | 它的短名字。默认取主机名的第一段（`oa.example.com` 得到 `oa`）。 |
-| `OPEN_ARTIFACTS_REMOTE_TOKEN` | 一个 Link 令牌：不用浏览器批准，直接登录一次。没有它时，daemon 发起一次批准，把链接显示在 `remote status`、分享面板和 Agent 下一次工具调用的结果里。 |
-| `OPEN_ARTIFACTS_PUBLISH` | `auto`（自动发布新建的作品）或 `manual`。 |
-| `OPEN_ARTIFACTS_REMOTE_INSECURE_HTTP` | `1`：即使地址不是内网的，也允许这个地址用 http。 |
-| `OPEN_ARTIFACTS_DEFAULT_SITE` | 默认站点的名字（`official` 或某个站点的名字）：你还没选过时作为 `sharing.defaultSite`。 |
-| `OPEN_ARTIFACTS_OFFICIAL_SITE` | `0`、`false`、`no` 或 `off`：这台电脑根本不提供官方站点，它处于关闭状态且不能被打开，适合作品只能发到自己站点的团队。 |
-| `OPEN_ARTIFACTS_PLUGIN_REMOTE` | 由插件自己的设置填写（Claude Code、Cursor）；只在没设 `OPEN_ARTIFACTS_REMOTE` 时使用。 |
+| `OPEN_HANDOFF_REMOTE` | 站点地址。只添加一次，作为默认站点。 |
+| `OPEN_HANDOFF_REMOTE_NAME` | 它的短名字。默认取主机名的第一段（`oa.example.com` 得到 `oa`）。 |
+| `OPEN_HANDOFF_REMOTE_TOKEN` | 一个 Link 令牌：不用浏览器批准，直接登录一次。没有它时，daemon 发起一次批准，把链接显示在 `remote status`、分享面板和 Agent 下一次工具调用的结果里。 |
+| `OPEN_HANDOFF_PUBLISH` | `auto`（自动发布新建的作品）或 `manual`。 |
+| `OPEN_HANDOFF_REMOTE_INSECURE_HTTP` | `1`：即使地址不是内网的，也允许这个地址用 http。 |
+| `OPEN_HANDOFF_DEFAULT_SITE` | 默认站点的名字（`official` 或某个站点的名字）：你还没选过时作为 `sharing.defaultSite`。 |
+| `OPEN_HANDOFF_OFFICIAL_SITE` | `0`、`false`、`no` 或 `off`：这台电脑根本不提供官方站点，它处于关闭状态且不能被打开，适合作品只能发到自己站点的团队。 |
+| `OPEN_HANDOFF_PLUGIN_REMOTE` | 由插件自己的设置填写（Claude Code、Cursor）；只在没设 `OPEN_HANDOFF_REMOTE` 时使用。 |
 
-`<OPEN_ARTIFACTS_HOME>/preset.json` 接受同样的键，给不传递环境变量的应用用：
+`<OPEN_HANDOFF_HOME>/preset.json` 接受同样的键，给不传递环境变量的应用用：
 
 ```json
 {
-  "OPEN_ARTIFACTS_REMOTE": "https://artifacts.example.com",
-  "OPEN_ARTIFACTS_REMOTE_NAME": "work",
-  "OPEN_ARTIFACTS_REMOTE_TOKEN": "oa_rt_…",
-  "OPEN_ARTIFACTS_PUBLISH": "auto"
+  "OPEN_HANDOFF_REMOTE": "https://artifacts.example.com",
+  "OPEN_HANDOFF_REMOTE_NAME": "work",
+  "OPEN_HANDOFF_REMOTE_TOKEN": "oa_rt_…",
+  "OPEN_HANDOFF_PUBLISH": "auto"
 }
 ```
 
-位置：macOS 和 Linux 上是 `~/.agents/open-artifacts/preset.json`，Windows 上是
-`%USERPROFILE%\.agents\open-artifacts\preset.json`。里面有令牌时，让它只有你能读：
+位置：macOS 和 Linux 上是 `~/.agents/open-handoff/preset.json`，Windows 上是
+`%USERPROFILE%\.agents\open-handoff\preset.json`。里面有令牌时，让它只有你能读：
 
 ```bash
-chmod 600 ~/.agents/open-artifacts/preset.json
+chmod 600 ~/.agents/open-handoff/preset.json
 ```
 
 （别人也能读、又含令牌的 `preset.json` 仍然会被使用，同时在 `daemon.log` 里留一条警告。）
@@ -564,10 +564,10 @@ chmod 600 ~/.agents/open-artifacts/preset.json
 **谁优先**，从高到低：人自己设置的（`settings.json`、`remotes.json`、命令行、分享面板），然后是环境变量，然后是
 `preset.json`，最后是默认值。预设只添加一次站点：人删掉的站点不会被加回来，用过的令牌不会再发送。地址、名字和令牌是
 一组：`preset.json` 里的令牌不会和环境变量里的地址配对。仍然写成 `${…}` 的值（应用没有替换）当作没设。已经在运行的
-daemon 保留它启动时的设置：运行 `open-artifacts daemon stop`，下一次工具调用会重新启动它（或者在你自己的终端里运行 `open-artifacts daemon restart`）。
+daemon 保留它启动时的设置：运行 `open-handoff daemon stop`，下一次工具调用会重新启动它（或者在你自己的终端里运行 `open-handoff daemon restart`）。
 
 用令牌登录的电脑上，新作品在站点上是**实时**的，不是[本地副本](#你电脑上的副本)：没有人在这台电脑上批准过登录，大家是在
-站点上打开它做的作品，Agent 的工具给出的也是站点上的地址。`open-artifacts sync <id> --local` 可以把一个作品改成本地副本。
+站点上打开它做的作品，Agent 的工具给出的也是站点上的地址。`open-handoff sync <id> --local` 可以把一个作品改成本地副本。
 没有令牌时要由人批准这台电脑，新作品和别处一样，从本地副本开始。
 
 预设只管站点。作品在电脑上放哪，以及项目可以自带的设置文件，见[设置，以及作品存在哪里](settings.zh-CN.md)。
@@ -584,9 +584,9 @@ node packages/host/src/node/main.ts link-token --user ada@example.com --label "A
 
 ```
 A Link token for ada@example.com (agt_WYqw6wWyaEWampMsO1X_xg) on the site at https://artifacts.example.com. It is shown this once; set it on the computer as
-  OPEN_ARTIFACTS_REMOTE=https://artifacts.example.com
-  OPEN_ARTIFACTS_REMOTE_TOKEN=oa_rt_…
-It is good for one sign-in within 90 days. Revoke it: open-artifacts-host link-token --revoke agt_WYqw6wWyaEWampMsO1X_xg
+  OPEN_HANDOFF_REMOTE=https://artifacts.example.com
+  OPEN_HANDOFF_REMOTE_TOKEN=oa_rt_…
+It is good for one sign-in within 90 days. Revoke it: open-handoff-host link-token --revoke agt_WYqw6wWyaEWampMsO1X_xg
 ```
 
 用 Docker 时：`docker compose exec host node packages/host/src/node/main.ts link-token --user …`（在这里没有运行）。如果
@@ -601,15 +601,15 @@ Node 和 Cloudflare 站点都把你指定的邮箱视为已验证。令牌发给
 
 ### 检查预设
 
-在这里用环境变量的形式运行过：一个新的 `OPEN_ARTIFACTS_HOME`，它的 `settings.json` 给了单独的端口，令牌是上面
+在这里用环境变量的形式运行过：一个新的 `OPEN_HANDOFF_HOME`，它的 `settings.json` 给了单独的端口，令牌是上面
 `link-token` 打印的。第一条命令带着这些变量启动 daemon：
 
 ```bash
-OPEN_ARTIFACTS_REMOTE=https://artifacts.example.com \
-OPEN_ARTIFACTS_REMOTE_NAME=work \
-OPEN_ARTIFACTS_REMOTE_TOKEN=oa_rt_… \
-OPEN_ARTIFACTS_PUBLISH=auto \
-open-artifacts remote status
+OPEN_HANDOFF_REMOTE=https://artifacts.example.com \
+OPEN_HANDOFF_REMOTE_NAME=work \
+OPEN_HANDOFF_REMOTE_TOKEN=oa_rt_… \
+OPEN_HANDOFF_PUBLISH=auto \
+open-handoff remote status
 ```
 
 **预期：**
@@ -621,7 +621,7 @@ work (https://artifacts.example.com): signed in as ada@example.com, connected
 New artifacts are published automatically to work.
 ```
 
-`<OPEN_ARTIFACTS_HOME>/logs/daemon.log` 显示：
+`<OPEN_HANDOFF_HOME>/logs/daemon.log` 显示：
 
 ```
 link: added the preset remote work (https://artifacts.example.com)
@@ -635,7 +635,7 @@ link: published art_0mwrwucojb833c54804e959cb to work (https://artifacts.example
 link: published art_0mwrwucojb833c54804e959cb to work by itself
 ```
 
-如果设变量时 daemon 已经在运行，它不会读到这些变量：运行 `open-artifacts daemon stop`，再运行一次命令。`preset.json` 里
+如果设变量时 daemon 已经在运行，它不会读到这些变量：运行 `open-handoff daemon stop`，再运行一次命令。`preset.json` 里
 同样的键也按同样方式读取（`packages/daemon/src/preset.ts`）；这种形式在这一版指南里没有运行。
 
 ## 各个 Agent 应用
@@ -645,22 +645,22 @@ link: published art_0mwrwucojb833c54804e959cb to work by itself
 
 | 应用 | 指向站点 | 自动发布 | 检查情况 |
 | --- | --- | --- | --- |
-| Claude Code | 插件的 **Open Artifacts server** 设置（启用插件时会问）；或者启动 `claude` 的环境里的 `OPEN_ARTIFACTS_REMOTE`；或者 `preset.json` | 在同样的地方设 `OPEN_ARTIFACTS_PUBLISH=auto`，或者在 `preset.json` 里；或者 `remote auto on`、分享面板 | 用探针服务器运行过 |
-| Codex | **只能用 `preset.json`。** Codex 启动 MCP 服务器时只传一小串固定的变量，你 shell 里的变量永远到不了 | `preset.json` 里写 `"OPEN_ARTIFACTS_PUBLISH": "auto"`；或者命令行、分享面板 | 读了 Codex 的源码；没有运行 |
-| Cursor | 团队管理员在 Cursor 控制台设置 **Open Artifacts server**（`OPEN_ARTIFACTS_SERVER`）；或者启动 Cursor 的环境里的 `OPEN_ARTIFACTS_REMOTE`；或者 `preset.json` | 同 Claude Code | 用探针跑过 cursor-agent；控制台设置和 Cursor 应用本身没试 |
-| GitHub Copilot CLI | 启动 `copilot` 的环境里的 `OPEN_ARTIFACTS_REMOTE`，或者 `preset.json` | 同 Claude Code | 用探针运行过；VS Code 的 agent 模式没试 |
+| Claude Code | 插件的 **Open Handoff server** 设置（启用插件时会问）；或者启动 `claude` 的环境里的 `OPEN_HANDOFF_REMOTE`；或者 `preset.json` | 在同样的地方设 `OPEN_HANDOFF_PUBLISH=auto`，或者在 `preset.json` 里；或者 `remote auto on`、分享面板 | 用探针服务器运行过 |
+| Codex | **只能用 `preset.json`。** Codex 启动 MCP 服务器时只传一小串固定的变量，你 shell 里的变量永远到不了 | `preset.json` 里写 `"OPEN_HANDOFF_PUBLISH": "auto"`；或者命令行、分享面板 | 读了 Codex 的源码；没有运行 |
+| Cursor | 团队管理员在 Cursor 控制台设置 **Open Handoff server**（`OPEN_HANDOFF_SERVER`）；或者启动 Cursor 的环境里的 `OPEN_HANDOFF_REMOTE`；或者 `preset.json` | 同 Claude Code | 用探针跑过 cursor-agent；控制台设置和 Cursor 应用本身没试 |
+| GitHub Copilot CLI | 启动 `copilot` 的环境里的 `OPEN_HANDOFF_REMOTE`，或者 `preset.json` | 同 Claude Code | 用探针运行过；VS Code 的 agent 模式没试 |
 | Antigravity | `preset.json` | `preset.json`、命令行或分享面板 | 读了文档；没有运行 |
-| Grok Build | 启动 `grok` 的环境里的 `OPEN_ARTIFACTS_REMOTE`，或者 `preset.json` | 同 Claude Code | 用探针运行过 |
-| WorkBuddy | 插件的 `remote` 设置项，WorkBuddy 里没有设置它的地方（在 `~/.workbuddy-ai/settings.json` 的 `pluginConfigs["open-artifacts@open-artifacts"].options.remote`）；或者 `preset.json` | `preset.json`、命令行或分享面板 | 从应用的文件里查到设置存放的位置；没有端到端运行过 |
+| Grok Build | 启动 `grok` 的环境里的 `OPEN_HANDOFF_REMOTE`，或者 `preset.json` | 同 Claude Code | 用探针运行过 |
+| WorkBuddy | 插件的 `remote` 设置项，WorkBuddy 里没有设置它的地方（在 `~/.workbuddy-ai/settings.json` 的 `pluginConfigs["open-handoff@open-handoff"].options.remote`）；或者 `preset.json` | `preset.json`、命令行或分享面板 | 从应用的文件里查到设置存放的位置；没有端到端运行过 |
 | 豆包工作 | **只能用 `preset.json`。** 插件没有设置项，它的 Agent 运行命令的环境你也设不了 | `preset.json`、命令行或分享面板 | 读了代码；没有运行 |
 | Grok Bot | 在你电脑上运行的命令**只能用 `preset.json`**。Bot 也可以不用你的电脑，把站点的[远程 MCP](#远程-mcp) 添加为自定义连接器 | `preset.json`、命令行或分享面板 | 读了代码；没有运行 |
 | Kimi Work | `preset.json`。Kimi Work 没有插件设置，所以插件没有 `remote` 设置项 | `preset.json`、命令行或分享面板 | 读了 Kimi Work 的代码；没有运行 |
 | MiniMax Code | `preset.json`。插件没有设置项；给 MiniMax Code 设的变量能到它的 MCP 服务器，到不了它的 hook，而 daemon 可能先由 hook 启动 | `preset.json`、命令行或分享面板 | 读了 MiniMax Code 的代码；没有运行 |
 | Trae | `preset.json`。插件没有设置项 | `preset.json`、命令行或分享面板 | 读了 Trae 的代码；没有运行 |
 | DeepSeek Harness | 它运行时的环境，或者 `preset.json` | 同 Claude Code | 读了插件代码；没有运行 |
-| 网页版 ChatGPT | `open-artifacts chatgpt` 的环境，或者 `preset.json` | 同 Claude Code | 读了代码；没有运行 |
+| 网页版 ChatGPT | `open-handoff chatgpt` 的环境，或者 `preset.json` | 同 Claude Code | 读了代码；没有运行 |
 | Gemini 应用 | **只能用 `preset.json`**。它的连接器只填一条命令，没有地方设变量；从 Dock 打开的应用也读不到你 shell 里的变量 | `preset.json`、CLI 或分享面板 | 看了应用的连接器表单；没有运行 |
-| 任何带 skill 的 Agent | Agent 运行 `open-artifacts` 时的环境，或者 `preset.json` | 同 Claude Code | 读了代码；没有运行 |
+| 任何带 skill 的 Agent | Agent 运行 `open-handoff` 时的环境，或者 `preset.json` | 同 Claude Code | 读了代码；没有运行 |
 
 从 Dock 或开始菜单打开的应用看不到你 shell 配置文件里的变量：用 `preset.json`。拿不准时，`preset.json` 对所有应用都有效。
 
@@ -668,7 +668,7 @@ link: published art_0mwrwucojb833c54804e959cb to work by itself
 
 所有者可以在「分享」中允许编辑者把评论发给助手。助手离线时，Page 可将请求排队，等助手领取。只保存评论不会创建请求。
 
-没法在自己电脑上运行 Open Artifacts 的 Agent（托管的 Agent、手机应用）可以直接用站点上的 `<应用源>/mcp`（基于 streamable
+没法在自己电脑上运行 Open Handoff 的 Agent（托管的 Agent、手机应用）可以直接用站点上的 `<应用源>/mcp`（基于 streamable
 HTTP 的 MCP）。它以批准它的那个人的身份、带着那个人的角色行事。
 
 1. 在 MCP 客户端里添加服务器，地址填 `https://artifacts.example.com/mcp`。其余的客户端会自己找到：未认证的调用回 401，带着
@@ -683,7 +683,7 @@ HTTP 的 MCP）。它以批准它的那个人的身份、带着那个人的角�
    `localhost`）可以换端口，因为这类客户端每次登录都开一个新端口；主机、路径和查询仍要一致。
 2. 人在需要时登录站点，然后看到授权页面（英文界面，大意如下）：
 
-   > **Connect an app**：Test MCP client 请求以你的身份在这个站点上使用 Open Artifacts。它运行在 127.0.0.1:9，授权后会把
+   > **Connect an app**：Test MCP client 请求以你的身份在这个站点上使用 Open Handoff。它运行在 127.0.0.1:9，授权后会把
    > 你送回那里。这个应用是自己注册的，名字未经验证。它将能够：查看你在这里能打开的作品并读取文件；新建作品、修改你能
    > 编辑的作品；读取和回复评论，收到发给你的 Agent 的评论和请求；查看你的作品是怎么分享的。
 
@@ -694,7 +694,7 @@ HTTP 的 MCP）。它以批准它的那个人的身份、带着那个人的角�
 
 **检查：** 让 Agent 列出你的作品（`Artifact {action: "list"}`）；它会显示作品和你的角色。
 
-在这里用 curl 当客户端运行过：注册、授权、令牌、`initialize`（服务器 `open-artifacts 0.16.1`）、工具列表、`list` 和
+在这里用 curl 当客户端运行过：注册、授权、令牌、`initialize`（服务器 `open-handoff 0.16.1`）、工具列表、`list` 和
 `snapshot`。没有用真实的 Agent 应用运行过；各个应用添加带 OAuth 的 MCP 服务器的方式不同（比如“自定义连接器”或
 `mcp add --transport http`），见应用自己的文档。
 
@@ -728,7 +728,7 @@ HTTP 的 MCP）。它以批准它的那个人的身份、带着那个人的角�
 在站点上用**移动到**来做（[站点上的文件夹](library.zh-CN.md#在站点上的文件夹)）。agent 不会在那里新建、重命名、删除或分享文件夹。
 
 内置类型的说明里提到 `reference/` 下的文件时，用该类型的 `type_url` 读取。例如，读取 Design 的画布指南可以调用
-`Artifact {action: "read", type_url: "open-artifacts://type/design", path: "reference/canvas.md"}`。
+`Artifact {action: "read", type_url: "open-handoff://type/design", path: "reference/canvas.md"}`。
 
 在站点的 MCP 服务上调用 `Artifact {action: "list", scope: "types"}`，可以查看 Agent 能在本站使用的内置类型。
 [只有一个域名](hosting.zh-CN.md#只有一个域名)时，列表里没有 `page` 和已发布的类型。站点管理员可以在
@@ -771,14 +771,14 @@ HTTP 的 MCP）。它以批准它的那个人的身份、带着那个人的角�
 数据仪表盘的实时查询通过**连接器**运行，而连接器只在所有者的电脑上。站点从不运行它们。所以，对已发布的仪表盘，所有者的
 电脑运行查询，把结果放到站点上，那边的页面显示结果，并注明 **数据截至 <时间>，来自 <所有者> 的电脑**。
 
-- **谁来决定。** 你在分享面板里自己发布仪表盘时，它的数据也一起发布；在你自己终端里运行 `open-artifacts publish` 会先问
+- **谁来决定。** 你在分享面板里自己发布仪表盘时，它的数据也一起发布；在你自己终端里运行 `open-handoff publish` 会先问
   （[见上文](#发布作品)），没有终端时不带数据行。在你按发布之前，分享面板会说明：“发布这个仪表盘也会发布它的数据：这台电脑运行它的实时查询，把结果放到站点上，能打开它的人都看得到。”自动发布
   或 Agent 发布的仪表盘**不带**数据上去；这时分享面板显示“它的实时数据还没上站点：在你发布数据之前，那边的页面没有数字。”
   和一个 **发布它的数据** 按钮。只有人能按它。
 - **什么时候刷新。** 发布的时候；有人在站点页面上按 **刷新** 的时候（所有者，或者所有者允许编辑者使用 Agent 时的编辑者）；
   以及电脑连接期间按定时器刷新，默认每 6 小时一次。你的电脑关机时请求的刷新，会等它回来再执行；作品是[本地副本](#你电脑上的副本)时，等到下一次同步。
 - **为什么只是每 6 小时。** 每次刷新都要对你的数据源跑一遍所有已发布仪表盘的所有实时查询，而大多数数据仓库按查询计费；
-  你的电脑也可能在睡眠。需要更新的数字时按刷新。想改定时器，在 `<OPEN_ARTIFACTS_HOME>/settings.json` 里设分钟数，比如
+  你的电脑也可能在睡眠。需要更新的数字时按刷新。想改定时器，在 `<OPEN_HANDOFF_HOME>/settings.json` 里设分钟数，比如
   `{"cloud": {"dataRefresh": 60}}`；`0` 关掉定时器（发布和刷新照常可用）。
 - **让某个查询留在本地。** 在 `source` 旁边写了 `"snapshot": false` 的数据集永远不会离开你的电脑；站点上的读者在它的位置
   看到 “Live data isn't available in this view.”。

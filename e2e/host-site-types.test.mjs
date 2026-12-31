@@ -1,8 +1,8 @@
 // End-to-end test of the local home page's types on the sites this computer is connected to (`types.sites`), in Chrome.
 //
-// The real Node host (`packages/host`) on a free port, and four real daemons (`open-artifacts daemon run`, each its own
+// The real Node host (`packages/host`) on a free port, and four real daemons (`open-handoff daemon run`, each its own
 // home, port and user types folder): Ada's, Ben's and Cara's, each connected to the site with a Link token minted by
-// `open-artifacts-host link-token`, and one connected to nothing. The type is synthetic (e2e/fixtures/site-type/team-poll).
+// `open-handoff-host link-token`, and one connected to nothing. The type is synthetic (e2e/fixtures/site-type/team-poll).
 //
 // - Ada publishes team-poll to the site for everyone there (`types publish --visibility site`).
 // - Ben's home page, Templates (the site's own tab): its name and host, a card for team-poll; its details say who
@@ -29,7 +29,7 @@ import { browserOff, removeTmp, repoRoot, tmpDir } from './lib/target.mjs';
 
 const T = { timeout: 180000 };
 const MAIN = path.join(repoRoot, 'packages', 'host', 'src', 'node', 'main.ts');
-const CLI = path.join(repoRoot, 'packages', 'daemon', 'src', 'bin', 'open-artifacts.ts');
+const CLI = path.join(repoRoot, 'packages', 'daemon', 'src', 'bin', 'open-handoff.ts');
 const FIXTURE = path.join(repoRoot, 'e2e', 'fixtures', 'site-type', 'team-poll');
 const IGNORE = [/favicon\.ico/];
 
@@ -96,7 +96,7 @@ describe('the types on the connected sites, on the local home page in Chrome', {
     for (const email of ['ada@example.com', 'ben@example.com', 'cara@example.com']) {
       const minted = spawnSync(process.execPath, [MAIN, 'link-token', '--user', email, '--label', 'e2e'], { env: ctx.hostEnv, encoding: 'utf8', timeout: 60000 });
       assert.equal(minted.status, 0, `link-token failed: ${minted.stderr}`);
-      ctx.tokens[email] = /OPEN_ARTIFACTS_REMOTE_TOKEN=(\S+)/.exec(minted.stdout)?.[1];
+      ctx.tokens[email] = /OPEN_HANDOFF_REMOTE_TOKEN=(\S+)/.exec(minted.stdout)?.[1];
       assert.ok(ctx.tokens[email], 'link-token printed no token');
     }
     ctx.log = '';
@@ -121,11 +121,11 @@ describe('the types on the connected sites, on the local home page in Chrome', {
     const types = tmpDir(`${name}-types`);
     const installed = tmpDir(`${name}-installed`);
     const port = await freePort();
-    const env = { ...process.env, OPEN_ARTIFACTS_HOME: home, OPEN_ARTIFACTS_USER_TYPES: types, OPEN_ARTIFACTS_INSTALLED_TYPES: installed, OPEN_ARTIFACTS_BROWSER: 'none', OPEN_ARTIFACTS_IDLE_MS: '0' };
+    const env = { ...process.env, OPEN_HANDOFF_HOME: home, OPEN_HANDOFF_USER_TYPES: types, OPEN_HANDOFF_INSTALLED_TYPES: installed, OPEN_HANDOFF_BROWSER: 'none', OPEN_HANDOFF_IDLE_MS: '0' };
     // Templates lists the sites' types beside the marketplaces': here none, so nothing is read from GitHub.
     fs.writeFileSync(path.join(home, 'settings.json'), JSON.stringify({ marketplaces: {} }));
-    for (const v of ['OPEN_ARTIFACTS_EXTRA_TYPES', 'OPEN_ARTIFACTS_BUILTIN_TYPES', 'OPEN_ARTIFACTS_SHELL_DIR', 'OPEN_ARTIFACTS_HOME_DIR', 'CLAUDECODE', 'OPEN_ARTIFACTS_PUBLISH', 'OPEN_ARTIFACTS_HARNESS', 'OPEN_ARTIFACTS_SESSION', 'OPEN_ARTIFACTS_REMOTE', 'OPEN_ARTIFACTS_REMOTE_TOKEN', 'OPEN_ARTIFACTS_REMOTE_NAME', 'NODE_TEST_CONTEXT', 'NODE_OPTIONS']) delete env[v];
-    if (email) Object.assign(env, { OPEN_ARTIFACTS_REMOTE: ctx.app, OPEN_ARTIFACTS_REMOTE_TOKEN: ctx.tokens[email], OPEN_ARTIFACTS_REMOTE_NAME: 'cloud' });
+    for (const v of ['OPEN_HANDOFF_EXTRA_TYPES', 'OPEN_HANDOFF_BUILTIN_TYPES', 'OPEN_HANDOFF_SHELL_DIR', 'OPEN_HANDOFF_HOME_DIR', 'CLAUDECODE', 'OPEN_HANDOFF_PUBLISH', 'OPEN_HANDOFF_HARNESS', 'OPEN_HANDOFF_SESSION', 'OPEN_HANDOFF_REMOTE', 'OPEN_HANDOFF_REMOTE_TOKEN', 'OPEN_HANDOFF_REMOTE_NAME', 'NODE_TEST_CONTEXT', 'NODE_OPTIONS']) delete env[v];
+    if (email) Object.assign(env, { OPEN_HANDOFF_REMOTE: ctx.app, OPEN_HANDOFF_REMOTE_TOKEN: ctx.tokens[email], OPEN_HANDOFF_REMOTE_NAME: 'cloud' });
     let log = '';
     const child = spawn(process.execPath, [CLI, 'daemon', 'run', '--port', String(port)], { env, cwd: workspace, stdio: ['ignore', 'pipe', 'pipe'] });
     ctx.daemons.push(child);

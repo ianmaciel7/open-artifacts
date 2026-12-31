@@ -22,7 +22,7 @@ import { request } from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { after, before, describe, it } from 'node:test';
-import type { DaemonState, SessionRef, ToolCallResult } from '@openartifactsai/protocol';
+import type { DaemonState, SessionRef, ToolCallResult } from '@openhandoff/protocol';
 import { api, readDaemon } from '../src/client.ts';
 import { startDaemon, type Daemon } from '../src/daemon.ts';
 
@@ -62,13 +62,13 @@ describe('workspace confinement: a daemon run with workspaceFoldersOnly', { skip
     api<ToolCallResult & Record<string, any>>(state, 'tools.call', { name, arguments: args, caller: who });
   const idOf = (url: unknown): string => String(url).split('/').at(-1)!;
   const make = async (type: string, title: string, extra: Record<string, unknown> = {}, who = caller) => {
-    const made = await tool('Artifact', { action: 'publish', type_url: `open-artifacts://type/${type}`, title, open: 'never', ...extra }, who);
+    const made = await tool('Artifact', { action: 'publish', type_url: `open-handoff://type/${type}`, title, open: 'never', ...extra }, who);
     assert.equal(made.error, undefined, JSON.stringify(made.error));
     return made;
   };
 
   before(async () => {
-    const root = tempDir('open-artifacts-confinement-');
+    const root = tempDir('open-handoff-confinement-');
     workspace = path.join(root, 'work');
     outside = path.join(root, 'outside');
     otherWorkspace = path.join(root, 'other-work');
@@ -82,11 +82,11 @@ describe('workspace confinement: a daemon run with workspaceFoldersOnly', { skip
     fs.writeFileSync(path.join(noteDir, 'artifact-type.json'), JSON.stringify({ name: 'Note', description: 'A one-page note as a local HTML file.', when: 'The person wants a short note.' }));
     fs.writeFileSync(path.join(noteDir, 'index.html'), '<!doctype html><meta charset="utf-8"><title>note</title><h1>A note</h1>\n');
 
-    process.env.OPEN_ARTIFACTS_USER_TYPES = types;
-    process.env.OPEN_ARTIFACTS_BUILTIN_TYPES = BUILTIN_TYPES;
-    process.env.OPEN_ARTIFACTS_TYPE_SERVER_HOME = path.join(root, 'type-servers');
+    process.env.OPEN_HANDOFF_USER_TYPES = types;
+    process.env.OPEN_HANDOFF_BUILTIN_TYPES = BUILTIN_TYPES;
+    process.env.OPEN_HANDOFF_TYPE_SERVER_HOME = path.join(root, 'type-servers');
 
-    const shellDir = tempDir('open-artifacts-shell-');
+    const shellDir = tempDir('open-handoff-shell-');
     daemon = await startDaemon({ port: 0, quiet: true, workspaceFoldersOnly: true, shellDir, homeDir: path.join(shellDir, 'no-home') });
     state = (await readDaemon())!;
     caller = { harness: 'e2e', session: 'confined-1', workspace };
@@ -100,7 +100,7 @@ describe('workspace confinement: a daemon run with workspaceFoldersOnly', { skip
   });
 
   it('(a) refuses a folder outside the workspace and a session without one, and makes nothing', async () => {
-    const attempt = (folder: string, who = caller) => tool('Artifact', { action: 'publish', type_url: 'open-artifacts://type/note', title: 'Escape', folder, open: 'never' }, who);
+    const attempt = (folder: string, who = caller) => tool('Artifact', { action: 'publish', type_url: 'open-handoff://type/note', title: 'Escape', folder, open: 'never' }, who);
     assert.equal((await attempt(path.join(outside, 'made'))).error?.code, 'not_granted');
     assert.equal((await attempt(path.join('..', 'outside', 'made-too'))).error?.code, 'not_granted');
     assert.equal((await attempt('inside', { ...caller, workspace: null })).error?.code, 'not_granted');
@@ -228,7 +228,7 @@ describe('workspace confinement: a daemon run with workspaceFoldersOnly', { skip
     const page = await getAs(daemon.port, host, '/_root/index.html');
     assert.equal(page.status, 404);
     assert.ok(!page.body.includes('Planted'));
-    const zip = await fetch(`${state.url}/api/open-artifacts.artifact.archive?id=${idOf(note.url)}`, { headers: { Authorization: `Bearer ${state.token}` } });
+    const zip = await fetch(`${state.url}/api/open-handoff.artifact.archive?id=${idOf(note.url)}`, { headers: { Authorization: `Bearer ${state.token}` } });
     assert.notEqual(zip.status, 200, 'the zip of a replaced folder is refused');
     const checked = await tool('Artifact', { action: 'call', url: board.url, name: 'check', args: {} });
     assert.equal(checked.error?.code, 'not_granted', JSON.stringify(checked));

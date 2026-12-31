@@ -7,11 +7,11 @@
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { AlertCircle, AlertTriangle, ArrowRight, ChevronRight, Copy, Download, FileIcon, FileText, Folder, Info, Trash2, X } from 'lucide-react';
 import { useEffect, useMemo, useState, type MouseEvent } from 'react';
-import { checkDesignSystem, isAuthoredTokenFile, type SystemDiagnostic } from '@openartifactsai/design-system-core';
-import { isApplePlatform } from '@openartifactsai/editor-kit';
-import { Button, ConfirmDialog, IconButton, MenuItem, MenuSeparator, cn } from '@openartifactsai/ui';
-import { useExportAllowed, useStillPicture } from '@openartifactsai/editor-kit/react';
-import { isSavedMessage } from '@openartifactsai/runtime';
+import { checkDesignSystem, isAuthoredTokenFile, type SystemDiagnostic } from '@openhandoff/design-system-core';
+import { isApplePlatform } from '@openhandoff/editor-kit';
+import { Button, ConfirmDialog, IconButton, MenuItem, MenuSeparator, cn } from '@openhandoff/ui';
+import { useExportAllowed, useStillPicture } from '@openhandoff/editor-kit/react';
+import { isSavedMessage } from '@openhandoff/runtime';
 import { maybeSession } from '../host/session.ts';
 import { copyText, downloadFile } from './downloads.ts';
 import { useFiles, type FilesState } from '../sync/files.ts';

@@ -6,8 +6,8 @@
  * one artboard opens nothing.
  */
 
-import type { CanvasPage } from '@openartifactsai/design-core';
-import { hashForPage } from '@openartifactsai/editor-kit';
+import type { CanvasPage } from '@openhandoff/design-core';
+import { hashForPage } from '@openhandoff/editor-kit';
 
 /** Where a link points. */
 export type Place =

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { DocVersion } from '@openartifactsai/runtime/doc-api';
+import type { DocVersion } from '@openhandoff/runtime/doc-api';
 import { lateVersion, suggestedAt, worthTelling } from '../src/offline/late-edits.ts';
 
 const HOUR = 3_600_000;

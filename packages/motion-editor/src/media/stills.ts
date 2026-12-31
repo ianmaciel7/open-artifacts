@@ -1,6 +1,6 @@
 /** Small stills of the film's pictures for the Media tab, read two files at a time and kept for the page's life. */
 
-import { readPhotoPixels } from '@openartifactsai/motion-core';
+import { readPhotoPixels } from '@openhandoff/motion-core';
 import { assetBytes } from '../host/assets.ts';
 import { fetchableRef, tileFrame } from '../laid/tiles.ts';
 

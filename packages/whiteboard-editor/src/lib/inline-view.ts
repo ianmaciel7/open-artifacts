@@ -20,7 +20,7 @@ import {
   type BoardElement,
   type ElementId,
   type PageId,
-} from '@openartifactsai/whiteboard-core';
+} from '@openhandoff/whiteboard-core';
 import { MAX_ZOOM, MIN_ZOOM, boardToScreen, clampZoom, fitRect, panBy, screenToBoard, zoomAround, type Camera, type Point, type Rect } from './camera.ts';
 
 /* -------------------------------------------------------------------------- */

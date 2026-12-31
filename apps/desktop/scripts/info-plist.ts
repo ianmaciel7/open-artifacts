@@ -6,8 +6,8 @@
  * (`build/entitlements.mac.plist`), or the hardened runtime refuses them without asking.
  *
  * Nothing else by default: a package declares no URL scheme, so installing or running it never makes it the handler of
- * `open-artifacts://`. With `OA_DESKTOP_URL_SCHEME=1` set when packaging, it declares the scheme
- * (`CFBundleURLTypes`), and the one of before the rename beside it (`open-artifact://`, `legacy.ts`: links written
+ * `open-handoff://`. With `OA_DESKTOP_URL_SCHEME=1` set when packaging, it declares the scheme
+ * (`CFBundleURLTypes`), and the one of before the rename beside it (`open-handoff://`, `legacy.ts`: links written
  * down then still open): macOS then hands such links to it through `open-url` once the app has been run from where it
  * is installed. Nothing here registers anything; that is the system's, on its own terms.
  *
@@ -26,8 +26,8 @@ export const USAGE_DESCRIPTIONS = {
   NSLocationWhenInUseUsageDescription: LOCATION,
 };
 
-/** The keys added to `Info.plist`: the usage descriptions, and with `urlScheme` the URL type of `open-artifacts://` (and `open-artifact://`). */
-export function infoPlistAdditions({ urlScheme = false, bundleId = 'dev.openartifact.desktop' } = {}) {
+/** The keys added to `Info.plist`: the usage descriptions, and with `urlScheme` the URL type of `open-handoff://` (and `open-handoff://`). */
+export function infoPlistAdditions({ urlScheme = false, bundleId = 'dev.openhandoff.desktop' } = {}) {
   if (!urlScheme) return { ...USAGE_DESCRIPTIONS };
   return {
     ...USAGE_DESCRIPTIONS,

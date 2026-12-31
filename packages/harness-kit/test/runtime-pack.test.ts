@@ -22,20 +22,20 @@ function put(root: string, path: string, content: unknown): void {
   writeFileSync(join(root, path), typeof content === 'string' ? content : JSON.stringify(content));
 }
 
-/** A folder with a stand-in of `@openartifactsai/cli` in `cli/`. */
+/** A folder with a stand-in of `@openhandoff/cli` in `cli/`. */
 function setUp(version = '1.0.0'): { base: string; cli: string; out: string } {
   const base = mkdtempSync(join(tmpdir(), 'oa-pack-'));
   dirs.push(base);
   const cli = join(base, 'cli');
-  put(cli, 'package.json', { name: '@openartifactsai/cli', version });
+  put(cli, 'package.json', { name: '@openhandoff/cli', version });
   put(cli, 'LICENSE', 'licence');
-  put(cli, 'scripts/open-artifacts.mjs', '// launcher');
+  put(cli, 'scripts/open-handoff.mjs', '// launcher');
   put(cli, 'node_modules/dep/index.js', '// not part of it');
-  put(cli, 'vendor/open-artifacts.mjs', '// daemon');
+  put(cli, 'vendor/open-handoff.mjs', '// daemon');
   put(cli, 'vendor/runtime.json', { version, protocols: { min: 1, max: 1 } });
   put(cli, 'vendor/shell/shell.js', '// shell');
   for (const id of TYPES) {
-    put(cli, `vendor/artifact-types/${id}/artifact-type.json`, { id, openArtifacts: id === 'slides' || id === 'motion' ? { uses: ['design-system'] } : {} });
+    put(cli, `vendor/artifact-types/${id}/artifact-type.json`, { id, openHandoff: id === 'slides' || id === 'motion' ? { uses: ['design-system'] } : {} });
     put(cli, `vendor/artifact-types/${id}/SKILL.md`, id);
     put(cli, `vendor/artifact-types/${id}/reference/more.md`, id);
     put(cli, `${PAGES}/editors/${id}/index.html`, id);
@@ -74,9 +74,9 @@ test('a runtime with the listed types, the ones they use, and nothing else of th
   assert.deepEqual(pathsIn(out), [
     'LICENSE',
     'package.json',
-    'scripts/open-artifacts.mjs',
+    'scripts/open-handoff.mjs',
     ...['design-system', 'docs', 'motion', 'sheets', 'slides'].flatMap((id) => (id === 'motion' || id === 'sheets' ? [`vendor/artifact-types/${id}/artifact-type.json`] : ['SKILL.md', 'artifact-type.json', 'reference/more.md'].map((file) => `vendor/artifact-types/${id}/${file}`))),
-    'vendor/open-artifacts.mjs',
+    'vendor/open-handoff.mjs',
     'vendor/runtime.json',
     'vendor/shell/shell.js',
     `${PAGES}/cli.mjs`,
@@ -132,7 +132,7 @@ test('what cannot be done is refused before anything is written', () => {
   const refused = (options: Partial<Parameters<typeof packRuntime>[0]>, why: RegExp): void => assert.throws(() => packRuntime({ from: cli, to: out, types: ['docs'], ...options }), why);
   refused({ types: ['docs', 'slide'] }, /has no slide\./);
   refused({ types: [] }, /no type is listed/);
-  refused({ from: base }, /is not the folder of an @openartifactsai\/cli/);
+  refused({ from: base }, /is not the folder of an @openhandoff\/cli/);
   refused({ to: join(cli, 'out') }, /inside one another/);
   refused({ to: base }, /inside one another/);
   refused({ add: true }, /holds no runtime that runtime pack made/);
@@ -142,7 +142,7 @@ test('what cannot be done is refused before anything is written', () => {
   assert.equal(readFileSync(join(mine, 'notes.txt'), 'utf8'), 'the person\'s');
   // The whole package itself is no earlier copy.
   const other = join(base, 'other');
-  put(other, 'scripts/open-artifacts.mjs', '');
+  put(other, 'scripts/open-handoff.mjs', '');
   put(other, 'vendor/runtime.json', { version: '1.0.0' });
   refused({ to: other }, /is not empty/);
   rmSync(join(cli, PAGES, 'files.json'));

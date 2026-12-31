@@ -14,7 +14,7 @@
 import { join } from 'node:path';
 import type { AgentsContext } from '../context.ts';
 import { nothingFound, type AgentDriver, type Detection, type FoundPlugin, type StepIo } from '../driver.ts';
-import { LEGACY_NAME, PLUGIN_NAME, readJsonFile, record, text } from '../files.ts';
+import { PLUGIN_NAME, readJsonFile, record, text } from '../files.ts';
 import { folderSource, manualSteps, managedRoot, pluginAt } from './shared.ts';
 
 const configDir = (ctx: AgentsContext): string => join(ctx.userHome, '.grok');
@@ -43,7 +43,6 @@ function found(ctx: AgentsContext, name: string): FoundPlugin | null {
 function detect(ctx: AgentsContext): Detection {
   const detection = nothingFound();
   detection.current = found(ctx, PLUGIN_NAME);
-  detection.legacy = found(ctx, LEGACY_NAME);
   return detection;
 }
 
@@ -72,10 +71,7 @@ export const grok: AgentDriver = {
     async uninstall(io) {
       await io.run('step-plugin-uninstall', ['plugin', 'uninstall', PLUGIN_NAME], { tolerate: true });
     },
-    async removeLegacy(io) {
-      if (repoOf(io.ctx, LEGACY_NAME)) await io.run('step-legacy-uninstall', ['plugin', 'uninstall', LEGACY_NAME], { tolerate: true });
-    },
   },
-  next: { install: ['grok-new-session'], uninstall: ['grok-new-session'], 'remove-legacy': ['grok-new-session'] },
+  next: { install: ['grok-new-session'], uninstall: ['grok-new-session'] },
   guide: (ctx) => manualSteps('grok', [`grok plugin install ${join(managedRoot(ctx), 'grok')} --trust`]),
 };

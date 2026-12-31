@@ -11,7 +11,7 @@
  * | 5xx, unreachable, a broken stream     | `upstream_error`   |
  */
 
-import type { SampleError, SampleErrorCode } from '@openartifactsai/protocol';
+import type { SampleError, SampleErrorCode } from '@openhandoff/protocol';
 
 /** A `sample` call's failure: what the page rejects with, plus what the gateway needs to decide. */
 export class SampleFailure extends Error {
@@ -86,7 +86,7 @@ export const KEY_REFUSED_MESSAGE = 'refused the key. Check the key in the model 
 export const KEY_STORE_MESSAGE = "this computer's key store did not give the key. Enter it again in the model settings.";
 
 /** What they are told when the endpoint answers with a redirect, which is never followed (the key would go along). */
-export const REDIRECT_MESSAGE = 'answered with a redirect, which Open Artifacts does not follow. Enter the final address of the endpoint in the model settings.';
+export const REDIRECT_MESSAGE = 'answered with a redirect, which Open Handoff does not follow. Enter the final address of the endpoint in the model settings.';
 
 /** The `fetch` options every request to a model source is sent with: a redirect is never followed. */
 export const NO_REDIRECT = { redirect: 'manual' } as const satisfies RequestInit;

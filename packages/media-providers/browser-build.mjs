@@ -34,7 +34,7 @@ export function browserBuildOptions(target = 'es2022') {
     logLevel: 'warning',
     plugins: [
       {
-        name: 'open-artifacts-media-browser',
+        name: 'open-handoff-media-browser',
         setup(build) {
           build.onResolve({ filter: /^node:/ }, (args) => {
             const to = BROWSER_MODULES[args.path];

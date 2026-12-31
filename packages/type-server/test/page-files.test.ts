@@ -31,7 +31,7 @@ describe('page files a package keeps once', () => {
     await put(join(assets, 'editors/whiteboard/assets/here.js'), '/* its own */');
     await put(join(assets, 'shared/0a1b2c.js'), '/* worker */');
     await put(join(assets, 'shared/font.woff2'), Buffer.from([0x77, 0x4f, 0x46, 0x32, 0, 1, 2, 255]));
-    await put(join(dir, 'vendor/shell/index.html'), '<script>window.boot = /*__OPEN_ARTIFACTS_BOOT__*/null;</script>');
+    await put(join(dir, 'vendor/shell/index.html'), '<script>window.boot = /*__OPEN_HANDOFF_BOOT__*/null;</script>');
     await put(join(dir, 'vendor/shell/assets/shell.css'), 'body{}');
     await put(join(dir, 'secret.txt'), 'never served');
     await put(
@@ -62,11 +62,11 @@ describe('page files a package keeps once', () => {
   };
 
   it('serves a file from where it is kept, by its own name and type', async () => {
-    const worker = await get('/_open-artifacts/editors/whiteboard/assets/worker.js');
+    const worker = await get('/_open-handoff/editors/whiteboard/assets/worker.js');
     assert.equal(worker.status, 200);
     assert.match(worker.type ?? '', /javascript/);
     assert.equal(worker.body.toString(), '/* worker */');
-    const font = await get('/_open-artifacts/editors/whiteboard/assets/inter.woff2');
+    const font = await get('/_open-handoff/editors/whiteboard/assets/inter.woff2');
     assert.match(font.type ?? '', /font\/woff2/);
     assert.deepEqual([...font.body], [0x77, 0x4f, 0x46, 0x32, 0, 1, 2, 255]);
     // As a page of an earlier load asks for it.
@@ -74,7 +74,7 @@ describe('page files a package keeps once', () => {
   });
 
   it('serves the Shell the daemon carries', async () => {
-    assert.equal((await get('/_open-artifacts/shell/assets/shell.css')).body.toString(), 'body{}');
+    assert.equal((await get('/_open-handoff/shell/assets/shell.css')).body.toString(), 'body{}');
     // A design canvas opened by its own address has the Shell around it.
     const design = await server.open({ id: 'art_shell', root: join(dir, 'Canvas'), type: 'design', title: 'Canvas' });
     const shell = await fetch(design.url.replace(/index\.html.*$/, ''));
@@ -83,13 +83,13 @@ describe('page files a package keeps once', () => {
   });
 
   it('reads a file that is in its place, whatever the list says', async () => {
-    assert.equal((await get('/_open-artifacts/editors/whiteboard/assets/here.js')).body.toString(), '/* its own */');
+    assert.equal((await get('/_open-handoff/editors/whiteboard/assets/here.js')).body.toString(), '/* its own */');
   });
 
   it('answers 404 for what neither has, and never leaves the folder for a name the page asks', async () => {
-    assert.equal((await get('/_open-artifacts/editors/whiteboard/assets/none.js')).status, 404);
+    assert.equal((await get('/_open-handoff/editors/whiteboard/assets/none.js')).status, 404);
     for (const path of ['..%2f..%2f..%2f..%2f..%2fsecret.txt', '__proto__', 'constructor']) {
-      assert.equal((await get(`/_open-artifacts/editors/whiteboard/assets/${path}`)).status, 404, path);
+      assert.equal((await get(`/_open-handoff/editors/whiteboard/assets/${path}`)).status, 404, path);
     }
   });
 

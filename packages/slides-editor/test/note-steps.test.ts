@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { NotesState } from '@openartifactsai/slides-core';
+import type { NotesState } from '@openhandoff/slides-core';
 import { NoteSteps, runsOn } from '../src/lib/note-steps.ts';
 
 const at = (notes: string): NotesState => ({ notes, span: [notes.length, notes.length] });

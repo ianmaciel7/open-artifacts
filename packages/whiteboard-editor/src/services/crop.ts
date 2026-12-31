@@ -7,7 +7,7 @@
  * the Exact crop fields.
  */
 
-import { DEFAULT_IMAGE_CROP, savedImageCrop, supportsImageCrop, isElementLocked, type Board, type ElementId, type ImageCrop, type ImageElement } from '@openartifactsai/whiteboard-core';
+import { DEFAULT_IMAGE_CROP, savedImageCrop, supportsImageCrop, isElementLocked, type Board, type ElementId, type ImageCrop, type ImageElement } from '@openhandoff/whiteboard-core';
 import { CROP_FIELD_WORDS, cropMoves, cropSideTo, cropZoomTo, type CropSide } from '../lib/crop-fields.ts';
 import { cropEndMessage, framingIn, framingWithoutCrop, type ImageFraming } from '../selection/crop-guard.ts';
 import { cropFrameOnBoard, naturalImageSize, writeImageFrame } from '../selection/transform.ts';

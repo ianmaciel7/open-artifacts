@@ -1,4 +1,4 @@
-import type { EngineCellTable, SheetId, ValueContents } from '@openartifactsai/sheets-core';
+import type { EngineCellTable, SheetId, ValueContents } from '@openhandoff/sheets-core';
 import { isSameByJson, allOwnFilters, lookStampOfWorkbook, ownFilterTableArea, filterTableOfCellTable, filterTableAtCell, withOwnFilterNotice, refreshStaleOwnFilters, addOwnFilterForTable, ownFilterAtCell, ownFiltersOfSheet, applyOwnFilter, ownFilterByKey, putOwnFiltersInForce, lookAgainAtOwnFilters, indexRangeOfArea, clearOwnSortByKey, lookAtOwnFilter, haveFilterColumnsChanged, lookAtOwnSort, addOwnFilter, ownFilterFromAnswer, ownFilterKeyForTable, isOwnFilterOfConnectedTable, takeOwnRowOrderFromSorts, saidOfSortBy, NEVER_LOOKED_AT, isOwnFilterKeyUnused, areOwnFiltersInForce, setOwnFiltersOfSheet } from './own-filters.ts';
 import { placedTablesOfSheet, tableKeyOf, areaOfFilteredTable, indexRangesOverlap } from './finding.ts';
 import { hasNoUnformattedMark } from '../grid/sticky-headers.ts';

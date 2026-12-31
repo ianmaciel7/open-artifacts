@@ -1,7 +1,7 @@
 /** What typing turns into: Markdown's block and span marks, arrows and `:emoji:` names. */
-import { inStartedFormula, onlySigns } from '@openartifactsai/docs-core';
-import { announce } from '@openartifactsai/editor-kit';
-import { uiFormat } from '@openartifactsai/ui/language';
+import { inStartedFormula, onlySigns } from '@openhandoff/docs-core';
+import { announce } from '@openhandoff/editor-kit';
+import { uiFormat } from '@openhandoff/ui/language';
 import { closeHistory } from 'prosemirror-history';
 import { InputRule, inputRules, textblockTypeInputRule, wrappingInputRule } from 'prosemirror-inputrules';
 import { Fragment, type MarkType, type ResolvedPos } from 'prosemirror-model';

@@ -6,7 +6,7 @@
  */
 
 import { uiText } from '../i18n/locale.ts';
-import { sideDotHasRoom, type ArrowSide, type BoardElement, type Box, type ElementMeasures } from '@openartifactsai/whiteboard-core';
+import { sideDotHasRoom, type ArrowSide, type BoardElement, type Box, type ElementMeasures } from '@openhandoff/whiteboard-core';
 import type { Point } from './camera.ts';
 
 /** Distance of a side dot from its item's edge, screen pixels. */

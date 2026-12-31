@@ -20,7 +20,7 @@ type Ctx = Parameters<typeof mountFrameSite>[1];
 
 let folder = '';
 beforeEach(() => {
-  folder = mkdtempSync(join(tmpdir(), 'open-artifacts-folder-changes-'));
+  folder = mkdtempSync(join(tmpdir(), 'open-handoff-folder-changes-'));
 });
 afterEach(() => rmSync(folder, { recursive: true, force: true }));
 after(() => {

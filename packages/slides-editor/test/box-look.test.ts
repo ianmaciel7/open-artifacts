@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { LIMITS, compileSlide } from '@openartifactsai/slides-core';
+import { LIMITS, compileSlide } from '@openhandoff/slides-core';
 import { canLoseFill, cornersCss, fillState, isOutlinedPicture } from '../src/lib/box-look.ts';
 
 const element = (body: string) => compileSlide(`<section id="s">${body}</section>`, { id: 's', lints: false }).slide.children[0]!;

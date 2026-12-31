@@ -114,7 +114,7 @@ export function runApp(tool: string, input: Fields, connector: AppConnector, vie
         greeted = true;
         return {
           protocolVersion: APP_PROTOCOL,
-          hostInfo: { name: 'Open Artifacts', version: '1.0.0' },
+          hostInfo: { name: 'Open Handoff', version: '1.0.0' },
           hostCapabilities: { openLinks: {}, serverTools: {}, serverResources: {} },
           hostContext: {
             theme: view.scheme(),

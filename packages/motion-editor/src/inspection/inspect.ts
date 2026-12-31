@@ -1,8 +1,8 @@
 import { videoFlags } from '../host/flags.ts';
 import { uiText } from '../i18n/labels.ts';
-import { FlashSequence } from '@openartifactsai/motion-export';
-import { sceneSound, narrationHolds, flashSpans } from '@openartifactsai/motion-stage/tools';
-import type { JsonRecord } from '@openartifactsai/runtime';
+import { FlashSequence } from '@openhandoff/motion-export';
+import { sceneSound, narrationHolds, flashSpans } from '@openhandoff/motion-stage/tools';
+import type { JsonRecord } from '@openhandoff/runtime';
 import { checkControls } from './controls.ts';
 import { moments, rounded, type Inspection } from './request.ts';
 import { contactSheet, type Tile } from './sheet.ts';

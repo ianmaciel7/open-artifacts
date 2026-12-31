@@ -5,7 +5,7 @@
  */
 
 import { useEffect, useRef } from 'react';
-import { cachedStrokePath } from '@openartifactsai/whiteboard-core';
+import { cachedStrokePath } from '@openhandoff/whiteboard-core';
 import { LINE_EDGE, edgesLinesInHand } from '../lib/line-edges.ts';
 import { useInteraction } from '../selection/store.ts';
 import { inkPaintsWet, startWetInk } from '../services/wet-ink.ts';

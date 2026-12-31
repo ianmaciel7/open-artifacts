@@ -1,6 +1,6 @@
 /** Fonts a layout cannot be measured without: the text of a slide would be set in something else than it will be shown in. */
 
-import { familyList, isOfficeFont } from '@openartifactsai/slides-core';
+import { familyList, isOfficeFont } from '@openhandoff/slides-core';
 
 const GENERIC = /^(?:serif|sans-serif|monospace|cursive|system-ui|ui-[a-z-]+|-apple-system)$/i;
 

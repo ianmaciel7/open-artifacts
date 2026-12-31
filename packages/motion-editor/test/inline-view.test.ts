@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { roleAbilities } from '@openartifactsai/editor-kit';
-import { ArtifactError, createRuntime, type CapabilityMap, type CapabilityName, type DbCapability, type DbChangeEvent, type UserCapability } from '@openartifactsai/runtime';
+import { roleAbilities } from '@openhandoff/editor-kit';
+import { ArtifactError, createRuntime, type CapabilityMap, type CapabilityName, type DbCapability, type DbChangeEvent, type UserCapability } from '@openhandoff/runtime';
 import { footerFrom } from '../src/host/embed-controls.ts';
 import { embedLayout, placeAvailable, placeFrom } from '../src/host/embed-place.ts';
 import { DISPLAY_INLINE_ATTR, displayMode, isFramedInlineView, isInlineDisplay, type DisplayView } from '../src/host/display-mode.ts';
@@ -184,9 +184,9 @@ test('the undo keys leave a text field its own undo', () => {
 });
 
 test('a framed host can ask for a read-only film without giving up its moment link', () => {
-  const small = { ...view('#t1.5', true), location: { search: '?open_artifacts_embed=1', hash: '#t1.5' } };
+  const small = { ...view('#t1.5', true), location: { search: '?open_handoff_embed=1', hash: '#t1.5' } };
   assert.equal(isFramedInlineView(small), true);
-  assert.equal(isFramedInlineView({ ...small, location: { ...small.location, search: '?open_artifacts_embed=0' } }), false);
+  assert.equal(isFramedInlineView({ ...small, location: { ...small.location, search: '?open_handoff_embed=0' } }), false);
   assert.equal(placeFrom({ place: 'watch-t1.5' }), '#watch-t1.5');
   assert.equal(placeFrom({ place: '#page-first-t1.5' }), '#page-first-t1.5');
   assert.equal(placeFrom({ place: 'anything' }), null);

@@ -1,4 +1,4 @@
-import type { AgentCapability } from '@openartifactsai/runtime';
+import type { AgentCapability } from '@openhandoff/runtime';
 
 export interface RoomOffer {
   refresh(): void;

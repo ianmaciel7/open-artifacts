@@ -5,7 +5,7 @@
 
 import { create } from 'zustand';
 
-const STORE_KEY = 'open-artifacts.slides.single-keys';
+const STORE_KEY = 'open-handoff.slides.single-keys';
 
 function stored(): boolean {
   try {

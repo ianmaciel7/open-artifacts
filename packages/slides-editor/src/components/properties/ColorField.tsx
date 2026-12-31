@@ -20,13 +20,13 @@
  */
 
 import { uiFormat, uiText } from '../../i18n/locale.ts';
-import { announce } from '@openartifactsai/editor-kit';
+import { announce } from '@openhandoff/editor-kit';
 import { Popover as BasePopover } from '@base-ui/react/popover';
 import { Tabs } from '@base-ui/react/tabs';
 import { Check, Pipette, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
-import { cellPictures, toRgba, walkNodes, type Rgba, type Run, type Slide, type SlideNode, type StyleMap } from '@openartifactsai/slides-core';
-import { SliderInput, cn, isComposingKey, type SliderLook } from '@openartifactsai/ui';
+import { cellPictures, toRgba, walkNodes, type Rgba, type Run, type Slide, type SlideNode, type StyleMap } from '@openhandoff/slides-core';
+import { SliderInput, cn, isComposingKey, type SliderLook } from '@openhandoff/ui';
 import { colorLabel, colorNames, formatPicked, hsvaToRgba, labelIsColorCode, rgbaToHsva, sameColor, type Hsva } from '../../lib/colorspace.ts';
 import { hexGoesOn, leaveColor, readPercent, typeColor, wentBackMessage, type ColorDraft } from '../../lib/color-draft.ts';
 import { ECHO_MS, NO_PICKS, isEcho, picked, type PickTrail } from '../../lib/pick-echo.ts';

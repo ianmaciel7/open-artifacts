@@ -8,8 +8,8 @@
  * already has asks the model afresh.
  */
 
-import type { SampleCapability } from '@openartifactsai/runtime';
-import type { StickerDrawing } from '@openartifactsai/whiteboard-core';
+import type { SampleCapability } from '@openhandoff/runtime';
+import type { StickerDrawing } from '@openhandoff/whiteboard-core';
 import {
   STICKER_REPLY_CHAR_LIMIT,
   drawingFromReply,

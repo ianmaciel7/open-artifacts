@@ -1,6 +1,6 @@
 /** Turning to another slide in a deck shown live: its link follows, and the frame follows the link. */
 
-import type { NodePath, Slide } from '@openartifactsai/slides-core';
+import type { NodePath, Slide } from '@openhandoff/slides-core';
 import type { HistoryStep } from '../state/deck.ts';
 import { bareAddress, cardAt, placeIn } from './cards.ts';
 import { readSlideLink } from './slide-link.ts';

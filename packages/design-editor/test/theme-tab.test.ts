@@ -6,7 +6,7 @@ import { before, beforeEach, describe, it } from 'node:test';
 const stub = new URL('./toast-stub.ts', import.meta.url).href;
 registerHooks({
   resolve(specifier, context, next) {
-    if (specifier === '@openartifactsai/ui') return { url: stub, shortCircuit: true };
+    if (specifier === '@openhandoff/ui') return { url: stub, shortCircuit: true };
     return next(specifier, context);
   },
 });

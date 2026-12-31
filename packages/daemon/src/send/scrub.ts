@@ -1,6 +1,6 @@
 /** Takes every secret and token the send service has seen out of what it says, logs and answers. */
 
-import { KEY_MASK, scrubKey } from '@openartifactsai/model-gateway';
+import { KEY_MASK, scrubKey } from '@openhandoff/model-gateway';
 
 /** The shortest secret taken out: a shorter one is part of too many words. */
 const SHORTEST = 4;

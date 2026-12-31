@@ -2,9 +2,9 @@
  * Sharing to the web from the command line, against a fake share service: `account login | status | logout`,
  * `share <id>` (it asks first; `--yes`), `--status`, `--update`, `--auto`, `--no-copy`, `--stop`, `share list`; the
  * refusal inside an agent session (the CLI's and the daemon's own); `share.enabled false` and `share.endpoint` through
- * `open-artifacts config`; the routes refused to another origin; and the device token in no output and no log line.
- * The CLI runs as its own process (`bin/open-artifacts.ts`) and finds this process's daemon through the temporary
- * `OPEN_ARTIFACTS_HOME` the test helpers set.
+ * `open-handoff config`; the routes refused to another origin; and the device token in no output and no log line.
+ * The CLI runs as its own process (`bin/open-handoff.ts`) and finds this process's daemon through the temporary
+ * `OPEN_HANDOFF_HOME` the test helpers set.
  */
 
 import { tempDir, TEST_HOME, until } from './helpers.ts';
@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
-import { LIBRARY_ROUTES, TOOL_DESCRIPTIONS, TOOL_SCHEMAS, WEB_SHARE_ROUTES, type DaemonState, type WebShareStatusView } from '@openartifactsai/protocol';
+import { LIBRARY_ROUTES, TOOL_DESCRIPTIONS, TOOL_SCHEMAS, WEB_SHARE_ROUTES, type DaemonState, type WebShareStatusView } from '@openhandoff/protocol';
 import { api, readDaemon } from '../src/client.ts';
 import { saveSettings } from '../src/settings.ts';
 import { startDaemon, type Daemon } from '../src/daemon.ts';
@@ -40,7 +40,7 @@ async function cli(args: string[], onStderr?: (text: string) => void, env: Recor
 }
 
 function artifact(title: string): { id: string; root: string } {
-  const root = tempDir('open-artifacts-cli-shared-');
+  const root = tempDir('open-handoff-cli-shared-');
   writeFileSync(join(root, 'index.json'), JSON.stringify({ title }));
   const record = daemon.store.create({ root, type: 'slides', title });
   return { id: record.id, root };
@@ -49,7 +49,7 @@ function artifact(title: string): { id: string; root: string } {
 before(async () => {
   fake = await startFakeShareServer();
   saveSettings({ share: { endpoint: fake.origin } });
-  const shellDir = tempDir('open-artifacts-shell-');
+  const shellDir = tempDir('open-handoff-shell-');
   daemon = await startDaemon({ port: 0, quiet: true, shellDir, homeDir: `${shellDir}/no-home`, browse: (url) => (browsed.push(url), true) });
   state = (await readDaemon())!;
 });
@@ -59,7 +59,7 @@ after(async () => {
   await fake?.close();
 });
 
-const REFUSED = /is the person's decision, and this command runs inside an agent session \((\S+): (\w+) is set\), so it was not done\.\nAsk the person to run the command, or to run `open-artifacts (account|share) .+` in their own terminal\.\n$/;
+const REFUSED = /is the person's decision, and this command runs inside an agent session \((\S+): (\w+) is set\), so it was not done\.\nAsk the person to run the command, or to run `open-handoff (account|share) .+` in their own terminal\.\n$/;
 
 test('account login: the daemon opens the approval page, the person approves, the CLI says who it signed in as', async () => {
   let approved = false;
@@ -83,7 +83,7 @@ test('share <id>: refused without a terminal unless --yes; with it, shared, then
   const asked = await cli(['share', deck.id]);
   assert.equal(asked.code, 1);
   assert.match(asked.stderr, /Nothing was shared: there is no terminal to ask at\.\nShare "Launch plan" \(slides\) to the web, read-only, for anyone with the link\?\n {2}1 file, /);
-  assert.match(asked.stderr, new RegExp(`open-artifacts share ${deck.id} --yes`));
+  assert.match(asked.stderr, new RegExp(`open-handoff share ${deck.id} --yes`));
   assert.equal(daemon.store.require(deck.id).share ?? null, null);
 
   const shared = await cli(['share', deck.id, '--yes', '--no-copy']);
@@ -135,7 +135,7 @@ test('share --status asks the service: a share taken down says so with the reaso
   assert.equal(text.stdout.trim(), `${deck.id} is not shared to the web.\nIts link ${share.url} was taken down by the share service: Reported for a test.`);
   assert.ok(fake.restore(share.id));
   const restored = await cli(['share', deck.id, '--status']);
-  assert.match(restored.stdout, new RegExp(`The share service has restored it: share it again \\(open-artifacts share ${deck.id}\\) to make the same link live\\.`));
+  assert.match(restored.stdout, new RegExp(`The share service has restored it: share it again \\(open-handoff share ${deck.id}\\) to make the same link live\\.`));
   const again = await cli(['share', deck.id, '--yes']);
   assert.equal(again.code, 0, again.stderr);
   assert.equal(daemon.store.require(deck.id).share?.url, share.url);
@@ -183,7 +183,7 @@ test('share --status finds a share the service took down and restored without it
   assert.equal(told.code, 0, told.stderr);
   assert.match(told.stdout, new RegExp(`^${deck.id} is not shared to the web\\.$`, 'm'));
   assert.match(told.stdout, /was taken down by the share service\./);
-  assert.match(told.stdout, new RegExp(`The share service has restored it: share it again \\(open-artifacts share ${deck.id}\\) to make the same link live\\.`));
+  assert.match(told.stdout, new RegExp(`The share service has restored it: share it again \\(open-handoff share ${deck.id}\\) to make the same link live\\.`));
   const again = await cli(['share', deck.id, '--yes']);
   assert.equal(again.code, 0, again.stderr);
   assert.equal(daemon.store.require(deck.id).share?.url, share.url);
@@ -221,7 +221,7 @@ test('inside an agent session signing in, sharing, updating, auto, copy and stop
     [WEB_SHARE_ROUTES.settings, { id: deck.id, auto: true }],
     [WEB_SHARE_ROUTES.signIn, {}],
   ] as const) {
-    const answer = await api<{ code?: string; message?: string }>(state, route, body, { headers: { 'X-Open-Artifacts-Agent': 'claude-code' } });
+    const answer = await api<{ code?: string; message?: string }>(state, route, body, { headers: { 'X-Open-Handoff-Agent': 'claude-code' } });
     assert.equal(answer.code, 'not_granted', route);
   }
   assert.equal(daemon.store.require(deck.id).share?.auto, false);
@@ -232,7 +232,7 @@ test('inside an agent session signing in, sharing, updating, auto, copy and stop
 
 test('delegation grants shares immediately, preserves the caller, and can be revoked without restarting', async () => {
   const deck = artifact('Delegated');
-  const headers = { 'X-Open-Artifacts-Agent': 'claude-code%20session%20delegate' };
+  const headers = { 'X-Open-Handoff-Agent': 'claude-code%20session%20delegate' };
   const change = (route: string, body: object) => api<{ code?: string }>(state, route, body, { headers });
   const agent = (...args: string[]) => cli(args, undefined, { CLAUDECODE: '1' });
   const grant = async (level: string) => {
@@ -269,12 +269,12 @@ test('delegation grants shares immediately, preserves the caller, and can be rev
 });
 
 test('another origin is refused; the audit log names who asked', async () => {
-  const response = await fetch(`${state.url}/api/open-artifacts.${WEB_SHARE_ROUTES.account}`, { headers: { authorization: `Bearer ${state.token}`, origin: 'http://evil.example' } });
+  const response = await fetch(`${state.url}/api/open-handoff.${WEB_SHARE_ROUTES.account}`, { headers: { authorization: `Bearer ${state.token}`, origin: 'http://evil.example' } });
   assert.equal(response.status, 403);
   const log = readFileSync(join(TEST_HOME, 'logs', 'daemon.log'), 'utf8');
-  assert.match(log, /audit: signing in to the share service http:\/\/127\.0\.0\.1:\d+, asked by the open-artifacts command line, route webshare\.signin/);
-  assert.match(log, /audit: sharing art_\w+ to the web, asked by the open-artifacts command line, route webshare\.start/);
-  assert.match(log, /audit: stopped sharing art_\w+ to the web, asked by the open-artifacts command line, route webshare\.stop/);
+  assert.match(log, /audit: signing in to the share service http:\/\/127\.0\.0\.1:\d+, asked by the open-handoff command line, route webshare\.signin/);
+  assert.match(log, /audit: sharing art_\w+ to the web, asked by the open-handoff command line, route webshare\.start/);
+  assert.match(log, /audit: stopped sharing art_\w+ to the web, asked by the open-handoff command line, route webshare\.stop/);
 });
 
 test('config: share.enabled false turns sharing off (the CLI says so); share.endpoint takes https or this computer only', async () => {
@@ -283,7 +283,7 @@ test('config: share.enabled false turns sharing off (the CLI says so); share.end
   assert.equal(run.code, 0, run.stderr);
   run = await cli(['share', deck.id, '--yes']);
   assert.equal(run.code, 1);
-  assert.match(run.stderr, /Sharing to the web is turned off on this computer\.\n {2}Turn it on: open-artifacts config set share\.enabled true\./);
+  assert.match(run.stderr, /Sharing to the web is turned off on this computer\.\n {2}Turn it on: open-handoff config set share\.enabled true\./);
   run = await cli(['account', 'login']);
   assert.equal(run.code, 1);
   assert.match(run.stderr, /Sharing to the web is turned off on this computer \(share\.enabled is false\)\./);
@@ -326,7 +326,7 @@ test('deleting a shared artifact keeps its link (deleting is undone by a restore
   // An agent's delete does not stop it either; its answer says the link stays live and who stops it.
   assert.equal((await cli(['share', deck.id, '--yes'])).code, 0);
   const again = daemon.store.require(deck.id).share!;
-  const byAgent = await api<{ result?: { web_share?: string; note?: string }; error?: unknown } & { web_share?: string; note?: string }>(state, 'tools.call', { name: 'Artifact', arguments: { action: 'delete', url: `open-artifacts://artifact/${deck.id}` } });
+  const byAgent = await api<{ result?: { web_share?: string; note?: string }; error?: unknown } & { web_share?: string; note?: string }>(state, 'tools.call', { name: 'Artifact', arguments: { action: 'delete', url: `open-handoff://artifact/${deck.id}` } });
   const told = byAgent.result ?? byAgent;
   assert.equal(byAgent.error, undefined, JSON.stringify(byAgent));
   assert.equal(told.web_share, again.url);

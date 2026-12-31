@@ -3,7 +3,7 @@
  * the effort, Test connection and Save. The key leaves only in the bodies of `models.test` and `models.set`, through
  * the host's settings routes, and is dropped from the form once saved.
  */
-import { SAMPLE_EFFORTS, type KeyStorageView, type ModelProviderView, type ModelsListResponse, type ModelsTestResult, type SampleEffort } from '@openartifactsai/protocol';
+import { SAMPLE_EFFORTS, type KeyStorageView, type ModelProviderView, type ModelsListResponse, type ModelsTestResult, type SampleEffort } from '@openhandoff/protocol';
 import { useId, useState, type ReactNode } from 'react';
 import { KeyHint } from './KeyWords.tsx';
 import { keyKeptWords, sentences } from './logic/key-storage.ts';

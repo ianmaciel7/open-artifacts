@@ -1,5 +1,5 @@
 import { uiText } from '../i18n/locale.ts';
-import { capitalizeFirstLetter, fillTone } from '@openartifactsai/whiteboard-core';
+import { capitalizeFirstLetter, fillTone } from '@openhandoff/whiteboard-core';
 
 /**
  * Plain names for any color ("Light blue", "Dark gray"), for colors people

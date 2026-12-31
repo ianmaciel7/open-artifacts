@@ -31,8 +31,8 @@ import {
   pageLinks,
   pageRuns,
   type Paper,
-} from '@openartifactsai/export-kit';
-import { buildPdf, PT_PER_PX, type PdfPage } from '@openartifactsai/wasm-export';
+} from '@openhandoff/export-kit';
+import { buildPdf, PT_PER_PX, type PdfPage } from '@openhandoff/wasm-export';
 import { emulatePrintMedia } from './print-media.ts';
 import { PRINT_NOTE_ATTRIBUTE } from './print-note.ts';
 import { PRINT_CSS, PRINT_PATH_ATTRIBUTE } from './print.ts';

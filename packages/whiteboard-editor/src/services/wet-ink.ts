@@ -8,7 +8,7 @@
  * the stroke was cancelled, undone or draws vector paint.
  */
 
-import { layWetPaint, sameWetContact, wetLayout, wetLayoutBox, wetStrokeSeed, isWetBrush, type ColorScheme, type StrokeBrush, type WetBrush, type WetGrid, type WetLayout, type StrokeElement } from '@openartifactsai/whiteboard-core';
+import { layWetPaint, sameWetContact, wetLayout, wetLayoutBox, wetStrokeSeed, isWetBrush, type ColorScheme, type StrokeBrush, type WetBrush, type WetGrid, type WetLayout, type StrokeElement } from '@openhandoff/whiteboard-core';
 import { drawingLookScale } from '../lib/drawing-looks.ts';
 import { startsNearWash, washArea, watercolorBloom, type Wash } from '../lib/watercolor-bloom.ts';
 import { inFrameCapture, paintsWet, previewScale, wetPointsKey } from '../lib/wet-strokes.ts';

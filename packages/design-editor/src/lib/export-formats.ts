@@ -8,7 +8,7 @@
  */
 
 import { uiFormat, uiText } from '../i18n/locale.ts';
-import type { ChromeReport } from '@openartifactsai/runtime';
+import type { ChromeReport } from '@openhandoff/runtime';
 import type { Selection } from '../state/view.ts';
 import { boardsReached } from './selection.ts';
 

@@ -14,7 +14,7 @@ describe('finding an artifact by its title', () => {
 
   it('takes titles with every word, in any case and order, as a card needs them', () => {
     assert.deepEqual(findArtifacts(list, 'MENU spring'), {
-      results: [{ id: 'art_menu000001', href: 'open-artifacts://artifact/art_menu000001', title: 'Spring menu deck', type: 'slides' }],
+      results: [{ id: 'art_menu000001', href: 'open-handoff://artifact/art_menu000001', title: 'Spring menu deck', type: 'slides' }],
     });
     assert.deepEqual(findArtifacts(list, 'pasta').results, []);
   });

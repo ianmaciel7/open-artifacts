@@ -1,16 +1,16 @@
 {
   "mcpServers": {
-    "open-artifacts": {
+    "open-handoff": {
       "command": "node",
-      "args": ["${GROK_PLUGIN_ROOT}/skills/open-artifacts/scripts/open-artifacts.mjs", "mcp", "--harness", "grok"],
+      "args": ["${GROK_PLUGIN_ROOT}/skills/open-handoff/scripts/open-handoff.mjs", "mcp", "--harness", "grok"],
       "env": {
-        "OPEN_ARTIFACTS_PLUGIN": "${OPEN_ARTIFACTS_PLUGIN:-}",
-        "OPEN_ARTIFACTS_LOADING": "${OPEN_ARTIFACTS_LOADING:-}",
-        "OPEN_ARTIFACTS_REMOTE": "${OPEN_ARTIFACTS_REMOTE:-}",
-        "OPEN_ARTIFACTS_REMOTE_NAME": "${OPEN_ARTIFACTS_REMOTE_NAME:-}",
-        "OPEN_ARTIFACTS_REMOTE_TOKEN": "${OPEN_ARTIFACTS_REMOTE_TOKEN:-}",
-        "OPEN_ARTIFACTS_PUBLISH": "${OPEN_ARTIFACTS_PUBLISH:-}",
-        "OPEN_ARTIFACTS_REMOTE_INSECURE_HTTP": "${OPEN_ARTIFACTS_REMOTE_INSECURE_HTTP:-}"
+        "OPEN_HANDOFF_PLUGIN": "${OPEN_HANDOFF_PLUGIN:-}",
+        "OPEN_HANDOFF_LOADING": "${OPEN_HANDOFF_LOADING:-}",
+        "OPEN_HANDOFF_REMOTE": "${OPEN_HANDOFF_REMOTE:-}",
+        "OPEN_HANDOFF_REMOTE_NAME": "${OPEN_HANDOFF_REMOTE_NAME:-}",
+        "OPEN_HANDOFF_REMOTE_TOKEN": "${OPEN_HANDOFF_REMOTE_TOKEN:-}",
+        "OPEN_HANDOFF_PUBLISH": "${OPEN_HANDOFF_PUBLISH:-}",
+        "OPEN_HANDOFF_REMOTE_INSECURE_HTTP": "${OPEN_HANDOFF_REMOTE_INSECURE_HTTP:-}"
       }
     }
   }

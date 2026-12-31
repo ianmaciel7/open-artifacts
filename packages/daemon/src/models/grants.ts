@@ -18,12 +18,12 @@ import {
   type MediaKind,
   type ProviderRef,
   type SampleGrantLookup,
-} from '@openartifactsai/protocol';
-import { allowGrant, revokeGrant } from '@openartifactsai/model-gateway';
-import { openArtifactsHome, readJson, writeJson } from '../paths.ts';
+} from '@openhandoff/protocol';
+import { allowGrant, revokeGrant } from '@openhandoff/model-gateway';
+import { openHandoffHome, readJson, writeJson } from '../paths.ts';
 
 /** Where `grants.json` is. */
-export const grantsFile = (): string => join(openArtifactsHome(), 'grants.json');
+export const grantsFile = (): string => join(openHandoffHome(), 'grants.json');
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
 

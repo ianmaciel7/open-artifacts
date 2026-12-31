@@ -1,7 +1,7 @@
 /** Which joined docs and workbooks an artifact's object takes (`src/store-memory.ts`): by what they hold, not by their bytes. */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { LinkWrite } from '@openartifactsai/protocol';
+import type { LinkWrite } from '@openhandoff/protocol';
 import { storeTooLarge } from '../src/store-memory.ts';
 
 const file = (path: string, text: string): LinkWrite => ({ path, if_match: null, content: Buffer.from(text).toString('base64') });

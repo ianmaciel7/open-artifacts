@@ -5,8 +5,8 @@
 
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { readAnnotationInput } from '@openartifactsai/protocol';
-import type { CommentsCapability, CommentThread } from '@openartifactsai/runtime';
+import { readAnnotationInput } from '@openhandoff/protocol';
+import type { CommentsCapability, CommentThread } from '@openhandoff/runtime';
 import { referenceAnnotation, referencePictureSize } from '../src/annotate/picture.ts';
 import { createComments, type CommentsAdapter } from '../src/index.ts';
 

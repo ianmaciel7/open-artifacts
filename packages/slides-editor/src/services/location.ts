@@ -1,8 +1,8 @@
-import { isSafeHref } from '@openartifactsai/slides-core';
-import { storedJson } from '@openartifactsai/editor-kit';
-import { SLIDE_FRAGMENT } from '@openartifactsai/protocol';
-import { opensMail } from '@openartifactsai/ui/link-card';
-import { startPartReport } from '@openartifactsai/editor-kit/part-report';
+import { isSafeHref } from '@openhandoff/slides-core';
+import { storedJson } from '@openhandoff/editor-kit';
+import { SLIDE_FRAGMENT } from '@openhandoff/protocol';
+import { opensMail } from '@openhandoff/ui/link-card';
+import { startPartReport } from '@openhandoff/editor-kit/part-report';
 import { editorInCard } from '../lib/inline-view.ts';
 import { deckLink, linkedSlide, onlySuffix, readSlideLink, type OnlyPlace } from '../lib/slide-link.ts';
 import { deckOrder, useDeck } from '../state/deck.ts';
@@ -50,7 +50,7 @@ export function slideFromHash(hash: string = location.hash): string | null {
 }
 
 function positionStore(storage: () => Storage) {
-  return storedJson<string>(`open-artifacts-slides:position:${session().artifact.id}`, value => typeof value === 'string' ? value : null, storage);
+  return storedJson<string>(`open-handoff-slides:position:${session().artifact.id}`, value => typeof value === 'string' ? value : null, storage);
 }
 
 /** Explicit links win over the last slide seen in this tab or artifact. */

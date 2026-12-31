@@ -1,5 +1,5 @@
 import { isNonNullObject } from '../../utils/objects.ts';
-import type { SheetId } from '@openartifactsai/sheets-core';
+import type { SheetId } from '@openhandoff/sheets-core';
 /** A refresh the agent asked for while it worked: which sheet, and at which revision. */
 export interface RefreshAsked {
   sheetId: SheetId;

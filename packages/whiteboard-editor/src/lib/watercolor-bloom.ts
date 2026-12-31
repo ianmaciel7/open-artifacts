@@ -1,5 +1,5 @@
-import type { WatercolorArea as WashArea, WetGrid } from '@openartifactsai/whiteboard-core';
-export { watercolorBloom, type WatercolorArea as WashArea, type WatercolorWash as Wash } from '@openartifactsai/whiteboard-core';
+import type { WatercolorArea as WashArea, WetGrid } from '@openhandoff/whiteboard-core';
+export { watercolorBloom, type WatercolorArea as WashArea, type WatercolorWash as Wash } from '@openhandoff/whiteboard-core';
 
 /** Distance from the start of a new stroke to the preceding wash, in screen pixels. */
 export function startsNearWash(area: WashArea, points: readonly number[], zoom: number): boolean {

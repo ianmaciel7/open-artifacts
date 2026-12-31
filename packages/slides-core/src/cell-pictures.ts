@@ -1,6 +1,6 @@
 /** Still pictures at the two ends of a table cell, beside its words. */
 
-import type { HtmlElement, HtmlNode } from '@openartifactsai/dc/html';
+import type { HtmlElement, HtmlNode } from '@openhandoff/dc/html';
 import { splitDeclarations } from './css/properties.ts';
 import { runsText, type CellPicture, type TableCell } from './model.ts';
 

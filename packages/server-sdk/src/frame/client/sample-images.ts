@@ -10,7 +10,7 @@
  * protocol's sample.ts, and its top-level names are its own.
  */
 
-import { SAMPLE_IMAGE_MAX_BYTES, SAMPLE_IMAGE_MAX_SIDE, SAMPLE_IMAGE_TARGET_PIXELS, SAMPLE_IMAGES_MAX_TOTAL_BYTES, SAMPLE_MAX_IMAGE_INPUT_PIXELS, SAMPLE_MAX_IMAGE_INPUT_SIDE } from '@openartifactsai/protocol/sample';
+import { SAMPLE_IMAGE_MAX_BYTES, SAMPLE_IMAGE_MAX_SIDE, SAMPLE_IMAGE_TARGET_PIXELS, SAMPLE_IMAGES_MAX_TOTAL_BYTES, SAMPLE_MAX_IMAGE_INPUT_PIXELS, SAMPLE_MAX_IMAGE_INPUT_SIDE } from '@openhandoff/protocol/sample';
 
 /** An image drawn at one size, ready to encode. */
 export interface DrawnImage {

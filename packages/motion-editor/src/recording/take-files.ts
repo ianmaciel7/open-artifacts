@@ -3,9 +3,9 @@
  * takes the old one's place in the laid items. The old file stays among the assets, so an undo can bring it back.
  */
 
-import { LAID_MODULE, assetDocumentPath, newTakeAssetName, serializeLaidRecord, swapTakeFile } from '@openartifactsai/motion-core';
-import type { DocumentValue } from '@openartifactsai/live-store';
-import { silenceVideoSpans } from '@openartifactsai/motion-export';
+import { LAID_MODULE, assetDocumentPath, newTakeAssetName, serializeLaidRecord, swapTakeFile } from '@openhandoff/motion-core';
+import type { DocumentValue } from '@openhandoff/live-store';
+import { silenceVideoSpans } from '@openhandoff/motion-export';
 import { assetBytes } from '../host/assets.ts';
 import { filmSource, writeFilmDocuments } from '../host/live-film.ts';
 import { maybeSession } from '../host/session.ts';

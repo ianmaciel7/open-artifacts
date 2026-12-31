@@ -3,8 +3,8 @@
  * the height its artifact asks for soon after (`lib/card-place.ts` and `lib/card-height.ts` have the rules).
  */
 
-import { countSlideEmbeds, isLocked, nodeAt, pinNode, pinnedRectOf, samePath, updateNodeAt, type NodePath, type Slide } from '@openartifactsai/slides-core';
-import { watchOperating } from '@openartifactsai/editor-kit/part-report';
+import { countSlideEmbeds, isLocked, nodeAt, pinNode, pinnedRectOf, samePath, updateNodeAt, type NodePath, type Slide } from '@openhandoff/slides-core';
+import { watchOperating } from '@openhandoff/editor-kit/part-report';
 import { elementOf, measure } from '../components/stage/geometry.ts';
 import { fitFrame, heightStands, HEIGHT_WAIT_MS, isFreshFrame } from '../lib/card-height.ts';
 import type { SlideObject } from '../lib/card-place.ts';
@@ -15,7 +15,7 @@ const BUSY_AGAIN_MS = 250;
 
 /** The slide's root on the stage; null when it is not the one there. */
 const stageRoot = (slideId: string): HTMLElement | null =>
-  document.querySelector<HTMLElement>(`[data-open-artifacts-stage] [data-open-artifacts-slide="${CSS.escape(slideId)}"]`);
+  document.querySelector<HTMLElement>(`[data-open-handoff-stage] [data-open-handoff-slide="${CSS.escape(slideId)}"]`);
 
 /** The slide's objects as drawn; off the stage, the pinned ones by their own numbers. */
 export function slideObjects(slide: Slide): SlideObject[] {
@@ -60,7 +60,7 @@ export function fitWhenTold(slideId: string, paths: readonly NodePath[]): void {
 
     const page = (): HTMLIFrameElement | null => {
       const root = stageRoot(slideId);
-      return root && (elementOf(root, path)?.querySelector<HTMLIFrameElement>(':scope > iframe[data-open-artifacts-card]') ?? null);
+      return root && (elementOf(root, path)?.querySelector<HTMLIFrameElement>(':scope > iframe[data-open-handoff-card]') ?? null);
     };
     const settle = (): void => {
       if (operating.busy()) {
@@ -78,8 +78,8 @@ export function fitWhenTold(slideId: string, paths: readonly NodePath[]): void {
       }
     };
     const onMessage = (event: MessageEvent): void => {
-      const said = event.data as { openArtifacts?: unknown; height?: unknown } | null;
-      if (said?.openArtifacts !== 'embed_size' || (said.height !== null && typeof said.height !== 'number')) return;
+      const said = event.data as { openHandoff?: unknown; height?: unknown } | null;
+      if (said?.openHandoff !== 'embed_size' || (said.height !== null && typeof said.height !== 'number')) return;
       const from = page();
       if (!from || event.source !== from.contentWindow || event.origin !== new URL(from.src).origin) return;
       if (settling !== undefined && said.height === height) return;

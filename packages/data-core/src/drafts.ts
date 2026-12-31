@@ -1,4 +1,4 @@
-import { stableStringify } from '@openartifactsai/live-store/json';
+import { stableStringify } from '@openhandoff/live-store/json';
 import type { DashboardContent, DashboardFile, Dataset, Parameters, UnknownRecord } from './types.ts';
 import type { DocumentWritePlan } from './versions.ts';
 import { DASHBOARD_FORMS, findDashboardFormKey, type DashboardForm } from './forms.ts';

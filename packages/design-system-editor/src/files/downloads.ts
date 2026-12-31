@@ -5,8 +5,8 @@
  */
 
 import { uiFormat } from '../i18n/locale.ts';
-import { assertMayExport, browserDownload, browserDownloadUrl, writeClipboardText } from '@openartifactsai/editor-kit';
-import { toast } from '@openartifactsai/ui';
+import { assertMayExport, browserDownload, browserDownloadUrl, writeClipboardText } from '@openhandoff/editor-kit';
+import { toast } from '@openhandoff/ui';
 import { maybeSession, session } from '../host/session.ts';
 import { readSource, type FileSource } from './file-source.ts';
 import { saveFailureNotice } from './save-failure.ts';

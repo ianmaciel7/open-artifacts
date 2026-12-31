@@ -2,7 +2,7 @@ import { Avatar, AvatarStack } from '../../kit/avatar.tsx';
 import { Icon } from '../../kit/icon.tsx';
 import { Badge } from '../../kit/badge.tsx';
 import type { FocusEvent } from 'react';
-import type { SheetId } from '@openartifactsai/sheets-core';
+import type { SheetId } from '@openhandoff/sheets-core';
 import type { ListedSheet } from '../../view/page-view.ts';
 import { peopleOnSheetText } from '../../i18n/menu-labels.ts';
 import * as React from 'react';

@@ -1,15 +1,15 @@
-import type { Harness, OpenRequest } from '@openartifactsai/harness-kit';
+import type { Harness, OpenRequest } from '@openhandoff/harness-kit';
 import type { IpcMainInvokeEvent } from 'electron';
 import type { BlockedRequest, DesktopIpc, DesktopQuestion, DesktopState, LibraryChange, PageCommand, SettingsSnapshot, SiteOpenAnswer } from './contracts.ts';
 import { errorInfo, objectOf } from './errors.ts';
 import { ipcHandlers } from './ipc.ts';
 import type { MenuType } from './menu.ts';
 /**
- * Open Artifacts Desktop: one window with a sidebar, a tab bar and the home page (the window's own React page,
+ * Open Handoff Desktop: one window with a sidebar, a tab bar and the home page (the window's own React page,
  * renderer/), and one `WebContentsView` per artifact.
  *
- * The app is a host with no agent: it connects with `createHarness({ harness: 'open-artifacts-desktop' })`, attaches no
- * session and registers no `wake`. It carries its own runtime (`resources/runtime`, the `@openartifactsai/cli` folder)
+ * The app is a host with no agent: it connects with `createHarness({ harness: 'open-handoff-desktop' })`, attaches no
+ * session and registers no `wake`. It carries its own runtime (`resources/runtime`, the `@openhandoff/cli` folder)
  * and the kit starts the daemon with this app's executable and ELECTRON_RUN_AS_NODE=1, detached, so the daemon outlives
  * the app (other agent apps share it) and no Node.js needs to be installed. The daemon's token stays in this process:
  * the home page's library calls come here over the preload's bridge and are answered with it (`library.ts`).
@@ -29,19 +29,19 @@ import type { MenuType } from './menu.ts';
  *
  * One app runs per profile (Electron's single-instance lock, on its userData folder): a second start hands its
  * arguments to it and exits 0; the one running comes to the front and opens what they ask (`--open`, links).
- * `open-artifacts://artifact/<id>` links (`links.ts`; `open-artifact://`, of before the rename, too) come from the
+ * `open-handoff://artifact/<id>` links (`links.ts`; `open-handoff://`, of before the rename, too) come from the
  * start's arguments, macOS's `open-url` and a second start; the app never registers itself for the scheme.
  *
  * What an app updated from before the rename (0.19.x) left under the old names (Electron's folder, the keychain item of
  * its sign-ins, the partitions, the install folder of "install as app") is taken over at start (`legacy.ts`).
  *
- *   electron . --home <dir> --port <n> [--open <artifact id>]… [open-artifacts://artifact/<id>]…
+ *   electron . --home <dir> --port <n> [--open <artifact id>]… [open-handoff://artifact/<id>]…
  *              [--test-mode --devtools-port <n> [--locale en|zh] [--theme light|dark] [--thumbnails] [--offline]
  *               [--app-update <x.y.z>]]
  */
-import { createHarness, readDaemon, runtimeInfo } from '@openartifactsai/harness-kit';
-import { thumbnailStamp } from '@openartifactsai/library-page/library';
-import { LIBRARY_ROUTES } from '@openartifactsai/protocol';
+import { createHarness, readDaemon, runtimeInfo } from '@openhandoff/harness-kit';
+import { thumbnailStamp } from '@openhandoff/library-page/library';
+import { LIBRARY_ROUTES } from '@openhandoff/protocol';
 import { app, BrowserWindow, clipboard, dialog, ipcMain, Menu, nativeTheme, session, shell, systemPreferences } from 'electron';
 import { spawn } from 'node:child_process';
 import { mkdirSync, readFileSync, statSync } from 'node:fs';
@@ -59,7 +59,6 @@ import { libraryDefaultFolder, newArtifactFolder } from './folders.ts';
 import { TabHistory, folderOfEntry, homeEntry, tabOfEntry } from './history.ts';
 import { macosOps } from './installed-apps-macos.ts';
 import { installDirOf, InstalledApps } from './installed-apps.ts';
-import { adoptLegacyPartitions, adoptLegacyUserData, legacyInstallDirOf, useSafeStorageName } from './legacy.ts';
 import {
   createArg,
   editedOn,
@@ -147,32 +146,15 @@ if (profile.paths) {
   app.setAppLogsPath(profile.paths.logs);
   app.setPath('crashDumps', profile.paths.crashDumps);
 } else {
-  // The person's run: Electron's default folder, `~/Library/Application Support/Open Artifacts`, worked out here (asking
-  // Electron would make it) and set, so that nothing follows the app's name to another one (`useSafeStorageName`
-  // below may name the app as before until it is ready). The folder of before the rename is renamed to it first
-  // (`legacy.ts`), before the lock, the settings or a session opens it.
-  const choice = adoptLegacyUserData(join(app.getPath('appData'), app.name));
-  if (choice.outcome !== 'new') log(`Electron's folder: ${choice.outcome} ${choice.userData}${choice.detail ? ` (${choice.detail})` : ''}`);
-  mkdirSync(choice.userData, { recursive: true });
-  app.setPath('userData', choice.userData);
-  app.setPath('sessionData', choice.userData);
+  const userData = join(app.getPath("appData"), app.name);
+  mkdirSync(userData, { recursive: true });
+  app.setPath('userData', userData);
+  app.setPath('sessionData', userData);
 }
-// One app per profile: Electron's lock is its userData folder's (`<home>/desktop/user-data` for a development or test
-// run, and a shared development run's, so two homes never meet). A second start hands its arguments to the one running and leaves.
-// An app of before the rename that still runs in its own folder (`legacy-running`) holds this lock: the start goes to it.
 if (!app.requestSingleInstanceLock({ argv: process.argv.slice(1) })) {
   console.log('[desktop] another instance runs for this profile: its arguments were handed to it');
   app.exit(0);
   process.exit(0);
-}
-// The sessions' data of before the rename: the partitions' folders take the new names, and the keychain item the
-// cookies were encrypted with stays the one they were made with (`legacy.ts`). Before ready, before any session opens.
-{
-  const sessionData = app.getPath('sessionData');
-  const partitions = adoptLegacyPartitions(sessionData);
-  for (const line of partitions.moved) log(`partition renamed: ${line}`);
-  for (const line of partitions.failed) log(`partition not renamed: ${line}`);
-  useSafeStorageName(app, sessionData, log);
 }
 
 // ---- what asks to open an artifact: the start's arguments, macOS's open-url, a second start ----
@@ -197,7 +179,7 @@ function takeArgs(argv: readonly string[], from: string) {
   for (const ref of refs) receive(ref, from);
   for (const entry of installs) receiveInstall(entry, from);
 }
-/** A link from macOS (`open-url`), or test mode's command: `open-artifacts://artifact/<id>` or `open-artifacts://install?entry=<entry>`. */
+/** A link from macOS (`open-url`), or test mode's command: `open-handoff://artifact/<id>` or `open-handoff://install?entry=<entry>`. */
 function takeLink(url: unknown, from = 'open-url') {
   const link = linkOf(url);
   if (!link) {
@@ -298,7 +280,7 @@ function settingsView(): SettingsSnapshot {
     /** Where new artifacts go: the folder chosen here (empty: the library's own default, `libraryFolder`). */
     artifactsFolder: settings.get('artifactsFolder'),
     libraryFolder: libraryDefaultFolder(profile.home, { workspace: profile.workspace }),
-    /** The profile folder (the Open Artifacts home) and the versions, for the Advanced section. */
+    /** The profile folder (the Open Handoff home) and the versions, for the Advanced section. */
     home: profile.home,
     versions: { app: app.getVersion(), electron: process.versions.electron, chrome: process.versions.chrome, runtime: carriedVersion },
   };
@@ -341,7 +323,7 @@ async function start() {
   // package's Info.plist.
   if (process.platform !== 'darwin') {
     app.setAboutPanelOptions({
-      applicationName: 'Open Artifacts',
+      applicationName: 'Open Handoff',
       applicationVersion: app.getVersion(),
       credits: `Electron ${process.versions.electron} · Chromium ${process.versions.chrome}`,
       iconPath: join(here, 'icon.png'),
@@ -351,7 +333,7 @@ async function start() {
   nativeTheme.themeSource = themeSource();
 
   const info = runtimeInfo(runtimeDir);
-  if (!info?.version) throw new Error(`No Open Artifacts runtime in ${runtimeDir}: run npm run build in apps/desktop.`);
+  if (!info?.version) throw new Error(`No Open Handoff runtime in ${runtimeDir}: run npm run build in apps/desktop.`);
   carriedVersion = info.version;
 
   // A daemon already runs for this home: a development or test run must not connect to one on 4800.
@@ -390,7 +372,7 @@ async function start() {
     height: 820,
     minWidth: 720,
     minHeight: 480,
-    title: 'Open Artifacts',
+    title: 'Open Handoff',
     show: !profile.testMode,
     backgroundColor: nativeTheme.shouldUseDarkColors ? '#1c1c1e' : '#ffffff',
     titleBarStyle: process.platform === 'darwin' ? 'hiddenInset' : 'default',
@@ -461,7 +443,7 @@ async function start() {
   /** The daemon's `host.open` with no session: an agent's open handed to this app ("open agents' artifacts here"). */
   let showOpen: (request: OpenRequest) => Promise<boolean> = async () => false;
   harness = await createHarness({
-    harness: 'open-artifacts-desktop',
+    harness: 'open-handoff-desktop',
     // The runtime this app carries; updates are offered, never installed without the person (a later stage). A shared
     // development run (`--shared-home`) names none: the person's daemon is used as it runs (never replaced by this
     // checkout's), one is started from the runtimes their agents' apps registered, and this checkout's runtime, which
@@ -471,7 +453,7 @@ async function start() {
     daemon: {
       env: daemonEnv(process.env, profile), timeoutMs: 60_000,
       // A development run uses this checkout even when another compatible runtime has a higher version.
-      ...(development && !profile.sharedHome ? { bin: join(runtimeDir, 'scripts', 'open-artifacts.mjs') } : {}),
+      ...(development && !profile.sharedHome ? { bin: join(runtimeDir, 'scripts', 'open-handoff.mjs') } : {}),
     },
     // Views of its own (`view.open` gives a ticket only to `embed: 'view'`); a remote type's page is not shown yet.
     embed: { origins: [], mode: 'view', remote: 'deny' },
@@ -521,7 +503,7 @@ async function start() {
       return { running: view.running, carried: view.carried, available: view.available };
     },
     // Test mode's --offline asks nowhere, as nothing else of the app reaches past this computer then.
-    sources: profile.offline ? null : releaseNotesSources(process.env.OPEN_ARTIFACTS_RELEASE_NOTES),
+    sources: profile.offline ? null : releaseNotesSources(process.env.OPEN_HANDOFF_RELEASE_NOTES),
   });
 
   /** The daemon's origin and the page origins it lists; refused when a development build reached a daemon on 4800. */
@@ -612,7 +594,7 @@ async function start() {
     },
     // The Shell's own close asks as the bar's close does.
     requestClose: (id: string) => requestClose(id),
-    // A folder moved or renamed outside Open Artifacts: the daemon's `folderMissing`.
+    // A folder moved or renamed outside Open Handoff: the daemon's `folderMissing`.
     folderGone: async (id) => {
       try {
         const record = await library.record(id);
@@ -880,7 +862,7 @@ async function start() {
    */
   const openSite = async (id: string): Promise<SiteOpenAnswer> => {
     // Never from a list that could not be read now (not connected, the daemon refused): what it said is the answer.
-    const read = harness.connected ? await servers.readSites() : { ok: false as const, error: 'not connected to Open Artifacts' };
+    const read = harness.connected ? await servers.readSites() : { ok: false as const, error: 'not connected to Open Handoff' };
     if (!read.ok) return { ok: false, error: read.error };
     servers.changed();
     const opening = siteOpening(servers.sites, id);
@@ -1326,7 +1308,7 @@ async function start() {
     runtimeDir,
     profile,
     // Test mode: the engine looks at no Applications folder, no system command-line folder and no login shell of this
-    // computer's, only what the test gives it (`OPEN_ARTIFACTS_AGENTS_*`) and the throwaway HOME.
+    // computer's, only what the test gives it (`OPEN_HANDOFF_AGENTS_*`) and the throwaway HOME.
     env: agentsEnv(process.env, profile.testMode),
     pick: (purpose) => pick(undefined, { title: t(purpose === 'project' ? 'agents.pickProject' : 'agents.pickGlobal') }),
     pickMany: () => pickMany(t('agents.pickProjects')),
@@ -1523,7 +1505,7 @@ async function start() {
     const key = JSON.stringify([currentArtifact() !== null, harness.connected, tabs.overlay, menuTypes.map((type) => [type.id, type.title])]);
     if (!force && key === menuKey) return;
     menuKey = key;
-    const template = menuTemplate({ t, types: menuTypes, run: fromMenu, enabled, appName: 'Open Artifacts' });
+    const template = menuTemplate({ t, types: menuTypes, run: fromMenu, enabled, appName: 'Open Handoff' });
     for (const name of templateCommands(template)) if (!name.startsWith('new:') && !Object.hasOwn(commands, name)) log(`menu: no command ${name}`);
     Menu.setApplicationMenu(Menu.buildFromTemplate(template));
   }
@@ -1544,7 +1526,7 @@ async function start() {
   // when it opens and makes these calls. ----
   const installDir = installDirOf(homedir());
   // The install folder of before the rename: the apps installed there stay there, and are managed there (`legacy.ts`).
-  const legacyInstallDirs = [legacyInstallDirOf(installDir)];
+  const legacyInstallDirs: string[] = [];
   /** Test mode: a step an install, uninstall or rebuild waits at until the test lets it go (`test.appsHold`). */
   let appsHold: { step: string; released: Promise<void>; release(): void } | null = null;
   const installedApps = new InstalledApps({

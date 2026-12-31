@@ -18,7 +18,7 @@ import {
   type ElementMeasures,
   type SnapGuide,
   type SnapResult,
-} from '@openartifactsai/whiteboard-core';
+} from '@openhandoff/whiteboard-core';
 import type { Point, Rect } from '../lib/camera.ts';
 import { NOTE_TEMPLATE_SIZE } from './place.ts';
 import type { GuideLine } from '../selection/store.ts';

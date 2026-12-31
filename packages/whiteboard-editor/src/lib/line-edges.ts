@@ -7,7 +7,7 @@
  * edge whenever such a drawing is on the board.
  */
 
-import { elementBounds, isDrawingStyle, type BoardElement, type Box, type ColorScheme } from '@openartifactsai/whiteboard-core';
+import { elementBounds, isDrawingStyle, type BoardElement, type Box, type ColorScheme } from '@openhandoff/whiteboard-core';
 
 /** How far the paper edge reaches past a line on each side, board units. */
 export const LINE_EDGE = 1.5;

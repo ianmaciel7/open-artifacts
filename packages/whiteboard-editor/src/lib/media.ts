@@ -9,9 +9,9 @@
  */
 
 import { uiFormat, uiText } from '../i18n/locale.ts';
-import { videoLimit } from '@openartifactsai/editor-kit/video-shrink';
-import { blobToDataUrl, drawScaled, edgeScale, encodePreferringWebp } from '@openartifactsai/export-kit';
-import { isArtifactError } from '@openartifactsai/runtime';
+import { videoLimit } from '@openhandoff/editor-kit/video-shrink';
+import { blobToDataUrl, drawScaled, edgeScale, encodePreferringWebp } from '@openhandoff/export-kit';
+import { isArtifactError } from '@openhandoff/runtime';
 import { decodeInTurn } from './decode-turns.ts';
 import { withoutLocation } from './media-location.ts';
 

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { normalizeTokens } from '@openartifactsai/design-system-core';
-import { checkDeckFace, LIMITS } from '@openartifactsai/slides-core';
+import { normalizeTokens } from '@openhandoff/design-system-core';
+import { checkDeckFace, LIMITS } from '@openhandoff/slides-core';
 import { analyzeSystem } from '../src/services/theme/system.ts';
 import { systemFace } from '../src/services/theme/system-face.ts';
 

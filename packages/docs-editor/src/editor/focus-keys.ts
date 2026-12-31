@@ -2,10 +2,10 @@
  * Keys that move focus between the text and the bars around it: Escape leaves the text for the page's bar, F6 (or
  * Mod-F6, Alt-F10) goes to the bar of what the cursor is in, or the page's bar, and from any bar F6 comes back.
  */
-import { focusAnnotateToolbar } from '@openartifactsai/editor-kit';
+import { focusAnnotateToolbar } from '@openhandoff/editor-kit';
 import type { EditorView } from 'prosemirror-view';
-import { isComposingKey } from '@openartifactsai/ui/keys';
-import { uiText } from '@openartifactsai/ui/language';
+import { isComposingKey } from '@openhandoff/ui/keys';
+import { uiText } from '@openhandoff/ui/language';
 import { inCard } from '../app/embedded.ts';
 
 /** The page's bars: the toolbar at its foot (or a phone's bar), else the cards at its top. */

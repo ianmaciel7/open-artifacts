@@ -1,6 +1,6 @@
 /** Fonts the deck names that are installed on the author's computer only, and what text set in them turns into without them. */
 
-import { familyList, isTextual, nodeAt, textSubject, type DeckFace, type NodePath, type Slide, type SlideNode } from '@openartifactsai/slides-core';
+import { familyList, isTextual, nodeAt, textSubject, type DeckFace, type NodePath, type Slide, type SlideNode } from '@openhandoff/slides-core';
 import { changeNodeStacks, changeSlideStacks, nodeStacks, stackAbove, type StackChange } from './font-use.ts';
 import { faceNamed, firstFamily, type Generic } from './fonts.ts';
 

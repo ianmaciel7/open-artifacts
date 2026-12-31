@@ -28,7 +28,7 @@ import {
   type ElementMeasures,
   type ElementsById,
   type PastedCut,
-} from '@openartifactsai/whiteboard-core';
+} from '@openhandoff/whiteboard-core';
 import { placeCopy } from './paste-fit.ts';
 import { acceptsWords, pastedDetail } from './paste-style.ts';
 

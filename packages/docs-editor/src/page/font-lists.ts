@@ -9,8 +9,8 @@ import {
   WEB_FONTS,
   type WebFontCategory,
   webFontBySlug,
-} from '@openartifactsai/docs-core';
-import { uiText } from '@openartifactsai/ui/language';
+} from '@openhandoff/docs-core';
+import { uiText } from '@openhandoff/ui/language';
 
 export interface FontChoice {
   font: DocFont;

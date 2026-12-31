@@ -50,7 +50,7 @@ registerHooks({
   },
 });
 
-type Host = typeof import('@openartifactsai/host');
+type Host = typeof import('@openhandoff/host');
 type Rooms = typeof import('../src/room.ts');
 type RoomHosts = typeof import('../src/room-host.ts');
 type Frames = typeof import('../src/frames.ts');
@@ -77,16 +77,16 @@ function frameBuild(): import('../src/frames.ts').FrameBuild {
   if (existsSync(own)) walk(own);
   return {
     types: [{ id: 'page', label: 'artifact-types/page', fingerprint: 'hib00000hib00000', manifest: JSON.parse(readFileSync(join(pageType, 'artifact-type.json'), 'utf8')), skill: 'Write index.html.', indexHtml: null, files, page: true }],
-    client: { base: '/_open-artifacts/frame/hib00000hib00000/', files: CLIENT },
+    client: { base: '/_open-handoff/frame/hib00000hib00000/', files: CLIENT },
   };
 }
 
 const assets = {
   async fetch(request: Request): Promise<Response> {
     const path = decodeURIComponent(new URL(request.url).pathname);
-    const client = /^\/_open-artifacts\/frame\/hib00000hib00000\/(.+)$/.exec(path);
+    const client = /^\/_open-handoff\/frame\/hib00000hib00000\/(.+)$/.exec(path);
     if (client) return CLIENT.includes(client[1]!) ? new Response(`/* ${client[1]} */`) : new Response(null, { status: 404 });
-    const file = join(editors, path.replace(/^\/_open-artifacts\//, ''));
+    const file = join(editors, path.replace(/^\/_open-handoff\//, ''));
     if (!file.startsWith(editors) || !existsSync(file) || statSync(file).isDirectory()) return new Response(null, { status: 404 });
     return new Response(readFileSync(file));
   },
@@ -169,10 +169,10 @@ async function until(check: () => boolean | Promise<boolean>, ms = 4000): Promis
 }
 
 describe('page sockets on the hibernation API', { skip: POSIX_ROOM }, () => {
-  let config: import('@openartifactsai/host').HostConfig;
-  let catalog: import('@openartifactsai/host').Catalog;
-  type UserRecord = import('@openartifactsai/host').UserRecord;
-  type ArtifactRow = import('@openartifactsai/host').ArtifactRow;
+  let config: import('@openhandoff/host').HostConfig;
+  let catalog: import('@openhandoff/host').Catalog;
+  type UserRecord = import('@openhandoff/host').UserRecord;
+  type ArtifactRow = import('@openhandoff/host').ArtifactRow;
   let ada: UserRecord, eve: UserRecord, bob: UserRecord;
   /** The catalog's D1 (its `delayMs` makes every query wait, so a wake's awaits can be interleaved with). */
   let db: ReturnType<typeof fakeD1>;
@@ -228,7 +228,7 @@ describe('page sockets on the hibernation API', { skip: POSIX_ROOM }, () => {
     return { room, host };
   };
 
-  const tokenOf = async (artifact: ArtifactRow, user: UserRecord, role: import('@openartifactsai/host').ArtifactRole): Promise<string> => {
+  const tokenOf = async (artifact: ArtifactRow, user: UserRecord, role: import('@openhandoff/host').ArtifactRole): Promise<string> => {
     const principal = { kind: 'user' as const, id: user.id, name: user.name, siteRole: user.siteRole };
     return core.signPageToken(core.pageTokenClaims({ artifact: artifact.id, principal, role, grantsVersion: artifact.grantsVersion, epoch: await catalog.siteEpoch(), now: now() }), KEYS);
   };
@@ -249,7 +249,7 @@ describe('page sockets on the hibernation API', { skip: POSIX_ROOM }, () => {
     room.fetch(request(artifact.id, `/slides/${encodeURIComponent(token)}/_api/presence`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ client, patch }) }));
 
   before(async () => {
-    core = await import('@openartifactsai/host');
+    core = await import('@openhandoff/host');
     rooms = await import('../src/room.ts');
     roomHosts = await import('../src/room-host.ts');
     frames = await import('../src/frames.ts');
@@ -341,7 +341,7 @@ describe('page sockets on the hibernation API', { skip: POSIX_ROOM }, () => {
     const brand = await catalog.createArtifact({ type: 'design-system', title: 'Brand', ownerUser: ada.id });
     const base64 = (text: string): string => Buffer.from(text).toString('base64');
     const deck = JSON.parse(Buffer.from((await first.room.readFile('project/deck.json'))!.bytes).toString('utf8')) as Record<string, unknown>;
-    deck.designSystems = [{ title: 'Brand', namespace: 'brand', artifact: `open-artifacts://artifact/${brand.id}`, version: null, copiedAt: '2026-01-01T00:00:00Z' }];
+    deck.designSystems = [{ title: 'Brand', namespace: 'brand', artifact: `open-handoff://artifact/${brand.id}`, version: null, copiedAt: '2026-01-01T00:00:00Z' }];
     await first.room.writeFiles([{ path: 'project/deck.json', content: base64(JSON.stringify(deck)) }, { path: 'project/ds/brand/tokens.json', content: base64('one') }], 'agent');
     system.files = { 'project/design-system.json': '{"v":1,"title":"Brand"}', 'project/tokens.json': 'one' };
     const token = await tokenOf(artifact, ada, 'owner');
@@ -536,7 +536,7 @@ describe('page sockets on the hibernation API', { skip: POSIX_ROOM }, () => {
       '.artifact.json': JSON.stringify({ type: 'page', id: artifact.id, capabilities: { db: true, room: true } }),
       'index.html': '<!doctype html><title>Poll</title>',
     });
-    const shell = async (user: UserRecord, role: import('@openartifactsai/host').ArtifactRole) => `/page/${encodeURIComponent(await tokenOf(artifact, user, role))}/`;
+    const shell = async (user: UserRecord, role: import('@openhandoff/host').ArtifactRole) => `/page/${encodeURIComponent(await tokenOf(artifact, user, role))}/`;
     const open = async (room: InstanceType<Rooms['ArtifactRoom']>, path: string, client: string): Promise<FakeSocket> => {
       const before = state.sockets.length;
       const answer = await room.fetch(request(artifact.id, `${path}api/frame/events?c=${client}`, { headers: { ...upgrade, origin: core.contentOriginOf(config, artifact.id) } }));

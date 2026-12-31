@@ -1,6 +1,6 @@
 /** When what failed is tried again. The change stream starting again ends any wait (see `retrySync`). */
 
-import { isArtifactError } from '@openartifactsai/runtime';
+import { isArtifactError } from '@openhandoff/runtime';
 
 /** The longest wait, ms: it repeats for as long as the server does not answer. */
 export const LONGEST_WAIT_MS = 30_000;

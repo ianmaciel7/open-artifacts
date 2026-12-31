@@ -4,7 +4,7 @@
  * comes back, after a wait that doubles from 250 ms up to 30 s, and when the doc is next opened. One the server refuses
  * for any other reason is let go, and the person is told.
  */
-import type { AgentTarget, CommentCreate } from '@openartifactsai/runtime';
+import type { AgentTarget, CommentCreate } from '@openhandoff/runtime';
 import type { QuotedWords } from './earlier-version.ts';
 import type { sendParts } from './send-parts.ts';
 import type { ThreadAct } from './thread-acts.ts';

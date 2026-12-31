@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { parseTemplate } from '@openartifactsai/dc';
+import { parseTemplate } from '@openhandoff/dc';
 import { planReplacement } from '../src/lib/paste-replace.ts';
 import { replaceOffered } from '../src/lib/replace-gate.ts';
 import { genericImageName, altFromName, pastedImageAlt } from '../src/lib/replace-picture.ts';

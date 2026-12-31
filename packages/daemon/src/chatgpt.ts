@@ -1,16 +1,16 @@
 /**
- * The ChatGPT connector (`open-artifacts chatgpt`): the daemon's MCP tools over Streamable HTTP for ChatGPT on the
+ * The ChatGPT connector (`open-handoff chatgpt`): the daemon's MCP tools over Streamable HTTP for ChatGPT on the
  * web, which reaches MCP servers only over HTTPS. ChatGPT desktop runs local plugins (the Codex plugin) and needs none
  * of this.
  *
  * It is its own small server, so the daemon's `/mcp` stays what it is (loopback, the daemon token, no Origin): this
- * one listens on loopback too, answers only at `/mcp/<secret>` (the secret kept in `$OPEN_ARTIFACTS_HOME/chatgpt.json`),
+ * one listens on loopback too, answers only at `/mcp/<secret>` (the secret kept in `$OPEN_HANDOFF_HOME/chatgpt.json`),
  * refuses browser Origins other than ChatGPT's, and calls the daemon as harness `chatgpt` for one workspace. The
  * person puts it behind an HTTPS tunnel (OpenAI's Secure MCP Tunnel or any other) and adds the tunnel's URL, with the
  * secret path, as a custom MCP server in ChatGPT, with no authentication: the secret path is the key.
  *
  * On top of the daemon's tools it adds:
- * - `ShowArtifact {url}`: the preview card (`mcp-preview.ts`, at `ui://open-artifacts/card.html`) in the conversation:
+ * - `ShowArtifact {url}`: the preview card (`mcp-preview.ts`, at `ui://open-handoff/card.html`) in the conversation:
  *   pictures of the artifact's pages, "Open in browser" and "Send comments", which puts a message in the conversation
  *   for ChatGPT to read the comments; ChatGPT cannot be woken from outside a turn, so that button is how "Send to agent"
  *   reaches it. The card's pictures come from `ArtifactPreview`, which only the card calls;
@@ -21,11 +21,11 @@ import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import { join } from 'node:path';
-import { CARD_LISTING, CARD_URI, currentMcpUiUri, type DaemonState } from '@openartifactsai/protocol';
+import { CARD_LISTING, CARD_URI, type DaemonState } from '@openhandoff/protocol';
 import { MCP_APP_EXTENSION } from './mcp-app.ts';
 import { MCP_HEADERS, loadingHeader } from './mcp.ts';
 import { PREVIEW_SHOW, PREVIEW_TOOL, previewContents } from './mcp-preview.ts';
-import { openArtifactsHome, writeJson } from './paths.ts';
+import { openHandoffHome, writeJson } from './paths.ts';
 
 /** The largest request accepted (a publish carries whole files), bytes. */
 const MAX_BODY = 32 * 1024 * 1024;
@@ -37,7 +37,7 @@ export const CHATGPT_NOTE = [
   'In ChatGPT:',
   '- You have no file tools on the computer the artifacts live on. Write an artifact\'s files with Artifact {action: "publish", url, files: {"<path in root>": "<text>"}} and read them with Artifact {action: "read", url, path}; where the instructions say to write files into root, do that.',
   '- Artifact {action: "open"} cannot show the page in ChatGPT. Once the artifact is filled and checked, call ShowArtifact {url}: it shows a card with a preview and an "Open in browser" button. Also give the view_url link.',
-  '- The person comments on the page. Their comments reach you in the messages of your next Open Artifacts call, or as a message when they press "Send comments" on the card: then read them with ArtifactComments {action: "read", url}, handle them and reply.',
+  '- The person comments on the page. Their comments reach you in the messages of your next Open Handoff call, or as a message when they press "Send comments" on the card: then read them with ArtifactComments {action: "read", url}, handle them and reply.',
 ].join('\n');
 
 /** What ChatGPT needs beside the MCP Apps keys: which card draws a result, and that the card may call the tool. */
@@ -48,10 +48,10 @@ const CARD_TOOLS = [
   {
     ...PREVIEW_SHOW,
     description:
-      'Show an Open Artifacts as a card in the conversation: a preview of it, page by page, with an Open button for its page and a button that sends the comments people left on it back to you. Call it once an artifact is filled and checked. Include view_url in your reply too.',
+      'Show an Open Handoff as a card in the conversation: a preview of it, page by page, with an Open button for its page and a button that sends the comments people left on it back to you. Call it once an artifact is filled and checked. Include view_url in your reply too.',
     inputSchema: {
       type: 'object',
-      properties: { url: { type: 'string', description: 'The artifact: open-artifacts://artifact/<id>.' } },
+      properties: { url: { type: 'string', description: 'The artifact: open-handoff://artifact/<id>.' } },
       required: ['url'],
       additionalProperties: false,
     },
@@ -68,7 +68,7 @@ const CARD_CALLS = new Set(CARD_TOOLS.map((tool) => tool.name));
 
 /** The secret path segment, made on first use and kept. */
 export function chatgptSecret(rotate = false): string {
-  const file = join(openArtifactsHome(), 'chatgpt.json');
+  const file = join(openHandoffHome(), 'chatgpt.json');
   if (!rotate && existsSync(file)) {
     try {
       const secret = (JSON.parse(readFileSync(file, 'utf8')) as { secret?: string }).secret;
@@ -115,9 +115,9 @@ export async function serveChatGpt(options: ChatGptOptions): Promise<Server> {
           headers: {
             'Content-Type': 'application/json',
             Authorization: `Bearer ${state.token}`,
-            'X-Open-Artifacts-Harness': 'chatgpt',
+            'X-Open-Handoff-Harness': 'chatgpt',
             ...loadingHeader(),
-            'X-Open-Artifacts-Workspace': encodeURIComponent(options.workspace),
+            'X-Open-Handoff-Workspace': encodeURIComponent(options.workspace),
             ...(card ? { [MCP_HEADERS.ui]: '1', [MCP_HEADERS.preview]: '1' } : {}),
           },
           body: JSON.stringify(message),
@@ -140,8 +140,8 @@ export async function serveChatGpt(options: ChatGptOptions): Promise<Server> {
       case 'resources/templates/list':
         return reply({ resourceTemplates: [] });
       case 'resources/read': {
-        // A conversation from before the rename asks for `ui://open-artifact/card.html`: the same card.
-        if (typeof params?.uri !== 'string' || currentMcpUiUri(params.uri) !== CARD_URI) return id === undefined ? null : { jsonrpc: '2.0', id, error: { code: -32002, message: `No resource ${String(params?.uri)}` } };
+        // A conversation from before the rename asks for `ui://open-handoff/card.html`: the same card.
+        if (typeof params?.uri !== 'string' || params.uri !== CARD_URI) return id === undefined ? null : { jsonrpc: '2.0', id, error: { code: -32002, message: `No resource ${String(params?.uri)}` } };
         const { mimeType, text, _meta } = previewContents(state.version, { agent: 'ChatGPT' });
         return reply({
           contents: [
@@ -153,7 +153,7 @@ export async function serveChatGpt(options: ChatGptOptions): Promise<Server> {
               _meta: {
                 ...(_meta as object),
                 'openai/widgetPrefersBorder': false,
-                'openai/widgetDescription': 'An Open Artifacts artifact: a preview of its pages, an Open button for the live page, and a button that sends its comments to ChatGPT.',
+                'openai/widgetDescription': 'An Open Handoff artifact: a preview of its pages, an Open button for the live page, and a button that sends its comments to ChatGPT.',
                 'openai/widgetCSP': { connect_domains: [], resource_domains: [] },
               },
             },
@@ -218,7 +218,7 @@ export async function serveChatGpt(options: ChatGptOptions): Promise<Server> {
     }
     const answers = (await Promise.all((Array.isArray(body) ? body : [body]).map(one))).filter((a) => a !== null);
     if (!answers.length) return send(202);
-    return send(200, Array.isArray(body) ? answers : answers[0], { 'Mcp-Session-Id': 'open-artifacts-chatgpt' });
+    return send(200, Array.isArray(body) ? answers : answers[0], { 'Mcp-Session-Id': 'open-handoff-chatgpt' });
   };
 
   const server = createServer((req, res) => {

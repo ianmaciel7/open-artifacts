@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { normalizeTokens } from '@openartifactsai/design-system-core';
+import { normalizeTokens } from '@openhandoff/design-system-core';
 import { fontRulesFor, type AddedFace } from '../src/lib/font-files.ts';
 import { matchSystemStyle, systemFromTokens } from '../src/lib/design-systems.ts';
 import { fontVariables, typeRules } from '../src/lib/type-variables.ts';

@@ -1,5 +1,5 @@
 /** What the settings say of the keys a person enters: beside each key field, and once under the sources. */
-import type { KeyStorageView } from '@openartifactsai/protocol';
+import type { KeyStorageView } from '@openhandoff/protocol';
 import type { ReactNode } from 'react';
 import { keyKeptWords, keyStoreTrouble, sentences } from './logic/key-storage.ts';
 import { SettingsNote, SettingsRow } from './primitives.tsx';

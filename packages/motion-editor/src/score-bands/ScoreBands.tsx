@@ -6,8 +6,8 @@
 
 import { memo, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type ReactElement } from 'react';
 import { Loader2, Trash2, X } from 'lucide-react';
-import { announce } from '@openartifactsai/editor-kit';
-import { Button, IconButton, Menu, MenuItem, MenuSeparator, Popover, Row, ScrubNumberField, SelectInput, cn, toast } from '@openartifactsai/ui';
+import { announce } from '@openhandoff/editor-kit';
+import { Button, IconButton, Menu, MenuItem, MenuSeparator, Popover, Row, ScrubNumberField, SelectInput, cn, toast } from '@openhandoff/ui';
 import {
   VARIATIONS_LIMIT,
   isLaidBandMuted,
@@ -19,7 +19,7 @@ import {
   takesCanBeAsked,
   type LaidBandName,
   type LaidRecord,
-} from '@openartifactsai/motion-core';
+} from '@openhandoff/motion-core';
 import { sendAgentRequest } from '../agent/send.ts';
 import { filmPending } from '../host/live-film.ts';
 import { useComments } from '../comments/comments.ts';

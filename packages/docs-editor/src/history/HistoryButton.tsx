@@ -1,6 +1,6 @@
 /** The top bar's history button: opens and closes the version history beside the page. */
-import { ToolButton } from '@openartifactsai/editor-kit/react';
-import { uiText } from '@openartifactsai/ui/language';
+import { ToolButton } from '@openhandoff/editor-kit/react';
+import { uiText } from '@openhandoff/ui/language';
 import { History } from 'lucide-react';
 import { type ReactNode } from 'react';
 import { setDocs, useDocs } from '../app/store.ts';

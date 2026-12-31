@@ -1,7 +1,7 @@
 /** Distribute columns: every column of a table gets the same share of the width they take up together. */
 
-import { readSettingChanges } from '@openartifactsai/docs-core';
-import { uiText } from '@openartifactsai/ui/language';
+import { readSettingChanges } from '@openhandoff/docs-core';
+import { uiText } from '@openhandoff/ui/language';
 import type { Node as PMNode } from 'prosemirror-model';
 import { TableMap } from 'prosemirror-tables';
 

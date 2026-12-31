@@ -10,7 +10,7 @@
 
 import assert from 'node:assert/strict';
 import { after, afterEach, before, describe, it } from 'node:test';
-import { FEEDBACK_EVENT, MCP_EVENTS_EXTENSION, MCP_META, modernRequestHeaders, verifyWebhook, type McpMessage } from '@openartifactsai/protocol';
+import { FEEDBACK_EVENT, MCP_EVENTS_EXTENSION, MCP_META, modernRequestHeaders, verifyWebhook, type McpMessage } from '@openhandoff/protocol';
 import { HostFeedbackEvents, parseEventCursor } from '../src/core/mcp/events.ts';
 import { McpStore } from '../src/core/mcp/store.ts';
 import { McpWebhooks, WEBHOOK_RETRY_MS, WEBHOOK_SECRET_GRACE_MS, WEBHOOK_TTL, startMcpWebhooks, webhookAddressProblem, webhookUrlProblem, type WebhookFetch } from '../src/core/mcp/webhooks.ts';
@@ -105,7 +105,7 @@ describe('MCP events by webhook on the host', () => {
     const person = await host.person(`Person${++people}`);
     const token = (await host.connect(person.cookie)).access_token;
     const row = await host.artifact(person.user, { 'project/board.json': '{"title":"Deck"}' }, { title: 'Deck' });
-    const url = `open-artifacts://artifact/${row.id}`;
+    const url = `open-handoff://artifact/${row.id}`;
     const read = await post(host, token, modern('tools/call', { name: 'Artifact', arguments: { action: 'read', url } }));
     assert.equal(read.status, 200);
     const record = (await host.catalog.findAgentTokenByAccess(token))!;

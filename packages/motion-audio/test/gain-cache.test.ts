@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
-import { filmSeconds, type ScoreEvent, type ScoreMix } from '@openartifactsai/motion-core';
+import { filmSeconds, type ScoreEvent, type ScoreMix } from '@openhandoff/motion-core';
 import { GainCache, gainKey } from '../src/gain-cache.ts';
 import { playScore } from '../src/played-score.ts';
 import { identityTimeline } from '../src/timeline.ts';

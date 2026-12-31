@@ -43,7 +43,7 @@ const shared = (anchor: string): ChangeKind[] => [
   },
   { what: 'a reply', run: (site, memo) => site.page('_api/comments/reply', { body: { threadId: memo.thread, text: 'Thanks' } }) },
   { what: 'a resolved comment', run: (site, memo) => site.page('_api/comments/resolve', { body: { threadId: memo.thread, resolved: true } }) },
-  { what: "an agent's reopening", run: (site, memo) => site.action('open-artifacts.comments.resolve', { thread_id: memo.thread, reopen: true }) },
+  { what: "an agent's reopening", run: (site, memo) => site.action('open-handoff.comments.resolve', { thread_id: memo.thread, reopen: true }) },
   { what: 'a removed comment', run: (site, memo) => site.page('_api/comments/remove', { body: { threadId: memo.thread } }) },
   { what: 'an upload', run: (site) => site.page('_api/assets?name=a.png', { bytes: png(1), type: 'image/png' }) },
 ];
@@ -55,8 +55,8 @@ export const TYPE_CHANGES: Record<string, { files: Record<string, string>; kinds
     kinds: [
       { what: 'an element drawn', run: (site) => site.page('_api/db/write', { body: { client: 'p', writes: [{ op: 'set', path: 'elements/e1', data: note }] } }) },
       { what: 'an element deleted', run: (site) => site.page('_api/db/write', { body: { client: 'p', writes: [{ op: 'delete', path: 'elements/e1' }] } }) },
-      { what: "an agent's document", run: (site) => site.action('open-artifacts.db.write', { writes: [{ op: 'set', path: 'elements/a1', data: note }] }) },
-      { what: "an agent's deletion", run: (site) => site.action('open-artifacts.db.write', { writes: [{ op: 'delete', path: 'elements/a1' }] }) },
+      { what: "an agent's document", run: (site) => site.action('open-handoff.db.write', { writes: [{ op: 'set', path: 'elements/a1', data: note }] }) },
+      { what: "an agent's deletion", run: (site) => site.action('open-handoff.db.write', { writes: [{ op: 'delete', path: 'elements/a1' }] }) },
       ...shared('{"element":"n1"}'),
     ],
   },
@@ -128,7 +128,7 @@ const cap = async (site: ChangeSite, name: string, method: string, args: Json, s
 export const PAGE_CHANGES: ChangeKind[] = [
   { what: "a page's document", run: (site) => cap(site, 'db', 'set', { path: 'votes/one', data: { n: 1 } }) },
   { what: "a page's deleted document", run: (site) => cap(site, 'db', 'delete', { path: 'votes/one' }) },
-  { what: "an agent's document", run: (site) => site.action('open-artifacts.db.write', { writes: [{ op: 'set', path: 'votes/two', data: { n: 2 } }] }) },
+  { what: "an agent's document", run: (site) => site.action('open-handoff.db.write', { writes: [{ op: 'set', path: 'votes/two', data: { n: 2 } }] }) },
   {
     what: 'a comment',
     async run(site, memo) {
@@ -136,7 +136,7 @@ export const PAGE_CHANGES: ChangeKind[] = [
     },
   },
   { what: 'a reply', run: (site, memo) => cap(site, 'comments', 'reply', { threadId: memo.thread, text: 'Thanks' }, true) },
-  { what: "an agent's reply", run: (site, memo) => site.action('open-artifacts.comments.reply', { thread_id: memo.thread, text: 'Done', resolve: true }) },
+  { what: "an agent's reply", run: (site, memo) => site.action('open-handoff.comments.reply', { thread_id: memo.thread, text: 'Done', resolve: true }) },
   { what: 'an upload', run: (site) => site.page('api/frame/upload?type=image/png', { bytes: png(3), type: 'image/png' }) },
   { what: 'the page published by itself', run: (site) => cap(site, 'artifact', 'publish', { html: '<!doctype html><title>Poll</title><p>Two</p>' }) },
 ];

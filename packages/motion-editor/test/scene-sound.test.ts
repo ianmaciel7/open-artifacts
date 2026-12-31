@@ -9,7 +9,7 @@ import {
   type ClipSoundUse,
   type LaidPart,
   type LaidRecord,
-} from '@openartifactsai/motion-core';
+} from '@openhandoff/motion-core';
 import { hasSoundRows, sceneAudio, soundOnTimeline } from '../src/laid/scene-sound.ts';
 import { updateClipSound, useClipSound } from '../src/stores/clip-sound.ts';
 

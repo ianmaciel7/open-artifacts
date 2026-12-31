@@ -7,10 +7,10 @@
 
 import { useId, type ReactElement, type ReactNode } from 'react';
 import { Italic, RotateCcw, TextAlignCenter, TextAlignEnd, TextAlignJustify, TextAlignStart } from 'lucide-react';
-import { IconButton, Row, Segmented, SelectInput, Tooltip, cn } from '@openartifactsai/ui';
+import { IconButton, Row, Segmented, SelectInput, Tooltip, cn } from '@openhandoff/ui';
 import { FoldSection } from '../panels/FoldSection.tsx';
-import { LINE_FONT_WORDS, TEXT_ALIGNS, type TextAlign } from '@openartifactsai/motion-core';
-import type { LayerRow } from '@openartifactsai/motion-stage/protocol';
+import { LINE_FONT_WORDS, TEXT_ALIGNS, type TextAlign } from '@openhandoff/motion-core';
+import type { LayerRow } from '@openhandoff/motion-stage/protocol';
 import { ColorRow, NumberRow, ResetButton, onGroupKeyDown } from './AppearanceGroup.tsx';
 import { LineFontMenu } from './LineFontMenu.tsx';
 import { TEXT_KEYS, useTextStyles } from './text-style-model.ts';

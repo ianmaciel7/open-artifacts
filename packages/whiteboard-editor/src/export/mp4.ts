@@ -13,13 +13,13 @@ import { drawBoardCanvas } from './paint.ts';
 import { wetStrokePictures } from './wet-strokes.ts';
 import type { BoardPngInput } from './png.ts';
 
-type FramesVideoModule = typeof import('@openartifactsai/motion-export/frames');
+type FramesVideoModule = typeof import('@openhandoff/motion-export/frames');
 type EncoderMemory = ReturnType<FramesVideoModule['newEncoderMemory']>;
 
 let framesVideo: Promise<FramesVideoModule> | undefined;
 /** The video encoder, loaded once. */
 function loadFramesVideo(): Promise<FramesVideoModule> {
-  framesVideo ??= import('@openartifactsai/motion-export/frames').catch((error: unknown) => {
+  framesVideo ??= import('@openhandoff/motion-export/frames').catch((error: unknown) => {
     framesVideo = undefined;
     throw error;
   });

@@ -1,5 +1,5 @@
 /**
- * Whether an `open-artifacts` command runs inside an agent's session, and which of the person's own decisions it then
+ * Whether an `open-handoff` command runs inside an agent's session, and which of the person's own decisions it then
  * refuses.
  *
  * Each harness profile's markers and sessionEnv identify commands in an agent session. The person's agentAccess
@@ -15,7 +15,7 @@
 
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { sendsDraftOnly, sharingOf, type HostPlace, type OpenArtifactsSettings, type SendAgentLeave, type SendTargetConfig } from '@openartifactsai/protocol';
+import { sendsDraftOnly, sharingOf, type HostPlace, type OpenHandoffSettings, type SendAgentLeave, type SendTargetConfig } from '@openhandoff/protocol';
 import { currentHost } from './embedding-host.ts';
 import { personStep } from './person-step.ts';
 
@@ -151,7 +151,7 @@ export type PersonAct =
   | 'send-targets';
 
 /**
- * Where a person does an act in an app that carries Open Artifacts (`personStep`): it stands for the act's panel and
+ * Where a person does an act in an app that carries Open Handoff (`personStep`): it stands for the act's panel and
  * its command line, which such an app may not have. The rest are its settings.
  */
 function hostPlaceOf(act: PersonAct): HostPlace {
@@ -173,9 +173,9 @@ const ACT_TEXT: Record<PersonAct, { what: string; panel: string }> = {
   'harness-add': { what: 'Adding a harness profile', panel: 'read the profile and add it' },
   'harness-remove': { what: 'Removing a harness profile', panel: 'remove it' },
   // Code from the registry that the daemon will run: the person's call, like the profile.
-  'runtime-update': { what: 'Updating the Open Artifacts runtime', panel: 'run the update' },
-  'runtime-pin': { what: 'Pinning the Open Artifacts runtime to a version range', panel: 'set the pin' },
-  'runtime-policy': { what: 'Changing the Open Artifacts runtime update policy', panel: 'set the policy' },
+  'runtime-update': { what: 'Updating the Open Handoff runtime', panel: 'run the update' },
+  'runtime-pin': { what: 'Pinning the Open Handoff runtime to a version range', panel: 'set the pin' },
+  'runtime-policy': { what: 'Changing the Open Handoff runtime update policy', panel: 'set the policy' },
   // Which types run on this computer: a project's types run code from that project once it is trusted.
   'type-enable': { what: 'Turning a type on', panel: 'switch it on in the Types tab of the home page' },
   'type-disable': { what: 'Turning a type off', panel: 'switch it off in the Types tab of the home page' },
@@ -186,7 +186,7 @@ const ACT_TEXT: Record<PersonAct, { what: string; panel: string }> = {
   'agent-access': { what: 'Changing the permissions of agent sessions', panel: 'choose agent access in Settings' },
   // A key in a file is one an agent can read.
   'key-storage': { what: "Choosing where the person's keys are kept", panel: 'run the command' },
-  'config-set': { what: 'Changing an Open Artifacts setting', panel: 'run the command' },
+  'config-set': { what: 'Changing an Open Handoff setting', panel: 'run the command' },
   // Another publisher's type, whose instructions agents will be given: the person reads it and decides.
   'type-install': { what: 'Installing a type', panel: 'install it from the Types tab of the home page, where they read it first' },
   'type-update': { what: 'Updating an installed type', panel: 'update it from the Types tab of the home page' },
@@ -211,10 +211,10 @@ const ACT_TEXT: Record<PersonAct, { what: string; panel: string }> = {
   'folder-stop': { what: 'Stopping sharing a library folder', panel: 'stop it from the Library' },
   'folder-follow': { what: 'Letting a library folder file new artifacts of its source by itself (follow auto)', panel: 'run the command' },
   // Every harness's connection drops and every open page reconnects: the person's call, not one session's.
-  'daemon-restart': { what: 'Restarting the Open Artifacts daemon (every connected app and open page reconnects)', panel: 'restart it' },
+  'daemon-restart': { what: 'Restarting the Open Handoff daemon (every connected app and open page reconnects)', panel: 'restart it' },
   // What another agent app loads and runs.
-  'agent-plugin': { what: 'Installing, updating or removing the Open Artifacts plugin of an agent app', panel: 'do it in Open Artifacts Desktop (Agent plugins in the sidebar)' },
-  'agent-skill': { what: 'Installing, updating or removing a copy of the Open Artifacts skill', panel: 'do it in Open Artifacts Desktop (Agent plugins in the sidebar)' },
+  'agent-plugin': { what: 'Installing, updating or removing the Open Handoff plugin of an agent app', panel: 'do it in Open Handoff Desktop (Agent plugins in the sidebar)' },
+  'agent-skill': { what: 'Installing, updating or removing a copy of the Open Handoff skill', panel: 'do it in Open Handoff Desktop (Agent plugins in the sidebar)' },
   // A media source holds a key and runs a program: the person's to set up, change and test, at every access level.
   'media-sources': { what: 'Setting up, changing or testing a media source (sound, pictures or video), or who makes a kind first', panel: 'do it in the model settings of the home page' },
   // The document leaves this computer for a place the person set up; setting one up takes its keys and a sign-in.
@@ -262,7 +262,7 @@ export function agentSendsTo(target: Pick<SendTargetConfig, 'provider' | 'agentM
 export const agentMaySend = (target: Pick<SendTargetConfig, 'provider' | 'agentMaySend'>, settings: SharingKeys): boolean => agentSendsTo(target, settings) !== 'refused';
 
 /** The settings {@link agentMay} reads. */
-type SharingKeys = Pick<OpenArtifactsSettings, 'agentAccess' | 'remotes' | 'share' | 'cloud' | 'sharing'>;
+type SharingKeys = Pick<OpenHandoffSettings, 'agentAccess' | 'remotes' | 'share' | 'cloud' | 'sharing'>;
 
 /** An agent app's plugin an `agent-plugin` command changes: the app (`doubao`) and what is done to it. */
 export interface PluginAct {
@@ -284,7 +284,7 @@ export function agentMayChangePlugin(agent: AgentSession | null, plugin: PluginA
  * The refusal for `act` inside `agent`, or `null` when it may go ahead (no agent session, the person allowed it, an
  * `agent-plugin` act on `plugin` that {@link agentMayChangePlugin} lets that agent do, or installing an entry of the
  * official marketplace when `officialTemplate` is true). `command` is the command line
- * to give the person, e.g. `open-artifacts publish art_x --remote work`. The last sentence is the one an agent acts on.
+ * to give the person, e.g. `open-handoff publish art_x --remote work`. The last sentence is the one an agent acts on.
  */
 export function personOnlyRefusal(
   act: PersonAct,
@@ -306,7 +306,7 @@ export function personOnlyRefusal(
   );
 }
 
-/** What `open-artifacts publish` does about a dashboard's live data once the page is published. */
+/** What `open-handoff publish` does about a dashboard's live data once the page is published. */
 export type DataChoice =
   /** Nothing to decide: no live query, or its data is published already. */
   | 'none'
@@ -328,7 +328,7 @@ export function dataChoice(options: { live: boolean; confirmed: boolean; agent: 
   return options.interactive ? 'ask' : 'no-terminal';
 }
 
-/** The question `open-artifacts publish` asks at a terminal, as the Share panel does. */
+/** The question `open-handoff publish` asks at a terminal, as the Share panel does. */
 export const DATA_QUESTION = 'This publishes the rows from your connectors to everyone the dashboard is shared with. Publish the data too? [y/N] ';
 
 /** Whether an answer to {@link DATA_QUESTION} is yes. */
@@ -336,8 +336,8 @@ export function saidYes(answer: string): boolean {
   return /^\s*y(es)?\s*$/i.test(answer);
 }
 
-/** What `open-artifacts publish` prints when a dashboard went up without its rows. */
+/** What `open-handoff publish` prints when a dashboard went up without its rows. */
 export function dataLeftOut(id: string, choice: 'no-terminal' | 'agent'): string {
-  const how = `Its live data was not published: the page there shows no figures until the person publishes the data${currentHost() ? '' : `, from the dashboard's Share panel ("Publish its data") or with \`open-artifacts publish ${id}\` in their own terminal, which asks`}.`;
-  return choice === 'agent' ? `${how} Publishing connector rows from an agent session requires full access and an explicit --data request with open-artifacts share.` : how;
+  const how = `Its live data was not published: the page there shows no figures until the person publishes the data${currentHost() ? '' : `, from the dashboard's Share panel ("Publish its data") or with \`open-handoff publish ${id}\` in their own terminal, which asks`}.`;
+  return choice === 'agent' ? `${how} Publishing connector rows from an agent session requires full access and an explicit --data request with open-handoff share.` : how;
 }

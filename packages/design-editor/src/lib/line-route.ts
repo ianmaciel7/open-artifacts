@@ -1,4 +1,4 @@
-import type { CanvasNote, Rect } from '@openartifactsai/design-core';
+import type { CanvasNote, Rect } from '@openhandoff/design-core';
 
 export type Pair = readonly [number, number];
 export interface Bend {

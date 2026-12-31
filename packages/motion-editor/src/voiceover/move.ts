@@ -3,9 +3,9 @@
  * would: a plain number, or a scene's start plus or minus seconds, moved by the film seconds the drag covered.
  */
 
-import type { VoiceoverLine } from '@openartifactsai/motion-audio';
-import { decodeFilm, playSeconds } from '@openartifactsai/motion-core';
-import { toast } from '@openartifactsai/ui';
+import type { VoiceoverLine } from '@openhandoff/motion-audio';
+import { decodeFilm, playSeconds } from '@openhandoff/motion-core';
+import { toast } from '@openhandoff/ui';
 import { pushUndo } from '../engine/undo.ts';
 import { filmSource, writeFilmDocument } from '../host/live-film.ts';
 import { useFilm } from '../stores/film.ts';

@@ -82,8 +82,8 @@ export function watchCardPart(frame: HTMLIFrameElement, url: string, changed: (f
   const origin = new URL(url).origin;
   const onMessage = (event: MessageEvent): void => {
     if (event.source !== frame.contentWindow || event.origin !== origin) return;
-    const said = event.data as { openArtifacts?: unknown; found?: unknown } | null;
-    if (said?.openArtifacts === 'embed_part' && typeof said.found === 'boolean') changed(said.found);
+    const said = event.data as { openHandoff?: unknown; found?: unknown } | null;
+    if (said?.openHandoff === 'embed_part' && typeof said.found === 'boolean') changed(said.found);
   };
   const onLoad = (): void => changed(true);
   window.addEventListener('message', onMessage);
@@ -104,7 +104,7 @@ export function watchCardEscape(frame: HTMLIFrameElement, url: string, pressed: 
   const view = frame.ownerDocument.defaultView ?? window;
   const onMessage = (event: MessageEvent): void => {
     if (event.source !== frame.contentWindow || event.origin !== origin) return;
-    if ((event.data as { openArtifacts?: unknown } | null)?.openArtifacts !== 'embed_escape' || navigator.vendor?.startsWith('Apple')) return;
+    if ((event.data as { openHandoff?: unknown } | null)?.openHandoff !== 'embed_escape' || navigator.vendor?.startsWith('Apple')) return;
     view.focus();
     pressed();
   };

@@ -4,7 +4,7 @@
  * (the files by name only), then each file's bytes to `artifacts.source` under the name the create answered. No DOM:
  * a host's server side uses it too.
  */
-import { LIBRARY_ROUTES, START_FILES_DIR, startFileName, type StartValues } from '@openartifactsai/protocol';
+import { LIBRARY_ROUTES, START_FILES_DIR, startFileName, type StartValues } from '@openhandoff/protocol';
 
 /** A start form's file as a host has it: a `File`, or its name and bytes in a process with no `File`. */
 export interface StartFileLike {
@@ -54,5 +54,5 @@ export function startFileUploads<F extends StartFileLike>(files: readonly F[], a
   });
 }
 
-/** The address of one file's `artifacts.source`, relative to the daemon (`/api/open-artifacts.artifacts.source?…`). */
-export const startFileRoute = (id: string, name: string): string => `/api/open-artifacts.${LIBRARY_ROUTES.source}?${new URLSearchParams({ id, name })}`;
+/** The address of one file's `artifacts.source`, relative to the daemon (`/api/open-handoff.artifacts.source?…`). */
+export const startFileRoute = (id: string, name: string): string => `/api/open-handoff.${LIBRARY_ROUTES.source}?${new URLSearchParams({ id, name })}`;

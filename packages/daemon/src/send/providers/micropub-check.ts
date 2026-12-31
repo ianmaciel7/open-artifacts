@@ -9,13 +9,13 @@
 
 import { randomBytes } from 'node:crypto';
 import { crc32, deflateSync } from 'node:zlib';
-import { isPrivateNetworkHostName, sniffImage, sniffVideo, type SendCheckStep } from '@openartifactsai/protocol';
+import { isPrivateNetworkHostName, sniffImage, sniffVideo, type SendCheckStep } from '@openhandoff/protocol';
 import { SendFailure, type SendContext, type SendExamination } from '../provider.ts';
 import { look, pause, UPLOAD_MS, type Answer, type Seen } from './http.ts';
 import { Site, slugIn, type MicropubTiming, type SiteConfig, type SourcePost } from './micropub-site.ts';
 
-const TITLE = 'Open Artifacts test post, please delete（测试文章，可以删除）';
-const TITLE_AFTER = 'Open Artifacts test post, changed once（测试文章，改过一次）';
+const TITLE = 'Open Handoff test post, please delete（测试文章，可以删除）';
+const TITLE_AFTER = 'Open Handoff test post, changed once（测试文章，改过一次）';
 /** How much of a page or a file is read. */
 const LOOK_BYTES = 2 * 1024 * 1024;
 
@@ -97,7 +97,7 @@ export async function examineSite(ctx: SendContext, { publish, found, left }: Se
   }
 
   const mark = `check-${randomBytes(6).toString('hex')}`;
-  const nowhere = `${site.endpoint.origin}/open-artifacts-${mark}`;
+  const nowhere = `${site.endpoint.origin}/open-handoff-${mark}`;
   await step('token', async () => {
     // Only ever a change of a post that does not exist: a site that takes any token would make a new post.
     const answer = await site.ask({ json: { action: 'update', url: nowhere, replace: { content: ['Nothing should change.'] } }, byStatus: true }, `wrong-${mark}`);
@@ -109,7 +109,7 @@ export async function examineSite(ctx: SendContext, { publish, found, left }: Se
   if (!media) found({ id: 'picture', ...without('It names no media-endpoint, so nothing with a picture can be sent there.') });
   else {
     await step('picture', async () => {
-      const outcome = await site.upload(media, { bytes: testPicture(), mime: 'image/png' }, `open-artifacts-${mark}`, 'pictures');
+      const outcome = await site.upload(media, { bytes: testPicture(), mime: 'image/png' }, `open-handoff-${mark}`, 'pictures');
       if ('refused' in outcome) return fail(outcome.refused.message);
       picture = outcome.address;
       const seen = await opened(site, ctx, outcome.address, 'image/*', timing, (file) => sniffImage(file.bytes) !== null);
@@ -121,7 +121,7 @@ export async function examineSite(ctx: SendContext, { publish, found, left }: Se
   else if (own.videos === false) found({ id: 'video', ...without('It says that it takes no videos: the name of a video stands in the text instead.') });
   else {
     await step('video', async () => {
-      const outcome = await site.upload(media, { bytes: testVideo(), mime: 'video/mp4' }, `open-artifacts-${mark}`, 'videos');
+      const outcome = await site.upload(media, { bytes: testVideo(), mime: 'video/mp4' }, `open-handoff-${mark}`, 'videos');
       if ('refused' in outcome) return without(`It takes no video like this one, so the name of a video stands in the text instead. ${outcome.refused.message}`);
       const seen = await opened(site, ctx, outcome.address, 'video/*', timing, (file) => sniffVideo(file.bytes) !== null);
       return typeof seen === 'string' ? fail(`It took a video, but ${seen}`) : pass('It took a video, and anyone can open it.');
@@ -133,7 +133,7 @@ export async function examineSite(ctx: SendContext, { publish, found, left }: Se
     const answer = await site.ask({
       json: {
         type: ['h-entry'],
-        properties: { name: [TITLE], summary: ['Made by open-artifacts send targets check.'], content: [bodyOf(mark, picture, own.body !== 'html')], ...(drafts === 'no' ? {} : { 'post-status': ['draft'] }) },
+        properties: { name: [TITLE], summary: ['Made by open-handoff send targets check.'], content: [bodyOf(mark, picture, own.body !== 'html')], ...(drafts === 'no' ? {} : { 'post-status': ['draft'] }) },
       },
       headers: { 'idempotency-key': `"${mark}"` },
       creates: true,

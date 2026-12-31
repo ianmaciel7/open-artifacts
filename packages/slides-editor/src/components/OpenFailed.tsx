@@ -3,8 +3,8 @@
 import { uiText } from '../i18n/locale.ts';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Loader2, TriangleAlert } from 'lucide-react';
-import { announce } from '@openartifactsai/editor-kit';
-import { Button, EmptyState } from '@openartifactsai/ui';
+import { announce } from '@openhandoff/editor-kit';
+import { Button, EmptyState } from '@openhandoff/ui';
 import { useDeck } from '../state/deck.ts';
 import { useReopening } from '../services/open-retry.ts';
 

@@ -1,5 +1,5 @@
 /** Which artboards get frames when a page is larger than the interactive preview budget. */
-import type { Rect } from '@openartifactsai/design-core';
+import type { Rect } from '@openhandoff/design-core';
 
 interface PreviewBoard extends Rect {
   file: string;

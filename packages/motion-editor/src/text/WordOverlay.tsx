@@ -1,7 +1,7 @@
 import { useEffect, type CSSProperties, type MouseEvent, type ReactElement } from 'react';
-import { Tip } from '@openartifactsai/editor-kit/react';
-import { cn } from '@openartifactsai/ui';
-import type { EditableWord, TextBox } from '@openartifactsai/motion-core';
+import { Tip } from '@openhandoff/editor-kit/react';
+import { cn } from '@openhandoff/ui';
+import type { EditableWord, TextBox } from '@openhandoff/motion-core';
 import type { StageOverlayContext } from '../player/overlays.ts';
 import { useUi } from '../stores/ui.ts';
 import { useWorking } from '../stores/working.ts';

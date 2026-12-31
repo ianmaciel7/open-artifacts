@@ -1,8 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactElement, type ReactNode } from 'react';
 import { X } from 'lucide-react';
-import { announce } from '@openartifactsai/editor-kit';
-import { ToolButton } from '@openartifactsai/editor-kit/react';
-import { Tabs, cn } from '@openartifactsai/ui';
+import { announce } from '@openhandoff/editor-kit';
+import { ToolButton } from '@openhandoff/editor-kit/react';
+import { Tabs, cn } from '@openhandoff/ui';
 import { useComments } from '../comments/comments.ts';
 import { MODAL_DIALOG } from '../layers/press-away.ts';
 import { useFilm } from '../stores/film.ts';

@@ -3,7 +3,7 @@
  * a connected agent app lends as `host:<name>`) with their tools, from `media.tools`, and the mapping: a shipped one
  * for a tool of that name, or the person's own typed as JSON. The checks are logic/media-tool-sources.ts.
  */
-import { MEDIA_KINDS, type MediaToolServerView, type MediaToolsResponse } from '@openartifactsai/protocol';
+import { MEDIA_KINDS, type MediaToolServerView, type MediaToolsResponse } from '@openhandoff/protocol';
 import { useEffect, useId, useState } from 'react';
 import { MEDIA_KIND_WORDS, type MediaDraft } from './logic/media-sources.ts';
 import { mediaToolLentSlowKindsOf, mediaToolMappingText, mediaToolPresetLabel, mediaToolsCall, withMediaToolChoice, withMediaToolMap, withMediaToolPreset } from './logic/media-tool-sources.ts';

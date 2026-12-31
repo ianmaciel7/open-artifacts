@@ -2,7 +2,7 @@
  * PresentationML `<p:transition>` and `<p:timing>` writers for PowerPoint export.
  */
 
-import type { Slide, SlideAdvance, Transition, TransitionDetails } from '@openartifactsai/slides-core';
+import type { Slide, SlideAdvance, Transition, TransitionDetails } from '@openhandoff/slides-core';
 import { timingOf } from '../builds.ts';
 import { buildSteps } from '../present.ts';
 

@@ -1,5 +1,5 @@
 /**
- * A dashboard page's scripts run with `dash` and `openartifacts` in scope, and with `openartifact`, the name before the
+ * A dashboard page's scripts run with `dash` and `openhandoff` in scope, and with `openhandoff`, the name before the
  * rename, which scripts written then use.
  */
 import assert from 'node:assert/strict';
@@ -8,14 +8,14 @@ import type { PageCapabilities } from '../src/page/capabilities.ts';
 import { planSharedNames, runPageScript, runPageScripts, type DashApi } from '../src/page/runtime.ts';
 
 describe('page script globals', () => {
-  it('gives a script openartifacts, and openartifact as the same object', () => {
+  it('gives a script openhandoff, and openhandoff as the same object', () => {
     const capabilities = { marker: 'caps' } as unknown as PageCapabilities;
     const dash = {} as DashApi;
     const seen: unknown[] = [];
     const failures: unknown[] = [];
     (globalThis as { __seen?: unknown[] }).__seen = seen;
     try {
-      runPageScript({ file: 'page.html', text: 'globalThis.__seen.push(openartifacts, openartifact, dash);' }, dash, capabilities, (_file, error) => failures.push(error));
+      runPageScript({ file: 'page.html', text: 'globalThis.__seen.push(openhandoff, openhandoff, dash);' }, dash, capabilities, (_file, error) => failures.push(error));
     } finally {
       delete (globalThis as { __seen?: unknown[] }).__seen;
     }

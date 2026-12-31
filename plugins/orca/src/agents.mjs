@@ -1,5 +1,5 @@
 /**
- * Which of Orca's agents the plugin speaks for, and as which Open Artifacts harness.
+ * Which of Orca's agents the plugin speaks for, and as which Open Handoff harness.
  *
  * The daemon knows a session by `<harness>:<session>`: a Claude Code session in an Orca terminal is the same
  * `claude-code` session its own plugin's hooks registered, so the worker attaches it under that name, with the id
@@ -20,10 +20,10 @@ export const AGENT_HARNESS = Object.freeze({
 /** What the `agents` setting is when the person has not changed it. */
 export const DEFAULT_AGENTS = 'claude,codex,cursor,copilot,antigravity';
 
-/** Agents with an Open Artifacts adapter of their own: never attached, not even as `orca`. */
+/** Agents with an Open Handoff adapter of their own: never attached, not even as `orca`. */
 export const OWN_ADAPTER = new Set(['pi', 'omp', 'opencode', 'hermes']);
 
-/** The harness of agents that have no Open Artifacts plugin, reached through an MCP server the person adds in Orca. */
+/** The harness of agents that have no Open Handoff plugin, reached through an MCP server the person adds in Orca. */
 export const OTHER_HARNESS = 'orca';
 
 /** The agent kinds named in the `agents` setting (a comma- or space-separated list). */
@@ -79,7 +79,7 @@ export function sessionStatus(state) {
 }
 
 /** The `wakeLine` setting when the person has not changed it: the daemon's own line (`orca.wakeLine`). */
-export const DEFAULT_WAKE_LINE = 'Open Artifacts: new messages from an artifact page are waiting. Handle them.';
+export const DEFAULT_WAKE_LINE = 'Open Handoff: new messages from an artifact page are waiting. Handle them.';
 
 /**
  * The person's own line, for the daemon (which checks it: one line of printable text, at most 200 characters), or

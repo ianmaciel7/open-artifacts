@@ -1,6 +1,6 @@
 /** Derived values the Shell's components share. */
 
-import type { ArtifactRole, ArtifactView, CloudAgentView, ShellCloud } from '@openartifactsai/protocol';
+import type { ArtifactRole, ArtifactView, CloudAgentView, ShellCloud } from '@openhandoff/protocol';
 import { useEffect, useState } from 'react';
 import { cloudAgentBadge, mayAsk, roleOf } from '../lib/cloud.ts';
 import { t } from '../lib/i18n.ts';

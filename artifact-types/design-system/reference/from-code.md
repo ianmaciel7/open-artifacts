@@ -163,7 +163,7 @@ gets a LIVE preview (Published, then Built) and when a preview stays static.
    route step 7 took.
 9. **Save.** Finish with the cover (`cover.md` beside this file). Write
    everything into the target's `project/` as SKILL.md says (files, the
-   index LAST, then `open-artifacts check` and, with no page open, `open-artifacts generate`).
+   index LAST, then `open-handoff check` and, with no page open, `open-handoff generate`).
    Two sentences: what came from the repository at which commit, what
    didn't. Then offer, once, the way to keep it current: ask you to
    re-sync after the code changes (below), and, if they want the code to be
@@ -193,7 +193,7 @@ step 9, in `reference/revising.md`'s order (uploads first, the index last).
 Set when the person wants the repository to be the only source: each
 re-sync (above) rewrites the system from it. A page that opens it is
 read-only for everyone, says why in a line at the top, and writes no
-file — not even the generated ones: after every write run `open-artifacts generate`.
+file — not even the generated ones: after every write run `open-handoff generate`.
 
 - Read it, answer questions about it and design with it as with any system.
 - Asked to change it (a token, a component, a guideline, a file): say it

@@ -1,4 +1,4 @@
-import { FILM_FONT_FAMILY_NAMES } from '@openartifactsai/motion-core';
+import { FILM_FONT_FAMILY_NAMES } from '@openhandoff/motion-core';
 import type { StageFace, StageFaces } from '../protocol.ts';
 
 export type StackName = 'sans' | 'serif' | 'mono' | 'display';

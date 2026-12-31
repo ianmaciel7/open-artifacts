@@ -7,7 +7,7 @@
  * snap guides, with live artboards showing through holes in it. The engine
  * runs the object gestures (select, marquee, move, resize, pan, zoom); note
  * text, artboard labels and element boxes stay in the DOM. With
- * `?open_artifacts_engine=off`, or when the engine cannot start, everything is DOM:
+ * `?open_handoff_engine=off`, or when the engine cannot start, everything is DOM:
  * artboards, notes and the grid in one camera-transformed layer.
  *
  * Presses the engine does not take (elements inside an artboard, creation
@@ -22,7 +22,7 @@
 import { DragRelease } from '../services/drag-release.ts';
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type DragEvent, type MouseEvent, type PointerEvent as ReactPointerEvent } from 'react';
-import { contains, elementPath, isTextEditable, resolveElement } from '@openartifactsai/dc';
+import { contains, elementPath, isTextEditable, resolveElement } from '@openhandoff/dc';
 import {
   boardRadiusCss,
   enterNoteGroup,
@@ -38,12 +38,12 @@ import {
   type Canvas as CanvasModel,
   type CanvasNote,
   type Rect,
-} from '@openartifactsai/design-core';
+} from '@openhandoff/design-core';
 import { imageLook, shapeLook } from '../lib/note-look.ts';
 import { SpacingMarks } from './SpacingMarks.tsx';
 import { Loader2 } from 'lucide-react';
 import { StartCard, StarterHint } from './StartCard.tsx';
-import { cn, toast } from '@openartifactsai/ui';
+import { cn, toast } from '@openhandoff/ui';
 import { useDocument } from '../state/document.ts';
 import { NO_SELECTION, toWorld, useView, type Camera, type ElementSelection, type ViewState } from '../state/view.ts';
 import { commitTextEdit } from '../services/text-commit.ts';
@@ -55,7 +55,7 @@ import { previewScale, rejectContact, staysTap, TOUCH_TAP_SLOP } from '../lib/to
 import { resizeRect, type Handle } from '../lib/resize-rect.ts';
 import { dragKeepsRatio, shapeRatioLocked } from '../lib/keep-ratio.ts';
 import { drawSpan, drawStart, drewShape, hoverGuides, snapTargets, spanBox, type DrawStart, type DrawTool, type SnapTargets } from '../lib/draw-snap.ts';
-import type { Guide } from '@openartifactsai/canvas-engine';
+import type { Guide } from '@openhandoff/canvas-engine';
 import { shiftDragDelta } from '../lib/drag-axis.ts';
 import { isElementLocked, lockedTids } from '../lib/locks.ts';
 import { boardPassesThrough, refuseLocked, selectionHasLock } from '../services/locks.ts';
@@ -112,7 +112,7 @@ import { NodeEditor } from './NodeEditor.tsx';
 import { announce } from '../services/announce.ts';
 import { artboardAt } from '../lib/annotate-space.ts';
 import { endsMode } from '../lib/mode-keys.ts';
-import { installRightDragPan, isTextField, watchCanvasPinches } from '@openartifactsai/editor-kit';
+import { installRightDragPan, isTextField, watchCanvasPinches } from '@openhandoff/editor-kit';
 import { elementsIn, selectedBoardsOf, selectedNotesOf, withBoardElements, withObjects, type Selection } from '../lib/selection.ts';
 import { isFragmentBoard, shiftBoard, shiftElement, shiftNotes } from '../services/selecting.ts';
 import { lockedUnder, menuTarget, spansBoards } from '../lib/menu-press.ts';
@@ -548,7 +548,7 @@ export function Canvas() {
   const root = useRef<HTMLDivElement>(null);
   const engineCanvas = useRef<HTMLCanvasElement>(null);
   const draw: CanvasDraw = useRef(null);
-  /** Who draws the canvas: the engine, or the DOM (`?open_artifacts_engine=off`, or the engine could not start). */
+  /** Who draws the canvas: the engine, or the DOM (`?open_handoff_engine=off`, or the engine could not start). */
   const [renderer, setRenderer] = useState<'engine' | 'dom'>(engineEnabled ? 'engine' : 'dom');
   const drag = useRef<Drag | null>(null);
   const stroke = useRef<{ id: number; pen: boolean; point: Offset } | null>(null);
@@ -1973,7 +1973,7 @@ function playTarget(path: string): void {
   zoomToBoards([path]);
 }
 
-/** The DOM canvas (`?open_artifacts_engine=off`, or no WebGL2): the grid, artboards and notes in one camera-transformed layer. */
+/** The DOM canvas (`?open_handoff_engine=off`, or no WebGL2): the grid, artboards and notes in one camera-transformed layer. */
 function SectionBacks({ notes }: { notes: string[] }) {
   const all = useDocument(s => s.canvas.notes);
   const layer = useRef<HTMLDivElement>(null);

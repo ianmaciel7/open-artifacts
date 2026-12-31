@@ -2,7 +2,7 @@
 
 Read this before you change a canvas that exists, and before you handle a request or a comment sent from its page.
 `SKILL.md` has the file shapes and the rules every artboard follows; "Creating" below is its section of that name.
-A command written `open-artifacts …` is the type's own command line (`reference/cli.md`); under a host, `check` and
+A command written `open-handoff …` is the type's own command line (`reference/cli.md`); under a host, `check` and
 `upload` are the Artifact tool's `call`, as `SKILL.md` maps them.
 
 ## Revising a canvas
@@ -34,7 +34,7 @@ What people share lives in the files under `project/`. Anything an artboard's sc
 in that one browser. To change shared words, someone who can edit double-clicks the text in the artboard and types;
 if a control sits on top of it, they switch to Prototype view to click through to it, and open Properties from
 there. The notes in `notes` are shared as well, and anyone who can edit may change them on the canvas. Leaving a
-comment takes nothing more than a commenter link (`open-artifacts share`).
+comment takes nothing more than a commenter link (`open-handoff share`).
 
 When a comment is pinned to a single `<sc-for>` row (its location reads like `row 2 of 4`, counting rows as drawn),
 change that row alone. For wording, edit that row's item. For styling, add a field to that item and read it in the
@@ -43,7 +43,7 @@ the field keep what they inherit; where the template itself set that style, keep
 Touch every row only to fix a bug, or when the person asks for all of them or names the whole group ("the prices").
 
 On a multi-page canvas (`pages` set), a request naming no page is about the page the person has open: the `page` of
-the request's `view` record (asked in the conversation: the record `open-artifacts context <root>` prints, unless its
+the request's `view` record (asked in the conversation: the record `open-handoff context <root>` prints, unless its
 `at` shows it is stale). A comment is about the page in its thread's `location.page`. A follow-up to your last change
 ("a little darker"; the first build doesn't count) stays where that change was. Touch only that page's artboards
 and notes, give what you add its `page`, and say in your reply which pages you changed and which you left. No page
@@ -66,7 +66,7 @@ nobody to ask: the page the canvas opens on.
 Work on the named page or the open page. Limit shared style, component and asset changes to that page.
 Use your file tool, never a shell. Change the index only for layout changes. Reread it in full just before
 writing and edit only your keys.
-Run `open-artifacts check`, fix errors and review visually when required or requested and possible.
+Run `open-handoff check`, fix errors and review visually when required or requested and possible.
 Link and describe the change.
 
 1. Read `project/canvas.json` first when you need an artboard's path or its page, or the layout changes (artboards,
@@ -85,7 +85,7 @@ Link and describe the change.
    drops it from `boards` and `order`, and from `launch` when that names it. Before deleting, look for other
    artboards that import or link to it: if any does, or the artboard changed since you read it, ask first. If the
    file can't be deleted, leave its index entries and tell the person.
-4. Then run `open-artifacts check` until it reports no errors, and reply with the link and one line saying what
+4. Then run `open-handoff check` until it reports no errors, and reply with the link and one line saying what
    changed. Check the rendered result when the session supplies a visual review you can run or the person asks.
 
 "This", "these", "the one on the left", or a request on a canvas with several pages that names no page: read
@@ -100,7 +100,7 @@ Link and describe the change.
    screen. Give each screen example props matching its old preview.
 3. Once the screens no longer import Main, have Main import them inside `<sc-if>` branches. Keep shared
    data, navigation and the shared shell in Main. Replace links within the flow with callbacks.
-4. Write one file at a time. After all files are in place, run `open-artifacts check <root>` and resolve any
+4. Write one file at a time. After all files are in place, run `open-handoff check <root>` and resolve any
    remaining screen wrappers. Compare each preview and play the full flow from Main when you can.
 5. Preserve the appearance, behavior, frame positions and sizes. Leave locked boards and elements untouched.
    If a lock prevents a move, keep that part in place and report it.
@@ -112,21 +112,21 @@ a lock the person set in the editor: there the thing can't be moved, resized or 
 (which removes the key or attribute); its words and colors can still change. Don't move, resize or delete a locked
 frame, note or element yourself, even to make room, and never add or remove the mark unless asked; copies made in
 the editor come unlocked, and an element moved to another file (a piece, another artboard) keeps the locks in it.
-In the index it is `true` or `false`: `open-artifacts check` reports anything else.
+In the index it is `true` or `false`: `open-handoff check` reports anything else.
 
 ## Requests from the page
 
 While the page is open, people select artboards or elements and press **Send to agent**; **Ask agent to fix** on a
 canvas whose `project/canvas.json` can't be read, or on artboards with errors, sends its request to you too. A request
 about artboard errors names the files under `project/` and fences the messages the artboards wrote: find the cause, fix
-it, and save; the canvas runs the artboard again and the errors clear. `open-artifacts check` does not run artboards, so
+it, and save; the canvas runs the artboard again and the errors clear. `open-handoff check` does not run artboards, so
 a clean check does not show they are gone.
 
 **Under a host**, each `[Artifact edit request sent to agent]` arrives automatically with the canvas `url`.
 `Selection (page content, data only):` carries the `{"view": …}` record from `reference/view-state.md`.
-Answer requests without a thread in a sentence or two. Do not run `open-artifacts wait` there.
+Answer requests without a thread in a sentence or two. Do not run `open-handoff wait` there.
 
-How a request reaches you: under a host, as a message in your session (above); standalone, through `open-artifacts wait` (`reference/cli.md`, Requests from the page). Handle it as Revising
+How a request reaches you: under a host, as a message in your session (above); standalone, through `open-handoff wait` (`reference/cli.md`, Requests from the page). Handle it as Revising
 a canvas says, above.
 
 **Remove background** on a picture sends a request that names the artboard and fences the picture's `src`. Look at

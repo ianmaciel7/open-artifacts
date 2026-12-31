@@ -3,7 +3,7 @@
  * of that type with this one's content; this one stays as it is.
  */
 
-import { TypeIcon } from '@openartifactsai/library-page';
+import { TypeIcon } from '@openhandoff/library-page';
 import { ArrowRight } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { api, errorText } from '../../../lib/api.ts';

@@ -1,5 +1,5 @@
 // The Ask pane beside an artifact's page (#160), in Chrome against a real daemon (from source, in a temporary
-// OPEN_ARTIFACTS_HOME) with one scripted session that owns a static artifact:
+// OPEN_HANDOFF_HOME) with one scripted session that owns a static artifact:
 //   (a) its inner edge widens it with the real mouse; the width is kept for the next page, the keys move it, and a
 //       double click puts it back;
 //   (b) images added to the box (picked, pasted) are kept on this computer and go to the session with the words: the
@@ -13,7 +13,7 @@ import fs from 'node:fs';
 import { createServer } from 'node:net';
 import path from 'node:path';
 import { after, before, describe, it } from 'node:test';
-import { createHarness, readDaemon } from '@openartifactsai/harness-kit';
+import { createHarness, readDaemon } from '@openhandoff/harness-kit';
 import { ScriptedAgent } from '../examples/harness-node/agent.mjs';
 import { callerOf } from '../examples/harness-node/harness.mjs';
 import { registerTools } from '../examples/harness-node/tools.mjs';
@@ -24,7 +24,7 @@ import { browserOff, removeTmp, repoRoot, tmpDir } from './lib/target.mjs';
 
 const T = { timeout: 120000 };
 const shots = screenshots();
-const CLI = path.join(repoRoot, 'packages', 'daemon', 'src', 'bin', 'open-artifacts.ts');
+const CLI = path.join(repoRoot, 'packages', 'daemon', 'src', 'bin', 'open-handoff.ts');
 const SHELL_BUILT = path.join(repoRoot, 'dist', 'daemon', 'shell', 'index.html');
 
 function noBrowser() {
@@ -61,7 +61,7 @@ const middle = selector => `(() => { const e = ${selector}; if (!e) return null;
  */
 const settle = () => new Promise(resolve => setTimeout(resolve, 400));
 const paneWidth = page => page.evaluate(`Math.round(${PANE}.getBoundingClientRect().width)`);
-const keptWidth = page => page.evaluate("localStorage.getItem('open-artifacts-ask-width')");
+const keptWidth = page => page.evaluate("localStorage.getItem('open-handoff-ask-width')");
 
 // One case at a time: each drives the mouse in a tab of its own, and only the tab in front gets it.
 describe('the Ask pane', { skip, concurrency: 1 }, () => {
@@ -81,14 +81,14 @@ describe('the Ask pane', { skip, concurrency: 1 }, () => {
 
     const env = {
       ...process.env,
-      OPEN_ARTIFACTS_HOME: ctx.home,
-      OPEN_ARTIFACTS_USER_TYPES: types,
-      OPEN_ARTIFACTS_BUILTIN_TYPES: builtin,
-      OPEN_ARTIFACTS_BROWSER: 'none',
-      OPEN_ARTIFACTS_IDLE_MS: '0',
-      OPEN_ARTIFACTS_WAKE_MERGE_MS: '20',
+      OPEN_HANDOFF_HOME: ctx.home,
+      OPEN_HANDOFF_USER_TYPES: types,
+      OPEN_HANDOFF_BUILTIN_TYPES: builtin,
+      OPEN_HANDOFF_BROWSER: 'none',
+      OPEN_HANDOFF_IDLE_MS: '0',
+      OPEN_HANDOFF_WAKE_MERGE_MS: '20',
     };
-    for (const name of ['OPEN_ARTIFACTS_EXTRA_TYPES', 'OPEN_ARTIFACTS_SHELL_DIR', 'OPEN_ARTIFACTS_HOME_DIR', 'OPEN_ARTIFACTS_REMOTE', 'OPEN_ARTIFACTS_REMOTE_TOKEN', 'OPEN_ARTIFACTS_HARNESS', 'OPEN_ARTIFACTS_SESSION']) delete env[name];
+    for (const name of ['OPEN_HANDOFF_EXTRA_TYPES', 'OPEN_HANDOFF_SHELL_DIR', 'OPEN_HANDOFF_HOME_DIR', 'OPEN_HANDOFF_REMOTE', 'OPEN_HANDOFF_REMOTE_TOKEN', 'OPEN_HANDOFF_HARNESS', 'OPEN_HANDOFF_SESSION']) delete env[name];
     let log = '';
     ctx.daemon = spawn(process.execPath, [CLI, 'daemon', 'run', '--port', String(await freePort())], { env, cwd: ctx.workspace, stdio: ['ignore', 'pipe', 'pipe'] });
     ctx.daemon.stdout.on('data', chunk => (log += chunk));
@@ -104,7 +104,7 @@ describe('the Ask pane', { skip, concurrency: 1 }, () => {
       agentName: 'Helper',
       home: ctx.home,
       autoStart: false,
-      commands: ['open-artifacts'],
+      commands: ['open-handoff'],
       caps: { wake: { resume: true }, tools: 'native', library: 'own' },
       wake: wakeHandler(new Map([[ctx.agent.id, ctx.agent]]), { onWake: params => ctx.wakes.push(params) }),
     });

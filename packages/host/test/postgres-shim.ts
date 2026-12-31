@@ -119,7 +119,7 @@ function connectSharedServer(url: string): Promise<SharedServer> {
         user: settings.user,
         password: settings.password,
         ssl: settings.tls,
-        application_name: 'open-artifacts-test-shim',
+        application_name: 'open-handoff-test-shim',
         types: pgTypes,
       });
       await client.connect();

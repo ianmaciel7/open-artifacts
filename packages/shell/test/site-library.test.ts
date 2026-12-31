@@ -7,8 +7,8 @@
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { RouteError, errorPreview } from '@openartifactsai/library-page/library';
-import type { ArtifactView, FolderMovePreview, FolderShareView, HomeToHost, LibraryEvent } from '@openartifactsai/protocol';
+import { RouteError, errorPreview } from '@openhandoff/library-page/library';
+import type { ArtifactView, FolderMovePreview, FolderShareView, HomeToHost, LibraryEvent } from '@openhandoff/protocol';
 import { folderListHref, folderOfPath, keepReadingArtifact, openingFolder, pathFolderAddress, pathOfFolder, readingFolder, syncFolderAddress, type FolderStore } from '../src/home/folder-address.ts';
 import { hashFolderAddress } from '../src/home/library/page.ts';
 import type { HomeHost } from '../src/home/host.ts';
@@ -35,7 +35,7 @@ function fakeFetch(answers: Record<string, unknown | ((call: Call) => [number, u
   const fetcher = (async (url: string, init?: RequestInit) => {
     const call = { url, init };
     calls.push(call);
-    const route = url.split('?')[0]!.replace('/api/open-artifacts.', '');
+    const route = url.split('?')[0]!.replace('/api/open-handoff.', '');
     const answer = answers[route];
     const [status, body] = typeof answer === 'function' ? (answer as (call: Call) => [number, unknown])(call) : answer === undefined ? [404, { message: `no ${route}` }] : [200, answer];
     return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
@@ -71,7 +71,7 @@ describe('site library: routes', () => {
   it("lists the site's artifacts in the page's shape: no type tiles, Opened as when it last changed, the role and folder kept", async () => {
     const { fetcher, calls } = fakeFetch({ artifacts: { artifacts: [ARTIFACT] } });
     const list = await siteApi({ fetcher, folders: true }).list();
-    assert.equal(calls[0]!.url, '/api/open-artifacts.artifacts');
+    assert.equal(calls[0]!.url, '/api/open-handoff.artifacts');
     assert.deepEqual(list.types, []);
     assert.equal(list.artifacts[0]!.openedAt, '2026-12-03T00:00:00Z');
     assert.equal(list.artifacts[0]!.role, 'viewer');
@@ -214,7 +214,7 @@ describe('site library: the home page', () => {
     assert.deepEqual(plain.went, ['/a/art_1?panel=share', `/f/${FOLDER.id}/art_1?panel=share`]);
     const framed = env({ caps: { artifacts: true } } as HomeHost);
     await framed.host.show({ url: '/a/art_1', sessionId: '', title: 'Deck' }, null, FOLDER.id);
-    assert.deepEqual(framed.sent, [{ openArtifacts: 'open_artifact', url: 'https://site.test/a/art_1', id: 'art_1', title: 'Deck', type: 'slides' }]);
+    assert.deepEqual(framed.sent, [{ openHandoff: 'open_handoff', url: 'https://site.test/a/art_1', id: 'art_1', title: 'Deck', type: 'slides' }]);
     assert.deepEqual(framed.went, []);
   });
 
@@ -236,7 +236,7 @@ describe('site library: the home page', () => {
 
   it('uses Portuguese for the site, the library and settings without mixing their keys', () => {
     const pt = siteWords('pt-BR', (key, params) => translate('pt-BR', key, params));
-    assert.equal(pt('title'), 'Open Artifacts');
+    assert.equal(pt('title'), 'Open Handoff');
     assert.equal(translate('pt-BR', 'title'), 'Título');
     assert.equal(pt('time.locale'), 'pt-BR');
     assert.equal(pt('action.delete'), 'Mover para a lixeira');
@@ -247,7 +247,7 @@ describe('site library: the home page', () => {
 
   it('uses Korean for the site, the library and settings without mixing their keys', () => {
     const ko = siteWords('ko', (key, params) => translate('ko', key, params));
-    assert.equal(ko('title'), 'Open Artifacts');
+    assert.equal(ko('title'), 'Open Handoff');
     assert.equal(translate('ko', 'title'), '제목');
     assert.equal(ko('time.locale'), 'ko-KR');
     assert.equal(ko('action.delete'), '휴지통으로 이동');
@@ -260,8 +260,8 @@ describe('site library: the home page', () => {
     const home = (key: string) => key;
     assert.equal(siteWords('en', home, 'Acme Artifacts')('title'), 'Acme Artifacts');
     assert.equal(siteWords('zh-CN', home, 'Acme Artifacts')('title'), 'Acme Artifacts');
-    assert.equal(siteWords('en', home)('title'), 'Open Artifacts');
-    assert.equal(siteWords('en', home, '')('title'), 'Open Artifacts');
+    assert.equal(siteWords('en', home)('title'), 'Open Handoff');
+    assert.equal(siteWords('en', home, '')('title'), 'Open Handoff');
   });
 });
 
@@ -600,10 +600,10 @@ describe('site library: sharing a folder', () => {
   });
 
   it('reads with a GET by id and changes with a same-origin JSON POST; a refusal throws the site\'s words', async () => {
-    assert.equal(folderShareUrl('a b'), '/api/open-artifacts.folder.share?id=a+b');
+    assert.equal(folderShareUrl('a b'), '/api/open-handoff.folder.share?id=a+b');
     const { fetcher, calls } = fakeFetch({ 'folder.share': (call: Call) => (call.init?.method === 'POST' && bodyOf(call).access === 'link' ? [403, { message: 'Only its owner shares it.' }] : [200, VIEW]) });
     assert.equal((await readFolderShare(FOLDER.id, fetcher)).name, 'Design');
-    assert.equal(calls[0]!.url, `/api/open-artifacts.folder.share?id=${FOLDER.id}`);
+    assert.equal(calls[0]!.url, `/api/open-handoff.folder.share?id=${FOLDER.id}`);
     await sendFolderShare(FOLDER.id, { members: { 'user:u2': 'editor' } }, fetcher);
     assert.equal(calls[1]!.init?.method, 'POST');
     assert.equal(new Headers(calls[1]!.init?.headers).get('content-type'), 'application/json');

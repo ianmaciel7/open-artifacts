@@ -5,7 +5,7 @@
  * agent app's command-line choice.
  */
 
-import type { HarnessCliChoiceView, HarnessModelChoice, ModelCatalogEntry, ModelEffort, ModelTier } from '@openartifactsai/protocol';
+import type { HarnessCliChoiceView, HarnessModelChoice, ModelCatalogEntry, ModelEffort, ModelTier } from '@openhandoff/protocol';
 import type { SettingsKey } from '../words.ts';
 import type { Say } from './usage.ts';
 

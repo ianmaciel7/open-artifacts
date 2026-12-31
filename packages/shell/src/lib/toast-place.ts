@@ -3,7 +3,7 @@
  * notices, under them, as wide as the page's own toasts. Pure: no DOM, no store.
  */
 
-import type { ChromeToastPlace } from '@openartifactsai/protocol';
+import type { ChromeToastPlace } from '@openhandoff/protocol';
 
 /** A page's toasts are this wide at most, px. */
 export const TOAST_COLUMN_MAX = 360;

@@ -1,6 +1,6 @@
 import { ChevronDown, MessageCircle } from 'lucide-react';
-import type { ChromeCommand, ChromeReport } from '@openartifactsai/protocol';
-import { CARET_REACH, Menu, MenuItem, Tooltip, cn } from '@openartifactsai/ui';
+import type { ChromeCommand, ChromeReport } from '@openhandoff/protocol';
+import { CARET_REACH, Menu, MenuItem, Tooltip, cn } from '@openhandoff/ui';
 import { t } from '../../lib/i18n.ts';
 import { useShell } from '../store.ts';
 import { useAgentName } from '../hooks.ts';

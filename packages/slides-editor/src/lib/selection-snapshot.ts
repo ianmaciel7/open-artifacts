@@ -1,8 +1,8 @@
 /** What a Slides request names, as its `selectionSnapshot` (pure). */
 
-import type { SlidesViewContext } from '@openartifactsai/slides-core';
-import type { SelectionSnapshot } from '@openartifactsai/runtime';
-import { selectionSnapshotOf } from '@openartifactsai/editor-kit';
+import type { SlidesViewContext } from '@openhandoff/slides-core';
+import type { SelectionSnapshot } from '@openhandoff/runtime';
+import { selectionSnapshotOf } from '@openhandoff/editor-kit';
 
 /**
  * The selection an "Ask agent" names, as its `selectionSnapshot` (the same choice as its text): the selected elements

@@ -2,7 +2,7 @@
  * The colours of a film still being made: scene cards with nothing drawn yet are washed in the film's palette, so the
  * strip already looks like the film it will be.
  */
-import { PALETTE_COLOR_PATTERN, RECOLORED_MODULE, SCENES_MODULE, filmPalette, hexToOklch, parseRecoloredRecord, sceneModuleName, type Film } from '@openartifactsai/motion-core';
+import { PALETTE_COLOR_PATTERN, RECOLORED_MODULE, SCENES_MODULE, filmPalette, hexToOklch, parseRecoloredRecord, sceneModuleName, type Film } from '@openhandoff/motion-core';
 
 /** Below this OKLCH chroma a colour reads as a gray. */
 const GRAY_CHROMA = 0.04;

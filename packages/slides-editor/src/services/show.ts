@@ -6,8 +6,8 @@
  */
 
 import { uiText } from '../i18n/locale.ts';
-import { SLIDE_HEIGHT, SLIDE_WIDTH } from '@openartifactsai/slides-core';
-import { toast } from '@openartifactsai/ui';
+import { SLIDE_HEIGHT, SLIDE_WIDTH } from '@openhandoff/slides-core';
+import { toast } from '@openhandoff/ui';
 import { deckTitle } from '../lib/deck-title.ts';
 import { playMode, showWindowSize, windowBlockedToast, type PresentMode } from '../lib/present-start.ts';
 import { useDeck } from '../state/deck.ts';
@@ -38,7 +38,7 @@ export function showWindowOpen(): Window | null {
 function openShowWindow(): Window | null {
   const size = showWindowSize(SLIDE_WIDTH, SLIDE_HEIGHT);
   return openPopup({
-    name: 'open-artifacts-slides-show',
+    name: 'open-handoff-slides-show',
     features: `popup,width=${size.width},height=${size.height}`,
     title: deckTitle(useDeck.getState()) || uiText('Slide presentation'),
     bodyClass: 'm-0 overflow-hidden bg-black',

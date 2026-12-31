@@ -18,13 +18,13 @@ import type { Log } from './types.ts';
  * save. The page then saves it with the version it was taken at. That picture stays, so a page with nothing to show gives
  * none: its card keeps the drawing of its type.
  */
-import { almostEmptyPicture, areaScript, captureRecipe, flatPicture, shownScript } from '@openartifactsai/library-page/library';
+import { almostEmptyPicture, areaScript, captureRecipe, flatPicture, shownScript } from '@openhandoff/library-page/library';
 import { BrowserWindow, session as electronSession, protocol } from 'electron';
 import { artifactIdOf, httpish, subframeAllowed } from './navigation.ts';
 
 export const THUMBNAIL_SCHEME = 'oa-thumbnail';
 /** The picture windows' storage: nothing kept, nothing shared with the tabs. */
-export const CAPTURE_PARTITION = 'open-artifacts-thumbnails';
+export const CAPTURE_PARTITION = 'open-handoff-thumbnails';
 /** The picture's width: twice a card's, for a Retina screen (as the DSH plugin takes them). */
 const WIDTH = 720;
 const QUALITY = 82;

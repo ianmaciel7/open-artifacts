@@ -7,7 +7,7 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { FolderShareView, FolderView, ShareGuest, ShellBoot } from '@openartifactsai/protocol';
+import type { FolderShareView, FolderView, ShareGuest, ShellBoot } from '@openhandoff/protocol';
 import { SIGN_IN_PATH } from '../src/core/auth/routes.ts';
 import { folderGuestCookie, MAX_FOLDER_GUEST_COOKIES } from '../src/core/auth/session.ts';
 import { bootOf, cookiesSet, makeApp, type TestApp } from './app-fixture.ts';
@@ -16,7 +16,7 @@ type Answer = { status: number; body: Record<string, unknown> };
 type ViewWithGuests = FolderShareView & { guests: ShareGuest[] };
 
 async function call(app: TestApp, route: string, cookie: string | undefined, body?: unknown): Promise<Answer> {
-  const response = await app.fetch(`/api/open-artifacts.${route}`, { ...(cookie ? { cookie } : {}), ...(body === undefined ? {} : { body }) });
+  const response = await app.fetch(`/api/open-handoff.${route}`, { ...(cookie ? { cookie } : {}), ...(body === undefined ? {} : { body }) });
   return { status: response.status, body: (await response.json()) as Record<string, unknown> };
 }
 
@@ -49,7 +49,7 @@ async function join(app: TestApp, token: string, name: string): Promise<{ respon
 
 /** The role the artifact API answers for these cookies, or the status when it answers none. */
 async function roleOf(app: TestApp, cookie: string, id: string): Promise<string | number> {
-  const response = await app.fetch(`/api/open-artifacts.artifact?id=${id}`, { cookie });
+  const response = await app.fetch(`/api/open-handoff.artifact?id=${id}`, { cookie });
   if (response.status !== 200) return response.status;
   return ((await response.json()) as { role: string }).role;
 }
@@ -113,7 +113,7 @@ test('a guest by name: the form, the cookie per folder, the link\'s role on ever
     const html = await page.text();
     assert.match(html, /<main class="oa-f-main"><h1>Box<\/h1>/);
     for (const row of [alpha, beta, later]) assert.ok(html.includes(`/f/${box.id}/${row.id}`), row.title);
-    assert.doesNotMatch(html, /__OPEN_ARTIFACTS_HOME__/);
+    assert.doesNotMatch(html, /__OPEN_HANDOFF_HOME__/);
     assert.doesNotMatch(html, /class="oa-f-home"/, 'no way to a library of their own');
     assert.equal((await app.fetch(`/f/${box.id}?list`, { cookie })).status, 200);
     // The reading view, and Inner's own page (in the folder they joined).
@@ -282,7 +282,7 @@ test("a folder guest's event stream hears what is in the folder, and that it is 
     const { ada, box, alpha, token } = await setUp(app);
     const { cookie } = await join(app, token, 'Gus');
     const abort = new AbortController();
-    const stream = await app.fetch('/api/open-artifacts.events', { cookie, signal: abort.signal });
+    const stream = await app.fetch('/api/open-handoff.events', { cookie, signal: abort.signal });
     assert.equal(stream.status, 200);
     const reader = stream.body!.getReader();
     const decoder = new TextDecoder();

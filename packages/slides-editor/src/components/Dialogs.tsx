@@ -10,10 +10,10 @@
 
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
-import { LAYOUT_IDS, LAYOUT_NAMES, LIMITS, makeLayout, parseVideoUrl, VIDEO_PROVIDER_LABELS, type LayoutId, type Slide, type VideoProvider } from '@openartifactsai/slides-core';
+import { LAYOUT_IDS, LAYOUT_NAMES, LIMITS, makeLayout, parseVideoUrl, VIDEO_PROVIDER_LABELS, type LayoutId, type Slide, type VideoProvider } from '@openhandoff/slides-core';
 import { ArtifactDialog } from './ArtifactDialog.tsx';
 import { LayoutDialog } from './LayoutDialog.tsx';
-import { Button, Dialog, NumberInput, Segmented, SwitchInput, cn, isComposingKey } from '@openartifactsai/ui';
+import { Button, Dialog, NumberInput, Segmented, SwitchInput, cn, isComposingKey } from '@openhandoff/ui';
 import { useDeck } from '../state/deck.ts';
 import { useOrder } from '../state/outline.ts';
 import { useSelectedNodes } from '../state/selection.ts';
@@ -36,8 +36,8 @@ import { answerPartialExport, startExport, useExportUi } from '../services/shell
 import { SlideThumb } from './SlideThumb.tsx';
 import { activeEditor } from './TextEditor.tsx';
 import { refocusEditor } from './TextStyleControl.tsx';
-import { announce, isApplePlatform } from '@openartifactsai/editor-kit';
-import { ArtifactPicker, ArtifactTypeIcon, ShortcutsSheet } from '@openartifactsai/editor-kit/react';
+import { announce, isApplePlatform } from '@openhandoff/editor-kit';
+import { ArtifactPicker, ArtifactTypeIcon, ShortcutsSheet } from '@openhandoff/editor-kit/react';
 import { keyText, shortcutGroups } from '../lib/shortcut-list.ts';
 import { useSingleKeys } from '../state/single-keys.ts';
 import { useComments } from '../services/comments.ts';
@@ -362,7 +362,7 @@ const SINGLE_KEY_SHORTCUTS = uiText('Single-key shortcuts');
 
 /** Back to the link field the shortcuts were opened from, or to the words being typed. */
 function backToTyping(): HTMLElement | boolean {
-  const field = document.querySelector<HTMLElement>('[data-open-artifacts-link-field]');
+  const field = document.querySelector<HTMLElement>('[data-open-handoff-link-field]');
   if (field) return field;
   refocusEditor();
   return false;

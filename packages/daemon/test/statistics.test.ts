@@ -10,7 +10,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSy
 import { createServer, type IncomingHttpHeaders, type Server } from 'node:http';
 import { join } from 'node:path';
 import { after, before, beforeEach, describe, test } from 'node:test';
-import type { DayCounts, OpenArtifactsSettings } from '@openartifactsai/protocol';
+import type { DayCounts, OpenHandoffSettings } from '@openhandoff/protocol';
 import { installCounting, STATISTICS_NOTICE, statisticsText, terminalNotice } from '../src/cli-statistics.ts';
 import { withFileLock } from '../src/file-lock.ts';
 import { files } from '../src/paths.ts';
@@ -55,16 +55,16 @@ class Service {
 }
 
 const service = new Service();
-const home0 = process.env.OPEN_ARTIFACTS_HOME;
+const home0 = process.env.OPEN_HANDOFF_HOME;
 let now = 0;
-let settings: Pick<OpenArtifactsSettings, 'statistics'>;
+let settings: Pick<OpenHandoffSettings, 'statistics'>;
 let env: Record<string, string | undefined>;
 let logged: string[];
 const at = (time: string): void => void (now = Date.parse(time));
 const made = (o: Partial<StatisticsOptions> = {}): Statistics =>
   new Statistics({ settings: () => settings, version: '0.35.0-dev.1', log: (line) => logged.push(line), env: () => env, now: () => now, random: () => 0, ...o });
 /** Whatever is under the home now, as text. */
-function everything(dir = process.env.OPEN_ARTIFACTS_HOME!): string {
+function everything(dir = process.env.OPEN_HANDOFF_HOME!): string {
   return readdirSync(dir).map((name) => (statSync(join(dir, name)).isDirectory() ? everything(join(dir, name)) : readFileSync(join(dir, name), 'utf8'))).join('\n');
 }
 const days = (): Record<string, DayCounts> => (existsSync(files.statisticsDays()) ? (JSON.parse(readFileSync(files.statisticsDays(), 'utf8')) as Record<string, DayCounts>) : {});
@@ -78,14 +78,14 @@ const settled = async (check: () => boolean): Promise<void> => {
 before(() => service.start());
 after(() => {
   service.close();
-  process.env.OPEN_ARTIFACTS_HOME = home0;
+  process.env.OPEN_HANDOFF_HOME = home0;
 });
 beforeEach(() => {
-  process.env.OPEN_ARTIFACTS_HOME = tempDir('open-artifacts-statistics-');
+  process.env.OPEN_HANDOFF_HOME = tempDir('open-handoff-statistics-');
   service.asked = [];
   service.answer = () => ({ status: 202, body: '{"ok":true,"counted":true}' });
   settings = {};
-  env = { OPEN_ARTIFACTS_STATISTICS_ENDPOINT: service.url };
+  env = { OPEN_HANDOFF_STATISTICS_ENDPOINT: service.url };
   logged = [];
   at('2026-12-22T10:00:00Z');
 });
@@ -100,11 +100,11 @@ describe('the gate', () => {
     assert.deepEqual(s.sending(), { on: false, reason: 'setting' });
     settings = { statistics: true };
     assert.deepEqual(s.sending(), { on: true, reason: 'on' });
-    for (const [name, value, reason] of [['DO_NOT_TRACK', '1', 'do_not_track'], ['OPEN_ARTIFACTS_STATISTICS', 'off', 'environment'], ['CI', 'true', 'ci']] as const) {
-      env = { OPEN_ARTIFACTS_STATISTICS_ENDPOINT: service.url, [name]: value };
+    for (const [name, value, reason] of [['DO_NOT_TRACK', '1', 'do_not_track'], ['OPEN_HANDOFF_STATISTICS', 'off', 'environment'], ['CI', 'true', 'ci']] as const) {
+      env = { OPEN_HANDOFF_STATISTICS_ENDPOINT: service.url, [name]: value };
       assert.deepEqual(s.sending(), { on: false, reason });
     }
-    env = { OPEN_ARTIFACTS_GITHUB_API: 'http://127.0.0.1:9' };
+    env = { OPEN_HANDOFF_GITHUB_API: 'http://127.0.0.1:9' };
     assert.deepEqual(s.sending(), { on: false, reason: 'redirected' });
   });
 
@@ -131,17 +131,17 @@ describe('the gate', () => {
       () => undefined,
       () => (settings = { statistics: false }),
       () => (env = { ...env, DO_NOT_TRACK: '1' }),
-      () => (env = { ...env, OPEN_ARTIFACTS_STATISTICS: 'off' }),
+      () => (env = { ...env, OPEN_HANDOFF_STATISTICS: 'off' }),
       () => (env = { ...env, CI: '1' }),
-      () => (env = { OPEN_ARTIFACTS_GITHUB_RAW: 'http://127.0.0.1:9' }),
+      () => (env = { OPEN_HANDOFF_GITHUB_RAW: 'http://127.0.0.1:9' }),
     ];
     for (const [i, set] of cases.entries()) {
-      process.env.OPEN_ARTIFACTS_HOME = tempDir('open-artifacts-statistics-');
+      process.env.OPEN_HANDOFF_HOME = tempDir('open-handoff-statistics-');
       settings = {};
-      env = { OPEN_ARTIFACTS_STATISTICS_ENDPOINT: service.url };
+      env = { OPEN_HANDOFF_STATISTICS_ENDPOINT: service.url };
       const s = made();
       // All but the first were told, before they were turned off.
-      if (i > 0) mkdirSync(join(process.env.OPEN_ARTIFACTS_HOME, 'statistics'), { recursive: true });
+      if (i > 0) mkdirSync(join(process.env.OPEN_HANDOFF_HOME, 'statistics'), { recursive: true });
       if (i > 0) writeFileSync(files.statisticsState(), JSON.stringify({ notice: { at: '2026-12-01T00:00:00.000Z', where: 'home' }, last: null, sending: null }));
       set();
       s.used();
@@ -205,8 +205,8 @@ describe('counting', () => {
     await s.installs();
     assert.equal(service.asked.length, 3);
     for (const { headers } of service.asked) {
-      for (const name of ['cookie', 'authorization', 'origin', 'referer', 'x-open-artifacts-agent']) assert.equal(headers[name], undefined, name);
-      assert.equal(headers['user-agent'], 'open-artifacts');
+      for (const name of ['cookie', 'authorization', 'origin', 'referer', 'x-open-handoff-agent']) assert.equal(headers[name], undefined, name);
+      assert.equal(headers['user-agent'], 'open-handoff');
       assert.ok(['*', undefined].includes(headers['accept-language'] as string | undefined));
     }
   });
@@ -357,7 +357,7 @@ describe('what goes wrong', () => {
   });
 
   test('a home that cannot be written breaks nothing', () => {
-    writeFileSync(join(process.env.OPEN_ARTIFACTS_HOME!, 'statistics'), 'a file where the folder goes');
+    writeFileSync(join(process.env.OPEN_HANDOFF_HOME!, 'statistics'), 'a file where the folder goes');
     const s = made();
     s.used();
     s.created({ type: 'docs', builtin: true, agent: null });
@@ -414,7 +414,7 @@ describe('two daemons of one home', () => {
     made().told('home');
     const src = new URL('../src/statistics.ts', import.meta.url).href;
     const script = `const { Statistics } = await import(${JSON.stringify(src)});
-      const s = new Statistics({ settings: () => ({}), version: '0.35.0', log: (l) => console.error(l), env: () => ({ OPEN_ARTIFACTS_STATISTICS_ENDPOINT: 'http://127.0.0.1:9' }), now: () => ${now} });
+      const s = new Statistics({ settings: () => ({}), version: '0.35.0', log: (l) => console.error(l), env: () => ({ OPEN_HANDOFF_STATISTICS_ENDPOINT: 'http://127.0.0.1:9' }), now: () => ${now} });
       for (let i = 0; i < 10; i++) s.commented();`;
     const run = (): Promise<string> =>
       new Promise((done, fail) => {
@@ -470,9 +470,9 @@ describe('turning off', () => {
 
   test('by hand in settings.json, or by DO_NOT_TRACK at the next start: the same, at the next look', () => {
     for (const no of [() => (settings = { statistics: false }), () => (env = { ...env, DO_NOT_TRACK: '1' })]) {
-      process.env.OPEN_ARTIFACTS_HOME = tempDir('open-artifacts-statistics-');
+      process.env.OPEN_HANDOFF_HOME = tempDir('open-handoff-statistics-');
       settings = {};
-      env = { OPEN_ARTIFACTS_STATISTICS_ENDPOINT: service.url };
+      env = { OPEN_HANDOFF_STATISTICS_ENDPOINT: service.url };
       const s = made();
       s.told('home');
       assert.ok(existsSync(files.statisticsDays()));
@@ -532,7 +532,7 @@ describe('installs of official templates', () => {
     // The dialog said so: that install only, and still no report.
     s.installed('translate', '2.1.0', true);
     await settled(() => s.view().sent[0]?.status === 202);
-    assert.deepEqual(service.asked.map((a) => [a.method, a.path, a.body]), [['POST', '/api/v1/stats/installs', '{"schema":1,"marketplace":"open-artifacts","template":"translate","version":"2.1.0"}']]);
+    assert.deepEqual(service.asked.map((a) => [a.method, a.path, a.body]), [['POST', '/api/v1/stats/installs', '{"schema":1,"marketplace":"open-handoff","template":"translate","version":"2.1.0"}']]);
     assert.equal(s.sending().reason, 'notice');
     // Told: every one, except where whoever asked said no.
     s.told('home');
@@ -557,7 +557,7 @@ describe('installs of official templates', () => {
 });
 
 describe('the counts on the cards', () => {
-  const counts = (installs: number): { status: number; body: string } => ({ status: 200, body: JSON.stringify({ schema: 1, marketplaces: { 'open-artifacts': { templates: { translate: { installs } } } } }) });
+  const counts = (installs: number): { status: number; body: string } => ({ status: 200, body: JSON.stringify({ schema: 1, marketplaces: { 'open-handoff': { templates: { translate: { installs } } } } }) });
   const gets = (): number => service.asked.filter((a) => a.method === 'GET').length;
 
   test('asked for at most once an hour, kept on disk, and one more after an install that counted', async () => {
@@ -588,7 +588,7 @@ describe('the counts on the cards', () => {
     assert.deepEqual(await s.installs(), { translate: 12 });
     assert.deepEqual(await s.installs(), { translate: 12 });
     assert.equal(gets(), 2);
-    process.env.OPEN_ARTIFACTS_HOME = tempDir('open-artifacts-statistics-');
+    process.env.OPEN_HANDOFF_HOME = tempDir('open-handoff-statistics-');
     const fresh = made();
     fresh.told('home');
     assert.equal(await fresh.installs(), null);
@@ -606,8 +606,8 @@ describe('the counts on the cards', () => {
       }) as typeof fetch,
     });
     settings = {};
-    writeFileSync(join(process.env.OPEN_ARTIFACTS_HOME!, 'x'), '');
-    mkdirSync(join(process.env.OPEN_ARTIFACTS_HOME!, 'statistics'), { recursive: true });
+    writeFileSync(join(process.env.OPEN_HANDOFF_HOME!, 'x'), '');
+    mkdirSync(join(process.env.OPEN_HANDOFF_HOME!, 'statistics'), { recursive: true });
     writeFileSync(files.statisticsState(), JSON.stringify({ notice: { at: '2026-12-01T00:00:00.000Z', where: 'home' }, last: null, sending: null }));
     const started = Date.now();
     assert.equal(await s.installs(), null);
@@ -657,13 +657,16 @@ describe('when it looks', () => {
 
 describe('the command line', () => {
   test('the notice is shown once, to a person at a terminal, and only there', () => {
-    const kept = { statistics: process.env.OPEN_ARTIFACTS_STATISTICS, api: process.env.OPEN_ARTIFACTS_GITHUB_API, raw: process.env.OPEN_ARTIFACTS_GITHUB_RAW, ci: process.env.CI, dnt: process.env.DO_NOT_TRACK };
+    const kept = { statistics: process.env.OPEN_HANDOFF_STATISTICS, endpoint: process.env.OPEN_HANDOFF_STATISTICS_ENDPOINT, api: process.env.OPEN_HANDOFF_GITHUB_API, raw: process.env.OPEN_HANDOFF_GITHUB_RAW, ci: process.env.CI, dnt: process.env.DO_NOT_TRACK };
     const said: string[] = [];
     const show = (o: Partial<Parameters<typeof terminalNotice>[0]> = {}): boolean => terminalNotice({ interactive: true, agent: false, json: false, version: '0.35.0', say: (text) => said.push(text), ...o });
     try {
       // The tests' own environment is off.
       assert.equal(show(), false);
-      for (const name of ['OPEN_ARTIFACTS_STATISTICS', 'OPEN_ARTIFACTS_GITHUB_API', 'OPEN_ARTIFACTS_GITHUB_RAW', 'CI', 'DO_NOT_TRACK']) delete process.env[name];
+      for (const name of ['OPEN_HANDOFF_STATISTICS', 'OPEN_HANDOFF_STATISTICS_ENDPOINT', 'OPEN_HANDOFF_GITHUB_API', 'OPEN_HANDOFF_GITHUB_RAW', 'CI', 'DO_NOT_TRACK']) delete process.env[name];
+      // Without a configured service endpoint, statistics stay off and no notice is shown.
+      assert.equal(show(), false);
+      process.env.OPEN_HANDOFF_STATISTICS_ENDPOINT = service.url;
       assert.equal(show({ interactive: false }), false);
       assert.equal(show({ agent: true }), false);
       assert.equal(show({ json: true }), false);
@@ -677,15 +680,17 @@ describe('the command line', () => {
       const state = JSON.parse(readFileSync(files.statisticsState(), 'utf8')) as { notice: { where: string } };
       assert.equal(state.notice.where, 'terminal');
     } finally {
-      const back = { OPEN_ARTIFACTS_STATISTICS: kept.statistics, OPEN_ARTIFACTS_GITHUB_API: kept.api, OPEN_ARTIFACTS_GITHUB_RAW: kept.raw, CI: kept.ci, DO_NOT_TRACK: kept.dnt };
+      const back = { OPEN_HANDOFF_STATISTICS: kept.statistics, OPEN_HANDOFF_STATISTICS_ENDPOINT: kept.endpoint, OPEN_HANDOFF_GITHUB_API: kept.api, OPEN_HANDOFF_GITHUB_RAW: kept.raw, CI: kept.ci, DO_NOT_TRACK: kept.dnt };
       for (const [name, value] of Object.entries(back)) if (value === undefined) delete process.env[name]; else process.env[name] = value;
     }
   });
 
   test('an install says it is counted only when it is', () => {
     const s = made();
-    const official = { marketplace: { name: 'open-artifacts', slug: 'translate', at: 'x', sourceText: '', official: true, verified: true }, replaces: null };
-    const line = (o: Parameters<typeof installCounting>[0], asking: boolean, e = {}) => installCounting(o, s.view(), asking, e);
+    const official = { marketplace: { name: 'open-handoff', slug: 'translate', at: 'x', sourceText: '', official: true, verified: true }, replaces: null };
+    const line = (o: Parameters<typeof installCounting>[0], asking: boolean, e: Record<string, string> = { OPEN_HANDOFF_STATISTICS_ENDPOINT: service.url }) => installCounting(o, s.view(), asking, e);
+    // Without a configured endpoint, nothing is counted.
+    assert.deepEqual(line(official, true, {}), { line: null, counted: false });
     // Not told yet: the question says it, so that install counts; with --yes nobody was shown it.
     assert.equal(line(official, true).counted, true);
     assert.match(line(official, true).line!, /adds one to this template's public count/);
@@ -698,7 +703,7 @@ describe('the command line', () => {
     assert.deepEqual(line({ ...official, marketplace: { ...official.marketplace, official: false } }, true), { line: null });
     assert.deepEqual(line({ replaces: null }, true), { line: null });
     // This terminal's environment says no, whatever the daemon's does.
-    assert.deepEqual(line(official, true, { DO_NOT_TRACK: '1' }), { line: null, counted: false });
+    assert.deepEqual(line(official, true, { OPEN_HANDOFF_STATISTICS_ENDPOINT: service.url, DO_NOT_TRACK: '1' }), { line: null, counted: false });
     settings = { statistics: false };
     assert.deepEqual(line(official, true), { line: null });
   });
@@ -711,9 +716,9 @@ describe('the command line', () => {
     await settled(() => s.view().sent[0]?.status === 202);
     const text = statisticsText(s.view(), {});
     assert.ok(text.includes(JSON.stringify(s.view().pending[0])));
-    assert.ok(text.includes('{"schema":1,"marketplace":"open-artifacts","template":"translate","version":"2.1.0"}'));
+    assert.ok(text.includes('{"schema":1,"marketplace":"open-handoff","template":"translate","version":"2.1.0"}'));
     assert.match(text, /HTTP 202/);
-    assert.match(statisticsText(s.view(), { DO_NOT_TRACK: '1' }), /not where Open Artifacts was started/);
+    assert.match(statisticsText(s.view(), { DO_NOT_TRACK: '1' }), /not where Open Handoff was started/);
     settings = { statistics: false };
     assert.match(statisticsText(s.view(), {}), /off: you turned it off/);
   });

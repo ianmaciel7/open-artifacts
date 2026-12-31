@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it } from 'node:test';
-import { type DocState, proposalIds, readSettingChanges } from '@openartifactsai/docs-core';
+import { type DocState, proposalIds, readSettingChanges } from '@openhandoff/docs-core';
 import { EditorState, TextSelection, type Transaction } from 'prosemirror-state';
 import { pmDocOf } from '../src/editor/binding.ts';
 import { setBlockStyle, toggleChecked, toggleList } from '../src/editor/commands.ts';

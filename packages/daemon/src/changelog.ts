@@ -1,5 +1,5 @@
 /**
- * The release notes the daemon's library page shows (`GET /api/open-artifacts.runtime.changelog`): its version beside
+ * The release notes the daemon's library page shows (`GET /api/open-handoff.runtime.changelog`): its version beside
  * the title, its dot after an update, the notes in a runtime update offer, and the changelog dialog.
  *
  * - The version is the daemon's (`VERSION`), and its notes come from the `CHANGELOG.md` beside the bundle
@@ -7,7 +7,7 @@
  * - With `upcoming`, the notes of a newer runtime on offer (`runtime.status` `check.available`) are asked for from a
  *   registry that serves package files (`npmmirror`) or at the repository's release tag (`repositoryChangelogSources`).
  *
- * `OPEN_ARTIFACTS_RELEASE_NOTES` ({@link releaseNotesSources}) says where to ask: `off` asks nowhere (the tests), a URL
+ * `OPEN_HANDOFF_RELEASE_NOTES` ({@link releaseNotesSources}) says where to ask: `off` asks nowhere (the tests), a URL
  * with `{version}` in it asks only there; unset, the mirror (when configured) and the repository.
  */
 import { existsSync, readFileSync } from 'node:fs';
@@ -23,12 +23,12 @@ import {
   type ChangelogAnswer,
   type NotesFetch,
   type ReleaseNotes,
-} from '@openartifactsai/library-page/library';
+} from '@openhandoff/library-page/library';
 
 /** Where a release's CHANGELOG.md is asked for; null: nowhere. */
 export type NotesSources = ((version: string, registry?: string) => string[]) | null;
 
-/** The `OPEN_ARTIFACTS_RELEASE_NOTES` setting read: `off`, a URL with `{version}`, or unset (mirror + repository). */
+/** The `OPEN_HANDOFF_RELEASE_NOTES` setting read: `off`, a URL with `{version}`, or unset (mirror + repository). */
 export function releaseNotesSources(setting: string | undefined): NotesSources {
   const value = setting?.trim() ?? '';
   if (value === 'off') return null;
@@ -43,7 +43,7 @@ export function releaseNotesSources(setting: string | undefined): NotesSources {
   };
 }
 
-/** Where the daemon finds its carried `CHANGELOG.md`: beside `vendor/open-artifacts.mjs`, its parent, or the repo root. */
+/** Where the daemon finds its carried `CHANGELOG.md`: beside `vendor/open-handoff.mjs`, its parent, or the repo root. */
 export function defaultChangelogFile(from: string = dirname(fileURLToPath(import.meta.url))): string | null {
   return [join(from, 'CHANGELOG.md'), resolve(from, '..', 'CHANGELOG.md'), resolve(from, '..', '..', '..', 'CHANGELOG.md')].find((path) => existsSync(path)) ?? null;
 }
@@ -64,7 +64,7 @@ export function daemonChangelog({
   version,
   file = defaultChangelogFile(),
   available,
-  sources = releaseNotesSources(process.env.OPEN_ARTIFACTS_RELEASE_NOTES),
+  sources = releaseNotesSources(process.env.OPEN_HANDOFF_RELEASE_NOTES),
   fetcher = fetch,
 }: DaemonChangelogOptions): (upcoming: boolean) => Promise<ChangelogAnswer> {
   let carried: ReleaseNotes[] | null = null;

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { compileSlide, type Diagnostic, type SlideNode } from '@openartifactsai/slides-core';
+import { compileSlide, type Diagnostic, type SlideNode } from '@openhandoff/slides-core';
 import { isLeftBehind, keptIn, keptInSlide, withoutStrangeContent } from '../src/lib/kept-content.ts';
 
 const read = (html: string): { nodes: SlideNode[]; diagnostics: Diagnostic[] } => {

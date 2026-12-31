@@ -4,8 +4,8 @@
  * name), since the parts may have been rebuilt in between.
  */
 
-import { announce } from '@openartifactsai/editor-kit';
-import { toast } from '@openartifactsai/ui';
+import { announce } from '@openhandoff/editor-kit';
+import { toast } from '@openhandoff/ui';
 import {
   RECUT_MODULE,
   goneSceneIds,
@@ -25,7 +25,7 @@ import {
   type RecutChange,
   type SceneEntry,
   sceneLengthAtSpeed,
-} from '@openartifactsai/motion-core';
+} from '@openhandoff/motion-core';
 import { ADD_VIDEO_OR_PHOTO, ADD_VIDEO } from '../clips/words.ts';
 import { playButton } from '../transport/focus-play.ts';
 import { agentName } from '../stores/working.ts';

@@ -8,7 +8,7 @@
 import { tempDir, until } from './helpers.ts';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { artifactUrl, taskMessage, wakeMessage, type InboxMessage, type SessionRef, type WakeRequestItem, type WakeThread } from '@openartifactsai/protocol';
+import { artifactUrl, taskMessage, wakeMessage, type InboxMessage, type SessionRef, type WakeRequestItem, type WakeThread } from '@openhandoff/protocol';
 import { Inbox } from '../src/inbox.ts';
 import { EventLog } from '../src/mcp-event-log.ts';
 import { FEEDBACK_EVENT, McpEventsHub, feedbackEventId, isFeedback, type EventSink } from '../src/mcp-events.ts';
@@ -38,7 +38,7 @@ function setup(options: { heartbeat?: { minMs: number; maxMs: number; defaultMs:
     taken: (key, messages) => reports.push(['taken', key, messages.length]),
     returned: (key, messages) => reports.push(['returned', key, messages.length]),
   });
-  const dir = tempDir('open-artifacts-mcp-events-');
+  const dir = tempDir('open-handoff-mcp-events-');
   const log = new EventLog({ dir: () => dir });
   const hub = new McpEventsHub({
     inbox,
@@ -268,7 +268,7 @@ test('a stream that has a session stays with it, whatever a later lookup finds',
 
 test('what decides an eventId, and what counts as feedback', () => {
   const message = comment('same');
-  const moved = { ...message, text: `[Open Artifacts] moved\n\n${message.text}` };
+  const moved = { ...message, text: `[Open Handoff] moved\n\n${message.text}` };
   assert.equal(feedbackEventId(moved), feedbackEventId(message), 'a message that moved inboxes keeps its id');
   assert.notEqual(feedbackEventId({ ...message, at: new Date(Date.parse(message.at) + 1).toISOString() }), feedbackEventId(message));
   assert.match(feedbackEventId(message), /^fb_[0-9a-f]{24}$/);

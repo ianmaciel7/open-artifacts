@@ -42,7 +42,7 @@
 | 限制 | 在此期间 |
 | --- | --- |
 | 通过 MCP sampling 回答的应用一次给出整段回答（没有流式），用量只记次数，除非客户端报了 token。这条路只用假的 MCP 客户端测过，没有用真实应用的客户端测过。 | 你的应用能做到的话，改由适配器回答 `sample.create`（[替页面调用模型](sampling.zh-CN.md)）。 |
-| 命令行来源（profile 的 `generate`）不原生接受页面工具（daemon 把它们写进文字里描述），`codex-jsonl` 不流式；`isolation: "read-only"`（随附的 Cursor 和 Codex 条目）时，程序写的时候仍能读电脑上的文件，授权对话框会写明这一点；这样的来源一次只能允许给一个作品，只要还有别的来源能回答就不会默认选它。它出错时页面只收到错误码和固定的说明。每个随附条目都对照过真实命令行的一次运行记录；这些命令行以后的版本可能改变输出格式。 | 优先用适配器或 MCP sampling；`open-artifacts doctor --harness <name>` 会说你的应用走哪条路回答。 |
+| 命令行来源（profile 的 `generate`）不原生接受页面工具（daemon 把它们写进文字里描述），`codex-jsonl` 不流式；`isolation: "read-only"`（随附的 Cursor 和 Codex 条目）时，程序写的时候仍能读电脑上的文件，授权对话框会写明这一点；这样的来源一次只能允许给一个作品，只要还有别的来源能回答就不会默认选它。它出错时页面只收到错误码和固定的说明。每个随附条目都对照过真实命令行的一次运行记录；这些命令行以后的版本可能改变输出格式。 | 优先用适配器或 MCP sampling；`open-handoff doctor --harness <name>` 会说你的应用走哪条路回答。 |
 | Pi、OMP、DSH 和 Hermes 插件对 `sample.create` 的回答，是用 kit 的假 daemon 测的，应用自己的模型调用也是假的，没有接这些应用的真实模型测过。 | 依赖它之前，先在真实应用里跑一轮。 |
 | 站点上的页面用不了连接器（`use("mcp")`）；`host:<name>` 服务器只通过 WebSocket 连接借出，轮询的适配器不会被问到。 | 用 WebSocket 或 stdio 桥连接；在站点上，页面要能在没有连接器时工作。 |
 | Cloudflare 部署上站点的模型调用（访问者自己的密钥，保存在浏览器里、从浏览器调用）只有单元测试覆盖。 | 依赖它之前，先在你的站点上试一次调用。 |
@@ -63,9 +63,9 @@ DSH 插件是 L3 接入。由于缺少 DSH 的 API，有三件事没有接上：
 
 ## OpenCode
 
-OpenCode 插件是 L3 接入，只支持 OpenCode 2。OpenCode 1 的插件使用另一套 API，也没有 `opencode plugin add` 命令；开发版（`0.0.0-dev-…`）属于哪一版，也按有没有这个命令判断。`open-artifacts agents` 只在 macOS 上查找 OpenCode Desktop 自带的命令行，其他系统上使用 `PATH` 上的 `opencode`。
+OpenCode 插件是 L3 接入，只支持 OpenCode 2。OpenCode 1 的插件使用另一套 API，也没有 `opencode plugin add` 命令；开发版（`0.0.0-dev-…`）属于哪一版，也按有没有这个命令判断。`open-handoff agents` 只在 macOS 上查找 OpenCode Desktop 自带的命令行，其他系统上使用 `PATH` 上的 `opencode`。
 
-[侧边浏览器](../../plugins/opencode/README.zh-CN.md#opencode-desktop)需要 macOS、Windows 或 Linux 上 Desktop 2.6.4 及以上版本的本地会话，还需要为插件授权 `server-rpc` 和 `embeds`。若要在 Desktop 2.5.1 上保留窗口功能，请固定使用 `opencode-open-artifacts@0.33.1`。使用 2.6.0–2.6.3 时请升级 Desktop。
+[侧边浏览器](../../plugins/opencode/README.zh-CN.md#opencode-desktop)需要 macOS、Windows 或 Linux 上 Desktop 2.6.4 及以上版本的本地会话，还需要为插件授权 `server-rpc` 和 `embeds`。若要在 Desktop 2.5.1 上保留窗口功能，请固定使用 `opencode-open-handoff@0.33.1`。使用 2.6.0–2.6.3 时请升级 Desktop。
 
 命令行和终端界面使用系统浏览器。窗口插件不可用、浏览器已关闭、窗口太窄或会话在其他服务器上时，Desktop 也会用系统浏览器。如果最近有窗口连接，插件最多等 8 秒，让显示该会话标签页的窗口应答 `host.open`。集成测试使用真实的 OpenCode 服务和模拟的 Desktop 窗口。
 

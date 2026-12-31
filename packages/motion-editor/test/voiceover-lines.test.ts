@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import type { VoiceoverLine } from '@openartifactsai/motion-audio';
-import { filmSeconds, playSeconds, type PlaySeconds } from '@openartifactsai/motion-core';
+import type { VoiceoverLine } from '@openhandoff/motion-audio';
+import { filmSeconds, playSeconds, type PlaySeconds } from '@openhandoff/motion-core';
 import {
   clampTo,
   keepTypedFor,

@@ -3,7 +3,7 @@
  * only if the value cannot end the declaration or the rule. Whatever cannot be written stays a hole.
  */
 
-import { parseHole } from '@openartifactsai/dc';
+import { parseHole } from '@openhandoff/dc';
 
 const CLOSERS: Record<string, string> = { '(': ')', '[': ']' };
 const ENDS_A_SHEET = ['</style', '<script data-dc-script'];

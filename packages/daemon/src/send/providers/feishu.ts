@@ -8,7 +8,7 @@
  */
 
 import { readFile } from 'node:fs/promises';
-import { sendProviderOf, type SendErrorCode, type SendNote } from '@openartifactsai/protocol';
+import { sendProviderOf, type SendErrorCode, type SendNote } from '@openhandoff/protocol';
 import { SendFailure, type SendContext, type SendJob, type SendOutcome, type SendProvider, type SendSignIn, type SendTokens } from '../provider.ts';
 import { ask, isWebAddress, objectOf, originOf, pause, said, stoppedFailure, textOf, uncertain, upstream, UPLOAD_MS, type Ask } from './http.ts';
 
@@ -19,7 +19,7 @@ const SCOPES = ['docs:document:import', 'docs:document.media:upload', 'offline_a
 const FILE_BYTES = 20 * 1024 * 1024;
 const NAME_LENGTH = 200;
 /** In place of the services' own addresses, on this computer only. */
-const TEST_URL = 'OPEN_ARTIFACTS_SEND_FEISHU_URL';
+const TEST_URL = 'OPEN_HANDOFF_SEND_FEISHU_URL';
 
 type Settings = Record<string, string>;
 

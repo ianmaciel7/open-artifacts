@@ -35,7 +35,7 @@ import {
   type StyleMap,
   type TableCell,
   type WordsLook,
-} from '@openartifactsai/slides-core';
+} from '@openhandoff/slides-core';
 import { scaleFontSize, scaleIndent, scaleItemMargin, scaleLength, scaleLines } from './scale-content.ts';
 
 /** Factors the field and the grips accept at most. */

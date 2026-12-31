@@ -4,7 +4,7 @@
  *
  *   plugins/<name>/            the plugin's own files (manifest, hooks, MCP config, README), copied as they are
  *   LICENSE, NOTICE            the repository's license files, copied into every plugin
- *   skills/open-artifacts/      the skill with its vendored daemon, copied into every plugin as skills/open-artifacts/,
+ *   skills/open-handoff/      the skill with its vendored daemon, copied into every plugin as skills/open-handoff/,
  *                               or to the plugin's root for a plugin in `SKILL_AT` (WorkBuddy), with the
  *                               SKILL.md its app needs (packages/daemon/src/plugin-skill.ts)
  *
@@ -21,10 +21,10 @@
  * `NO_SKILL` gets no copy of the skill: plugins/orca is an Orca app plugin (a worker and a panel, not an agent plugin),
  * whose `src/` is bundled into `dist/main.mjs`. A plugin in `LIGHT_SKILL` carries a light skill of its own instead,
  * and its wrapper is the whole plugin: plugins/doubao, for Doubao Work, whose personal plugins hold only skills, also
- * written as `dist/plugins/open-artifacts-doubao.zip`, the file a person uploads in Doubao Work; plugins/minimax,
+ * written as `dist/plugins/open-handoff-doubao.zip`, the file a person uploads in Doubao Work; plugins/minimax,
  * for MiniMax Code, which loads no plugin of more than 1024 files or with names that are not plain ASCII;
  * plugins/gemini, for the Gemini app, which has no plugins and runs its `mcp.sh` as a local MCP server; and
- * plugins/grok-bot, only a skill, also written as `dist/plugins/open-artifacts-grok-bot.zip`, the file a person
+ * plugins/grok-bot, only a skill, also written as `dist/plugins/open-handoff-grok-bot.zip`, the file a person
  * attaches to a message to a Grok Bot. The build fails when a ZIP breaks one of its app's rules
  * (packages/daemon/src/doubao-package.ts, grok-bot-package.ts), or the MiniMax plugin one of MiniMax Code's
  * (minimax-package.ts).
@@ -43,7 +43,7 @@ import { assertSkillVendorComplete } from './vendor-types.mjs';
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const source = join(repo, 'plugins');
 const out = join(repo, 'dist', 'plugins');
-const skill = join(repo, 'skills', 'open-artifacts');
+const skill = join(repo, 'skills', 'open-handoff');
 
 const arg = (name) => {
   const i = process.argv.indexOf(`--${name}`);
@@ -53,7 +53,7 @@ const only = arg('only');
 
 const log = (message) => console.log(`plugins build: ${message}`);
 
-if (!process.argv.includes('--no-skill') || !existsSync(join(skill, 'vendor', 'open-artifacts.mjs'))) {
+if (!process.argv.includes('--no-skill') || !existsSync(join(skill, 'vendor', 'open-handoff.mjs'))) {
   const run = spawnSync(process.execPath, [join(repo, 'scripts', 'build-skill.mjs')], { stdio: 'inherit' });
   if (run.status !== 0) throw new Error('the skill build failed');
 }

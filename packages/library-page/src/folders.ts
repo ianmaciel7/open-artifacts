@@ -5,7 +5,7 @@
  * order, levels, where something may move) are the protocol's (`folders.ts` there), not repeated here. No DOM or React,
  * so the tests run it in Node.
  */
-import { compareFolders, folderMatches, folderTree, moveRefusal, type FolderLimits, type FolderMoveSubject, type MoveRefusal } from '@openartifactsai/protocol';
+import { compareFolders, folderMatches, folderTree, moveRefusal, type FolderLimits, type FolderMoveSubject, type MoveRefusal } from '@openhandoff/protocol';
 import { folderAccess, isTheirs, sharingKnown, type FolderAccess } from './access.ts';
 import { isFiltered, sortArtifacts, visibleArtifacts, type ListQuery, type Sort } from './filters.ts';
 import type { Key, Translate } from './i18n.ts';

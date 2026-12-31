@@ -5,8 +5,8 @@
  * browser does not leave the doc to show the file. A folder stands for the files in it. Only editors import. Text
  * dragged from another web page is rejected with a hint to copy and paste instead.
  */
-import { isComposingKey, toast } from '@openartifactsai/ui';
-import { uiText } from '@openartifactsai/ui/language';
+import { isComposingKey, toast } from '@openhandoff/ui';
+import { uiText } from '@openhandoff/ui/language';
 import { Plugin } from 'prosemirror-state';
 import type { EditorView } from 'prosemirror-view';
 import { createElement, type ReactNode, useEffect, useState } from 'react';

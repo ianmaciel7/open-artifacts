@@ -1,5 +1,5 @@
 import { uiFormat, uiText } from '../i18n/locale.ts';
-import { getLinkHost, type Dataset, type DatasetRun } from '@openartifactsai/data-core';
+import { getLinkHost, type Dataset, type DatasetRun } from '@openhandoff/data-core';
 import { getLastSuccessfulRun } from '../data/query-store.ts';
 import { formatVersionDate } from '../history/describe.ts';
 

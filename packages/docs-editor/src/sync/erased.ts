@@ -2,7 +2,7 @@
  * Suggestions the person's own edit took out whole, by tab, with their records: an undo of that edit puts their words
  * back with their marks, and the write names the suggestion again (the server keeps the same records).
  */
-import type { SuggestionInfo } from '@openartifactsai/docs-core';
+import type { SuggestionInfo } from '@openhandoff/docs-core';
 
 const byTab = new Map<string, Map<string, SuggestionInfo>>();
 const LIMIT = 64;

@@ -10,7 +10,7 @@
  */
 
 import { useLayoutEffect, useMemo, useRef, type RefObject } from 'react';
-import type { Slide, SlideNode } from '@openartifactsai/slides-core';
+import type { Slide, SlideNode } from '@openhandoff/slides-core';
 import { BUILD_MS, buildAnimation } from '../../render/css.ts';
 import { keepsOwnLayer, ownMotionSteps, playsOwnMotion, timingOf } from '../../services/builds.ts';
 import { countUp } from '../../services/count-player.ts';
@@ -20,7 +20,7 @@ import { playMotion } from '../../services/motion-play.ts';
 import { buildSteps, type BuildStep } from '../../services/present.ts';
 import { prefersReducedMotion } from './transitions.ts';
 
-const DECK_STYLE_ID = 'open-artifacts-deck-motion';
+const DECK_STYLE_ID = 'open-handoff-deck-motion';
 
 /** The deck's motion rules, put into `doc` (this page, or a show window). */
 function deckMotion(doc: Document): ReturnType<typeof deckMotionRules> {
@@ -38,13 +38,13 @@ function deckMotion(doc: Document): ReturnType<typeof deckMotionRules> {
 /** The drawn elements of a slide's nodes by origin (0: the slide itself). */
 function elementsByOrigin(box: HTMLElement, slide: Slide): Map<number, { element: HTMLElement; node?: SlideNode }> {
   const out = new Map<number, { element: HTMLElement; node?: SlideNode }>();
-  const root = box.querySelector<HTMLElement>('[data-open-artifacts-slide]');
+  const root = box.querySelector<HTMLElement>('[data-open-handoff-slide]');
   if (root) out.set(0, { element: root });
   const walk = (nodes: readonly SlideNode[], path: number[]): void => {
     nodes.forEach((node, i) => {
       const here = [...path, i];
       if (node.origin !== undefined) {
-        const element = box.querySelector<HTMLElement>(`[data-open-artifacts-path="${here.join('.')}"]`);
+        const element = box.querySelector<HTMLElement>(`[data-open-handoff-path="${here.join('.')}"]`);
         if (element) out.set(node.origin, { element, node });
       }
       const children = (node as { children?: unknown }).children;
@@ -126,7 +126,7 @@ export function useSlideMotion(box: RefObject<HTMLElement | null>, slide: Slide,
     const rules = deckMotion(doc);
     const elements = elementsByOrigin(container, slide);
     let entranceCss = '';
-    const prefix = `open-artifacts-start-${Math.random().toString(36).slice(2, 8)}`;
+    const prefix = `open-handoff-start-${Math.random().toString(36).slice(2, 8)}`;
     const origins = new Set([...Object.keys(motion.elements), ...Object.keys(motion.starting)].map(Number));
     const still = prefersReducedMotion();
     const all = buildSteps(slide);

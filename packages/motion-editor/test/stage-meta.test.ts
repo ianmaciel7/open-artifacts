@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { MAX_SCENE_BUILDS, filmSeconds, playSeconds } from '@openartifactsai/motion-core';
-import type { StageMeta } from '@openartifactsai/motion-stage';
+import { MAX_SCENE_BUILDS, filmSeconds, playSeconds } from '@openhandoff/motion-core';
+import type { StageMeta } from '@openhandoff/motion-stage';
 import { readStageMeta } from '../src/engine/stage-meta.ts';
 
 const meta = (scenes: StageMeta['scenes']): StageMeta => ({

@@ -39,7 +39,7 @@ the brand's REAL sources (codebase, attached files, decks, guidelines).
   value changed on the page wins; what the page will not declare under
   the same `--name` stays. That remakes the stylesheet, and a person's
   sheet is no exception: its old self moves aside whole first (Move
-  aside, below). For generated CSS, use `open-artifacts generate <root>` at
+  aside, below). For generated CSS, use `open-handoff generate <root>` at
   the end of a clean-up. It keeps the stylesheet's header and refreshes the
   token card. Review any files that `check` says it cannot regenerate. Where a system's components wrap themselves in an element the
   tokens are declared on, the page's values cannot reach inside: their
@@ -50,11 +50,11 @@ the brand's REAL sources (codebase, attached files, decks, guidelines).
   `components/bundle.css`, with its `url()` paths fixed to point from
   there: previews on the page load that one and no other.
 - **No stale `manifest.json`.** It is generated from the index: a clean-up
-  never edits it; `open-artifacts generate` (or the page's next save) rewrites it, dropping
+  never edits it; `open-handoff generate` (or the page's next save) rewrites it, dropping
   paths that are gone.
 - **Move aside what a person made.** A clean-up deletes only two
   RECORDS: `project/migration-map.json` and `project/publish-progress.json`
-  (and lets `open-artifacts generate` rewrite `project/manifest.json`); a file of one of those names at
+  (and lets `open-handoff generate` rewrite `project/manifest.json`); a file of one of those names at
   any other path is a person's. Any other file leaves its path only by a
   MOVE: `mv` (paths quoted) to a free path (no file there, no
   other file moving there), the bytes unchanged — never retyped.
@@ -81,7 +81,7 @@ the brand's REAL sources (codebase, attached files, decks, guidelines).
   also cut each section titled “… (generated — do not edit)”, together
   with the `---` line over it: those were written by an older tool, and
   the usage block takes their place, naming the files where they now
-  are (the page's next save writes it, or `open-artifacts generate` when
+  are (the page's next save writes it, or `open-handoff generate` when
   no page is open). Cut or reword nothing else. Leave no file that stays linking a path
   you emptied; a migration's own notes under `assets/notes/` (or
   `docs/`) are neither moved nor re-pointed.

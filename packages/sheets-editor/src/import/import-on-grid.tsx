@@ -15,7 +15,7 @@ import { PERSON_AVATAR_LOOK } from '../chips/person-avatar-look.ts';
 import { cachedOptionChipColors } from '../format/cell-colors.ts';
 import { FieldOfChips, type ChipInField, type FieldOfChipsProps } from '../chips/field-of-chips.tsx';
 import type { ProfileOfPerson } from '../chips/people-list.ts';
-import type { DropdownOption } from '@openartifactsai/sheets-core';
+import type { DropdownOption } from '@openhandoff/sheets-core';
 import type { CellThatStaysText, ImportPictureSize, LinesAndColumnsUnfolded } from './import-picture.tsx';
 import type { ImportFile, ImportOfAFile, ImportPreview, PageState } from '../state/initial-state.ts';
 import type { GridOfPage, ListedSheet } from '../view/page-view.ts';

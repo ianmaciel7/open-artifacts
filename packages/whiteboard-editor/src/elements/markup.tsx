@@ -23,7 +23,7 @@ import {
   type NestedTextList,
   type PageId,
   type TextProfile,
-} from '@openartifactsai/whiteboard-core';
+} from '@openhandoff/whiteboard-core';
 import { PAGE_LINK_GONE_MESSAGE } from '../services/link-card.ts';
 import { PAGE_MESSAGES } from '../services/pages.ts';
 import { useBoard } from '../state/board.ts';

@@ -4,8 +4,8 @@
  * the agent status for {@link SHOW_HOLD_MS}: a page acts on it once, when it arrives.
  */
 
-import { isPlainObject, parseParameters } from '@openartifactsai/data-core';
-import type { AgentView } from '@openartifactsai/runtime/capabilities';
+import { isPlainObject, parseParameters } from '@openhandoff/data-core';
+import type { AgentView } from '@openhandoff/runtime/capabilities';
 import type { TypeAction } from './server.ts';
 
 /** How long a request stays in the agent status, ms. */

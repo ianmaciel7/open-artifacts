@@ -3,7 +3,7 @@
 [中文](embed.zh-CN.md)
 
 This page lists the messages between an artifact's Shell (or the home page) and the app that shows it, and the API of
-`@openartifactsai/harness-kit/embed`. The types are in `packages/protocol/src/shell.ts` (`HostToShell`, `ShellToHost`,
+`@openhandoff/harness-kit/embed`. The types are in `packages/protocol/src/shell.ts` (`HostToShell`, `ShellToHost`,
 `HomeToHost`). For how to use them, read [Showing pages in your UI](../integrating/embedding.md).
 
 ## Channels
@@ -17,13 +17,13 @@ artifact's address on the site in `artifact`. It sends nothing else and ignores 
 | Frame | `window.postMessage` between your page and the Shell's iframe. The Shell sends `shell_hello` to `*`; every later message goes to the host's origin only. |
 | Top-level view | Through the daemon. The Shell, loaded with `?oa_view=<ticket>`, claims the ticket; what it says reaches your adapter as `shell.event`; you answer with `shell.command`. A host whose origin cannot be declared (a `file://` page) may load the ticketed address in its own iframe: that Shell also talks through the daemon, and neither greets nor hears its parent frame. |
 
-Every message is an object with the key `openArtifacts` naming it. Host protocol version: `1` (`HOST_PROTOCOL`). Text
+Every message is an object with the key `openHandoff` naming it. Host protocol version: `1` (`HOST_PROTOCOL`). Text
 fields are cut to 8000 characters (`MAX_HOST_TEXT`).
 
-Before the rename (0.22 and earlier) the key was `openArtifact`. The Shell, the home page and the kit send both keys, and
-read a message that has only `openArtifact` as if it had `openArtifacts`, so a host on an older kit and a newer Shell (or
-the other way round) still understand each other. Write `openArtifacts`; a Shell from before the rename may also send an
-artifact as `open-artifact://artifact/<id>`.
+Before the rename (0.22 and earlier) the key was `openHandoff`. The Shell, the home page and the kit send both keys, and
+read a message that has only `openHandoff` as if it had `openHandoff`, so a host on an older kit and a newer Shell (or
+the other way round) still understand each other. Write `openHandoff`; a Shell from before the rename may also send an
+artifact as `open-handoff://artifact/<id>`.
 
 ## Host → Shell
 
@@ -40,10 +40,10 @@ your app lists and switches artifacts itself, so the Shell's title menu has no "
 title and has no close button at the right; the home button sends `close`, as the close button does (asking first when
 leaving loses work). It is ignored with `caps.toolbar`. `caps.browser`: you open pages in the computer's browser and
 your view opens no tabs of its own, so the title menu offers "Open in browser", which sends `open_browser`, in place of
-"Open in new tab". `caps.artifacts` (home page only): a click on an artifact sends `open_artifact` instead of
+"Open in new tab". `caps.artifacts` (home page only): a click on an artifact sends `open_handoff` instead of
 navigating. `library` (home page only): list only that harness's artifacts (by the owner session's harness), or that
 folder's: the owner session works in it, the artifact's folder is under it, or the artifact was made for a project the
-folder is in or holds (so an artifact kept in the person's Open Artifacts folder is still listed for its project).
+folder is in or holds (so an artifact kept in the person's Open Handoff folder is still listed for its project).
 
 ## Shell → host
 
@@ -122,18 +122,18 @@ declared host, the Shell shows that notice over the top of the page instead.
 | --- | --- |
 | `home_hello` | — (sent to `*` on load) |
 | `home_ready` | — |
-| `open_artifact` | `url`, `id`, `title`, `type`, `message?` (only with `caps.message`, at most 8,000 characters, `MAX_HOST_TEXT`: the person pressed **Start in this conversation**; show the artifact and put this into the conversation in their name) |
+| `open_handoff` | `url`, `id`, `title`, `type`, `message?` (only with `caps.message`, at most 8,000 characters, `MAX_HOST_TEXT`: the person pressed **Start in this conversation**; show the artifact and put this into the conversation in their name) |
 | `open_session`, `new_session` | as from the Shell |
 
 ## Artifact page → Shell: initial view and saving
 
-An editor using `@openartifactsai/runtime` can request several capabilities at once. If the Shell answers none
+An editor using `@openhandoff/runtime` can request several capabilities at once. If the Shell answers none
 within 1.5 seconds, the editor falls back to its local provider. A long task on the page's thread, which a Shell of
 the same site shares, counts for at most 0.3 seconds of that wait. Any `cap_grant`, including a refusal, confirms
 that the Shell handles these requests. Each `use()` then waits for its own reply for up to 10 seconds by default,
 measured from the call. A refusal or timeout returns `null` for that capability for the rest of the page load.
 
-The page's `connectShell()` connection from `@openartifactsai/runtime` sends `ChromeReport` with
+The page's `connectShell()` connection from `@openhandoff/runtime` sends `ChromeReport` with
 `report(...)` (chrome protocol 1). These reports are between the artifact page and the Shell, separately from the
 host messages above.
 
@@ -147,16 +147,16 @@ host messages above.
   even if the page never becomes ready.
 - `saved: 'saving'` includes edits waiting for a debounced write. The Shell shows “Saving…” only after 500 ms.
   Use `saved: 'unsaved'` for a failed save, and leave `saved` out when there is no save state to report.
-- `shellArtifactId()` and `ShellConnection.artifactId` read the stable `open_artifacts_id` from the framed page's
+- `shellArtifactId()` and `ShellConnection.artifactId` read the stable `open_handoff_id` from the framed page's
   URL, or return `null` outside the Shell or without an id. Use it to key remembered page state instead of a
   cloud-host page path whose token changes on each reload; it is not an authorization credential.
 
-## A page that embeds an artifact (`open_artifacts_embed=1`)
+## A page that embeds an artifact (`open_handoff_embed=1`)
 
 On this computer a page artifact can show another artifact inside one of its elements (`use('embed')`, see the page
 type's `capabilities.md`). The page's runtime frames the other artifact's Shell,
-`/a/<id>?toolbar=0&ask=0&open_artifacts_embed=1` (with `open_artifacts_card=read` when the page asked for it view-only,
-`path` for a page other than the first, `open_artifacts_host=<id>` with the embedding artifact's id, which the page gets
+`/a/<id>?toolbar=0&ask=0&open_handoff_embed=1` (with `open_handoff_card=read` when the page asked for it view-only,
+`path` for a page other than the first, `open_handoff_host=<id>` with the embedding artifact's id, which the page gets
 as `embed.host()`, and the part's fragment or the route), in a closed shadow root of the element. That Shell talks with
 the page that frames it over four messages of its own:
 
@@ -167,7 +167,7 @@ the page that frames it over four messages of its own:
 | `embed_emit` | Shell → page | `data` (JSON of at most 64 KB, `MAX_EMBED_EMIT_BYTES`) | as the embedded page sends it |
 | `embed_part` | Shell → page | `found` (boolean) | `false` when the part the address names is not there, `true` when it is back |
 
-- The Shell takes `embed_input` only when its address has `open_artifacts_embed=1`, it holds no view ticket, and the
+- The Shell takes `embed_input` only when its address has `open_handoff_embed=1`, it holds no view ticket, and the
   message comes from its parent window. The origin of that message is the one `embed_size` and `embed_emit` go to.
   Until an `embed_input` came, the Shell keeps the last height and the first 32 messages.
 - The Shell passes `embed_input` on to its page frame (again after each load of it), and the page's `embed_size` and
@@ -181,17 +181,17 @@ the page that frames it over four messages of its own:
   judges once its content has loaded, waits until the part has been gone for a second and nobody is typing or dragging
   in it, and says `found: true` as soon as the part is there again. A new document in the frame counts as found. The
   embedding page keeps the frame, out of sight, under a line and Open. A live card on a canvas on this computer
-  (`open_artifacts_card=read` or `edit`) hears the same message from the Shell it frames.
+  (`open_handoff_card=read` or `edit`) hears the same message from the Shell it frames.
 - A live card's Shell also sends `embed_escape` (no fields) to its parent window: Escape was pressed in the page and
   nothing there took it (not typed in a field, not prevented, and it closed and changed nothing). A board takes the
   keyboard back on the card. The Shell of a page embedded in a page sends none.
 - A board can take more of what a live card's page has no use for. See [below](#a-live-card-on-a-board).
-- With `open_artifacts_card=read`, a page artifact's inner shell adds `card=read` to its requests: the server serves it
+- With `open_handoff_card=read`, a page artifact's inner shell adds `card=read` to its requests: the server serves it
   as a viewer that may only view, so saves, data writes and comments are refused.
 
 ### A live card on a board
 
-A board, a canvas or a deck that shows an artifact as a live card (`open_artifacts_card`) says which input it takes, and
+A board, a canvas or a deck that shows an artifact as a live card (`open_handoff_card`) says which input it takes, and
 the card's Shell passes on that input when the page made nothing of it. Validators: `cardTakesOf`, `cardKeyOf`,
 `cardGestureOf`.
 
@@ -212,7 +212,7 @@ the card's Shell passes on that input when the page made nothing of it. Validato
 
 ### On a site
 
-On an Open Artifacts site the page cannot frame the other artifact's Shell: the page's frame is on a content domain,
+On an Open Handoff site the page cannot frame the other artifact's Shell: the page's frame is on a content domain,
 and the app's `/a/<id>` may only be framed by the app itself. So the page's own Shell draws the embedded Shell over the
 page, at the element's place, and the page's inner shell tells it where. The page gets only a key (`{overlay: key}`),
 never the other artifact's id, title or address. Validators: `embedOverlayOf`, `embedEventOf`, `embedRectOf`.
@@ -227,8 +227,8 @@ never the other artifact's id, title or address. Validators: `embedOverlayOf`, `
 - Only a site's Shell draws overlays, and only from its own content frame. It holds at most `MAX_EMBEDS` (12) and
   refuses another (`too_many`; the page's runtime then gives it the place of one that is out of view), its own artifact
   (`self`), any while it is itself an embed (`nested`), and an `embed_frame` it cannot take (`bad_call`).
-- The Shell builds the overlay's address itself: `/a/<id>?toolbar=0&ask=0&open_artifacts_embed=1` on its own origin,
-  plus `open_artifacts_card=read` when `editable` is false, `path`, the embedding artifact as `open_artifacts_host`, and
+- The Shell builds the overlay's address itself: `/a/<id>?toolbar=0&ask=0&open_handoff_embed=1` on its own origin,
+  plus `open_handoff_card=read` when `editable` is false, `path`, the embedding artifact as `open_handoff_host`, and
   `part` as the fragment. The site answers that request
   with `frame-ancestors 'self'` (and the portals) and checks the viewer's access as for any `/a/<id>`.
 - Between the two Shells, on the same origin, the messages of this computer travel: `shell_hello`, `embed_size` and
@@ -249,7 +249,7 @@ never the other artifact's id, title or address. Validators: `embedOverlayOf`, `
 
 ## Who is a declared host
 
-The Shell reads `GET /api/open-artifacts.embed` (`hosts`: the origins connected adapters declared in
+The Shell reads `GET /api/open-handoff.embed` (`hosts`: the origins connected adapters declared in
 `caps.open.origins`) and judges the origin that sent `host_hello`:
 
 | Verdict | When | Effect |
@@ -339,7 +339,7 @@ the last place and without a ticket or the app's language.
 ## `embedLibrary(iframe, options)`
 
 Options: `url`, `view` (`templates`: the Templates view alone, at `?view=templates#templates`), `template` (with it: open
-on `<slug>@<marketplace>`), `harness`, `workspace`, `agentName`, `theme`, `language`, `onOpenArtifact(artifact)` (sets `caps.artifacts`),
+on `<slug>@<marketplace>`), `harness`, `workspace`, `agentName`, `theme`, `language`, `onOpenHandoff(artifact)` (sets `caps.artifacts`),
 `onOpenSession({ session, harness })`, `onNewSession({ prompt, artifact })`, `onReady()`, `onError`, `window`. Returns
 `{ setTheme(theme), setLanguage(language), destroy() }`.
 

@@ -18,7 +18,7 @@ import type {
 import type { ArtifactAppManifest, ArtifactSummary, Log, MaybePromise } from './types.ts';
 export type { InstalledAppsOptions, InstalledAppState, InstallRecord } from './installed-app-types.ts';
 /**
- * "Install as app": one artifact of this home as an app of its own in `~/Applications/Open Artifacts Apps/`. The app is
+ * "Install as app": one artifact of this home as an app of its own in `~/Applications/Open Handoff Apps/`. The app is
  * a copy of the desktop app's own package (an APFS clone: no disk is used for it on the same volume) with its own
  * name, icon and bundle id, signed ad hoc on this computer; it starts in the single-artifact mode
  * (`artifact-app.ts`) because its package carries `Contents/Resources/artifact-app.json`. Edits still go to the
@@ -29,7 +29,7 @@ export type { InstalledAppsOptions, InstalledAppState, InstallRecord } from './i
  * `Info.plist`, icon, signature, placing, swapping, the Trash, the preferences, opening) goes through the `ops` given
  * (`installed-apps-macos.ts` on macOS; a test's own).
  *
- * **The install folder of before the rename** (`~/Applications/Open Artifact Apps`, `legacyDirs`, `legacy.ts`): the
+ * **The install folder of before the rename** (`~/Applications/Open Handoff Apps`, `legacyDirs`, `legacy.ts`): the
  * apps installed there before 0.23.0 stay where they are (the Dock, Launchpad and the person's aliases know them by that
  * path): their records name them there, a rebuild builds and swaps them in that folder's own staging folder, a package
  * renamed there (or moved between the two folders) is claimed as in the install folder, and an uninstall moves them to
@@ -37,7 +37,7 @@ export type { InstalledAppsOptions, InstalledAppState, InstallRecord } from './i
  * removed at start (`removeEmptyFolder`).
  *
  * **Names.** `artifactId` (the library's), `installId` (a random UUID per install), `bundleId`
- * (`dev.openartifact.app.<installId>`). One app per `(home, artifactId)`: the records are kept per home, and calls of
+ * (`dev.openhandoff.app.<installId>`). One app per `(home, artifactId)`: the records are kept per home, and calls of
  * one artifact run one after the other (`serial`). Two artifacts of the same title each get their own app.
  *
  * **The record** (`<home>/desktop/apps/<installId>.json`, written whole and renamed into place: never half written)
@@ -121,9 +121,9 @@ import { ARTIFACT_APP_SCHEMA, artifactAppDir } from './profile.ts';
 /** The version of a record this code writes. */
 export const RECORD_SCHEMA = 1;
 /** The folder the apps go to, in the account's Applications folder. */
-export const INSTALL_DIR_NAME = 'Open Artifacts Apps';
-/** The bundle id of an app: this prefix and its install id (the desktop app's placeholder id is `dev.openartifact.desktop`). */
-export const BUNDLE_ID_PREFIX = 'dev.openartifact.app.';
+export const INSTALL_DIR_NAME = 'Open Handoff Apps';
+/** The bundle id of an app: this prefix and its install id (the desktop app's placeholder id is `dev.openhandoff.desktop`). */
+export const BUNDLE_ID_PREFIX = 'dev.openhandoff.app.';
 /** The icon an app's package carries (`Contents/Resources/<this>`), named by `CFBundleIconFile`. */
 export const ICON_FILE = 'AppIcon.icns';
 /** The longest display name, in UTF-8 bytes: room for ` (99).app` in a file name (255 bytes). */
@@ -137,7 +137,7 @@ const RECORD_FILE = /^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{
 /** The reasons of "needs repair" a rebuild does not put right (what is in the app's place is not its own). */
 const NOT_REPAIRABLE = new Set(['replaced', 'duplicates', 'staging']);
 
-/** Where the apps are installed: `<HOME>/Applications/Open Artifacts Apps` (`os.homedir()`, which reads HOME). */
+/** Where the apps are installed: `<HOME>/Applications/Open Handoff Apps` (`os.homedir()`, which reads HOME). */
 export const installDirOf = (userHome = homedir()) => join(userHome, 'Applications', INSTALL_DIR_NAME);
 /** Where a home keeps its records (and each app's Electron folder). */
 export const recordsDirOf = (home: string) => join(home, 'desktop', 'apps');
@@ -212,7 +212,7 @@ export function uniqueName(name: string, taken: Iterable<string, void, unknown>)
  * included): the name the Finder shows (`CFBundleDisplayName`), the bundle id and the icon. `CFBundleName` and
  * `CFBundleExecutable` stay the desktop app's: Electron finds its helpers by `CFBundleName`
  * (`Frameworks/<CFBundleName> Helper*.app`), and the nested helpers are not touched. So the menu bar's bold app name
- * stays "Open Artifacts" while the app runs: a known difference of this first version. A URL scheme the desktop
+ * stays "Open Handoff" while the app runs: a known difference of this first version. A URL scheme the desktop
  * package may declare is not declared by its copies; an icon from an asset catalog would come before the icon file.
  */
 export function infoPlistEdits({ displayName, bundleId, iconFile = ICON_FILE }: { displayName: string; bundleId: string; iconFile?: string }): PlistEdit[] {

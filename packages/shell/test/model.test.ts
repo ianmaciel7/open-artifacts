@@ -1,7 +1,7 @@
-import { viewerInvite } from '@openartifactsai/protocol';
+import { viewerInvite } from '@openhandoff/protocol';
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { BUILTIN_START, builtinStartOf, NO_PROJECT, TAKE_OVER_OTHER_HOME, projectChoices, projectName, type AdapterInfo, type ArtifactView, type ShareView, type TypeView } from '@openartifactsai/protocol';
+import { BUILTIN_START, builtinStartOf, NO_PROJECT, TAKE_OVER_OTHER_HOME, projectChoices, projectName, type AdapterInfo, type ArtifactView, type ShareView, type TypeView } from '@openhandoff/protocol';
 import {
   addressWithout,
   addressWithoutThread,
@@ -55,7 +55,7 @@ const owner = (patch: Partial<Owner> = {}): Owner => ({ harness: 'dsh', session:
 
 const artifact = (id: string, patch: Partial<ArtifactView> = {}): ArtifactView => ({
   id,
-  url: `open-artifacts://artifact/${id}`,
+  url: `open-handoff://artifact/${id}`,
   title: id,
   type: 'design',
   typeTitle: 'Design',
@@ -128,13 +128,13 @@ describe('shell model', () => {
 
   it('only asks an editable local page card to measure itself and keeps page embedding separate', () => {
     const boot = { type: 'page', id: 'lab', page: 'http://localhost:8000/' };
-    const url = 'http://localhost:8100/a/lab?toolbar=0&open_artifacts_card=edit&open_artifacts_card_fit=1';
-    const fit = 'open_artifacts_card_fit';
+    const url = 'http://localhost:8100/a/lab?toolbar=0&open_handoff_card=edit&open_handoff_card_fit=1';
+    const fit = 'open_handoff_card_fit';
     const result = new URL(pageAddress(boot, url, true)!).searchParams;
     assert.equal(result.get(fit), '1');
-    assert.equal(result.has('open_artifacts_embed'), false);
+    assert.equal(result.has('open_handoff_embed'), false);
     assert.equal(new URL(pageAddress(boot, url)!).searchParams.has(fit), false);
-    for (const address of [url.replace('edit', 'read'), url.replace('toolbar=0', 'toolbar=1'), url.replace('fit=1', 'fit=0'), url + '&open_artifacts_embed=1']) {
+    for (const address of [url.replace('edit', 'read'), url.replace('toolbar=0', 'toolbar=1'), url.replace('fit=1', 'fit=0'), url + '&open_handoff_embed=1']) {
       assert.equal(new URL(pageAddress(boot, address, true)!).searchParams.has(fit), false);
     }
     assert.equal(new URL(pageAddress({ ...boot, type: 'whiteboard' }, url, true)!).searchParams.has(fit), false);
@@ -157,18 +157,18 @@ describe('shell model', () => {
     assert.equal(localized.searchParams.get('lang'), 'zh-HK');
     assert.equal(localized.searchParams.has('token'), false);
     assert.equal(localized.hash, '#element=e12');
-    const card = address + '?open_artifacts_card=read';
-    assert.equal(new URL(pageAddress(boot, card, true)!).searchParams.get('open_artifacts_card'), 'read');
-    assert.equal(new URL(pageAddress(boot, card, false)!).searchParams.has('open_artifacts_card'), false);
+    const card = address + '?open_handoff_card=read';
+    assert.equal(new URL(pageAddress(boot, card, true)!).searchParams.get('open_handoff_card'), 'read');
+    assert.equal(new URL(pageAddress(boot, card, false)!).searchParams.has('open_handoff_card'), false);
     const canvas = { ...boot, type: 'design' };
-    const editable = address + '?open_artifacts_card=edit';
-    assert.equal(new URL(pageAddress(canvas, editable, true)!).searchParams.get('open_artifacts_card'), 'edit');
-    assert.equal(new URL(pageAddress(canvas, editable, false)!).searchParams.has('open_artifacts_card'), false);
-    assert.equal(new URL(pageAddress(boot, editable, true)!).searchParams.get('open_artifacts_card'), 'edit', 'a board in a card knows it is in one');
-    assert.equal(new URL(pageAddress(boot, editable, false)!).searchParams.has('open_artifacts_card'), false);
+    const editable = address + '?open_handoff_card=edit';
+    assert.equal(new URL(pageAddress(canvas, editable, true)!).searchParams.get('open_handoff_card'), 'edit');
+    assert.equal(new URL(pageAddress(canvas, editable, false)!).searchParams.has('open_handoff_card'), false);
+    assert.equal(new URL(pageAddress(boot, editable, true)!).searchParams.get('open_handoff_card'), 'edit', 'a board in a card knows it is in one');
+    assert.equal(new URL(pageAddress(boot, editable, false)!).searchParams.has('open_handoff_card'), false);
     const doc = { ...boot, type: 'docs' };
-    assert.equal(new URL(pageAddress(doc, editable, true)!).searchParams.get('open_artifacts_card'), 'edit', 'a doc too');
-    assert.equal(new URL(pageAddress(doc, editable, false)!).searchParams.has('open_artifacts_card'), false);
+    assert.equal(new URL(pageAddress(doc, editable, true)!).searchParams.get('open_handoff_card'), 'edit', 'a doc too');
+    assert.equal(new URL(pageAddress(doc, editable, false)!).searchParams.has('open_handoff_card'), false);
     assert.equal(new URL(pageAddress(boot, address + '#element=a/b')!).hash, '');
     assert.equal(new URL(pageAddress({ ...boot, type: 'slides' }, address + '#element=e12')!).hash, '');
   });
@@ -203,14 +203,14 @@ describe('shell model', () => {
 
   it('tells an embedded page it is embedded, only when the framed Shell is an embed', () => {
     const boot = { id: 'art_b', page: 'http://127.0.0.1:4801/f/art_b/', type: 'page' };
-    const address = 'http://127.0.0.1:4801/a/art_b?toolbar=0&ask=0&open_artifacts_embed=1&open_artifacts_card=read#totals';
+    const address = 'http://127.0.0.1:4801/a/art_b?toolbar=0&ask=0&open_handoff_embed=1&open_handoff_card=read#totals';
     const page = new URL(pageAddress(boot, address, true)!);
-    assert.equal(page.searchParams.get('open_artifacts_embed'), '1');
-    assert.equal(page.searchParams.get('open_artifacts_card'), 'read');
+    assert.equal(page.searchParams.get('open_handoff_embed'), '1');
+    assert.equal(page.searchParams.get('open_handoff_card'), 'read');
     assert.equal(page.hash, '#totals');
-    assert.equal(new URL(pageAddress(boot, address, false)!).searchParams.has('open_artifacts_embed'), false, 'not framed: no embed');
-    assert.equal(new URL(pageAddress(boot, address.replace('embed=1', 'embed=yes'), true)!).searchParams.has('open_artifacts_embed'), false, 'only 1');
-    assert.equal(new URL(pageAddress({ ...boot, type: 'data' }, address, true)!).searchParams.get('open_artifacts_embed'), '1', 'every type, as the card');
+    assert.equal(new URL(pageAddress(boot, address, false)!).searchParams.has('open_handoff_embed'), false, 'not framed: no embed');
+    assert.equal(new URL(pageAddress(boot, address.replace('embed=1', 'embed=yes'), true)!).searchParams.has('open_handoff_embed'), false, 'only 1');
+    assert.equal(new URL(pageAddress({ ...boot, type: 'data' }, address, true)!).searchParams.get('open_handoff_embed'), '1', 'every type, as the card');
   });
 
   it('opens a page artifact at a name or a route, on the page its path names, and tells an embed who shows it', () => {
@@ -225,8 +225,8 @@ describe('shell model', () => {
       assert.equal(at(`?path=${path}`).searchParams.has('path'), false, path);
     }
     assert.equal(at('?path=guide.html', false, 'docs').searchParams.has('path'), false);
-    assert.equal(at('?open_artifacts_embed=1&open_artifacts_host=art_a', true).searchParams.get('open_artifacts_host'), 'art_a');
-    assert.equal(at('?open_artifacts_host=art_a', true).searchParams.has('open_artifacts_host'), false, 'only an embed has one');
+    assert.equal(at('?open_handoff_embed=1&open_handoff_host=art_a', true).searchParams.get('open_handoff_host'), 'art_a');
+    assert.equal(at('?open_handoff_host=art_a', true).searchParams.has('open_handoff_host'), false, 'only an embed has one');
   });
 
   it('hands a design its page or a readable place link, and nothing else', () => {
@@ -379,14 +379,14 @@ describe('shell model', () => {
     assert.deepEqual(all.list.map((a) => a.id), ['c', 'b', 'a']);
   });
 
-  it('builds the page address with open_artifacts_shell, open_artifacts_id and the comment thread', () => {
+  it('builds the page address with open_handoff_shell, open_handoff_id and the comment thread', () => {
     const src = pageAddress({ page: 'http://art.frame.localhost:4800/index.html?x=1', id: 'art_1' }, 'http://127.0.0.1:4800/a/art_1?comment=t9');
     const url = new URL(src!);
-    assert.equal(url.searchParams.get('open_artifacts_shell'), 'http://127.0.0.1:4800');
-    assert.equal(url.searchParams.get('open_artifacts_id'), 'art_1');
+    assert.equal(url.searchParams.get('open_handoff_shell'), 'http://127.0.0.1:4800');
+    assert.equal(url.searchParams.get('open_handoff_id'), 'art_1');
     // Under their names before the rename too, for a page on an older SDK or runtime.
-    assert.equal(url.searchParams.get('open_artifact_shell'), 'http://127.0.0.1:4800');
-    assert.equal(url.searchParams.get('open_artifact_id'), 'art_1');
+    assert.equal(url.searchParams.get('open_handoff_shell'), 'http://127.0.0.1:4800');
+    assert.equal(url.searchParams.get('open_handoff_id'), 'art_1');
     assert.equal(url.searchParams.get('comment'), 't9');
     assert.equal(url.searchParams.get('x'), '1');
     assert.equal(pageAddress({ page: null, id: 'art_1' }, 'http://h/a/art_1'), null);
@@ -449,7 +449,7 @@ describe('home model', () => {
 });
 
 describe('the page report (chrome protocol)', async () => {
-  const { CHROME_REQUEST } = await import('@openartifactsai/protocol');
+  const { CHROME_REQUEST } = await import('@openhandoff/protocol');
   const { MAX_FORMATS, MAX_VARIANTS, exportEntries, exportFormats, exportRequestId, hasExportPage, hasExports, menuActions, normalizeReport, offersArchive, renameAnswer, saveIndicator, unansweredRename } = await import('../src/shell/model.ts');
 
   it('keeps v1 reports as they are', () => {
@@ -720,7 +720,7 @@ describe('the Share tab', () => {
 });
 
 describe('peers and following', async () => {
-  const { MAX_CHROME_PEERS } = await import('@openartifactsai/protocol');
+  const { MAX_CHROME_PEERS } = await import('@openhandoff/protocol');
   const { followedPeer, inkOnColor, normalizeReport, offersFollow, ownName, peerColorOf, peerInitials } = await import('../src/shell/model.ts');
 
   it('offers invitations only with Follow and keeps only recognized actions in a sharing warning', () => {
@@ -782,7 +782,7 @@ describe('peers and following', async () => {
 });
 
 describe('where the page has the Shell\'s toasts go', async () => {
-  const { MAX_TOAST_PLACE } = await import('@openartifactsai/protocol');
+  const { MAX_TOAST_PLACE } = await import('@openhandoff/protocol');
   const { normalizeReport, toastPlaceOf } = await import('../src/shell/model.ts');
 
   it('keeps a place of two numbers, rounded and cut to the largest', () => {
@@ -1003,8 +1003,8 @@ describe('the Ask pane for an artifact no session owns', () => {
   });
 
   it('the take-over prompt names the artifact and says to adopt it first', () => {
-    const text = takeOverText({ url: 'open-artifacts://artifact/art_1', title: 'Notes', typeTitle: 'Docs', root: '/w/notes' });
-    assert.ok(text.includes('Artifact {action: "adopt", url: "open-artifacts://artifact/art_1"}'));
+    const text = takeOverText({ url: 'open-handoff://artifact/art_1', title: 'Notes', typeTitle: 'Docs', root: '/w/notes' });
+    assert.ok(text.includes('Artifact {action: "adopt", url: "open-handoff://artifact/art_1"}'));
     assert.match(text, /Docs "Notes", folder \/w\/notes/);
     assert.match(text, /read it before you change it/);
     // An agent on another home than the app's stops rather than adopt the folder (a copy the app never sees).
@@ -1012,7 +1012,7 @@ describe('the Ask pane for an artifact no session owns', () => {
   });
 
   it('what the person says an empty artifact should be goes before its hand-over prompt', () => {
-    const prompt = 'Take over artifact open-artifacts://artifact/art_1 (Design (canvas) "Untitled design", folder /w/d): …';
+    const prompt = 'Take over artifact open-handoff://artifact/art_1 (Design (canvas) "Untitled design", folder /w/d): …';
     assert.equal(withBrief('  A landing page for a note app\n', prompt), `A landing page for a note app\n\n${prompt}`);
     assert.equal(withBrief('', prompt), prompt);
     assert.equal(withBrief(' \n ', prompt), prompt);
@@ -1021,7 +1021,7 @@ describe('the Ask pane for an artifact no session owns', () => {
 
 describe("the library's projects", () => {
   const list = [
-    artifact('plan', { project: '/code/shop', root: '/home/me/OpenArtifacts/shop/plan' }),
+    artifact('plan', { project: '/code/shop', root: '/home/me/OpenHandoff/shop/plan' }),
     artifact('board', { project: '/code/shop', root: '/code/shop/artifacts/board' }),
     artifact('deck', { project: '/work/app' }),
     artifact('page', { project: '/play/app' }),

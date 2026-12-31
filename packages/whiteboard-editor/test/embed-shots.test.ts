@@ -7,7 +7,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { runInNewContext } from 'node:vm';
-import type { BoardElement, HtmlElement } from '@openartifactsai/whiteboard-core';
+import type { BoardElement, HtmlElement } from '@openhandoff/whiteboard-core';
 import { EMBED_POSE_SCRIPT, readEmbedPortMessage } from '../src/elements/embed.ts';
 import { missingPictures, boardPictureNotes, embedPageBox, pictureNotesTitle, planEmbedShots } from '../src/lib/embed-shots.ts';
 

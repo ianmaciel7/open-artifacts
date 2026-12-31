@@ -33,7 +33,7 @@ function world() {
   const streams: (SourceLike & { url: string; closed: boolean; readyState: number })[] = [];
   const got: string[] = [];
   let clock = 0;
-  const source = createSocketSource('/api/open-artifacts.events', {
+  const source = createSocketSource('/api/open-handoff.events', {
     base: 'https://site.example/a/art_1',
     now: () => clock,
     random: () => 1,
@@ -74,7 +74,7 @@ describe('a site\'s events over a WebSocket', () => {
 
   test('passes the messages on, without the pongs', () => {
     const w = world();
-    assert.equal(w.sockets[0]!.url, 'wss://site.example/api/open-artifacts.events');
+    assert.equal(w.sockets[0]!.url, 'wss://site.example/api/open-handoff.events');
     w.sockets[0]!.onopen!();
     w.sockets[0]!.onmessage!({ data: '{"type":"folders/changed"}' });
     w.pass(25_000);
@@ -127,7 +127,7 @@ describe('a site\'s events over a WebSocket', () => {
     w.pass(15_000); // the second one never answers
     assert.equal(w.sockets[1]!.closed, true);
     w.pass(2000);
-    assert.deepEqual(w.streams.map((s) => s.url), ['/api/open-artifacts.events']);
+    assert.deepEqual(w.streams.map((s) => s.url), ['/api/open-handoff.events']);
     w.streams[0]!.onopen!();
     w.streams[0]!.onmessage!({ data: 'one' } as MessageEvent<string>);
     assert.deepEqual(w.got, ['<open>', 'one']);
@@ -186,23 +186,23 @@ describe('a site\'s events over a WebSocket', () => {
 describe('which pages ask for a socket', () => {
   it('those of a site whose boot says it takes one', () => {
     assert.equal(siteTakesEventSocket({}), false);
-    assert.equal(siteTakesEventSocket({ __OPEN_ARTIFACTS_BOOT__: { id: 'art_1' } }), false, 'the local daemon');
-    assert.equal(siteTakesEventSocket({ __OPEN_ARTIFACTS_BOOT__: { cloud: {} } }), false, 'an older site, or the Node host');
-    assert.equal(siteTakesEventSocket({ __OPEN_ARTIFACTS_BOOT__: { cloud: { eventSocket: true } } }), true);
-    assert.equal(siteTakesEventSocket({ __OPEN_ARTIFACTS_HOME__: { cloud: { eventSocket: true } } }), true);
+    assert.equal(siteTakesEventSocket({ __OPEN_HANDOFF_BOOT__: { id: 'art_1' } }), false, 'the local daemon');
+    assert.equal(siteTakesEventSocket({ __OPEN_HANDOFF_BOOT__: { cloud: {} } }), false, 'an older site, or the Node host');
+    assert.equal(siteTakesEventSocket({ __OPEN_HANDOFF_BOOT__: { cloud: { eventSocket: true } } }), true);
+    assert.equal(siteTakesEventSocket({ __OPEN_HANDOFF_HOME__: { cloud: { eventSocket: true } } }), true);
   });
 
   it('the address says it, so pages of an older build share a stream of their own', () => {
-    const url = socketUrlOf('/api/open-artifacts.events');
-    assert.equal(url, '/api/open-artifacts.events?socket=1');
-    assert.equal(streamUrlOf(url), '/api/open-artifacts.events');
-    assert.equal(streamUrlOf('/api/open-artifacts.events'), null);
+    const url = socketUrlOf('/api/open-handoff.events');
+    assert.equal(url, '/api/open-handoff.events?socket=1');
+    assert.equal(streamUrlOf(url), '/api/open-handoff.events');
+    assert.equal(streamUrlOf('/api/open-handoff.events'), null);
     assert.equal(streamUrlOf(socketUrlOf('/x?a=1')), '/x?a=1');
     const asked: string[] = [];
     const locks = { request: async (name: string) => void asked.push(name) };
     const env = { locks, openChannel: () => ({ onmessage: null, postMessage() {}, close() {} }), openSource: () => ({ onmessage: null, close() {} }) };
     createSharedStream(url, env).listen(() => {});
-    createSharedStream('/api/open-artifacts.events', env).listen(() => {});
+    createSharedStream('/api/open-handoff.events', env).listen(() => {});
     assert.notEqual(asked[0], asked[1]);
   });
 });

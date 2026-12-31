@@ -14,7 +14,7 @@ import {
   type Parameters,
   type QuerySource,
   type UnknownRecord,
-} from '@openartifactsai/data-core';
+} from '@openhandoff/data-core';
 import { maybeDataEngine } from '../data/engine.ts';
 import { isJointEditing, patchSharedSource, sharedSourceContent } from '../drafts/shared-flow.ts';
 import { createMcpToolClient } from '../data/mcp.ts';

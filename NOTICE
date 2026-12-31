@@ -4,6 +4,9 @@ Copyright 2026 openartifactsai
 This product is licensed under the Apache License, Version 2.0 (see LICENSE).
 It was formerly published as baoyu-design.
 
+Open Handoff is a fork of Open Artifacts (https://github.com/openartifactsai/open-artifacts),
+modified by ianmaciel7 from 2026. Changes are recorded in this repository's Git history.
+
 Motion includes modified YAMNet parameters from Google, copyright The TensorFlow Authors.
 https://github.com/tensorflow/models/tree/master/research/audioset/yamnet
 https://storage.googleapis.com/audioset/yamnet.h5

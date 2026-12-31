@@ -1,7 +1,7 @@
 /** Fonts that travel with copied slides and elements, taken on by the deck in the same undo step as the paste. */
 
-import type { DeckFace, DeckIndex, Slide, SlideNode } from '@openartifactsai/slides-core';
-import { toast } from '@openartifactsai/ui';
+import type { DeckFace, DeckIndex, Slide, SlideNode } from '@openhandoff/slides-core';
+import { toast } from '@openhandoff/ui';
 import { facesLeftOut } from '../lib/font-words.ts';
 import { familiesOf, nodeStacks, usedFamilies } from '../lib/font-use.ts';
 import { GOOGLE_FONTS } from '../lib/fonts.ts';

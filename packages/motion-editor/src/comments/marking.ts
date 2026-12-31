@@ -3,8 +3,8 @@
  * frame, what thing a box of marks is about, and which keys stay the page's in comment mode. Pure.
  */
 
-import { floorToFrame } from '@openartifactsai/motion-core';
-import type { AnnotationBox, AnnotationSpace, AnnotationTarget } from '@openartifactsai/editor-kit';
+import { floorToFrame } from '@openhandoff/motion-core';
+import type { AnnotationBox, AnnotationSpace, AnnotationTarget } from '@openhandoff/editor-kit';
 
 /** A thing on the picture with its box (film px). */
 export type Thing = AnnotationTarget & { bounds: [number, number, number, number] };

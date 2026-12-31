@@ -1,4 +1,4 @@
-// Open Artifacts' panel in Orca's right sidebar: the artifacts of the workspace in front, which of them have
+// Open Handoff' panel in Orca's right sidebar: the artifacts of the workspace in front, which of them have
 // messages waiting for an agent, and buttons to open a page in Orca or in the system browser.
 // No build step: Orca strips the types and compiles the JSX when the panel loads.
 import {
@@ -29,7 +29,7 @@ type Status = {
   connected: string[];
   sessions: number;
   waiting: number;
-  /** The Open Artifacts that runs is too old to start the turns of agents in Orca. */
+  /** The Open Handoff that runs is too old to start the turns of agents in Orca. */
   outdated: boolean;
 };
 
@@ -53,7 +53,7 @@ type Listing = {
   daemon: boolean;
   /** `path` is null for a workspace on a paired Orca server: Orca does not list it on this computer. */
   workspace: { id: string; name: string | null; path: string | null } | null;
-  /** The workspace runs on another computer: its agents use the Open Artifacts there, and nothing is listed. */
+  /** The workspace runs on another computer: its agents use the Open Handoff there, and nothing is listed. */
   remote?: Remote | null;
   artifacts: Artifact[];
   error?: string;
@@ -76,11 +76,11 @@ const NOT_ASKED: Record<string, string> = {
   unknown: 'it is no longer in Orca',
   unavailable: 'Orca’s command line was not found or did not answer',
   refused: 'Orca did not take the message',
-  'no-daemon': 'Open Artifacts is not running',
+  'no-daemon': 'Open Handoff is not running',
 };
 
 /** The README section on remote workspaces. */
-const REMOTE_GUIDE = 'https://github.com/openartifactsai/open-artifacts/blob/main/plugins/orca/README.md#remote-orca-servers-ssh-and-wsl';
+const REMOTE_GUIDE = 'https://github.com/ianmaciel7/open-handoff/blob/main/plugins/orca/README.md#remote-orca-servers-ssh-and-wsl';
 
 const status = atom<Status | null>(null);
 const listing = atom<Listing | null>(null);
@@ -132,7 +132,7 @@ const start = () =>
   run('start', async () => {
     const next = (await plugin.request('oa.start', {}, { timeoutMs: 60_000 })) as Status;
     set(status, next);
-    if (!next.daemon) set(note, { tone: 'danger', text: next.error ?? 'The Open Artifacts runtime did not start.' });
+    if (!next.daemon) set(note, { tone: 'danger', text: next.error ?? 'The Open Handoff runtime did not start.' });
     await load();
   });
 
@@ -190,9 +190,9 @@ function NoDaemon() {
   const current = read(status);
   const starting = read(busy) === 'start';
   return (
-    <EmptyState icon="layers" title="Open Artifacts is not running" description={current?.error ? `It could not start: ${current.error}` : 'Start it to see this workspace’s artifacts.'}>
+    <EmptyState icon="layers" title="Open Handoff is not running" description={current?.error ? `It could not start: ${current.error}` : 'Start it to see this workspace’s artifacts.'}>
       <Button variant="solid" tone="accent" disabled={starting} onPress={() => void start()}>
-        {starting ? 'Starting…' : 'Start Open Artifacts'}
+        {starting ? 'Starting…' : 'Start Open Handoff'}
       </Button>
     </EmptyState>
   );
@@ -202,8 +202,8 @@ function Install() {
   return (
     <Callout tone="neutral" title="Not installed?">
       <Stack gap="xs">
-        <Text size="sm">The panel needs the Open Artifacts command line. Install it, then start it here:</Text>
-        <Code block>npm i -g @openartifactsai/cli</Code>
+        <Text size="sm">The panel needs the Open Handoff command line. Install it, then start it here:</Text>
+        <Code block>npm i -g @openhandoff/cli</Code>
       </Stack>
     </Callout>
   );
@@ -214,9 +214,9 @@ function Elsewhere({ remote, name }: { remote: Remote; name: string | null }) {
     <Callout tone="neutral" icon="info" title="This workspace runs on another computer">
       <Stack gap="sm">
         <Text size="sm">
-          {`${name ?? 'This workspace'} ${ELSEWHERE[remote.kind] ?? ELSEWHERE.runtime}. Its agents use the Open Artifacts installed there, not this computer’s, so this panel cannot list its artifacts or wake its agents.`}
+          {`${name ?? 'This workspace'} ${ELSEWHERE[remote.kind] ?? ELSEWHERE.runtime}. Its agents use the Open Handoff installed there, not this computer’s, so this panel cannot list its artifacts or wake its agents.`}
         </Text>
-        {remote.kind === 'runtime' ? <Text size="sm">Once Open Artifacts is installed on the server, the pages its agents open still come up here, in Orca’s browser.</Text> : null}
+        {remote.kind === 'runtime' ? <Text size="sm">Once Open Handoff is installed on the server, the pages its agents open still come up here, in Orca’s browser.</Text> : null}
         <Row>
           <Button size="sm" variant="outline" icon="open-external" onPress={openGuide}>
             How to set it up
@@ -255,14 +255,14 @@ export default function Panel() {
   const current = read(status);
   const list = read(listing);
   const shown = read(note);
-  if (!current && !list) return <Spinner label="Loading Open Artifacts" />;
+  if (!current && !list) return <Spinner label="Loading Open Handoff" />;
   return (
     <Stack gap="md">
       <Header />
       {shown ? <Text tone={shown.tone === 'danger' ? 'danger' : undefined} muted={shown.tone !== 'danger'} size="sm">{shown.text}</Text> : null}
       {current?.outdated && !list?.remote ? (
-        <Callout tone="warning" icon="info" title="Open Artifacts needs an update">
-          <Text size="sm">The Open Artifacts that runs on this computer is too old to wake idle agents in Orca. Update your agents’ Open Artifacts plugins, or run open-artifacts runtime update. Until then an agent gets your comments with its next turn.</Text>
+        <Callout tone="warning" icon="info" title="Open Handoff needs an update">
+          <Text size="sm">The Open Handoff that runs on this computer is too old to wake idle agents in Orca. Update your agents’ Open Handoff plugins, or run open-handoff runtime update. Until then an agent gets your comments with its next turn.</Text>
         </Callout>
       ) : null}
       {list?.remote ? (

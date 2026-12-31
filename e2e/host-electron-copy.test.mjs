@@ -1,4 +1,4 @@
-// End-to-end test of publishing from a daemon that Electron's Node runs, as Open Artifacts Desktop and other apps built
+// End-to-end test of publishing from a daemon that Electron's Node runs, as Open Handoff Desktop and other apps built
 // on Electron run it (ELECTRON_RUN_AS_NODE=1): what it publishes keeps its local copy (issue #230).
 //
 // Electron's Node makes Buffers of at most 2^35 - 1 bytes (V8's sandbox), Node of 2^53 - 1, and zlib refuses a

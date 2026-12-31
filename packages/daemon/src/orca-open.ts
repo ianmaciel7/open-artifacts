@@ -1,6 +1,6 @@
 /**
  * Showing an agent's page in Orca, when this computer's browser cannot (no screen, as on a server) or the person said
- * so (`OPEN_ARTIFACTS_BROWSER=orca`).
+ * so (`OPEN_HANDOFF_BROWSER=orca`).
  *
  * The case it is for: Orca's Remote Orca Server. `orca-ide serve` runs on a machine without a screen, and its
  * workspaces, terminals and agents run there; the Orca desktop on the person's computer is a client paired with it.
@@ -16,15 +16,15 @@
 
 import { statSync } from 'node:fs';
 import { isAbsolute } from 'node:path';
-import { browserOff } from '@openartifactsai/protocol';
+import { browserOff } from '@openhandoff/protocol';
 import { ORCA_CONTEXT_ENV, envelopeOf, orcaProgram, orcaRunner, saidBy, unknownFlag, type HostRun, type HostRunResult } from './orca-cli.ts';
 
 export { ORCA_CONTEXT_ENV };
 
-/** What `$OPEN_ARTIFACTS_BROWSER` says about opening pages by itself: never, in Orca only, or in the browser. */
+/** What `$OPEN_HANDOFF_BROWSER` says about opening pages by itself: never, in Orca only, or in the browser. */
 export function automaticOpening(env: NodeJS.ProcessEnv = process.env): 'off' | 'orca' | 'browser' {
   if (browserOff(env)) return 'off';
-  return /^orca$/i.test((env.OPEN_ARTIFACTS_BROWSER ?? '').trim()) ? 'orca' : 'browser';
+  return /^orca$/i.test((env.OPEN_HANDOFF_BROWSER ?? '').trim()) ? 'orca' : 'browser';
 }
 
 /** {@link openPageInOrca}'s options. */
@@ -33,7 +33,7 @@ export interface OrcaOpenOptions {
   program?: string | null;
   run?: HostRun;
   /**
-   * Where `OPEN_ARTIFACTS_BROWSER` and `OPEN_ARTIFACTS_ORCA` are read, and the environment the command line runs with,
+   * Where `OPEN_HANDOFF_BROWSER` and `OPEN_HANDOFF_ORCA` are read, and the environment the command line runs with,
    * less {@link ORCA_CONTEXT_ENV} (default: this process's).
    */
   env?: NodeJS.ProcessEnv;

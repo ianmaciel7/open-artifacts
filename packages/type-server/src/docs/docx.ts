@@ -60,7 +60,7 @@ import {
   spanOf,
   standaloneSvg,
   walk,
-} from '@openartifactsai/docs-core';
+} from '@openhandoff/docs-core';
 import { writeZip } from '../archive.ts';
 import { type CodePicture, codePictures, type CodePictures, codeToDraw, type ToPicture } from './draw.ts';
 import { codeText, picturePageHtml } from './print.ts';
@@ -841,7 +841,7 @@ export async function renderDocx(source: ExportSource, allowBrowser = true): Pro
       'docProps/core.xml',
       `${XML}<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>${escapeXml(source.title)}</dc:title><cp:revision>${source.rev}</cp:revision></cp:coreProperties>`,
     ],
-    ['docProps/app.xml', `${XML}<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>Open Artifacts Docs</Application></Properties>`],
+    ['docProps/app.xml', `${XML}<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>Open Handoff Docs</Application></Properties>`],
     ['word/document.xml', `${XML}<w:document xmlns:w="${W}" xmlns:r="${R}" xmlns:wp="${WP}"><w:body>${body}${section}</w:body></w:document>`],
     ['word/_rels/document.xml.rels', writer.relationships()],
     ['word/styles.xml', stylesXml(source)],
@@ -856,7 +856,7 @@ export async function renderDocx(source: ExportSource, allowBrowser = true): Pro
     ...writer.media().map(image => ({ name: `word/${image.path}`, data: image.bytes })),
   ];
   // The zip writer reads each part from a file.
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'open-artifacts-docs-docx-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'open-handoff-docs-docx-'));
   try {
     const entries = files.map((part, index) => {
       const file = path.join(dir, String(index));

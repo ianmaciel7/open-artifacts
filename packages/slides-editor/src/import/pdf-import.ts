@@ -15,7 +15,7 @@ import {
   tidyAlt,
   type ImageNode,
   type Slide,
-} from '@openartifactsai/slides-core';
+} from '@openhandoff/slides-core';
 import { DeckImportError, type PageNames, type ImportedAsset, type ImportedDeck, type ImportSummaryNote } from './import-model.ts';
 
 const MAX_PDF_PAGES = LIMITS.slides;

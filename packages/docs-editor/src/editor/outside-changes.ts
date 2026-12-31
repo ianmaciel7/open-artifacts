@@ -6,7 +6,7 @@
  * fighting it and lets its changes through.
  */
 import type { Mark, Node as PMNode } from 'prosemirror-model';
-import { uiText, uiFormat } from '@openartifactsai/ui/language';
+import { uiText, uiFormat } from '@openhandoff/ui/language';
 
 /** What one read off the page changed, against the document before it. */
 export interface ReadShape {

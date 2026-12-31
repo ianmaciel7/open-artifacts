@@ -2,7 +2,7 @@
  * Hierarchical heading numbering: headings marked with `attrs.numbered === 1` receive automatic section numbers
  * (`1.`, `1.1`, `1.2`, `2.`) via ProseMirror node decorations (`data-heading-no` + `--heading-no`).
  */
-import { headingLabels } from '@openartifactsai/docs-core';
+import { headingLabels } from '@openhandoff/docs-core';
 import type { Node as PMNode } from 'prosemirror-model';
 import { Plugin, PluginKey } from 'prosemirror-state';
 import { Decoration, DecorationSet } from 'prosemirror-view';

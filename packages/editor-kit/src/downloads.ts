@@ -4,7 +4,7 @@
  * editor's exports and file downloads end here. No DOM until called.
  */
 
-import type { DownloadsCapability } from '@openartifactsai/runtime';
+import type { DownloadsCapability } from '@openhandoff/runtime';
 
 /** How long a browser download's object URL stays valid by default: time for the browser to start reading it. */
 export const OBJECT_URL_KEEP_MS = 60_000;

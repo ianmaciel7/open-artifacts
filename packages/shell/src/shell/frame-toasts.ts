@@ -2,7 +2,7 @@
  * The Shell's toasts over the page: in the page's column of notices when the page says where (`toastPlace` in its
  * report, laid out by `lib/toast-place.ts`), so they cover neither its notices nor its controls; in the Shell's corner
  * otherwise, and while the page is hidden (still loading, or under a dialog of the Shell's). A toast under the pointer stays where it is until the pointer leaves it. The column is placed
- * with `--toast-top`, `--toast-end`, `--toast-width` and `--toast-room` on it (`Toaster` in `@openartifactsai/ui`).
+ * with `--toast-top`, `--toast-end`, `--toast-width` and `--toast-room` on it (`Toaster` in `@openhandoff/ui`).
  */
 
 import { toastColumn, type ToastColumn } from '../lib/toast-place.ts';

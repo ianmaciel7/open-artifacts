@@ -11,7 +11,7 @@
  * Read when the home page is shown and whenever the library says its types changed. A page that cannot read it (an older
  * daemon, a site's page) shows nothing.
  */
-import { withdrawnReason, type WithdrawnNotice } from '@openartifactsai/protocol';
+import { withdrawnReason, type WithdrawnNotice } from '@openhandoff/protocol';
 import { useEffect, useState } from 'react';
 import { usePageEnv } from '../env.tsx';
 import { errorText } from '../settings/shared.tsx';
@@ -85,7 +85,7 @@ function Notice({ notice, lang, onDismiss }: { notice: WithdrawnNotice; lang: st
         </div>
         <div className="oau-actions">
           {notice.newer && (
-            <Action primary onClick={() => openGallery(`${notice.slug}@open-artifacts`)}>
+            <Action primary onClick={() => openGallery(`${notice.slug}@open-handoff`)}>
               {t('withdrawn.see')}
             </Action>
           )}

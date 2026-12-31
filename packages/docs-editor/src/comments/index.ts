@@ -3,9 +3,9 @@
  * reactions, @mentions (the agent's takes the thread to it), links to a thread, and their keys and toolbar buttons; and
  * in comment mode, marks drawn over the page that go with a comment (marks.ts, MarksLayer.tsx).
  */
-import { watchAgentStatus } from '@openartifactsai/editor-kit';
-import type { Peer } from '@openartifactsai/runtime';
-import { uiText } from '@openartifactsai/ui/language';
+import { watchAgentStatus } from '@openhandoff/editor-kit';
+import type { Peer } from '@openhandoff/runtime';
+import { uiText } from '@openhandoff/ui/language';
 import { MessageSquarePlus, SmilePlus } from 'lucide-react';
 import { provideAction } from '../app/actions.ts';
 import { provideSelectionAction } from '../app/selection-actions.ts';

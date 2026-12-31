@@ -34,12 +34,12 @@ function computer(versions: Record<string, string>, more: FindNodeOptions = {}) 
 }
 
 describe('findNode', () => {
-  it('takes OPEN_ARTIFACTS_NODE first, when it is new enough', () => {
+  it('takes OPEN_HANDOFF_NODE first, when it is new enough', () => {
     const named = join('/opt', 'node24', 'bin', 'node');
     const onPath = join('/usr', 'local', 'bin', 'node');
-    const { options } = computer({ [named]: 'v24.1.0', [onPath]: 'v22.20.0' }, { env: { OPEN_ARTIFACTS_NODE: named, PATH: join('/usr', 'local', 'bin') } });
+    const { options } = computer({ [named]: 'v24.1.0', [onPath]: 'v22.20.0' }, { env: { OPEN_HANDOFF_NODE: named, PATH: join('/usr', 'local', 'bin') } });
     assert.equal(findNode(options), named);
-    const old = computer({ [named]: 'v20.11.0', [onPath]: 'v22.20.0' }, { env: { OPEN_ARTIFACTS_NODE: named, PATH: join('/usr', 'local', 'bin') } });
+    const old = computer({ [named]: 'v20.11.0', [onPath]: 'v22.20.0' }, { env: { OPEN_HANDOFF_NODE: named, PATH: join('/usr', 'local', 'bin') } });
     assert.equal(findNode(old.options), onPath);
   });
 
@@ -105,9 +105,9 @@ describe('spawnDaemon', () => {
     const dir = mkdtempSync(join(tmpdir(), 'oa-oc-spawn-'));
     cleanup.push(() => rmSync(dir, { recursive: true, force: true }));
     const bin = join(dir, 'entry.mjs');
-    writeFileSync(bin, 'console.log(JSON.stringify({ args: process.argv.slice(2), home: process.env.OPEN_ARTIFACTS_HOME }));\n');
+    writeFileSync(bin, 'console.log(JSON.stringify({ args: process.argv.slice(2), home: process.env.OPEN_HANDOFF_HOME }));\n');
     const logFile = join(dir, 'logs', 'daemon.out');
-    const child = spawnDaemon({ bin, args: ['daemon', 'run'], env: { ...process.env, OPEN_ARTIFACTS_HOME: dir }, logFile }, process.execPath);
+    const child = spawnDaemon({ bin, args: ['daemon', 'run'], env: { ...process.env, OPEN_HANDOFF_HOME: dir }, logFile }, process.execPath);
     // The daemon is let go of (`unref`); the test waits for this one.
     child.ref();
     await new Promise((done) => child.once('exit', done));
@@ -117,6 +117,6 @@ describe('spawnDaemon', () => {
 
   it('says how to fix it when there is no Node.js', () => {
     assert.throws(() => spawnDaemon({ bin: 'x', args: [], env: {}, logFile: join(tmpdir(), 'none.log') }, null), (error: Error) => error.message === NO_NODE_MESSAGE);
-    assert.match(NO_NODE_MESSAGE, /OPEN_ARTIFACTS_NODE/);
+    assert.match(NO_NODE_MESSAGE, /OPEN_HANDOFF_NODE/);
   });
 });

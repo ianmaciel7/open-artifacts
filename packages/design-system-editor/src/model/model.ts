@@ -22,7 +22,7 @@ import {
   type SystemIndex,
   type TileSize,
   type TokenNote,
-} from '@openartifactsai/design-system-core';
+} from '@openhandoff/design-system-core';
 import { findOwnPages, type OwnPageEntry } from '../own-pages/own-page-rules.ts';
 import { missingPreviewFiles } from '../preview/preview-files.ts';
 import { fileMap, useFiles, type FilesState } from '../sync/files.ts';

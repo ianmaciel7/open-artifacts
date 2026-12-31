@@ -2,19 +2,19 @@
 
 [中文](share-service.zh-CN.md)
 
-What sits under `open-artifacts share` and `open-artifacts account` ([Sharing an artifact to the web](../sharing.md)):
+What sits under `open-handoff share` and `open-handoff account` ([Sharing an artifact to the web](../sharing.md)):
 the daemon's routes a Shell or a command line drives, the events it sends, what it keeps, and the HTTP API of the share
-service it calls; and how a copy is made from a share's copy link (`Artifact import`, `open-artifacts import <copy
+service it calls; and how a copy is made from a share's copy link (`Artifact import`, `open-handoff import <copy
 link>`). The types are in `packages/protocol/src/share.ts`; the client is `packages/daemon/src/web-share*.ts` and, for
 copies, `packages/daemon/src/share-copy.ts`.
 
 ## The daemon's routes
 
-Each is `/api/open-artifacts.<name>` on the daemon (`WEB_SHARE_ROUTES`). They are the person's:
+Each is `/api/open-handoff.<name>` on the daemon (`WEB_SHARE_ROUTES`). They are the person's:
 
 - **Who may call:** the command line (the daemon token) and the daemon's own Shell and home page. A request from any
   other origin, an artifact's page included, is refused `403`.
-- Requests with `X-Open-Artifacts-Agent` need `agentAccess` set to `sharing` or `full` for `webshare.start`,
+- Requests with `X-Open-Handoff-Agent` need `agentAccess` set to `sharing` or `full` for `webshare.start`,
   `.update`, `.stop` and `.settings`. Account changes, including signing in and out, require `full`. Refused
   requests return `403 not_granted`. MCP does not call these routes.
 - **Turned off:** with sharing to the web turned off (`sharing.enabled` false, or the older `share.enabled` while that is
@@ -144,7 +144,7 @@ with nothing to say has no such file, and a file of that name in the artifact's 
   every file of its `artifact-type/` (no dot file, no link) are listed at those paths, and an artifact's own file at
   one of them (in any case) is left out. `_artifact.json` has `type: "page"`, `release: null`, the `capabilities` the
   type's page declares, and `flattenedFrom`: `{ type, uid, source, release, network? }` (the type's id, uid, where it
-  was installed from as `typeSource` says it, version, and its `openArtifacts.network` sites). The limits count the
+  was installed from as `typeSource` says it, version, and its `openHandoff.network` sites). The limits count the
   type's files. A share made this way keeps going this way (`ArtifactWebShare.flattened`); with the type gone or a
   different one under its id, an update is refused `409 type_missing`.
 - **The template it was made with.** `template: { slug, uid, version, source }` (`ArtifactTemplateRef`), unless the
@@ -191,14 +191,14 @@ levels), `not_found` or `conflict` with `share`.
 
 ## The copy link
 
-A share whose owner allows copies has a copy link, `<share page>/copy` (`https://openartifacts.net/a/<id>/copy`, `<id>`
+A share whose owner allows copies has a copy link, `<share page>/copy` (`https://artifacts.example.com/a/<id>/copy`, `<id>`
 being 20 characters of `[a-z0-9]`). The share page's **Make a copy** gives it in a prompt to paste into an agent app
-with Open Artifacts. Opened without Open Artifacts, the link answers plain text that says what it is and how to make
-the copy; Open Artifacts reads `<share page>/copy.json` instead:
+with Open Handoff. Opened without Open Handoff, the link answers plain text that says what it is and how to make
+the copy; Open Handoff reads `<share page>/copy.json` instead:
 
 ```json
 { "share": "<id>", "url": "<share page>", "title": "…", "type": "slides", "updated_at": "…",
-  "content": "https://<content id>.openartifacts.net", "manifest": "https://<content id>.openartifacts.net/_share/manifest.json" }
+  "content": "https://<content id>.artifacts.example.com", "manifest": "https://<content id>.artifacts.example.com/_share/manifest.json" }
 ```
 
 or a failure: `not_found` (`404`: no such share, or one not live), `removed` (`410`: taken down by the service),
@@ -235,7 +235,7 @@ Two ways in:
 | Way | Request | Answer |
 | --- | --- | --- |
 | `Artifact {action: "import", source, folder?, location?, open?}` | A tool call (kind `write`; needs `create`). `open: "now"` (the default) shows the copy in the caller's app; `"never"` leaves it closed. | Like a create's: `url`, `root`, `view_url`, `title`, `type`, `files`, `bytes`, `copied_from` (the share page), `open` when it was shown, `note`, `next`, `notes` when there is something to say. The session owns the copy. |
-| `artifacts.import` | `POST` JSON `{ url, folder? }` (`open-artifacts import <copy link> [--folder <dir>]`); refused from a page's origin, as an archive import is. | `201` with the artifact's view, `files`, `bytes`, `copied_from`, and `notes` when there is something to say. |
+| `artifacts.import` | `POST` JSON `{ url, folder? }` (`open-handoff import <copy link> [--folder <dir>]`); refused from a page's origin, as an archive import is. | `201` with the artifact's view, `files`, `bytes`, `copied_from`, and `notes` when there is something to say. |
 
 A site's hosted MCP answers `Artifact import` with `unsupported`: a copy is made on the computer of the person who
 wants it.

@@ -5,7 +5,7 @@
  * state, the AI mark, History) are "allowed" here and still hide themselves. Pure, for `node --test`.
  */
 
-import type { ShareCloudView, ShellBoot } from '@openartifactsai/protocol';
+import type { ShareCloudView, ShellBoot } from '@openhandoff/protocol';
 import { mayAsk, mayComment, roleOf } from '../lib/cloud.ts';
 import { snapshotOf } from './snapshot.ts';
 

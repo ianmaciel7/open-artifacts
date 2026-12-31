@@ -4,11 +4,11 @@
   "agentName": "Kimi",
   "level": "L2",
   "entry": "mcp",
-  "plugin": "open-artifacts",
+  "plugin": "open-handoff",
   "mcp": {
     "command": "node",
     "args": [
-      "./scripts/open-artifacts.mjs",
+      "./scripts/open-handoff.mjs",
       "mcp",
       "--harness",
       "kimi"
@@ -24,7 +24,7 @@
     "tools": "mcp",
     "commands": {
       "names": [
-        "open-artifacts"
+        "open-handoff"
       ]
     }
   },

@@ -9,7 +9,7 @@ import { randomBytes } from 'node:crypto';
 import { createReadStream, createWriteStream, existsSync, statSync, unlinkSync } from 'node:fs';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { join } from 'node:path';
-import { MEDIA_FILE_NAME, MEDIA_FILES_PATH, MEDIA_MAX_IMAGES, MEDIA_MAX_LINES, MEDIA_PUT_MAX_BYTES } from '@openartifactsai/protocol';
+import { MEDIA_FILE_NAME, MEDIA_FILES_PATH, MEDIA_MAX_IMAGES, MEDIA_MAX_LINES, MEDIA_PUT_MAX_BYTES } from '@openhandoff/protocol';
 
 interface Link {
   dir: string;

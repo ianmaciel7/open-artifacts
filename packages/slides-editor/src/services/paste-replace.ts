@@ -4,9 +4,9 @@
  * here, the next paste does it.
  */
 
-import { announce, MOD } from '@openartifactsai/editor-kit';
-import { nodeAt, pathKey, type DeckFace, type NodePath, type Rect, type Slide, type SlideNode } from '@openartifactsai/slides-core';
-import { toast } from '@openartifactsai/ui';
+import { announce, MOD } from '@openhandoff/editor-kit';
+import { nodeAt, pathKey, type DeckFace, type NodePath, type Rect, type Slide, type SlideNode } from '@openhandoff/slides-core';
+import { toast } from '@openhandoff/ui';
 import { useStageGesture } from '../components/stage/store.ts';
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { allLocked, LOCKED_REFUSAL } from '../lib/locks.ts';

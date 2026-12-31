@@ -43,7 +43,7 @@
  * Over http the session cookie drops its `__Host-` prefix and `Secure` flag, which browsers only keep over https.
  */
 
-import { FOLDER_ID, isHttpsOrigin, isPrivateNetworkHostName, PRIVATE_NETWORK_HTTP_RULE, TYPES_PUBLISH_POLICIES, type TypesPublishPolicy } from '@openartifactsai/protocol';
+import { FOLDER_ID, isHttpsOrigin, isPrivateNetworkHostName, PRIVATE_NETWORK_HTTP_RULE, TYPES_PUBLISH_POLICIES, type TypesPublishPolicy } from '@openhandoff/protocol';
 import { PAGE_TOKEN_TTL_SECONDS } from './page-token.ts';
 import type { AccountLinking, AuthConfig, HostConfig, SharePeopleKind, ShareRole, SignupPolicy, SiteMediaSetting, SiteSampleSetting } from './types.ts';
 import { OIDC_PROVIDER_ID, parseGroupSubject } from './auth/groups.ts';

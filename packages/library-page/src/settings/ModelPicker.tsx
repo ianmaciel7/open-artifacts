@@ -3,7 +3,7 @@
  * "default" row, and "Use “typed”" for a model the list does not have yet. Arrow keys move, Enter picks, Escape
  * closes; either gives the keyboard back to the field. The logic is `pickerRows` (logic/model-picker.ts).
  */
-import type { ModelCatalogEntry } from '@openartifactsai/protocol';
+import type { ModelCatalogEntry } from '@openhandoff/protocol';
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { Icon, ICON } from '../look.tsx';
 import { pickerRows, type PickerRow } from './logic/model-picker.ts';

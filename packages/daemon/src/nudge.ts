@@ -18,8 +18,7 @@ import { execFile } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { delimiter, isAbsolute, join } from 'node:path';
-import type { HarnessNudge, SessionRef } from '@openartifactsai/protocol';
-import { withLegacyEnv } from '@openartifactsai/harness-kit/legacy';
+import type { HarnessNudge, SessionRef } from '@openhandoff/protocol';
 import { nudgeOf } from './harness-profiles.ts';
 
 /** How long a nudge command may run, ms. */
@@ -67,11 +66,11 @@ const defaultAlive = (pid: number): boolean => {
 
 /**
  * The home folder `~/` stands for in a profile's `nudge` and `start`, where agent apps keep their programs and the
- * files they write while they run: `$OPEN_ARTIFACTS_APP_HOME`, else the person's. Tests set the variable, so a daemon
+ * files they write while they run: `$OPEN_HANDOFF_APP_HOME`, else the person's. Tests set the variable, so a daemon
  * under test never finds, wakes or starts a session of an app that runs on the computer the tests run on.
  */
 export function appHome(): string {
-  return process.env.OPEN_ARTIFACTS_APP_HOME || homedir();
+  return process.env.OPEN_HANDOFF_APP_HOME || homedir();
 }
 
 /** `~/…` in the home folder. */
@@ -232,7 +231,7 @@ export function commandEnvs(
   alive: (pid: number) => boolean = defaultAlive,
 ): { envs: NodeJS.ProcessEnv[] } | { missing: string } {
   // Our variables under their names from before 0.23 too: the app may run an older plugin or hook of ours.
-  const base: NodeJS.ProcessEnv = withLegacyEnv(process.env);
+  const base: NodeJS.ProcessEnv = { ...process.env };
   if (!spec.env) return { envs: [base] };
   const needs = [...new Set(Object.values(spec.env).flatMap((value) => [...String(value).matchAll(/\$\{file\.([A-Za-z0-9_]+)\}/g)].map((m) => m[1]!)))];
   const candidates = spec.envFile ? liveEnvFiles(spec.envFile, needs, home, alive) : needs.length ? [] : [{}];
@@ -270,7 +269,7 @@ export function fillArg(arg: string, values: { session: string; text: string }):
 
 /** The message a nudge starts the turn with; the hook, or the next tool call, adds the waiting messages themselves. */
 export function nudgeText(artifact: string): string {
-  return `Open Artifacts: the person sent comments or requests from ${artifact}. They come with this message or your next Open Artifacts tool call; handle them (ArtifactComments {action: "read", url: "${artifact}"} shows them too).`;
+  return `Open Handoff: the person sent comments or requests from ${artifact}. They come with this message or your next Open Handoff tool call; handle them (ArtifactComments {action: "read", url: "${artifact}"} shows them too).`;
 }
 
 /** A session id a nudge passes on: no control characters, and never one an argument parser could take for an option. */

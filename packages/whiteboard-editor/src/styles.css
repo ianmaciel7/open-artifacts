@@ -1,5 +1,5 @@
-@import "@openartifactsai/ui/styles.css";
-@import "@openartifactsai/editor-kit/styles.css";
+@import "@openhandoff/ui/styles.css";
+@import "@openhandoff/editor-kit/styles.css";
 /* Area sheets: element views, selection and tools, collaboration. */
 @import "./elements/elements.css";
 @import "./selection/selection.css";
@@ -23,7 +23,7 @@
   --color-chrome-field: var(--wbc-field);
   --color-chrome-ring: var(--wbc-field-ring);
   --color-chrome-accent: #257de0;
-  /* Focus ring of the shared chrome controls (`@openartifactsai/editor-kit`). */
+  /* Focus ring of the shared chrome controls (`@openhandoff/editor-kit`). */
   --color-chrome-focus: var(--color-chrome-accent);
   --color-tip: var(--wbc-tip);
   --color-tip-fg: var(--wbc-tip-fg);

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { playSeconds } from '@openartifactsai/motion-core';
+import { playSeconds } from '@openhandoff/motion-core';
 import {
   EXPORT_AUDIO_BITRATE,
   chooseVideoBitrate,

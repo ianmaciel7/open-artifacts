@@ -1,5 +1,5 @@
-# Publishes the npm packages (scripts/build-npm.mjs, scripts/publish-npm.mjs): the @openartifactsai/* libraries,
-# @openartifactsai/cli, dsh-open-artifacts, pi-open-artifacts, omp-open-artifacts and opencode-open-artifacts. Each version
+# Publishes the npm packages (scripts/build-npm.mjs, scripts/publish-npm.mjs): the @openhandoff/* libraries,
+# @openhandoff/cli, dsh-open-handoff, pi-open-handoff, omp-open-handoff and opencode-open-handoff. Each version
 # npm already has is skipped, so bump the versions you want released, then push a tag (v0.2.0) or run the workflow by
 # hand.
 #
@@ -11,12 +11,12 @@
 # installs it from, and the skill to the skills repository.
 #
 # npm signs in by trusted publishing (OIDC): each package names this repository and this file as its trusted
-# publisher on npmjs.com (`npm trust github <package> --file publish-npm.yml --repo openartifactsai/open-artifacts --allow-publish`).
+# publisher on npmjs.com (`npm trust github <package> --file publish-npm.yml --repo ianmaciel7/open-handoff --allow-publish`).
 # No npm token is stored here, and npm adds provenance. A new package is claimed once from a computer first:
 # `node scripts/publish-npm.mjs --claim` publishes the staged version of each package npm doesn't have (npm trusts
 # only a package it has, and refuses placeholder versions), then sets this workflow as its trusted publisher.
 #
-# The names before the rename (Open Artifact: @open-artifact/*, dsh-/pi-/omp-open-artifact) are not published here.
+# The names before the rename (Open Handoff: @open-handoff/*, dsh-/pi-/omp-open-handoff) are not published here.
 # Their trusted publisher was the old repository's workflow, and `npm deprecate` takes a signed-in maintainer, so the
 # one bridge release (0.23.0) and the deprecations are steps for a computer, after this workflow published the new
 # names: `node scripts/build-npm.mjs --legacy`, `node scripts/publish-npm.mjs --legacy`, then
@@ -86,7 +86,7 @@ jobs:
       - name: Pack the release candidate
         id: candidate
         run: |
-          tar -cf - dist/npm dist/plugins dist/plugin-zips skills/open-artifacts | zstd -T0 -6 --long=31 -o "$RUNNER_TEMP/release-candidate.tar.zst"
+          tar -cf - dist/npm dist/plugins dist/plugin-zips skills/open-handoff | zstd -T0 -6 --long=31 -o "$RUNNER_TEMP/release-candidate.tar.zst"
           echo "sha256=$(sha256sum "$RUNNER_TEMP/release-candidate.tar.zst" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
 
       - name: Upload the release candidate
@@ -155,7 +155,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           node scripts/changelog.mjs --notes "$GITHUB_REF_NAME" > "$RUNNER_TEMP/notes.md"
-          # After npm has the version: the Doubao Work and Grok Bot plugins run exactly that version of @openartifactsai/cli.
+          # After npm has the version: the Doubao Work and Grok Bot plugins run exactly that version of @openhandoff/cli.
           assets=("$RUNNER_TEMP/plugin-zips"/*.zip)
           if uploaded=$(gh release view "$GITHUB_REF_NAME" --json assets --jq '.assets[] | select(.state == "uploaded") | .name'); then
             for asset in "${assets[@]}"; do
@@ -203,7 +203,7 @@ jobs:
           ORCA_PLUGIN_REPO_TOKEN: ${{ secrets.ORCA_PLUGIN_REPO_TOKEN }}
         run: |
           if [[ -z "$ORCA_PLUGIN_DEPLOY_KEY" && -z "$ORCA_PLUGIN_REPO_TOKEN" ]]; then
-            echo "::notice::Neither ORCA_PLUGIN_DEPLOY_KEY nor ORCA_PLUGIN_REPO_TOKEN is set; skipping sync to openartifactsai/open-artifacts-orca."
+            echo "::notice::Neither ORCA_PLUGIN_DEPLOY_KEY nor ORCA_PLUGIN_REPO_TOKEN is set; skipping sync to ianmaciel7/open-handoff."
             exit 0
           fi
           node scripts/publish-orca-repo.mjs --version "$GITHUB_REF_NAME"
@@ -215,7 +215,7 @@ jobs:
           SKILLS_REPO_TOKEN: ${{ secrets.SKILLS_REPO_TOKEN }}
         run: |
           if [[ -z "$SKILLS_DEPLOY_KEY" && -z "$SKILLS_REPO_TOKEN" ]]; then
-            echo "::notice::Neither SKILLS_DEPLOY_KEY nor SKILLS_REPO_TOKEN is set; skipping sync to openartifactsai/open-artifacts-skills."
+            echo "::notice::Neither SKILLS_DEPLOY_KEY nor SKILLS_REPO_TOKEN is set; skipping sync to ianmaciel7/open-handoff."
             exit 0
           fi
           node scripts/publish-skills-repo.mjs --version "$GITHUB_REF_NAME"

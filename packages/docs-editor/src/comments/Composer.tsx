@@ -4,10 +4,10 @@
  * box shows an `@agent` tag in front of the text, which Backspace at the start takes off (and unchecks the box). An
  * `assignBox` takes that checkbox's place while it shows.
  */
-import { aroundName, ChromeButton, type SendTarget, Tip, useSendTarget } from '@openartifactsai/editor-kit/react';
-import { authorColors, COMMENT_TEXT_MAX, MOD } from '@openartifactsai/editor-kit';
-import { cn, isComposingKey } from '@openartifactsai/ui';
-import { uiFormat, uiText } from '@openartifactsai/ui/language';
+import { aroundName, ChromeButton, type SendTarget, Tip, useSendTarget } from '@openhandoff/editor-kit/react';
+import { authorColors, COMMENT_TEXT_MAX, MOD } from '@openhandoff/editor-kit';
+import { cn, isComposingKey } from '@openhandoff/ui';
+import { uiFormat, uiText } from '@openhandoff/ui/language';
 import { ArrowUp, Bot } from 'lucide-react';
 import { type KeyboardEvent, type ReactNode, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { focusBoxField } from '../editor/held-keys.ts';

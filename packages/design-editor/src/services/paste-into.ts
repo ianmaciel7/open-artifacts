@@ -4,9 +4,9 @@
  */
 
 import { uiFormat, uiText } from '../i18n/locale.ts';
-import { elementPath, elementSource, parseTemplate, elementChildren, styleMap, attributeValue, type HtmlElement, type TemplateModel } from '@openartifactsai/dc';
-import { isLockedObject, type Rect } from '@openartifactsai/design-core';
-import { toast } from '@openartifactsai/ui';
+import { elementPath, elementSource, parseTemplate, elementChildren, styleMap, attributeValue, type HtmlElement, type TemplateModel } from '@openhandoff/dc';
+import { isLockedObject, type Rect } from '@openhandoff/design-core';
+import { toast } from '@openhandoff/ui';
 import type { ClipboardPayload, ElementsPayload, MixedPayload, ObjectsPayload } from '../lib/clipboard-data.ts';
 import { noteHtml } from '../lib/note-html.ts';
 import { arrangeLayers, boundsOf, dropPoint, keptRatioMarkup, layerPatch, staysInPlace, styledMarkup, type Layer } from '../lib/paste-layers.ts';

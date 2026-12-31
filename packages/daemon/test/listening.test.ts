@@ -14,7 +14,7 @@ import { tempDir } from './helpers.ts';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
-import { readSse, type DaemonState, type SessionRef, type TypeApiPresence } from '@openartifactsai/protocol';
+import { readSse, type DaemonState, type SessionRef, type TypeApiPresence } from '@openhandoff/protocol';
 import { readDaemon } from '../src/client.ts';
 import { startDaemon, type Daemon } from '../src/daemon.ts';
 
@@ -32,7 +32,7 @@ const claude = (session: string): SessionRef => ({ harness: 'claude-code', sessi
 const owned = (ref: SessionRef): string => daemon.store.create({ root: join(workspace, `${ref.harness}-${ref.session}`), type: 'page', owner: ref, title: String(ref.session) }).id;
 
 async function call(name: string, body: unknown, signal?: AbortSignal): Promise<Response> {
-  return fetch(`${state.url}/api/open-artifacts.${name}`, {
+  return fetch(`${state.url}/api/open-handoff.${name}`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', authorization: `Bearer ${state.token}` },
     body: JSON.stringify(body),
@@ -46,7 +46,7 @@ const hook = async (event: string, ref: SessionRef, pids: number[] = []): Promis
 const typeAuth = () => ({ Authorization: `Bearer ${daemon.typeToken('page')}` });
 /** What the artifact's page is told of its agent. */
 const wakes = async (id: string): Promise<boolean | undefined> =>
-  ((await (await fetch(`${state.url}/api/open-artifacts.type.presence?id=${id}`, { headers: typeAuth() })).json()) as TypeApiPresence).wakesIdle;
+  ((await (await fetch(`${state.url}/api/open-handoff.type.presence?id=${id}`, { headers: typeAuth() })).json()) as TypeApiPresence).wakesIdle;
 
 async function until(check: () => Promise<boolean> | boolean, what: string): Promise<void> {
   for (let i = 0; i < 300; i++) {
@@ -59,7 +59,7 @@ async function until(check: () => Promise<boolean> | boolean, what: string): Pro
 /** The Library event stream as a session's monitor opens it. */
 async function monitor(query: Record<string, string>): Promise<() => void> {
   const abort = new AbortController();
-  const res = await fetch(`${state.url}/api/open-artifacts.events?${new URLSearchParams(query)}`, { headers: { authorization: `Bearer ${state.token}` }, signal: abort.signal });
+  const res = await fetch(`${state.url}/api/open-handoff.events?${new URLSearchParams(query)}`, { headers: { authorization: `Bearer ${state.token}` }, signal: abort.signal });
   assert.equal(res.status, 200);
   res.body!.pipeTo(new WritableStream()).catch(() => undefined);
   return () => abort.abort();
@@ -73,7 +73,7 @@ test('a session with nothing that listens is not woken, but one whose turn runs 
   const seen = () => daemon.artifactView(daemon.store.require(id)).owner?.wakesIdle;
   assert.equal(seen(), false);
   const shell = new AbortController();
-  const events = await fetch(`${state.url}/api/open-artifacts.events`, { signal: shell.signal });
+  const events = await fetch(`${state.url}/api/open-handoff.events`, { signal: shell.signal });
   const heard: string[] = [];
   const reading = (async () => {
     for await (const { data } of readSse(events.body!)) heard.push(data);
@@ -93,7 +93,7 @@ test('a session is woken while its background hook waits, and the open page hear
   const ref = claude('desk-1');
   const id = owned(ref);
   const page = new AbortController();
-  const events = await fetch(`${state.url}/api/open-artifacts.type.events?ids=${id}`, { headers: typeAuth(), signal: page.signal });
+  const events = await fetch(`${state.url}/api/open-handoff.type.events?ids=${id}`, { headers: typeAuth(), signal: page.signal });
   const said: Array<boolean | undefined> = [];
   const reading = (async () => {
     for await (const { event, data } of readSse(events.body!)) {

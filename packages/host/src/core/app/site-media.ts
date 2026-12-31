@@ -31,7 +31,7 @@ import {
   type SiteMediaInput,
   type SiteMediaMakeResponse,
   type SiteMediaWireFile,
-} from '@openartifactsai/protocol';
+} from '@openhandoff/protocol';
 import { httpError, json, readJson, type Router } from '../http.ts';
 import type { HostConfig, Principal } from '../types.ts';
 import type { AppCtx } from './services.ts';

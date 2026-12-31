@@ -1,6 +1,6 @@
 /**
  * Comment threads of a frame artifact, in the shared `comments.json` format
- * (version 1) the other Open Artifacts types write:
+ * (version 1) the other Open Handoff types write:
  * `{version: 1, next, threads: [{id: 'c_…', n, anchor, label, detail?, location, status, agent?, createdAt, updatedAt,
  * resolvedAt?, messages: [{id: 'm_…', author: {kind, name}, text, at, editedAt?, to?, reactions?, assignee?,
  * annotation?}]}]}`.
@@ -9,7 +9,7 @@
  * never reused. A file written before numbers numbers its threads in the order they were made, the same way on every
  * read, and keeps those numbers from its next write on.
  *
- * A message may carry an annotation (the marks a person drew, `@openartifactsai/protocol`'s `CommentAnnotation`). Its
+ * A message may carry an annotation (the marks a person drew, `@openhandoff/protocol`'s `CommentAnnotation`). Its
  * picture is not in `comments.json`: it is `_comments/<message id>/marked.png` (and `thumb.webp`), written through a
  * temp file when the message is saved and removed with the message or its thread. A link at `_comments` that leads out
  * of the artifact folder is refused, as a link at `comments.json` is.
@@ -40,7 +40,7 @@ import {
   type AgentAnnotation,
   type CommentAnnotation,
   type WakeThread,
-} from '@openartifactsai/protocol';
+} from '@openhandoff/protocol';
 import { randomBytes } from 'node:crypto';
 import { closeSync, existsSync, mkdirSync, openSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';

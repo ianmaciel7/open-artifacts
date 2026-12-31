@@ -7,10 +7,10 @@
  */
 
 import { useEffect, useRef, useState, type ReactElement } from 'react';
-import { Menu, MenuItem, MenuSeparator, onApplePlatform, isComposingKey } from '@openartifactsai/ui';
+import { Menu, MenuItem, MenuSeparator, onApplePlatform, isComposingKey } from '@openhandoff/ui';
 import { useLetterKeys } from '../keyboard/letter-keys.ts';
 import { laidNow, useLaidUi } from '../laid/state.ts';
-import { isLaidTake, laidVoiceOn } from '@openartifactsai/motion-core';
+import { isLaidTake, laidVoiceOn } from '@openhandoff/motion-core';
 import { takeCaptionsAction } from '../captions/TakeCaptions.tsx';
 import { setVoiceOn } from '../recording/VoiceViews.tsx';
 import { audioAction } from '../laid/sound.ts';

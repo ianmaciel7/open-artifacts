@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'node:test';
-import { compileSlide, nodeAt, nodeText, parseDeckIndex, replaceOnSlide, type DeckFace, type NodePath, type Slide } from '@openartifactsai/slides-core';
+import { compileSlide, nodeAt, nodeText, parseDeckIndex, replaceOnSlide, type DeckFace, type NodePath, type Slide } from '@openhandoff/slides-core';
 import { keptForFont } from '../src/lib/font-words.ts';
 import { replaceFont, placeAt } from '../src/lib/font-put.ts';
 import { missingAt, slideWithoutMissing, withoutMissing } from '../src/lib/missing-fonts.ts';

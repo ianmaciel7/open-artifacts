@@ -6,8 +6,8 @@
 
 import { ChevronDown } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { nodeAt } from '@openartifactsai/slides-core';
-import { cn, SearchSelect, toast, type SearchSelectLook, type SearchSelectOption } from '@openartifactsai/ui';
+import { nodeAt } from '@openhandoff/slides-core';
+import { cn, SearchSelect, toast, type SearchSelectLook, type SearchSelectOption } from '@openhandoff/ui';
 import { uiText } from '../i18n/locale.ts';
 import { currentOption, fontOptions, optionStack, previewStack, typedOption, type FontOption, type SystemFamilies } from '../lib/font-options.ts';
 import { usedFamilies } from '../lib/font-use.ts';

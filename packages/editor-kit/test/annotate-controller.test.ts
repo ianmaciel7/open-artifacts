@@ -5,7 +5,7 @@
 
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { AnnotationBox, AnnotationSpace, CommentAnnotation, CommentsCapability, CommentThread } from '@openartifactsai/runtime';
+import type { AnnotationBox, AnnotationSpace, CommentAnnotation, CommentsCapability, CommentThread } from '@openhandoff/runtime';
 import { createCollab, createComments, type AnnotateSurface, type CommentsAdapter } from '../src/index.ts';
 
 const SPACE: AnnotationSpace = { kind: 'slide', unit: 'px', width: 1000, height: 500, at: { slide: 's1' } };

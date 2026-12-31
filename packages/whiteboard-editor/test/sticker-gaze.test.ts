@@ -5,7 +5,7 @@
 
 import assert from 'node:assert/strict';
 import { after, before, beforeEach, describe, it } from 'node:test';
-import { STICKER_EMOJI } from '@openartifactsai/whiteboard-core';
+import { STICKER_EMOJI } from '@openhandoff/whiteboard-core';
 import { parsePeers, useCollabPeers } from '../src/collab/peers.ts';
 import { EYE_BOX, splitEyes, STICKER_EYES, stickerEyes, type StickerEyes } from '../src/lib/sticker-eyes.ts';
 import { createGazer, gazeOffset, installStickerGaze, watchGaze, type Gazer } from '../src/services/sticker-gaze.ts';

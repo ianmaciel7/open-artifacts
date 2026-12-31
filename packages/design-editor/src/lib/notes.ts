@@ -3,11 +3,11 @@
  * tiny Markdown subset for stickies.
  */
 
-import type { CanvasNote, NoteColor, Rect } from '@openartifactsai/design-core';
+import type { CanvasNote, NoteColor, Rect } from '@openhandoff/design-core';
 
 import { escapeSkippedNumbers, visibleNoteNumbers } from './note-lists.ts';
 import { handleOf, lineLimits, noteBend, shaftFor, shaftTouches, type Pair } from './line-route.ts';
-import { noteFontSize } from '@openartifactsai/design-core';
+import { noteFontSize } from '@openhandoff/design-core';
 export { noteFontSize };
 
 /** Sticky backgrounds and stroke colors for the named note colors. */

@@ -5,8 +5,8 @@
  * being retried, or a page that may no longer save. Opening, saving, syncing and saved are said to screen readers only.
  * Words the server would not take are named in a notice.
  */
-import { blockTrackpadZoom } from '@openartifactsai/editor-kit';
-import { toast } from '@openartifactsai/ui';
+import { blockTrackpadZoom } from '@openhandoff/editor-kit';
+import { toast } from '@openhandoff/ui';
 import { type ReactNode, useEffect, useState } from 'react';
 import { useDocShell } from '../app/shell.ts';
 import { session } from '../app/session.ts';
@@ -21,7 +21,7 @@ import { usePillFacts } from '../offline/OfflinePill.tsx';
 import { pillWords } from '../offline/words.ts';
 import { DocTitle } from '../topbar/DocTitle.tsx';
 import { Slot } from './Slot.tsx';
-import { uiText } from '@openartifactsai/ui/language';
+import { uiText } from '@openhandoff/ui/language';
 
 type SaveChip = SyncStatus | 'opening' | 'readOnly';
 

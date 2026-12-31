@@ -31,13 +31,13 @@
 | 服务端 | 怎么开 |
 | --- | --- |
 | daemon 的 HTTP `/mcp` | 一直开着：`_meta` 里写明 `2026-07-28` 的请求按这个修订版回答，带上扩展。其他请求照旧。 |
-| stdio 桥（`open-artifacts mcp`） | 加 `--events`，或设 `OPEN_ARTIFACTS_EVENTS=1`。 |
+| stdio 桥（`open-handoff mcp`） | 加 `--events`，或设 `OPEN_HANDOFF_EVENTS=1`。 |
 | 站点（Node 或 Cloudflare） | `OA_MCP_EVENTS`（见下）。不设时 `/mcp` 只说 `initialize` 时代的协议。 |
 
 ### stdio 桥
 
 ```bash
-node <plugin>/skills/open-artifacts/scripts/open-artifacts.mjs mcp --harness my-agent --events
+node <plugin>/skills/open-handoff/scripts/open-handoff.mjs mcp --harness my-agent --events
 ```
 
 不加 `--events` 时，桥自己用 `-32601`（method not found）回答 `server/discover` 和所有 `events/*` 请求，这样两个修订版都会说的
@@ -265,7 +265,7 @@ export function verifyWebhook(secret, headers, body, toleranceSec = 300) {
 
 | `data` 字段 | 内容 |
 | --- | --- |
-| `artifact` | `id`、`url`（`open-artifacts://artifact/<id>`，工具接受的就是它）、`title`、`viewUrl`；daemon 发的还有 `root`，作品的文件夹 |
+| `artifact` | `id`、`url`（`open-handoff://artifact/<id>`，工具接受的就是它）、`title`、`viewUrl`；daemon 发的还有 `root`，作品的文件夹 |
 | `session` | 只有 daemon 有：收到它的会话（也就是作品的所有者）的 `harness`、`session`、`workspace` |
 | `reason` | `comment`（评论线程，可能还带请求）或 `request`（只有页面请求） |
 | `from` | `{kind: "owner"}`，或 `{kind: "collaborator", name, role}`：作品分享给的人（[谁发的](wake.zh-CN.md#谁发的sourcefrom)） |
@@ -287,7 +287,7 @@ export function verifyWebhook(secret, headers, body, toleranceSec = 300) {
 {
   "artifact": {
     "id": "art_8k2m4q",
-    "url": "open-artifacts://artifact/art_8k2m4q",
+    "url": "open-handoff://artifact/art_8k2m4q",
     "title": "Q4 review",
     "viewUrl": "http://127.0.0.1:4801/a/art_8k2m4q",
     "root": "/Users/me/project/artifacts/q4-review"
@@ -296,7 +296,7 @@ export function verifyWebhook(secret, headers, body, toleranceSec = 300) {
   "reason": "request",
   "from": { "kind": "owner" },
   "summary": "Make this title shorter",
-  "text": "[Artifact edit request sent to agent]\nArtifact: open-artifacts://artifact/art_8k2m4q\n…",
+  "text": "[Artifact edit request sent to agent]\nArtifact: open-handoff://artifact/art_8k2m4q\n…",
   "threads": [],
   "requests": [{ "id": "…", "label": "Comment: Slide 3 › Close", "text": "Make this title shorter\n\n…", "userText": "Make this title shorter" }]
 }
@@ -308,14 +308,14 @@ export function verifyWebhook(secret, headers, body, toleranceSec = 300) {
 {
   "artifact": {
     "id": "art_8k2m4q",
-    "url": "open-artifacts://artifact/art_8k2m4q",
+    "url": "open-handoff://artifact/art_8k2m4q",
     "title": "Deck",
     "viewUrl": "https://artifacts.example.com/a/art_8k2m4q"
   },
   "reason": "comment",
   "from": { "kind": "owner" },
   "summary": "Make it bigger",
-  "text": "[Artifact comment sent to agent]\nArtifact: open-artifacts://artifact/art_8k2m4q\n…",
+  "text": "[Artifact comment sent to agent]\nArtifact: open-handoff://artifact/art_8k2m4q\n…",
   "threads": [{ "id": "th_1", "where": "Slide 3, heading", "text": "Make it bigger" }],
   "requests": []
 }
@@ -327,7 +327,7 @@ export function verifyWebhook(secret, headers, body, toleranceSec = 300) {
   Link、别的客户端都拿不到它，页面显示已取走。没有单独的确认。webhook 例外：只有你的端点回了 2xx 才算取走。
 - **游标就是你的确认。** 记住你处理完的最后一个事件的游标，带着它回来。它之后的事件会重发，`eventId` 不变。所以按 `eventId` 去重，
   游标当作不透明的字符串（daemon 写成 `<日志 id>:<n>`，站点写成 `<n>.<n>`）。
-- **日志在哪。** daemon 按会话保存这个会话以事件形式取走的东西：最近 500 条、14 天，在 Open Artifacts 主目录的 `mcp-events/` 里。
+- **日志在哪。** daemon 按会话保存这个会话以事件形式取走的东西：最近 500 条、14 天，在 Open Handoff 主目录的 `mcp-events/` 里。
   站点保存的就是那些行本身，直到作品被删掉。
 - **`truncated: true`** 表示可能跳过了事件：你的游标不是这个服务端的（另一个 daemon 主目录、日志被重建过），或者早于保存的范围，
   或者 `maxAgeMs` 挡掉了一些。投递从保存着的最早那个事件开始。
@@ -340,7 +340,7 @@ export function verifyWebhook(secret, headers, body, toleranceSec = 300) {
 
 | 服务端 | 谁订阅 | 收到什么 |
 | --- | --- | --- |
-| daemon | 和工具调用一样，依次按 `_meta` 中的会话 ID（`sessionId`、`threadId`、`conversationId` 或 `chatSessionId`）、桥的 `X-Open-Artifacts-Session`、进程或近期会话的唯一匹配来判断。都无法确定就用调用所在的文件夹 | 发给这个会话的反馈，也就是它拥有的作品上的反馈 |
+| daemon | 和工具调用一样，依次按 `_meta` 中的会话 ID（`sessionId`、`threadId`、`conversationId` 或 `chatSessionId`）、桥的 `X-Open-Handoff-Session`、进程或近期会话的唯一匹配来判断。都无法确定就用调用所在的文件夹 | 发给这个会话的反馈，也就是它拥有的作品上的反馈 |
 | 站点 | 一个 MCP 连接：一个带 `comments` 权限的 OAuth 令牌 | 它的主人在这样的作品上收到的反馈：这个连接读过（`Artifact read`）、建过或改过（`publish`），或用 `ArtifactData` 写过文档的作品 |
 
 换一个会话，或同一个人的另一个连接，什么都收不到。站点上，没有任何连接碰过的作品上的反馈，留给 Link、点名这个作品的工具调用或
@@ -378,7 +378,7 @@ daemon 上，没指明会话、只有文件夹的流会在每次心跳时重新�
 
 ## 检查
 
-- 用 `OPEN_ARTIFACTS_SESSION=s1` 运行 `open-artifacts mcp --events`，往 stdin 发 `server/discover` 和 `events/list`，再用
+- 用 `OPEN_HANDOFF_SESSION=s1` 运行 `open-handoff mcp --events`，往 stdin 发 `server/discover` 和 `events/list`，再用
   `cursor: null` 打开 `events/stream`。从这个会话拥有的作品的页面给 Agent 发一条评论：stdout 上会出现一条
   `notifications/events/event`。
 - 站点上，先用 `cursor: null` 轮询并记下游标，从这个连接读过的作品的页面发一条评论，再带着游标轮询。

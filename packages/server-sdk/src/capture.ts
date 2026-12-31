@@ -15,7 +15,7 @@ import { lookup } from 'node:dns/promises';
 import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { isIP } from 'node:net';
 import { dirname, extname, join, posix, resolve, sep } from 'node:path';
-import { OpenArtifactsError } from '@openartifactsai/protocol';
+import { OpenHandoffError } from '@openhandoff/protocol';
 import { COLLECTOR, HOLD, HOLD_SAVED, REWRITE } from './capture-scripts.ts';
 import { withChromePage, type ChromePage } from './snapshot.ts';
 import { screenOffsetsFor } from './snapshot-look.ts';
@@ -756,7 +756,7 @@ async function mirrorAssets(input: MirrorInput): Promise<CaptureOutcome> {
     file.bytes = Buffer.from(text, 'utf8');
   }
   const rewritten = await page.evaluate(`${REWRITE}(${JSON.stringify(Object.fromEntries(local))})`);
-  if (typeof rewritten !== 'string') throw new OpenArtifactsError('failed', `${pageUrl}: the page could not be rewritten.`, { status: 500 });
+  if (typeof rewritten !== 'string') throw new OpenHandoffError('failed', `${pageUrl}: the page could not be rewritten.`, { status: 500 });
   const { html, left } = JSON.parse(rewritten) as { html: string; left: string[] };
   const listed = new Set(leftOut.map((l) => l.url));
   for (const address of left) {
@@ -782,7 +782,7 @@ export async function captureWebPage(chrome: string, request: CaptureRequest): P
     const network = networkWatch(page);
     const loaded = page.loaded();
     const navigated = (await page.send('Page.navigate', { url: request.source })) as { errorText?: string };
-    if (navigated.errorText) throw new OpenArtifactsError('failed', `${request.source} did not load: ${navigated.errorText}.`, { status: 502 });
+    if (navigated.errorText) throw new OpenHandoffError('failed', `${request.source} did not load: ${navigated.errorText}.`, { status: 502 });
     let loadTimer: ReturnType<typeof setTimeout> | undefined;
     await Promise.race([
       loaded.finally(() => clearTimeout(loadTimer)),
@@ -806,17 +806,17 @@ export async function captureWebPage(chrome: string, request: CaptureRequest): P
     // The collector and what the capture needs besides; the rendered page is held in the page for the rewrite.
     const collectedText = await page.evaluate(COLLECTOR);
     const heldText = await page.evaluate(HOLD);
-    if (typeof collectedText !== 'string' || typeof heldText !== 'string') throw new OpenArtifactsError('failed', `${request.source}: the page could not be read.`, { status: 502 });
+    if (typeof collectedText !== 'string' || typeof heldText !== 'string') throw new OpenHandoffError('failed', `${request.source}: the page could not be read.`, { status: 502 });
     const collected = JSON.parse(collectedText) as Collected;
     const held = JSON.parse(heldText) as { url: string; base: string; agent: string; contentType: string; status: number; frames: string[]; scripts: string[]; height: number; bodyStyles?: { count: number; bytes: number } };
-    if (!/^https?:/i.test(held.url)) throw new OpenArtifactsError('failed', `${request.source} did not load (Chrome shows ${held.url.split(':')[0]}:).`, { status: 502 });
+    if (!/^https?:/i.test(held.url)) throw new OpenHandoffError('failed', `${request.source} did not load (Chrome shows ${held.url.split(':')[0]}:).`, { status: 502 });
     if (held.contentType !== 'text/html' && held.contentType !== 'application/xhtml+xml') {
-      throw new OpenArtifactsError('invalid_argument', `${request.source} is not a web page (${held.contentType}).`, { status: 400 });
+      throw new OpenHandoffError('invalid_argument', `${request.source} is not a web page (${held.contentType}).`, { status: 400 });
     }
     if (held.status >= 400) {
-      throw new OpenArtifactsError('failed', `${request.source} answered HTTP ${held.status}: nothing was captured.`, {
+      throw new OpenHandoffError('failed', `${request.source} answered HTTP ${held.status}: nothing was captured.`, {
         status: 502,
-        fix: 'A site may refuse a headless browser. Open the page in a browser of your own, save document.documentElement.outerHTML, the collector JSON from reference/from-a-page.md, and optional per-screen PNGs, then run capture again with html_file (plus optional collected_file and screens_dir) so Open Artifacts downloads and rewrites the assets.',
+        fix: 'A site may refuse a headless browser. Open the page in a browser of your own, save document.documentElement.outerHTML, the collector JSON from reference/from-a-page.md, and optional per-screen PNGs, then run capture again with html_file (plus optional collected_file and screens_dir) so Open Handoff downloads and rewrites the assets.',
       });
     }
     if (held.url !== fileKey(request.source)) notes.push(`The page moved to ${held.url}.`);
@@ -855,7 +855,7 @@ export async function captureSavedPage(chrome: string, request: SavedCaptureRequ
 
   return withChromePage(chrome, { width: 1280, height: 800, timeoutMs: limits.timeoutMs + 5000, timeoutMessage: 'the saved page took too long to process' }, async (page) => {
     const heldText = await page.evaluate(`${HOLD_SAVED}(${JSON.stringify(request.html)}, ${JSON.stringify(request.source)})`);
-    if (typeof heldText !== 'string') throw new OpenArtifactsError('failed', `${request.source}: the saved HTML could not be parsed.`, { status: 400 });
+    if (typeof heldText !== 'string') throw new OpenHandoffError('failed', `${request.source}: the saved HTML could not be parsed.`, { status: 400 });
     const held = JSON.parse(heldText) as {
       url: string;
       base: string;

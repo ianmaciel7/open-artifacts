@@ -36,7 +36,7 @@ import {
   type ResizeEdges,
   type RoutePoint,
   detouredArrow,
-} from '@openartifactsai/whiteboard-core';
+} from '@openhandoff/whiteboard-core';
 import { ARROW_ROUTE_MOVED_MESSAGE, LOCKED_MESSAGE, announce, refuse } from '../services/announce.ts';
 import { arrowShapeLabel, boardElements, editContent, ensureEditable, selectedIds } from '../services/actions.ts';
 import { curvedBowMessage, keyedBow } from '../lib/arrow-bow.ts';

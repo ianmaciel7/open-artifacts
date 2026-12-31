@@ -3,7 +3,7 @@
  * board units. It takes the viewer's own color unless given another.
  */
 
-import type { Box } from '@openartifactsai/whiteboard-core';
+import type { Box } from '@openhandoff/whiteboard-core';
 import { useOwnColor } from '../collab/colors.ts';
 import { AREA_FILL_OPACITY, AREA_STROKE_PX, areaMarqueeGeometry } from './area-marquee.ts';
 

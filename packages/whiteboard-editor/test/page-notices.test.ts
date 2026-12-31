@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it } from 'node:test';
-import { createCommandHistory, normalizePages, type Board, type BoardElement } from '@openartifactsai/whiteboard-core';
+import { createCommandHistory, normalizePages, type Board, type BoardElement } from '@openhandoff/whiteboard-core';
 import { PAGE_MESSAGES, addPage, deletePage, installPageNotices, setPageHistory, switchPage } from '../src/services/pages.ts';
 import { onAnnouncement } from '../src/services/announce.ts';
 import { EMPTY_BOARD, changeBoard, setBoardSink, setBoardSnapshot, setOpenPage, useBoard } from '../src/state/board.ts';

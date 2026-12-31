@@ -39,7 +39,7 @@ import {
   startArg,
   startsBlank,
 } from '../src/library.ts';
-import { SETTINGS_ROUTES, type SettingsRoute } from '@openartifactsai/library-page/library';
+import { SETTINGS_ROUTES, type SettingsRoute } from '@openhandoff/library-page/library';
 import {
   OriginAllowlist,
   appLinkTarget,
@@ -60,7 +60,7 @@ import { daemonEnv, daemonOnDefaultPort, resolveProfile } from '../src/profile.t
 import { Servers, serverHosts, serverHostsOf } from '../src/servers.ts';
 import { DEFAULTS, Settings, chromiumLang } from '../src/settings.ts';
 import { liveOrigin, siteBrowserAddress, siteOpening, siteReachable, siteTabOrigins } from '../src/sites.ts';
-import { START_FILE_LIMITS, TEMPLATE_LIMITS, type SiteView, type SitesView } from '@openartifactsai/protocol';
+import { START_FILE_LIMITS, TEMPLATE_LIMITS, type SiteView, type SitesView } from '@openhandoff/protocol';
 import { inflateSync } from 'node:zlib';
 import { APP_LOOK, drawIcon, markPart } from '../scripts/placeholder-icon.ts';
 
@@ -85,16 +85,16 @@ describe('profile', () => {
   });
 
   it('takes the home and the port from the environment too; arguments win', () => {
-    assert.equal(dev([], { OPEN_ARTIFACTS_HOME: '/tmp/e', OPEN_ARTIFACTS_PORT: '4892' }).home, abs('/tmp/e'));
-    assert.equal(dev(['--home=/tmp/a', '--port=4893'], { OPEN_ARTIFACTS_HOME: '/tmp/e', OPEN_ARTIFACTS_PORT: '4892' }).port, 4893);
-    assert.equal(dev(['--home=/tmp/a', '--port=4893'], { OPEN_ARTIFACTS_HOME: '/tmp/e' }).home, abs('/tmp/a'));
+    assert.equal(dev([], { OPEN_HANDOFF_HOME: '/tmp/e', OPEN_HANDOFF_PORT: '4892' }).home, abs('/tmp/e'));
+    assert.equal(dev(['--home=/tmp/a', '--port=4893'], { OPEN_HANDOFF_HOME: '/tmp/e', OPEN_HANDOFF_PORT: '4892' }).port, 4893);
+    assert.equal(dev(['--home=/tmp/a', '--port=4893'], { OPEN_HANDOFF_HOME: '/tmp/e' }).home, abs('/tmp/a'));
   });
 
   it("a development run refuses the default home, under HOME or under the account's real home", () => {
     assert.match(dev(['--port', '4891']).problems.join(' '), /default home/);
-    assert.match(dev(['--home', '~/.agents/open-artifacts', '--port', '4891']).problems.join(' '), /default home/);
+    assert.match(dev(['--home', '~/.agents/open-handoff', '--port', '4891']).problems.join(' '), /default home/);
     const elsewhere = resolveProfile({
-      argv: ['--home', `${user}/.agents/open-artifacts`, '--port', '4891'],
+      argv: ['--home', `${user}/.agents/open-handoff`, '--port', '4891'],
       packaged: false,
       userHome: '/tmp/fake-home',
       accountHome: user,
@@ -104,7 +104,7 @@ describe('profile', () => {
 
   it('a development run refuses port 4800, and no port at all', () => {
     assert.match(dev(['--home', '/tmp/p', '--port', '4800']).problems.join(' '), /4800/);
-    assert.match(dev(['--home', '/tmp/p'], { OPEN_ARTIFACTS_PORT: '4800' }).problems.join(' '), /4800/);
+    assert.match(dev(['--home', '/tmp/p'], { OPEN_HANDOFF_PORT: '4800' }).problems.join(' '), /4800/);
     assert.match(dev(['--home', '/tmp/p']).problems.join(' '), /needs a port/);
     assert.match(dev(['--home', '/tmp/p', '--port', 'abc']).problems.join(' '), /not a port/);
   });
@@ -114,12 +114,12 @@ describe('profile', () => {
     assert.deepEqual(profile.problems, []);
     assert.equal(profile.sharedHome, true);
     assert.equal(profile.guarded, false);
-    assert.equal(profile.home, abs(user, '.agents', 'open-artifacts'));
+    assert.equal(profile.home, abs(user, '.agents', 'open-handoff'));
     assert.equal(profile.port, null);
-    assert.equal(present(profile.paths).userData, join(abs(user, '.agents', 'open-artifacts'), 'desktop', 'user-data'));
-    assert.deepEqual(dev(['--shared-home', '--home', '~/.agents/open-artifacts', '--port', '4800']).problems, []);
+    assert.equal(present(profile.paths).userData, join(abs(user, '.agents', 'open-handoff'), 'desktop', 'user-data'));
+    assert.deepEqual(dev(['--shared-home', '--home', '~/.agents/open-handoff', '--port', '4800']).problems, []);
     // The account's real home folder counts as the default home too.
-    const elsewhere = resolveProfile({ argv: ['--shared-home', '--home', `${user}/.agents/open-artifacts`], packaged: false, userHome: '/tmp/fake-home', accountHome: user });
+    const elsewhere = resolveProfile({ argv: ['--shared-home', '--home', `${user}/.agents/open-handoff`], packaged: false, userHome: '/tmp/fake-home', accountHome: user });
     assert.deepEqual(elsewhere.problems, []);
     assert.equal(dev([]).sharedHome, false);
   });
@@ -128,7 +128,7 @@ describe('profile', () => {
     const other = dev(['--shared-home', '--home', '/tmp/p', '--port', '4891']);
     assert.match(other.problems.join(' '), /uses the default home/);
     assert.equal(other.sharedHome, false);
-    assert.match(dev(['--shared-home'], { OPEN_ARTIFACTS_HOME: '/tmp/e' }).problems.join(' '), /uses the default home/);
+    assert.match(dev(['--shared-home'], { OPEN_HANDOFF_HOME: '/tmp/e' }).problems.join(' '), /uses the default home/);
     const test = dev(['--shared-home', '--test-mode']);
     assert.match(test.problems.join(' '), /not for test mode/);
     assert.match(test.problems.join(' '), /does not use the default home/);
@@ -142,7 +142,7 @@ describe('profile', () => {
   it("a packaged app runs on the default home and port, with Electron's own folders", () => {
     const profile = resolveProfile({ argv: [], env: {}, packaged: true, userHome: user, accountHome: user });
     assert.deepEqual(profile.problems, []);
-    assert.equal(profile.home, abs(user, '.agents', 'open-artifacts'));
+    assert.equal(profile.home, abs(user, '.agents', 'open-handoff'));
     assert.equal(profile.paths, null);
     assert.equal(profile.guarded, false);
   });
@@ -181,82 +181,30 @@ describe('profile', () => {
 
   it("the daemon starts with the profile's home and port, without another daemon's entry or an agent's session", () => {
     const env = daemonEnv(
-      { PATH: '/bin', OPEN_ARTIFACTS_DAEMON_BIN: '/x', OPEN_ARTIFACTS_SESSION: 's', OPEN_ARTIFACTS_HARNESS: 'h', ELECTRON_RUN_AS_NODE: '1', OA_DESKTOP_TEST: '1' },
+      { PATH: '/bin', OPEN_HANDOFF_DAEMON_BIN: '/x', OPEN_HANDOFF_SESSION: 's', OPEN_HANDOFF_HARNESS: 'h', ELECTRON_RUN_AS_NODE: '1', OA_DESKTOP_TEST: '1' },
       { home: '/tmp/p', port: 4891 },
     );
-    assert.deepEqual(env, { PATH: '/bin', OPEN_ARTIFACTS_HOME: '/tmp/p', OPEN_ARTIFACTS_PORT: '4891' });
-    assert.equal(daemonEnv({}, { home: '/tmp/p', port: 4891, workspace: '/tmp/p-workspace' }).OPEN_ARTIFACTS_HOME_WORKSPACE, '/tmp/p-workspace');
+    assert.deepEqual(env, { PATH: '/bin', OPEN_HANDOFF_HOME: '/tmp/p', OPEN_HANDOFF_PORT: '4891' });
+    assert.equal(daemonEnv({}, { home: '/tmp/p', port: 4891, workspace: '/tmp/p-workspace' }).OPEN_HANDOFF_HOME_WORKSPACE, '/tmp/p-workspace');
   });
 
-  it('reads the variables by their names before 0.23 too, and refuses the home before 0.23 as a default home', () => {
-    assert.equal(dev([], { OPEN_ARTIFACT_HOME: '/tmp/old', OPEN_ARTIFACT_PORT: '4894' }).home, abs('/tmp/old'));
-    assert.equal(dev([], { OPEN_ARTIFACT_HOME: '/tmp/old', OPEN_ARTIFACT_PORT: '4894' }).port, 4894);
-    assert.equal(dev([], { OPEN_ARTIFACTS_HOME: '/tmp/e', OPEN_ARTIFACT_HOME: '/tmp/old' }).home, abs('/tmp/e'));
-    assert.equal(dev(['--home', '/tmp/p', '--port', '4891'], { OPEN_ARTIFACT_HOME_WORKSPACE: '~/w' }).workspace, abs(user, 'w'));
-    assert.match(dev(['--home', '~/.agents/open-artifact', '--port', '4891']).problems.join(' '), /default home/);
-    assert.match(dev(['--port', '4891'], { OPEN_ARTIFACT_HOME: `${user}/.agents/open-artifact` }).problems.join(' '), /default home/);
-    assert.deepEqual(dev(['--shared-home', '--home', '~/.agents/open-artifact']).problems, []);
-  });
 
-  it("a run on the person's own home finds it with resolveHome (which moves the home before 0.23); a guarded run never does", () => {
-    const asked: string[] = [];
-    const findHome = (userHome: string) => {
-      asked.push(userHome);
-      return `${userHome}/.agents/open-artifact`;
-    };
-    const packaged = resolveProfile({ argv: [], env: {}, packaged: true, userHome: user, accountHome: user, findHome });
-    assert.equal(packaged.home, `${user}/.agents/open-artifact`);
-    assert.deepEqual(packaged.problems, []);
-    // The default home named by either name, as an older launcher does, is the person's own home too.
-    const named = resolveProfile({ argv: ['--home', `${user}/.agents/open-artifact`], env: {}, packaged: true, userHome: user, accountHome: user, findHome });
-    assert.equal(named.home, `${user}/.agents/open-artifact`);
-    const shared = resolveProfile({ argv: ['--shared-home'], env: {}, packaged: false, userHome: user, accountHome: user, findHome });
-    assert.equal(shared.home, `${user}/.agents/open-artifact`);
-    assert.equal(present(shared.paths).userData, join(`${user}/.agents/open-artifact`, 'desktop', 'user-data'));
-    // Under the account's real home folder when HOME points elsewhere.
-    resolveProfile({ argv: ['--shared-home', '--home', `${user}/.agents/open-artifacts`], packaged: false, userHome: '/tmp/fake-home', accountHome: user, findHome });
-    assert.deepEqual(asked, [user, user, user, user]);
-    // A home of its own is used as it is; a guarded run never looks for the person's home.
-    assert.equal(resolveProfile({ argv: ['--home', '/tmp/mine'], env: {}, packaged: true, userHome: user, accountHome: user, findHome }).home, abs('/tmp/mine'));
-    resolveProfile({ argv: ['--port', '4891'], env: {}, packaged: false, userHome: user, accountHome: user, findHome });
-    resolveProfile({ argv: ['--test-mode', '--port', '4891'], env: {}, packaged: true, userHome: user, accountHome: user, findHome });
-    assert.equal(asked.length, 4);
-  });
 
-  it('a run on the person\'s own home, by default, finds the home before 0.23 and moves it (a home of its own in a temp folder)', () => {
-    const userHome = mkdtempSync(join(tmpdir(), 'oa-unit-legacy-home-'));
-    try {
-      mkdirSync(join(userHome, '.agents', 'open-artifact'), { recursive: true });
-      writeFileSync(join(userHome, '.agents', 'open-artifact', 'settings.json'), '{}');
-      const profile = resolveProfile({ argv: [], env: {}, packaged: true, userHome: realpathSync(userHome), accountHome: null });
-      assert.equal(profile.home, join(realpathSync(userHome), '.agents', 'open-artifacts'));
-      assert.ok(existsSync(join(profile.home, 'settings.json')));
-    } finally {
-      rmSync(userHome, { recursive: true, force: true });
-    }
-  });
 
-  it("the daemon's environment loses another daemon's entry and an agent's session by their names before 0.23 too", () => {
-    const env = daemonEnv(
-      { PATH: '/bin', OPEN_ARTIFACT_DAEMON_BIN: '/x', OPEN_ARTIFACT_DAEMON_URL: 'http://x', OPEN_ARTIFACT_SESSION: 's', OPEN_ARTIFACT_HARNESS: 'h' },
-      { home: '/tmp/p', port: 4891 },
-    );
-    assert.deepEqual(env, { PATH: '/bin', OPEN_ARTIFACTS_HOME: '/tmp/p', OPEN_ARTIFACTS_PORT: '4891' });
-  });
 
-  it("a guarded run's Open Artifacts folder is beside its home, never the person's ~/OpenArtifacts", () => {
+  it("a guarded run's Open Handoff folder is beside its home, never the person's ~/OpenHandoff", () => {
     // Its daemon and the person's agents' daemon would otherwise make artifacts in the same folders, each with a
     // record the other never sees.
     assert.equal(dev(['--home', '/tmp/p/oa', '--port', '4891']).workspace, `${abs('/tmp/p/oa')}-workspace`);
-    assert.equal(dev(['--home', '/tmp/p/oa', '--port', '4891'], { OPEN_ARTIFACTS_HOME_WORKSPACE: '~/w' }).workspace, abs(user, 'w'));
+    assert.equal(dev(['--home', '/tmp/p/oa', '--port', '4891'], { OPEN_HANDOFF_HOME_WORKSPACE: '~/w' }).workspace, abs(user, 'w'));
     const test = resolveProfile({ argv: ['--test-mode', '--home', '/tmp/t', '--port', '4891'], env: {}, packaged: true, userHome: user, accountHome: user });
     assert.equal(test.workspace, `${abs('/tmp/t')}-workspace`);
     // The person's own library keeps the daemon's default (or what its settings.json says).
     assert.equal(dev(['--shared-home']).workspace, null);
     assert.equal(resolveProfile({ argv: [], env: {}, packaged: true, userHome: user, accountHome: user }).workspace, null);
     const env = daemonEnv({}, dev(['--home', '/tmp/p/oa', '--port', '4891']));
-    assert.equal(env.OPEN_ARTIFACTS_HOME_WORKSPACE, `${abs('/tmp/p/oa')}-workspace`);
-    assert.equal(daemonEnv({}, dev(['--shared-home'])).OPEN_ARTIFACTS_HOME_WORKSPACE, undefined);
+    assert.equal(env.OPEN_HANDOFF_HOME_WORKSPACE, `${abs('/tmp/p/oa')}-workspace`);
+    assert.equal(daemonEnv({}, dev(['--shared-home'])).OPEN_HANDOFF_HOME_WORKSPACE, undefined);
   });
 });
 
@@ -358,8 +306,8 @@ describe('navigation: the sites this computer is connected to', () => {
     assert.deepEqual(decideServer('http://localhost:5100/auth/sign-in?return_to=%2F', { allowlist }), { action: 'allow' });
     assert.deepEqual(decideServer('http://127.0.0.1:4891/a/art_2', { allowlist }), { action: 'open-tab', id: 'art_2' });
     // The way back to a local copy, with the key the daemon gave the site's page, or none.
-    assert.deepEqual(decideServer('http://127.0.0.1:4891/a/art_2?open_artifacts_work=local&open_artifacts_here_key=k1#s=2', { allowlist }), { action: 'open-tab', id: 'art_2', work: 'k1' });
-    assert.deepEqual(decideServer('http://127.0.0.1:4891/a/art_2?open_artifacts_work=local', { allowlist }), { action: 'open-tab', id: 'art_2', work: '' });
+    assert.deepEqual(decideServer('http://127.0.0.1:4891/a/art_2?open_handoff_work=local&open_handoff_here_key=k1#s=2', { allowlist }), { action: 'open-tab', id: 'art_2', work: 'k1' });
+    assert.deepEqual(decideServer('http://127.0.0.1:4891/a/art_2?open_handoff_work=local', { allowlist }), { action: 'open-tab', id: 'art_2', work: '' });
     assert.deepEqual(decideServer('http://127.0.0.1:4891/', { allowlist }), { action: 'home' });
     assert.deepEqual(decideServer('http://127.0.0.1:4891/types', { allowlist }), { action: 'block' });
     assert.deepEqual(decideServer('https://accounts.example.net/login', { allowlist }), { action: 'external', url: 'https://accounts.example.net/login' });
@@ -534,7 +482,7 @@ describe('the sites, as the main process keeps them', () => {
   const answer = sitesView([
     site('local', { url: null, builtin: true }),
     // The official site: snapshots at its address, live artifacts on a subdomain (its `liveUrl`).
-    site('official', { url: 'https://open-artifacts.example', liveUrl: 'https://app.open-artifacts.example', builtin: true, caps: { snapshot, live } }),
+    site('official', { url: 'https://open-handoff.example', liveUrl: 'https://app.open-handoff.example', builtin: true, caps: { snapshot, live } }),
     // Added by its live address: Link at its own address (no `liveUrl`: it would be the same).
     site('app', { url: 'https://app.example.com', caps: { live }, signedIn: ['live'] }),
     site('snaps', { caps: { snapshot }, account_url: 'https://snaps.example.com/account' }),
@@ -544,7 +492,7 @@ describe('the sites, as the main process keeps them', () => {
   ]);
 
   it("a site's live address: its liveUrl, else its own address when it offers live artifacts; https or loopback http only", () => {
-    assert.equal(liveOrigin(answer.sites[1]), 'https://app.open-artifacts.example');
+    assert.equal(liveOrigin(answer.sites[1]), 'https://app.open-handoff.example');
     assert.equal(liveOrigin(answer.sites[2]), 'https://app.example.com');
     assert.equal(liveOrigin(site('signed', { signedIn: ['live'] })), 'https://signed.example.com', 'signed in for live artifacts');
     assert.equal(liveOrigin(answer.sites[3]), null, 'snapshots only');
@@ -556,13 +504,13 @@ describe('the sites, as the main process keeps them', () => {
   });
 
   it('a site tab may load the live addresses of the enabled sites: never a snapshot-only one, a turned-off one or plain http', () => {
-    assert.deepEqual(siteTabOrigins(answer), ['https://app.open-artifacts.example', 'https://app.example.com', 'http://localhost:5100']);
+    assert.deepEqual(siteTabOrigins(answer), ['https://app.open-handoff.example', 'https://app.example.com', 'http://localhost:5100']);
     assert.deepEqual(siteTabOrigins(null), []);
     assert.deepEqual(siteTabOrigins({ sites: 'nope' } as unknown as SitesView), []);
     assert.deepEqual(
       [...siteReachable(answer)],
       [
-        ['https://app.open-artifacts.example', true],
+        ['https://app.open-handoff.example', true],
         ['https://app.example.com', true],
         ['http://localhost:5100', false],
       ],
@@ -571,13 +519,13 @@ describe('the sites, as the main process keeps them', () => {
     assert.deepEqual(serverHostsOf(['https://app.example.com', 'http://10.0.0.2:8080'], answer), [
       'https://app.example.com',
       'http://10.0.0.2:8080',
-      'https://app.open-artifacts.example',
+      'https://app.open-handoff.example',
       'http://localhost:5100',
     ]);
   });
 
   it('Open site: a live site in a tab; a snapshot site in the browser (https); this network, turned off, unknown and bad addresses refused', () => {
-    assert.deepEqual(siteOpening(answer, 'official'), { action: 'tab', id: 'official', name: 'official', origin: 'https://app.open-artifacts.example' });
+    assert.deepEqual(siteOpening(answer, 'official'), { action: 'tab', id: 'official', name: 'official', origin: 'https://app.open-handoff.example' });
     assert.deepEqual(siteOpening(answer, 'app'), { action: 'tab', id: 'app', name: 'app', origin: 'https://app.example.com' });
     assert.deepEqual(siteOpening(answer, 'snaps'), { action: 'external', id: 'snaps', url: 'https://snaps.example.com/account' });
     // No account page: the site's own address.
@@ -608,7 +556,7 @@ describe('the sites, as the main process keeps them', () => {
     const client = libraryClient({
       state: () => ({ url: 'http://127.0.0.1:1', token: 'fixture' }),
       fetchImpl: async (input) => {
-        const name = new URL(String(input)).pathname.replace('/api/open-artifacts.', '');
+        const name = new URL(String(input)).pathname.replace('/api/open-handoff.', '');
         calls.push(name);
         if (name === 'remotes') return Response.json({ remotes: daemon.remotes, cloud: { default: 'app', publish: 'manual' } });
         if (name === 'sites') return daemon.sites ? Response.json(daemon.sites) : Response.json({ message: 'no route', code: 'not_found' }, { status: 404 });
@@ -626,14 +574,14 @@ describe('the sites, as the main process keeps them', () => {
     const servers = new Servers({ library, connected: () => true, onChange: (v) => views.push(v), onLists: (l) => lists.push(l), log: () => {} });
     await servers.refresh();
     assert.deepEqual(calls, ['remotes', 'sites', 'desktop.settings']);
-    assert.deepEqual(servers.hosts(), ['https://app.example.com', 'https://app.open-artifacts.example', 'http://localhost:5100']);
+    assert.deepEqual(servers.hosts(), ['https://app.example.com', 'https://app.open-handoff.example', 'http://localhost:5100']);
     assert.equal(lists.length, 1);
     assert.deepEqual(lists[0].hosts, servers.hosts());
     assert.deepEqual(
       [...lists[0].reachable],
       [
         ['https://app.example.com', true],
-        ['https://app.open-artifacts.example', true],
+        ['https://app.open-handoff.example', true],
         ['http://localhost:5100', false],
       ],
     );
@@ -641,7 +589,7 @@ describe('the sites, as the main process keeps them', () => {
     assert.deepEqual(Object.keys(view).sort(), ['connected', 'failure', 'openInDesktop', 'read', 'remotes']);
     assert.deepEqual(view.remotes, [{ name: 'app', host: 'https://app.example.com', user: 'Ada', signedIn: true, reachable: true, insecure: false }]);
     assert.equal(JSON.stringify(views).includes('secret-token'), false, 'a token reached the page');
-    assert.equal(JSON.stringify(views).includes('open-artifacts.example'), false, 'the sites are not in the servers view');
+    assert.equal(JSON.stringify(views).includes('open-handoff.example'), false, 'the sites are not in the servers view');
 
     // Unchanged: no new lists; a site turned off: its address is no longer let in.
     await servers.refresh();
@@ -814,7 +762,7 @@ describe('settings', () => {
 describe('what the home page may ask', () => {
   it('ids are artifact ids, exactly', () => {
     assert.equal(idArg('art_abc'), 'art_abc');
-    for (const bad of ['../daemon.json', 'open-artifacts://artifact/art_a', '', 7, null, 'a b']) assert.throws(() => idArg(bad), LibraryError, String(bad));
+    for (const bad of ['../daemon.json', 'open-handoff://artifact/art_a', '', 7, null, 'a b']) assert.throws(() => idArg(bad), LibraryError, String(bad));
   });
 
   it('a change is a title or pinned, nothing else', () => {
@@ -871,7 +819,7 @@ describe('what the home page may ask', () => {
       'artifacts.source': { path: 'sources/notes.md', size: 3 },
     };
     const fetchImpl = (async (url: URL, init: RequestInit) => {
-      const route = url.pathname.replace('/api/open-artifacts.', '');
+      const route = url.pathname.replace('/api/open-handoff.', '');
       calls.push({ url: `${route}${url.search}`, method: String(init.method), type: (init.headers as Record<string, string>)['Content-Type'] ?? null, body: init.body });
       if (route === 'artifacts.source' && url.searchParams.get('name') === 'notes (2).md') return new Response(JSON.stringify({ message: 'Too large.' }), { status: 413 });
       return new Response(JSON.stringify(answers[route] ?? {}), { status: 200 });
@@ -963,8 +911,8 @@ describe('what the home page may ask', () => {
     const preview = { gains: { people: 0, link: false }, loses: { people: 0, link: false }, from: null, to: 'Trips', digest: 'd1', sites: [{ site: 'a', name: 'A', url: '' }] };
     const stream = [`data: ${JSON.stringify({ type: 'folders/changed' })}\n\n`, `data: ${JSON.stringify({ type: 'folders/progress', id: 'fld_trips00000a', site: 'a', progress: { phase: 'done', artifacts_done: 1, artifacts_total: 1, current: null, error: null, code: null, failures: [], at: '2026-12-05T00:00:00Z' } })}\n`, `\n: ping\n\n`, `data: ${JSON.stringify({ type: 'send/progress', artifactId: 'art_abc', run: {} })}\n\ndata: ${JSON.stringify({ type: 'send/changed' })}\n\n`, `data: ${JSON.stringify({ type: 'artifacts/sync', id: 'art_abc' })}\n\ndata: ${JSON.stringify({ type: 'artifacts/sync', id: 'art_abc', status: { state: 'changed' } })}\n\n`];
     const fetchImpl: typeof fetch = async (url, init) => {
-      const route = String(url).split('open-artifacts.')[1]!.split('?')[0];
-      sent.push({ url: String(url).replace('http://127.0.0.1:4891/api/open-artifacts.', ''), method: init?.method, body: init?.body ? JSON.parse(String(init.body)) : undefined });
+      const route = String(url).split('open-handoff.')[1]!.split('?')[0];
+      sent.push({ url: String(url).replace('http://127.0.0.1:4891/api/open-handoff.', ''), method: init?.method, body: init?.body ? JSON.parse(String(init.body)) : undefined });
       if (route === 'folders.move') return new Response(JSON.stringify({ code: 'move_preview_required', message: 'Confirm.', preview }), { status: 409 });
       if (route === 'events') {
         const encoder = new TextEncoder();
@@ -993,7 +941,7 @@ describe('what the home page may ask', () => {
   it('the copies of published artifacts go to their own routes; one worked on here is not followed to its site', async () => {
     const sent: { url: string; method?: string; body: unknown }[] = [];
     const fetchImpl: typeof fetch = async (url, init) => {
-      sent.push({ url: String(url).replace('http://127.0.0.1:4891/api/open-artifacts.', ''), method: init?.method, body: init?.body ? JSON.parse(String(init.body)) : undefined });
+      sent.push({ url: String(url).replace('http://127.0.0.1:4891/api/open-handoff.', ''), method: init?.method, body: init?.body ? JSON.parse(String(init.body)) : undefined });
       return String(url).endsWith('.mode') ? new Response(JSON.stringify({ code: 'conflict', message: 'A conflict waits.' }), { status: 409 }) : new Response(JSON.stringify({ id: 'art_abc' }), { status: 200 });
     };
     const { copies } = libraryClient({ state: () => ({ url: 'http://127.0.0.1:4891', token: 'secret' }), fetchImpl });
@@ -1021,9 +969,9 @@ describe('what the home page may ask', () => {
     const view = { id: 'fld_trips00000a', name: 'Trips', parentId: null, path: [], createdAt: '2026-12-05T00:00:00Z', updatedAt: '2026-12-05T00:00:00Z', pinned: true, etag: '2', shared: false, can: ['add_artifact', 'add_child', 'delete', 'delete_keeps', 'move', 'rename'] };
     let refuse: { status: number; code: string; message: string; reason?: string } | null = null;
     const fetchImpl: typeof fetch = async (url, init) => {
-      sent.push({ url: String(url).replace('http://127.0.0.1:4891/api/open-artifacts.', ''), method: init?.method, body: init?.body ? JSON.parse(String(init.body)) : undefined });
+      sent.push({ url: String(url).replace('http://127.0.0.1:4891/api/open-handoff.', ''), method: init?.method, body: init?.body ? JSON.parse(String(init.body)) : undefined });
       if (refuse) return new Response(JSON.stringify({ code: refuse.code, message: refuse.message, ...(refuse.reason ? { reason: refuse.reason } : {}) }), { status: refuse.status, headers: { 'content-type': 'application/json' } });
-      const route = String(url).split('open-artifacts.')[1];
+      const route = String(url).split('open-handoff.')[1];
       const body =
         route === 'folders'
           ? { folders: [view], limits: { depth: 8, folders: 1000, children: 1000, name: 200 } }
@@ -1101,14 +1049,14 @@ describe('what the home page may ask', () => {
     await assert.rejects(client.update('art_a', { title: 'x' }), /no such artifact/);
     assert.equal(sent.length, 1);
     assert.equal(sent[0].auth, 'Bearer secret');
-    assert.match(sent[0].url, /^http:\/\/127\.0\.0\.1:4891\/api\/open-artifacts\./);
+    assert.match(sent[0].url, /^http:\/\/127\.0\.0\.1:4891\/api\/open-handoff\./);
     const offline = libraryClient({ state: () => null, fetchImpl });
     await assert.rejects(offline.list(), /not connected/);
     assert.equal(sent.length, 1);
   });
 
   it("a link to import from is the link of an artifact shared to the web or of a claude.ai artifact, trimmed; anything else is invalid_argument", () => {
-    const page = 'https://openartifacts.net/a/abcdefghij0123456789';
+    const page = 'https://artifacts.example.com/a/abcdefghij0123456789';
     assert.equal(linkArg(` ${page}/copy\n`), `${page}/copy`);
     assert.equal(linkArg(page), page);
     assert.equal(linkArg('http://127.0.0.1:8787/a/abcdefghij0123456789/copy'), 'http://127.0.0.1:8787/a/abcdefghij0123456789/copy');
@@ -1119,7 +1067,7 @@ describe('what the home page may ask', () => {
     assert.equal(linkArg('https://team.example/a/art_abcdefghijkl'), 'https://team.example/a/art_abcdefghijkl');
     for (const bad of [
       'https://example.com/',
-      'http://openartifacts.net/a/abcdefghij0123456789',
+      'http://artifacts.example.com/a/abcdefghij0123456789',
       'http://claude.ai/artifact/Dzm1D2F2hB1Eg4wwGtfua2',
       'https://claude.ai/artifact/abc',
       'file:///a/abcdefghij0123456789',
@@ -1148,11 +1096,11 @@ describe('what the home page may ask', () => {
     const client = libraryClient({ state: () => ({ url: 'http://127.0.0.1:4891', token: 'secret' }), fetchImpl });
     const made = await client.duplicate('art_q3');
     assert.deepEqual([made.id, made.title, made.root], ['art_copy', 'Copy of Q3', '/x/q3-copy']);
-    assert.deepEqual(sent, [{ url: 'http://127.0.0.1:4891/api/open-artifacts.artifacts.duplicate', auth: 'Bearer secret', method: 'POST', body: { id: 'art_q3' } }]);
+    assert.deepEqual(sent, [{ url: 'http://127.0.0.1:4891/api/open-handoff.artifacts.duplicate', auth: 'Bearer secret', method: 'POST', body: { id: 'art_q3' } }]);
   });
 
   it("Import from link posts the url to artifacts.import and answers with the copy; a failure keeps the daemon's code, and so does the bridge's answer", async () => {
-    const link = 'https://openartifacts.net/a/abcdefghij0123456789/copy';
+    const link = 'https://artifacts.example.com/a/abcdefghij0123456789/copy';
     const sent: { url: string; auth: string | null; method?: string; body?: BodyInit | null }[] = [];
     let answer = () =>
       new Response(JSON.stringify({ id: 'art_copy', title: 'Q3', type: 'slides', root: '/x/q3', createdAt: '2026-12-01T00:00:00Z', files: 2, bytes: 10, copied_from: link }), {
@@ -1170,7 +1118,7 @@ describe('what the home page may ask', () => {
     assert.equal(made.sessionId, '');
     assert.deepEqual(
       sent.map(({ url, auth, method }) => [url, auth, method]),
-      [['http://127.0.0.1:4891/api/open-artifacts.artifacts.import', 'Bearer secret', 'POST']],
+      [['http://127.0.0.1:4891/api/open-handoff.artifacts.import', 'Bearer secret', 'POST']],
     );
     assert.deepEqual(JSON.parse(String(sent[0].body)), { url: link });
     answer = () =>
@@ -1187,7 +1135,7 @@ describe('what the home page may ask', () => {
     assert.equal(failed.status, 403);
     // What the page gets over the bridge: the words and the code; an error with no code sends none.
     assert.deepEqual(failureReply(failed), { ok: false, error: 'The person who shared it does not allow copies of it.', code: 'copy_not_allowed' });
-    assert.deepEqual(failureReply(new LibraryError('not connected to Open Artifacts')), { ok: false, error: 'not connected to Open Artifacts' });
+    assert.deepEqual(failureReply(new LibraryError('not connected to Open Handoff')), { ok: false, error: 'not connected to Open Handoff' });
     assert.deepEqual(failureReply('down'), { ok: false, error: 'down' });
   });
 
@@ -1250,7 +1198,7 @@ describe('what the home page may ask', () => {
       assert.equal(sent.length, 1, name);
       assert.equal(sent[0].method, SETTINGS_ROUTES[name], name);
       assert.equal(sent[0].auth, 'Bearer secret', name);
-      assert.equal(sent[0].url.pathname, `/api/open-artifacts.${name}`, name);
+      assert.equal(sent[0].url.pathname, `/api/open-handoff.${name}`, name);
       if (SETTINGS_ROUTES[name] === 'GET') assert.equal(sent[0].body, undefined, name);
       else assert.equal(sent[0].body, '{}', name);
     }
@@ -1303,13 +1251,13 @@ describe('the service panel and the runtime, as the page is sent them', async ()
     const answer = {
       harnesses: [{ name: 'claude-code', title: 'Claude Code', token: 'no' }],
       adapters: [
-        { id: 'c1', harness: 'open-artifacts-desktop', sessions: [] },
+        { id: 'c1', harness: 'open-handoff-desktop', sessions: [] },
         { id: 'c2', harness: 'claude-code', sessions: [{ id: 's1' }, { id: 's2' }], polling: true, token: 'no' },
         { harness: 'broken' },
       ],
     };
     assert.deepEqual(appsView(answer, 'c1'), [
-      { connection: 'c1', harness: 'open-artifacts-desktop', title: 'open-artifacts-desktop', sessions: 0, polling: false, self: true },
+      { connection: 'c1', harness: 'open-handoff-desktop', title: 'open-handoff-desktop', sessions: 0, polling: false, self: true },
       { connection: 'c2', harness: 'claude-code', title: 'Claude Code', sessions: 2, polling: true, self: false },
     ]);
     assert.deepEqual(serversView({ servers: [{ type: 'docs', state: 'running', pid: 7, restarts: 1, port: 1, secret: 'x' }] }), [
@@ -1419,21 +1367,21 @@ describe('the service panel and the runtime, as the page is sent them', async ()
       writeFileSync(join(base, 'ferry', 'x'), '');
       assert.equal(newArtifactFolder(base, 'Ferry'), join(base, 'ferry-2'));
       // The library's default folder: the home's settings.json, else the workspace the app gives its daemon, else
-      // ~/OpenArtifacts.
+      // ~/OpenHandoff.
       const home = join(base, 'home');
       mkdirSync(home);
-      assert.equal(libraryDefaultFolder(home, { userHome: '/u' }), resolve('/u', 'OpenArtifacts', 'artifacts'));
+      assert.equal(libraryDefaultFolder(home, { userHome: '/u' }), resolve('/u', 'OpenHandoff', 'artifacts'));
       assert.equal(libraryDefaultFolder(home, { workspace: `${home}-workspace`, userHome: '/u' }), join(`${home}-workspace`, 'artifacts'));
       writeFileSync(join(home, 'settings.json'), JSON.stringify({ homeWorkspace: '~/Mine', artifactsDir: 'made' }));
       assert.equal(libraryDefaultFolder(home, { workspace: `${home}-workspace`, userHome: '/u' }), resolve('/u', 'Mine', 'made'));
-      // Nothing saved: ~/OpenArtifact, the folder before 0.23, while ~/OpenArtifacts is not there; then the new one.
+      // Nothing saved: ~/OpenHandoff, the folder before 0.23, while ~/OpenHandoff is not there; then the new one.
       const user = join(base, 'user');
       const plain = join(base, 'plain-home');
       mkdirSync(plain);
-      mkdirSync(join(user, 'OpenArtifact'), { recursive: true });
-      assert.equal(libraryDefaultFolder(plain, { userHome: user }), join(user, 'OpenArtifact', 'artifacts'));
-      mkdirSync(join(user, 'OpenArtifacts'));
-      assert.equal(libraryDefaultFolder(plain, { userHome: user }), join(user, 'OpenArtifacts', 'artifacts'));
+      mkdirSync(join(user, 'OpenHandoff'), { recursive: true });
+      assert.equal(libraryDefaultFolder(plain, { userHome: user }), join(user, 'OpenHandoff', 'artifacts'));
+      mkdirSync(join(user, 'OpenHandoff'));
+      assert.equal(libraryDefaultFolder(plain, { userHome: user }), join(user, 'OpenHandoff', 'artifacts'));
     } finally {
       rmSync(base, { recursive: true, force: true });
     }
@@ -1449,7 +1397,7 @@ const { APP_WORDS, PLATFORM_WORDS, wordsFor } = await import('../renderer/src/wo
 
 describe("the app's words beside the page's", async () => {
   const { APP_WORDS } = await import('../renderer/src/words.ts');
-  const page = await import('@openartifactsai/library-page/words');
+  const page = await import('@openhandoff/library-page/words');
 
   it("none of the app's keys is one of the page's (the settings view's too): the page's words stay its own", () => {
     for (const [lang, app, own] of [
@@ -1561,11 +1509,11 @@ describe('release notes for the library page', () => {
     }
   });
 
-  it('OPEN_ARTIFACTS_RELEASE_NOTES: off asks nowhere, a URL with {version} only there, unset the repository', () => {
+  it('OPEN_HANDOFF_RELEASE_NOTES: off asks nowhere, a URL with {version} only there, unset the repository', () => {
     assert.equal(releaseNotesSources('off'), null);
     assert.deepEqual(present(releaseNotesSources('http://127.0.0.1:9/{version}/CHANGELOG.md'))('1.2.3'), ['http://127.0.0.1:9/1.2.3/CHANGELOG.md']);
-    assert.match(present(releaseNotesSources(undefined))('1.2.3')[0]!, /open-artifacts@v1\.2\.3\/CHANGELOG\.md$/);
-    assert.match(present(releaseNotesSources('nonsense'))('1.2.3')[0]!, /open-artifacts@v1\.2\.3\//);
+    assert.match(present(releaseNotesSources(undefined))('1.2.3')[0]!, /open-handoff@v1\.2\.3\/CHANGELOG\.md$/);
+    assert.match(present(releaseNotesSources('nonsense'))('1.2.3')[0]!, /open-handoff@v1\.2\.3\//);
   });
 });
 
@@ -1575,7 +1523,7 @@ describe('downloads', () => {
   allowlist.fromDaemon({ origins: ['http://docs.localhost:4891'] });
 
   it('saves what the views may show, a blob made by such a page, and a data: address from one', () => {
-    assert.equal(downloadAllowed('http://127.0.0.1:4891/api/open-artifacts.artifact.archive?id=x', allowlist), true);
+    assert.equal(downloadAllowed('http://127.0.0.1:4891/api/open-handoff.artifact.archive?id=x', allowlist), true);
     assert.equal(downloadAllowed('blob:http://127.0.0.1:4891/2f1c-uuid', allowlist), true);
     assert.equal(downloadAllowed('data:text/plain,hi', allowlist, 'http://127.0.0.1:4891/a/art_x'), true);
   });
@@ -1658,11 +1606,11 @@ describe('the menu bar', () => {
   it('has the app, File, Edit, View, Window and Help menus, in English and in Chinese', () => {
     assert.deepEqual(
       build('en').map((m) => m.label),
-      ['Open Artifacts', 'File', 'Edit', 'View', 'Window', 'Help'],
+      ['Open Handoff', 'File', 'Edit', 'View', 'Window', 'Help'],
     );
     assert.deepEqual(
       build('zh').map((m) => m.label),
-      ['Open Artifacts', '文件', '编辑', '显示', '窗口', '帮助'],
+      ['Open Handoff', '文件', '编辑', '显示', '窗口', '帮助'],
     );
     // Move Files To… moves the artifact's folder on disk: named apart from the library page's Move to (a library folder).
     assert.equal(present(sub(build('zh'), '文件').find((i) => i.id === 'move')).label, '移动文件到…');
@@ -1781,7 +1729,7 @@ describe('the menu bar', () => {
     assert.equal(present(file.find((i) => i.id === 'close-tab')).accelerator, 'CmdOrCtrl+W');
     assert.equal(present(file.find((i) => i.id === 'new-dialog')).accelerator, 'CmdOrCtrl+N');
     assert.equal(present(sub(template, 'View').find((i) => i.id === 'zoom-in')).accelerator, 'CmdOrCtrl+=');
-    assert.equal(present(sub(template, 'Open Artifacts').find((i) => i.id === 'settings')).accelerator, 'CmdOrCtrl+,');
+    assert.equal(present(sub(template, 'Open Handoff').find((i) => i.id === 'settings')).accelerator, 'CmdOrCtrl+,');
   });
 
   it('on Windows: no app menu, access keys, Settings and Agent plugins in File, About in Help, Exit, Windows shortcuts', () => {
@@ -1825,7 +1773,7 @@ describe('the menu bar', () => {
     // Linux: the same menus with its own shortcut for Redo.
     const linux = build('en', { platform: 'linux' });
     assert.equal(present(sub(linux, '&Edit').find((i) => i.id === 'edit:redo')).accelerator, 'Shift+CmdOrCtrl+Z');
-    assert.equal(present(sub(linux, '&File').find((i) => i.role === 'quit')).label, 'Quit Open Artifacts');
+    assert.equal(present(sub(linux, '&File').find((i) => i.role === 'quit')).label, 'Quit Open Handoff');
   });
 
   it('access keys: the letter in the word, else after it', () => {
@@ -1847,8 +1795,8 @@ describe("Windows' words", () => {
     }
     assert.match(winEn('settings.serverNone'), /this PC/);
     assert.match(wordsFor('en')('settings.serverNone'), /this Mac/);
-    assert.equal(winEn('menu.quit', { app: 'Open Artifacts' }), 'Exit');
-    assert.equal(wordsFor('en', 'linux')('menu.quit', { app: 'Open Artifacts' }), 'Quit Open Artifacts');
+    assert.equal(winEn('menu.quit', { app: 'Open Handoff' }), 'Exit');
+    assert.equal(wordsFor('en', 'linux')('menu.quit', { app: 'Open Handoff' }), 'Quit Open Handoff');
     assert.match(winEn('missing.body'), /File Explorer/);
   });
 
@@ -1912,25 +1860,25 @@ describe('Move Files To…', () => {
   });
 });
 
-describe('open-artifacts:// links', async () => {
+describe('open-handoff:// links', async () => {
   const { linkedArtifact, linkedEntry, linkOf, opensOf, isLink } = await import('../src/links.ts');
   const ID = 'docs-7f3a9c';
 
-  it('only open-artifacts://artifact/<id> is taken, with an id idArg accepts', () => {
-    assert.equal(linkedArtifact(`open-artifacts://artifact/${ID}`), ID);
-    assert.equal(linkedArtifact(`OPEN-ARTIFACTS://artifact/${ID}`), ID);
+  it('only open-handoff://artifact/<id> is taken, with an id idArg accepts', () => {
+    assert.equal(linkedArtifact(`open-handoff://artifact/${ID}`), ID);
+    assert.equal(linkedArtifact(`OPEN-HANDOFF://artifact/${ID}`), ID);
     for (const refused of [
-      'open-artifacts://artifact/',
-      `open-artifacts://artifact/${ID}/`,
-      `open-artifacts://artifact/${ID}?x=1`,
-      `open-artifacts://artifact/${ID}#top`,
-      `open-artifacts://type/docs`,
-      `open-artifacts://artifact/a/b`,
-      `open-artifacts:artifact/${ID}`,
-      `open-artifacts://artifact/..%2F..`,
-      'open-artifacts://artifact/has space',
+      'open-handoff://artifact/',
+      `open-handoff://artifact/${ID}/`,
+      `open-handoff://artifact/${ID}?x=1`,
+      `open-handoff://artifact/${ID}#top`,
+      `open-handoff://type/docs`,
+      `open-handoff://artifact/a/b`,
+      `open-handoff:artifact/${ID}`,
+      `open-handoff://artifact/..%2F..`,
+      'open-handoff://artifact/has space',
       `https://example.com/artifact/${ID}`,
-      `open-artifacts://artifact/${'x'.repeat(400)}`,
+      `open-handoff://artifact/${'x'.repeat(400)}`,
       null,
       42,
     ]) {
@@ -1939,59 +1887,59 @@ describe('open-artifacts:// links', async () => {
   });
 
   it("a start's arguments: --open <ref>, --open=<ref> and bare links, in order; bad links are refused", () => {
-    assert.ok(isLink('open-artifacts://x') && !isLink('--open'));
+    assert.ok(isLink('open-handoff://x') && !isLink('--open'));
     const out = opensOf([
       '--home',
       '/h',
       '--open',
       ID,
-      `open-artifacts://artifact/b-1`,
+      `open-handoff://artifact/b-1`,
       '--open=c-2',
-      'open-artifacts://nope',
+      'open-handoff://nope',
       '--open',
-      'open-artifacts://artifact/d?x',
+      'open-handoff://artifact/d?x',
     ]);
     assert.deepEqual(out.refs, [ID, 'b-1', 'c-2']);
-    assert.deepEqual(out.refused, ['open-artifacts://nope', 'open-artifacts://artifact/d?x']);
+    assert.deepEqual(out.refused, ['open-handoff://nope', 'open-handoff://artifact/d?x']);
     assert.deepEqual(opensOf(undefined), { refs: [], installs: [], refused: [] });
     assert.deepEqual(opensOf(['--open']).refs, []);
   });
 
-  it('open-artifacts://install?entry=<slug>@<marketplace> names a gallery entry; any other form of it is refused', () => {
-    assert.equal(linkedEntry('open-artifacts://install?entry=translate@baoyu'), 'translate@baoyu');
-    assert.equal(linkedEntry('OPEN-ARTIFACTS://install/?entry=translate%40baoyu'), 'translate@baoyu');
-    assert.equal(linkedEntry('open-artifacts://install?entry=tech-talk-deck@open-artifacts'), 'tech-talk-deck@open-artifacts');
+  it('open-handoff://install?entry=<slug>@<marketplace> names a gallery entry; any other form of it is refused', () => {
+    assert.equal(linkedEntry('open-handoff://install?entry=translate@sample'), 'translate@sample');
+    assert.equal(linkedEntry('OPEN-HANDOFF://install/?entry=translate%40sample'), 'translate@sample');
+    assert.equal(linkedEntry('open-handoff://install?entry=tech-talk-deck@open-handoff'), 'tech-talk-deck@open-handoff');
     for (const refused of [
-      'open-artifacts://install',
-      'open-artifacts://install?entry=',
-      'open-artifacts://install?entry=translate',
-      'open-artifacts://install?entry=translate@',
-      'open-artifacts://install?entry=@baoyu',
-      'open-artifacts://install?entry=translate@Bad_Name',
-      'open-artifacts://install?entry=translate@baoyu&x=1',
-      'open-artifacts://install?entry=translate@baoyu#top',
-      'open-artifacts://install?entry=../x@baoyu',
-      'open-artifacts://install?entry=%E0%A4%A@baoyu',
-      'open-artifacts://install?url=https://example.com/x.zip',
-      'open-artifacts://install/x?entry=translate@baoyu',
+      'open-handoff://install',
+      'open-handoff://install?entry=',
+      'open-handoff://install?entry=translate',
+      'open-handoff://install?entry=translate@',
+      'open-handoff://install?entry=@sample',
+      'open-handoff://install?entry=translate@Bad_Name',
+      'open-handoff://install?entry=translate@sample&x=1',
+      'open-handoff://install?entry=translate@sample#top',
+      'open-handoff://install?entry=../x@sample',
+      'open-handoff://install?entry=%E0%A4%A@sample',
+      'open-handoff://install?url=https://example.com/x.zip',
+      'open-handoff://install/x?entry=translate@sample',
       // An install link came after the rename: the old scheme never had one.
-      'open-artifact://install?entry=translate@baoyu',
-      `open-artifacts://install?entry=${'x'.repeat(400)}@baoyu`,
+      'open-handoff://install?entry=translate@sample',
+      `open-handoff://install?entry=${'x'.repeat(400)}@sample`,
       null,
       7,
     ]) {
       assert.equal(linkedEntry(refused), null, String(refused));
     }
-    assert.deepEqual(linkOf('open-artifacts://install?entry=translate@baoyu'), { install: 'translate@baoyu' });
-    assert.deepEqual(linkOf(`open-artifacts://artifact/${ID}`), { open: ID });
-    assert.equal(linkOf('open-artifacts://type/docs'), null);
+    assert.deepEqual(linkOf('open-handoff://install?entry=translate@sample'), { install: 'translate@sample' });
+    assert.deepEqual(linkOf(`open-handoff://artifact/${ID}`), { open: ID });
+    assert.equal(linkOf('open-handoff://type/docs'), null);
   });
 
   it("a start's install links are kept apart from what it opens", () => {
-    assert.deepEqual(opensOf(['open-artifacts://install?entry=translate@baoyu', '--open', ID, '--open=open-artifacts://install?entry=deck@team', 'open-artifacts://install?entry=nope']), {
+    assert.deepEqual(opensOf(['open-handoff://install?entry=translate@sample', '--open', ID, '--open=open-handoff://install?entry=deck@team', 'open-handoff://install?entry=nope']), {
       refs: [ID],
-      installs: ['translate@baoyu', 'deck@team'],
-      refused: ['open-artifacts://install?entry=nope'],
+      installs: ['translate@sample', 'deck@team'],
+      refused: ['open-handoff://install?entry=nope'],
     });
   });
 
@@ -2012,15 +1960,15 @@ describe('open-artifacts:// links', async () => {
 describe("the package's Info.plist additions", async () => {
   const { infoPlistAdditions, urlSchemeFromEnv, USAGE_DESCRIPTIONS } = await import('../scripts/info-plist.ts');
 
-  it("only the devices' usage descriptions by default; the URL type of open-artifacts:// (and open-artifact://, the scheme of before) only with OA_DESKTOP_URL_SCHEME=1", () => {
+  it("only the devices' usage descriptions by default; the URL type of open-handoff:// (and open-handoff://, the scheme of before) only with OA_DESKTOP_URL_SCHEME=1", () => {
     assert.deepEqual(Object.keys(USAGE_DESCRIPTIONS), ['NSCameraUsageDescription', 'NSMicrophoneUsageDescription', 'NSLocationUsageDescription', 'NSLocationWhenInUseUsageDescription']);
     assert.deepEqual(infoPlistAdditions(), USAGE_DESCRIPTIONS);
     assert.deepEqual(infoPlistAdditions({ urlScheme: urlSchemeFromEnv({}) }), USAGE_DESCRIPTIONS);
     for (const value of ['', '0', 'true', 'yes', ' 1']) assert.equal(urlSchemeFromEnv({ OA_DESKTOP_URL_SCHEME: value }), false, JSON.stringify(value));
     assert.equal(urlSchemeFromEnv({ OA_DESKTOP_URL_SCHEME: '1' }), true);
-    assert.deepEqual(infoPlistAdditions({ urlScheme: true, bundleId: 'dev.openartifact.desktop' }), {
+    assert.deepEqual(infoPlistAdditions({ urlScheme: true, bundleId: 'dev.openhandoff.desktop' }), {
       ...USAGE_DESCRIPTIONS,
-      CFBundleURLTypes: [{ CFBundleURLName: 'dev.openartifact.desktop.link', CFBundleURLSchemes: ['open-artifacts', 'open-artifact'], CFBundleTypeRole: 'Viewer' }],
+      CFBundleURLTypes: [{ CFBundleURLName: 'dev.openhandoff.desktop.link', CFBundleURLSchemes: ['open-handoff', 'open-handoff'], CFBundleTypeRole: 'Viewer' }],
     });
   });
 });

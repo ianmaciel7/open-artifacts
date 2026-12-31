@@ -7,7 +7,7 @@
  * `#N` in the address opens slide N.
  *
  * Builds play their entrance and exit effects (the slide stylesheet's
- * `open-artifacts-build-*` classes), `auto` steps chain on their own, and slides change
+ * `open-handoff-build-*` classes), `auto` steps chain on their own, and slides change
  * with their transition: fade (320 ms), push (420 ms) or magic move (480 ms:
  * elements with the same id move into place while the rest crossfade). A
  * slide's transition plays when it is left; going back plays the earlier
@@ -15,7 +15,7 @@
  * start (after their delay, or on a click) as their slide appears and stop
  * when it is left; hosted players are loaded only while their slide shows.
  *
- * The deck's plan (`<script type="application/json" id="open-artifacts-plan">`):
+ * The deck's plan (`<script type="application/json" id="open-handoff-plan">`):
  * `{ buildMs, durations, slides: [{ transition, steps, stepNames }] }`.
  */
 
@@ -36,13 +36,13 @@ import { pageState } from '../../render/embed-state.ts';
 /** Stacked slides: a landscape deck on a portrait screen, and any deck with scripting disabled. */
 export const READER_CSS = `
 @media screen {
-  html.open-artifacts-reader, .open-artifacts-reader body{overflow-x:hidden;overflow-y:auto;height:auto}
-  .open-artifacts-reader .open-artifacts-deck{position:static;width:100%;height:auto;transform:none!important;overflow:visible}
-  .open-artifacts-reader .open-artifacts-frame{position:relative;display:block;width:100%;height:auto;aspect-ratio:var(--slide-aspect);margin-bottom:12px}
-  .open-artifacts-reader .open-artifacts-frame:last-child{margin-bottom:max(0px,calc(100vh - var(--reader-slide-height,100vh)))}
-  .open-artifacts-reader .open-artifacts-slide{transform:scale(var(--page-scale));transform-origin:0 0}
-  .open-artifacts-reader .open-artifacts-build-hidden{visibility:visible!important}
-  .open-artifacts-reader .open-artifacts-build-out,.open-artifacts-reader .open-artifacts-build-in{animation:none!important}
+  html.open-handoff-reader, .open-handoff-reader body{overflow-x:hidden;overflow-y:auto;height:auto}
+  .open-handoff-reader .open-handoff-deck{position:static;width:100%;height:auto;transform:none!important;overflow:visible}
+  .open-handoff-reader .open-handoff-frame{position:relative;display:block;width:100%;height:auto;aspect-ratio:var(--slide-aspect);margin-bottom:12px}
+  .open-handoff-reader .open-handoff-frame:last-child{margin-bottom:max(0px,calc(100vh - var(--reader-slide-height,100vh)))}
+  .open-handoff-reader .open-handoff-slide{transform:scale(var(--page-scale));transform-origin:0 0}
+  .open-handoff-reader .open-handoff-build-hidden{visibility:visible!important}
+  .open-handoff-reader .open-handoff-build-out,.open-handoff-reader .open-handoff-build-in{animation:none!important}
 }
 `;
 
@@ -50,52 +50,52 @@ export const READER_CSS = `
 export const PLAYER_CSS = `
 html,body{margin:0;width:100%;height:100%;background:#000;overflow:hidden}
 body{-webkit-tap-highlight-color:transparent;touch-action:pan-y}
-body.open-artifacts-idle{cursor:none}
-.open-artifacts-deck{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform:translate(-50%,-50%) scale(.5);transform-origin:50% 50%;overflow:hidden}
-.open-artifacts-frame{position:absolute;left:0;top:0;width:1920px;height:1080px;display:none;overflow:hidden}
-.open-artifacts-frame.open-artifacts-on{display:block}
-.open-artifacts-frame iframe.open-artifacts-embed{border:0;background:transparent;display:block}
-.open-artifacts-hosted-player{position:absolute;inset:0;width:100%;height:100%;border:0}
-.open-artifacts-watch{position:absolute;inset:0;border-radius:inherit}
-.open-artifacts-watch:focus-visible{outline:calc(2*var(--open-artifacts-px,1px)) solid #fff;outline-offset:calc(-4*var(--open-artifacts-px,1px));box-shadow:inset 0 0 0 calc(6*var(--open-artifacts-px,1px)) #000a}
-.open-artifacts-watch:has(~.open-artifacts-hosted-player){visibility:hidden}
-.open-artifacts-play{position:absolute;inset:0;margin:auto;width:144px;height:144px;border-radius:999px;border:0;background:#000000a0;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:1}
-.open-artifacts-play[hidden]{display:none}
-.open-artifacts-bar{position:fixed;z-index:4;left:50%;bottom:16px;transform:translateX(-50%);display:flex;align-items:center;font:13px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff;background:#000000b0;border-radius:999px;opacity:0;transition:opacity .3s;pointer-events:none;font-variant-numeric:tabular-nums}
-.open-artifacts-bar:is(.open-artifacts-show,:focus-within,:has(.open-artifacts-notice:not(:empty))){opacity:1;pointer-events:auto}
-.open-artifacts-bar span{padding:4px 10px;white-space:nowrap}
-.open-artifacts-bar button{display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:50%;background:none;color:inherit;cursor:pointer}
-.open-artifacts-bar button:hover{background:#ffffff26}
-.open-artifacts-bar button:focus-visible{outline:2px solid #fff;box-shadow:0 0 0 4px #000a}
-.open-artifacts-bar button[aria-disabled=true]{background:none;cursor:default}
-.open-artifacts-bar button[aria-disabled=true] svg{opacity:.4}
-.open-artifacts-bar svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-.open-artifacts-notice:not(:empty){position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);box-sizing:border-box;width:max-content;max-width:min(440px,90vw);padding:8px 14px;border-radius:12px;background:#202124;text-align:center}
-.open-artifacts-reader .open-artifacts-bar{left:auto;right:16px;transform:none}
-.open-artifacts-reader .open-artifacts-bar button{display:none}
-.open-artifacts-reader .open-artifacts-notice{left:auto;right:0;transform:none}
-@media (pointer:coarse){.open-artifacts-bar button{width:44px;height:44px}}
-.open-artifacts-more{position:fixed;right:14px;top:14px;z-index:5;color:#fff;font:14px/1.5 system-ui,sans-serif;cursor:auto}
-.open-artifacts-more summary{list-style:none;width:40px;height:36px;border-radius:18px;background:#16181bcc;display:grid;place-items:center;letter-spacing:2px;cursor:pointer}
-.open-artifacts-more summary::-webkit-details-marker{display:none}
-.open-artifacts-idle .open-artifacts-more:not([open],:hover,:focus-within){opacity:0}
-.open-artifacts-more>div{position:absolute;top:44px;right:0;background:#222427;color:#fafafa;border-radius:12px;box-shadow:0 5px 22px #0003;min-width:min(234px,85vw);max-height:75vh;overflow:auto;padding:5px}
-.open-artifacts-more button{display:flex;gap:14px;justify-content:space-between;align-items:center;width:100%;border:0;background:none;color:inherit;font:inherit;text-align:start;padding:10px;border-radius:8px;cursor:pointer}
-.open-artifacts-more button:hover,.open-artifacts-more button:focus-visible{background:#ffffff1f}
-.open-artifacts-more [role=switch]::after{content:"";border:3px solid #92969d;border-right-width:17px;border-radius:10px;width:13px;height:13px;background:#fff;flex:none}
-.open-artifacts-more [aria-checked=true]::after{border-color:#4495fa;border-right-width:3px;border-left-width:17px}
-.open-artifacts-announcement{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
-.open-artifacts-frame:focus{outline:0}
+body.open-handoff-idle{cursor:none}
+.open-handoff-deck{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform:translate(-50%,-50%) scale(.5);transform-origin:50% 50%;overflow:hidden}
+.open-handoff-frame{position:absolute;left:0;top:0;width:1920px;height:1080px;display:none;overflow:hidden}
+.open-handoff-frame.open-handoff-on{display:block}
+.open-handoff-frame iframe.open-handoff-embed{border:0;background:transparent;display:block}
+.open-handoff-hosted-player{position:absolute;inset:0;width:100%;height:100%;border:0}
+.open-handoff-watch{position:absolute;inset:0;border-radius:inherit}
+.open-handoff-watch:focus-visible{outline:calc(2*var(--open-handoff-px,1px)) solid #fff;outline-offset:calc(-4*var(--open-handoff-px,1px));box-shadow:inset 0 0 0 calc(6*var(--open-handoff-px,1px)) #000a}
+.open-handoff-watch:has(~.open-handoff-hosted-player){visibility:hidden}
+.open-handoff-play{position:absolute;inset:0;margin:auto;width:144px;height:144px;border-radius:999px;border:0;background:#000000a0;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:1}
+.open-handoff-play[hidden]{display:none}
+.open-handoff-bar{position:fixed;z-index:4;left:50%;bottom:16px;transform:translateX(-50%);display:flex;align-items:center;font:13px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff;background:#000000b0;border-radius:999px;opacity:0;transition:opacity .3s;pointer-events:none;font-variant-numeric:tabular-nums}
+.open-handoff-bar:is(.open-handoff-show,:focus-within,:has(.open-handoff-notice:not(:empty))){opacity:1;pointer-events:auto}
+.open-handoff-bar span{padding:4px 10px;white-space:nowrap}
+.open-handoff-bar button{display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:50%;background:none;color:inherit;cursor:pointer}
+.open-handoff-bar button:hover{background:#ffffff26}
+.open-handoff-bar button:focus-visible{outline:2px solid #fff;box-shadow:0 0 0 4px #000a}
+.open-handoff-bar button[aria-disabled=true]{background:none;cursor:default}
+.open-handoff-bar button[aria-disabled=true] svg{opacity:.4}
+.open-handoff-bar svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.open-handoff-notice:not(:empty){position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);box-sizing:border-box;width:max-content;max-width:min(440px,90vw);padding:8px 14px;border-radius:12px;background:#202124;text-align:center}
+.open-handoff-reader .open-handoff-bar{left:auto;right:16px;transform:none}
+.open-handoff-reader .open-handoff-bar button{display:none}
+.open-handoff-reader .open-handoff-notice{left:auto;right:0;transform:none}
+@media (pointer:coarse){.open-handoff-bar button{width:44px;height:44px}}
+.open-handoff-more{position:fixed;right:14px;top:14px;z-index:5;color:#fff;font:14px/1.5 system-ui,sans-serif;cursor:auto}
+.open-handoff-more summary{list-style:none;width:40px;height:36px;border-radius:18px;background:#16181bcc;display:grid;place-items:center;letter-spacing:2px;cursor:pointer}
+.open-handoff-more summary::-webkit-details-marker{display:none}
+.open-handoff-idle .open-handoff-more:not([open],:hover,:focus-within){opacity:0}
+.open-handoff-more>div{position:absolute;top:44px;right:0;background:#222427;color:#fafafa;border-radius:12px;box-shadow:0 5px 22px #0003;min-width:min(234px,85vw);max-height:75vh;overflow:auto;padding:5px}
+.open-handoff-more button{display:flex;gap:14px;justify-content:space-between;align-items:center;width:100%;border:0;background:none;color:inherit;font:inherit;text-align:start;padding:10px;border-radius:8px;cursor:pointer}
+.open-handoff-more button:hover,.open-handoff-more button:focus-visible{background:#ffffff1f}
+.open-handoff-more [role=switch]::after{content:"";border:3px solid #92969d;border-right-width:17px;border-radius:10px;width:13px;height:13px;background:#fff;flex:none}
+.open-handoff-more [aria-checked=true]::after{border-color:#4495fa;border-right-width:3px;border-left-width:17px}
+.open-handoff-announcement{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+.open-handoff-frame:focus{outline:0}
 [role=link]{cursor:pointer}
-.open-artifacts-bleeding .open-artifacts-deck,.open-artifacts-bleeding .open-artifacts-frame{overflow:visible}
+.open-handoff-bleeding .open-handoff-deck,.open-handoff-bleeding .open-handoff-frame{overflow:visible}
 @media print{
   @page{size:1920px 1080px;margin:0}
   html,body{width:auto;height:auto;overflow:visible;background:#fff}
-  .open-artifacts-deck{position:static;transform:none!important;width:auto;height:auto;overflow:visible}
-  .open-artifacts-frame{position:relative;display:block!important;break-after:page;page-break-after:always}
-  .open-artifacts-frame .open-artifacts-build-hidden{visibility:visible!important}
-  .open-artifacts-frame .open-artifacts-build-out,.open-artifacts-frame .open-artifacts-build-in,.open-artifacts-frame [data-animation]{animation:none!important}
-  .open-artifacts-more,.open-artifacts-announcement,.open-artifacts-bar,.open-artifacts-play{display:none!important}
+  .open-handoff-deck{position:static;transform:none!important;width:auto;height:auto;overflow:visible}
+  .open-handoff-frame{position:relative;display:block!important;break-after:page;page-break-after:always}
+  .open-handoff-frame .open-handoff-build-hidden{visibility:visible!important}
+  .open-handoff-frame .open-handoff-build-out,.open-handoff-frame .open-handoff-build-in,.open-handoff-frame [data-animation]{animation:none!important}
+  .open-handoff-more,.open-handoff-announcement,.open-handoff-bar,.open-handoff-play{display:none!important}
 }
 `;
 
@@ -104,7 +104,7 @@ export const PLAYER_SCRIPT = String.raw`
 (function () {
   'use strict';
   var countPlayer = (${createCountPlayer.toString()})();
-  var plan = JSON.parse(document.getElementById('open-artifacts-plan').textContent);
+  var plan = JSON.parse(document.getElementById('open-handoff-plan').textContent);
   var W = 1920, H = 1080;
   var animateSlide = (${slideEffect.toString()});
   var playMotion = (${playMotion.toString()});
@@ -112,8 +112,8 @@ export const PLAYER_SCRIPT = String.raw`
   var pageState = (${pageState.toString()});
   var waysOn = (${waysOn.toString()});
   var swipeTurn = (${swipeTurn.toString()});
-  var deck = document.querySelector('.open-artifacts-deck');
-  var frames = Array.prototype.slice.call(document.querySelectorAll('.open-artifacts-frame'));
+  var deck = document.querySelector('.open-handoff-deck');
+  var frames = Array.prototype.slice.call(document.querySelectorAll('.open-handoff-frame'));
   var repeat = frames.length > 1 && plan.slides.some(function (slide) { return slide.loop; });
   var calm = window.matchMedia('(prefers-reduced-motion: reduce)'), reduced = calm.matches;
   var index = 0, done = 0, running = null, autoTimer = 0, advanceTimer = 0, autoPaused = false, scale = 1;
@@ -130,11 +130,11 @@ export const PLAYER_SCRIPT = String.raw`
   var room = { x: 0, y: 0 }, printing = false, bled = [];
   function bleedFrame(frame) {
     if (printing || reading() || room.x + room.y === 0 || bled.some(function (b) { return b.frame === frame; })) return;
-    var surface = frame.querySelector('.open-artifacts-slide');
+    var surface = frame.querySelector('.open-handoff-slide');
     if (!surface) return;
     var travel = [];
-    each(surface.querySelectorAll('[data-open-artifacts-in],[data-open-artifacts-out]'), function (el) {
-      ['data-open-artifacts-in', 'data-open-artifacts-out'].forEach(function (name) {
+    each(surface.querySelectorAll('[data-open-handoff-in],[data-open-handoff-out]'), function (el) {
+      ['data-open-handoff-in', 'data-open-handoff-out'].forEach(function (name) {
         var from = buildFrom[el.getAttribute(name)];
         if (from && from !== 'none') travel.push([el, from]);
       });
@@ -146,8 +146,8 @@ export const PLAYER_SCRIPT = String.raw`
   }
   function rebleed() {
     unbleed();
-    document.documentElement.classList.toggle('open-artifacts-bleeding', !printing && !reading() && room.x + room.y > 0);
-    frames.forEach(function (frame) { if (frame.classList.contains('open-artifacts-on')) bleedFrame(frame); });
+    document.documentElement.classList.toggle('open-handoff-bleeding', !printing && !reading() && room.x + room.y > 0);
+    frames.forEach(function (frame) { if (frame.classList.contains('open-handoff-on')) bleedFrame(frame); });
   }
   window.addEventListener('beforeprint', function () {
     finish();
@@ -176,17 +176,17 @@ export const PLAYER_SCRIPT = String.raw`
     var width = document.documentElement.clientWidth;
     document.documentElement.style.setProperty('--page-scale', width / W);
     document.documentElement.style.setProperty('--reader-slide-height', width * H / W + 'px');
-    document.documentElement.style.setProperty('--open-artifacts-px', 1 / (reading() ? width / W : scale) + 'px');
+    document.documentElement.style.setProperty('--open-handoff-px', 1 / (reading() ? width / W : scale) + 'px');
     deck.style.transform = 'translate(-50%,-50%) scale(' + scale + ')';
   }
   window.addEventListener('resize', fit);
   fit();
 
   function each(list, fn) { Array.prototype.forEach.call(list, fn); }
-  function child(frame, i) { return frame.querySelector('.open-artifacts-slide > [data-open-artifacts-path="' + i + '"]'); }
+  function child(frame, i) { return frame.querySelector('.open-handoff-slide > [data-open-handoff-path="' + i + '"]'); }
   function piece(frame, at) {
-    return frame.querySelector('[data-open-artifacts-path="' + at[0] + '.' + at[1] + '"]') ||
-      frame.querySelector('.open-artifacts-slide > [data-open-artifacts-path="' + at[0] + '"] [data-open-artifacts-piece="' + at[1] + '"]');
+    return frame.querySelector('[data-open-handoff-path="' + at[0] + '.' + at[1] + '"]') ||
+      frame.querySelector('.open-handoff-slide > [data-open-handoff-path="' + at[0] + '"] [data-open-handoff-piece="' + at[1] + '"]');
   }
 
   /* Builds ---------------------------------------------------------------- */
@@ -194,12 +194,12 @@ export const PLAYER_SCRIPT = String.raw`
   function setBuild(el, state, effect) {
     el.toggleAttribute('data-step-hidden', state === 'hidden' || state === 'out');
     var drop = [];
-    each(el.classList, function (name) { if (name.indexOf('open-artifacts-build-') === 0 || name.indexOf('open-artifacts-fx-') === 0) drop.push(name); });
+    each(el.classList, function (name) { if (name.indexOf('open-handoff-build-') === 0 || name.indexOf('open-handoff-fx-') === 0) drop.push(name); });
     drop.forEach(function (name) { el.classList.remove(name); });
-    if (state === 'hidden') el.classList.add('open-artifacts-build-hidden');
+    if (state === 'hidden') el.classList.add('open-handoff-build-hidden');
     else if (state === 'in' || state === 'out') {
       void el.offsetWidth;
-      el.classList.add(state === 'in' ? 'open-artifacts-build-in' : 'open-artifacts-build-out', 'open-artifacts-fx-' + (effect || 'fade'));
+      el.classList.add(state === 'in' ? 'open-handoff-build-in' : 'open-handoff-build-out', 'open-handoff-fx-' + (effect || 'fade'));
     }
   }
 
@@ -222,15 +222,15 @@ export const PLAYER_SCRIPT = String.raw`
       });
       step.enter.forEach(function (c) {
         var el = child(frame, c);
-        if (el) setBuild(el, latest ? 'in' : 'shown', el.getAttribute('data-open-artifacts-in'));
+        if (el) setBuild(el, latest ? 'in' : 'shown', el.getAttribute('data-open-handoff-in'));
       });
       (step.pieces || []).forEach(function (at) {
         var el = piece(frame, at);
-        if (el) setBuild(el, latest ? 'in' : 'shown', child(frame, at[0]).getAttribute('data-open-artifacts-in'));
+        if (el) setBuild(el, latest ? 'in' : 'shown', child(frame, at[0]).getAttribute('data-open-handoff-in'));
       });
       step.exit.forEach(function (c) {
         var el = child(frame, c);
-        if (el) setBuild(el, latest ? 'out' : 'hidden', el.getAttribute('data-open-artifacts-out'));
+        if (el) setBuild(el, latest ? 'out' : 'hidden', el.getAttribute('data-open-handoff-out'));
       });
     });
     followSteps();
@@ -244,7 +244,7 @@ export const PLAYER_SCRIPT = String.raw`
     var message = pageState(el.dataset, printing || reading() ? plan.slides[k].steps.length : k === index ? done : 0);
     if (message && el.contentWindow) el.contentWindow.postMessage(message, '*');
   }
-  function pagesOf(frame) { return frame.querySelectorAll('iframe.open-artifacts-embed'); }
+  function pagesOf(frame) { return frame.querySelectorAll('iframe.open-handoff-embed'); }
   function tellPages(k) { each(pagesOf(frames[k]), function (el) { tellPage(el, k); }); }
   function tellAll() { frames.forEach(function (frame, k) { tellPages(k); }); }
   frames.forEach(function (frame, k) {
@@ -305,10 +305,10 @@ export const PLAYER_SCRIPT = String.raw`
   /** Moves elements with the same id from their old place to their new one. */
   function magic(from, to, ms, anims) {
     var olds = {};
-    each(from.querySelectorAll('[data-open-artifacts-id]'), function (el) { olds[el.getAttribute('data-open-artifacts-id')] = el; });
+    each(from.querySelectorAll('[data-open-handoff-id]'), function (el) { olds[el.getAttribute('data-open-handoff-id')] = el; });
     var easing = 'cubic-bezier(.4,0,.2,1)';
-    each(to.querySelectorAll('[data-open-artifacts-id]'), function (el) {
-      var old = olds[el.getAttribute('data-open-artifacts-id')];
+    each(to.querySelectorAll('[data-open-handoff-id]'), function (el) {
+      var old = olds[el.getAttribute('data-open-handoff-id')];
       if (!old) return;
       var a = old.getBoundingClientRect(), b = el.getBoundingClientRect();
       if (!a.width || !a.height || !b.width || !b.height) return;
@@ -335,8 +335,8 @@ export const PLAYER_SCRIPT = String.raw`
     current.end();
   }
 
-  function show(frame) { frame.classList.add('open-artifacts-on'); bleedFrame(frame); }
-  function hide(frame) { unbleed(frame); frame.classList.remove('open-artifacts-on'); frame.style.zIndex = ''; }
+  function show(frame) { frame.classList.add('open-handoff-on'); bleedFrame(frame); }
+  function hide(frame) { unbleed(frame); frame.classList.remove('open-handoff-on'); frame.style.zIndex = ''; }
 
   var heldAnimations = [];
   function pauseMotion() {
@@ -385,7 +385,7 @@ export const PLAYER_SCRIPT = String.raw`
   });
   function followSteps() {
     moving.forEach(function (item) {
-      if (item.el.dataset.animationOut) item.el.style.animation = item.el.classList.contains('open-artifacts-build-out') ? item.el.dataset.animationOut : item.el.dataset.animation;
+      if (item.el.dataset.animationOut) item.el.style.animation = item.el.classList.contains('open-handoff-build-out') ? item.el.dataset.animationOut : item.el.dataset.animation;
       var reached = done > item.step;
       if (item.step < 0 || reached === item.played) return;
       move(item, !reached ? 'wait' : done - 1 > item.step || reduced ? 'end' : 'play');
@@ -520,7 +520,7 @@ export const PLAYER_SCRIPT = String.raw`
 
   document.addEventListener('click', function (event) {
     if (event.pointerType && event.pointerType !== 'mouse') bar.show(3000);
-    if (event.target.closest('.open-artifacts-more') || tools.dismiss() || bar.contains(event.target)) return;
+    if (event.target.closest('.open-handoff-more') || tools.dismiss() || bar.contains(event.target)) return;
     var jump = event.target.closest('[data-slide-jump]');
     if (jump && !event.metaKey && !event.ctrlKey && !event.altKey && !event.shiftKey) {
       var n = Number(jump.getAttribute('data-slide-jump'));
@@ -539,14 +539,14 @@ export const PLAYER_SCRIPT = String.raw`
       }
       return;
     }
-    if (reading() || event.button !== 0 || event.target.closest('a,button,iframe,video,.open-artifacts-embed,.open-artifacts-text,.open-artifacts-textbox,li,td,th') || String(window.getSelection())) return;
+    if (reading() || event.button !== 0 || event.target.closest('a,button,iframe,video,.open-handoff-embed,.open-handoff-text,.open-handoff-textbox,li,td,th') || String(window.getSelection())) return;
     if (event.clientX < window.innerWidth / 2) prev(); else next();
   });
 
   // Trackpad momentum should advance once per gesture.
   var wheelDelta = 0, wheelUsed = false, wheelTimer = 0;
   window.addEventListener('wheel', function (event) {
-    if (reading() || event.ctrlKey || event.metaKey || event.target.closest?.('.open-artifacts-more,video') || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+    if (reading() || event.ctrlKey || event.metaKey || event.target.closest?.('.open-handoff-more,video') || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
     event.preventDefault();
     clearTimeout(wheelTimer);
     wheelTimer = setTimeout(function () { wheelDelta = 0; wheelUsed = false; }, 250);
@@ -561,7 +561,7 @@ export const PLAYER_SCRIPT = String.raw`
   var touch = null;
   document.addEventListener('touchstart', function (event) {
     touch = null;
-    if (event.touches.length !== 1 || event.target.closest('a,button,video,iframe,.open-artifacts-more,.open-artifacts-bar')) return;
+    if (event.touches.length !== 1 || event.target.closest('a,button,video,iframe,.open-handoff-more,.open-handoff-bar')) return;
     var t = event.changedTouches[0];
     touch = { x: t.clientX, y: t.clientY, time: Date.now() };
   }, { passive: true });
@@ -604,7 +604,7 @@ export const PLAYER_SCRIPT = String.raw`
     finish();
     clearMotion();
     clearTimeout(autoTimer);
-    document.documentElement.classList.toggle('open-artifacts-reader', reading());
+    document.documentElement.classList.toggle('open-handoff-reader', reading());
     fit();
     if (reading()) {
       media.leave(frames[index]);
@@ -637,7 +637,7 @@ export const PLAYER_SCRIPT = String.raw`
   portrait.addEventListener('change', layout);
   window.addEventListener('pagehide', function () { clearTimeout(autoTimer); clearMotion(); });
   window.addEventListener('pageshow', function (event) { if (event.persisted) layout(); });
-  document.documentElement.classList.toggle('open-artifacts-reader', reading());
+  document.documentElement.classList.toggle('open-handoff-reader', reading());
   applySteps(0, 0, false);
   if (!fromHash()) { readMotion(); entered(); }
   rebleed();

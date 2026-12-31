@@ -11,9 +11,9 @@
  * - In comment mode Escape and the tools' keys reach the tools first, unless a text field or the doc's text has the
  *   keyboard: typing stays typing.
  */
-import { isApplePlatform, isTextField, marksBounds, type MessageOptions } from '@openartifactsai/editor-kit';
+import { isApplePlatform, isTextField, marksBounds, type MessageOptions } from '@openhandoff/editor-kit';
 import { useEffect, useState, type RefObject } from 'react';
-import { isComposingKey } from '@openartifactsai/ui';
+import { isComposingKey } from '@openhandoff/ui';
 import { getDocs, setDocs } from '../app/store.ts';
 import { type DocAnchor, serializeAnchor } from './anchor.ts';
 import { type MarksToPost, composerForAnchor, createThread } from './actions.ts';

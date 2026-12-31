@@ -11,7 +11,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
 import { join } from 'node:path';
 import { after, before, beforeEach, test } from 'node:test';
-import { LIBRARY_ROUTES, REPLICA_ROUTES, SHARED_CONTENT_NOTICE, SHARES_ROUTES, artifactUrl, type ArtifactView, type DaemonState, type EndedCopy, type LibraryEvent, type ReplicaPulled, type SharesView, type ToolCallResult } from '@openartifactsai/protocol';
+import { LIBRARY_ROUTES, REPLICA_ROUTES, SHARED_CONTENT_NOTICE, SHARES_ROUTES, artifactUrl, type ArtifactView, type DaemonState, type EndedCopy, type LibraryEvent, type ReplicaPulled, type SharesView, type ToolCallResult } from '@openhandoff/protocol';
 import { api, readDaemon } from '../src/client.ts';
 import { sharesText } from '../src/cli-share.ts';
 import { startDaemon, type Daemon } from '../src/daemon.ts';
@@ -25,7 +25,7 @@ const ADAS = { owner: { name: 'Ada' }, role: 'editor' } as const;
 
 type Answer<T> = T & { code?: string; message?: string; fix?: string };
 const call = <T>(name: string, body?: unknown, query?: Record<string, string>): Promise<Answer<T>> => api<Answer<T>>(state, name, body, query ? { query } : {});
-const caller = { harness: 'dsh', session: 'copies-shared', workspace: tempDir('open-artifacts-ws-') };
+const caller = { harness: 'dsh', session: 'copies-shared', workspace: tempDir('open-handoff-ws-') };
 const tool = (args: Record<string, unknown>, name = 'Artifact'): Promise<ToolCallResult> => api<ToolCallResult>(state, 'tools.call', { name, arguments: args, caller });
 const cli = (args: string[]): Promise<CliRunResult> => runTestCli(args, { env: {} });
 const theirs = (title: string, role: 'editor' | 'viewer' = 'editor'): string => publishedCopy(daemon.store, title, { type: 'card', theirs: { ...ADAS, role } });
@@ -38,10 +38,10 @@ before(async () => {
     res.end(JSON.stringify(req.url?.endsWith('/actions') ? { actions: [] } : { ok: true, threads: [], docs: [] }));
   });
   const port = await new Promise<number>((done) => typeServer.listen(0, '127.0.0.1', () => done((typeServer.address() as { port: number }).port)));
-  const dir = join(process.env.OPEN_ARTIFACTS_USER_TYPES!, 'card');
+  const dir = join(process.env.OPEN_HANDOFF_USER_TYPES!, 'card');
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, 'artifact-type.json'), JSON.stringify({ name: 'card', description: 'The card test type.', entry: { url: `http://127.0.0.1:${port}/card/{id}`, actions: true } }));
-  daemon = await startDaemon({ port: 0, quiet: true, shellDir: tempDir('open-artifacts-shell-'), homeDir: tempDir('open-artifacts-no-home-'), replicas });
+  daemon = await startDaemon({ port: 0, quiet: true, shellDir: tempDir('open-handoff-shell-'), homeDir: tempDir('open-handoff-no-home-'), replicas });
   replicas.store = daemon.store;
   state = (await readDaemon())!;
 });
@@ -128,7 +128,7 @@ test('a copy that ended is told on its page until the person has read it, on eve
   const { updatedAt } = daemon.store.update(id, { endedCopy: ENDED });
   assert.deepEqual((await call<ArtifactView>('artifact', undefined, { id })).endedCopy, ENDED);
   const heard: LibraryEvent[] = [];
-  const stream = await fetch(new URL(`/api/open-artifacts.events`, state.url), { headers: { Authorization: `Bearer ${state.token}` } });
+  const stream = await fetch(new URL(`/api/open-handoff.events`, state.url), { headers: { Authorization: `Bearer ${state.token}` } });
   const reader = stream.body!.getReader();
   const reading = (async () => {
     let text = '';
@@ -146,7 +146,7 @@ test('a copy that ended is told on its page until the person has read it, on eve
   const view = await call<ArtifactView>('artifact', undefined, { id });
   assert.deepEqual([view.endedCopy, view.updatedAt], [undefined, updatedAt], 'read, and not a change of it');
   assert.deepEqual(await call<object>(REPLICA_ROUTES.ended, { id }), {}, 'asked twice, it is read all the same');
-  assert.equal((await fetch(new URL(`/api/open-artifacts.${REPLICA_ROUTES.ended}`, state.url), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }) })).status, 403, 'a page without the token cannot say it');
+  assert.equal((await fetch(new URL(`/api/open-handoff.${REPLICA_ROUTES.ended}`, state.url), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }) })).status, 403, 'a page without the token cannot say it');
 });
 
 // ---- the tools -----------------------------------------------------------------------------------------------------

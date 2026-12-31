@@ -183,7 +183,7 @@ export interface MediaToolKindMap {
 /** A mapping, by kind. */
 export type MediaToolMap = Record<string, MediaToolKindMap>;
 
-/** A mapping shipped with Open Artifacts, checked against the server's official repository or documentation. */
+/** A mapping shipped with Open Handoff, checked against the server's official repository or documentation. */
 export interface MediaToolPreset {
   name: string;
   /** What lists call a source of it. */
@@ -792,7 +792,7 @@ export interface MediaToolPresetInfo {
   waits?: string[];
 }
 
-/** `POST /api/open-artifacts.media.tools` (`{server?}`): the connectors and their tools, and the shipped mappings. */
+/** `POST /api/open-handoff.media.tools` (`{server?}`): the connectors and their tools, and the shipped mappings. */
 export interface MediaToolsRequest {
   /** One connector only. */
   server?: string;

@@ -22,11 +22,11 @@ import { createHash, randomBytes } from 'node:crypto';
 import { createReadStream, existsSync, lstatSync, mkdirSync, readFileSync, renameSync, rmSync, unlinkSync } from 'node:fs';
 import { lstat, mkdir, readdir, realpath, rename, rm, stat, unlink, writeFile } from 'node:fs/promises';
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
-import { keptHashHolds, MEDIA_PROVENANCE_FILE, serverWrittenPath, type KeptFileHash, type LinkFile, type LinkWrite, type LinkWriteResult, type OpenArtifactsErrorCode, type StoreApplyRequest, type StoreApplyResult } from '@openartifactsai/protocol';
-import { readAtOnce, readWhole } from '@openartifactsai/protocol/workspace-files';
-import type { ArtifactTurn, TurnStore } from '@openartifactsai/type-server';
+import { keptHashHolds, MEDIA_PROVENANCE_FILE, serverWrittenPath, type KeptFileHash, type LinkFile, type LinkWrite, type LinkWriteResult, type OpenHandoffErrorCode, type StoreApplyRequest, type StoreApplyResult } from '@openhandoff/protocol';
+import { readAtOnce, readWhole } from '@openhandoff/protocol/workspace-files';
+import type { ArtifactTurn, TurnStore } from '@openhandoff/type-server';
 // The archive rules alone, not the type server's entry: this module is also bundled into a Worker (the Cloudflare room).
-import { archiveEntries, archiveKeeps, importFileLimit } from '@openartifactsai/type-server/archive';
+import { archiveEntries, archiveKeeps, importFileLimit } from '@openhandoff/type-server/archive';
 import { httpError } from '../core/http.ts';
 import type { ArtifactFiles, LinkEditor } from '../core/link/services.ts';
 import type { ArtifactFolders } from './artifact-folders.ts';
@@ -137,7 +137,7 @@ function applyTo(store: TurnStore, request: StoreApplyRequest): StoreApplyResult
     if (typeof status !== 'number' || typeof code !== 'string') throw error;
     // The folder holds no doc or workbook that reads. To the computer a 404 says that the artifact is gone.
     if (status === 404) throw httpError('invalid_store', message, { status: 422 });
-    throw httpError(code as OpenArtifactsErrorCode, message, { status });
+    throw httpError(code as OpenHandoffErrorCode, message, { status });
   }
 }
 

@@ -9,7 +9,7 @@
  */
 
 import { uiText } from '../i18n/locale.ts';
-import { attributeValue, elementChildren, styleMap, type HtmlElement, type StylePatch } from '@openartifactsai/dc';
+import { attributeValue, elementChildren, styleMap, type HtmlElement, type StylePatch } from '@openhandoff/dc';
 
 /** An element measured before the change: its box in the new container, and what it computes. */
 export interface MeasuredElement {

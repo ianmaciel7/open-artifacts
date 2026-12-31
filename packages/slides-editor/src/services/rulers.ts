@@ -2,7 +2,7 @@
  * Deck-level canvas guides (`deck.json` `guides`) and ruler tick math.
  */
 
-import { slideDimensions, type DeckGuides, type DeckIndex } from '@openartifactsai/slides-core';
+import { slideDimensions, type DeckGuides, type DeckIndex } from '@openhandoff/slides-core';
 import { useDeck } from '../state/deck.ts';
 
 export interface GuideSet {

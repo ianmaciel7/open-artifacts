@@ -1,6 +1,6 @@
 /** A code block selected whole: what is said of it, and Enter, which goes to the Source button of a drawn one. */
-import { announce, modKey } from '@openartifactsai/editor-kit';
-import { uiFormat, uiText } from '@openartifactsai/ui/language';
+import { announce, modKey } from '@openhandoff/editor-kit';
+import { uiFormat, uiText } from '@openhandoff/ui/language';
 import { type EditorState, NodeSelection, Plugin } from 'prosemirror-state';
 import type { EditorView } from 'prosemirror-view';
 import { type ContentsHint, barKey, hintsToSay, isPageContents, lessonsOf, stillOnContents } from './contents.ts';

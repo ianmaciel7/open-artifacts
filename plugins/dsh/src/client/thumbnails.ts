@@ -8,7 +8,7 @@
  * Only the desktop app has this. Elsewhere (`dsh web`) {@link desktopBrowser} is undefined and the cards keep the drawn
  * picture of their type.
  */
-import { almostEmptyPicture, areaScript, captureRecipe, flatPicture, shownScript } from '@openartifactsai/library-page/library';
+import { almostEmptyPicture, areaScript, captureRecipe, flatPicture, shownScript } from '@openhandoff/library-page/library';
 
 /** What the app's preload exposes for a Browser guest (`window.dshDesktop.browser`). */
 export interface DesktopBrowser {
@@ -47,7 +47,7 @@ export function desktopBrowser(): DesktopBrowser | undefined {
  * The storage the guests share. The app gives each such name its own partition for as long as it runs, so a thumbnail's
  * page shares nothing with the Browser tab a person has an artifact open in.
  */
-const WORKSPACE = 'open-artifacts-thumbnails';
+const WORKSPACE = 'open-handoff-thumbnails';
 /** The picture's width: twice a card's, for a Retina screen. */
 const WIDTH = 720;
 const QUALITY = 0.82;

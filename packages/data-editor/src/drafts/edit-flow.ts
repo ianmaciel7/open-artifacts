@@ -17,10 +17,10 @@
 
 import { uiText } from '../i18n/locale.ts';
 import { create } from 'zustand';
-import { announce } from '@openartifactsai/editor-kit';
-import { documentSha256 } from '@openartifactsai/live-store/doc-hash';
-import { toast } from '@openartifactsai/ui';
-import { DASHBOARD_ENTRY_FILENAME, DASHBOARD_ENTRY_PATH } from '@openartifactsai/data-core';
+import { announce } from '@openhandoff/editor-kit';
+import { documentSha256 } from '@openhandoff/live-store/doc-hash';
+import { toast } from '@openhandoff/ui';
+import { DASHBOARD_ENTRY_FILENAME, DASHBOARD_ENTRY_PATH } from '@openhandoff/data-core';
 import { useAgentActivity } from '../platform/agent-activity.ts';
 import { maybeSession } from '../services/session.ts';
 import { useDocument } from '../state/document.ts';

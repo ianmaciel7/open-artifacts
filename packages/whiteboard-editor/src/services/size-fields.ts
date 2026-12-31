@@ -22,7 +22,7 @@ import {
   widenColumnToFit,
   type ElementId,
   type TableElement,
-} from '@openartifactsai/whiteboard-core';
+} from '@openhandoff/whiteboard-core';
 import { create } from 'zustand';
 import { SIDE_DOT_OFFSET_PX } from '../lib/side-dots.ts';
 import { columnMessage, sizeFieldsAt } from '../lib/size-fields.ts';

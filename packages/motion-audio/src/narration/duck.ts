@@ -1,5 +1,5 @@
-import { playSeconds } from '@openartifactsai/motion-core';
-import type { PlaySeconds } from '@openartifactsai/motion-core';
+import { playSeconds } from '@openhandoff/motion-core';
+import type { PlaySeconds } from '@openhandoff/motion-core';
 
 /** A point of the score's level under narration: gain `v` at play time `t`, straight lines between points. */
 export interface DuckPoint {

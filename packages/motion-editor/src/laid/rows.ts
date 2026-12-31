@@ -22,7 +22,7 @@ import {
   type RowBand,
   type RowSpot,
   type ShownRow,
-} from '@openartifactsai/motion-core';
+} from '@openhandoff/motion-core';
 import { filmSource } from '../host/live-film.ts';
 import { useTimelineSeams, type RowTitle } from '../timeline/lanes.ts';
 import { recordText } from '../tweaks/record-documents.ts';

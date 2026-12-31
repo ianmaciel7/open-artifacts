@@ -9,7 +9,7 @@
 
 import { uiText } from '../i18n/locale.ts';
 import { create } from 'zustand';
-import { parseCanvas, retainOtherNotes, serializeCanvas } from '@openartifactsai/design-core';
+import { parseCanvas, retainOtherNotes, serializeCanvas } from '@openhandoff/design-core';
 import { isDirty, useDocument, type SentBatch } from '../state/document.ts';
 import { STASH_KEEP_MS, buildStash, recoverStash, stashDiff, stashKey, stashPrompt, stashStorage, type Stash, type StashDiff } from '../lib/stash.ts';
 import { announce } from './announce.ts';

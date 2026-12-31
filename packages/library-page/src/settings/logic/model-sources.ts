@@ -17,7 +17,7 @@ import {
   type SampleEffort,
   type ModelsListResponse,
   type TierModels,
-} from '@openartifactsai/protocol';
+} from '@openhandoff/protocol';
 import type { SettingsKey } from '../words.ts';
 
 /** The form's fields as typed. */

@@ -8,8 +8,8 @@
 import type { ReactNode } from 'react';
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { MousePointer2, Radio, Sparkles, X } from 'lucide-react';
-import { cn } from '@openartifactsai/ui';
-import { Card, ChromeButton, ChromeMenu, ChromeMenuItem, ChromeMenuLabel, ChromeMenuSeparator } from '@openartifactsai/editor-kit/react';
+import { cn } from '@openhandoff/ui';
+import { Card, ChromeButton, ChromeMenu, ChromeMenuItem, ChromeMenuLabel, ChromeMenuSeparator } from '@openhandoff/editor-kit/react';
 import { landAfterDismissPress } from '../lib/focus-landing.ts';
 
 /** A peer as these components draw it. */
@@ -17,7 +17,7 @@ export interface PresencePeer {
   id: string;
   name: string;
   kind: 'person' | 'agent';
-  /** Their color (`peerColor` of `@openartifactsai/editor-kit`, or its `AGENT_COLOR`). */
+  /** Their color (`peerColor` of `@openhandoff/editor-kit`, or its `AGENT_COLOR`). */
   color: string;
   /** Where they are, shown under their name ("On slide 3"). */
   where?: string;
@@ -54,7 +54,7 @@ export function PresenceMenu({ peers, following, leading, followers, agent, onFo
   if (!people.length) return null;
   const shown = peers.slice(0, 3);
   return (
-    <Card data-open-artifacts-presence="" className="h-9 px-1">
+    <Card data-open-handoff-presence="" className="h-9 px-1">
       <ChromeMenu
         align="end"
         tip={{ label: followers ? uiFormat`${followers} following you` : uiText('People here') }}

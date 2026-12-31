@@ -7,8 +7,8 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, w
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, describe, it } from 'node:test';
-import { type Block, blockText } from '@openartifactsai/docs-core';
-import { docFileMemory, linkSynced, STORE_ACTIONS, type StoreSplitResult, type StoreTidyResult } from '@openartifactsai/protocol';
+import { type Block, blockText } from '@openhandoff/docs-core';
+import { docFileMemory, linkSynced, STORE_ACTIONS, type StoreSplitResult, type StoreTidyResult } from '@openhandoff/protocol';
 import { birth, runCall } from '../src/docs/calls.ts';
 import { UNUSED_MS } from '../src/docs/kept.ts';
 import { isOwnFile, mergeDocFiles } from '../src/docs/merge.ts';
@@ -38,7 +38,7 @@ function filesOf(root: string): Files {
 }
 
 function made(): { root: string; store: DocStore; first: string } {
-  const root = mkdtempSync(join(tmpdir(), 'open-artifacts-docs-large-'));
+  const root = mkdtempSync(join(tmpdir(), 'open-handoff-docs-large-'));
   roots.push(root);
   assert.equal(birth(docDirOf(root), { name: 'Plan', doc: { markdown: '# Plan\n\nHire two people.' } }, owner).status, 200);
   const store = DocStore.open(docDirOf(root));

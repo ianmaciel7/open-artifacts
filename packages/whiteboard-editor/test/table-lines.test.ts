@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it } from 'node:test';
-import { createCommandHistory, createTableEditor, tableCellFill, tableColumnIds, tableFromGrid, tableRowIds, type BoardContent, type BoardElement, type TableElement } from '@openartifactsai/whiteboard-core';
+import { createCommandHistory, createTableEditor, tableCellFill, tableColumnIds, tableFromGrid, tableRowIds, type BoardContent, type BoardElement, type TableElement } from '@openhandoff/whiteboard-core';
 import { deletePickedLinesOrSelection, deleteSelection } from '../src/services/actions.ts';
 import { setTableEditor, tableEditorHint, tintPickedTableLines } from '../src/services/table-edits.ts';
 import { EMPTY_BOARD, setBoardSink, setBoardSnapshot, useBoard } from '../src/state/board.ts';

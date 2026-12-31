@@ -5,7 +5,7 @@
  */
 
 import { useId } from 'react';
-import { PENCIL_GRAIN_TILE, cachedBrushStrokeDrawing, cachedStrokePath, type ColorScheme, type StrokeBrush } from '@openartifactsai/whiteboard-core';
+import { PENCIL_GRAIN_TILE, cachedBrushStrokeDrawing, cachedStrokePath, type ColorScheme, type StrokeBrush } from '@openhandoff/whiteboard-core';
 import { LINE_EDGE } from '../lib/line-edges.ts';
 import { pencilGrainUrl } from '../lib/pencil-grain.ts';
 

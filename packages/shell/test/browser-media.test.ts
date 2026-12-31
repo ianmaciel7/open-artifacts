@@ -12,7 +12,7 @@
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { MEDIA_KINDS, SITE_MEDIA_EDITORS_ONLY, SITE_MEDIA_VIDEO_FIX, SITE_MEDIA_VIDEO_REASON, siteMediaResult, type GrantAskEvent, type MediaMade, type MediaRequest, type MediaSourceSettings, type SiteMediaConfig, type SiteMediaInput } from '@openartifactsai/protocol';
+import { MEDIA_KINDS, SITE_MEDIA_EDITORS_ONLY, SITE_MEDIA_VIDEO_FIX, SITE_MEDIA_VIDEO_REASON, siteMediaResult, type GrantAskEvent, type MediaMade, type MediaRequest, type MediaSourceSettings, type SiteMediaConfig, type SiteMediaInput } from '@openhandoff/protocol';
 import { BrowserMedia, BrowserMediaFailure, silentWav, type BrowserMediaSourceView, type MediaProvidersModule, type ProvidersCall, type SiteMediaClient } from '../src/lib/browser-media.ts';
 import type { KeyValueStorage } from '../src/lib/site-models.ts';
 

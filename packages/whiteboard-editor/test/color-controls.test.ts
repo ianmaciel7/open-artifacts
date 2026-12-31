@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it } from 'node:test';
-import type { Board, BoardElement, NoteElement, ShapeElement } from '@openartifactsai/whiteboard-core';
+import type { Board, BoardElement, NoteElement, ShapeElement } from '@openhandoff/whiteboard-core';
 import { MIXED_LABEL, NONE_LABEL, chipStyle, currentColorText, hexOf, shownColorNames, type ColorRow } from '../src/lib/color-rows.ts';
 import { boxForTextSize, type TextSizeBoxes } from '../src/lib/text-size-boxes.ts';
 import { setShapeFillMode } from '../src/selection/kind-change.ts';

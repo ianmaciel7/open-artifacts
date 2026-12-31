@@ -3,7 +3,7 @@
  * deleted) are proposed to go: the block stays, struck, until the suggestion is accepted. A drawn code block (a diagram,
  * a formula, a table or page drawn from its source) is not taken out by a key: the line says to use its menu.
  */
-import { type Block, findBlock, walk } from '@openartifactsai/docs-core';
+import { type Block, findBlock, walk } from '@openhandoff/docs-core';
 import type { Node as PMNode } from 'prosemirror-model';
 import { liveKind } from '../code/languages.ts';
 import { hasTextInDeletion, REFUSALS, type Plan, type PlanContext, splitHalf, useMenu } from './typing.ts';

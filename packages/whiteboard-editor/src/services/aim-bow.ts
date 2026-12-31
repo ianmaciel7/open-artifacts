@@ -4,7 +4,7 @@
  * dragging the handle there would.
  */
 
-import { arrowBow, arrowGeometry, arrowLineMiddle, curveForDraggedHandle, layoutBoxResolver, setArrowBow, type ArrowElement } from '@openartifactsai/whiteboard-core';
+import { arrowBow, arrowGeometry, arrowLineMiddle, curveForDraggedHandle, layoutBoxResolver, setArrowBow, type ArrowElement } from '@openhandoff/whiteboard-core';
 import { smallestStep } from '../lib/aim.ts';
 import type { Point } from '../lib/camera.ts';
 import { useBoard } from '../state/board.ts';

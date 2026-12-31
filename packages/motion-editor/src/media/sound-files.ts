@@ -1,6 +1,6 @@
 import { uiText } from '../i18n/labels.ts';
 import { create } from 'zustand';
-import { toast } from '@openartifactsai/ui';
+import { toast } from '@openhandoff/ui';
 import {
   assetDocumentPath,
   MAX_ASSETS,
@@ -15,7 +15,7 @@ import {
   placeLaidAt,
   serializeLaidRecord,
   upsertLaidItem,
-} from '@openartifactsai/motion-core';
+} from '@openhandoff/motion-core';
 import { moduleDocuments, writeStep, type Changes } from '../clips/edits.ts';
 import { filmSource } from '../host/live-film.ts';
 import { maybeSession } from '../host/session.ts';
@@ -114,7 +114,7 @@ export async function importSounds(files: File[], atPlayhead = true): Promise<vo
   const failed: string[] = [];
   useSoundImport.setState({ active: files[0]?.name ?? '' });
   try {
-    const { encodeSoundFile } = await import('@openartifactsai/motion-export');
+    const { encodeSoundFile } = await import('@openhandoff/motion-export');
     for (const file of files.slice(0, 48)) {
       if (done.length >= limit) break;
       useSoundImport.setState({ active: file.name });

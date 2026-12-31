@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, type RefObject } from 'react';
-import { attributeValue } from '@openartifactsai/dc';
+import { attributeValue } from '@openhandoff/dc';
 import { carryTids } from '../lib/outline.ts';
 import { afterRemoval, elementRow, type VisibleLayer } from '../lib/outline-return.ts';
 import { templateOf } from '../services/agent.ts';

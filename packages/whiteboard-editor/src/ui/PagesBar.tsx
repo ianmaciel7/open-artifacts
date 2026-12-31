@@ -11,8 +11,8 @@
  */
 
 import { uiText } from '../i18n/locale.ts';
-import { ConfirmDialog, cn, useRenameField } from '@openartifactsai/ui';
-import { MAX_PAGES, cleanPageName, dropPlace, pageAncestors, type ListedPage, type PageId, type PagePlace } from '@openartifactsai/whiteboard-core';
+import { ConfirmDialog, cn, useRenameField } from '@openhandoff/ui';
+import { MAX_PAGES, cleanPageName, dropPlace, pageAncestors, type ListedPage, type PageId, type PagePlace } from '@openhandoff/whiteboard-core';
 import { ChevronDown, ChevronRight, Ellipsis, FileText, Plus } from 'lucide-react';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from 'react';
 import { useCollabPeers } from '../collab/peers.ts';

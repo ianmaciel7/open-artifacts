@@ -7,7 +7,7 @@
  * A page that is out of date offers a reload, which saves what waits when this browser kept it. Under it, after a reload that came before all edits were saved, a word to check that nothing is missing; and under
  * that, words the tab could not save, kept for the person to copy back in (KeptWordsTray.tsx).
  */
-import { Button, Dialog, toast } from '@openartifactsai/ui';
+import { Button, Dialog, toast } from '@openhandoff/ui';
 import { CircleAlert, Lock, WifiOff } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 import { maybeDocClient } from '../app/doc-client.ts';
@@ -20,7 +20,7 @@ import { KeptWordsTray } from './KeptWordsTray.tsx';
 import { ReloadNotice } from './ReloadNotice.tsx';
 import { openRescue } from './rescue.ts';
 import { BANNER_WORDS, bannerFor, LOCK_MENU_WORDS, LOCKED_WORDS, lockedByWords, READ_ONLY_WORDS, RELOAD_WORDS, SAVE_DOCUMENT, STOPPED_SAVABLE_WORDS } from './words.ts';
-import { uiText } from '@openartifactsai/ui/language';
+import { uiText } from '@openhandoff/ui/language';
 
 /** The open tab's text on the clipboard, as rich text and plain text. */
 async function copyPage(): Promise<void> {

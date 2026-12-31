@@ -3,7 +3,7 @@
 import { createElement } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
-import { nodeAt, SLIDE_HEIGHT, SLIDE_WIDTH, type BoxNode, type NodePath, type RoomLeft, type Slide, type SlideNode } from '@openartifactsai/slides-core';
+import { nodeAt, SLIDE_HEIGHT, SLIDE_WIDTH, type BoxNode, type NodePath, type RoomLeft, type Slide, type SlideNode } from '@openhandoff/slides-core';
 import { naturalHeight } from '../render/fit.ts';
 import { SlideView } from '../render/SlideView.tsx';
 import { resolveSrc } from './session.ts';
@@ -25,9 +25,9 @@ export function measuringSteps<T>(slide: Slide, path: NodePath, use: (roomLeft: 
   try {
     return use((step) => {
       flushSync(() => root.render(createElement(SlideView, { slide: withStep(slide, path, step), options: { mode: 'thumb', resolveSrc } })));
-      const drawn = host.querySelector<HTMLElement>(`[data-open-artifacts-path="${stepPath}"]`);
+      const drawn = host.querySelector<HTMLElement>(`[data-open-handoff-path="${stepPath}"]`);
       const inShape = drawn?.querySelector<HTMLElement>('[data-shape-label]');
-      const words = inShape?.querySelector<HTMLElement>('.open-artifacts-text,.open-artifacts-list') ?? drawn;
+      const words = inShape?.querySelector<HTMLElement>('.open-handoff-text,.open-handoff-list') ?? drawn;
       if (!drawn || !words || getComputedStyle(words).writingMode !== 'horizontal-tb') return 0;
       return (inShape ?? drawn).clientHeight - naturalHeight(words, 1);
     });

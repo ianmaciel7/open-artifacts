@@ -3,7 +3,7 @@
  * faces a temporary source, scoped to the document displaying the deck.
  */
 import { uiText } from '../i18n/locale.ts';
-import { cssUrls, faceKey, familyName, fontFaceBlocks, fontFaceDescriptors } from '@openartifactsai/export-kit';
+import { cssUrls, faceKey, familyName, fontFaceBlocks, fontFaceDescriptors } from '@openhandoff/export-kit';
 
 export interface FontRequest {
   url: string;

@@ -1,4 +1,4 @@
-import { slideTitle, type Slide } from '@openartifactsai/slides-core';
+import { slideTitle, type Slide } from '@openhandoff/slides-core';
 import { uiFormat, uiText } from '../../i18n/locale.ts';
 
 /** This function travels inside a saved web page. All dependencies are arguments. */
@@ -11,11 +11,11 @@ export function createPageTools(
   say: (notice: string) => void,
   words: PageLabels,
 ) {
-  const preference = 'open-artifacts.page.single-keys';
+  const preference = 'open-handoff.page.single-keys';
   let shortcuts = true;
   try { shortcuts = localStorage.getItem(preference) !== '0'; } catch { /* Storage can be unavailable on disk. */ }
   const tools = document.createElement('details');
-  tools.className = 'open-artifacts-more';
+  tools.className = 'open-handoff-more';
   const summary = document.createElement('summary');
   summary.setAttribute('aria-label', words.more);
   summary.textContent = '\u2022\u2022\u2022';

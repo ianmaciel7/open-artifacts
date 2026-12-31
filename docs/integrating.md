@@ -1,11 +1,11 @@
-# Integrating Open Artifacts into an agent product
+# Integrating Open Handoff into an agent product
 
 [中文](integrating.zh-CN.md)
 
 This guide is for engineers who ship an agent product: a desktop app (Electron, Tauri), an IDE extension, a command-line
 agent, or a web app with a local helper, in JavaScript or not. After reading it you can make three things work:
 
-1. your agent makes artifacts (decks, designs, docs, sheets, dashboards, boards, films) with Open Artifacts' tools;
+1. your agent makes artifacts (decks, designs, docs, sheets, dashboards, boards, films) with Open Handoff' tools;
 2. the artifacts' pages show inside your UI;
 3. what people write on those pages (comments, **Ask**, page requests) comes back into the right agent session.
 
@@ -20,7 +20,7 @@ serves owner browsers. Adapters still use the loopback connection.
 
 ```text
  your app ─────────── your adapter ──────── harness kit ─── WebSocket /__harness ───▶ daemon (one per computer)
- (chat, sessions,     (the code you write:   (@openartifactsai/       JSON-RPC 2.0          │  tools, library, wake,
+ (chat, sessions,     (the code you write:   (@openhandoff/       JSON-RPC 2.0          │  tools, library, wake,
   tool registry, UI)   sessions, tools,       harness-kit, or the                        │  type servers
                        wakes, pages)          stdio bridge)                              ▼
                                                                                Shell page  /a/<id>
@@ -28,24 +28,24 @@ serves owner browsers. Adapters still use the loopback connection.
                                                                                 export, "Ask") around the page
 ```
 
-- **The daemon** (`open-artifacts daemon`) runs once per computer and per Open Artifacts home (`~/.agents/open-artifacts`,
-  or `$OPEN_ARTIFACTS_HOME`). It owns the artifact library, the three agent tools, the type servers and the inbox of
+- **The daemon** (`open-handoff daemon`) runs once per computer and per Open Handoff home (`~/.agents/open-handoff`,
+  or `$OPEN_HANDOFF_HOME`). It owns the artifact library, the three agent tools, the type servers and the inbox of
   messages for agent sessions. Every agent app on the computer shares it.
 - **The Shell** is the daemon's page at `http://127.0.0.1:<port>/a/<id>`. It frames the artifact's editor and draws
   the title bar, comments, share and export. It talks to whoever embeds it. The title can appear while the
   editor is still [waiting for capabilities](spec/embed.md#artifact-page--shell-initial-view-and-saving).
 - **Your adapter** is the code you write. It connects to the daemon as your harness (a name such as `my-agent`), tells
   it which sessions exist, gives your agent the tools, takes wakes, and shows pages.
-- **The kit** (`@openartifactsai/harness-kit`, Node 22.18+ or Electron's Node) does the connection for a JavaScript
+- **The kit** (`@openhandoff/harness-kit`, Node 22.18+ or Electron's Node) does the connection for a JavaScript
   adapter: it finds or starts the daemon, reconnects (not after the person stopped the daemon from your app:
   [restart and stop](integrating/runtime.md#commands)), attaches sessions again, and wraps every call. A program in another
-  language runs `open-artifacts harness --stdio` instead ([non-node](integrating/non-node.md)).
+  language runs `open-handoff harness --stdio` instead ([non-node](integrating/non-node.md)).
 
 ## Pick a level
 
 | Level | You write | The person sees | Comments come back |
 | --- | --- | --- | --- |
-| 0. Skill + command line | Copy the skill; the agent runs `open-artifacts …` in a shell | A link to the page in the chat | In the result of the agent's next call, or while it runs `open-artifacts wait` |
+| 0. Skill + command line | Copy the skill; the agent runs `open-handoff …` in a shell | A link to the page in the chat | In the result of the agent's next call, or while it runs `open-handoff wait` |
 | 1. MCP | An MCP server entry (and hooks, if your app has them) | A link, or your app's browser | In the next tool result; with hooks, at session start, with the next message, at the end of a turn; with MCP events (Beta), as they are sent |
 | 2. The kit | An adapter: sessions, native tools, a `wake` callback | A link | Right away, into the session that owns the artifact |
 | 3. Pages in your UI | An `open` callback and an embedding | The page beside the chat | As above, plus **Ask** starts or opens your sessions |
@@ -53,57 +53,57 @@ serves owner browsers. Adapters still use the loopback connection.
 
 The shipped integrations sit at these levels: Claude Code, Codex, Cursor, Copilot, Antigravity, Grok Build, ZCode,
 Devin, WorkBuddy, Kimi Work, MiniMax Code and Trae are level 1 with hooks; DeepSeek Harness (`plugins/dsh`), Pi (`plugins/pi`), OMP (`plugins/omp`) and OpenCode (`plugins/opencode`) are full adapters on the kit;
-Hermes Agent (`plugins/hermes`) is a full adapter in Python over `open-artifacts harness --stdio`; Doubao Work
+Hermes Agent (`plugins/hermes`) is a full adapter in Python over `open-handoff harness --stdio`; Doubao Work
 (`plugins/doubao`) is level 0, a skill whose launcher runs the command line, and so is Grok Bot (`plugins/grok-bot`), a skill
 whose agent works on another computer and runs the command line on the person's with npx.
 [`plugins/README.md`](../plugins/README.md) lists them.
 
 ## Level 0: the skill and the command line
 
-Any agent that can read a skill file and run a command can use Open Artifacts. Write the skill into your app's skill
+Any agent that can read a skill file and run a command can use Open Handoff. Write the skill into your app's skill
 folder, under the command you want the person to type:
 
 ```bash
-open-artifacts skill install --command open-artifacts --dir ~/.my-agent/skills
+open-handoff skill install --command open-handoff --dir ~/.my-agent/skills
 ```
 
-This writes `~/.my-agent/skills/open-artifacts/SKILL.md`, rendered for your harness when you add `--harness my-agent`
+This writes `~/.my-agent/skills/open-handoff/SKILL.md`, rendered for your harness when you add `--harness my-agent`
 (its agent name, command, rules). It writes again only when the text changed (an `etag` in the file), and it leaves alone
-a `SKILL.md` there that Open Artifacts did not write, unless you pass `--force`. `open-artifacts skill render` prints the
+a `SKILL.md` there that Open Handoff did not write, unless you pass `--force`. `open-handoff skill render` prints the
 same text without writing it.
 
 The agent then calls the tools from the command line, one JSON argument each:
 
 ```bash
-open-artifacts artifact '{"action":"quickstart"}'
-open-artifacts comments '{"action":"wait"}'
+open-handoff artifact '{"action":"quickstart"}'
+open-handoff comments '{"action":"wait"}'
 ```
 
-`open-artifacts` is the `@openartifactsai/cli` package, or `node <plugin>/skills/open-artifacts/scripts/open-artifacts.mjs`
+`open-handoff` is the `@openhandoff/cli` package, or `node <plugin>/skills/open-handoff/scripts/open-handoff.mjs`
 inside a plugin. It starts the daemon when none runs.
 
 An app whose plugins can carry only a skill, under a size limit the runtime does not fit in, can ship a light skill, as
-Doubao Work's plugin does (`plugins/doubao`): the SKILL.md rendered for its harness and `scripts/open-artifacts.mjs`, a
+Doubao Work's plugin does (`plugins/doubao`): the SKILL.md rendered for its harness and `scripts/open-handoff.mjs`, a
 launcher of about 90 KB that runs the newest runtime on the computer at least as new as the skill, downloads exactly
-that version of `@openartifactsai/cli` the first time ([Runtime and updates](integrating/runtime.md#a-launcher-that-downloads-its-runtime)),
-and runs it with `OPEN_ARTIFACTS_HARNESS=<your harness>` and `OPEN_ARTIFACTS_PLUGIN_DIR=<the skill folder>`. Its profile
+that version of `@openhandoff/cli` the first time ([Runtime and updates](integrating/runtime.md#a-launcher-that-downloads-its-runtime)),
+and runs it with `OPEN_HANDOFF_HARNESS=<your harness>` and `OPEN_HANDOFF_PLUGIN_DIR=<the skill folder>`. Its profile
 says `entry: "cli"` ([profile reference](spec/profile.md)). The command line never takes a plugin's or a skill's own
-folder for the workspace: run from there, what it makes goes to the person's Open Artifacts folder.
+folder for the workspace: run from there, what it makes goes to the person's Open Handoff folder.
 
 An app whose agent does not run on the person's computer has no launcher there to name. Give its profile a
 [`cli`](spec/profile.md#cli), the command line the rendered skill and `quickstart` then give, as Grok Bot's does.
 `--harness <name>` and `--session-env <VAR>` before the command say which app and which session it is.
 
 - **What the person sees:** the agent replies with the artifact's `view_url`; they open it in a browser.
-- **How comments come back:** in the `messages` of the agent's next tool result, or while it runs `open-artifacts wait`.
-- **Check:** `open-artifacts doctor` says the home, the daemon, the runtime and the installed types are fine.
+- **How comments come back:** in the `messages` of the agent's next tool result, or while it runs `open-handoff wait`.
+- **Check:** `open-handoff doctor` says the home, the daemon, the runtime and the installed types are fine.
 
 ## Level 1: MCP
 
 If your agent takes MCP servers, add one that runs the bridge over stdio:
 
 ```bash
-node <plugin>/skills/open-artifacts/scripts/open-artifacts.mjs mcp --harness my-agent
+node <plugin>/skills/open-handoff/scripts/open-handoff.mjs mcp --harness my-agent
 ```
 
 `--harness` names your harness, so calls from it are tied to your profile (its agent name, its sessions). The agent gets
@@ -119,7 +119,7 @@ agent's; name it on the command line instead: `mcp --harness my-agent --session-
 If one MCP server serves several conversations, send the conversation ID in each call's `params._meta` as
 `sessionId`, `threadId`, `conversationId` or `chatSessionId`. Use the same ID as your hooks. Include `workspace` when you know its
 absolute path. When the process starts outside the working folders, use `--no-workspace` or
-`OPEN_ARTIFACTS_NO_WORKSPACE=1` to omit the process's own folder.
+`OPEN_HANDOFF_NO_WORKSPACE=1` to omit the process's own folder.
 
 A process started in a folder nobody works in needs neither: the bridge never takes the root of a drive, the temporary
 folder or Windows' own folder for a workspace (a project inside one still counts). Desktop chat apps start their MCP
@@ -130,16 +130,16 @@ so what one chat made is `mine` in the next, and comments wait for that session.
 Without an ID, the daemon checks for a process unique to one session, then for a single recent session of your
 app in the supplied workspace, if any. A shared parent and the order of hooks cannot identify a conversation.
 If several sessions match, a new artifact has no owner and comments wait for handover. A known workspace still
-determines placement. Without one, the default is the person's Open Artifacts folder. A workspace-confined daemon
+determines placement. Without one, the default is the person's Open Handoff folder. A workspace-confined daemon
 requires a workspace and refuses to create an artifact if the request conflicts with the bridge's folder.
 
 A plugin that cannot carry the runtime but does take an MCP server and hooks can run both through the light launcher
-of level 0, as MiniMax Code's does (`plugins/minimax`: the skill as it is, `scripts/open-artifacts.mjs` bundled from
+of level 0, as MiniMax Code's does (`plugins/minimax`: the skill as it is, `scripts/open-handoff.mjs` bundled from
 `packages/daemon/src/light-launcher.ts`). The launcher never downloads for a `hook`, since an app gives a hook only
 seconds: with no runtime on the computer the hook does nothing, and the MCP server's first start downloads it.
 
 Comments reach an MCP-only agent in the `messages` of its next tool result. If your app has hooks, run
-`open-artifacts hook <event> --harness my-agent` from them and comments arrive at session start, with the person's next
+`open-handoff hook <event> --harness my-agent` from them and comments arrive at session start, with the person's next
 message, and at the end of a turn. The hook reads your app's hook input on stdin and answers in your app's format; the
 profile's `hookDialect` says which (`claude-code`, `cursor`, `copilot`, `antigravity`, `grok`, `kimi`, or a mapping of your own,
 [profile reference](spec/profile.md)).
@@ -156,16 +156,16 @@ Tell the daemon about your harness with a profile. Ship it inside your plugin an
 from the person's own terminal) add it:
 
 ```bash
-open-artifacts harness add my-agent.json
-open-artifacts harness list
+open-handoff harness add my-agent.json
+open-handoff harness list
 ```
 
 - **What the person sees:** a link, or your app's built-in browser if the agent opens the `view_url` there. A profile with
   `"open": "browser"` has the daemon open the computer's browser when the agent asks it to show a page (or, when the
-  person turned on "Open agents' artifacts in this app", hand it to Open Artifacts Desktop: `opened_in: "desktop"`).
-  Where that browser does not open (no screen, as on a server, or `OPEN_ARTIFACTS_BROWSER=orca`) and Orca's command
+  person turned on "Open agents' artifacts in this app", hand it to Open Handoff Desktop: `opened_in: "desktop"`).
+  Where that browser does not open (no screen, as on a server, or `OPEN_HANDOFF_BROWSER=orca`) and Orca's command
   line is there, the page becomes a tab in the Orca workspace that holds the session's folder: `opened_in: "orca"`.
-- **Check:** `open-artifacts doctor --harness my-agent` reports the profile, and once your app runs, its connection.
+- **Check:** `open-handoff doctor --harness my-agent` reports the profile, and once your app runs, its connection.
 
 ## Level 2: the kit — native tools, sessions, wake
 
@@ -183,7 +183,7 @@ export function connectHarness({ name = 'example-node', agentName = 'Example', w
     harness: name,
     agentName,
     ...(runtime ? { runtime } : {}),
-    commands: ['open-artifacts'],
+    commands: ['open-handoff'],
     caps: { wake: { resume: true }, tools: 'native', library: 'own' },
     wake,
     ...options,
@@ -194,9 +194,9 @@ export function callerOf(session) {
 }
 ```
 
-`createHarness` finds the running daemon through `daemon.json` in the Open Artifacts home, or starts one. To start one it
-needs a runtime: pass `runtime: { dir, version }` (the `@openartifactsai/cli` folder your app carries), or set
-`OPEN_ARTIFACTS_DAEMON_BIN`. Without either, and with no runtime registered on the computer, it fails with `no_daemon`
+`createHarness` finds the running daemon through `daemon.json` in the Open Handoff home, or starts one. To start one it
+needs a runtime: pass `runtime: { dir, version }` (the `@openhandoff/cli` folder your app carries), or set
+`OPEN_HANDOFF_DAEMON_BIN`. Without either, and with no runtime registered on the computer, it fails with `no_daemon`
 ([runtime](integrating/runtime.md)).
 
 The example tells the kit which runtime it ships with `hostRuntime()`, from the same file:
@@ -207,13 +207,13 @@ export function hostRuntime(folders = runtimeFolders()) {
     const version = runtimeInfo(dir)?.version;
     if (version) return { dir, version };
   }
-  if (process.env.OPEN_ARTIFACTS_DAEMON_BIN) return undefined;
-  throw new Error('No Open Artifacts runtime: install @openartifactsai/cli (npm install @openartifactsai/cli), or in this repository build it (npm run build, then node scripts/build-plugins.mjs).');
+  if (process.env.OPEN_HANDOFF_DAEMON_BIN) return undefined;
+  throw new Error('No Open Handoff runtime: install @openhandoff/cli (npm install @openhandoff/cli), or in this repository build it (npm run build, then node scripts/build-plugins.mjs).');
 }
 ```
 
-`runtimeFolders()` lists the installed `@openartifactsai/cli` package and, in this repository, the built
-`skills/open-artifacts`; `runtimeInfo` (from the kit) reads a folder's version. Your app returns the folder inside its
+`runtimeFolders()` lists the installed `@openhandoff/cli` package and, in this repository, the built
+`skills/open-handoff`; `runtimeInfo` (from the kit) reads a folder's version. Your app returns the folder inside its
 own bundle.
 
 `caps` tells the daemon what your adapter does. The kit adds `wake` only when you pass a `wake` callback and `open` only
@@ -309,9 +309,9 @@ as `model` and `effort` ([letting the person pick the model](integrating/wake.md
 node examples/harness-node/main.mjs --workspace /tmp/demo --once
 ```
 
-It prints `connected`, `tools`, `skill`, `published`, `opened` and `ready <url>`. Open the page (`open-artifacts open
+It prints `connected`, `tools`, `skill`, `published`, `opened` and `ready <url>`. Open the page (`open-handoff open
 <url>` prints its address), comment and press **Send to agent**: the line `wake turn comment from owner on "…"` appears.
-In a second terminal, `open-artifacts doctor --harness example-node` shows the adapter connected (run it while
+In a second terminal, `open-handoff doctor --harness example-node` shows the adapter connected (run it while
 `main.mjs` runs without `--once`).
 
 ## Level 3: show pages in your UI
@@ -388,11 +388,11 @@ Your app can show the person's artifacts its own way. Three choices, said as `ca
 `cards` also changes what your agent is told: it names an artifact by its title, and gives no page address (one on this
 computer, which changes), since the card opens it. When no window could show a page, `Artifact open` answers that the
 artifact is ready and opens from its card. Otherwise the value is a declaration: the daemon records it and shows it (its
-log, `GET /api/open-artifacts.harnesses`, `doctor --session`). Leave `library` out when your app has no place that lists
+log, `GET /api/open-handoff.harnesses`, `doctor --session`). Leave `library` out when your app has no place that lists
 artifacts; there is no value for that, and artifact events and the home page work the same either way.
 
 From [`examples/harness-node/artifacts.mjs`](../examples/harness-node/artifacts.mjs), a card per artifact and session,
-keyed by the `open-artifacts://` link:
+keyed by the `open-handoff://` link:
 
 ```js
 export function cardOf(report, language = 'en') {
@@ -410,17 +410,17 @@ the template's own.
 
 `on('artifact')` reports each artifact that is `created`, `updated` or `removed` in the library, with who changed it and
 which files. `session` and `workspace` are set when one of your harness's sessions owns it; a `removed` report carries
-no session, so find the card by its link: `followArtifacts` in the same file drops it from every session. Keep the `open-artifacts://artifact/<id>` link as the key: the page address can
+no session, so find the card by its link: `followArtifacts` in the same file drops it from every session. Keep the `open-handoff://artifact/<id>` link as the key: the page address can
 change when the daemon restarts on another port, and `viewUrl(url)` gives the current one. A page left open recovers
 from a restart by itself, and the kit takes a top-level view back; one that it cannot take back needs a new ticket
 (`onViewEnded`, [embedding](integrating/embedding.md#top-level-view)).
 
 ## Optional: offer it as a part of your product
 
-An app with an Open Artifacts home of its own can say once what its product offers, with `host` of `createHarness`: which
+An app with an Open Handoff home of its own can say once what its product offers, with `host` of `createHarness`: which
 types, whose templates, its own marketplace, what is installed from the start, and where in its pages people do things.
 It then lists, installs and starts templates in its own pages with `oa.templates`, and `host.onInstallRequest` asks the
-person when an agent needs one. See [Carry Open Artifacts as part of your app](integrating/host-app.md) and
+person when an agent needs one. See [Carry Open Handoff as part of your app](integrating/host-app.md) and
 [`examples/host-app`](../examples/host-app/README.md).
 
 ## Optional: answer pages' model calls
@@ -486,7 +486,7 @@ its own instead (an image tool built into your app), say so in your profile, `ag
 
 ## Commands and the skill
 
-The person types a command to ask for an artifact. The default is `/open-artifacts <type or template> <what to make>`;
+The person types a command to ask for an artifact. The default is `/open-handoff <type or template> <what to make>`;
 your app may use its own name, given in `commands` (`createHarness({ commands: ['artifact'] })`) or the profile.
 
 - `installSkill({ dir, agentName, tools, opens })` writes the skill rendered for your harness, as `skill install` does,
@@ -498,7 +498,7 @@ your app may use its own name, given in `commands` (`createHarness({ commands: [
   the tools** (`tools: "mcp"` or `"native"`), take `form: "entry"` and give it `skill.prompt` as part of its system prompt:
   that is the short text on when to make an artifact, where output goes and what to do with comments. When some of your
   sessions have fewer tools (a bot, a subagent with a tool filter), pass it through
-  `sessionPrompt(skill.prompt, (name) => <whether the session has that tool>)` from `@openartifactsai/protocol`: empty
+  `sessionPrompt(skill.prompt, (name) => <whether the session has that tool>)` from `@openhandoff/protocol`: empty
   for a session with none of the three, and naming no tool the session lacks. If your app can add tools to a running
   session, sessions can start without them: give `onDemandPrompt(skill.prompt, "<a small tool of yours>")` and that tool, and add
   the three tools with `skill.prompt` once it is called, or a message needs them (`needsArtifactTools(text)`).
@@ -525,14 +525,14 @@ your app may use its own name, given in `commands` (`createHarness({ commands: [
   insert, a title, a description and starting prompts. Show them in the order given: the built-in types, the other
   types, then the templates. A template has `base`, the built-in types it makes (`["slides"]`): say so beside its title,
   so that nobody takes it for the type. Insert `text` as it is: a template from a marketplace is named by its entry there
-  (`/artifact translate@open-artifacts `), while `type` is its id on this computer.
+  (`/artifact translate@open-handoff `), while `type` is its id on this computer.
 - The skill and `quickstart` read the same options: your command, agent name, how the agent calls tools, how pages open,
   your rules, and the action kinds you confirm with the person.
 
 Your harness's rules come in two kinds. `rules` is text (at most 4000 characters) that the daemon puts first in the
 skill, saying it wins over the instructions after it; it changes no permission. `policy` is data the daemon acts on:
 `offer` (make artifacts only when asked, or offer them), `reuse` (where `quickstart` looks for one to reuse),
-`artifacts` (where new artifacts go by default: `home`, the person's Open Artifacts folder, or `workspace`; say
+`artifacts` (where new artifacts go by default: `home`, the person's Open Handoff folder, or `workspace`; say
 `workspace` when your app does not let its agent write outside the working folder, see [Settings](settings.md)),
 `roles` (what each kind of session may do) and `confirm` (action kinds the person approves each time). Per-session permissions
 go in `attach({ may, role })` and are enforced when the daemon lists `session.may` ([tools](integrating/tools.md)).
@@ -544,13 +544,13 @@ session variable, its hook format, and more. Profiles come from three places:
 
 | Source | Where | Who writes it | Wins over |
 | --- | --- | --- | --- |
-| `user` | `<home>/harnesses/<name>.json` | the person, with `open-artifacts harness add` | everything |
+| `user` | `<home>/harnesses/<name>.json` | the person, with `open-handoff harness add` | everything |
 | `adapter` | the same file, `"source": "adapter"` | your adapter, in `hello` (`profile`) | the shipped one, field by field |
-| `shipped` | `packages/daemon/harnesses/<name>.json` in the runtime | Open Artifacts' release | the defaults |
+| `shipped` | `packages/daemon/harnesses/<name>.json` in the runtime | Open Handoff' release | the defaults |
 
 Your adapter may report almost everything about itself. It may never set `nudge`, `start`, `mcp`, `skillsDir`,
 `sessionWorkspace`, `sessionInfo`, `source` or `name`: `nudge`, `start`, `sessionWorkspace` and `sessionInfo` make the
-daemon run a program or read files, so only a file on disk that ships with Open Artifacts or that the person added may say them. A reported profile
+daemon run a program or read files, so only a file on disk that ships with Open Handoff or that the person added may say them. A reported profile
 never overwrites the person's own file. [Profile reference](spec/profile.md) lists every field.
 
 An app with no adapter can still be offered as "New session" for an artifact no session owns: its profile's `start`
@@ -563,8 +563,8 @@ Shell shows your harness name as it is.
 
 ## Names from before the rename
 
-Up to 0.22 the product was Open Artifact: `@open-artifact/harness-kit`, the subprotocol `open-artifact-harness`,
-`/api/open-artifact.*` routes, `X-Open-Artifact-*` headers, `open-artifact://` links and messages keyed `openArtifact`.
+Up to 0.22 the product was Open Handoff: `@open-handoff/harness-kit`, the subprotocol `open-handoff-harness`,
+`/api/open-handoff.*` routes, `X-Open-Handoff-*` headers, `open-handoff://` links and messages keyed `openHandoff`.
 Write the new names. An adapter, host page or type server built on 0.22 keeps working with a newer daemon: the daemon
 and the Shell still take the older names, and send them to a peer that speaks only those. What each side keeps is in
 [names from before the rename](spec/harness-api.md#names-from-before-the-rename) and the [embed reference](spec/embed.md#channels).
@@ -581,7 +581,7 @@ and the Shell still take the older names, and send them to a peer that speaks on
 - [ ] Remote type pages go through `allowRemote`, or `embed.remote` is `deny`.
 - [ ] You test for features by name (`harness.features.includes('view.context')`), not by version.
 - [ ] Publishing to a site, changing remotes, adding profiles and updating the runtime are left to the person.
-- [ ] Your tests run the adapter against the fake daemon, and `open-artifacts doctor --harness <name> --session <id>`
+- [ ] Your tests run the adapter against the fake daemon, and `open-handoff doctor --harness <name> --session <id>`
       passes against your running app ([testing](integrating/testing.md#a-conformance-run)).
 - [ ] You read [security](integrating/security.md) and [limits](integrating/limits.md).
 

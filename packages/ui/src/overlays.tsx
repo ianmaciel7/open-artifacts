@@ -315,7 +315,7 @@ export const DialogPanel = forwardRef<HTMLDivElement, DialogPanelProps>(function
         }}
       >
         <BaseDialog.Portal>
-          <BaseDialog.Backdrop data-dialog-backdrop="" className="fixed inset-0 z-[900] bg-(--open-artifacts-scrim,rgb(0_0_0/0.4)) transition-opacity duration-200 ease-out data-[ending-style]:transition-none data-[starting-style]:opacity-0 motion-reduce:transition-none" />
+          <BaseDialog.Backdrop data-dialog-backdrop="" className="fixed inset-0 z-[900] bg-(--open-handoff-scrim,rgb(0_0_0/0.4)) transition-opacity duration-200 ease-out data-[ending-style]:transition-none data-[starting-style]:opacity-0 motion-reduce:transition-none" />
           <BaseDialog.Popup
             data-modal-dialog=""
             {...data}

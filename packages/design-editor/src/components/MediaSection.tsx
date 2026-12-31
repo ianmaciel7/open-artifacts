@@ -13,8 +13,8 @@
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { Crop, Pause, Play, RotateCcw, Upload } from 'lucide-react';
 import { useRef } from 'react';
-import { attributeValue, elementPath, resolveElement } from '@openartifactsai/dc';
-import { toast } from '@openartifactsai/ui';
+import { attributeValue, elementPath, resolveElement } from '@openhandoff/dc';
+import { toast } from '@openhandoff/ui';
 import { useView } from '../state/view.ts';
 import { useDocument } from '../state/document.ts';
 import { templateOf } from '../services/agent.ts';

@@ -4,7 +4,7 @@
  * they belong to the deck they were copied from.
  */
 
-import { faceOrigin, FAMILY_PATTERN, isFontHref, readDeckFace, type DeckFace } from '@openartifactsai/slides-core';
+import { faceOrigin, FAMILY_PATTERN, isFontHref, readDeckFace, type DeckFace } from '@openhandoff/slides-core';
 import { carryFaces, faceNamed, googleFace, googleFont } from './fonts.ts';
 import { singleFamilyLink } from './google-links.ts';
 

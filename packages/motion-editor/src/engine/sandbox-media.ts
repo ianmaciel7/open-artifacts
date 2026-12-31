@@ -1,5 +1,5 @@
-import type { StageFilm, StageAsset } from '@openartifactsai/motion-stage';
-import { previousRecordingPart } from '@openartifactsai/motion-core';
+import type { StageFilm, StageAsset } from '@openhandoff/motion-stage';
+import { previousRecordingPart } from '@openhandoff/motion-core';
 import { fileAtUrl } from '../footage/files.ts';
 
 /** Give the beginning of each recording priority, independent of how the store ordered its files. */

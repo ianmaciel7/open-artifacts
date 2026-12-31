@@ -12,8 +12,8 @@
  * so pasting it here gives back the very items ({@link markedCopyItems}).
  */
 
-import { assertMayExport, canWriteClipboard, writeClipboard } from '@openartifactsai/editor-kit';
-import { encodeClipboardUtf8, type BoardElement, type ElementMeasures } from '@openartifactsai/whiteboard-core';
+import { assertMayExport, canWriteClipboard, writeClipboard } from '@openhandoff/editor-kit';
+import { encodeClipboardUtf8, type BoardElement, type ElementMeasures } from '@openhandoff/whiteboard-core';
 import { copiedPictureAlt, copiedPictureHtml, itemsPictureHasPaper, pictureCopyWindowMs, type CopiedPicture } from '../lib/copy-picture.ts';
 import { maybeSession } from './session.ts';
 
@@ -32,7 +32,7 @@ export interface PictureCopy {
 }
 
 /** The attribute marking a picture that stands for its items; the board's own clipboard prefix keeps pastes from tidying it. */
-const MARK_ATTRIBUTE = 'data-open-artifacts-copy';
+const MARK_ATTRIBUTE = 'data-open-handoff-copy';
 
 /** How long a picture of a whole copy waits for the one before it, ms. */
 const PREVIOUS_PICTURE_WAIT_MS = 4000;

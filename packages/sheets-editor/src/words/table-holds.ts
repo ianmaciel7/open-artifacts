@@ -1,4 +1,4 @@
-import type { CellWrittenFromAnInteractive, ColumnOfATable, RowId, RowsOfACellTable, SheetId, TableWithColumns } from '@openartifactsai/sheets-core';
+import type { CellWrittenFromAnInteractive, ColumnOfATable, RowId, RowsOfACellTable, SheetId, TableWithColumns } from '@openhandoff/sheets-core';
 import { referencesWithNamedRangesExpanded } from '../formulas/references.ts';
 import type { ColumnHolds, PageState, TableHolds } from '../state/initial-state.ts';
 import type { CellArea } from '../selection/model.ts';

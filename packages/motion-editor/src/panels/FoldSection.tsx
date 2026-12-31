@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, type ReactElement } from 'react';
-import { Section, type SectionProps } from '@openartifactsai/ui';
+import { Section, type SectionProps } from '@openhandoff/ui';
 import { focusSectionHead, useSectionFold } from './folds.ts';
 
 /**

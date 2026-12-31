@@ -10,7 +10,7 @@ import type { Mark, Node as PMNode } from 'prosemirror-model';
 import type { Transaction } from 'prosemirror-state';
 import { isSuggestionMark, schema } from '../editor/schema.ts';
 import { formulasInBlock } from '../formula/formulas.ts';
-import { uiText, uiFormat } from '@openartifactsai/ui/language';
+import { uiText, uiFormat } from '@openhandoff/ui/language';
 
 export interface FindMatch {
   from: number;

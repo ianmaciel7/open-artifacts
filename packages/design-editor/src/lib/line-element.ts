@@ -1,4 +1,4 @@
-import { attributeValue, elementPath, type HtmlElement, type TemplateModel } from '@openartifactsai/dc';
+import { attributeValue, elementPath, type HtmlElement, type TemplateModel } from '@openhandoff/dc';
 import { isElementLocked } from './locks.ts';
 import { loneShapeOf } from './lone-shape.ts';
 import { readShaft, shaftData, type Shaft } from './line-route.ts';

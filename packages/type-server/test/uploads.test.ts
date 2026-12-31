@@ -15,7 +15,7 @@ const SVG = '<svg xmlns="http://www.w3.org/2000/svg"><script>fetch("/")</script>
 const TYPES = ['slides', 'design', 'design-system', 'whiteboard', 'sheets', 'data', 'motion'] as const;
 
 describe('files added to an artifact', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'open-artifacts-uploads-'));
+  const dir = mkdtempSync(join(tmpdir(), 'open-handoff-uploads-'));
   const secret = 'uploads-secret';
   let server: TypeServer;
 
@@ -39,7 +39,7 @@ describe('files added to an artifact', () => {
     const root = join(dir, type);
     mkdirSync(join(root, 'project'), { recursive: true });
     const opened = await server.open({ root, type, title: type });
-    const answer = await fetch(new URL('/__open-artifacts/share', opened.url), { method: 'POST', headers: { authorization: `Bearer ${secret}`, 'content-type': 'application/json' }, body: JSON.stringify({ id: opened.id, lan: true }) });
+    const answer = await fetch(new URL('/__open-handoff/share', opened.url), { method: 'POST', headers: { authorization: `Bearer ${secret}`, 'content-type': 'application/json' }, body: JSON.stringify({ id: opened.id, lan: true }) });
     const { links } = (await answer.json()) as { links: { editor: { url: string } } };
     const joined = await fetch(links.editor.url, { method: 'POST', redirect: 'manual', headers: { 'x-test-guest': '1', 'content-type': 'application/x-www-form-urlencoded' }, body: 'name=Eve' });
     return { page: opened.url, root, guest: { 'x-test-guest': '1', cookie: joined.headers.get('set-cookie')!.split(';')[0]! } };

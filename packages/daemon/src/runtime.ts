@@ -1,18 +1,18 @@
 /**
- * The Open Artifacts runtime: which ones are on this computer, and how it updates itself (design 10.1, 10.2, 13).
+ * The Open Handoff runtime: which ones are on this computer, and how it updates itself (design 10.1, 10.2, 13).
  *
- * Runtimes (`@openartifactsai/cli` folders) come from three places: a host's own (registered in `hello`'s `runtime`,
+ * Runtimes (`@openhandoff/cli` folders) come from three places: a host's own (registered in `hello`'s `runtime`,
  * kept in `<home>/runtimes.json`), the shared folder `<home>/runtime/<version>/`, and the command line's own build.
- * Which one starts the daemon is chosen in the kit (`@openartifactsai/harness-kit`, `runtimes.ts`): the newest
+ * Which one starts the daemon is chosen in the kit (`@openhandoff/harness-kit`, `runtimes.ts`): the newest
  * compatible. This module keeps the registry, copies the newest runtime a host brought into the shared folder (so
  * uninstalling that host does not take the machine back to an older daemon), and updates from npm.
  *
- * Updates. Source: the npm package `@openartifactsai/cli`, from the registry of the usual npm configuration
- * (`$npm_config_registry`, the `@openartifactsai:registry` or `registry` of `~/.npmrc`, then of the global npmrc
- * `$NPM_CONFIG_GLOBALCONFIG` names; the old scope's `@open-artifact:registry` still counts), overridden by `$OPEN_ARTIFACTS_REGISTRY` or `settings.json`
- * `runtime.registry`; plain `http` only for a loopback registry. A runtime installed as the last `@open-artifact/cli`
+ * Updates. Source: the npm package `@openhandoff/cli`, from the registry of the usual npm configuration
+ * (`$npm_config_registry`, the `@openhandoff:registry` or `registry` of `~/.npmrc`, then of the global npmrc
+ * `$NPM_CONFIG_GLOBALCONFIG` names; the old scope's `@open-handoff:registry` still counts), overridden by `$OPEN_HANDOFF_REGISTRY` or `settings.json`
+ * `runtime.registry`; plain `http` only for a loopback registry. A runtime installed as the last `@open-handoff/cli`
  * (the 0.23.0 bridge release, so 0.22 runtimes reach the renamed package) runs this same code and updates from
- * `@openartifactsai/cli` like any other. A check
+ * `@openhandoff/cli` like any other. A check
  * requests the package's metadata (no credentials, no cookies, nothing about the person or their artifacts) and picks
  * the newest version that is no pre-release, not deprecated, within the person's pin, runs on this Node, and speaks the
  * Harness API of every adapter seen lately. An update downloads its tarball, refuses it unless its sha512 matches the
@@ -26,10 +26,10 @@
  * the registry's metadata, fetched over https.
  *
  * Policy (`prompt` by default): the person's `settings.json` `runtime.update` wins over the adapters' `runtime.update`
- * (the most conservative of the registered ones); `$OPEN_ARTIFACTS_RUNTIME_UPDATE=off` or a machine policy file with
- * `{"runtimeUpdate": "off"}` switches checks and updates off for the whole computer (`$OPEN_ARTIFACTS_MACHINE_POLICY`,
- * else `/Library/Application Support/Open Artifacts/policy.json`, `/etc/open-artifacts/policy.json`,
- * `%ProgramData%\Open Artifacts\policy.json`). `prompt` checks at most once a day and tells subscribed adapters
+ * (the most conservative of the registered ones); `$OPEN_HANDOFF_RUNTIME_UPDATE=off` or a machine policy file with
+ * `{"runtimeUpdate": "off"}` switches checks and updates off for the whole computer (`$OPEN_HANDOFF_MACHINE_POLICY`,
+ * else `/Library/Application Support/Open Handoff/policy.json`, `/etc/open-handoff/policy.json`,
+ * `%ProgramData%\Open Handoff\policy.json`). `prompt` checks at most once a day and tells subscribed adapters
  * (`runtime/update`); `auto` also downloads; `bundled` never checks.
  */
 
@@ -69,10 +69,10 @@ import {
   type RuntimeCandidate,
   type RuntimeRecord,
   type RuntimesFile,
-} from '@openartifactsai/harness-kit';
-import { isSharedHome } from '@openartifactsai/harness-kit/legacy';
+} from '@openhandoff/harness-kit';
+import { isSharedHome } from '@openhandoff/harness-kit/legacy';
 import {
-  OpenArtifactsError,
+  OpenHandoffError,
   PROTOCOL_MAX,
   PROTOCOL_MIN,
   type HelloParams,
@@ -83,9 +83,9 @@ import {
   type RuntimeUpdateEvent,
   type RuntimeUpdatePolicy,
   type RuntimeUpdateResult,
-} from '@openartifactsai/protocol';
+} from '@openhandoff/protocol';
 import { embeddingHost } from './embedding-host.ts';
-import { ensureDir, files, openArtifactsHome, readJson, writeJson } from './paths.ts';
+import { ensureDir, files, openHandoffHome, readJson, writeJson } from './paths.ts';
 import {
   DEFAULT_REGISTRY,
   RUNTIME_PACKAGE,
@@ -128,7 +128,7 @@ const PRUNE_DELAY_MS = 60_000;
 const PRUNE_INTERVAL_MS = 60 * 60_000;
 
 /** `<home>/runtime-update.json`: the last check. */
-export const runtimeCheckFile = (): string => join(openArtifactsHome(), 'runtime-update.json');
+export const runtimeCheckFile = (): string => join(openHandoffHome(), 'runtime-update.json');
 
 /** Appends a line to the daemon log (installs and switches are recorded there, design 13). */
 export function runtimeLog(line: string): void {
@@ -177,7 +177,7 @@ export function saveRuntimeSettings(patch: { [K in keyof RuntimeSettings]?: Runt
 
 /** The policies the registered adapters said, by harness (folders that are gone and the daemon's own entry left out). */
 function adapterPolicies(): Map<string, RuntimeUpdatePolicy> {
-  const home = openArtifactsHome();
+  const home = openHandoffHome();
   const missing = new Set(missingRuntimes(home).map((r) => r.dir));
   const out = new Map<string, RuntimeUpdatePolicy>();
   for (const record of readRuntimesFile(home).runtimes) {
@@ -199,8 +199,13 @@ const STRICTNESS: Record<RuntimeUpdatePolicy, number> = { auto: 0, prompt: 1, bu
  * runtime, not for the computer, so installing it does not silence updates for every other host. Of the others the more
  * conservative wins (`prompt` over `auto`). Only when every registered adapter says `bundled` is the result `bundled`.
  */
+function updatesConfigured(env: NodeJS.ProcessEnv = process.env): boolean {
+  return !!(env.OPEN_HANDOFF_REGISTRY || runtimeSettings().registry);
+}
+
 export function effectivePolicy(env: NodeJS.ProcessEnv = process.env): RuntimeStatus['policy'] {
   if (machineOff(env)) return { update: 'off', source: 'machine' };
+  if (!updatesConfigured(env)) return { update: 'off', source: 'default' };
   const own = runtimeSettings().update;
   if (own) return { update: own, source: 'settings' };
   const said = [...adapterPolicies().values()];
@@ -216,12 +221,12 @@ export function bundledHarnesses(): Set<string> {
 }
 
 /** Whether a host may update the runtime over the Harness API: not when the person said `bundled` or the computer is off. */
-export function hostUpdateRefusal(env: NodeJS.ProcessEnv = process.env): OpenArtifactsError | null {
+export function hostUpdateRefusal(env: NodeJS.ProcessEnv = process.env): OpenHandoffError | null {
   const off = machineOff(env);
-  if (off) return new OpenArtifactsError('not_granted', `Runtime updates are switched off for this computer (${off}).`, { fix: 'Ask whoever manages this computer.' });
+  if (off) return new OpenHandoffError('not_granted', `Runtime updates are switched off for this computer (${off}).`, { fix: 'Ask whoever manages this computer.' });
   if (runtimeSettings().update === 'bundled')
-    return new OpenArtifactsError('not_granted', 'The person set runtime updates to bundled; a host may not update the runtime.', {
-      fix: 'The person can run `open-artifacts runtime update` themselves, or change the setting with `open-artifacts runtime policy`.',
+    return new OpenHandoffError('not_granted', 'The person set runtime updates to bundled; a host may not update the runtime.', {
+      fix: 'The person can run `open-handoff runtime update` themselves, or change the setting with `open-handoff runtime policy`.',
     });
   return null;
 }
@@ -229,12 +234,12 @@ export function hostUpdateRefusal(env: NodeJS.ProcessEnv = process.env): OpenArt
 // ---- the registry ---------------------------------------------------------------------------------------------------
 
 /**
- * The registry updates come from: `$OPEN_ARTIFACTS_REGISTRY`, `settings.json` `runtime.registry`, then npm's own
+ * The registry updates come from: `$OPEN_HANDOFF_REGISTRY`, `settings.json` `runtime.registry`, then npm's own
  * configuration (`npmRegistryUrl` in runtime-download.ts: the scope's and the plain `registry` of the variables, the
  * user `.npmrc` and the global npmrc a variable names), then {@link DEFAULT_REGISTRY}. Always ends with `/`.
  */
 export function registryUrl(env: NodeJS.ProcessEnv = process.env): string {
-  return npmRegistryUrl(env, env.OPEN_ARTIFACTS_REGISTRY || runtimeSettings().registry);
+  return npmRegistryUrl(env, env.OPEN_HANDOFF_REGISTRY || runtimeSettings().registry);
 }
 
 /** Fetches the package's metadata from `registry`. */
@@ -245,7 +250,7 @@ export function fetchPackument(registry: string = registryUrl()): Promise<Packum
 /** The protocol ranges an update must speak: this build's and every adapter's seen in the last 90 days. */
 export function requiredProtocols(now = Date.now()): ProtocolRange[] {
   const ranges: ProtocolRange[] = [{ min: PROTOCOL_MIN, max: PROTOCOL_MAX }];
-  for (const entry of Object.values(readRuntimesFile(openArtifactsHome()).adapters ?? {})) {
+  for (const entry of Object.values(readRuntimesFile(openHandoffHome()).adapters ?? {})) {
     const seen = Date.parse(entry.seenAt);
     if (!Number.isFinite(seen) || now - seen <= ADAPTER_MEMORY_MS) ranges.push(entry.protocols);
   }
@@ -272,7 +277,7 @@ export function chooseVersion(packument: Packument, options: { pin?: string | nu
   if (options.version) {
     const manifest = versions[options.version];
     const why = unusable(manifest, { ...options, pin: null, exact: true });
-    if (why) throw new OpenArtifactsError('not_found', `${RUNTIME_PACKAGE}@${options.version} cannot be installed here: ${why}.`);
+    if (why) throw new OpenHandoffError('not_found', `${RUNTIME_PACKAGE}@${options.version} cannot be installed here: ${why}.`);
     return manifest!;
   }
   let best: PackageVersion | null = null;
@@ -292,7 +297,7 @@ export function chooseVersion(packument: Packument, options: { pin?: string | nu
  * Nothing is left behind when any step fails.
  */
 export function installFromRegistry(manifest: PackageVersion, registry: string): Promise<string> {
-  return installVersion(manifest, registry, { home: openArtifactsHome(), log: runtimeLog });
+  return installVersion(manifest, registry, { home: openHandoffHome(), log: runtimeLog });
 }
 
 /** A copy being made is called this (`stagingFolder` in the kit). */
@@ -325,7 +330,7 @@ export interface PruneOptions {
  * renamed (on Windows, while a process works in it) stays whole until the next time.
  */
 export async function pruneShared(options: PruneOptions = {}): Promise<string[]> {
-  const home = openArtifactsHome();
+  const home = openHandoffHome();
   const root = sharedRuntimesOf(home);
   const running = options.running ?? null;
   const pin = readRuntimePin(home);
@@ -365,7 +370,7 @@ export async function pruneShared(options: PruneOptions = {}): Promise<string[]>
 
 /** The newest runtime on this computer (any source), or `null`. */
 function newestLocal(own?: OwnRuntime): string | null {
-  const all = runtimeCandidates(openArtifactsHome(), own).map((c) => c.version);
+  const all = runtimeCandidates(openHandoffHome(), own).map((c) => c.version);
   return all.sort((a, b) => compareVersions(b, a))[0] ?? null;
 }
 
@@ -387,6 +392,7 @@ export function checkDue(now = Date.now()): boolean {
  */
 export async function checkForUpdate(options: { own?: OwnRuntime } = {}): Promise<RuntimeCheck & { manifest?: PackageVersion }> {
   const at = new Date().toISOString();
+  if (!updatesConfigured()) return { at, available: null };
   try {
     const packument = await fetchPackument(registryUrl());
     const manifest = chooseVersion(packument, { pin: runtimeSettings().pin ?? null, required: requiredProtocols(), newerThan: newestLocal(options.own) });
@@ -407,13 +413,14 @@ export async function checkForUpdate(options: { own?: OwnRuntime } = {}): Promis
  */
 export async function updateRuntime(options: { version?: string; own?: OwnRuntime; running?: string | null } = {}): Promise<RuntimeUpdateResult> {
   const off = machineOff();
-  if (off) throw new OpenArtifactsError('not_granted', `Runtime updates are switched off for this computer (${off}).`, { fix: 'Ask whoever manages this computer.' });
+  if (off) throw new OpenHandoffError('not_granted', `Runtime updates are switched off for this computer (${off}).`, { fix: 'Ask whoever manages this computer.' });
+  if (!updatesConfigured()) throw new OpenHandoffError('not_granted', 'Updates unavailable. No runtime registry configured.');
   const registry = registryUrl();
   const packument = await fetchPackument(registry);
   const newest = newestLocal(options.own);
   const manifest = chooseVersion(packument, { pin: runtimeSettings().pin ?? null, required: requiredProtocols(), newerThan: newest, ...(options.version ? { version: options.version } : {}) });
   writeJson(runtimeCheckFile(), { at: new Date().toISOString(), available: manifest && (!newest || compareVersions(manifest.version, newest) > 0) ? manifest.version : null, ...(manifest ? { attestation: attestationOf(manifest) } : {}) } satisfies RuntimeCheck);
-  if (!manifest) return { installed: null, pending: false, message: `Open Artifacts ${newest ?? ''} is the newest compatible runtime; nothing to update.`.replace('  ', ' ') };
+  if (!manifest) return { installed: null, pending: false, message: `Open Handoff ${newest ?? ''} is the newest compatible runtime; nothing to update.`.replace('  ', ' ') };
   const dir = await installFromRegistry(manifest, registry);
   await pruneShared({ keep: [manifest.version], running: options.running ?? null, oneApp: !!embeddingHost() });
   const pending = !!options.running && compareVersions(manifest.version, options.running) > 0;
@@ -421,8 +428,8 @@ export async function updateRuntime(options: { version?: string; own?: OwnRuntim
     installed: manifest.version,
     pending,
     message: pending
-      ? `Installed Open Artifacts ${manifest.version} in ${dir}; the daemon (${options.running}) switches to it once no page is open and no tool call runs.`
-      : `Installed Open Artifacts ${manifest.version} in ${dir}; it starts the next time the daemon starts.`,
+      ? `Installed Open Handoff ${manifest.version} in ${dir}; the daemon (${options.running}) switches to it once no page is open and no tool call runs.`
+      : `Installed Open Handoff ${manifest.version} in ${dir}; it starts the next time the daemon starts.`,
   };
 }
 
@@ -432,7 +439,7 @@ const sourceOf = (c: RuntimeCandidate): RuntimeSource => ({ source: c.source, di
 
 /** The runtimes, the policy and the last check, as `runtime status` shows them. */
 export function runtimeStatus(options: { running: string | null; own?: OwnRuntime; pending?: string | null }): RuntimeStatus {
-  const home = openArtifactsHome();
+  const home = openHandoffHome();
   const candidates = runtimeCandidates(home, options.own);
   const pin = readRuntimePin(home);
   const selected = rankRuntimes(candidates, { protocols: options.own?.protocols ?? { min: PROTOCOL_MIN, max: PROTOCOL_MAX }, pin })[0] ?? null;
@@ -466,7 +473,7 @@ export function runtimeStatusText(status: RuntimeStatus): string {
   else if (check.error) lines.push(`Last check: ${check.at}, failed: ${check.error}`);
   else if (check.available) {
     const att = check.attestation;
-    lines.push(`Last check: ${check.at}, ${check.available} is available (open-artifacts runtime update)`);
+    lines.push(`Last check: ${check.at}, ${check.available} is available (open-handoff runtime update)`);
     lines.push(`  Provenance attestation: ${att?.present ? `listed by the registry (${att.predicateType ?? 'unknown kind'}), not verified here` : 'none listed'}; the tarball is checked against the registry's sha512 integrity.`);
   } else lines.push(`Last check: ${check.at}, up to date`);
   return lines.join('\n');
@@ -525,7 +532,7 @@ export class RuntimeManager {
   }
 
   private writeFile(mutate: (file: RuntimesFile) => void): void {
-    const home = openArtifactsHome();
+    const home = openHandoffHome();
     const file = readRuntimesFile(home);
     mutate(file);
     writeJson(runtimesFileOf(home), file);
@@ -543,7 +550,7 @@ export class RuntimeManager {
     const info = runtimeInfo(runtime.dir);
     if (!info) return this.options.log(`runtime: ${harness}'s runtime ${runtime.dir} has no ${RUNTIME_ENTRY.split(sep).join('/')}; not recorded`);
     if (info.version && info.version !== runtime.version) return this.options.log(`runtime: ${harness} says ${runtime.version} but ${runtime.dir} is ${info.version}; not recorded`);
-    if (info.types && isSharedHome(openArtifactsHome())) return this.options.log(`runtime: ${harness}'s runtime ${runtime.dir} was packaged with ${info.types.join(', ')} only, and this home is for every agent app here; not recorded`);
+    if (info.types && isSharedHome(openHandoffHome())) return this.options.log(`runtime: ${harness}'s runtime ${runtime.dir} was packaged with ${info.types.join(', ')} only, and this home is for every agent app here; not recorded`);
     this.register({ ...runtime, harness });
   }
 
@@ -557,11 +564,11 @@ export class RuntimeManager {
 
   /**
    * Copies a registered runtime into `<home>/runtime/<version>/` when it is newer than every shared one with its built-in
-   * types and is complete (`vendor/open-artifacts.mjs` beside the entry, or the old bundle of a 0.22 runtime), so the
+   * types and is complete (`vendor/open-handoff.mjs` beside the entry, or the old bundle of a 0.22 runtime), so the
    * machine keeps it after its host is gone.
    */
   private adopt(record: RuntimeRecord): void {
-    const home = openArtifactsHome();
+    const home = openHandoffHome();
     if (this.copying || !isWholeRuntime(record.dir)) return;
     if (resolve(record.dir).startsWith(resolve(sharedRuntimesOf(home)) + sep)) return;
     const types = runtimeInfo(record.dir)?.types;
@@ -611,13 +618,13 @@ export class RuntimeManager {
 
   /** The protocol ranges a runtime this daemon switches to must speak: those of the adapters connected now. */
   private connectedProtocols(): ProtocolRange[] {
-    const adapters = readRuntimesFile(openArtifactsHome()).adapters ?? {};
+    const adapters = readRuntimesFile(openHandoffHome()).adapters ?? {};
     return this.options.connected().map((name) => adapters[name]?.protocols ?? LEGACY_PROTOCOLS);
   }
 
   /** The newer runtime this daemon would switch to, or `null`. */
   pendingSwitch(): RuntimeCandidate | null {
-    const home = openArtifactsHome();
+    const home = openHandoffHome();
     const required = this.connectedProtocols();
     // This daemon's own is only what they are measured by: one without a type it has takes nothing over from it.
     const usable = runtimeCandidates(home, this.options.own).filter((c) => c.source !== 'own' && required.every((range) => rangesMeet(c.protocols, range)));
@@ -666,9 +673,9 @@ export class RuntimeManager {
    */
   setPolicy(policy: RuntimeUpdatePolicy | 'default'): RuntimeStatus {
     const off = machineOff();
-    if (off) throw new OpenArtifactsError('not_granted', `Runtime updates are switched off for this computer (${off}).`, { fix: 'Ask whoever manages this computer.' });
+    if (off) throw new OpenHandoffError('not_granted', `Runtime updates are switched off for this computer (${off}).`, { fix: 'Ask whoever manages this computer.' });
     if (policy !== 'default' && !isPolicy(policy)) {
-      throw new OpenArtifactsError('invalid_argument', `runtime.policy: policy must be auto, prompt, bundled or default (not ${String(policy)}).`);
+      throw new OpenHandoffError('invalid_argument', `runtime.policy: policy must be auto, prompt, bundled or default (not ${String(policy)}).`);
     }
     saveRuntimeSettings({ update: policy === 'default' ? null : policy });
     const status = this.status();
@@ -706,7 +713,7 @@ export class RuntimeManager {
     const next = this.pendingSwitch();
     if (!next) return { restarting: false, to: null };
     this.switching = true;
-    const candidates = runtimeCandidates(openArtifactsHome(), this.options.own);
+    const candidates = runtimeCandidates(openHandoffHome(), this.options.own);
     const env = runtimeEnv(process.env, next, candidates);
     return {
       restarting: true,
@@ -736,13 +743,13 @@ export class RuntimeManager {
     if (method === 'runtime.status') return this.status();
     if (method === 'runtime.update') {
       const version = typeof raw.version === 'string' && raw.version ? raw.version : undefined;
-      if (version && !parseVersion(version)) throw new OpenArtifactsError('invalid_argument', 'runtime.update: version is x.y.z.');
+      if (version && !parseVersion(version)) throw new OpenHandoffError('invalid_argument', 'runtime.update: version is x.y.z.');
       // A host does not override the person: refused under their `bundled` or when the computer is off.
       const refusal = hostUpdateRefusal();
       if (refusal) throw refusal;
       return this.update(version);
     }
-    throw new OpenArtifactsError('method_not_found', `Unknown method ${method}.`);
+    throw new OpenHandoffError('method_not_found', `Unknown method ${method}.`);
   }
 
   /** Runs a background check when the policy and the once-a-day limit allow, and acts on what it finds. */
@@ -775,7 +782,7 @@ export class RuntimeManager {
     const next = this.pendingSwitch();
     if (!next || !this.options.idle()) return false;
     this.switching = true;
-    const candidates = runtimeCandidates(openArtifactsHome(), this.options.own);
+    const candidates = runtimeCandidates(openHandoffHome(), this.options.own);
     this.options.log(`runtime: switching from ${this.options.version} to ${next.version} (${next.dir ?? next.bin})`);
     this.options.switchTo(next, runtimeEnv(process.env, next, candidates));
     return true;

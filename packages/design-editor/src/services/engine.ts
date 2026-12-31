@@ -1,5 +1,5 @@
 /**
- * The canvas drawn by the WebGL2 engine (`@openartifactsai/canvas-engine`,
+ * The canvas drawn by the WebGL2 engine (`@openhandoff/canvas-engine`,
  * docs/zh-CN/rust-wasm-core.md §2).
  *
  * The document stays in the stores; the engine keeps a mirror of the current
@@ -20,14 +20,14 @@
  * store's camera is updated at most every `STORE_CAMERA_MS` while moving and
  * once when it settles.
  *
- * `?open_artifacts_engine=off` keeps the DOM canvas (components/Canvas.tsx), which is
+ * `?open_handoff_engine=off` keeps the DOM canvas (components/Canvas.tsx), which is
  * also used when the engine cannot start (no WebGL2).
  */
 
-import { CanvasEngine, parseColor, type CanvasItem, type Gap, type HoleRect, type Theme } from '@openartifactsai/canvas-engine';
+import { CanvasEngine, parseColor, type CanvasItem, type Gap, type HoleRect, type Theme } from '@openhandoff/canvas-engine';
 import { create } from 'zustand';
-import { onWheelZoomsChange, wheelZooms } from '@openartifactsai/editor-kit';
-import { expandNotesToGroups, groupItems, isLockedObject } from '@openartifactsai/design-core';
+import { onWheelZoomsChange, wheelZooms } from '@openhandoff/editor-kit';
+import { expandNotesToGroups, groupItems, isLockedObject } from '@openhandoff/design-core';
 import { shownBoards, shownNotes } from './prototype.ts';
 import { boardItem, boardItemId, fromEngineCamera, imageKey, itemTarget, LIVE_MIN_ZOOM, noteItem, noteItemId, noteRect, smallSnapshot, SMALL_SNAPSHOT_WIDTH, toEngineCamera } from '../lib/scene.ts';
 import { useDocument } from '../state/document.ts';
@@ -48,10 +48,10 @@ export const WHEEL_ZOOM_SPEED = 0.01;
 /** The largest zoom one wheel event applies (zooming out, its inverse): a mouse notch is one step. */
 export const WHEEL_ZOOM_MAX = 1.25;
 
-/** `?open_artifacts_engine=off`: the DOM canvas, for comparing in benchmarks and as a way out. */
+/** `?open_handoff_engine=off`: the DOM canvas, for comparing in benchmarks and as a way out. */
 export const engineEnabled = (() => {
   try {
-    return new URLSearchParams(location.search).get('open_artifacts_engine') !== 'off';
+    return new URLSearchParams(location.search).get('open_handoff_engine') !== 'off';
   } catch {
     return true;
   }
@@ -192,9 +192,9 @@ function placeLiveBoard(path: string, element: HTMLElement, moving = false): voi
 function themeOf(element: HTMLElement): Partial<Theme> {
   const style = getComputedStyle(element);
   const read = (name: string, fallback: string) => style.getPropertyValue(name).trim() || fallback;
-  const accent = parseColor(read('--open-artifacts-accent', '#2563eb'));
+  const accent = parseColor(read('--open-handoff-accent', '#2563eb'));
   const withAlpha = (rgba: number, alpha: number) => ((rgba & 0xffffff00) | Math.round(alpha * 255)) >>> 0;
-  const line = parseColor(read('--open-artifacts-line-strong', 'rgba(0,0,0,0.2)'));
+  const line = parseColor(read('--open-handoff-line-strong', 'rgba(0,0,0,0.2)'));
   return {
     // Transparent: the surface's own background shows, and so do live frames' shadows.
     background: 'transparent',
@@ -613,7 +613,7 @@ export async function startEngine(canvas: HTMLCanvasElement, surface: HTMLElemen
   engine.setSelection(selectionIds(useView.getState().selection));
 
   // For benchmarks and debugging (e2e/bench/canvas.mjs): what every artboard of the page shows.
-  (globalThis as { __openArtifactsCanvas?: unknown }).__openArtifactsCanvas = () => {
+  (globalThis as { __openHandoffCanvas?: unknown }).__openHandoffCanvas = () => {
     const { canvas } = useDocument.getState();
     const view = useView.getState();
     const inView = new Set(engine.queryRect(engine.viewport()));
@@ -660,7 +660,7 @@ export async function startEngine(canvas: HTMLCanvasElement, surface: HTMLElemen
     holes = new Map();
     surface.removeAttribute('data-moving');
     surface.removeAttribute('data-gesture');
-    delete (globalThis as { __openArtifactsCanvas?: unknown }).__openArtifactsCanvas;
+    delete (globalThis as { __openHandoffCanvas?: unknown }).__openHandoffCanvas;
     engine.destroy();
   };
 }

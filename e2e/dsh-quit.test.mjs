@@ -1,5 +1,5 @@
 // What runs on DSH's executable ends with DSH (issue #181). The built DSH plugin runs in a process of its own standing
-// in for DSH (lib/dsh-app.mjs), with a temporary OPEN_ARTIFACTS_HOME: it starts the daemon from the vendored runtime and
+// in for DSH (lib/dsh-app.mjs), with a temporary OPEN_HANDOFF_HOME: it starts the daemon from the vendored runtime and
 // opens a data dashboard, so a Data type server runs too. Both run on the app's executable, which Windows cannot
 // replace while they do: DSH's update failed until the person ended them by hand.
 //
@@ -18,7 +18,7 @@ import { alive, until } from './lib/http.mjs';
 import { e2eRoot, removeTmp, repoRoot, tmpDir } from './lib/target.mjs';
 
 const T = { timeout: 120000 };
-const built = path.join(repoRoot, 'plugins', 'dsh', 'vendor', 'open-artifacts.mjs');
+const built = path.join(repoRoot, 'plugins', 'dsh', 'vendor', 'open-handoff.mjs');
 const skip = fs.existsSync(built) ? false : 'plugins/dsh is not built (npm run build)';
 if (skip) console.log(`# dsh-quit: skipped: ${skip}`);
 
@@ -39,9 +39,9 @@ describe('quitting DSH', { skip }, () => {
     const home = path.join(root, 'home');
     const cwd = path.join(root, 'work');
     fs.mkdirSync(cwd, { recursive: true });
-    const env = { ...process.env, OPEN_ARTIFACTS_HOME: home, OPEN_ARTIFACTS_BROWSER: 'none', OPEN_ARTIFACTS_IDLE_MS: '0', OPEN_ARTIFACTS_PORT: '0' };
+    const env = { ...process.env, OPEN_HANDOFF_HOME: home, OPEN_HANDOFF_BROWSER: 'none', OPEN_HANDOFF_IDLE_MS: '0', OPEN_HANDOFF_PORT: '0' };
     for (const name of Object.keys(env)) {
-      if (/^OPEN_ARTIFACTS?_(DAEMON_BIN|SHELL_DIR|HOME_DIR|BUILTIN_TYPES|EXTRA_TYPES|HARNESS_PROFILES|REMOTE|REMOTE_TOKEN|HARNESS|SESSION|APP_PID)$/.test(name)) delete env[name];
+      if (/^OPEN_HANDOFF?_(DAEMON_BIN|SHELL_DIR|HOME_DIR|BUILTIN_TYPES|EXTRA_TYPES|HARNESS_PROFILES|REMOTE|REMOTE_TOKEN|HARNESS|SESSION|APP_PID)$/.test(name)) delete env[name];
     }
     const app = spawn(process.execPath, [path.join(e2eRoot, 'lib', 'dsh-app.mjs'), cwd, JSON.stringify(config)], { env, stdio: ['ignore', 'pipe', 'pipe'] });
     pids.push(app.pid);

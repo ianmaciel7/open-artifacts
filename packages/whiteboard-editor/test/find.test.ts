@@ -30,7 +30,7 @@ import {
   type FindTextRun,
 } from '../src/find/find-text.ts';
 import { countInWords, elementWords } from '../src/find/page-words.ts';
-import type { BoardElement } from '@openartifactsai/whiteboard-core';
+import type { BoardElement } from '@openhandoff/whiteboard-core';
 
 const key = (over: Partial<FindKeyPress>): FindKeyPress => ({ key: '', code: '', metaKey: false, ctrlKey: false, shiftKey: false, altKey: false, ...over });
 

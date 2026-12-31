@@ -5,7 +5,7 @@
  * is copied), and what the page says when a copy fails, by the daemon's error code. No DOM or React here, so the tests
  * run it in Node.
  */
-import { artifactAddress, importLinkKind } from '@openartifactsai/protocol';
+import { artifactAddress, importLinkKind } from '@openhandoff/protocol';
 import type { Key, Translate } from './i18n.ts';
 import { errorCode } from './library/routes.ts';
 
@@ -43,7 +43,7 @@ export function isHere(link: string, artifacts: readonly { viewUrl: string }[]):
  * The drag type of a card or a folder the person drags within the page to move it (its value is a token of that drag).
  * Such a drag carries the artifact's link too, for another app to take, so the page must not read it as a link to import.
  */
-export const PAGE_MOVE_TYPE = 'application/x-open-artifacts-move';
+export const PAGE_MOVE_TYPE = 'application/x-open-handoff-move';
 
 /**
  * Whether a drag may carry such a link: it offers text (`text/uri-list` or `text/plain`), no files (they stay the

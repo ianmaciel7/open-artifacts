@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { StageMeta } from '@openartifactsai/motion-stage';
-import { playSeconds, filmSeconds } from '@openartifactsai/motion-core';
+import type { StageMeta } from '@openhandoff/motion-stage';
+import { playSeconds, filmSeconds } from '@openhandoff/motion-core';
 import { changedArea, moments, readInspection, sampleControls, trialValues } from '../src/inspection/request.ts';
 
 test('a request must have a stable id and a bounded set of finite samples', () => {

@@ -16,7 +16,7 @@
  */
 
 import { randomBytes } from 'node:crypto';
-import { OpenArtifactsError, type GrantAnsweredEvent, type GrantAskEvent, type MediaKind, type MediaStreamEvent } from '@openartifactsai/protocol';
+import { OpenHandoffError, type GrantAnsweredEvent, type GrantAskEvent, type MediaKind, type MediaStreamEvent } from '@openhandoff/protocol';
 import type { GrantStore } from '../models/grants.ts';
 import { MediaFailure } from './command.ts';
 
@@ -163,10 +163,10 @@ export class MediaConsent {
     const id = typeof request.ask === 'string' ? request.ask : '';
     const ask = this.#asks.get(id);
     if (!ask) {
-      if (this.#closed.includes(id)) throw new OpenArtifactsError('not_found', 'That question was answered already, or no call waits on it any more.');
-      throw new OpenArtifactsError('not_found', `No question ${id || '(no ask id)'}.`);
+      if (this.#closed.includes(id)) throw new OpenHandoffError('not_found', 'That question was answered already, or no call waits on it any more.');
+      throw new OpenHandoffError('not_found', `No question ${id || '(no ask id)'}.`);
     }
-    if (typeof request.allow !== 'boolean') throw new OpenArtifactsError('invalid_argument', 'allow: true or false.');
+    if (typeof request.allow !== 'boolean') throw new OpenHandoffError('invalid_argument', 'allow: true or false.');
     const { artifactId, media } = ask.event;
     const { kind, source } = media!;
     const at = new Date(this.#now()).toISOString();

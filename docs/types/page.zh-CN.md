@@ -9,9 +9,9 @@
 ## 核心功能
 
 - **整张页面由你决定**：没有模板、框架或构建步骤。初始标题来自页面的 `<title>`。从[作品库改名](../library.zh-CN.md#给作品改名)会保留 HTML 原文，直到页面的标题确实变了才重新取名。
-- **按声明开放运行时能力**：页面通过 `window.openArtifacts.use("db")`（`window.claude` 是同一个对象，为 claude.ai 写的页面可以照常运行；这类页面调用的 `room.sendToClaudeSession` 会像 `room.sendToAgentSession` 一样，送到这个作品的 agent 会话）取得小型共享数据库、文件上传、给访问者保存的文件、当前访问者、打开页面之间的实时消息、评论、你的某个模型来源（`sample`）和你的连接器里的工具（`mcp`）。只开放 Agent 声明过的能力，模型和连接器还要你亲自允许。
-- **摄像头、麦克风等设备，你允许才给**：Agent 为页面声明后，页面可以使用你的摄像头、麦克风、语音识别、位置、运动传感器、MIDI 设备或共享屏幕。在第一次调用弹出的对话框里点 **允许** 之前什么都不会开；点了以后页面重新加载，再按一次页面上的按钮即可。标题菜单里的 **权限** 可以收回设备，或解除之前的 **拒绝**。屏幕共享没有单独的对话框，浏览器每次都会问你共享哪个屏幕。Open Artifacts Desktop 里，本机作品的页面可以使用摄像头、麦克风和位置，macOS 还会另外问你一次。MIDI 设备、屏幕共享、语音识别、运动传感器，以及站点上的页面，请在浏览器里使用。
-- **实时更新**。`index.html` 或能力声明变化时，你正在看的页面会留在屏幕上，等新版本画出来再换；阅读位置按你正在读的文字找回，上面加了文字或图片也不会把你带走。新版本加载期间你滚动、输入的内容会一起带过去；输入法还没上屏的文字，改动会等一下再换。你从 Ask 面板发出请求之后，页面会转到改动最大的那一处，除非你在这期间自己滚动、点按或输入过。断网时没加载到的图片和样式，连上以后会自己补回来。正在输入的文本框只要有稳定的 `id`，即使标签页切到后台也能保留草稿和选区。如果新页面修改了默认值或主动填入了其他内容，则以新页面为准。敏感字段不保留草稿。Agent 做的表单会把你填过的每个字段放回去，但不包括密码、卡号和密钥。数据库写入会立即出现在每个视图里。页面可以把自己的状态交给下一个视图（`window.openArtifacts.hot`），也可以直接接收改动，省去重新加载。
+- **按声明开放运行时能力**：页面通过 `window.openHandoff.use("db")`（`window.claude` 是同一个对象，为 claude.ai 写的页面可以照常运行；这类页面调用的 `room.sendToClaudeSession` 会像 `room.sendToAgentSession` 一样，送到这个作品的 agent 会话）取得小型共享数据库、文件上传、给访问者保存的文件、当前访问者、打开页面之间的实时消息、评论、你的某个模型来源（`sample`）和你的连接器里的工具（`mcp`）。只开放 Agent 声明过的能力，模型和连接器还要你亲自允许。
+- **摄像头、麦克风等设备，你允许才给**：Agent 为页面声明后，页面可以使用你的摄像头、麦克风、语音识别、位置、运动传感器、MIDI 设备或共享屏幕。在第一次调用弹出的对话框里点 **允许** 之前什么都不会开；点了以后页面重新加载，再按一次页面上的按钮即可。标题菜单里的 **权限** 可以收回设备，或解除之前的 **拒绝**。屏幕共享没有单独的对话框，浏览器每次都会问你共享哪个屏幕。Open Handoff Desktop 里，本机作品的页面可以使用摄像头、麦克风和位置，macOS 还会另外问你一次。MIDI 设备、屏幕共享、语音识别、运动传感器，以及站点上的页面，请在浏览器里使用。
+- **实时更新**。`index.html` 或能力声明变化时，你正在看的页面会留在屏幕上，等新版本画出来再换；阅读位置按你正在读的文字找回，上面加了文字或图片也不会把你带走。新版本加载期间你滚动、输入的内容会一起带过去；输入法还没上屏的文字，改动会等一下再换。你从 Ask 面板发出请求之后，页面会转到改动最大的那一处，除非你在这期间自己滚动、点按或输入过。断网时没加载到的图片和样式，连上以后会自己补回来。正在输入的文本框只要有稳定的 `id`，即使标签页切到后台也能保留草稿和选区。如果新页面修改了默认值或主动填入了其他内容，则以新页面为准。敏感字段不保留草稿。Agent 做的表单会把你填过的每个字段放回去，但不包括密码、卡号和密钥。数据库写入会立即出现在每个视图里。页面可以把自己的状态交给下一个视图（`window.openHandoff.hot`），也可以直接接收改动，省去重新加载。
 - **回到上次读到的地方**：同一个浏览器里再次打开页面，会滚到上次读到的位置；指向某一节或某条评论的链接直接跳过去。位置按当时窗口顶部的内容找回，页面大改后可能略有偏差。记录只在你的浏览器里；卡片、嵌入框和别的应用里显示的页面不记。
 - **实时显示你的其他作品**：页面可以在自己的某个元素里显示你的另一件作品（看板、文档、幻灯片、另一张页面）或它的一部分，显示的是正在运行的原作品（`embed`），不是 Agent 照着重画的副本；也可以设成只读。链接指向某个标题时只显示那一节，指向应用式页面里的某一屏时直接打开那一屏。在这台电脑上和站点上都能用，嵌入的是同一处的作品。
 - **可以链接到某个视图**：页面用 `#名字`（如 `#q3-costs`）区分视图时，切换视图会把这个名字写进 Shell 的地址，刷新或复制链接后打开的还是同一个视图。
@@ -29,9 +29,9 @@
 ## 使用方法（用户）
 
 ```text
-/open-artifacts page 一个做菜用的计量单位换算器
-/open-artifacts page 一个能记住每个人选择的团队午餐投票
-/open-artifacts page 一个用 emoji 卡片的翻牌记忆小游戏
+/open-handoff page 一个做菜用的计量单位换算器
+/open-handoff page 一个能记住每个人选择的团队午餐投票
+/open-handoff page 一个用 emoji 卡片的翻牌记忆小游戏
 ```
 
 也可以直接用自然语言（"做个小工具""做个小游戏"）：不写类型词时，如果其他类型都不合适，Agent 会从 quickstart 的目录里选 `page`。
@@ -43,13 +43,13 @@
 ### 翻译或复刻一张网页
 
 ```text
-/open-artifacts page 把 https://example.com/blog/post 翻译成中文，动画也要
-/open-artifacts page 给 https://example.com/pricing 留一份离线也能看的副本
+/open-handoff page 把 https://example.com/blog/post 翻译成中文，动画也要
+/open-handoff page 给 https://example.com/pricing 留一份离线也能看的副本
 ```
 
 Agent 会把原网页搬过来，而不是照着截图重画：它在浏览器里打开网页，滚动到底让所有图片都加载出来，再把网页的图片、SVG、字体、样式表、视频和脚本下载到 Artifact 的文件夹里。动画随样式表一起过来；交互部件保留原网页的结构，数值和节奏取自原网页的脚本。只改你要求改的部分（翻译时就是文字），页面上会有一行注明原文并链接过去。做完后，Agent 会逐段对照原网页，告诉你哪些没能搬过来：图片里的文字、要靠原网站服务器才能运行的部分，或者超过 16 MB、Cloudflare 站点放不下的文件。副本里是别人的作品：它始终标明是副本，不会冒充原网站。
 
-Agent 自己没有浏览器时，由 Open Artifacts 来抓取：你电脑上的无头 Chrome 打开网页（不带你的任何 Cookie 或登录状态），滚动到底，逐屏截图，再把网页的文件下载到作品文件夹里（见[镜像一张网页](#镜像一张网页capture)）。需要登录才能看的网页，抓到的会是它的登录页；遇到无头 Chrome 被网站拦下（HTTP 403）或需要登录时，也可以先用普通浏览器把渲染后的 HTML 存下来，再传 `html_file`（以及可选的 `collected_file`）给 `capture` 离线镜像资源。
+Agent 自己没有浏览器时，由 Open Handoff 来抓取：你电脑上的无头 Chrome 打开网页（不带你的任何 Cookie 或登录状态），滚动到底，逐屏截图，再把网页的文件下载到作品文件夹里（见[镜像一张网页](#镜像一张网页capture)）。需要登录才能看的网页，抓到的会是它的登录页；遇到无头 Chrome 被网站拦下（HTTP 403）或需要登录时，也可以先用普通浏览器把渲染后的 HTML 存下来，再传 `html_file`（以及可选的 `collected_file`）给 `capture` 离线镜像资源。
 
 ### 打印页面
 
@@ -64,18 +64,18 @@ Agent 自己没有浏览器时，由 Open Artifacts 来抓取：你电脑上的�
 
 ### 把 claude.ai 上的网页搬过来
 
-Claude 在 claude.ai 上不按类型做出的网页（HTML 作品）是一个自成一体的文档，所以 Open Artifacts 能在本机把它复制成一个 page 作品。先在 claude.ai 上把网页分享给任何拿到链接的人，再从它的 Share 菜单复制链接（`https://claude.ai/artifact/<id>`）。然后把链接贴给你的 Agent（“导入这个：https://claude.ai/artifact/…”），或者运行：
+Claude 在 claude.ai 上不按类型做出的网页（HTML 作品）是一个自成一体的文档，所以 Open Handoff 能在本机把它复制成一个 page 作品。先在 claude.ai 上把网页分享给任何拿到链接的人，再从它的 Share 菜单复制链接（`https://claude.ai/artifact/<id>`）。然后把链接贴给你的 Agent（“导入这个：https://claude.ai/artifact/…”），或者运行：
 
 ```bash
-open-artifacts import https://claude.ai/artifact/<id>                      # 放进你的 Open Artifacts 文件夹
-open-artifacts import https://claude.ai/artifact/<id> --folder ./quiz      # 放进你指定的文件夹
+open-handoff import https://claude.ai/artifact/<id>                      # 放进你的 Open Handoff 文件夹
+open-handoff import https://claude.ai/artifact/<id> --folder ./quiz      # 放进你指定的文件夹
 ```
 
-不用 Agent 的话，把链接粘贴到首页**新建**菜单里的**从链接导入…**（`open-artifacts open`；Open Artifacts Desktop 里在标签栏的 **+** 菜单里，或者用**文件 > 从链接导入…**），再点**复制一份**：副本放进你的 Open Artifacts 文件夹并打开。有东西没带过来时，对话框会在打开副本之前先说明是什么，点**打开**再打开它。别的类型的 claude.ai 作品会在对话框里被拒绝，对话框也会说明 Claude 文档、表格、白板和数据看板该怎么搬过来。
+不用 Agent 的话，把链接粘贴到首页**新建**菜单里的**从链接导入…**（`open-handoff open`；Open Handoff Desktop 里在标签栏的 **+** 菜单里，或者用**文件 > 从链接导入…**），再点**复制一份**：副本放进你的 Open Handoff 文件夹并打开。有东西没带过来时，对话框会在打开副本之前先说明是什么，点**打开**再打开它。别的类型的 claude.ai 作品会在对话框里被拒绝，对话框也会说明 Claude 文档、表格、白板和数据看板该怎么搬过来。
 
 - 副本是这台电脑上的一个新 page 作品，按网页的 `<title>` 命名（没有标题时叫 `claude-page`）；交给 Agent 做的话，它会为你打开。改它不会改动 claude.ai 上的任何东西。
 - 网页必须公开分享，也就是分享给任何拿到链接的人；否则副本会被拒绝（`not_found`）。请它的所有者这样分享一下。
-- 搬过来的：claude.ai 提供的那份文档，作为副本的 `index.html`，但去掉了 claude.ai 塞进去的运行时（紧跟在 `<head>` 后面、从 `<!-- frame-runtime -->` 到 `<!-- /frame-runtime -->` 的那一段；文件没写 `<head>` 时在文件最开头）。Claude 搭的网页如果在 `index.html` 旁边还有别的文件（比如脚本放在 `app.js` 里），这些文件会按原路径一起搬过来；其中每个 HTML 文件同样去掉那段运行时，每个文件都和 claude.ai 列出的大小与 sha256 核对。网页自己没写 `<head>` 时，保留 claude.ai 给它包上的那个。它从 claude.ai 上传素材里加载的图片和文件（`/_blob/<id>`）会变成副本自己的上传；claude.ai 上已经没有的会被略过，答复里会写明是哪个。在这里，网页用的是这台电脑的运行时：`window.claude` 和 `window.openArtifacts` 是同一个对象。
+- 搬过来的：claude.ai 提供的那份文档，作为副本的 `index.html`，但去掉了 claude.ai 塞进去的运行时（紧跟在 `<head>` 后面、从 `<!-- frame-runtime -->` 到 `<!-- /frame-runtime -->` 的那一段；文件没写 `<head>` 时在文件最开头）。Claude 搭的网页如果在 `index.html` 旁边还有别的文件（比如脚本放在 `app.js` 里），这些文件会按原路径一起搬过来；其中每个 HTML 文件同样去掉那段运行时，每个文件都和 claude.ai 列出的大小与 sha256 核对。网页自己没写 `<head>` 时，保留 claude.ai 给它包上的那个。它从 claude.ai 上传素材里加载的图片和文件（`/_blob/<id>`）会变成副本自己的上传；claude.ai 上已经没有的会被略过，答复里会写明是哪个。在这里，网页用的是这台电脑的运行时：`window.claude` 和 `window.openHandoff` 是同一个对象。
 - 不搬的：网页在 claude.ai 上声明的能力、它存在那里的数据，以及评论。调用 `use()` 的网页，在这里声明能力之前，每个能力拿到的都是 `null`：答复会用一条说明讲清楚，由 Agent 声明网页需要的能力（见 [`capabilities` 参数](#capabilities-参数)）。
 - claude.ai 通过它的运行时提供给网页的字体不会带过来：用这些字体的文字会换成别的字体显示。
 - 能这样复制的有网页、[设计画布](design.zh-CN.md#把-claudeai-上的设计搬过来)、[幻灯片](slides.zh-CN.md#把-claudeai-上的幻灯片搬过来)和[设计系统](design-system.zh-CN.md#把-claudeai-上的设计系统搬过来)。Claude 文档、表格、白板和数据看板会被拒绝（`unsupported`）：它们的内容留在 claude.ai 上，链接分享出来的只是 Claude 的编辑器。答复会说明改用什么办法搬过来（见 [Docs](docs.zh-CN.md)、[Sheets](sheets.zh-CN.md)、[Whiteboard](whiteboard.zh-CN.md)、[Data](data.zh-CN.md)）。别的作品也会被拒绝，答复会说明它是什么。
@@ -84,9 +84,9 @@ open-artifacts import https://claude.ai/artifact/<id> --folder ./quiz      # 放
 
 ## 使用方法（Agent）
 
-- **类型 ID**：`page`（`type_url: "open-artifacts://type/page"`）
+- **类型 ID**：`page`（`type_url: "open-handoff://type/page"`）
 - **存储方式**：文件夹本身。`<root>/index.html` 是页面，旁边的其他文件按相对地址提供。`<root>/db/` 是数据库（每个文档一个 JSON 文件），`<root>/_blobs/` 是上传的文件，`<root>/comments.json` 是评论。声明的能力保存在 Artifact 记录和 `<root>/.artifact.json` 里。
-- **运行方式**：由 `frame-host` 以页面模式提供，每个 Artifact 有自己的源（`<id>.frame.localhost`）。类型文件夹里没有 `index.html`，清单中写的是 `openArtifacts.style: "page"`。
+- **运行方式**：由 `frame-host` 以页面模式提供，每个 Artifact 有自己的源（`<id>.frame.localhost`）。类型文件夹里没有 `index.html`，清单中写的是 `openHandoff.style: "page"`。
 - **来自网页**：要翻译、复刻或保存副本的网址一律搬原物，不重画。Agent 先读 `reference/from-a-page.md`：抓取浏览器渲染后的页面和它加载的每个文件，把图片、SVG、字体、样式表和脚本放进文件夹，只改要求改的部分，注明来源，再和原网页对照（见[翻译或复刻一张网页](#翻译或复刻一张网页)）。Agent 自己没有浏览器时运行 `capture` 动作，由它在本机完成抓取和下载（见[镜像一张网页](#镜像一张网页capture)）。
 - **来自 claude.ai**：claude.ai 上公开分享的网页，用 `Artifact {action: "import", source: "https://claude.ai/artifact/<id>"}` 就能变成一个 page 作品，不声明任何能力。结果的 `notes` 说网页要用能力时，声明它用到的那些（`Artifact {action: "publish", url, capabilities: {…}}`）；有素材没搬过来时，`notes` 也会写明（见[把 claude.ai 上的网页搬过来](#把-claudeai-上的网页搬过来)）。
 
@@ -94,7 +94,7 @@ open-artifacts import https://claude.ai/artifact/<id> --folder ./quiz      # 放
 
 | 任务 | 守护进程下（MCP 工具） |
 | --- | --- |
-| 创建并声明能力 | `Artifact {action: "publish", type_url: "open-artifacts://type/page", title, capabilities: {"db": true}, open: "after_first_write"}` |
+| 创建并声明能力 | `Artifact {action: "publish", type_url: "open-handoff://type/page", title, capabilities: {"db": true}, open: "after_first_write"}` |
 | 写页面 | 用文件工具写入 `root`，或 `Artifact {action: "publish", url, files: {"index.html": "…"}}` |
 | 修改能力声明 | `Artifact {action: "publish", url, capabilities: {…}}`（可以不带 files） |
 | 读写数据库 | `ArtifactData {action: "list" \| "get" \| "set" \| "batch", url, …}` |
@@ -144,7 +144,7 @@ Page 没有独立的类型 CLI：页面需要守护进程来提供。
 
 ### 在站点上
 
-站点运行页面时（它的 Link `hello` 带 `features.pages`），页面可以发布过去：`open-artifacts publish <id>`、自动发布，或者在
+站点运行页面时（它的 Link `hello` 带 `features.pages`），页面可以发布过去：`open-handoff publish <id>`、自动发布，或者在
 用户允许 Agent 发布时用 `Artifact share {cloud}`。旧版站点，或者单域名模式（`OA_CONTENT_SAME_SITE`）下管理员没有
 [打开页面](../hosting.zh-CN.md#一个域名上的页面类作品)（`OA_SAME_SITE_PAGES`）的站点，会以 `unsupported` 拒绝，页面留在本机。Cloudflare 站点和 Node 站点一样运行页面（见 [Page 作品](../hosting-cloudflare.zh-CN.md#page-作品)）。
 
@@ -182,7 +182,7 @@ Page 没有独立的类型 CLI：页面需要守护进程来提供。
 
 1. 写成一份自包含的文档：CSS 和脚本内联，或放在旁边的文件里；CDN 可能加载不到。新写的代码用普通脚本或模块，不打包、不压缩；已有构建步骤的项目保留它，把构建结果写进文件夹。
 2. 写上 `<title>`（简短，英文标题只大写首字母，或者照用户自己写的名字），紧跟着写一个 `<meta name="description">`：两到四句平实的话，说明页面是什么、人在上面做什么、长什么样、还可能被叫作什么。每次修改页面都要让描述仍然属实，描述里不点任何人的名。
-3. 用 `await window.openArtifacts.use(name)` 获取每个能力，并处理返回 `null` 的情况。
+3. 用 `await window.openHandoff.use(name)` 获取每个能力，并处理返回 `null` 的情况。
 4. 需要长期保存或共享的状态放在 `db`，不要放在 `localStorage`。
 5. 不要自己写 `.artifact.json`、`db/`、`history/`、`comments.json` 或以 `.`、`_` 开头的文件。
 6. 页面里调用 `artifact.publish(html)` 时，只有在该视图加载后没有别人改过页面才会替换 `index.html`（否则返回 `conflict`）；之后所有视图都会重新加载。页面把自己的 `outerHTML` 发回来时，服务端注入 `<head>` 的运行时不会写进文件。
@@ -217,7 +217,7 @@ Page 没有独立的类型 CLI：页面需要守护进程来提供。
 - **只读。** 截图是一个独立的访问者，看到的页面和你看到的一样：能读数据库、文件和评论，所有写入都会被拒绝。加载时就写数据的页面（访问计数、初始化数据），截图里显示的是写入被拒，而你自己打开时看到的是写入成功。
 - **别人看不到它。** 它不会出现在其他打开的视图的参与者里，不会让它们重新加载，不会唤醒智能体；截图文件不会被页面访问到，也不会进入归档、副本或同步到站点。
 - **不会一直等。** 页面画好后才拍；没有 `index.html` 的作品拍到的是空状态，8 秒内没启动的页面拍到的是“页面未启动”卡片。
-- **只在本机。** 需要 Chrome、Chromium 或 Edge（可用 `OPEN_ARTIFACTS_CHROME` 指定）；没有时返回 `unsupported`。发布到站点的页面用本机的工作副本来画；站点不生成图片。
+- **只在本机。** 需要 Chrome、Chromium 或 Edge（可用 `OPEN_HANDOFF_CHROME` 指定）；没有时返回 `unsupported`。发布到站点的页面用本机的工作副本来画；站点不生成图片。
 
 ### 镜像一张网页（`capture`）
 
@@ -250,7 +250,7 @@ Page 没有独立的类型 CLI：页面需要守护进程来提供。
   Chrome 自己的做法一致；本机提供的网页可以。在 `html_file` 模式下，相对本地同级文件只在解析后仍位于 `html_file` 所在目录内时才会被复制（绝不允许通过 `..` 或符号链接越界读取）。
 - **不覆盖你改过的东西。** `_agent/capture/` 每次抓取都会被替换，从不对外提供，也不进入归档、分享或同步。`assets/` 里
   之前抓取写下、之后没人改过的文件会被重写；同名的其他文件保留不动，副本改用加了一段短哈希的名字。
-- **只在这台电脑上。** 需要 Chrome、Chromium 或 Edge（用 `OPEN_ARTIFACTS_CHROME` 指定别的；找不到时回答
+- **只在这台电脑上。** 需要 Chrome、Chromium 或 Edge（用 `OPEN_HANDOFF_CHROME` 指定别的；找不到时回答
   `unsupported`）。站点回答 `unsupported`。
 
 之后 Agent 按 `from-a-page.md` 直接从 `source.html` 和 `assets/css/` 做出 `index.html`：先看 `scripts.app` 和 `motion`，重新打开要运行的脚本，用原网页的数值接好交互部件，
@@ -342,8 +342,8 @@ Agent 改写页面后，图钉跟着原来的文字走：段落前面插进一�
 页面模块可以按名称导入能力。声明了数据库后，即可同步构造文档或集合引用。
 
 ```js
-import db from '/_/openartifacts:db';
-import use, { at } from '/_/openartifacts:use';
+import db from '/_/openhandoff:db';
+import use, { at } from '/_/openhandoff:use';
 
 if (db.available) {
   const doc = db.collection('votes').doc('first');
@@ -356,17 +356,17 @@ if (room.available) room.on('vote', renderVote);
 
 `doc.set(data)` 整个替换文档。`doc.set(data, { merge: true })` 按 `doc.update()` 的规则合并，保留 `data` 没有提到的字段，文档不存在时会新建。不是纯 JSON 的数据会以 `invalid_argument` 拒绝。
 
-`at(name)` 同步返回一个可复用的引用，默认导出的 `use(name)` 等待 frame 握手后返回同一引用。`available` 表示当前查看者能否使用声明的能力，调用不可用的能力会以 `not_granted` 拒绝。可以用 `/_/openartifacts:db@0.2.92` 或 `at('db', {contract: '0.2.92'})` 指定契约，版本须与当前宿主提供的一致。页面原有的 `window.openArtifacts.use(name)` 仍返回能力命名空间或 `null`。
+`at(name)` 同步返回一个可复用的引用，默认导出的 `use(name)` 等待 frame 握手后返回同一引用。`available` 表示当前查看者能否使用声明的能力，调用不可用的能力会以 `not_granted` 拒绝。可以用 `/_/openhandoff:db@0.2.92` 或 `at('db', {contract: '0.2.92'})` 指定契约，版本须与当前宿主提供的一致。页面原有的 `window.openHandoff.use(name)` 仍返回能力命名空间或 `null`。
 
-改名前写的页面照常工作：`/_/openartifact:<name>` 导入的模块和 `/_/openartifacts:<name>` 是同一个，`window.openArtifact`
-和 `window.openArtifacts` 是同一个对象。
+改名前写的页面照常工作：`/_/openhandoff:<name>` 导入的模块和 `/_/openhandoff:<name>` 是同一个，`window.openHandoff`
+和 `window.openHandoff` 是同一个对象。
 
-TypeScript 页面可以从 `@openartifactsai/server-sdk/frame/imports` 导入 `at` 和默认导出的 `use`。要在浏览器中直接使用这个包名，在页面的模块脚本前加上 import map，让它和页面模块地址指向宿主的同一份实现。
+TypeScript 页面可以从 `@openhandoff/server-sdk/frame/imports` 导入 `at` 和默认导出的 `use`。要在浏览器中直接使用这个包名，在页面的模块脚本前加上 import map，让它和页面模块地址指向宿主的同一份实现。
 
 ```html
 <script type="importmap">
-{"imports":{"@openartifactsai/server-sdk/frame/imports":"/_/openartifacts:use"}}
+{"imports":{"@openhandoff/server-sdk/frame/imports":"/_/openhandoff:use"}}
 </script>
 ```
 
-使用 `db.collection()` 等同步方法前先检查 `ref.available`。SDK 类型包含只读数据库快照，以及房间事件中可能为 `null` 的发送者身份。将注入的运行时传给页面组件时，可以从 `@openartifactsai/server-sdk/frame/page-api` 导入 `FramePageRuntime` 类型。
+使用 `db.collection()` 等同步方法前先检查 `ref.available`。SDK 类型包含只读数据库快照，以及房间事件中可能为 `null` 的发送者身份。将注入的运行时传给页面组件时，可以从 `@openhandoff/server-sdk/frame/page-api` 导入 `FramePageRuntime` 类型。

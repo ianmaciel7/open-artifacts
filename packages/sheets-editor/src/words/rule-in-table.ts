@@ -10,7 +10,7 @@ import type {
   SheetId,
   Test,
   Filter,
-} from '@openartifactsai/sheets-core';
+} from '@openhandoff/sheets-core';
 import type { PageState, TableHolds } from '../state/initial-state.ts';
 import type { InteractiveSheet, ScenarioHeld } from '../state/places.ts';
 import type { PageEvent } from '../state/event-reducer.ts';

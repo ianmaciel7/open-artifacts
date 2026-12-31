@@ -62,14 +62,14 @@ test('each state as the pane shows it; nothing named, nothing changes', () => {
 });
 
 test('agent replies and hydrated Ask history sync from requests and survive reload; wakes/working drive ownerState', () => {
-  const initial: SentMessage[] = [{ text: 'brand 换成 Open Artifacts', at: '2026-12-07T15:12:59Z', delivery: 'inbox', id: 'ask_1' }];
+  const initial: SentMessage[] = [{ text: 'brand 换成 Open Handoff', at: '2026-12-07T15:12:59Z', delivery: 'inbox', id: 'ask_1' }];
   const answered = sentAfterRequests(initial, [
     {
       id: 'ask_1',
       kind: 'request',
       state: 'done',
       at: '2026-12-07T15:12:59Z',
-      text: 'brand 换成 Open Artifacts',
+      text: 'brand 换成 Open Handoff',
       reply: '已完成品牌与链接更新。',
       repliedAt: '2026-12-07T15:15:50Z',
     },
@@ -88,14 +88,14 @@ test('agent replies and hydrated Ask history sync from requests and survive relo
       kind: 'request',
       state: 'done',
       at: '2026-12-07T15:12:59Z',
-      text: 'brand 换成 Open Artifacts',
+      text: 'brand 换成 Open Handoff',
       reply: '已完成品牌与链接更新。',
       repliedAt: '2026-12-07T15:15:50Z',
     },
     { id: 't_comment', kind: 'thread', state: 'done', at: '2026-12-07T15:16:00Z' },
   ]);
   assert.equal(hydrated.length, 1);
-  assert.equal(hydrated[0]?.text, 'brand 换成 Open Artifacts');
+  assert.equal(hydrated[0]?.text, 'brand 换成 Open Handoff');
   assert.equal(hydrated[0]?.reply, '已完成品牌与链接更新。');
 
   // Hook/nudge session presence: idle when `wakes` is true, working when `working` is true, offline otherwise.

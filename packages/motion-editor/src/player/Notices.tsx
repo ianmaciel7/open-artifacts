@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react';
 import { X } from 'lucide-react';
-import { Button } from '@openartifactsai/ui';
+import { Button } from '@openhandoff/ui';
 import { useUi } from '../stores/ui.ts';
 import { DISMISS } from './words.ts';
 

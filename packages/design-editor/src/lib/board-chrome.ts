@@ -1,4 +1,4 @@
-import type { BoardEntry, Canvas, Rect } from '@openartifactsai/design-core';
+import type { BoardEntry, Canvas, Rect } from '@openhandoff/design-core';
 
 /** Earliest framed board measured from the top left. The upper board wins ties. */
 export function firstCover(canvas: Canvas, files: readonly string[]): string | undefined {

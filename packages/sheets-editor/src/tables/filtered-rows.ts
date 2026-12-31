@@ -1,4 +1,4 @@
-import type { CellTable, CellTableAtAnswer, CellTableRead, CellTablesAnswer, IdRun, Refused, RowId, SheetId, TableAnswer, TableWithColumns } from '@openartifactsai/sheets-core';
+import type { CellTable, CellTableAtAnswer, CellTableRead, CellTablesAnswer, IdRun, Refused, RowId, SheetId, TableAnswer, TableWithColumns } from '@openhandoff/sheets-core';
 import { allRangesOf, withoutOtherRanges } from '../selection/several-ranges.ts';
 import {
   selectedArea,

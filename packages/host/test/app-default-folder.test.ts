@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { makeApp } from './app-fixture.ts';
 
-const path = '/api/open-artifacts.folders.default';
+const path = '/api/open-handoff.folders.default';
 const top = { folderId: null, unavailable: false, suggestedFolderIds: [] };
 
 test('only the person can set their default, and only to a folder that takes their work', async (t) => {
@@ -45,7 +45,7 @@ test('a mapped group suggests an accessible folder, never files by itself or ove
   const extra = await app.catalog.createFolder({ name: 'Second', createdBy: admin.user.id });
   const get = async () => (await app.fetch(path, { cookie })).json();
   const share = async (id: string, name: string, role: string | null) => {
-    const response = await app.fetch('/api/open-artifacts.folder.share', { cookie: admin.cookie, body: { id, members: { ['group:' + name]: role } } });
+    const response = await app.fetch('/api/open-handoff.folder.share', { cookie: admin.cookie, body: { id, members: { ['group:' + name]: role } } });
     assert.equal(response.status, 200, await response.text());
   };
   app.config.groupFolders = { [group]: child.id, [other]: extra.id, 'oidc:corp:设计': parent.id };
@@ -60,7 +60,7 @@ test('a mapped group suggests an accessible folder, never files by itself or ove
   assert.deepEqual(await get(), top);
   app.config.sharePeople = ['group'];
   assert.equal((await app.fetch(path, { cookie, body: { folderId: child.id } })).status, 200);
-  const imported = await app.fetch('/api/open-artifacts.artifacts.import?useDefaultFolder=1', {
+  const imported = await app.fetch('/api/open-handoff.artifacts.import?useDefaultFolder=1', {
     cookie, headers: { 'content-type': 'application/zip' }, body: JSON.stringify({ type: 'whiteboard', title: 'A new plan' }),
   });
   assert.equal(imported.status, 201);

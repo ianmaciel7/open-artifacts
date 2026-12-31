@@ -9,7 +9,7 @@
  * doc takes is the protocol's `store-size.ts`, as the computer that sends it counts the same way.
  */
 import { Buffer } from 'node:buffer';
-import { docFileMemoryRefused, type LinkWrite, STORE_MEMORY_BYTES } from '@openartifactsai/protocol';
+import { docFileMemoryRefused, type LinkWrite, STORE_MEMORY_BYTES } from '@openhandoff/protocol';
 
 /** A byte of a workbook's file: its text in the request, decoded and parsed. */
 const PER_BYTE = 10;

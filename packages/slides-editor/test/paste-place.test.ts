@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { compileSlide, type SlideNode } from '@openartifactsai/slides-core';
+import { compileSlide, type SlideNode } from '@openhandoff/slides-core';
 import { placePasted } from '../src/lib/paste-place.ts';
 
 const read = (html: string): SlideNode => compileSlide(`<section id="a">${html}</section>`, { faces: new Set(), lints: false }).slide.children[0]!;

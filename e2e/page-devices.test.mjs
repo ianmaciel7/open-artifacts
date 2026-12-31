@@ -66,7 +66,7 @@ describe("a page's devices", { skip: skip() }, () => {
   };
   /** Which of these the frame's permissions policy allows. */
   const allows = "['camera','microphone','display-capture','geolocation','accelerometer','gyroscope','magnetometer','midi'].filter(f => document.featurePolicy.allowsFeature(f))";
-  const states = "window.openArtifacts.use('permissions').then(p => p.state())";
+  const states = "window.openHandoff.use('permissions').then(p => p.state())";
   const devices = async () => {
     const all = await inPage(states);
     return all && ['camera', 'microphone', 'geolocation', 'motion', 'midi', 'screenshare'].map(name => `${name}: ${all[name]}`);
@@ -80,7 +80,7 @@ describe("a page's devices", { skip: skip() }, () => {
     const outer = await ctx.page.evaluate("(() => { const r = [...document.querySelectorAll('iframe')].find(f => f.offsetWidth > 200).getBoundingClientRect(); return [r.x, r.y]; })()");
     await ctx.page.click(middle[0] + stage[0] + outer[0], middle[1] + stage[1] + outer[1]);
   };
-  const ready = () => until("!!document.getElementById('camera') && !!window.openArtifacts", true, 'the page is shown');
+  const ready = () => until("!!document.getElementById('camera') && !!window.openHandoff", true, 'the page is shown');
   const openPermissions = async () => {
     await clickOn(ctx.page, `document.querySelector('header [aria-label="Artifact options"]')`, 'the title menu');
     await clickOn(ctx.page, byText('Permissions'), 'Permissions');
@@ -94,11 +94,11 @@ describe("a page's devices", { skip: skip() }, () => {
     const tmp = tmpDir('page-devices');
     const workspace = path.join(tmp, 'workspace');
     fs.mkdirSync(workspace, { recursive: true });
-    for (const name of ['OPEN_ARTIFACTS_EXTRA_TYPES', 'OPEN_ARTIFACTS_SHELL_DIR', 'OPEN_ARTIFACTS_HOME_DIR', 'OPEN_ARTIFACTS_REMOTE', 'OPEN_ARTIFACTS_REMOTE_TOKEN', 'OPEN_ARTIFACTS_HARNESS', 'OPEN_ARTIFACTS_SESSION']) delete process.env[name];
+    for (const name of ['OPEN_HANDOFF_EXTRA_TYPES', 'OPEN_HANDOFF_SHELL_DIR', 'OPEN_HANDOFF_HOME_DIR', 'OPEN_HANDOFF_REMOTE', 'OPEN_HANDOFF_REMOTE_TOKEN', 'OPEN_HANDOFF_HARNESS', 'OPEN_HANDOFF_SESSION']) delete process.env[name];
     Object.assign(process.env, {
-      OPEN_ARTIFACTS_HOME: path.join(tmp, 'home'),
-      OPEN_ARTIFACTS_USER_TYPES: path.join(tmp, 'types'),
-      OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmp, 'servers'),
+      OPEN_HANDOFF_HOME: path.join(tmp, 'home'),
+      OPEN_HANDOFF_USER_TYPES: path.join(tmp, 'types'),
+      OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmp, 'servers'),
     });
     const { startDaemon } = await import('../packages/daemon/src/daemon.ts');
     ctx.daemon = await startDaemon({ port: await freePort(), idleMs: 0, quiet: true, browse: null });
@@ -108,11 +108,11 @@ describe("a page's devices", { skip: skip() }, () => {
       assert.equal(out.error, undefined, JSON.stringify(out.error));
       return out;
     };
-    const made = await tool({ action: 'publish', type_url: 'open-artifacts://type/page', title: 'Devices', capabilities: { camera: true, microphone: true, geolocation: true, motion: true, midi: true, screenshare: true }, open: 'never' });
+    const made = await tool({ action: 'publish', type_url: 'open-handoff://type/page', title: 'Devices', capabilities: { camera: true, microphone: true, geolocation: true, motion: true, midi: true, screenshare: true }, open: 'never' });
     ctx.id = ctx.daemon.store.require(made.url).id;
     await tool({ action: 'publish', url: made.url, files: { 'index.html': PAGE } });
     ctx.browser = await launch({ width: 1100, height: 760, args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] });
-    ctx.page = await ctx.browser.load(`${ctx.daemon.origin}/a/${ctx.id}`, { ready: `(${IN_PAGE}) && !!document.getElementById('camera')`, ignore: [/favicon\.ico/, /open-artifacts\.artifact\.share/, /Permissions policy violation/] });
+    ctx.page = await ctx.browser.load(`${ctx.daemon.origin}/a/${ctx.id}`, { ready: `(${IN_PAGE}) && !!document.getElementById('camera')`, ignore: [/favicon\.ico/, /open-handoff\.artifact\.share/, /Permissions policy violation/] });
     assert.deepEqual(ctx.page.problems, []);
   });
 

@@ -1,5 +1,5 @@
 /** The words a talk on a suggestion shows once the suggestion is no longer pending, and how its anchor records that. */
-import { uiFormat, uiText } from '@openartifactsai/ui/language';
+import { uiFormat, uiText } from '@openhandoff/ui/language';
 import type { AnchorTalk, DocAnchor, TalkGone } from '../comments/anchor.ts';
 
 export const PLAIN: Record<TalkGone, string> = { accepted: uiText('Accepted'), rejected: uiText('Rejected'), withdrawn: uiText('Withdrawn'), closed: uiText('No longer pending') };

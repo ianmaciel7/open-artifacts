@@ -4,7 +4,7 @@ import { subtitleSamples, subtitlesText } from '../src/subtitle-timing.ts';
 import { subtitleLanguage, withSubtitles } from '../src/subtitle-track.ts';
 import { FlashSequence } from '../src/flash.ts';
 import { chooseVideoBitrate, fitExportDimensions, resolveVideoSettings } from '../src/plan.ts';
-import { playSeconds } from '@openartifactsai/motion-core';
+import { playSeconds } from '@openhandoff/motion-core';
 
 test('a scene starts inside one caption, briefly shows another, then returns to the first at file speed', () => {
   const samples = subtitleSamples(

@@ -7,7 +7,7 @@
 
 import { ChevronDown, ExternalLink, House, LoaderCircle, TriangleAlert } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { Button, Menu, MenuItem, MenuLinkItem, MenuSeparator, Tooltip, cn } from '@openartifactsai/ui';
+import { Button, Menu, MenuItem, MenuLinkItem, MenuSeparator, Tooltip, cn } from '@openhandoff/ui';
 import { t } from '../../lib/i18n.ts';
 import { isSeparator, runSnapshotMain, runText, snapshotOf, updatedRefreshMs, updatedText, updatedTitle, useSnapshot } from '../snapshot.ts';
 import { useShell } from '../store.ts';

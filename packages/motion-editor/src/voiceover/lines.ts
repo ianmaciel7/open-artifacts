@@ -3,8 +3,8 @@
  * changes a person typed, and where the lane may move a line to.
  */
 
-import type { VoiceoverLine } from '@openartifactsai/motion-audio';
-import type { ClockPart, FilmSeconds, PlaySeconds, VoiceoverChange } from '@openartifactsai/motion-core';
+import type { VoiceoverLine } from '@openhandoff/motion-audio';
+import type { ClockPart, FilmSeconds, PlaySeconds, VoiceoverChange } from '@openhandoff/motion-core';
 import { playbackTime, speechTime, spokenLength, type SpeechPart } from './speech-clock.ts';
 import { MOVE_NOT_WRITTEN, MOVE_STALE, moveRedoOff, moveUndoOff } from './words.ts';
 

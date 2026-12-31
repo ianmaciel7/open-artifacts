@@ -1,7 +1,7 @@
 import { createElement, type ReactElement } from 'react';
 import { Eye, SquarePen } from 'lucide-react';
-import { MenuItem } from '@openartifactsai/ui';
-import { ToolButton } from '@openartifactsai/editor-kit/react';
+import { MenuItem } from '@openhandoff/ui';
+import { ToolButton } from '@openhandoff/editor-kit/react';
 import { useFilm } from '../stores/film.ts';
 import { useUi } from '../stores/ui.ts';
 import { useWorking } from '../stores/working.ts';

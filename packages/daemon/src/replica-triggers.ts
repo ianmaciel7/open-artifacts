@@ -5,13 +5,13 @@
  *
  * Pages: a page of an artifact keeps an event stream or a WebSocket to its type's server. On the daemon's port
  * (`<label>.type.localhost`, `<id>.frame.localhost`) those pass through here, so the artifact's page is open while one
- * of them is. A page that reaches its server another way (`OPEN_ARTIFACTS_EDITOR_ADDRESSES=ports`) is open while its
+ * of them is. A page that reaches its server another way (`OPEN_HANDOFF_EDITOR_ADDRESSES=ports`) is open while its
  * server asks for the artifact's presence, which it does every few seconds until the last page leaves. A static entry
  * has neither: it is open for a while after its last request.
  */
 
-import { artifactHostOf, typeHostOf } from '@openartifactsai/protocol/local-names';
-import type { ArtifactRecord, SessionRef } from '@openartifactsai/protocol';
+import { artifactHostOf, typeHostOf } from '@openhandoff/protocol/local-names';
+import type { ArtifactRecord, SessionRef } from '@openhandoff/protocol';
 import type { Replicas } from './replica/types.ts';
 import { sessionKeyOf } from './store.ts';
 

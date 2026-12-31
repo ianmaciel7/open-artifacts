@@ -3,7 +3,7 @@
  * carries that command line inside the `.app` as a Node.js script, `Contents/Resources/app.asar.unpacked/cli/bin/codebuddy`
  * (`#!/usr/bin/env node`), and puts no command on PATH. A `codebuddy` on PATH is CodeBuddy Code itself, which keeps its
  * files in `~/.codebuddy`: only the command line inside the app is WorkBuddy's (`programInPlacesOnly`), unless
- * `OPEN_ARTIFACTS_WORKBUDDY_BIN` names another. A build for mainland China may be `WorkBuddy.app` (not seen here).
+ * `OPEN_HANDOFF_WORKBUDDY_BIN` names another. A build for mainland China may be `WorkBuddy.app` (not seen here).
  *
  * Its files are in the folder under the home folder that the command line's `product.json` (`cli/product.json`)
  * names as `dataFolderName`: `.workbuddy-ai` for WorkBuddy AI (`$WORKBUDDY_CONFIG_DIR` names another). They have
@@ -12,7 +12,7 @@
  * logs, so it says nothing about another build and is not read.
  *
  * Its plugin carries the skill at its root (`SKILL.md`, `scripts/`, `vendor/` beside `.codebuddy-plugin/`), not in
- * `skills/open-artifacts/`: WorkBuddy loads every `SKILL.md` under a plugin's `skills/` (its slash menu reads only that
+ * `skills/open-handoff/`: WorkBuddy loads every `SKILL.md` under a plugin's `skills/` (its slash menu reads only that
  * folder and the plugin's own `SKILL.md`, whatever the manifest's `skills` says), so there the type skills the skill
  * carries in `vendor/artifact-types/` would be skills of the plugin too, and the agent may pick one that bypasses the
  * daemon. At the root, WorkBuddy loads `SKILL.md` alone.
@@ -37,13 +37,13 @@ import { agentText, type AgentGuide } from '../contract.ts';
 import type { AgentsContext, ExecResult } from '../context.ts';
 import type { AgentDriver, RunOptions, StepIo } from '../driver.ts';
 import { AgentsError } from '../errors.ts';
-import { LEGACY_NAME, PLUGIN_NAME, readJsonFile, record, text } from '../files.ts';
+import { PLUGIN_NAME, readJsonFile, record, text } from '../files.ts';
 import { commandLine, findBundle, findProgram } from '../programs.ts';
 import { claudeStyleFiles } from './claude-style.ts';
 import { engineStep, ensureMarketplace, folderSource, managedRoot, prepareSteps, preparedFolder } from './shared.ts';
 
 const TITLE = 'WorkBuddy';
-/** The name its command line is known by here (`OPEN_ARTIFACTS_WORKBUDDY_BIN`): the script itself is `codebuddy`. */
+/** The name its command line is known by here (`OPEN_HANDOFF_WORKBUDDY_BIN`): the script itself is `codebuddy`. */
 const PROGRAM = 'workbuddy';
 const BUNDLES = ['WorkBuddy AI.app', 'WorkBuddy.app'];
 /** The command line inside the `.app`, and its `product.json` beside `bin/`. */
@@ -55,7 +55,6 @@ const MANIFEST = join('.codebuddy-plugin', 'plugin.json');
 /** Where its plugin carries the skill: the plugin's root. */
 const SKILL_AT = '.';
 const PLUGIN = `${PLUGIN_NAME}@${PLUGIN_NAME}`;
-const LEGACY = `${LEGACY_NAME}@${LEGACY_NAME}`;
 
 /** The command line inside each of WorkBuddy's `.app` in the app folders (macOS). */
 const places = (ctx: AgentsContext): string[] => (ctx.platform === 'darwin' ? ctx.appDirs.flatMap((dir) => BUNDLES.map((bundle) => posix.join(dir, bundle, ...CLI))) : []);
@@ -97,7 +96,7 @@ const MUST: RunOptions = { check: checked(true) };
 /** A step whose result detection decides. */
 const MAY: RunOptions = { tolerate: true, check: checked(false) };
 
-/** The managed folder as the marketplace `open-artifacts`: one added from another folder is repointed by WorkBuddy itself. */
+/** The managed folder as the marketplace `open-handoff`: one added from another folder is repointed by WorkBuddy itself. */
 const addMarketplace = (io: StepIo): Promise<void> =>
   ensureMarketplace(io, {
     name: PLUGIN_NAME,
@@ -141,13 +140,8 @@ export const workbuddy: AgentDriver = {
         await io.run('step-marketplace-remove', ['plugin', 'marketplace', 'remove', PLUGIN_NAME], MAY);
       }
     },
-    async removeLegacy(io) {
-      // WorkBuddy never had a plugin of the old name: only what its files list, if anything.
-      if (installedOf(io.ctx, LEGACY_NAME)) await io.run('step-legacy-uninstall', ['plugin', 'uninstall', LEGACY], MAY);
-      if (marketplaceOf(io.ctx, LEGACY_NAME)) await io.run('step-legacy-marketplace-remove', ['plugin', 'marketplace', 'remove', LEGACY_NAME], MAY);
-    },
   },
-  next: { install: ['workbuddy-new-task'], uninstall: ['workbuddy-new-task'], 'remove-legacy': ['workbuddy-new-task'] },
+  next: { install: ['workbuddy-new-task'], uninstall: ['workbuddy-new-task'] },
   guide: (ctx, status) => {
     const market = managedRoot(ctx);
     const steps: AgentGuide['steps'] = [

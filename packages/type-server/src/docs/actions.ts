@@ -7,7 +7,7 @@ import { VisualError, previewVisual } from './visuals.ts';
 import { visualPng } from './visual-png.ts';
 import { duplicateDoc } from './duplicate.ts';
 import path from 'node:path';
-import type { WorkspaceDirectory } from '@openartifactsai/protocol/workspace-files';
+import type { WorkspaceDirectory } from '@openhandoff/protocol/workspace-files';
 import { type CallOutcome, type DocPerson, birth, exportMarkdown, rebirth, runCall } from './calls.ts';
 import type { DocHost } from './host.ts';
 import { articleOptionsOf, docFacts, exportArticle, makeArticlePictures } from './article.ts';

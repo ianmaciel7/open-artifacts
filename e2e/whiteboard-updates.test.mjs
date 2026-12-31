@@ -21,7 +21,7 @@ describe('whiteboard editing across pages and layers', { skip: skipFor('whiteboa
   let browser, run;
   before(async () => {
     const { dir } = install(typePath('whiteboard'));
-    run = cli(dir, { HOME: tmpDir('wb-editor-home'), OPEN_ARTIFACTS_TYPE_SERVER_HOME: tmpDir('wb-editor-state') });
+    run = cli(dir, { HOME: tmpDir('wb-editor-home'), OPEN_HANDOFF_TYPE_SERVER_HOME: tmpDir('wb-editor-state') });
     browser = await launch({ width: 1200, height: 800 });
   });
   after(async () => {
@@ -152,8 +152,8 @@ describe('whiteboard editing across pages and layers', { skip: skipFor('whiteboa
 
   it('looks up a linked dashboard, shows it read-only, enables its editor and goes back to a card', async () => {
     const env = {
-      OPEN_ARTIFACTS_HOME: tmpDir('wb-host'), OPEN_ARTIFACTS_USER_TYPES: tmpDir('wb-types'),
-      OPEN_ARTIFACTS_TYPE_SERVER_HOME: tmpDir('wb-servers'), OPEN_ARTIFACTS_BROWSER: 'none',
+      OPEN_HANDOFF_HOME: tmpDir('wb-host'), OPEN_HANDOFF_USER_TYPES: tmpDir('wb-types'),
+      OPEN_HANDOFF_TYPE_SERVER_HOME: tmpDir('wb-servers'), OPEN_HANDOFF_BROWSER: 'none',
     };
     const held = Object.fromEntries(Object.keys(env).map(k => [k, process.env[k]]));
     Object.assign(process.env, env);
@@ -163,7 +163,7 @@ describe('whiteboard editing across pages and layers', { skip: skipFor('whiteboa
       daemon = await startDaemon({ port: 0, idleMs: 0, quiet: true, browse: null, builtinTypesDir: path.dirname(typePath('whiteboard')) });
       const caller = { harness: 'e2e', session: 'board-card', workspace: tmpDir('wb-client') };
       const make = async (type, title, files) => {
-        const made = await daemon.tools.call('Artifact', { action: 'publish', type_url: 'open-artifacts://type/' + type, title, open: 'never' }, caller);
+        const made = await daemon.tools.call('Artifact', { action: 'publish', type_url: 'open-handoff://type/' + type, title, open: 'never' }, caller);
         assert.equal(made.error, undefined, JSON.stringify(made.error));
         const { root, id } = daemon.store.require(made.url);
         for (const [key, body] of Object.entries(files)) {
@@ -177,7 +177,7 @@ describe('whiteboard editing across pages and layers', { skip: skipFor('whiteboa
         'dash/meta': { title: 'Fruit prices' },
         'files/index.html': { text: '<main><h1 id="prices">Fruit prices</h1><p>January review</p></main>' },
       });
-      const href = 'open-artifacts://artifact/' + data.id;
+      const href = 'open-handoff://artifact/' + data.id;
       const board = await make('whiteboard', 'Reports', {
         'board/meta': { v: 1, title: 'Reports', order: ['summary'] },
         'elements/summary': { type: 'link', x: 0, y: 0, title: 'Older title', href },
@@ -210,7 +210,7 @@ describe('whiteboard editing across pages and layers', { skip: skipFor('whiteboa
       await shot(p, 'whiteboard-preview.png');
       await click('[data-wb-card-edit]');
       assert.ok(await until(() => saved()?.editable === true));
-      await check(`${query('.wb-linked-preview iframe')}?.src.endsWith('toolbar=0&open_artifacts_card=edit')`, 'switches to the editor');
+      await check(`${query('.wb-linked-preview iframe')}?.src.endsWith('toolbar=0&open_handoff_card=edit')`, 'switches to the editor');
       await click('[data-wb-card-switch]');
       assert.ok(await until(() => saved() === undefined));
       await check(`${label} && !${query('.wb-linked-preview')}`, 'unmounts the editor');
@@ -226,8 +226,8 @@ describe('whiteboard editing across pages and layers', { skip: skipFor('whiteboa
 
   it('shows a plain page in place, asks before connecting it to the board, and lets it read the board once connected', async () => {
     const env = {
-      OPEN_ARTIFACTS_HOME: tmpDir('wb-host'), OPEN_ARTIFACTS_USER_TYPES: tmpDir('wb-types'),
-      OPEN_ARTIFACTS_TYPE_SERVER_HOME: tmpDir('wb-servers'), OPEN_ARTIFACTS_BROWSER: 'none',
+      OPEN_HANDOFF_HOME: tmpDir('wb-host'), OPEN_HANDOFF_USER_TYPES: tmpDir('wb-types'),
+      OPEN_HANDOFF_TYPE_SERVER_HOME: tmpDir('wb-servers'), OPEN_HANDOFF_BROWSER: 'none',
     };
     const held = Object.fromEntries(Object.keys(env).map(k => [k, process.env[k]]));
     Object.assign(process.env, env);
@@ -237,7 +237,7 @@ describe('whiteboard editing across pages and layers', { skip: skipFor('whiteboa
       daemon = await startDaemon({ port: 0, idleMs: 0, quiet: true, browse: null, builtinTypesDir: path.dirname(typePath('whiteboard')) });
       const caller = { harness: 'e2e', session: 'board-page', workspace: tmpDir('wb-client') };
       const publish = async (type, title) => {
-        const made = await daemon.tools.call('Artifact', { action: 'publish', type_url: 'open-artifacts://type/' + type, title, open: 'never' }, caller);
+        const made = await daemon.tools.call('Artifact', { action: 'publish', type_url: 'open-handoff://type/' + type, title, open: 'never' }, caller);
         assert.equal(made.error, undefined, JSON.stringify(made.error));
         return daemon.store.require(made.url);
       };
@@ -256,7 +256,7 @@ parent.postMessage({ boardEmbed: 'port', want: true }, '*', [link.port2]);
         fs.writeFileSync(file, JSON.stringify(body));
       };
       write('board/meta', { v: 1, title: 'Plans', order: ['tally', 'idea'] });
-      write('elements/tally', { type: 'link', x: 0, y: 0, title: 'Tally', href: 'open-artifacts://artifact/' + tally.id });
+      write('elements/tally', { type: 'link', x: 0, y: 0, title: 'Tally', href: 'open-handoff://artifact/' + tally.id });
       write('elements/idea', { type: 'note', x: 900, y: 0, w: 160, h: 160, color: 'yellow', text: 'Idea' });
       const saved = () => JSON.parse(fs.readFileSync(path.join(board.root, 'db/elements/tally.json'))).preview;
       const label = query('#wb-tally .al-title');
@@ -401,7 +401,7 @@ parent.postMessage({ boardEmbed: 'port', want: true }, '*', [link.port2]);
     const file = path.join(folder, 'db/elements/welcome.json');
     const contents = decoded();
     assert.ok(contents.includes('\u4f60\u597d Kit') && contents.includes('data-person='));
-    const render = () => p.evaluate(`window.__openArtifactsWhiteboard.picture('png')`, { timeout: 30000 });
+    const render = () => p.evaluate(`window.__openHandoffWhiteboard.picture('png')`, { timeout: 30000 });
     const original = await render();
     assert.ok(original?.length > 5000);
     await shot(p, 'whiteboard-people.png');
@@ -421,7 +421,7 @@ parent.postMessage({ boardEmbed: 'port', want: true }, '*', [link.port2]);
     // Page.reload answers before the new document replaces the old one, which still paints the picture and has the hook.
     const before = await p.evaluate('performance.timeOrigin');
     await p.cdp('Page.reload', {});
-    assert.ok(await p.waitFor(`performance.timeOrigin !== ${before} && ${painted} && typeof window.__openArtifactsWhiteboard?.picture === 'function'`, 20000));
+    assert.ok(await p.waitFor(`performance.timeOrigin !== ${before} && ${painted} && typeof window.__openHandoffWhiteboard?.picture === 'function'`, 20000));
     assert.equal(await render() === placed, true, 'the saved scene exports identically');
     assert.equal(fs.statSync(file).mtimeMs, changed, 'loading does not trigger a second save');
     assert.deepEqual(p.problems, []);

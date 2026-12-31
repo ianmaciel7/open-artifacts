@@ -7,7 +7,7 @@
  * fill of the ink with a dark and a light rim, so it shows on any board.
  */
 
-import { brushInkColor, themedInkColor, type ColorScheme } from '@openartifactsai/whiteboard-core';
+import { brushInkColor, themedInkColor, type ColorScheme } from '@openhandoff/whiteboard-core';
 import { nibAtZoom, penNib, type PenKit } from './pen-kit.ts';
 
 /** How wide a nib's pointer can be, screen px. */

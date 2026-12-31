@@ -1,7 +1,7 @@
 /** What the panel's list of steps was asked for. It ends with the selection. */
 
 import { create } from 'zustand';
-import { pathKey } from '@openartifactsai/slides-core';
+import { pathKey } from '@openhandoff/slides-core';
 import { useView } from './view.ts';
 
 interface DiagramFocus {

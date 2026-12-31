@@ -14,8 +14,8 @@ import { pickExport } from './lib/export-panel.mjs';
 import { png } from './lib/http.mjs';
 import { browserOff, install, removeTmp, skipFor, tmpDir, typePath } from './lib/target.mjs';
 
-const EDIT = '[data-open-artifacts-mode="edit"]';
-const node = at => `document.querySelector('${EDIT} [data-open-artifacts-path="${at}"]')`;
+const EDIT = '[data-open-handoff-mode="edit"]';
+const node = at => `document.querySelector('${EDIT} [data-open-handoff-path="${at}"]')`;
 const button = name => `[...document.querySelectorAll('button')].find(b => (b.getAttribute('aria-label') ?? b.textContent).trim() === ${JSON.stringify(name)})`;
 const menuItem = label => `[...document.querySelectorAll('[role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"]')].find(el => el.textContent.trim().startsWith(${JSON.stringify(label)}))`;
 const toasts = `[...document.querySelectorAll('[data-toast]')].map(el => el.textContent).join('|')`;
@@ -68,7 +68,7 @@ describe('slides charts and exports', { skip: skipFor('slides') || browserOff ||
     const home = tmpDir('slides-exports-home');
     downloads = path.join(home, 'Downloads');
     fs.mkdirSync(downloads);
-    run = cli(install(typePath('slides')).dir, { HOME: home, OPEN_ARTIFACTS_TYPE_SERVER_HOME: tmpDir('slides-exports-state') });
+    run = cli(install(typePath('slides')).dir, { HOME: home, OPEN_HANDOFF_TYPE_SERVER_HOME: tmpDir('slides-exports-state') });
     browser = await launch();
     await browser.downloadsTo(downloads);
   });
@@ -103,7 +103,7 @@ describe('slides charts and exports', { skip: skipFor('slides') || browserOff ||
       await run.run(['stop', root]);
     });
     const open = async (slide = order[0]) => {
-      const tab = await browser.load(new URL(`index.html?lang=${lang}${query}#slide-~${slide}`, url).href, { ready: `!!document.querySelector('${EDIT}[data-open-artifacts-slide="${slide}"]')` });
+      const tab = await browser.load(new URL(`index.html?lang=${lang}${query}#slide-~${slide}`, url).href, { ready: `!!document.querySelector('${EDIT}[data-open-handoff-slide="${slide}"]')` });
       tabs.push(tab);
       mac ??= await tab.evaluate("navigator.platform.includes('Mac')");
       return tab;
@@ -270,7 +270,7 @@ describe('slides charts and exports', { skip: skipFor('slides') || browserOff ||
     const { page, saved } = await deck(t, { sales: salesChart('kind="column"'), end: '<section id="end" style="background:#10243e;color:#f7e1cf"><h1>End</h1></section>' });
     await selectChart(page);
     const bar = (series, row) => `${node('0')}.querySelector('[data-chart-series="${series}"][data-chart-point="${row}"]')`;
-    const editing = `document.querySelector('[data-open-artifacts-properties] [aria-label="Editing"]')?.textContent`;
+    const editing = `document.querySelector('[data-open-handoff-properties] [aria-label="Editing"]')?.textContent`;
     const tool = name => `[...document.querySelectorAll('[role="toolbar"][aria-label="Chart"] button')].find(b => (b.getAttribute('aria-label') ?? b.textContent) === '${name}')`;
     // Without the panel, the settings of the part are in the bar over the chart.
     await clickOn(page, button('Properties'));
@@ -322,8 +322,8 @@ describe('slides charts and exports', { skip: skipFor('slides') || browserOff ||
   it('sets the words, their size and the room around a chart in the panel', async t => {
     const { page, open, read, saved } = await deck(t, { sales: salesChart('kind="column" alt="  two\n words "', 'font-family:Georgia;background:#fdf3d7') });
     await selectChart(page);
-    const setting = name => `document.querySelector('[data-open-artifacts-properties] input[aria-label="${name}"]')`;
-    const more = `[...document.querySelectorAll('[data-open-artifacts-properties] button')].find(b => b.textContent.trim() === 'More options')`;
+    const setting = name => `document.querySelector('[data-open-handoff-properties] input[aria-label="${name}"]')`;
+    const more = `[...document.querySelectorAll('[data-open-handoff-properties] button')].find(b => b.textContent.trim() === 'More options')`;
     await page.evaluate(`${more}.scrollIntoView({ block: 'center' })`);
     await clickOn(page, more);
     assert.ok(await page.waitFor(setting('Title'), 3000));
@@ -639,11 +639,11 @@ describe('slides charts and exports', { skip: skipFor('slides') || browserOff ||
       assert.equal(await tab.evaluate(photo(within)), '200,40,40,255', `the photo is missing in ${within}`);
     };
     await shown(page, EDIT);
-    await shown(page, '[data-open-artifacts-thumbs]');
+    await shown(page, '[data-open-handoff-thumbs]');
     await command(page, 'Enter');
-    await shown(page, '[data-open-artifacts-mode="present"]');
+    await shown(page, '[data-open-handoff-mode="present"]');
     await page.press('Escape');
-    await page.waitFor(`window === top && !document.querySelector('[data-open-artifacts-mode="present"]')`);
+    await page.waitFor(`window === top && !document.querySelector('[data-open-handoff-mode="present"]')`);
 
     let saved;
     for (const [what, dialog] of [['Web page (.html)', () => {}], ['PDF', () => {}], ['PowerPoint, current fonts']]) {
@@ -659,9 +659,9 @@ describe('slides charts and exports', { skip: skipFor('slides') || browserOff ||
     assert.deepEqual([...await drawnIn(95, 295)], [WHITE], 'something is drawn in place of the missing picture');
     assert.ok((await drawnIn(500, 300)).size > 1, 'the pictures that can be read are missing too');
 
-    const player = await browser.load(pathToFileURL(saved).href, { ready: `document.querySelector('.open-artifacts-on')` });
+    const player = await browser.load(pathToFileURL(saved).href, { ready: `document.querySelector('.open-handoff-on')` });
     t.after(() => player.close());
-    await shown(player, '.open-artifacts-on');
+    await shown(player, '.open-handoff-on');
     assert.deepEqual([await crashes(page), player.problems], [[], []]);
   });
 
@@ -682,15 +682,15 @@ describe('slides charts and exports', { skip: skipFor('slides') || browserOff ||
     const html = fs.readFileSync(file, 'utf8');
     assert.deepEqual(['Parked words', 'Shadow words', 'Entering words', 'Half in', 'Half out'].filter(words => html.includes(words)), ['Shadow words', 'Entering words', 'Half in']);
 
-    const player = await browser.load(pathToFileURL(file).href, { ready: `document.querySelector('.open-artifacts-on')` });
+    const player = await browser.load(pathToFileURL(file).href, { ready: `document.querySelector('.open-handoff-on')` });
     t.after(() => player.close());
-    const bar = `[...document.querySelectorAll('.open-artifacts-bar button')].map(el => el.getAttribute('aria-disabled')).join() + ' ' + document.querySelector('.open-artifacts-bar span').textContent`;
-    const next = `document.querySelector('.open-artifacts-bar [aria-label="Next"]')`;
+    const bar = `[...document.querySelectorAll('.open-handoff-bar button')].map(el => el.getAttribute('aria-disabled')).join() + ' ' + document.querySelector('.open-handoff-bar span').textContent`;
+    const next = `document.querySelector('.open-handoff-bar [aria-label="Next"]')`;
     const visible = name => `getComputedStyle(document.querySelector('[aria-label="${name}"]')).visibility`;
-    const told = words => player.waitFor(`document.querySelector('.open-artifacts-announcement').textContent.includes(${JSON.stringify(words)})`, 4000);
+    const told = words => player.waitFor(`document.querySelector('.open-handoff-announcement').textContent.includes(${JSON.stringify(words)})`, 4000);
     // From disk a hosted video has no player, only its link.
-    assert.deepEqual(await player.evaluate(`[...document.querySelectorAll('.open-artifacts-on a')].map(el => [el.getAttribute('aria-label'), new URL(el.href).hostname])`), [['A hosted video', 'www.youtube.com']]);
-    assert.equal(await player.evaluate(`document.querySelectorAll('.open-artifacts-on .open-artifacts-play').length`), 0);
+    assert.deepEqual(await player.evaluate(`[...document.querySelectorAll('.open-handoff-on a')].map(el => [el.getAttribute('aria-label'), new URL(el.href).hostname])`), [['A hosted video', 'www.youtube.com']]);
+    assert.equal(await player.evaluate(`document.querySelectorAll('.open-handoff-on .open-handoff-play').length`), 0);
     const opened = await player.evaluate('history.length');
     assert.deepEqual([await player.evaluate(bar), await player.evaluate(visible('Dot'))], ['true,false 1 / 3', 'hidden']);
     await player.evaluate(`${next}.click()`);
@@ -698,17 +698,17 @@ describe('slides charts and exports', { skip: skipFor('slides') || browserOff ||
     assert.ok(await told('Dot'), 'the step is not read out');
 
     await player.evaluate('window.open = () => null');
-    await player.evaluate(`document.querySelector('.open-artifacts-more summary').click()`);
-    await player.evaluate(`[...document.querySelectorAll('.open-artifacts-more button')].find(el => /notes/i.test(el.textContent)).click()`);
-    assert.ok(await player.waitFor(`document.querySelector('.open-artifacts-notice').textContent.trim()`), 'not told that the notes window was blocked');
+    await player.evaluate(`document.querySelector('.open-handoff-more summary').click()`);
+    await player.evaluate(`[...document.querySelectorAll('.open-handoff-more button')].find(el => /notes/i.test(el.textContent)).click()`);
+    assert.ok(await player.waitFor(`document.querySelector('.open-handoff-notice').textContent.trim()`), 'not told that the notes window was blocked');
 
     await player.cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
     await player.evaluate(`${next}.click()`);
     assert.ok(await told('Slide 2 of 3: Second'), 'the slide is not read out');
     assert.equal(await player.evaluate(`document.getAnimations().filter(motion => motion.playState === 'running').length`), 0);
     const place = await player.evaluate(`(() => {
-      const frame = document.querySelector('.open-artifacts-on').getBoundingClientRect();
-      return ([...document.querySelectorAll('.open-artifacts-on p')].find(el => el.textContent === 'Half in').getBoundingClientRect().left - frame.left) / frame.width * 1920;
+      const frame = document.querySelector('.open-handoff-on').getBoundingClientRect();
+      return ([...document.querySelectorAll('.open-handoff-on p')].find(el => el.textContent === 'Half in').getBoundingClientRect().left - frame.left) / frame.width * 1920;
     })()`);
     assert.ok(Math.abs(place - 1500) < 2, `what is left of the row moved to ${place}`);
 
@@ -716,7 +716,7 @@ describe('slides charts and exports', { skip: skipFor('slides') || browserOff ||
     await player.evaluate(`${next}.click()`);
     assert.ok(await player.waitFor(`${bar} === 'false,true 3 / 3'`, 3000), await player.evaluate(bar));
     assert.equal(await player.evaluate('history.length'), opened);
-    const loaded = `document.querySelector('.open-artifacts-on video').hasAttribute('src')`;
+    const loaded = `document.querySelector('.open-handoff-on video').hasAttribute('src')`;
     assert.ok(await player.waitFor(loaded, 3000), 'the clip did not start with its slide');
     await player.evaluate(`dispatchEvent(new Event('beforeprint'))`);
     assert.equal(await player.evaluate(loaded), false, 'a playing clip is printed in place of its still');
@@ -740,7 +740,7 @@ describe('slides charts and exports', { skip: skipFor('slides') || browserOff ||
     const entering = `<style>@keyframes in{from{opacity:0}to{opacity:1}}body{margin:0}div{height:270px;background:rgb(${BLUE});animation:in 1.5s both}</style><div></div>`;
     const second = (...colors) => embed(0, 0, fields) + embed(600, 0, halves(...colors)) + embed(1200, 0, entering);
     const { page, root, read } = await deck(t, { one: `<h1 style="${at(100, 100, 1500)}">One</h1>`, two: second(RED, GREEN), three: `<h1 style="${at(100, 100, 900)}">Three</h1>` });
-    const thumb = `document.querySelector('[data-slide-id="two"] [data-open-artifacts-thumb]')`;
+    const thumb = `document.querySelector('[data-slide-id="two"] [data-open-handoff-thumb]')`;
     const FIELDS = [[240, 45], [240, 135], [240, 225]];
     const wanted = [GREEN, GREEN, GREEN, RED, GREEN, BLUE];
     await page.clickTimes(...await middle(page, node('0')), 2);
@@ -767,9 +767,9 @@ describe('slides charts and exports', { skip: skipFor('slides') || browserOff ||
     await page.press('Escape');
     await page.press('Escape');
     await command(page, 'Enter');
-    assert.ok(await page.waitFor(`document.querySelector('[data-open-artifacts-mode="present"]')`));
+    assert.ok(await page.waitFor(`document.querySelector('[data-open-handoff-mode="present"]')`));
     await page.press('g');
-    const inOverview = `[...document.querySelectorAll('[data-open-artifacts-slide="two"][data-open-artifacts-mode="thumb"]')].find(el => !el.closest('[data-slide-id]'))`;
+    const inOverview = `[...document.querySelectorAll('[data-open-handoff-slide="two"][data-open-handoff-mode="thumb"]')].find(el => !el.closest('[data-slide-id]'))`;
     assert.ok(await page.waitFor(inOverview, 3000), 'no overview');
     for (const end = Date.now() + 3000; Date.now() < end && !near((seen = await colorsOn(page, inOverview, HALVES))[0], BLUE); ) await pause(100);
     assert.ok(near(seen[0], BLUE) && near(seen[1], VIOLET), seen.join(' | '));
@@ -797,7 +797,7 @@ describe('slides charts and exports', { skip: skipFor('slides') || browserOff ||
 
   /** Artifacts in a daemon of their own, seen in the page around the editor; `home` is the person's folder. */
   async function inShell(t, home = tmpDir('slides-shell-person')) {
-    const env = { HOME: home, OPEN_ARTIFACTS_HOME: tmpDir('slides-shell-daemon'), OPEN_ARTIFACTS_TYPE_SERVER_HOME: tmpDir('slides-shell-state'), OPEN_ARTIFACTS_USER_TYPES: tmpDir('slides-shell-types'), OPEN_ARTIFACTS_BROWSER: 'none' };
+    const env = { HOME: home, OPEN_HANDOFF_HOME: tmpDir('slides-shell-daemon'), OPEN_HANDOFF_TYPE_SERVER_HOME: tmpDir('slides-shell-state'), OPEN_HANDOFF_USER_TYPES: tmpDir('slides-shell-types'), OPEN_HANDOFF_BROWSER: 'none' };
     const previous = Object.fromEntries(Object.keys(env).map(key => [key, process.env[key]]));
     Object.assign(process.env, env);
     const tabs = [];
@@ -814,7 +814,7 @@ describe('slides charts and exports', { skip: skipFor('slides') || browserOff ||
     /** A deck of one slide, by its address. */
     const make = async (title, body) => {
       const made = await api(state, 'tools.call', {
-        name: 'Artifact', arguments: { action: 'publish', type_url: 'open-artifacts://type/slides', title },
+        name: 'Artifact', arguments: { action: 'publish', type_url: 'open-handoff://type/slides', title },
         caller: { harness: 'e2e', session: 'slides-shell', workspace: tmpDir('slides-shell-workspace') },
       });
       assert.equal(made.error, undefined, JSON.stringify(made.error));
@@ -838,21 +838,21 @@ describe('slides charts and exports', { skip: skipFor('slides') || browserOff ||
     const { make, load } = await inShell(t);
     const other = await make('Sign up', `<p style="${at(100, 100, 600)}">Join us</p>`);
     const cards = await make('Cards', `<h1 style="${at(100, 60, 1700)}">Words</h1><div data-artifact="${other}" data-live="edit" style="${box(100, 300, 1200, 600)}"><p>Sign up</p></div>`);
-    const card = `document.querySelector('[data-open-artifacts-stage] iframe[data-open-artifacts-card="edit"]')`;
+    const card = `document.querySelector('[data-open-handoff-stage] iframe[data-open-handoff-card="edit"]')`;
     const shell = await load(cards, card);
     const inFrame = async expression => (await shell.evaluateAll(expression)).find(value => value !== null && value !== undefined && value !== false);
     const place = async element => {
       const [x, y] = await inFrame(`(r => r && [r.left + r.width / 2, r.top + r.height / 4])((${element})?.getBoundingClientRect())`);
-      const [left, top] = await shell.evaluate(`(r => r ? [r.left, r.top] : [0, 0])(document.querySelector('iframe[name="open-artifacts-shell"]')?.getBoundingClientRect())`);
+      const [left, top] = await shell.evaluate(`(r => r ? [r.left, r.top] : [0, 0])(document.querySelector('iframe[name="open-handoff-shell"]')?.getBoundingClientRect())`);
       return [left + x, top + y];
     };
     await shell.clickTimes(...await place(node('0')), 2);
     await shell.press('End');
     let typed = 'Words';
     // The page in the card has a field over all of it, and says how often that had the focus and lost it.
-    assert.ok(await shell.waitFor(`location.search.includes('open_artifacts_card=') && !!document.querySelector('iframe')`, 9000), 'the card did not load');
+    assert.ok(await shell.waitFor(`location.search.includes('open_handoff_card=') && !!document.querySelector('iframe')`, 9000), 'the card did not load');
     await shell.evaluateAll(`(() => {
-      if (!location.search.includes('open_artifacts_card=') || !document.querySelector('iframe')) return;
+      if (!location.search.includes('open_handoff_card=') || !document.querySelector('iframe')) return;
       const field = Object.assign(document.createElement('input'), { id: 'greedy' });
       field.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:99999';
       document.body.append(field);

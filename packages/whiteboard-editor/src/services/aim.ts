@@ -42,7 +42,7 @@ import {
   type ElementId,
   type RoutePoint,
   detouredArrow,
-} from '@openartifactsai/whiteboard-core';
+} from '@openhandoff/whiteboard-core';
 import {
   aimHintTexts,
   aimWords,
@@ -78,7 +78,7 @@ import { useCamera } from '../state/camera.ts';
 import { currentMeasures } from '../state/measures.ts';
 import { useSelection } from '../state/selection.ts';
 import { newArrowBow, newArrowWeight, useTool } from '../state/tool.ts';
-import { isComposingKey } from '@openartifactsai/ui/keys';
+import { isComposingKey } from '@openhandoff/ui/keys';
 import { useCurrentItemHints } from '../state/item-hints.ts';
 import { hintsForCurrentItem } from './item-hints.ts';
 import { gestureKey, pastThreshold, sampleOf, type Gesture, type PointerSample } from '../tools/gesture.ts';

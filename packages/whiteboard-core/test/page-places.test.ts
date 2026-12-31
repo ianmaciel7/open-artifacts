@@ -128,8 +128,8 @@ describe('pages: links and cards', () => {
     assert.deepEqual(linkedPageIds(note), ['p2', 'p3']);
     assert.ok(TEXT_LINK_PATTERN.test('#page-p2'));
     assert.equal(linkedPageId('#page-p2'), 'p2');
-    assert.equal(linkedPageId('open-artifacts://artifact/art_0123456789abc#page-p2', 'art_0123456789abc'), 'p2');
-    assert.equal(linkedPageId('open-artifacts://artifact/art_0123456789abc#page-p2', 'art_other0123456'), undefined);
+    assert.equal(linkedPageId('open-handoff://artifact/art_0123456789abc#page-p2', 'art_0123456789abc'), 'p2');
+    assert.equal(linkedPageId('open-handoff://artifact/art_0123456789abc#page-p2', 'art_other0123456'), undefined);
   });
 
   it('saves and reads back a page card, and check takes it', () => {

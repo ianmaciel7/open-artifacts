@@ -9,7 +9,7 @@
  *
  * Tracked changes are read as if accepted: what was inserted stays, what was deleted goes.
  */
-import { type Block, blockHref, blocksFromJson, CELL_FILLS, type IdSource, imageInfo, validPictureCrop, TEXT_COLORS, walk } from '@openartifactsai/docs-core';
+import { type Block, blockHref, blocksFromJson, CELL_FILLS, type IdSource, imageInfo, validPictureCrop, TEXT_COLORS, walk } from '@openhandoff/docs-core';
 import { readZip as readSharedZip, ZipError } from '../unzip.ts';
 import { ImportRefusal, type ImportedTab, type ImportImages, type ImportNotes, type Json } from './import.ts';
 

@@ -6,7 +6,7 @@
 
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { OpenArtifactsError, type ArtifactRecord, type ArtifactRemote, type ConflictAnswer, type LocalRefusal, type ReplicaConflict, type ReplicaMode, type ReplicaSide, type ReplicaStatus, type ReplicaSyncResult, type ReplicaVersionText } from '@openartifactsai/protocol';
+import { OpenHandoffError, type ArtifactRecord, type ArtifactRemote, type ConflictAnswer, type LocalRefusal, type ReplicaConflict, type ReplicaMode, type ReplicaSide, type ReplicaStatus, type ReplicaSyncResult, type ReplicaVersionText } from '@openhandoff/protocol';
 import { readVersion } from '../src/replica/conflicts.ts';
 import type { PulledCopy, Replicas, SyncReason } from '../src/replica/types.ts';
 import type { ArtifactStore } from '../src/store.ts';
@@ -84,7 +84,7 @@ export class FakeReplicas implements Replicas {
   }
 
   async sync(id: string, options: { reason?: SyncReason; answers?: ConflictAnswer[] } = {}): Promise<ReplicaSyncResult> {
-    if (!this.status(id)) throw new OpenArtifactsError('not_found', `${id} is not published.`);
+    if (!this.status(id)) throw new OpenHandoffError('not_found', `${id} is not published.`);
     this.syncs.push({ id, ...options });
     const { then, ...did } = this.next.get(id) ?? {};
     this.next.delete(id);
@@ -101,8 +101,8 @@ export class FakeReplicas implements Replicas {
 
   async setMode(id: string, mode: ReplicaMode, options?: { returnsToLocal?: boolean }): Promise<ReplicaStatus> {
     this.modes.push({ id, mode, ...(options ? { options } : {}) });
-    if (this.given.get(id)?.state === 'conflict') throw new OpenArtifactsError('conflict', 'Its sync waits for a choice.', { status: 409 });
-    if (mode === 'local' && this.refuses) throw new OpenArtifactsError('unsupported', 'The site is too old for a copy here.');
+    if (this.given.get(id)?.state === 'conflict') throw new OpenHandoffError('conflict', 'Its sync waits for a choice.', { status: 409 });
+    if (mode === 'local' && this.refuses) throw new OpenHandoffError('unsupported', 'The site is too old for a copy here.');
     const record = this.store.require(id);
     const { returnsToLocal: _, ...remote } = record.remote!;
     this.store.update(id, { remote: { ...remote, mode, ...(options?.returnsToLocal ? { returnsToLocal: true as const } : {}) } });
@@ -114,7 +114,7 @@ export class FakeReplicas implements Replicas {
     const id = /art_[0-9a-z]+/.exec(link)?.[0];
     const made = id && this.pulls.get(id);
     if (made) return made;
-    if (!id || !this.store.get(id)) throw new OpenArtifactsError('not_found', 'No connected site has an artifact of yours at this address.', { fix: 'Sign in to its site first: open-artifacts site add <url>.' });
+    if (!id || !this.store.get(id)) throw new OpenHandoffError('not_found', 'No connected site has an artifact of yours at this address.', { fix: 'Sign in to its site first: open-handoff site add <url>.' });
     return { id, created: false };
   }
 
@@ -164,7 +164,7 @@ export class FakeReplicas implements Replicas {
 
 /** An artifact with files that is published to {@link SITE}; `mode` as the record keeps it, `theirs` for somebody else's. */
 export function publishedCopy(store: ArtifactStore, title: string, options: { mode?: ReplicaMode; type?: string; files?: Record<string, string>; owner?: ArtifactRecord['owner']; theirs?: Pick<ArtifactRemote, 'owner' | 'role'> } = {}): string {
-  const root = tempDir('open-artifacts-copy-');
+  const root = tempDir('open-handoff-copy-');
   const files = options.files ?? { 'index.html': `<!doctype html><title>${title}</title>` };
   for (const [path, text] of Object.entries(files)) {
     mkdirSync(dirname(join(root, path)), { recursive: true });

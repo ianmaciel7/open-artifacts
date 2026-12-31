@@ -1,4 +1,4 @@
-import type { ColumnId, RowId, SheetId } from '@openartifactsai/sheets-core';
+import type { ColumnId, RowId, SheetId } from '@openhandoff/sheets-core';
 import type { CellArea } from '../../selection/model.ts';
 import type { AreaHolds } from './area-holds.ts';
 /** A column under a heading in the first row, and the cells of it under the heading, in A1 terms. */

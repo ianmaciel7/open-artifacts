@@ -7,8 +7,8 @@
  */
 
 import { ChevronDown, ChevronRight, LoaderCircle } from 'lucide-react';
-import type { ReplicaConflict, ReplicaSide, ReplicaStatus, ReplicaVersionText } from '@openartifactsai/protocol';
-import { Button, Dialog, cn } from '@openartifactsai/ui';
+import type { ReplicaConflict, ReplicaSide, ReplicaStatus, ReplicaVersionText } from '@openhandoff/protocol';
+import { Button, Dialog, cn } from '@openhandoff/ui';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { api, errorText } from '../../lib/api.ts';
 import { bytesText } from '../../lib/format.ts';

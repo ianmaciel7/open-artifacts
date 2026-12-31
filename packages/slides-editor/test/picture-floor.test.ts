@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { compileSlide, nodeAt, serializeSlide } from '@openartifactsai/slides-core';
+import { compileSlide, nodeAt, serializeSlide } from '@openhandoff/slides-core';
 import { floorStrength, withFloor } from '../src/lib/picture-floor.ts';
 
 const { slide } = compileSlide(

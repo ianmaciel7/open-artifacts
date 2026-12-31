@@ -1,7 +1,7 @@
 /** What a shown page says in its corner about the board: connected to it, or why it cannot be. */
 
 import { Popover } from '@base-ui/react/popover';
-import { watchPopupBack } from '@openartifactsai/ui';
+import { watchPopupBack } from '@openhandoff/ui';
 import { Cable, Info } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { uiText } from '../i18n/locale.ts';

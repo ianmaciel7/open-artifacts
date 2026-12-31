@@ -12,9 +12,9 @@ import { registerHooks } from 'node:module';
 import { join, relative, sep } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import type { PluginEvent, WakeInput } from '@openartifactsai/host-plugin';
-import type { AgentAnnotation } from '@openartifactsai/protocol';
-import type { Viewer } from '@openartifactsai/runtime/capabilities';
+import type { PluginEvent, WakeInput } from '@openhandoff/host-plugin';
+import type { AgentAnnotation } from '@openhandoff/protocol';
+import type { Viewer } from '@openhandoff/runtime/capabilities';
 import { testStorage } from './sqlite.ts';
 import { fakeD1 } from './d1-fake.ts';
 
@@ -38,7 +38,7 @@ registerHooks({
 });
 
 // Loaded after the hook (the host core and the room import `node:fs`).
-type Host = typeof import('@openartifactsai/host');
+type Host = typeof import('@openhandoff/host');
 type Rooms = typeof import('../src/room.ts');
 type RoomHosts = typeof import('../src/room-host.ts');
 type D1 = typeof import('../src/d1.ts');
@@ -51,7 +51,7 @@ const KEYS = ['s'.repeat(40)];
 
 const assets = {
   async fetch(request: Request): Promise<Response> {
-    const path = decodeURIComponent(new URL(request.url).pathname.replace(/^\/_open-artifacts\//, ''));
+    const path = decodeURIComponent(new URL(request.url).pathname.replace(/^\/_open-handoff\//, ''));
     const file = join(editors, path);
     if (!file.startsWith(editors) || !existsSync(file) || statSync(file).isDirectory()) return new Response(null, { status: 404 });
     return new Response(readFileSync(file));
@@ -107,8 +107,8 @@ interface Answer {
 }
 
 describe('the product room host', () => {
-  let config: import('@openartifactsai/host').HostConfig;
-  let catalog: import('@openartifactsai/host').Catalog;
+  let config: import('@openhandoff/host').HostConfig;
+  let catalog: import('@openhandoff/host').Catalog;
   const emitted: Array<{ name: string; payload: unknown }> = [];
   const online = new Set<string>();
   const hub = {
@@ -124,10 +124,10 @@ describe('the product room host', () => {
       hub.followed.push([room, systems]);
     },
   };
-  type Principal = import('@openartifactsai/host').Principal;
-  type ArtifactRow = import('@openartifactsai/host').ArtifactRow;
-  type ArtifactRole = import('@openartifactsai/host').ArtifactRole;
-  type UserRecord = import('@openartifactsai/host').UserRecord;
+  type Principal = import('@openhandoff/host').Principal;
+  type ArtifactRow = import('@openhandoff/host').ArtifactRow;
+  type ArtifactRole = import('@openhandoff/host').ArtifactRole;
+  type UserRecord = import('@openhandoff/host').UserRecord;
   let ada: UserRecord, bob: UserRecord, eve: UserRecord, cam: UserRecord, adm: UserRecord;
   let board: ArtifactRow, design: ArtifactRow, open: ArtifactRow;
   let guest: Principal;
@@ -222,7 +222,7 @@ describe('the product room host', () => {
   };
 
   before(async () => {
-    core = await import('@openartifactsai/host');
+    core = await import('@openhandoff/host');
     rooms = await import('../src/room.ts');
     roomHosts = await import('../src/room-host.ts');
     d1 = await import('../src/d1.ts');
@@ -420,10 +420,10 @@ describe('the product room host', () => {
     const brand = await catalog.createArtifact({ type: 'design-system', title: 'Brand', ownerUser: bob.id });
     const canvas = await catalog.createArtifact({ type: 'design', title: 'Flyer', ownerUser: bob.id });
     const system = await objectOf(brand, { 'project/design-system.json': '{"v":1,"title":"Brand"}', 'project/tokens.json': '{"color":"new"}' });
-    const { TYPES } = await import('@openartifactsai/type-server');
+    const { TYPES } = await import('@openhandoff/type-server');
     const files: Record<string, string> = {};
     for (const [path, text] of Object.entries(TYPES.design.scaffold('Flyer', '/project'))) files[`project/${path}`] = text;
-    files['project/canvas.json'] = JSON.stringify({ ...JSON.parse(files['project/canvas.json']!), designSystems: [{ title: 'Brand', namespace: 'brand', artifact: `open-artifacts://artifact/${brand.id}`, version: null, copiedAt: '2026-01-01T00:00:00Z' }] });
+    files['project/canvas.json'] = JSON.stringify({ ...JSON.parse(files['project/canvas.json']!), designSystems: [{ title: 'Brand', namespace: 'brand', artifact: `open-handoff://artifact/${brand.id}`, version: null, copiedAt: '2026-01-01T00:00:00Z' }] });
     files['project/ds/brand/tokens.json'] = '{"color":"old"}';
     const { room } = await objectOf(canvas, files);
     const path = await pathFor(canvas, userOf(bob), 'owner');

@@ -15,7 +15,7 @@ import type {
   TablesOfSheetAnswer,
   ValueAskedFor,
   CellCondition,
-} from '@openartifactsai/sheets-core';
+} from '@openhandoff/sheets-core';
 import { areaOfFilteredTable, indexRangesOverlap } from './finding.ts';
 import type { FilteredTableArea } from './finding.ts';
 import { mergedAreaOrCellOf, selectionPositionsOf } from '../selection/model.ts';

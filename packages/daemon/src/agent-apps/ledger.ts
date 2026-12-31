@@ -12,7 +12,7 @@
  */
 
 import { readFileSync } from 'node:fs';
-import { whenFree } from '@openartifactsai/protocol';
+import { whenFree } from '@openhandoff/protocol';
 import { withFileLock } from '../file-lock.ts';
 import { agentInstallsOf, writeJson } from '../paths.ts';
 import type { AgentMethod, SkillInstall } from './contract.ts';
@@ -33,7 +33,7 @@ export interface LedgerApp {
 
 /**
  * One skill copy's record (`cli`: the command a light copy's SKILL.md runs; `project`: a project copy's project;
- * `links`: the project's other skills folders, `/`-separated, whose `open-artifacts` is a link to the copy).
+ * `links`: the project's other skills folders, `/`-separated, whose `open-handoff` is a link to the copy).
  */
 export interface LedgerSkill {
   path: string;

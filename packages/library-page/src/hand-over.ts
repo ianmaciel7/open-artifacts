@@ -3,7 +3,7 @@
  * the home page's start form are made from (`GET harnesses`, `harnesses.models`). Pure: no DOM, no store.
  */
 
-import type { HarnessesResponse, SessionModelChoice, SessionModelsResult } from '@openartifactsai/protocol';
+import type { HarnessesResponse, SessionModelChoice, SessionModelsResult } from '@openhandoff/protocol';
 
 /** A session the person can hand an artifact no session owns to (the Ask pane). */
 export interface AssignableSession {
@@ -84,7 +84,7 @@ export interface OpenableApp {
   harness: string;
   label: string;
   agentName?: string;
-  /** The app was found without Open Artifacts: the person adds it there first. Never picked for them. */
+  /** The app was found without Open Handoff: the person adds it there first. Never picked for them. */
   pluginMissing?: true;
 }
 
@@ -217,7 +217,7 @@ export function modelGroups(list: SessionModelsResult | null | undefined): Array
 }
 
 /** Where the model and effort the person last started a session with are kept, per app (`localStorage`, JSON). */
-export const START_MODEL_KEY = 'open-artifacts-start-model';
+export const START_MODEL_KEY = 'open-handoff-start-model';
 
 type Kept = Pick<Storage, 'getItem' | 'setItem'> | null | undefined;
 

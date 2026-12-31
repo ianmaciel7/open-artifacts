@@ -5,7 +5,7 @@
  */
 
 import { forwardRef, useCallback, useLayoutEffect, type HTMLAttributes, type ReactNode, type Ref } from 'react';
-import { cn } from '@openartifactsai/ui';
+import { cn } from '@openhandoff/ui';
 import { NOTICE_ATTRIBUTE, NOTICE_BRIEF_ATTRIBUTE, addNotice, holdNoticeCorner, setNoticeStrip, useNoticeCornerState, type NoticeCornerParts } from './notice-corner.ts';
 
 /**

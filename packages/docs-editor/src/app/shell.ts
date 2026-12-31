@@ -1,7 +1,7 @@
 /** Page controls shared with the artifact frame. The standalone editor keeps its own controls. */
-import { createShellBridge, openCount } from '@openartifactsai/editor-kit';
-import type { ChromeFormat } from '@openartifactsai/protocol';
-import type { DocExportFormat } from '@openartifactsai/runtime/doc-api';
+import { createShellBridge, openCount } from '@openhandoff/editor-kit';
+import type { ChromeFormat } from '@openhandoff/protocol';
+import type { DocExportFormat } from '@openhandoff/runtime/doc-api';
 import { docComments } from '../comments/store.ts';
 import { selectionCommentable } from '../comments/actions.ts';
 import { closeCommentList } from '../comments/list-view.ts';
@@ -27,7 +27,7 @@ import { editorActions } from './actions.ts';
 import { maybeSession } from './session.ts';
 import { getDocs, setDocs, useDocs } from './store.ts';
 import { useVersionHistory } from '../history/store.ts';
-import { uiText } from '@openartifactsai/ui/language';
+import { uiText } from '@openhandoff/ui/language';
 
 const bridge = createShellBridge(() => maybeSession()?.shell);
 export const useDocShell = bridge.useShellDraws;

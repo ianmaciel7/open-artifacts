@@ -8,7 +8,7 @@
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { HostConfig } from '@openartifactsai/host';
+import type { HostConfig } from '@openhandoff/host';
 import { SiteHub, type HubStorage } from '../src/hub.ts';
 import { testStorage } from './sqlite.ts';
 

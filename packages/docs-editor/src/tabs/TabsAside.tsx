@@ -1,6 +1,6 @@
 /** A fixed list in the page margin when it fits, otherwise the compact outline at the left edge. */
-import { PanelEdge } from '@openartifactsai/editor-kit/react';
-import { uiText } from '@openartifactsai/ui/language';
+import { PanelEdge } from '@openhandoff/editor-kit/react';
+import { uiText } from '@openhandoff/ui/language';
 import type { ReactNode } from 'react';
 import { TAB_MIN } from './layout.ts';
 import { TabList } from './TabList.tsx';

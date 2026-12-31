@@ -9,7 +9,7 @@
 
 import {
   LIBRARY_ROUTES,
-  OpenArtifactsError,
+  OpenHandoffError,
   START_FILE_LIMITS,
   initialStartForm,
   parseEntryKey,
@@ -31,7 +31,7 @@ import {
   type MarketplaceSearchResponse,
   type MarketplaceView,
   type MarketplacesResponse,
-  type OpenArtifactsErrorCode,
+  type OpenHandoffErrorCode,
   type PromptLanguage,
   type StartFormFile,
   type StartFormSource,
@@ -40,7 +40,7 @@ import {
   type TypePackagePreview,
   type TypeView,
   type TypesResponse,
-} from '@openartifactsai/protocol';
+} from '@openhandoff/protocol';
 import { api } from './daemon.ts';
 
 /** A file the person added on a start form: `bytes` go into the artifact's `sources/` under `name`. */
@@ -75,7 +75,7 @@ export interface TemplateCreate {
 /** An artifact {@link HarnessTemplates.create} made, which no session owns yet. */
 export interface TemplateCreated {
   id: string;
-  /** `open-artifacts://artifact/<id>`. */
+  /** `open-handoff://artifact/<id>`. */
   url: string;
   title: string;
   viewUrl: string;
@@ -154,7 +154,7 @@ export function harnessTemplates(connection: TemplatesConnection): HarnessTempla
 
   /** A form nobody could send is not given: the reason is, at once. */
   const offered = (blocked: string | undefined | null): void => {
-    if (blocked) throw new OpenArtifactsError('unsupported', blocked);
+    if (blocked) throw new OpenHandoffError('unsupported', blocked);
   };
   /** What a form is drawn from: the installed type, or the marketplace's entry of it. */
   const sourceOf = async (template: string): Promise<{ source: StartFormSource; installed: boolean }> => {
@@ -166,7 +166,7 @@ export function harnessTemplates(connection: TemplatesConnection): HarnessTempla
     }
     const key = parseEntryKey(template);
     const entry = key && (await entries(key.marketplace)).find((e) => e.slug === key.slug);
-    if (!entry) throw new OpenArtifactsError('not_found', `No template ${template}: neither installed here nor in a marketplace of this home.`);
+    if (!entry) throw new OpenHandoffError('not_found', `No template ${template}: neither installed here nor in a marketplace of this home.`);
     if (entry.local && (entry.standing === 'installed' || entry.standing === 'update')) {
       const same = types.find((t) => t.id === entry.local!.id);
       if (same) {
@@ -215,7 +215,7 @@ export function harnessTemplates(connection: TemplatesConnection): HarnessTempla
     async picture(address) {
       // The daemon's own address for it, as an entry gives it; anything else is not a picture of an entry.
       const at = new URL(address, 'http://localhost/api/');
-      if (!at.pathname.endsWith(`.${R.marketplacesImage}`) && !at.pathname.endsWith(`/${R.marketplacesImage}`)) throw new OpenArtifactsError('invalid_argument', 'picture takes an address from entry.preview or entry.icon.');
+      if (!at.pathname.endsWith(`.${R.marketplacesImage}`) && !at.pathname.endsWith(`/${R.marketplacesImage}`)) throw new OpenHandoffError('invalid_argument', 'picture takes an address from entry.preview or entry.icon.');
       const { type, dataUrl } = await call<{ type: string; dataUrl: string }>(R.marketplacesImage, undefined, { ...Object.fromEntries(at.searchParams), as: 'json' });
       return { type, dataUrl };
     },
@@ -243,14 +243,14 @@ export function harnessTemplates(connection: TemplatesConnection): HarnessTempla
     },
     async create({ template, state: given, title, folder, language }) {
       const { source, installed: here } = await sourceOf(template);
-      if (!here) throw new OpenArtifactsError('type_missing', `${template} is not installed.`, { fix: `Install it first: templates.install(${JSON.stringify(source.id)}).` });
+      if (!here) throw new OpenHandoffError('type_missing', `${template} is not installed.`, { fix: `Install it first: templates.install(${JSON.stringify(source.id)}).` });
       const view = startFormView(source, language ?? 'en');
       let state = initialStartForm<TemplateFile>(view);
       if (given?.prompt !== undefined) state = selectStartPrompt(view, state, given.prompt ?? '');
       state = { ...state, ...given, language: (given?.language ?? '') as PromptLanguage, values: { ...state.values, ...given?.values }, files: { ...given?.files } };
       const problems = Object.entries(startFormProblems(view, state));
       if (problems.length) {
-        throw new OpenArtifactsError('invalid_argument', `The start form of ${source.id} is not filled in right: ${problems.map(([id, problem]) => `${id} (${problem.replace('start.', '')})`).join(', ')}.`, {
+        throw new OpenHandoffError('invalid_argument', `The start form of ${source.id} is not filled in right: ${problems.map(([id, problem]) => `${id} (${problem.replace('start.', '')})`).join(', ')}.`, {
           current: { problems: Object.fromEntries(problems) },
           fix: `At most ${START_FILE_LIMITS.files} files of ${START_FILE_LIMITS.bytes / 1024 / 1024} MB each; startFormProblems(view, state) names what is missing.`,
         });
@@ -266,7 +266,7 @@ export function harnessTemplates(connection: TemplatesConnection): HarnessTempla
       });
       const daemon = await connection.state();
       for (const [i, file] of startFormFiles(view, state).entries()) {
-        const target = new URL(`/api/open-artifacts.${R.source}`, daemon.url);
+        const target = new URL(`/api/open-handoff.${R.source}`, daemon.url);
         target.searchParams.set('id', made.id);
         target.searchParams.set('name', made.files?.[i] ?? file.name);
         const response = await fetch(target, { method: 'POST', headers: { Authorization: `Bearer ${daemon.token}`, 'Content-Type': 'application/octet-stream' }, body: new Blob([new Uint8Array(file.bytes)]) });
@@ -283,7 +283,7 @@ export function harnessTemplates(connection: TemplatesConnection): HarnessTempla
 function checked<T>(answer: unknown): T {
   const body = answer as { code?: unknown; message?: unknown; fix?: unknown; current?: unknown } | null;
   if (body && typeof body === 'object' && typeof body.code === 'string' && typeof body.message === 'string') {
-    throw new OpenArtifactsError(body.code as OpenArtifactsErrorCode, body.message, { ...(typeof body.fix === 'string' ? { fix: body.fix } : {}), ...(body.current !== undefined ? { current: body.current } : {}) });
+    throw new OpenHandoffError(body.code as OpenHandoffErrorCode, body.message, { ...(typeof body.fix === 'string' ? { fix: body.fix } : {}), ...(body.current !== undefined ? { current: body.current } : {}) });
   }
   return answer as T;
 }

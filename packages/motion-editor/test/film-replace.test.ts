@@ -7,7 +7,7 @@ import {
   parseHandTitles,
   parseRetypedRecord,
   type JsonObject,
-} from '@openartifactsai/motion-core';
+} from '@openhandoff/motion-core';
 import { filmMatches, findOffsets, type FilmWords } from '../src/find/film-find.ts';
 import { replacementPlan } from '../src/find/replacements.ts';
 

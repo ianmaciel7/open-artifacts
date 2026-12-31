@@ -17,7 +17,7 @@
  * the object ends before the number is given, the next instance gives it, at the alarm or when it is asked for something.
  */
 
-import { linkSynced, ownStorePath } from '@openartifactsai/protocol';
+import { linkSynced, ownStorePath } from '@openhandoff/protocol';
 import { onCommitted } from './fs/watch.ts';
 
 /** How long after a write its number is given, ms: a page's grouped reports (a second) come first. */

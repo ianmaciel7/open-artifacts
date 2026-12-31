@@ -22,7 +22,7 @@ describe('a YouTube video in a file', () => {
   });
 
   const made = () => {
-    const root = mkdtempSync(join(tmpdir(), 'open-artifacts-docs-hosted-'));
+    const root = mkdtempSync(join(tmpdir(), 'open-handoff-docs-hosted-'));
     roots.push(root);
     const answer = birth(docDirOf(root), { name: 'Talks', doc: { markdown: `# Talks\n\n![Me at the zoo](https://youtu.be/${ID})\n` } }, person);
     assert.equal(answer.status, 200, JSON.stringify(answer.body));

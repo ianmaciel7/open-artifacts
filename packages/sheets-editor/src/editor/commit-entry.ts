@@ -25,7 +25,7 @@ import { markEditByPage } from './unanswered-entries.ts';
 import { isFormulaUnfinishedInEntry, withFormulaBracketsClosed, isBareEqualsSign } from './formula-closing.ts';
 import { FRESH_FORMULA_OFFER } from '../formulas/from-words/offer.ts';
 import { closeDropdownList, isOnlySearchingOptions } from '../chips/dropdowns.ts';
-import type { Edit, SheetId } from '@openartifactsai/sheets-core';
+import type { Edit, SheetId } from '@openhandoff/sheets-core';
 import type { CellId, WorkbookReads } from '../model/workbook.ts';
 import type { CellArea, CellSelection } from '../selection/model.ts';
 import type { CellFoundBy } from '../grid/geometry.ts';

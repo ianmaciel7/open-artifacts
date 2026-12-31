@@ -6,7 +6,7 @@
 
 import assert from 'node:assert/strict';
 import { afterEach, describe, it } from 'node:test';
-import { arrowGeometry, layoutBoxResolver, tableColumnIds, type ArrowElement, type Board, type BoardElement, type ShapeElement, type TableElement } from '@openartifactsai/whiteboard-core';
+import { arrowGeometry, layoutBoxResolver, tableColumnIds, type ArrowElement, type Board, type BoardElement, type ShapeElement, type TableElement } from '@openhandoff/whiteboard-core';
 import { convertElementKind } from '../src/selection/kind-change.ts';
 import { onAnnouncement } from '../src/services/announce.ts';
 import { itemHintKeys, itemHintWords } from '../src/services/item-hints.ts';

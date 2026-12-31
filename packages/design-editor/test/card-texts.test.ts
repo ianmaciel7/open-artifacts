@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { attributeValue, parseTemplate, styleMap, type HtmlElement } from '@openartifactsai/dc';
+import { attributeValue, parseTemplate, styleMap, type HtmlElement } from '@openhandoff/dc';
 import { boldWeights, cardTexts, MAX_CARD_TEXTS, sizerOf, textEdits, type StyleOf } from '../src/lib/card-texts.ts';
 
 const styles: StyleOf = (element) => styleMap(attributeValue(element, 'style') ?? '');

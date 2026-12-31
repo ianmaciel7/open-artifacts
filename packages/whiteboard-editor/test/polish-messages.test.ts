@@ -8,7 +8,7 @@
 
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it, mock } from 'node:test';
-import type { ArrowElement, BoardElement, NoteElement, SketchPart, SketchPartRole, TextElement } from '@openartifactsai/whiteboard-core';
+import type { ArrowElement, BoardElement, NoteElement, SketchPart, SketchPartRole, TextElement } from '@openhandoff/whiteboard-core';
 import { uploadStatusText } from '../src/collab/upload-store.ts';
 import { describeAnswer, describeElement } from '../src/elements/describe.ts';
 import { cursorAskAboutWords, mentionsName, NOT_SENT_TO_AGENT } from '../src/lib/cursor-ask.ts';

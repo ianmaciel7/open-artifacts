@@ -29,7 +29,7 @@ import {
   type RecoloredColor,
   type RecoloredRecord,
   type ScenePalettes,
-} from '@openartifactsai/motion-core';
+} from '@openhandoff/motion-core';
 
 const PAGE_RECORDS: ReadonlySet<string> = new Set(PAGE_ONLY_RECORDS);
 

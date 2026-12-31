@@ -1,6 +1,6 @@
 /** The card a source detail shows for a query that reads a Sheet: the tab, the cells and the way to open it. */
 
-import { parseHttpsLink, readSheetCall, type Dataset } from '@openartifactsai/data-core';
+import { parseHttpsLink, readSheetCall, type Dataset } from '@openhandoff/data-core';
 import { uiFormat, uiText } from '../i18n/locale.ts';
 
 export const OPEN_SHEET_LABEL = uiText('Open sheet');

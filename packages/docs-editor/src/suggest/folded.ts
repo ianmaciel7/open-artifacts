@@ -2,7 +2,7 @@
  * Suggestions a folded heading hides: their words can't be seen, so their cards gather at the heading, and looking at
  * one unfolds what hides it.
  */
-import { uiFormat, uiText } from '@openartifactsai/ui/language';
+import { uiFormat, uiText } from '@openhandoff/ui/language';
 import type { Node as PMNode } from 'prosemirror-model';
 import type { EditorState } from 'prosemirror-state';
 import type { EditorView } from 'prosemirror-view';

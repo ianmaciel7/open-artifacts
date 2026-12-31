@@ -7,7 +7,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { readMcpTypes } from '@openartifactsai/host/node';
+import { readMcpTypes } from '@openhandoff/host/node';
 import { TYPES, isTypeName } from '../../type-server/src/types.ts';
 import { CLOUDFLARE_LINK_LIMITS, CLOUDFLARE_MCP_WAIT_CAP_MS, cappedRequest, mcpTypesOf } from '../src/agents.ts';
 import type { TypeEntry } from '../src/site.ts';
@@ -78,7 +78,7 @@ test('the MCP type list from the build table is what the Node host reads from ar
     const nodeWithPages = readMcpTypes(typesDir, { pages: true });
     const workerWithPages = mcpTypesOf(buildTable(), {
       types: [{ id: 'page', label: 'artifact-types/page', fingerprint: '0'.repeat(16), manifest: pageManifest, skill: pageSkill, references: pageRefs, indexHtml: null, files: {}, page: true }],
-      client: { base: '/_open-artifacts/frame/0/', files: [] },
+      client: { base: '/_open-handoff/frame/0/', files: [] },
     });
     assert.deepEqual(workerWithPages.references!('page'), nodeWithPages.references!('page'));
     assert.ok(workerWithPages.references!('page').includes('reference/from-a-page.md'));

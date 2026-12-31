@@ -1,7 +1,7 @@
 /** Shows what {@link remoteEditNotice} says about a change from elsewhere on the item in use. */
 
-import type { BoardElement, ElementId } from '@openartifactsai/whiteboard-core';
-import { toast } from '@openartifactsai/ui';
+import type { BoardElement, ElementId } from '@openhandoff/whiteboard-core';
+import { toast } from '@openhandoff/ui';
 import { focusBoardHome } from '../elements/embed-control.ts';
 import { OVERWRITE_WARNING_MS, remoteEditNotice, type RemoteEditPlace } from '../lib/remote-edits.ts';
 import type { TextEditTarget } from '../state/selection.ts';

@@ -1,7 +1,7 @@
 /**
  * The local type server: serves the Design and Design System editors for open
- * artifacts, the page API they call (`@openartifactsai/runtime/http-api`), and
- * the Open Artifacts handshake routes (`/__open-artifacts/*`) a daemon uses.
+ * artifacts, the page API they call (`@openhandoff/runtime/http-api`), and
+ * the Open Handoff handshake routes (`/__open-handoff/*`) a daemon uses.
  *
  * URL layout (one server can host both types):
  *
@@ -11,10 +11,10 @@
  *     /<type>/<token>/project/<path>   its raw files (HTML is sandboxed)
  *     /<type>/<token>/…/support.js     the artboard runtime
  *     /_blob/<id>                      uploads of any open artifact
- *     /__open-artifacts/health|open|rename|close|list     daemon routes (Bearer OPEN_ARTIFACTS_SECRET)
- *     /__open-artifacts/actions[/check|upload]     the agent's `call` operations
- *     /__open-artifacts/share           LAN sharing: GET ?id= the state, POST a change (`sharing.ts`)
- *     /__open-artifacts/archive         GET|HEAD ?id=: the artifact's folder as a .zip (`archive.ts`)
+ *     /__open-handoff/health|open|rename|close|list     daemon routes (Bearer OPEN_HANDOFF_SECRET)
+ *     /__open-handoff/actions[/check|upload]     the agent's `call` operations
+ *     /__open-handoff/share           LAN sharing: GET ?id= the state, POST a change (`sharing.ts`)
+ *     /__open-handoff/archive         GET|HEAD ?id=: the artifact's folder as a .zip (`archive.ts`)
  *     /s/<token>                       a share link: a guest joins in its role
  *
  * The random token in the page URL is the capability: only someone who was
@@ -30,13 +30,13 @@
  * artifact it is (opened on demand) and who holds it, and nothing is decided
  * by the peer address. Page addresses are the host's (`pageBase`,
  * `shellUrl`), and what acts on this computer (downloads, connectors, LAN
- * sharing, server paths, Chrome) is off. `/__open-artifacts/*` stays on the
+ * sharing, server paths, Chrome) is off. `/__open-handoff/*` stays on the
  * loopback listener `listen()` opens, behind the Bearer secret.
  */
 
-import { ARTIFACT_ID, ARTIFACT_INFO_MAX_LINKS, ARTIFACT_PICTURE_MAX_SCALE, ARTIFACT_PICTURE_MAX_SIDE, ARTIFACT_SEARCH_MAX_QUERY, DATA_REFRESH_ACTION, mayFindArtifacts, mediaMetadata, OpenArtifactsError, PAGE_NAME, PREVIEW_ACTION, SHELL_PARAMS, shellComputer, restrictedEditorCsp, shellPath, steadily, withCardPageReady, type ArtifactMatches, type ShellBoot, type TypeApiArtifact, type TypeApiArtifactInfo } from '@openartifactsai/protocol';
-import { loopbackHostPort } from '@openartifactsai/protocol/local-names';
-import { MAX_TITLE_CHARS as MAX_FILM_TITLE } from '@openartifactsai/motion-core';
+import { ARTIFACT_ID, ARTIFACT_INFO_MAX_LINKS, ARTIFACT_PICTURE_MAX_SCALE, ARTIFACT_PICTURE_MAX_SIDE, ARTIFACT_SEARCH_MAX_QUERY, DATA_REFRESH_ACTION, mayFindArtifacts, mediaMetadata, OpenHandoffError, PAGE_NAME, PREVIEW_ACTION, SHELL_PARAMS, shellComputer, restrictedEditorCsp, shellPath, steadily, withCardPageReady, type ArtifactMatches, type ShellBoot, type TypeApiArtifact, type TypeApiArtifactInfo } from '@openhandoff/protocol';
+import { loopbackHostPort } from '@openhandoff/protocol/local-names';
+import { MAX_TITLE_CHARS as MAX_FILM_TITLE } from '@openhandoff/motion-core';
 import { dataPeerState, refreshDataSnapshot } from './data.ts';
 import { groupUploadRecord, prepareSystemUpload, systemUploadLimit } from './design-system-upload.ts';
 import { keepMotionPicture, MotionPictures } from './motion-pictures.ts';
@@ -51,8 +51,8 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import type { Duplex } from 'node:stream';
 import { homedir, tmpdir } from 'node:os';
 import { basename, dirname, isAbsolute, join, normalize, relative, resolve, sep } from 'node:path';
-import { readWhole, WorkspaceDirectory, type WorkspaceDirectoryIdentity } from '@openartifactsai/protocol/workspace-files';
-import { ARTIFACT_PICTURE_TIMEOUT_MS, DB_LIMITS, ROOM_MESSAGE_MAX_BYTES, canEdit, type AgentStatus, type FileListing, type HistoryAuthor, type Peer, type SystemCopyStatus, type Viewer } from '@openartifactsai/runtime/capabilities';
+import { readWhole, WorkspaceDirectory, type WorkspaceDirectoryIdentity } from '@openhandoff/protocol/workspace-files';
+import { ARTIFACT_PICTURE_TIMEOUT_MS, DB_LIMITS, ROOM_MESSAGE_MAX_BYTES, canEdit, type AgentStatus, type FileListing, type HistoryAuthor, type Peer, type SystemCopyStatus, type Viewer } from '@openhandoff/runtime/capabilities';
 import {
   API,
   BLOB_PREFIX,
@@ -77,14 +77,14 @@ import {
   type DataSharedRequest,
   type DataSharedResponse,
   type DataSharesResponse,
-} from '@openartifactsai/runtime/http-api';
+} from '@openhandoff/runtime/http-api';
 import { agentPaths, agentStatus, askedAt, ASKING_MAX_MS, clearAsking, drainFolderInbox, forgetPresence, markAsking, normalizeRequest, readEdits, sameSession, sendToAgent, settleTaken } from './agent.ts';
 import { runCheck } from './project-check.ts';
-import type { ActionRequest, TypeServerHealth, OpenResult as OpenArtifactsOpenResult, SelectionSnapshot, StoreApplyRequest, StoreApplyResult, WakeSender } from '@openartifactsai/protocol';
-import type { TypeApi, TypeApiLike } from '@openartifactsai/server-sdk';
-import { docSha256 } from '@openartifactsai/server-sdk/db';
-import { agentView } from '@openartifactsai/server-sdk/comments';
-import { acceptWebSocket } from '@openartifactsai/server-sdk/ws';
+import type { ActionRequest, TypeServerHealth, OpenResult as OpenHandoffOpenResult, SelectionSnapshot, StoreApplyRequest, StoreApplyResult, WakeSender } from '@openhandoff/protocol';
+import type { TypeApi, TypeApiLike } from '@openhandoff/server-sdk';
+import { docSha256 } from '@openhandoff/server-sdk/db';
+import { agentView } from '@openhandoff/server-sdk/comments';
+import { acceptWebSocket } from '@openhandoff/server-sdk/ws';
 import { reportTouch } from './daemon.ts';
 import { downloadName, saveDownload } from './downloads.ts';
 import { HttpError, IMMUTABLE, NO_PAGE_CSP, asInertFile, isFramedNavigation, isHashedName, isLocalHost, mimeOf, readBody, readJson, send, sendBytes, sendError, sendFrameDenied, sendJson, sendUpload } from './http.ts';
@@ -102,18 +102,18 @@ import { previewData } from './preview-data.ts';
 import { placeAt, previewPlaces } from './preview-pages.ts';
 import { deckSlide, previewSlide } from './preview-slides.ts';
 import { LanSharing, assertRoleMay, withShim, type ShareChange, type ShareViewFull } from './sharing.ts';
-import { indexedUploads, normalizeSystemIndex } from '@openartifactsai/design-system-core';
+import { indexedUploads, normalizeSystemIndex } from '@openhandoff/design-system-core';
 import { sendArchive } from './archive.ts';
 import { ConnectorsHost } from './connectors.ts';
-import { DaemonConnectors, daemonMcpApiOf, type ConnectorsLike } from '@openartifactsai/server-sdk/connectors/daemon';
+import { DaemonConnectors, daemonMcpApiOf, type ConnectorsLike } from '@openhandoff/server-sdk/connectors/daemon';
 import { ConnectorShares, ShareRefusal } from './connector-shares.ts';
 import { McpError } from './mcp-client.ts';
-import { SHEET_API, SHEET_WALKTHROUGH_EVENT, type SheetReadRequest, type SheetSendRequest, type SheetWalkthrough, type WidgetRequest } from '@openartifactsai/runtime/sheet-api';
-import { SheetRefusalError } from '@openartifactsai/sheets-core';
+import { SHEET_API, SHEET_WALKTHROUGH_EVENT, type SheetReadRequest, type SheetSendRequest, type SheetWalkthrough, type WidgetRequest } from '@openhandoff/runtime/sheet-api';
+import { SheetRefusalError } from '@openhandoff/sheets-core';
 import { SheetStore, readMeta, type Viewer as SheetViewer } from './sheets/store.ts';
 import { upgradeFilm } from './upgrade-cli.ts';
 import { SHEET_ACTIONS, SheetsCommandError, assertSheetFor, isSheetsCommand, runSheetCall, type SheetCall, type SheetCallHost } from './sheets/cli.ts';
-import { DOC_API, type DocCallRequest, type DocHistoryRequest, type DocReadRequest, type DocRestoreRequest, type DocSessionRequest, type DocVersionRequest } from '@openartifactsai/runtime/doc-api';
+import { DOC_API, type DocCallRequest, type DocHistoryRequest, type DocReadRequest, type DocRestoreRequest, type DocSessionRequest, type DocVersionRequest } from '@openhandoff/runtime/doc-api';
 import { DocHost, DocRequestError } from './docs/host.ts';
 import { assertRoomForGuest, uploadHeaders, uploadTypeOf } from './docs/uploads.ts';
 import { CaptionsError, type ReadCaptionsArgs, readCaptions } from './captions.ts';
@@ -125,7 +125,7 @@ import { SAMPLE_ROUTES, handleSample, sampleApiOf } from './sample.ts';
 import { MEDIA_ROUTES, handleMedia, mediaApiOf } from './media.ts';
 import { SITE_MEDIA_ROUTES, handleSiteMedia } from './site-media.ts';
 
-/** Version reported by `/__open-artifacts/health`. */
+/** Version reported by `/__open-handoff/health`. */
 export const SERVER_VERSION = '0.1.0';
 
 /** How long the agent counts as busy after it changed a file, ms. */
@@ -187,7 +187,7 @@ function mcpHttpError(error: unknown): HttpError {
   return new HttpError(502, 'upstream_error', error instanceof Error ? error.message : String(error));
 }
 
-/** The operations the agent can `call` (`GET /__open-artifacts/actions`). */
+/** The operations the agent can `call` (`GET /__open-handoff/actions`). */
 /** How long one live query of a snapshot refresh may take, ms. */
 const DATA_REFRESH_CALL_MS = 120_000;
 
@@ -282,7 +282,7 @@ export interface TypeAction {
 
 /**
  * The operations the agent can `call` on an artifact of one type: the server's own ({@link SERVER_ACTIONS}, every
- * type), then a Sheet's workbook calls or a doc's calls. `GET /__open-artifacts/actions` lists the same, merged over the
+ * type), then a Sheet's workbook calls or a doc's calls. `GET /__open-handoff/actions` lists the same, merged over the
  * types a server hosts; this is the list per type, for a caller that must know whose action is whose.
  */
 export function actionsOfType(type: TypeName): readonly TypeAction[] {
@@ -321,7 +321,7 @@ const NO_CONTEXT_NOTE = 'No view context yet: the page has not been opened, or n
 /** A design system as a cloud host serves it to a design or deck that installed a copy ({@link TypeServerHosting.systemSource}). */
 export interface HostedSystemSource {
   title: string;
-  /** Its address (`open-artifacts://artifact/<id>`). */
+  /** Its address (`open-handoff://artifact/<id>`). */
   url: string;
   /** Its page in the app Shell, for the viewer to open. */
   open: string;
@@ -372,7 +372,7 @@ export interface TypeServerHosting {
   ownerName(id: string): string;
   /**
    * The design system a record installed in artifact `id` names (`source`: the record's `artifact`, an address
-   * `open-artifacts://artifact/<id>`), when `viewer` may open it (the artifact's owner, for its agent's `check`): its
+   * `open-handoff://artifact/<id>`), when `viewer` may open it (the artifact's owner, for its agent's `check`): its
    * title, its Shell address, and its files. `null`: no such design system here, or not theirs to open. Without it a
    * hosted design or deck shows no copy status.
    */
@@ -468,7 +468,7 @@ export interface TypeServerOptions {
   assetsDir: string;
   /** Types this server hosts (default: all). */
   types?: TypeName[];
-  /** Bearer secret of `/__open-artifacts/*`. */
+  /** Bearer secret of `/__open-handoff/*`. */
   secret: string;
   /** Type API client, when started by a daemon (or what an embedding host answers in its place). */
   daemon?: TypeApiLike | null;
@@ -496,7 +496,7 @@ export interface TypeServerOptions {
   systemSettleMs?: number;
 }
 
-/** What `/__open-artifacts/open` (or the CLI) passes to open an artifact. */
+/** What `/__open-handoff/open` (or the CLI) passes to open an artifact. */
 export interface OpenRequest {
   /** Artifact id; derived from the folder when omitted. */
   id?: string;
@@ -508,7 +508,7 @@ export interface OpenRequest {
   title?: string;
   /** The HTTPS editor is reached only through the authenticated daemon proxy. */
   ownerOrigins?: { editor: string };
-  /** Origin of an Open Artifacts Shell framing the page. */
+  /** Origin of an Open Handoff Shell framing the page. */
   shell?: string;
   /** The Shell's own address for this artifact, on the `shell` origin (`/a/<id>` of the daemon). */
   viewer?: string;
@@ -549,7 +549,7 @@ const BOARD_TYPES: ReadonlySet<TypeName> = new Set(['design', 'design-system']);
  * The files a design system's previews load from outside: React's, for a bundle that expects it as a global
  * (`libraryUrl` of the editor's `PreviewFrame.tsx`).
  */
-async function previewScripts(artifact: OpenArtifacts): Promise<string[]> {
+async function previewScripts(artifact: OpenHandoff): Promise<string[]> {
   try {
     const { libraries } = normalizeSystemIndex(JSON.parse((await artifact.store.read('project/design-system.json')).bytes.toString()));
     return libraries
@@ -561,7 +561,7 @@ async function previewScripts(artifact: OpenArtifacts): Promise<string[]> {
 }
 
 /** Where an editor's built files are served for every artifact: no token, so a browser keeps them. */
-const editorAssetsPath = (type: TypeName): string => `/_open-artifacts/editors/${type}/assets/`;
+const editorAssetsPath = (type: TypeName): string => `/_open-handoff/editors/${type}/assets/`;
 
 /** The editor page with its built files (`./assets/…`) at {@link editorAssetsPath}. */
 const withStableAssets = (html: string, type: TypeName): string => html.replace(/(\s(?:src|href)=["'])\.\/assets\//g, (_, attribute: string) => attribute + editorAssetsPath(type));
@@ -579,7 +579,7 @@ const assetHeaders = (file: string): Record<string, string> => (isHashedName(fil
 const LOOPBACK_ORIGIN = /^http:\/\/(?:127\.0\.0\.1|localhost|\[::1\])(?::[1-9][0-9]{0,4})?$/;
 
 /**
- * The daemon's Shell of a page address whose artifact is no longer open here: `<open_artifacts_shell>/a/<id>`, when the
+ * The daemon's Shell of a page address whose artifact is no longer open here: `<open_handoff_shell>/a/<id>`, when the
  * Shell is a loopback origin (never anywhere else, so this is no open redirect) and the id an artifact id; else `null`.
  */
 function reopenAddress(url: URL): string | null {
@@ -645,7 +645,7 @@ function noServiceWorker(req: IncomingMessage): void {
   if (req.headers['service-worker'] !== undefined) throw new HttpError(403, 'not_granted', 'A template somebody else wrote does not register a service worker.');
 }
 
-/** A page whose event stream closed (`OpenArtifacts.away`). */
+/** A page whose event stream closed (`OpenHandoff.away`). */
 interface AwayPage {
   at: number;
   /** Whose page it is: only they speak for it, and only they have it back. */
@@ -658,7 +658,7 @@ interface AwayPage {
 const AWAY_KEPT_MS = 10 * 60_000;
 
 /** One open artifact. */
-class OpenArtifacts {
+class OpenHandoff {
   motionPreviews?: MotionPreviews;
   motionPictures?: MotionPictures;
   readonly store: ArtifactStore;
@@ -672,8 +672,8 @@ class OpenArtifacts {
    */
   readonly away = new Map<string, AwayPage>();
   /**
-   * Origins of Open Artifacts Shells that framed the page (named by the
-   * daemon in `/__open-artifacts/open`). The Shell brokers the page's capability calls
+   * Origins of Open Handoff Shells that framed the page (named by the
+   * daemon in `/__open-handoff/open`). The Shell brokers the page's capability calls
    * (`cap_*` messages), so it may call `_api/*` and open the event stream
    * from its own origin. Each maps to the Shell's own address for this
    * artifact (`viewer` of the open), where a visit to the framed page as a
@@ -794,12 +794,12 @@ export interface TypeServer {
   stop(): Promise<void>;
   /** Base URL once listening. */
   readonly url: string;
-  /** Answers a request from an embedder's own listener (`/__open-artifacts/*` is not served there). */
+  /** Answers a request from an embedder's own listener (`/__open-handoff/*` is not served there). */
   handle(req: IncomingMessage, res: ServerResponse): void;
   /** Answers a WebSocket upgrade from an embedder's own listener. */
   upgrade(req: IncomingMessage, socket: Duplex, head: Buffer): void;
   /**
-   * Answers `/__open-artifacts/*` for a trusted embedder that calls it in process: no listener, loopback address or
+   * Answers `/__open-handoff/*` for a trusted embedder that calls it in process: no listener, loopback address or
    * Bearer secret is asked for (the call itself is the trust). Anything else answers 404. Works without `listen()`.
    */
   internal(req: IncomingMessage, res: ServerResponse): void;
@@ -952,13 +952,13 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
   /** Whether installed systems can be synced automatically here (`auto-sync.ts`): the server must know who it does so for. */
   const mayAutoSync = !hosting || (!!hosting.personOf && !!hosting.systemSourceFor);
   /** Whether the artifact is published to a site, which then does the automatic syncing: two sides doing it would write the same files twice. */
-  const publishedElsewhere = async (artifact: OpenArtifacts, record: SystemRecord | undefined): Promise<boolean> => {
+  const publishedElsewhere = async (artifact: OpenHandoff, record: SystemRecord | undefined): Promise<boolean> => {
     const api = hosting || !record ? null : systemSourceApiOf(daemon);
     const known = api ? await api.systemSource(artifact.id, record!.artifact).catch(() => null) : null;
     return known?.found === true && known.published === true;
   };
   /** The system of an automatic sync, for who turned it on, by their access now. Throws when that could not be read. */
-  const autoSyncSource = async (artifact: OpenArtifacts, record: SystemRecord, by: AutoSyncPerson): Promise<AutoSyncSource> => {
+  const autoSyncSource = async (artifact: OpenHandoff, record: SystemRecord, by: AutoSyncPerson): Promise<AutoSyncSource> => {
     if (hosting) {
       const found = (await hosting.systemSourceFor?.(artifact.id, by, record.artifact)) ?? null;
       return found ? { found: { label: found.url, url: found.url, files: found.files } } : { pause: 'access' };
@@ -971,7 +971,7 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
     return found && !('reason' in found) ? { found } : { pause: 'access' };
   };
   /** Asked again by a sync once it has read the system (`runAutoSync`): whether `by` may still copy it into the artifact. */
-  const autoSyncStillAllowed = (artifact: OpenArtifacts, record: SystemRecord, by: AutoSyncPerson) => async (): Promise<boolean> => !('pause' in (await autoSyncSource(artifact, record, by)));
+  const autoSyncStillAllowed = (artifact: OpenHandoff, record: SystemRecord, by: AutoSyncPerson) => async (): Promise<boolean> => !('pause' in (await autoSyncSource(artifact, record, by)));
   /**
    * The agent status as one viewer gets it: one who may not ask gets it as unavailable. The owner session's name, model
    * and effort (`session`) go only to the owner's pages on this computer, never to a guest or from a hosted server.
@@ -1009,7 +1009,7 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
   const ownerOf = (id?: string): Viewer => (hosting && id ? { id: viewer.id, name: hosting.ownerName(id), role: 'owner' } : viewer);
   /** What a hosted server does not do (it would act on the host's own computer). */
   const unsupported = (what: string): HttpError => new HttpError(400, 'unsupported', `${what} is not available on a hosted server.`);
-  const byToken = new Map<string, OpenArtifacts>();
+  const byToken = new Map<string, OpenHandoff>();
   /** The names of pages closed here: an artifact opened again gets a new one, so a page from before says it ended. */
   const closedNames = new Set<string>();
   /** Tokens of pages loaded for a snapshot: they read, and what they write is dropped. */
@@ -1021,14 +1021,14 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
   const snapshotUntil = new WeakMap<Viewer, number>();
   /** Hosted: the holders whose page token ended ({@link TypeServerHosting.resolve}'s `ended`), one object per request. */
   const endedPages = new WeakSet<Viewer>();
-  const byId = new Map<string, OpenArtifacts>();
+  const byId = new Map<string, OpenHandoff>();
   /**
    * Copies of artifacts as a version left them, for snapshot pages (`snapshot {at}`), by `frozen.key`. Never in `byId`:
    * a copy is never the artifact (its id is the artifact's, for the host's sake), and opening one leaves the live one be.
    */
-  const frozen = new Map<string, OpenArtifacts>();
+  const frozen = new Map<string, OpenHandoff>();
   /** Whether `artifact` is still open here: the live one in `byId`, a copy among {@link frozen}. */
-  const isOpen = (artifact: OpenArtifacts): boolean => (artifact.frozen ? frozen.get(artifact.frozen.key) === artifact : byId.get(artifact.id) === artifact);
+  const isOpen = (artifact: OpenHandoff): boolean => (artifact.frozen ? frozen.get(artifact.frozen.key) === artifact : byId.get(artifact.id) === artifact);
   let baseUrl = '';
   let lastActivity = Date.now();
   let ownConnectors: ConnectorsHost | null = null;
@@ -1050,7 +1050,7 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
   /* Events                                                                 */
   /* ---------------------------------------------------------------------- */
 
-  const emit = <N extends ServerEventName>(artifact: OpenArtifacts, name: N, payload: ServerEvents[N], except?: string): void => {
+  const emit = <N extends ServerEventName>(artifact: OpenHandoff, name: N, payload: ServerEvents[N], except?: string): void => {
     for (const [id, client] of artifact.clients) {
       if (id !== except) client.send(name, name === 'agent' ? agentFor(artifact.id, client.viewer, payload as AgentStatus) : payload);
     }
@@ -1066,18 +1066,18 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
     ...(options.isLocal ? { isLocal: options.isLocal } : {}),
   });
 
-  const tellOutsiders = (artifact: OpenArtifacts): void => {
+  const tellOutsiders = (artifact: OpenHandoff): void => {
     const outsiders = sharing.outsiders(artifact.id);
     for (const client of artifact.clients.values()) if (client.viewer.role === 'owner') client.send('outsiders', outsiders);
   };
-  const changeSharing = async (artifact: OpenArtifacts, change: ShareChange): Promise<ShareViewFull> => {
+  const changeSharing = async (artifact: OpenHandoff, change: ShareChange): Promise<ShareViewFull> => {
     try {
       return await sharing.change(artifact.id, change);
     } finally {
       tellOutsiders(artifact);
     }
   };
-  const noteGuestWrite = (artifact: OpenArtifacts, who: Viewer): void => {
+  const noteGuestWrite = (artifact: OpenHandoff, who: Viewer): void => {
     if (hosting || who.role === 'owner') return;
     try {
       if (sharing.guestWrote(artifact.id)) tellOutsiders(artifact);
@@ -1087,7 +1087,7 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
   };
 
   const isAnonymousViewer = (who: Pick<Viewer, 'id' | 'kind'>): boolean => who.kind === 'anonymous' || who.id === 'anonymous';
-  const peerList = (artifact: OpenArtifacts): Peer[] => [...artifact.peers.values()];
+  const peerList = (artifact: OpenHandoff): Peer[] => [...artifact.peers.values()];
   /** `<artifact id>\0<client>` → the viewer whose page set that peer: no one else speaks for it. */
   const peerViewers = new Map<string, string>();
   /**
@@ -1096,20 +1096,20 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
    * otherwise close that page's stream (and its doc session and presence) every time. Anonymous visitors all share
    * one viewer id, but publish no presence, so their client ids are not shown to anyone.
    */
-  const mayHoldClient = (artifact: OpenArtifacts, client: string, viewer: Pick<Viewer, 'id'>): boolean => {
+  const mayHoldClient = (artifact: OpenHandoff, client: string, viewer: Pick<Viewer, 'id'>): boolean => {
     const holder = artifact.clients.get(client)?.viewer.id;
     return holder === undefined || holder === viewer.id;
   };
 
   /** A read started before a rename cannot put the previous name back into the live session. */
-  const refreshIndexTitle = async (artifact: OpenArtifacts): Promise<void> => {
+  const refreshIndexTitle = async (artifact: OpenHandoff): Promise<void> => {
     const before = artifact.title;
     const title = await indexTitle(artifact.root, artifact.type, artifact.store);
     if (title && artifact.title === before) artifact.title = title;
   };
 
   /** The document store and comments of a db-backed artifact, wired to its pages and the agent. */
-  const makeDbHost = (artifact: OpenArtifacts): DbHost => {
+  const makeDbHost = (artifact: OpenHandoff): DbHost => {
     if (artifact.type === 'motion') artifact.motionPreviews = new MotionPreviews(artifact.store);
     const host = new DbHost({
       root: artifact.root,
@@ -1174,7 +1174,7 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
   const sheetViewer = (who: Viewer): SheetViewer => ({ id: who.id, name: who.name, canEdit: canEdit(who.role), isOwner: who.role === 'owner' });
 
   /** A Sheet's workbook, its edits reported to the daemon and an import handed to the agent. */
-  const makeSheetStore = (artifact: OpenArtifacts): SheetStore =>
+  const makeSheetStore = (artifact: OpenHandoff): SheetStore =>
     new SheetStore({
       root: artifact.root,
       title: artifact.title,
@@ -1190,7 +1190,7 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
     });
 
   /** A Docs artifact's doc, its writes heard by every page and reported to the daemon. */
-  const makeDocHost = (artifact: OpenArtifacts): DocHost =>
+  const makeDocHost = (artifact: OpenHandoff): DocHost =>
     new DocHost({
       root: artifact.root,
       owner: { id: viewer.id, name: ownerOf(artifact.id).name },
@@ -1216,7 +1216,7 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
    * The version history of an artifact. A restore is written the way pages'
    * writes are (events for every page, the daemon told), then recorded.
    */
-  const makeHistoryHost = (artifact: OpenArtifacts): HistoryHost =>
+  const makeHistoryHost = (artifact: OpenHandoff): HistoryHost =>
     new HistoryHost({
       root: artifact.root,
       documents: TYPES[artifact.type].store === 'db',
@@ -1248,7 +1248,7 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
     });
 
   /** A page's stream closed: it is no longer among the peers, and what it still says does not put it back. */
-  const leave = (artifact: OpenArtifacts, id: string, viewer: Pick<Viewer, 'id'>): void => {
+  const leave = (artifact: OpenHandoff, id: string, viewer: Pick<Viewer, 'id'>): void => {
     const now = Date.now();
     for (const [other, { at }] of artifact.away) if (now - at > AWAY_KEPT_MS) artifact.away.delete(other);
     const peer = artifact.peers.get(id);
@@ -1257,7 +1257,7 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
   };
 
   /** A page's stream opened: one that was away is among the peers again, as it last said it was. */
-  const comeBack = (artifact: OpenArtifacts, id: string, viewer: Pick<Viewer, 'id' | 'name'>): void => {
+  const comeBack = (artifact: OpenHandoff, id: string, viewer: Pick<Viewer, 'id' | 'name'>): void => {
     const was = artifact.away.get(id);
     artifact.away.delete(id);
     if (!was?.peer || was.viewer !== viewer.id) return;
@@ -1270,7 +1270,7 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
    * page, starts watching the folder, and sends the agent status and the
    * peers. Returns what to call when the stream closes.
    */
-  const attachClient = async (artifact: OpenArtifacts, id: string, client: Client, resumed = false): Promise<() => void> => {
+  const attachClient = async (artifact: OpenHandoff, id: string, client: Client, resumed = false): Promise<() => void> => {
     // Closed (idle) while the connection was being let in: the page connects again and finds it reopened.
     if (!isOpen(artifact)) {
       client.end();
@@ -1336,7 +1336,7 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
   const requestsKey = (requests: AgentStatus['requests']): string => (requests ? requests.map((r) => `${r.kind}:${r.id}:${r.state}`).join('|') : '-');
 
   /** Recomputes the agent status and pushes it when it changed. */
-  const refreshStatus = async (artifact: OpenArtifacts): Promise<AgentStatus> => {
+  const refreshStatus = async (artifact: OpenHandoff): Promise<AgentStatus> => {
     const said = await agentStatus(artifact.root, daemon, Date.now() - artifact.externalAt < BUSY_MS, artifact.id, artifact.externalAt);
     const shows = artifact.shown.current();
     const status: AgentStatus = shows ? { ...said, shows } : said;
@@ -1365,7 +1365,7 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
   };
 
   /** Tells the keepers of the request record that the agent's work on the artifact stopped, then reads the status again. */
-  const agentWentQuiet = async (artifact: OpenArtifacts): Promise<void> => {
+  const agentWentQuiet = async (artifact: OpenHandoff): Promise<void> => {
     await settleTaken(artifact.root).catch(() => undefined);
     if (daemon?.quiet) {
       await daemon.quiet(artifact.id).catch(() => undefined);
@@ -1380,7 +1380,7 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
    * nearer of the two, while a page listens; nothing when neither is pending. The host's word changes (the owner
    * session starts or ends a turn) come by `agentChanged`.
    */
-  const scheduleStatusDeadline = async (artifact: OpenArtifacts, status: AgentStatus): Promise<void> => {
+  const scheduleStatusDeadline = async (artifact: OpenHandoff, status: AgentStatus): Promise<void> => {
     if (artifact.deadline) clearTimeout(artifact.deadline);
     artifact.deadline = null;
     if (artifact.clients.size === 0 || !isOpen(artifact)) return;
@@ -1405,7 +1405,7 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
    * Runs a sync of installed systems and tells of what it wrote as of a page's own save: in the history under `by`, to
    * the open pages, and to the daemon (the library, a linked computer, a site's plugins). Inside `artifact.run`.
    */
-  const tellSync = async (artifact: OpenArtifacts, by: HistoryAuthor, author: string, sync: () => Promise<SyncResult[] | null>): Promise<SyncResult[] | null> => {
+  const tellSync = async (artifact: OpenHandoff, by: HistoryAuthor, author: string, sync: () => Promise<SyncResult[] | null>): Promise<SyncResult[] | null> => {
     const index = `${PROJECT_DIR}/${SYSTEM_RECORD_INDEX[artifact.type]!}`;
     // The copy as it was is the first version, for someone to go back to.
     if (artifact.history?.history.empty) await artifact.history.catchUp();
@@ -1435,7 +1435,7 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
    * Syncs the installed systems someone turned automatic sync on for (`auto-sync.ts`), each unless it is paused.
    * `settling`: only what was due at the last look too, for a system that may still be changing.
    */
-  const syncAutomatically = (artifact: OpenArtifacts, settling = false): Promise<void> =>
+  const syncAutomatically = (artifact: OpenHandoff, settling = false): Promise<void> =>
     artifact.run(async () => {
       for (const { record, setting } of autoSynced(artifact.root, artifact.type)) {
         if (!isOpen(artifact) || artifact.readOnly || artifact.clients.size === 0) return;
@@ -1456,7 +1456,7 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
       }
     });
 
-  const stopFollowing = (artifact: OpenArtifacts): void => {
+  const stopFollowing = (artifact: OpenHandoff): void => {
     if (artifact.followTimer) clearTimeout(artifact.followTimer);
     artifact.followTimer = null;
     artifact.due.clear();
@@ -1466,7 +1466,7 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
    * Keeps up with the systems the artifact syncs automatically, while a page of it is open: a host says when one changed
    * (`systemChanged`); on this computer, where an agent may write a system with nobody telling, they are looked at.
    */
-  const followSystems = (artifact: OpenArtifacts): void => {
+  const followSystems = (artifact: OpenHandoff): void => {
     const systems = mayAutoSync && !artifact.frozen && !artifact.readOnly ? autoSynced(artifact.root, artifact.type).map(({ setting }) => setting.source) : [];
     const before = artifact.follows ?? new Set<string>();
     const changed = systems.length !== before.size || systems.some((id) => !before.has(id));
@@ -1478,7 +1478,7 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
   };
 
   /** Compares the folder with the last listing; pushes changes made outside the page. */
-  const rescan = (artifact: OpenArtifacts): Promise<void> =>
+  const rescan = (artifact: OpenHandoff): Promise<void> =>
     artifact.run(async () => {
       const next = await artifact.store.list();
       const changes: Record<string, string | null> = {};
@@ -1494,7 +1494,7 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
       await refreshStatus(artifact);
     });
 
-  const scheduleRescan = (artifact: OpenArtifacts): void => {
+  const scheduleRescan = (artifact: OpenHandoff): void => {
     if (artifact.rescanTimer) clearTimeout(artifact.rescanTimer);
     artifact.rescanTimer = setTimeout(() => {
       artifact.rescanTimer = null;
@@ -1503,7 +1503,7 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
   };
 
   /** Starts watching while at least one page is connected. */
-  const startWatching = async (artifact: OpenArtifacts): Promise<void> => {
+  const startWatching = async (artifact: OpenHandoff): Promise<void> => {
     if (daemon && !artifact.drained) {
       artifact.drained = true;
       void drainFolderInbox(artifact.root, artifact.id, daemon, (line) => log(`${artifact.id}: ${line}`))
@@ -1569,7 +1569,7 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
     void artifact.run(async () => artifact.history?.catchUp());
   };
 
-  const stopWatching = (artifact: OpenArtifacts): void => {
+  const stopWatching = (artifact: OpenHandoff): void => {
     artifact.watching = false;
     stopFollowing(artifact);
     artifact.doc?.stopNoticing();
@@ -1591,11 +1591,11 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
    * The page address of an artifact as its owner and the agent are given it. Hosted, the page needs a token the host
    * signs for each person, so it is the artifact's Shell (`hosting.shellUrl`) instead.
    */
-  const pageUrl = (artifact: OpenArtifacts, shell?: string): string => {
+  const pageUrl = (artifact: OpenHandoff, shell?: string): string => {
     if (hosting) return hosting.shellUrl(artifact.id);
     // Not listening (an embedder that only calls `internal`): an address on a placeholder base.
     const url = new URL(`${artifact.type}/${artifact.token}/`, baseUrl || 'http://localhost/');
-    if (shell) url.searchParams.set('open_artifacts_shell', shell);
+    if (shell) url.searchParams.set('open_handoff_shell', shell);
     return url.toString();
   };
 
@@ -1665,7 +1665,7 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
     if (!artifact) {
       // The name the daemon gave, the same after a restart; one that was closed is not taken up again: its pages are to load anew.
       const named = !hosting && typeof request.page === 'string' && PAGE_NAME.test(request.page) && !closedNames.has(request.page) && !byToken.has(request.page);
-      artifact = new OpenArtifacts(id, named ? request.page! : randomBytes(16).toString('hex'), type, root, title, workspace);
+      artifact = new OpenHandoff(id, named ? request.page! : randomBytes(16).toString('hex'), type, root, title, workspace);
       // A Sheet keeps its own versions: its edit log. A doc keeps its own versions, per tab.
       if (TYPES[type].store === 'workbook') artifact.sheet = makeSheetStore(artifact);
       else if (TYPES[type].store === 'doc') artifact.doc = makeDocHost(artifact);
@@ -1775,7 +1775,7 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
    * Asks the daemon what its record says of the artifact here: whether it is read-only (a page already open with a
    * writer's role reconnects), and whether it is restricted.
    */
-  const refreshRecord = async (artifact: OpenArtifacts): Promise<void> => {
+  const refreshRecord = async (artifact: OpenHandoff): Promise<void> => {
     const api = daemon as { artifact?: (id: string) => Promise<Pick<TypeApiArtifact, 'read_only' | 'restricted'>> } | null;
     if (!api?.artifact) return;
     const was = artifact.readOnly;
@@ -1796,13 +1796,13 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
   };
 
   /** Who a local request is: the owner over loopback or a guest by their cookie; a read-only artifact's are viewers. */
-  const localViewerOf = (artifact: OpenArtifacts, req: IncomingMessage): Viewer | null => {
+  const localViewerOf = (artifact: OpenHandoff, req: IncomingMessage): Viewer | null => {
     const holder = sharing.viewerOf(artifact, req, viewer);
     return holder && artifact.readOnly && holder.role !== 'viewer' ? { ...holder, role: 'viewer' } : holder;
   };
 
   /** Stops what an open artifact runs and ends its pages. */
-  const release = (artifact: OpenArtifacts): void => {
+  const release = (artifact: OpenHandoff): void => {
     stopIdle(artifact);
     stopWatching(artifact);
     artifact.motionPictures?.stop();
@@ -1826,10 +1826,10 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
   /** How long a copy for snapshot pages outlives the last token that asked for it, ms. */
   const FROZEN_GRACE_MS = 30_000;
   /** Copies being written, by key: those asking for the same one at once share it. */
-  const freezing = new Map<string, Promise<OpenArtifacts>>();
+  const freezing = new Map<string, Promise<OpenHandoff>>();
 
   /** Keeps a copy until `until` (ms) and {@link FROZEN_GRACE_MS} more, or longer when an earlier ask said so. */
-  const keepFrozen = (copy: OpenArtifacts, until: number): void => {
+  const keepFrozen = (copy: OpenHandoff, until: number): void => {
     const held = copy.frozen!;
     held.until = Math.max(held.until, until);
     if (held.timer) clearTimeout(held.timer);
@@ -1842,7 +1842,7 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
    * snapshot pages until `until` (ms). Hosted, the pages of one version share it (`shared`); the local `snapshot`
    * takes one of its own. Refused like {@link keptVersion}.
    */
-  const openFrozen = (id: string, root: string, title: string, type: TypeName, at: number, until: number, shared: boolean): Promise<OpenArtifacts> => {
+  const openFrozen = (id: string, root: string, title: string, type: TypeName, at: number, until: number, shared: boolean): Promise<OpenHandoff> => {
     const key = shared ? `${id}@${at}` : `${id}@${at}/${randomBytes(8).toString('hex')}`;
     const known = frozen.get(key);
     if (known) {
@@ -1855,14 +1855,14 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
         keptVersion(root, type, at);
         // A Worker's scratch memory starts empty: the temp folder itself may not be there yet.
         await mkdir(tmpdir(), { recursive: true });
-        const dir = await realpath(await mkdtemp(join(tmpdir(), 'open-artifacts-version-')));
+        const dir = await realpath(await mkdtemp(join(tmpdir(), 'open-handoff-version-')));
         try {
           await writeVersionCopy(root, type, at, dir);
         } catch (error) {
           await rm(dir, { recursive: true, force: true });
           throw error;
         }
-        const copy = new OpenArtifacts(id, randomBytes(16).toString('hex'), type, dir, title);
+        const copy = new OpenHandoff(id, randomBytes(16).toString('hex'), type, dir, title);
         copy.frozen = { key, at, liveRoot: root, until, timer: null };
         copy.restricted = byId.get(id)?.restricted ?? null;
         // Nothing of the copy goes anywhere: it records no history, and what waits in the folder is the artifact's.
@@ -1879,7 +1879,7 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
   };
 
   /** Closes a copy for snapshot pages; resolves once its folder is removed. */
-  const closeFrozen = (copy: OpenArtifacts): Promise<void> => {
+  const closeFrozen = (copy: OpenHandoff): Promise<void> => {
     const held = copy.frozen;
     if (!held || frozen.get(held.key) !== copy) return Promise.resolve();
     if (held.timer) clearTimeout(held.timer);
@@ -1892,16 +1892,16 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
   /* Hosted idle close                                                      */
   /* ---------------------------------------------------------------------- */
 
-  /** `/__open-artifacts/*` calls being answered: an action may act on any artifact, so none closes meanwhile. */
+  /** `/__open-handoff/*` calls being answered: an action may act on any artifact, so none closes meanwhile. */
   let internalInFlight = 0;
 
-  const stopIdle = (artifact: OpenArtifacts): void => {
+  const stopIdle = (artifact: OpenHandoff): void => {
     if (artifact.idleTimer) clearTimeout(artifact.idleTimer);
     artifact.idleTimer = null;
   };
 
   /** Starts the idle clock of an open artifact that has no page and no request (`hosting.idleCloseMs`). */
-  const considerIdle = (artifact: OpenArtifacts): void => {
+  const considerIdle = (artifact: OpenHandoff): void => {
     if (!idleCloseMs || !isOpen(artifact) || artifact.clients.size > 0 || artifact.inFlight > 0) return;
     stopIdle(artifact);
     artifact.idleTimer = setTimeout(() => {
@@ -1911,7 +1911,7 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
   };
 
   /** Closes an idle artifact once its queued writes and scans are done, unless someone came meanwhile. */
-  const closeIdle = async (artifact: OpenArtifacts): Promise<void> => {
+  const closeIdle = async (artifact: OpenHandoff): Promise<void> => {
     if (internalInFlight > 0) return considerIdle(artifact);
     await artifact.serial;
     if (!isOpen(artifact) || artifact.clients.size > 0 || artifact.inFlight > 0 || artifact.idleTimer) return;
@@ -1921,7 +1921,7 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
     hosting?.onIdleClose?.(artifact.id, byId.size);
   };
 
-  const requireAuthorized = (artifact: OpenArtifacts): void => {
+  const requireAuthorized = (artifact: OpenHandoff): void => {
     if (artifact.workspace) {
       try {
         if (artifact.workspace.resolve(artifact.root) !== artifact.root) throw new Error('Directory changed');
@@ -1932,7 +1932,7 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
   };
 
   /** Marks a request for `artifact` in flight until `res` is done; it is not closed for idleness meanwhile. */
-  const hold = (artifact: OpenArtifacts, res: ServerResponse): void => {
+  const hold = (artifact: OpenHandoff, res: ServerResponse): void => {
     requireAuthorized(artifact);
     if (!idleCloseMs) return;
     artifact.inFlight++;
@@ -1982,7 +1982,7 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
   /* ---------------------------------------------------------------------- */
 
   /** The request's Origin when it is a Shell that framed this artifact's page. */
-  const shellOriginOf = (artifact: OpenArtifacts, req: IncomingMessage): string | null => {
+  const shellOriginOf = (artifact: OpenHandoff, req: IncomingMessage): string | null => {
     const origin = req.headers.origin;
     if (!hosting && req.headers.host?.endsWith(':0')) return origin && origin === artifact.ownerProxy?.shell ? origin : null;
     return origin && artifact.shells.has(origin) ? origin : null;
@@ -1992,7 +1992,7 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
    * Writes must come from the page's own origin, from a Shell that framed it
    * (its broker), or carry no Origin, as CLI tools do.
    */
-  const assertSameOrigin = (artifact: OpenArtifacts, req: IncomingMessage): void => {
+  const assertSameOrigin = (artifact: OpenHandoff, req: IncomingMessage): void => {
     if (shellOriginOf(artifact, req)) return;
     const origin = req.headers.origin;
     let sameHost = true;
@@ -2008,7 +2008,7 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
   };
 
   /** The `sheet` capability's routes (SHEET_API). */
-  const handleSheet = async (artifact: OpenArtifacts, route: string, req: IncomingMessage, res: ServerResponse, url: URL, who: Viewer): Promise<void> => {
+  const handleSheet = async (artifact: OpenHandoff, route: string, req: IncomingMessage, res: ServerResponse, url: URL, who: Viewer): Promise<void> => {
     const sheet = artifact.sheet;
     if (!sheet) throw new HttpError(404, 'not_found', 'This artifact is not a Sheet.');
     if (req.method !== 'POST') throw new HttpError(405, 'invalid', 'POST only.');
@@ -2041,7 +2041,7 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
   };
 
   /** The `doc` capability's routes (DOC_API). */
-  const handleDoc = async (artifact: OpenArtifacts, route: string, req: IncomingMessage, res: ServerResponse, url: URL, who: Viewer): Promise<void> => {
+  const handleDoc = async (artifact: OpenHandoff, route: string, req: IncomingMessage, res: ServerResponse, url: URL, who: Viewer): Promise<void> => {
     const doc = artifact.doc;
     if (!doc) throw new HttpError(404, 'not_found', 'This artifact is not a doc.');
     try {
@@ -2069,7 +2069,7 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
         const bytes = await readBody(req, MAX_UPLOAD);
         // A host that cannot read PDFs says so, and how to get the PDF in all the same.
         if (hosting?.pdfImport === false && isPdfImport(url.searchParams.get('name') ?? '', bytes)) {
-          throw new HttpError(400, 'unsupported', 'Importing a PDF is not available on this host. Import it into a doc in Open Artifacts on your own computer, then publish that doc here.');
+          throw new HttpError(400, 'unsupported', 'Importing a PDF is not available on this host. Import it into a doc in Open Handoff on your own computer, then publish that doc here.');
         }
         const answer = await artifact.run(async () => importDocFile(doc, url.searchParams, bytes));
         return sendJson(res, 200, answer);
@@ -2108,16 +2108,16 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
    * Whether `who`'s page may look up artifacts by title: on this computer the owner's, whose they all are; on a host
    * someone signed in who may change this one, never a snapshot of it.
    */
-  const maySearch = (artifact: OpenArtifacts, who: Viewer): boolean => {
+  const maySearch = (artifact: OpenHandoff, who: Viewer): boolean => {
     if (!mayFindArtifacts(artifact.type) || snapshotUntil.has(who)) return false;
     if (!hosting) return who.role === 'owner';
     return (who.role === 'owner' || who.role === 'editor') && who.kind !== 'guest' && who.kind !== 'anonymous';
   };
 
   /** Whether `who`'s page may have pictures of the artifacts it links to: a built-in editor's owner's, on this computer. */
-  const mayPicture = (artifact: OpenArtifacts, who: Viewer): boolean => !hosting && who.role === 'owner' && mayFindArtifacts(artifact.type);
+  const mayPicture = (artifact: OpenHandoff, who: Viewer): boolean => !hosting && who.role === 'owner' && mayFindArtifacts(artifact.type);
 
-  const handleApi = async (artifact: OpenArtifacts, route: string, req: IncomingMessage, res: ServerResponse, url: URL, who: Viewer = viewer): Promise<void> => {
+  const handleApi = async (artifact: OpenHandoff, route: string, req: IncomingMessage, res: ServerResponse, url: URL, who: Viewer = viewer): Promise<void> => {
     const method = req.method ?? 'GET';
     // The Shell's broker calls from the Shell's origin: let it read the answers.
     const shell = shellOriginOf(artifact, req);
@@ -2172,12 +2172,12 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
     }
     if (SAMPLE_ROUTES.has(route)) {
       const api = sampleApiOf(daemon);
-      if (!api) throw new HttpError(404, 'not_found', 'No model is served here: this server was not started by an Open Artifacts daemon.');
+      if (!api) throw new HttpError(404, 'not_found', 'No model is served here: this server was not started by an Open Handoff daemon.');
       return handleSample(api, artifact.id, route, req, res, url, log);
     }
     if (MEDIA_ROUTES.has(route)) {
       const api = mediaApiOf(daemon);
-      if (!api) throw new HttpError(404, 'not_found', 'No media is made here: this server was not started by an Open Artifacts daemon.');
+      if (!api) throw new HttpError(404, 'not_found', 'No media is made here: this server was not started by an Open Handoff daemon.');
       return handleMedia(api, artifact.id, route, req, res, url, log);
     }
     /** Who a change is by, for events and the daemon. */
@@ -2250,7 +2250,7 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
       }
       case API.artifactInfo: {
         const api = artifactInfoOf(daemon);
-        if (!api) throw new HttpError(404, 'not_found', 'No linked artifacts are looked up here: this server was not started by an Open Artifacts daemon.');
+        if (!api) throw new HttpError(404, 'not_found', 'No linked artifacts are looked up here: this server was not started by an Open Handoff daemon.');
         if (method !== 'POST') throw new HttpError(405, 'invalid', 'POST required.');
         const { links } = await readJson<{ links?: unknown }>(req, 1024 * 1024);
         if (!Array.isArray(links) || links.length > ARTIFACT_INFO_MAX_LINKS || !links.every((link) => typeof link === 'string' && link.length <= 4096)) {
@@ -2261,7 +2261,7 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
           answer = await api.artifactInfo(artifact.id, links);
         } catch (error) {
           // A daemon from before linked artifacts were looked up has no such route.
-          if (error instanceof OpenArtifactsError && error.code === 'not_found') throw new HttpError(404, 'not_found', 'This computer’s Open Artifacts does not look up linked artifacts.');
+          if (error instanceof OpenHandoffError && error.code === 'not_found') throw new HttpError(404, 'not_found', 'This computer’s Open Handoff does not look up linked artifacts.');
           throw error;
         }
         const body: ArtifactInfoResponse = { artifacts: answer.artifacts ?? {} };
@@ -2270,7 +2270,7 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
       case API.artifactSearch: {
         if (method !== 'POST') throw new HttpError(405, 'invalid', 'POST required.');
         const api = artifactSearchOf(daemon);
-        if (!hosting && !api) throw new HttpError(404, 'not_found', 'No artifacts are looked up here: this server was not started by an Open Artifacts daemon.');
+        if (!hosting && !api) throw new HttpError(404, 'not_found', 'No artifacts are looked up here: this server was not started by an Open Handoff daemon.');
         const { query, cursor } = await readJson<{ query?: unknown; cursor?: unknown }>(req, 4096);
         if (typeof query !== 'string' || query.length > ARTIFACT_SEARCH_MAX_QUERY || (cursor !== undefined && typeof cursor !== 'string')) {
           throw new HttpError(400, 'invalid', `query: up to ${ARTIFACT_SEARCH_MAX_QUERY} characters.`);
@@ -2282,7 +2282,7 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
       case API.artifactPicture: {
         if (method !== 'POST') throw new HttpError(405, 'invalid', 'POST required.');
         const api = artifactPictureOf(daemon);
-        if (!api) throw new HttpError(404, 'not_found', 'No pictures are taken here: this server was not started by an Open Artifacts daemon.');
+        if (!api) throw new HttpError(404, 'not_found', 'No pictures are taken here: this server was not started by an Open Handoff daemon.');
         const { link, width, height, scale, timeoutMs = ARTIFACT_PICTURE_TIMEOUT_MS } = await readJson<Partial<Record<keyof ArtifactPictureRequest, unknown>>>(req, 8192);
         const side = (value: unknown): value is number => typeof value === 'number' && value >= 1 && value <= ARTIFACT_PICTURE_MAX_SIDE;
         if (
@@ -2297,7 +2297,7 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
         try {
           return send(res, 200, await api.artifactPicture({ id: artifact.id, link, width, height, scale }, within), 'image/png');
         } catch (error) {
-          if (error instanceof OpenArtifactsError) throw new HttpError(error.status ?? 502, error.code, error.message);
+          if (error instanceof OpenHandoffError) throw new HttpError(error.status ?? 502, error.code, error.message);
           throw error;
         }
       }
@@ -2623,12 +2623,12 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
   /* ---------------------------------------------------------------------- */
 
   /** The doc or workbook in `root`, which `open` has open, for a sync's reserved actions; null when its type keeps neither. */
-  const storeTargetOf = (type: TypeName | null, root: string, open: OpenArtifacts | undefined): StoreTarget | null => {
+  const storeTargetOf = (type: TypeName | null, root: string, open: OpenHandoff | undefined): StoreTarget | null => {
     const store = type && hosted.has(type) ? TYPES[type].store : null;
     if (store !== 'doc' && store !== 'workbook') return null;
     return { store, root, doc: open?.doc ?? undefined, sheet: open?.sheet ?? undefined, workspace: open?.workspace, hosted: !!hosting, log };
   };
-  const storedTitle = (open: OpenArtifacts): string => open.sheet?.title ?? open.doc?.title ?? open.title;
+  const storedTitle = (open: OpenHandoff): string => open.sheet?.title ?? open.doc?.title ?? open.title;
 
   /** {@link ArtifactTurn.store} of artifact `id`. It may be opened between the two calls. */
   const storeInTurn = async (id: string, root: string): Promise<TurnStore | null> => {
@@ -2656,8 +2656,8 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
 
   /**
    * Reserved actions include local card previews and the ArtifactData and ArtifactComments tools.
-   * `open-artifacts.db.*` is answered by db-backed types,
-   * `open-artifacts.comments.*` by every type that keeps comments; the open artifact's
+   * `open-handoff.db.*` is answered by db-backed types,
+   * `open-handoff.comments.*` by every type that keeps comments; the open artifact's
    * host is used so its pages hear about the agent's writes.
    */
   const runReserved = async (name: string, body: Partial<ActionRequest>, res: ServerResponse): Promise<void> => {
@@ -2705,8 +2705,8 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
       }
     }
     if (!type || !hosted.has(type)) throw new HttpError(404, 'unknown_action', `No action ${name}: this type keeps no document store.`);
-    if (name.startsWith('open-artifacts.comments.') && !TYPES[type].comments) throw new HttpError(404, 'unknown_action', `No action ${name}: this type has no comments.`);
-    if (!name.startsWith('open-artifacts.comments.') && TYPES[type].store !== 'db') throw new HttpError(404, 'unknown_action', `No action ${name}: this type keeps no document store.`);
+    if (name.startsWith('open-handoff.comments.') && !TYPES[type].comments) throw new HttpError(404, 'unknown_action', `No action ${name}: this type has no comments.`);
+    if (!name.startsWith('open-handoff.comments.') && TYPES[type].store !== 'db') throw new HttpError(404, 'unknown_action', `No action ${name}: this type keeps no document store.`);
     const host = open?.db ?? new DbHost({ root, documents: TYPES[type].store === 'db', ...(TYPES[type].documentProblem ? { documentProblem: TYPES[type].documentProblem } : {}), ...(TYPES[type].writesProblem ? { writesProblem: TYPES[type].writesProblem } : {}), viewerName: ownerOf(open?.id ?? opened?.id).name, commentLock, localAgent: !hosting, emit: () => undefined, log });
     if (name === DATA_REFRESH_ACTION) return sendJson(res, 200, await refreshData(type, host, open, args));
     const run = () => host.runReserved(name, args);
@@ -2719,15 +2719,15 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
   };
 
   /**
-   * `open-artifacts.data.refresh` (the daemon's, never the agent's): a Data dashboard's live queries run through this
+   * `open-handoff.data.refresh` (the daemon's, never the agent's): a Data dashboard's live queries run through this
    * computer's connectors, their answers kept as the snapshot a published page shows (`refreshDataSnapshot`). Written
    * as the agent's db writes, so open pages hear them and Link pushes them. A hosted server has no connectors.
    */
-  const refreshData = async (type: TypeName, host: DbHost, open: OpenArtifacts | undefined, args: Record<string, unknown>): Promise<unknown> => {
+  const refreshData = async (type: TypeName, host: DbHost, open: OpenHandoff | undefined, args: Record<string, unknown>): Promise<unknown> => {
     if (hosting) throw unsupported('Refreshing live data');
     if (type !== 'data') throw new HttpError(404, 'unknown_action', `No action ${DATA_REFRESH_ACTION}: only a Data dashboard has live data.`);
     const write = async (writes: unknown[]): Promise<void> => {
-      const run = () => host.runReserved('open-artifacts.db.write', { writes });
+      const run = () => host.runReserved('open-handoff.db.write', { writes });
       try {
         await (open ? open.run(run) : run());
       } catch (error) {
@@ -2760,7 +2760,7 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
 
   /** Give the camera a temporary read-only page, revoking its token even if Chrome times out. */
   const withSnapshotPage = async <T>(
-    artifact: OpenArtifacts,
+    artifact: OpenHandoff,
     capture: (request: Pick<SnapshotRequest, 'url' | 'ready' | 'stay'>) => Promise<T>,
   ): Promise<T> => {
     const token = randomBytes(16).toString('hex');
@@ -2774,7 +2774,7 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
         ...(Array.isArray(sheets) && sheets.length > 0 && { ready: "document.querySelector('[role=gridcell]') !== null" }),
       });
     } catch (error) {
-      if (error instanceof OpenArtifactsError) throw new HttpError(error.status ?? 500, error.code, error.message);
+      if (error instanceof OpenHandoffError) throw new HttpError(error.status ?? 500, error.code, error.message);
       throw new HttpError(500, 'failed', `snapshot: ${error instanceof Error ? error.message : String(error)}`);
     } finally {
       byToken.delete(token);
@@ -2783,7 +2783,7 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
   };
 
   /** The local MCP App gets a picture in memory. The caller can select a page, never a URL or browser expression. */
-  const preview = async (artifact: OpenArtifacts, args: Record<string, unknown>): Promise<Record<string, unknown>> => {
+  const preview = async (artifact: OpenHandoff, args: Record<string, unknown>): Promise<Record<string, unknown>> => {
     const page = args.page === undefined ? 1 : args.page;
     if (typeof page !== 'number' || !Number.isSafeInteger(page) || page < 1)
       throw new HttpError(400, 'invalid_argument', 'Preview page must be a positive integer.');
@@ -2792,7 +2792,7 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
       const { image, read } = await withSnapshotPage(artifact, ({ url }) => snapshotPreview({
         url: `${url}#slide-~${id}`, width: 1152, height: 648, settleMs: 50,
         ready: "document.documentElement.hasAttribute('data-thumb-ready')",
-        area: "document.querySelector('[data-open-artifacts-thumbnail] > div')?.getBoundingClientRect().toJSON()",
+        area: "document.querySelector('[data-open-handoff-thumbnail] > div')?.getBoundingClientRect().toJSON()",
         read: 'document.documentElement.dataset.thumbPlace',
       }, true));
       if (read !== JSON.stringify({ slide: id })) throw new HttpError(500, 'failed', 'The requested slide did not render.');
@@ -2815,7 +2815,7 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
   };
 
   /** The `snapshot` action: the page in headless Chrome, under a read-only token, saved as a PNG in `_agent/snapshots/`. */
-  const snapshot = async (root: string, type: TypeName, opened: OpenArtifacts | undefined, args: Record<string, unknown>): Promise<Record<string, unknown>> => {
+  const snapshot = async (root: string, type: TypeName, opened: OpenHandoff | undefined, args: Record<string, unknown>): Promise<Record<string, unknown>> => {
     const size = (value: unknown, min: number, max: number, fallback: number): number => {
       if (value === undefined) return fallback;
       if (typeof value !== 'number' || !Number.isInteger(value) || value < min || value > max) {
@@ -2830,7 +2830,7 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
     const chrome = findChrome();
     if (!chrome) {
       throw new HttpError(400, 'unsupported', 'snapshot needs Chrome, Chromium or Edge on this computer, and none was found.', {
-        fix: "Install Google Chrome, or set OPEN_ARTIFACTS_CHROME to a Chromium-based browser's path. Until then, ask the person to look at the page.",
+        fix: "Install Google Chrome, or set OPEN_HANDOFF_CHROME to a Chromium-based browser's path. Until then, ask the person to look at the page.",
       });
     }
     const artifact = opened?.root === root ? opened : byId.get((await open({ root, type })).id);
@@ -2846,7 +2846,7 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
         const taken = await withSnapshotPage(shown, (target) => snapshotPageAndRead(chrome, {
           ...target, url: `${target.url}#slide-~${one.id}`, width, height, settleMs: 50,
           ready: "document.documentElement.hasAttribute('data-thumb-ready')",
-          area: "document.querySelector('[data-open-artifacts-thumbnail] > div')?.getBoundingClientRect().toJSON()",
+          area: "document.querySelector('[data-open-handoff-thumbnail] > div')?.getBoundingClientRect().toJSON()",
           read: 'document.documentElement.dataset.thumbPlace',
         }, true));
         if (taken.read !== JSON.stringify({ slide: one.id })) throw new HttpError(500, 'failed', 'snapshot: the slide did not draw.');
@@ -2869,7 +2869,7 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
   };
 
   /** The folder a Sheet's or a doc's call names, the artifact open on it here, and its type. */
-  const callTargetOf = async (body: Partial<ActionRequest>): Promise<{ root: string; open: OpenArtifacts | undefined; type: TypeName | null }> => {
+  const callTargetOf = async (body: Partial<ActionRequest>): Promise<{ root: string; open: OpenHandoff | undefined; type: TypeName | null }> => {
     const opened = typeof body.id === 'string' ? byId.get(body.id) : undefined;
     const root = typeof body.root === 'string' && isAbsolute(body.root) ? resolve(body.root) : opened?.root;
     if (!root) throw new HttpError(400, 'invalid_argument', 'root (an absolute path) is required.');
@@ -2887,7 +2887,7 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
    * Gives a walkthrough to the page the owner used last (the latest to connect or tell its presence). False when the
    * owner has no page of the Sheet open: guests never get one.
    */
-  const showWalkthrough = (artifact: OpenArtifacts, walkthrough: SheetWalkthrough): boolean => {
+  const showWalkthrough = (artifact: OpenHandoff, walkthrough: SheetWalkthrough): boolean => {
     let chosen: Client | undefined;
     let latest = -1;
     for (const [id, client] of artifact.clients) {
@@ -2989,11 +2989,11 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
     return sendJson(res, 200, { shows: open.shown.current() ?? null, pages: open.clients.size });
   };
 
-  /** `POST /__open-artifacts/actions/<name> {id, root, args}`: the agent's `call`. */
+  /** `POST /__open-handoff/actions/<name> {id, root, args}`: the agent's `call`. */
   const runAction = async (name: string, req: IncomingMessage, res: ServerResponse): Promise<void> => {
     // A sync hands over three versions of a doc or a workbook at once.
     const body = await readJson<Partial<ActionRequest>>(req, (isStoreAction(name) ? 256 : 64) * 1024 * 1024);
-    if (name.startsWith('open-artifacts.')) return runReserved(name, body, res);
+    if (name.startsWith('open-handoff.')) return runReserved(name, body, res);
     const sheetAction = isSheetsCommand(name) && SHEET_ACTIONS.some((action) => action.name === name);
     if (sheetAction || isDocAction(name)) {
       // read, update, batch and export are both a Sheet's and a doc's: the folder's type says whose.
@@ -3048,7 +3048,7 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
       const write = open?.db
         ? async (writes: readonly Record<string, unknown>[]): Promise<void> => {
             const db = open.db!;
-            await open.run(() => db.runReserved('open-artifacts.db.write', { writes: [...writes] }));
+            await open.run(() => db.runReserved('open-handoff.db.write', { writes: [...writes] }));
           }
         : undefined;
       if (hosting && !write) throw unsupported('upgrade of a film that is not open');
@@ -3100,7 +3100,7 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
   };
 
   /** `trusted`: an embedder's in-process call (`internal`), which needs neither loopback nor the secret. */
-  const handleOpenArtifacts = async (route: string, req: IncomingMessage, res: ServerResponse, trusted = false): Promise<void> => {
+  const handleOpenHandoff = async (route: string, req: IncomingMessage, res: ServerResponse, trusted = false): Promise<void> => {
     if (!trusted) {
       // The daemon's and the CLI's routes: never over a LAN listener, nor by a page's name for this server (the daemon
       // passes a page's requests on by name, never these routes, and calls them at this server's own address).
@@ -3109,13 +3109,13 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
     }
     internalInFlight++;
     try {
-      return await openArtifactsRoute(route, req, res);
+      return await openHandoffRoute(route, req, res);
     } finally {
       internalInFlight--;
     }
   };
 
-  const openArtifactsRoute = async (route: string, req: IncomingMessage, res: ServerResponse): Promise<void> => {
+  const openHandoffRoute = async (route: string, req: IncomingMessage, res: ServerResponse): Promise<void> => {
     switch (route) {
       case 'share': {
         if (hosting) throw unsupported('LAN sharing');
@@ -3135,13 +3135,13 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
         return sendArchive(req, res, artifact.root, { summary: artifact.type === 'design-system' });
       }
       case 'health': {
-        const health: TypeServerHealth = { openArtifacts: 1, type: [...hosted].join(','), version: SERVER_VERSION, open: byId.size };
+        const health: TypeServerHealth = { openHandoff: 1, type: [...hosted].join(','), version: SERVER_VERSION, open: byId.size };
         return sendJson(res, 200, { ...health, types: [...hosted] });
       }
       case 'open': {
         const body = await readJson<OpenRequest & { lang?: string }>(req);
         const result = await open(body);
-        const answer: OpenArtifactsOpenResult = { url: result.url, page_url: result.pageUrl };
+        const answer: OpenHandoffOpenResult = { url: result.url, page_url: result.pageUrl };
         return sendJson(res, 200, { ...answer, id: result.id, type: result.type });
       }
       case 'rename':
@@ -3156,9 +3156,9 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
         });
       case 'actions':
         if (req.method === 'GET') return sendJson(res, 200, { actions: [...SERVER_ACTIONS, ...showActions(hosted.has('design'), hosted.has('data'), hosted.has('whiteboard')), ...(hosted.has('sheets') ? SHEET_ACTIONS : []), ...(hosted.has('docs') ? DOC_ACTIONS : []), ...(hosted.has('motion') ? MOTION_ACTIONS : [])] });
-        throw new HttpError(404, 'unknown_action', 'Name the action: /__open-artifacts/actions/<name>.');
+        throw new HttpError(404, 'unknown_action', 'Name the action: /__open-handoff/actions/<name>.');
       default:
-        // Internal `open-artifacts.*` actions are answered in runReserved.
+        // Internal `open-handoff.*` actions are answered in runReserved.
         if (route.startsWith('actions/') && req.method === 'POST') return runAction(route.slice('actions/'.length), req, res);
         throw new HttpError(404, 'not_found', 'Unknown route.');
     }
@@ -3175,13 +3175,13 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
   };
 
   /** Hosted: artifacts being opened for a request, so two requests at once open one. */
-  const opening = new Map<string, Promise<OpenArtifacts | undefined>>();
+  const opening = new Map<string, Promise<OpenHandoff | undefined>>();
 
   /**
    * Hosted: opens artifact `id` at `root` for a request, once however many ask at the same time. The folder says its
    * type; a new, empty one takes `type` (none given: it stays closed). Undefined when the folder is another type's.
    */
-  const openHosted = (id: string, root: string, title: string, type?: TypeName): Promise<OpenArtifacts | undefined> => {
+  const openHosted = (id: string, root: string, title: string, type?: TypeName): Promise<OpenHandoff | undefined> => {
     let pending = opening.get(id);
     if (!pending) {
       pending = (async () => {
@@ -3201,7 +3201,7 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
    * names nobody here, and loopback means nothing: identity is the host's word alone. `snapshot`: the host said it is
    * a snapshot token; its holder is then a `viewer`, whatever the host named.
    */
-  const resolveHosted = async (token: string, type: TypeName, req: IncomingMessage, use: 'document' | 'socket' | 'api'): Promise<{ artifact: OpenArtifacts; who: Viewer; snapshot: boolean; framed?: true } | null> => {
+  const resolveHosted = async (token: string, type: TypeName, req: IncomingMessage, use: 'document' | 'socket' | 'api'): Promise<{ artifact: OpenHandoff; who: Viewer; snapshot: boolean; framed?: true } | null> => {
     if (!hosting || byToken.has(token)) return null;
     const answer = await hosting.resolve(token, type, req, use);
     if (!answer) return null;
@@ -3274,7 +3274,7 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
    * Serves upload `id` when `artifact` keeps it, and says whether it did. `source`: the page asking is this
    * artifact's. A design asset found only under an id that is not its hash goes to `legacy` instead.
    */
-  const serveBlobOf = async (artifact: OpenArtifacts, id: string, source: boolean, legacy: StoredBlob[], req: IncomingMessage, res: ServerResponse): Promise<boolean> => {
+  const serveBlobOf = async (artifact: OpenHandoff, id: string, source: boolean, legacy: StoredBlob[], req: IncomingMessage, res: ServerResponse): Promise<boolean> => {
     const serveAsset = (asset: StoredBlob) => sendUpload(req, res, asset.file, { 'content-security-policy': 'sandbox', 'x-content-type-options': 'nosniff', 'cache-control': 'private, no-store', vary: 'Referer, Cookie' });
     // A copy as a version left it has no uploads of its own: they are the artifact's, whatever the version.
     const blob = (await artifact.store.findBlob(id)) ?? (artifact.frozen ? await new ArtifactStore(artifact.frozen.liveRoot).findBlob(id) : null);
@@ -3375,7 +3375,7 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
    * server's own Shell when the address is that Shell's frame. `null` serves the address as asked: the public address,
    * a page the CLI opened with `--shell`, or a Shell this server was not told the address of.
    */
-  const topLevelAddress = (artifact: OpenArtifacts, rel: string, url: URL, req: IncomingMessage, who: Viewer): string | null => {
+  const topLevelAddress = (artifact: OpenHandoff, rel: string, url: URL, req: IncomingMessage, who: Viewer): string | null => {
     // Hosted: the content host is never a page of its own; everyone goes to the host's Shell.
     if (hosting) return hosting.shellUrl(artifact.id);
     const shell = url.searchParams.get(SHELL_PARAMS.shell);
@@ -3398,12 +3398,12 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
     const segments = url.pathname.split('/').slice(1).map((s) => decodeURIComponent(s));
     if (via === 'internal') {
       // The embedder's own routes and nothing else; the call is the trust (no Host, loopback or secret to check).
-      if (segments[0] !== '__open-artifacts') throw new HttpError(404, 'not_found', 'Unknown route.');
-      return handleOpenArtifacts(segments.slice(1).join('/'), req, res, true);
+      if (segments[0] !== '__open-handoff') throw new HttpError(404, 'not_found', 'Unknown route.');
+      return handleOpenHandoff(segments.slice(1).join('/'), req, res, true);
     }
     let setReferrerPolicy: ((policy: string) => void) | null = null;
     if (hosting) {
-      if (segments[0] === '__open-artifacts') {
+      if (segments[0] === '__open-handoff') {
         // The embedder's own routes: on the loopback listener alone (and behind the Bearer secret, below).
         if (via !== 'own' || !isLocalHost(req.headers.host)) throw new HttpError(404, 'not_found', 'Unknown route.');
       } else {
@@ -3413,25 +3413,25 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
       }
     }
 
-    if (url.pathname.startsWith('/_open-artifacts/shell/assets/')) {
+    if (url.pathname.startsWith('/_open-handoff/shell/assets/')) {
       const file = segments.slice(3).join('/');
       return serveFile(res, inside(join(assetsDir, 'shell', 'assets'), file), { ...assetHeaders(file), ...NOT_FRAMED });
     }
     // The icon the Shell's page declares for a phone's home screen.
-    if (url.pathname.startsWith('/_open-artifacts/shell/pwa/')) {
+    if (url.pathname.startsWith('/_open-handoff/shell/pwa/')) {
       return serveFile(res, inside(join(assetsDir, 'shell', 'pwa'), segments.slice(3).join('/')), NOT_FRAMED);
     }
     // An editor's built files: public code, the same for every artifact (its page links them here, `withStableAssets`).
-    if (segments[0] === '_open-artifacts' && segments[1] === 'editors' && segments[3] === 'assets') {
+    if (segments[0] === '_open-handoff' && segments[1] === 'editors' && segments[3] === 'assets') {
       const type = segments[2];
       if (!isTypeName(type) || !hosted.has(type)) throw new HttpError(404, 'not_found', 'Not found.');
       if (req.method !== 'GET' && req.method !== 'HEAD') throw new HttpError(405, 'invalid', 'GET required.');
       const file = segments.slice(4).join('/');
       return serveFile(res, inside(join(editorDir(type), 'assets'), file), { ...assetHeaders(file), ...NOT_FRAMED });
     }
-    if (segments[0] === '__open-artifacts') {
+    if (segments[0] === '__open-handoff') {
       addPolicy(res, NO_PAGE_CSP);
-      return handleOpenArtifacts(segments.slice(1).join('/'), req, res);
+      return handleOpenHandoff(segments.slice(1).join('/'), req, res);
     }
 
     // A share link: the name form, then the guest's cookie (`sharing.ts`).
@@ -3459,14 +3459,14 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
     }
 
     if (url.pathname === '/' || url.pathname === '/favicon.ico') {
-      return send(res, url.pathname === '/' ? 200 : 404, 'Open Artifacts type server\n', 'text/plain; charset=utf-8', { 'content-security-policy': NO_PAGE_CSP });
+      return send(res, url.pathname === '/' ? 200 : 404, 'Open Handoff type server\n', 'text/plain; charset=utf-8', { 'content-security-policy': NO_PAGE_CSP });
     }
 
     const [type, token, ...rest] = segments;
     const rel = rest.join('/');
     /** A load of the page itself (`/<type>/<token>/` or its `index.html`), not of a file or a call of it. */
     const pageDocument = (req.method === 'GET' || req.method === 'HEAD') && (rel === '' || rel === 'index.html');
-    let artifact: OpenArtifacts;
+    let artifact: OpenHandoff;
     let who: Viewer;
     /** A page loaded for a snapshot (this server's own, or a host's snapshot token): it reads, its writes are dropped. */
     let snapshot: boolean;
@@ -3597,14 +3597,14 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
       const invite = roleLink && new URL(new URL(roleLink).pathname, page).href;
       const boot: ShellBoot = {
         id: artifact.id, type: artifact.type, typeTitle: TYPES[artifact.type].title, title: artifact.title, root: '', page, pageUrl: page,
-        url: 'open-artifacts://artifact/' + artifact.id, pageKind: null, problem: null, empty: false, prompt: null,
+        url: 'open-handoff://artifact/' + artifact.id, pageKind: null, problem: null, empty: false, prompt: null,
         owner: null, userName: who.role === 'owner' ? who.name : '', agentName: 'Agent', version: SERVER_VERSION,
         typeServer: { role: who.role, invite, ...(canManageFrameShare && { sharePath: FRAME_SHARE_PATH }) },
         // The owner's Shell alone: it may be in a browser on another device (a forwarded port), where this computer's
         // Downloads folder is out of reach. A guest's page never saves here, and a host has no folder.
         ...(who.role === 'owner' && !hosting && { computer: shellComputer(process.platform, process.env) }),
       };
-      const html = template.replace('/*__OPEN_ARTIFACTS_BOOT__*/null', () => JSON.stringify(boot).replace(/</g, '\\u003c'));
+      const html = template.replace('/*__OPEN_HANDOFF_BOOT__*/null', () => JSON.stringify(boot).replace(/</g, '\\u003c'));
       return send(res, 200, who.role === 'owner' ? html : withShim(html), mimeOf('index.html'), {
         'cache-control': 'private, no-store',
         vary: 'Cookie',
@@ -3621,7 +3621,7 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
         throw new HttpError(
           503,
           'unavailable',
-          `The ${artifact.type} editor is missing from this Open Artifacts installation. Rebuild or reinstall Open Artifacts.`,
+          `The ${artifact.type} editor is missing from this Open Handoff installation. Rebuild or reinstall Open Handoff.`,
         );
       }
       const page = withStableAssets(html, artifact.type);
@@ -3685,7 +3685,7 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
 
   /** Who a page's event socket is for, once its checks passed (`admitSocket`). */
   interface SocketAdmission {
-    artifact: OpenArtifacts;
+    artifact: OpenHandoff;
     who: Viewer;
     /** The page's connection id (`?client=`), or a new one. */
     client: string;
@@ -3709,7 +3709,7 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
     const [type, token, ...rest] = segments;
     const client = url.searchParams.get('client') || randomBytes(8).toString('hex');
     /** The page's own origin, a Shell that framed it (its broker), or none (tools). */
-    const originAllowed = (artifact: OpenArtifacts): boolean => {
+    const originAllowed = (artifact: OpenHandoff): boolean => {
       const origin = req.headers.origin;
       let allowed = origin === undefined || !!shellOriginOf(artifact, req);
       if (!allowed && origin !== undefined) {
@@ -3823,7 +3823,7 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
     },
     agentChanged(id) {
       if (daemon) forgetPresence(daemon, id);
-      for (const artifact of id === undefined ? byId.values() : [byId.get(id)].filter((a): a is OpenArtifacts => a !== undefined)) {
+      for (const artifact of id === undefined ? byId.values() : [byId.get(id)].filter((a): a is OpenHandoff => a !== undefined)) {
         if (artifact.clients.size > 0) void refreshStatus(artifact).catch(() => undefined);
       }
     },

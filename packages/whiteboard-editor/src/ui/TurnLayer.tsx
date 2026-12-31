@@ -6,7 +6,7 @@
  */
 
 import type { ReactNode } from 'react';
-import { elementBounds, placementRectsOverlap, type Box } from '@openartifactsai/whiteboard-core';
+import { elementBounds, placementRectsOverlap, type Box } from '@openhandoff/whiteboard-core';
 import { workingLabel } from '../collab/empty-tips.ts';
 import { useClaimViews } from '../collab/hooks.ts';
 import { boardToScreen } from '../lib/camera.ts';

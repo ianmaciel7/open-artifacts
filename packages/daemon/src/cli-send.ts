@@ -1,5 +1,5 @@
 /**
- * `open-artifacts send …`: an artifact to another service (the drafts of a WeChat Official Account, Feishu, Google Docs, a
+ * `open-handoff send …`: an artifact to another service (the drafts of a WeChat Official Account, Feishu, Google Docs, a
  * blog or website) or a program of the person's, from the command line, the same as the Export page of its Share panel and Settings →
  * Send targets on the home page.
  *
@@ -25,7 +25,7 @@
 import { resolve } from 'node:path';
 import {
   isSendFormat,
-  OpenArtifactsError,
+  OpenHandoffError,
   SEND_FORMATS,
   SEND_LIBRARY_ROUTES,
   SEND_PROVIDERS,
@@ -43,7 +43,7 @@ import {
   type SendTargetConfig,
   type SendTargetView,
   type SendTestResult,
-} from '@openartifactsai/protocol';
+} from '@openhandoff/protocol';
 import type { PersonAct } from './agent-session.ts';
 import { placeName } from './person-step.ts';
 import { sendNoteText } from './send/files.ts';
@@ -74,17 +74,17 @@ export interface SendCommandIo {
 
 const S = SEND_LIBRARY_ROUTES;
 
-export const SEND_USAGE = `open-artifacts send <artifact> [--json]               where an artifact can be sent, and what each place asks for
-open-artifacts send <artifact> --to <target> [--tab T] [--title T] [--field name=value]… [--new | --update] [--force] [--json]
+export const SEND_USAGE = `open-handoff send <artifact> [--json]               where an artifact can be sent, and what each place asks for
+open-handoff send <artifact> --to <target> [--tab T] [--title T] [--field name=value]… [--new | --update] [--force] [--json]
                                                       sends it to WeChat drafts, Feishu, Google Docs, a blog or your own program
-open-artifacts send targets [list] [--json]           the places you set up
-open-artifacts send targets add <name> --provider ${SEND_PROVIDERS.map((p) => p.id).join('|')} [--set name=value]… [--secret-env NAME | --secret-stdin] [--label L]
-open-artifacts send targets add <name> [--format F] [--set name=value]… [--secret-env NAME | --secret-stdin] [--label L] -- <program> [args…]
+open-handoff send targets [list] [--json]           the places you set up
+open-handoff send targets add <name> --provider ${SEND_PROVIDERS.map((p) => p.id).join('|')} [--set name=value]… [--secret-env NAME | --secret-stdin] [--label L]
+open-handoff send targets add <name> [--format F] [--set name=value]… [--secret-env NAME | --secret-stdin] [--label L] -- <program> [args…]
                                                       a program of your own
-open-artifacts send targets set <name> [--set name=value]… [--secret-env NAME | --secret-stdin] [--label L] [--agent-may-send on|off]
+open-handoff send targets set <name> [--set name=value]… [--secret-env NAME | --secret-stdin] [--label L] [--agent-may-send on|off]
                                                       --agent-may-send: whether agents may send there when you ask them to
-open-artifacts send targets test | signin | signout | remove <name>
-open-artifacts send targets check <name> [--publish] [--yes] [--json]
+open-handoff send targets test | signin | signout | remove <name>
+open-handoff send targets check <name> [--publish] [--yes] [--json]
                                                       tries the endpoint of a blog or website, and leaves a test post there
                                                       (--publish: go on where that post may be public)`;
 
@@ -153,7 +153,7 @@ const DRAFTS: Record<SendDrafts, string> = {
 /** The targets as lines. */
 export function sendTargetsText(list: SendListResponse): string {
   if (!list.targets.length) {
-    return `Nothing is set up to send to yet. Add a place in ${placeName('settings', 'Settings → Send targets on the home page')}, or: open-artifacts send targets add <name> --provider ${list.providers.map((p) => p.id).join('|') || '<p>'} …`;
+    return `Nothing is set up to send to yet. Add a place in ${placeName('settings', 'Settings → Send targets on the home page')}, or: open-handoff send targets add <name> --provider ${list.providers.map((p) => p.id).join('|') || '<p>'} …`;
   }
   return list.targets
     .map((target) => {
@@ -175,14 +175,14 @@ function agentWords({ name, agent }: SendTargetView): string {
   if (agent === 'access') return 'An agent may send there when you ask it to: your agent permissions let agents share.';
   if (!agent) return '';
   const may = agent === 'allowed';
-  return `${may ? 'An agent may send there when you ask it to. To take that back' : 'Only you send there. To let agents send there when you ask them to'}: open-artifacts send targets set ${name} --agent-may-send ${may ? 'off' : 'on'}`;
+  return `${may ? 'An agent may send there when you ask it to. To take that back' : 'Only you send there. To let agents send there when you ask them to'}: open-handoff send targets set ${name} --agent-may-send ${may ? 'off' : 'on'}`;
 }
 
 /** Where one artifact can go, as lines. */
 export function sendFactsText({ facts, targets, last }: SendFactsResponse): string {
   const lines = [facts.title];
   if (facts.tabs.length) lines.push(`Tabs: ${facts.tabs.map((tab) => tab.name).join(', ')} (--tab; the first when none is given, all for the whole)`);
-  if (!targets.length) lines.push('There is no place it can go yet: open-artifacts send targets add …');
+  if (!targets.length) lines.push('There is no place it can go yet: open-handoff send targets add …');
   for (const target of targets) {
     lines.push(`${target.name}: ${target.label}${target.ready ? '' : ` (not ready: ${target.problem ?? 'something is missing'})`}`);
     if (target.drafts) lines.push(`  ${DRAFTS[target.drafts]}`);
@@ -229,7 +229,7 @@ async function sendOne(artifact: string, io: SendCommandIo): Promise<void> {
   nothingLeft(io);
   const target = (await io.call<SendListResponse>(S.sendList)).targets.find((one) => one.name === to);
   // Where the person let agents send, it is an agent's too. A name nothing has, the daemon refuses.
-  if (target?.agent === 'refused') io.personOnly('send', `open-artifacts send ${artifact} --to ${to}`);
+  if (target?.agent === 'refused') io.personOnly('send', `open-handoff send ${artifact} --to ${to}`);
   const fields = Object.fromEntries(
     Object.entries(given).map(([name, value]): [string, string | boolean] => {
       const type = target?.fields.find((field) => field.name === name)?.type;
@@ -305,7 +305,7 @@ async function saveTarget(io: SendCommandIo, name: string, add: boolean): Promis
   const format = take(io, 'format');
   const settings = pairs(io, 'set');
   const before = add ? undefined : (await io.call<SendListResponse>(S.sendList)).targets.find((target) => target.name === name);
-  if (!add && !before) io.fail(`There is no send target ${name}: open-artifacts send targets add ${name} …`);
+  if (!add && !before) io.fail(`There is no send target ${name}: open-handoff send targets add ${name} …`);
   if (provider && program.length) io.fail('Give --provider <p>, or a program after --, not both.');
   const command = program.length ? program : provider ? undefined : before?.command;
   const service = command ? undefined : (provider ?? before?.provider);
@@ -331,9 +331,9 @@ async function saveTarget(io: SendCommandIo, name: string, add: boolean): Promis
   const list = agent === undefined ? saved : await letAgents();
   io.out(sendTargetsText(list));
   const now = list.targets.find((one) => one.name === name);
-  if (now?.signIn && now.signIn.state !== 'in') io.say(`Next: open-artifacts send targets signin ${name}${service === 'feishu' ? ', once the callback address above is registered with your app' : ''}.`);
+  if (now?.signIn && now.signIn.state !== 'in') io.say(`Next: open-handoff send targets signin ${name}${service === 'feishu' ? ', once the callback address above is registered with your app' : ''}.`);
   // A site may take files at another host, which only a test shows and confirms.
-  if (now?.drafts && now.ready) io.say(`Next: open-artifacts send targets test ${name}`);
+  if (now?.drafts && now.ready) io.say(`Next: open-handoff send targets test ${name}`);
 }
 
 /** What a test of a site found, as lines. That it can post is not among them: a site may answer this to anyone. */
@@ -363,21 +363,21 @@ async function checkTarget(io: SendCommandIo, name: string): Promise<void> {
   const publish = has(io.args, 'publish');
   const yes = has(io.args, 'yes');
   nothingLeft(io);
-  const command = `open-artifacts send targets check ${name}${publish ? ' --publish' : ''}`;
+  const command = `open-handoff send targets check ${name}${publish ? ' --publish' : ''}`;
   const target = (await io.call<SendListResponse>(S.sendList)).targets.find((one) => one.name === name);
-  if (target && !target.drafts) io.fail(`Only a blog or website can be checked. For ${name}: open-artifacts send targets test ${name}`);
+  if (target && !target.drafts) io.fail(`Only a blog or website can be checked. For ${name}: open-handoff send targets test ${name}`);
   // What the site says now, so that the question can tell what will happen there.
   const { site, error } = await io.call<SendTestResult>(S.sendTest, { name });
   if (!site) io.fail(error ? errorLines(error) : `${name} is no blog or website.`);
   if (site.drafts !== 'yes' && !publish) {
-    throw new OpenArtifactsError('invalid_argument', `Nothing was checked. ${DRAFTS[site.drafts]} The check makes a post, which anyone could then read until you delete it.`, { fix: `To go on all the same: ${command} --publish` });
+    throw new OpenHandoffError('invalid_argument', `Nothing was checked. ${DRAFTS[site.drafts]} The check makes a post, which anyone could then read until you delete it.`, { fix: `To go on all the same: ${command} --publish` });
   }
   if (!yes) {
     const question = [
       `This tries what a send uses at ${site.label ?? target!.label}: it uploads a small picture and a small video${site.mediaHost ? ` to ${site.mediaHost}` : ''}, and makes a post whose title says that it is a test.`,
       site.drafts === 'yes' ? 'The post is a draft. It stays there until you delete it.' : `${DRAFTS[site.drafts]} The post stays there until you delete it.`,
     ].join('\n');
-    if (!io.interactive || !io.ask) throw new OpenArtifactsError('invalid_argument', `Nothing was checked: there is no terminal to ask at.\n${question}`, { fix: `Read the above, then run ${command} --yes.` });
+    if (!io.interactive || !io.ask) throw new OpenHandoffError('invalid_argument', `Nothing was checked: there is no terminal to ask at.\n${question}`, { fix: `Read the above, then run ${command} --yes.` });
     io.say(question);
     const answer = (await io.ask('Check it? [y/N] ')).trim().toLowerCase();
     if (answer !== 'y' && answer !== 'yes') return io.out('Nothing was checked.');
@@ -415,7 +415,7 @@ async function targetsCommand(io: SendCommandIo): Promise<void> {
   }
   const name = io.args[0]?.startsWith('--') ? undefined : io.args.shift();
   // Its other arguments stay out of the refusal: one of them may be a secret that does not belong there.
-  io.personOnly('send-targets', `open-artifacts send targets ${sub}${name ? ` ${name}` : ''}`);
+  io.personOnly('send-targets', `open-handoff send targets ${sub}${name ? ` ${name}` : ''}`);
   if (!['add', 'set', 'test', 'check', 'signin', 'signout', 'remove'].includes(sub)) io.fail(`send targets ${sub}: not a command.\n${SEND_USAGE}`);
   if (!name) io.fail(`send targets ${sub} <name>`);
   if (sub === 'add' || sub === 'set') return saveTarget(io, name, sub === 'add');

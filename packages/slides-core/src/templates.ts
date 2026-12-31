@@ -7,7 +7,7 @@
  * words (`starter.ts`): what a person never typed over is not presented.
  */
 
-import { escapeAttribute, escapeText } from '@openartifactsai/dc/html';
+import { escapeAttribute, escapeText } from '@openhandoff/dc/html';
 import { compileSlide } from './compile.ts';
 import { formatStyle } from './css/properties.ts';
 import { setListKind } from './edit.ts';

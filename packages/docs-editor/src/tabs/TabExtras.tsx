@@ -1,6 +1,6 @@
-import { ChromeButton } from '@openartifactsai/editor-kit/react';
-import { cn } from '@openartifactsai/ui';
-import { uiText } from '@openartifactsai/ui/language';
+import { ChromeButton } from '@openhandoff/editor-kit/react';
+import { cn } from '@openhandoff/ui';
+import { uiText } from '@openhandoff/ui/language';
 import { Plus } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useHeldReason } from '../offline/held.ts';

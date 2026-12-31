@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { LinkElement } from '@openartifactsai/whiteboard-core';
+import type { LinkElement } from '@openhandoff/whiteboard-core';
 import { connectAskScale, connectionOverlay, canEditInCard, offersConnection, withConnection } from '../src/lib/link-connection.ts';
 
-const link = (preview?: LinkElement['preview']): LinkElement => ({ type: 'link', id: 'l1', x: 0, y: 0, href: 'open-artifacts://artifact/art_abcdef1234', ...(preview ? { preview } : {}) });
+const link = (preview?: LinkElement['preview']): LinkElement => ({ type: 'link', id: 'l1', x: 0, y: 0, href: 'open-handoff://artifact/art_abcdef1234', ...(preview ? { preview } : {}) });
 const shown = { w: 560, h: 360, editable: false };
 
 describe('connecting a shown page to the board', () => {

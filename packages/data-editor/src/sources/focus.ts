@@ -5,7 +5,7 @@
  */
 
 import { useCallback, useEffect, useLayoutEffect, useRef, type RefCallback } from 'react';
-import { announce, useAnnouncer } from '@openartifactsai/editor-kit';
+import { announce, useAnnouncer } from '@openhandoff/editor-kit';
 
 /** The parts of a document these helpers read. */
 export interface FocusDocument {

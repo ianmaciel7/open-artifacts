@@ -11,7 +11,7 @@ import {
   SLIDE_WIDTH,
   translateConnector,
   type SlideNode,
-} from '@openartifactsai/slides-core';
+} from '@openhandoff/slides-core';
 import type { Size } from './free-spot.ts';
 
 /** How far a copy pasted onto its own slide lands from the original. */

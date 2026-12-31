@@ -61,10 +61,10 @@ describe('snapshot look', () => {
 
   it("tells the runtime's own requests apart from the page's", () => {
     const page = 'http://art_x.frame.localhost:4800';
-    assert.equal(runtimeAddress(new URL(`${page}/_runtime/open-artifacts-page.js`), page), true);
+    assert.equal(runtimeAddress(new URL(`${page}/_runtime/open-handoff-page.js`), page), true);
     assert.equal(runtimeAddress(new URL(`${page}/_f/3/_files.json`), page), true);
     assert.equal(runtimeAddress(new URL(`${page}/_f/3/images/a.png`), page), false);
-    assert.equal(runtimeAddress(new URL(`${page}/_/openartifacts:db`), page), false, 'a capability the page imports is its own');
+    assert.equal(runtimeAddress(new URL(`${page}/_/openhandoff:db`), page), false, 'a capability the page imports is its own');
     assert.equal(runtimeAddress(new URL('https://cdn.example/_runtime/x.js'), page), false, 'another site is never the runtime');
   });
 

@@ -1,4 +1,4 @@
-import { uiLocale } from '@openartifactsai/ui/language';
+import { uiLocale } from '@openhandoff/ui/language';
 import { uiFormat, uiText } from '../../i18n/locale.ts';
 
 /**

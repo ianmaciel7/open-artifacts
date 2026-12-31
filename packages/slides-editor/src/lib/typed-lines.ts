@@ -4,18 +4,18 @@
  * copies to the new line when it splits one.
  */
 
-import { formatLineLooks, lineMarkers, lineTexts, markerText, normalizeRuns, parseLineLooks, type LineLook, type ListNode, type Run, type StyleMap, type TableCell, type TextBlock, type TextBoxNode } from '@openartifactsai/slides-core';
+import { formatLineLooks, lineMarkers, lineTexts, markerText, normalizeRuns, parseLineLooks, type LineLook, type ListNode, type Run, type StyleMap, type TableCell, type TextBlock, type TextBoxNode } from '@openhandoff/slides-core';
 import { lineOrigins } from './carry-lines.ts';
 import { blocksToHtml, linkedBreaks, readBlocks, readRuns, refreshListItems, runsToHtml } from './richtext.ts';
 import { cssText, inlineMarkerStyle, listItemStyle, paragraphLineStyle, splitRunsByLine } from './text-lines.ts';
 
-const LOOK = 'data-open-artifacts-line-look';
-const SPACE = 'data-open-artifacts-line-space';
-const MARKER = 'data-open-artifacts-line-marker';
+const LOOK = 'data-open-handoff-line-look';
+const SPACE = 'data-open-handoff-line-space';
+const MARKER = 'data-open-handoff-line-marker';
 /** On a line of a text box that goes on the paragraph above it. */
-const JOINED = 'data-open-artifacts-line-joined';
+const JOINED = 'data-open-handoff-line-joined';
 /** The style a line has as a paragraph, next to what its marks add. */
-const PARAGRAPH = 'data-open-artifacts-line-paragraph';
+const PARAGRAPH = 'data-open-handoff-line-paragraph';
 
 export interface OwnLines {
   lineLooks?: Array<LineLook | null>;
@@ -253,7 +253,7 @@ function paint(lines: readonly HTMLElement[], around: StyleMap): void {
     const style = [
       line.getAttribute(PARAGRAPH),
       cssText(paragraphLineStyle({ runs: [], look, space: i ? markOn(line)?.space : undefined }, line.hasAttribute(JOINED) || (i > 0 && line.nodeName === 'DIV') ? 1 : 0, around)),
-      marker && cssText(inlineMarkerStyle(look), '--open-artifacts-line-'),
+      marker && cssText(inlineMarkerStyle(look), '--open-handoff-line-'),
     ];
     setAttribute(line, 'style', style.filter(Boolean).join(';'));
     setAttribute(line, MARKER, marker ? markerText(marker.type, marker.number) : null);

@@ -6,15 +6,15 @@
 
 import { create } from 'zustand';
 
-const PEEL_KEY = 'open-artifacts-whiteboard-sticker-peel';
+const PEEL_KEY = 'open-handoff-whiteboard-sticker-peel';
 export const showBoardFlags = typeof location !== 'undefined' && new URLSearchParams(location.search).get('tweaks') === '1';
 
-const LETTER_KEYS_KEY = 'open-artifacts-whiteboard-letter-keys';
-const CHIME_KEY = 'open-artifacts-whiteboard-timer-chime';
-const ANIMATE_LINES_KEY = 'open-artifacts-whiteboard-animate-lines';
-const PAGES_OPEN_KEY = 'open-artifacts-whiteboard-pages-open';
-const PAGE_ZOOM_KEY = 'open-artifacts-whiteboard-page-zoom';
-const OTHERS_CURSORS_KEY = 'open-artifacts-whiteboard-others-cursors';
+const LETTER_KEYS_KEY = 'open-handoff-whiteboard-letter-keys';
+const CHIME_KEY = 'open-handoff-whiteboard-timer-chime';
+const ANIMATE_LINES_KEY = 'open-handoff-whiteboard-animate-lines';
+const PAGES_OPEN_KEY = 'open-handoff-whiteboard-pages-open';
+const PAGE_ZOOM_KEY = 'open-handoff-whiteboard-page-zoom';
+const OTHERS_CURSORS_KEY = 'open-handoff-whiteboard-others-cursors';
 
 function readFlag(key: string, fallback: boolean): boolean {
   try {

@@ -8,7 +8,7 @@
  */
 
 import { memo, useMemo } from 'react';
-import { FIRST_PAGE_ID, type ColorScheme } from '@openartifactsai/whiteboard-core';
+import { FIRST_PAGE_ID, type ColorScheme } from '@openhandoff/whiteboard-core';
 import { BrushPaint } from '../elements/BrushPaint.tsx';
 import { elementInkColor } from '../export/look.ts';
 import { draftArrowLook } from '../lib/arrow-draft.ts';

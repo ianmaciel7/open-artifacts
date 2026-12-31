@@ -4,8 +4,8 @@
  */
 
 import { create } from 'zustand';
-import { announce } from '@openartifactsai/editor-kit';
-import { fasterRate, keptSpeed, speedKey, speedText } from '@openartifactsai/motion-core';
+import { announce } from '@openhandoff/editor-kit';
+import { fasterRate, keptSpeed, speedKey, speedText } from '@openhandoff/motion-core';
 import { setRate } from '../engine/actions.ts';
 import { useFilm, type FilmState } from '../stores/film.ts';
 import { usePlayback } from '../stores/playback.ts';

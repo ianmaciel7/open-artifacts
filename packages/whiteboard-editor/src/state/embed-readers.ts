@@ -4,7 +4,7 @@
  */
 
 import { uiText } from '../i18n/locale.ts';
-import type { ElementId } from '@openartifactsai/whiteboard-core';
+import type { ElementId } from '@openhandoff/whiteboard-core';
 import { create } from 'zustand';
 
 interface EmbedReadersState {

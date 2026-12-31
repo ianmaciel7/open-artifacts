@@ -94,7 +94,7 @@ async function openSection(page, id) {
 }
 
 /** The Artifacts tab: the library again. */
-async function openArtifacts(page) {
+async function openHandoff(page) {
   await clickOn(page, "document.querySelector('[data-testid=tab-artifacts]')", 'the Artifacts tab');
   assert.ok(await page.waitFor("!document.querySelector('[data-testid=settings-view]')", 10000), 'the settings view is still on screen');
 }
@@ -102,7 +102,7 @@ async function openArtifacts(page) {
 /** Press Upload and pick `file`: the chooser is intercepted, and the file goes in through the page's own input. */
 async function upload(page, file) {
   // Upload is the library's: from the settings, back to it first.
-  if (await page.evaluate("!!document.querySelector('[data-testid=settings-view]')")) await openArtifacts(page);
+  if (await page.evaluate("!!document.querySelector('[data-testid=settings-view]')")) await openHandoff(page);
   await page.cdp('Page.setInterceptFileChooserDialog', { enabled: true });
   await clickOn(page, byText('Upload'), 'Upload');
   const { result } = await page.cdp('Runtime.evaluate', { expression: "document.querySelector('input[type=file][data-home-upload]')" });
@@ -183,7 +183,7 @@ describe('cloud home page in Chrome', { skip: skip() }, () => {
     await upload(home, ctx.notArtifact);
     assert.ok(await home.waitFor("!!document.querySelector('[data-home-upload-error]')", 20000), 'no refusal shown');
     const said = await home.evaluate("document.querySelector('[data-home-upload-error]').innerText");
-    assert.match(said, /That zip is not an Open Artifacts folder\. Use “Whole folder \(\.zip\)” from an artifact’s Export page\./);
+    assert.match(said, /That zip is not an Open Handoff folder\. Use “Whole folder \(\.zip\)” from an artifact’s Export page\./);
     assert.equal(await home.evaluate('location.pathname'), '/');
     // Dismissed, it goes.
     await clickOn(home, "document.querySelector('[data-home-upload-error] button[aria-label=Dismiss]')", 'Dismiss');
@@ -197,7 +197,7 @@ describe('cloud home page in Chrome', { skip: skip() }, () => {
     const { browser, app } = ctx;
     assert.ok(ctx.home && ctx.id, 'the upload case did not run');
     const page = await browser.load(`${app}/`, { ready: listed(ctx.id), ignore: IGNORE });
-    assert.equal(await page.evaluate("document.querySelector('[data-testid=open-artifacts-page] .oa-heading h1')?.textContent"), 'Open Artifacts');
+    assert.equal(await page.evaluate("document.querySelector('[data-testid=open-handoff-page] .oa-heading h1')?.textContent"), 'Open Handoff');
     assert.equal(await page.evaluate("document.querySelectorAll('h1').length"), 1, 'one title, no second header');
     assert.equal(await page.evaluate("[...document.querySelectorAll('.oa-tabs .oa-tab')].map(e => e.textContent.trim()).join(' | ')"), 'Artifacts | Settings');
     assert.equal(await page.evaluate("document.body.innerText.includes('Your artifacts and the ones shared with you')"), false, 'the old header');
@@ -206,7 +206,7 @@ describe('cloud home page in Chrome', { skip: skip() }, () => {
     assert.equal(await page.evaluate("document.querySelector('.oa-tabbar .oa-tools').firstElementChild.textContent.trim()"), 'Upload');
     assert.ok(await page.evaluate("!!document.querySelector('.oa-tabbar .oa-tools button[aria-label^=\"Account\"]')"), 'no account in the tools');
     // The page has the window: full width, its own scroll.
-    assert.ok(await page.evaluate("document.querySelector('[data-testid=open-artifacts-page]').getBoundingClientRect().width === innerWidth"), 'the page is squeezed');
+    assert.ok(await page.evaluate("document.querySelector('[data-testid=open-handoff-page]').getBoundingClientRect().width === innerWidth"), 'the page is squeezed');
     await shots(page, 'site-home.png');
     await page.colorScheme('dark');
     assert.ok(await page.waitFor("document.documentElement.dataset.theme === 'dark' && getComputedStyle(document.querySelector('.oa-page')).backgroundColor !== 'rgb(255, 255, 255)'", 5000), 'no dark look');
@@ -217,7 +217,7 @@ describe('cloud home page in Chrome', { skip: skip() }, () => {
     await new Promise(resolve => setTimeout(resolve, 500));
     // Narrow: the page lays itself out for a side panel, Upload and the account first in its bar, and fits.
     await page.cdp('Emulation.setDeviceMetricsOverride', { width: 420, height: 800, deviceScaleFactor: 1, mobile: false });
-    assert.ok(await page.waitFor("document.querySelector('[data-testid=open-artifacts-page]').dataset.narrow === 'true'", 5000), 'the page is not narrow at 420 px');
+    assert.ok(await page.waitFor("document.querySelector('[data-testid=open-handoff-page]').dataset.narrow === 'true'", 5000), 'the page is not narrow at 420 px');
     assert.equal(await page.evaluate("document.querySelector('[data-testid=narrow-bar] .oa-tools').firstElementChild.textContent.trim()"), 'Upload');
     assert.ok(await page.evaluate("!!document.querySelector('[data-testid=narrow-bar] .oa-tools button[aria-label^=\"Account\"]') && !!document.querySelector('[data-testid=narrow-recent-row]')"), 'no account in the bar, or no Recent');
     assert.ok(await page.waitFor('document.documentElement.scrollWidth <= 420', 5000), 'the page overflows a narrow window');
@@ -229,7 +229,7 @@ describe('cloud home page in Chrome', { skip: skip() }, () => {
     const trash = await browser.load(`${app}/#trash`, { ready: "!!document.querySelector('[data-settings-section=trash] [data-home-trash]')", ignore: IGNORE });
     assert.equal(await trash.evaluate('location.hash'), '#settings/trash');
     assert.equal(await trash.evaluate("document.querySelector('[data-testid=tab-settings]').getAttribute('aria-current')"), 'page');
-    await openArtifacts(trash);
+    await openHandoff(trash);
     assert.ok(await trash.waitFor(listed(ctx.id), 10000), 'the Artifacts tab does not list the artifact');
     assert.deepEqual(trash.problems, []);
     await trash.close();
@@ -305,7 +305,7 @@ describe('cloud home page in Chrome', { skip: skip() }, () => {
     await clickOn(home, byText('Restore', `document.querySelector('[data-home-trashed="${id}"]')`), 'Restore');
     assert.ok(await home.waitFor(`!document.querySelector('[data-home-trashed="${id}"]')`, 10000), 'still in the trash after Restore');
     assert.ok(await home.waitFor(`[...document.querySelectorAll('[data-home-trash] [role=status]')].some(e => e.textContent.includes('Restored'))`, 5000), 'Restore says nothing');
-    await openArtifacts(home);
+    await openHandoff(home);
     assert.ok(await home.waitFor(listed(id), 10000), 'not back in the list after Restore');
     assert.equal(await home.evaluate('location.hash'), '', 'the Artifacts tab leaves the settings out of the address');
 
@@ -335,9 +335,9 @@ describe('cloud home page in Chrome', { skip: skip() }, () => {
     console.log(`# Delete forever on the Node host: ${seen === 'purged' ? 'deleted for good (purge is wired)' : '501, the action is no longer offered and the artifact stays in the trash'}`);
     if (seen === 'purged') {
       // Gone for good: not in the trash any more, and not restorable.
-      const after = await home.evaluate(`fetch('/api/open-artifacts.artifacts?trashed=1').then(r => r.json()).then(o => o.artifacts.map(a => a.id))`);
+      const after = await home.evaluate(`fetch('/api/open-handoff.artifacts?trashed=1').then(r => r.json()).then(o => o.artifacts.map(a => a.id))`);
       assert.ok(!after.includes(id), `still in the trash list: ${after}`);
-      const restore = await home.evaluate(`fetch('/api/open-artifacts.artifacts.restore', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: ${JSON.stringify(id)} }) }).then(r => r.status)`);
+      const restore = await home.evaluate(`fetch('/api/open-handoff.artifacts.restore', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: ${JSON.stringify(id)} }) }).then(r => r.status)`);
       assert.equal(restore, 404);
     }
     if (seen === 'unsupported') {
@@ -396,7 +396,7 @@ describe('cloud home page in Chrome', { skip: skip() }, () => {
     // 2. Restored, then the same with the trash already loaded (two trash lists under way at once).
     await clickOn(home, byText('Restore', ROW), 'Restore');
     assert.ok(await home.waitFor(`!${ROW}`, 10000), 'still in the trash after Restore');
-    await openArtifacts(home);
+    await openHandoff(home);
     assert.ok(await home.waitFor(listed(id), 10000), 'not back in the list after Restore');
     await trashWhileListsCross('trash loaded');
     // And "Delete forever" on it asks first, as a person would press it now.
@@ -420,7 +420,7 @@ describe('cloud home page in Chrome', { skip: skip() }, () => {
       ids.push(await ctx.home.evaluate('location.pathname.slice(3)'));
     }
     const [plan, retro] = ids;
-    const update = body => ctx.home.evaluate(`fetch('/api/open-artifacts.artifacts.update', { method: 'POST', headers: { 'content-type': 'application/json' }, body: ${JSON.stringify(JSON.stringify(body))} }).then(r => r.status)`);
+    const update = body => ctx.home.evaluate(`fetch('/api/open-handoff.artifacts.update', { method: 'POST', headers: { 'content-type': 'application/json' }, body: ${JSON.stringify(JSON.stringify(body))} }).then(r => r.status)`);
     assert.equal(await update({ id: plan, title: 'OPS-41 rollout board' }), 200);
     assert.equal(await update({ id: retro, title: 'Retro board', pinned: true }), 200);
 
@@ -467,14 +467,14 @@ describe('cloud home page in Chrome', { skip: skip() }, () => {
     const zh = await launch({ args: ['--lang=zh-CN', '--accept-lang=zh-CN'] });
     try {
       const { cookies } = await ctx.home.cdp('Network.getCookies', { urls: [app] });
-      const first = await zh.load(`${app}/`, { ready: "!!document.querySelector('[data-testid=open-artifacts-page]')", ignore: [...IGNORE, /HTTP 401/] });
+      const first = await zh.load(`${app}/`, { ready: "!!document.querySelector('[data-testid=open-handoff-page]')", ignore: [...IGNORE, /HTTP 401/] });
       await first.cdp('Network.setCookies', { cookies });
       await first.close();
       const page = await zh.load(`${app}/#settings/trash`, { ready: "!!document.querySelector('[data-home-trash]')", ignore: IGNORE });
       assert.equal(await page.evaluate("[...document.querySelectorAll('.oa-tabs .oa-tab')].map(e => e.textContent.trim()).join(' | ')"), '作品 | 设置');
       assert.equal(await page.evaluate("document.querySelector('.oa-set-nav-item[data-section=trash]').textContent.trim()"), '回收站');
       await shots(page, 'site-settings-trash-zh.png');
-      await openArtifacts(page);
+      await openHandoff(page);
       assert.ok(await page.waitFor("[...document.querySelectorAll('.oa-tools button')].some(e => e.textContent.trim() === '上传')", 5000), 'no 上传');
       await shots(page, 'site-home-zh.png');
       await page.close();

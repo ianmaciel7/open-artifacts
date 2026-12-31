@@ -9,7 +9,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, 
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, it } from 'node:test';
-import { PROTOCOL_MAX, PROTOCOL_MIN, type DaemonState } from '@openartifactsai/protocol';
+import { PROTOCOL_MAX, PROTOCOL_MIN, type DaemonState } from '@openhandoff/protocol';
 import { coversTypes, declareHost, ensureDaemon, keepRuntimeCopy, publishFolder, rankRuntimes, runtimeCandidates, runtimeFolderName, runtimeInfo, sharedCopyOf, sharedRuntimes, stagingFolder } from '../src/index.ts';
 
 const PROTOCOLS = { min: PROTOCOL_MIN, max: PROTOCOL_MAX };
@@ -40,18 +40,18 @@ function temp(): string {
 function runtime(dir: string, version: string, types?: string[]): string {
   mkdirSync(join(dir, 'scripts'), { recursive: true });
   mkdirSync(join(dir, 'vendor'), { recursive: true });
-  writeFileSync(join(dir, 'package.json'), JSON.stringify({ name: '@openartifactsai/cli', version, openArtifacts: { protocols: PROTOCOLS } }));
+  writeFileSync(join(dir, 'package.json'), JSON.stringify({ name: '@openhandoff/cli', version, openHandoff: { protocols: PROTOCOLS } }));
   writeFileSync(join(dir, 'vendor', 'runtime.json'), JSON.stringify({ version, ...(types ? { packed: true, types } : {}) }));
-  writeFileSync(join(dir, 'vendor', 'open-artifacts.mjs'), '');
+  writeFileSync(join(dir, 'vendor', 'open-handoff.mjs'), '');
   writeFileSync(
-    join(dir, 'scripts', 'open-artifacts.mjs'),
+    join(dir, 'scripts', 'open-handoff.mjs'),
     `import { createServer } from 'node:http';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-const home = process.env.OPEN_ARTIFACTS_HOME;
+const home = process.env.OPEN_HANDOFF_HOME;
 const file = join(home, 'host.json');
-const server = createServer((req, res) => { res.setHeader('content-type', 'application/json'); res.end(JSON.stringify({ openArtifacts: 1, version: ${JSON.stringify(version)} })); });
+const server = createServer((req, res) => { res.setHeader('content-type', 'application/json'); res.end(JSON.stringify({ openHandoff: 1, version: ${JSON.stringify(version)} })); });
 server.listen(0, '127.0.0.1', () => {
   writeFileSync(join(home, 'daemon.json'), JSON.stringify({ url: 'http://127.0.0.1:' + server.address().port, pid: process.pid, token: 't', version: ${JSON.stringify(version)},
     ...(existsSync(file) ? { host: createHash('sha256').update(readFileSync(file)).digest('hex') } : {}), ...${JSON.stringify(types ? { types } : {})} }));
@@ -64,10 +64,10 @@ server.listen(0, '127.0.0.1', () => {
 const register = (home: string, ...runtimes: Array<{ dir: string; version: string }>): void => writeFileSync(join(home, 'runtimes.json'), JSON.stringify({ runtimes }));
 const chosen = (home: string, own?: Parameters<typeof runtimeCandidates>[1]): string[] => rankRuntimes(runtimeCandidates(home, own), { protocols: PROTOCOLS }).map((c) => `${c.source} ${c.version}${c.types ? ` ${c.types.join('+')}` : ''}`);
 
-/** Runs `run` with `home` as the person's home folder, and gives the shared Open Artifacts home in it. */
+/** Runs `run` with `home` as the person's home folder, and gives the shared Open Handoff home in it. */
 async function inPersonsHome(run: (shared: string) => void | Promise<void>): Promise<void> {
   const user = temp();
-  const shared = join(user, '.agents', 'open-artifacts');
+  const shared = join(user, '.agents', 'open-handoff');
   mkdirSync(shared, { recursive: true });
   const before = { HOME: process.env.HOME, USERPROFILE: process.env.USERPROFILE };
   Object.assign(process.env, { HOME: user, USERPROFILE: user });
@@ -165,8 +165,8 @@ describe('copies in the shared folder', () => {
 
 describe('a running daemon', () => {
   const start = async (home: string, dir: string, version: string): Promise<DaemonState> => {
-    const env: NodeJS.ProcessEnv = { ...process.env, OPEN_ARTIFACTS_HOME: home };
-    delete env.OPEN_ARTIFACTS_DAEMON_BIN;
+    const env: NodeJS.ProcessEnv = { ...process.env, OPEN_HANDOFF_HOME: home };
+    delete env.OPEN_HANDOFF_DAEMON_BIN;
     const state = await ensureDaemon({ own: { dir, version }, home, env, timeoutMs: 10_000 });
     pids.add(state.pid);
     return state;
@@ -176,7 +176,7 @@ describe('a running daemon', () => {
     const home = temp();
     const docs = await start(home, runtime(join(home, 'v1'), '1.0.0', ['docs']), '1.0.0');
     assert.deepEqual(docs.types, ['docs']);
-    // The app's next version offers a type more, on the same Open Artifacts.
+    // The app's next version offers a type more, on the same Open Handoff.
     const both = await start(home, runtime(join(home, 'v2'), '1.0.0', ['docs', 'slides']), '1.0.0');
     assert.deepEqual(both.types, ['docs', 'slides']);
     assert.ok(!alive(docs.pid));

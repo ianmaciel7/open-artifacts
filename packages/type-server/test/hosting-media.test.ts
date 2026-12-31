@@ -12,7 +12,7 @@ import { createServer, request, type IncomingHttpHeaders, type Server } from 'no
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
-import type { Viewer } from '@openartifactsai/runtime/capabilities';
+import type { Viewer } from '@openhandoff/runtime/capabilities';
 import { createTypeServer, type TypeServer, type TypeServerHosting } from '../src/index.ts';
 
 interface Answer {
@@ -50,12 +50,12 @@ describe('hosted mode: media made in the browser, kept on the site', () => {
   const roots: Record<'on' | 'off', string> = { on: '', off: '' };
 
   before(async () => {
-    dir = await mkdtemp(join(tmpdir(), 'open-artifacts-hosting-media-'));
+    dir = await mkdtemp(join(tmpdir(), 'open-handoff-hosting-media-'));
     const assets = join(dir, 'assets');
     await mkdir(join(assets, 'editors', 'whiteboard'), { recursive: true });
     await writeFile(join(assets, 'editors', 'whiteboard', 'index.html'), '<!doctype html><title>whiteboard editor</title>');
     await mkdir(join(assets, 'shell'), { recursive: true });
-    await writeFile(join(assets, 'shell', 'index.html'), '<!doctype html><title>frame shell</title><script>window.boot=/*__OPEN_ARTIFACTS_BOOT__*/null;</script>');
+    await writeFile(join(assets, 'shell', 'index.html'), '<!doctype html><title>frame shell</title><script>window.boot=/*__OPEN_HANDOFF_BOOT__*/null;</script>');
     await writeFile(join(assets, 'support.js'), '');
     for (const mode of ['on', 'off'] as const) {
       const root = (roots[mode] = join(dir, mode, 'art_w'));

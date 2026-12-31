@@ -1,7 +1,7 @@
 /** The language a PDF of the deck is marked with: the one its slides declare, unless their words say otherwise. */
 
-import { contradictsLanguage, inferTextLanguage, pdfLanguage, UNKNOWN_LANGUAGE } from '@openartifactsai/export-kit';
-import { nodeText, type Slide, type SlideNode } from '@openartifactsai/slides-core';
+import { contradictsLanguage, inferTextLanguage, pdfLanguage, UNKNOWN_LANGUAGE } from '@openhandoff/export-kit';
+import { nodeText, type Slide, type SlideNode } from '@openhandoff/slides-core';
 
 const primaryOf = (tag: string | undefined): string | undefined => tag?.split('-')[0]!.toLowerCase();
 

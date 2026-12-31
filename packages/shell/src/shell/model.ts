@@ -3,7 +3,7 @@
  * store, so it runs under `node --test`.
  */
 
-import { ASK_ATTACHMENT_MAX, BOARD_PAGE_FRAGMENT, DASHBOARD_PIECES, isDashboardAnchor, DESIGN_PART_FRAGMENT, DESIGN_PLACE_FRAGMENT, DESIGN_PREVIEW_FRAGMENT, ELEMENT_FRAGMENT, FILM_PLACE_FRAGMENT, GROUP_FRAGMENT, INLINE_VIEW_FRAGMENT, LEGACY_SHELL_PARAMS, SLIDE_FRAGMENT, TAKE_OVER_OTHER_HOME, VIEW_TICKET_PARAM, adoptLegacyEnvelope, hostToShellOf, isPagePlace, pagePathOf, type ArtifactRequest, type RequestState, type TypeView } from '@openartifactsai/protocol';
+import { ASK_ATTACHMENT_MAX, BOARD_PAGE_FRAGMENT, DASHBOARD_PIECES, isDashboardAnchor, DESIGN_PART_FRAGMENT, DESIGN_PLACE_FRAGMENT, DESIGN_PREVIEW_FRAGMENT, ELEMENT_FRAGMENT, FILM_PLACE_FRAGMENT, GROUP_FRAGMENT, INLINE_VIEW_FRAGMENT, SLIDE_FRAGMENT, TAKE_OVER_OTHER_HOME, VIEW_TICKET_PARAM, hostToShellOf, isPagePlace, pagePathOf, type ArtifactRequest, type RequestState, type TypeView } from '@openhandoff/protocol';
 import {
   CHROME_PEER_KEY,
   FRAME_DENIED_REASONS,
@@ -31,11 +31,11 @@ import {
   type ShareView,
   type ShellBoot,
   type TranslateStatus,
-} from '@openartifactsai/protocol';
+} from '@openhandoff/protocol';
 import { isCloudShared } from '../lib/cloud.ts';
 
 // Who an artifact can be handed to, and on what model: the same on the home page's start form.
-export { assignableSessions, handOverChoices, handOverPick, handOverValue, keepLastModel, lastModels, modelGroups, modelPick, offersAppDefault, offersHandOver, opensAppsHere, recentSessions, type AssignableSession, type HandOverChoices, type ModelPick, type StartableApp } from '@openartifactsai/library-page/hand-over';
+export { assignableSessions, handOverChoices, handOverPick, handOverValue, keepLastModel, lastModels, modelGroups, modelPick, offersAppDefault, offersHandOver, opensAppsHere, recentSessions, type AssignableSession, type HandOverChoices, type ModelPick, type StartableApp } from '@openhandoff/library-page/hand-over';
 
 /**
  * What the person pastes into an agent session to have it take over an artifact no session owns. It ends with
@@ -75,7 +75,7 @@ export function askOpensByItself(
 }
 
 /** Where the Shell keeps that the person closed the Ask pane that opened by itself (`localStorage`, `'1'`). */
-export const ASK_CLOSED_KEY = 'open-artifacts-ask-closed';
+export const ASK_CLOSED_KEY = 'open-handoff-ask-closed';
 
 /** The owner session as the library reports it. */
 export type Owner = NonNullable<ArtifactView['owner']>;
@@ -124,7 +124,7 @@ export function shownTitle(state: { boot: Pick<ShellBoot, 'type' | 'title'> | nu
 /** The host a `host_hello` makes, reduced to its fields; `null` for anything else. */
 export function hostOf(message: unknown, origin: string, declared: boolean, via: HostInfo['via'] = 'frame'): HostInfo | null {
   const hello = hostToShellOf(message);
-  if (!hello || hello.openArtifacts !== 'host_hello') return null;
+  if (!hello || hello.openHandoff !== 'host_hello') return null;
   return {
     origin,
     caps: hello.caps,
@@ -145,7 +145,7 @@ export function hostOf(message: unknown, origin: string, declared: boolean, via:
  */
 export function toHostMessage(host: HostInfo, message: ShellToHost): ShellToHost | null {
   if (host.declared) return message;
-  switch (message.openArtifacts) {
+  switch (message.openHandoff) {
     case 'new_session':
       return { ...message, prompt: '' };
     case 'comment_summon':
@@ -194,10 +194,10 @@ export function browserAddress(href: string, place: string | null, inApp = false
  * The `saved` message for the host: the page's save state (`null` before it reported one, or while a page loads) and
  * whether leaving now loses work. Every host gets it, declared or not: it carries nothing the person typed.
  */
-export function savedMessage(report: Pick<ChromeReport, 'saved' | 'leaveLosesWork'>): Extract<ShellToHost, { openArtifacts: 'saved' }> {
+export function savedMessage(report: Pick<ChromeReport, 'saved' | 'leaveLosesWork'>): Extract<ShellToHost, { openHandoff: 'saved' }> {
   // Hosts know edits that wait to be saved as reconnecting.
   const state = report.saved === 'waiting' ? 'reconnecting' : (report.saved ?? null);
-  return { openArtifacts: 'saved', state, leaveLosesWork: report.leaveLosesWork === true };
+  return { openHandoff: 'saved', state, leaveLosesWork: report.leaveLosesWork === true };
 }
 
 /** The page request a destination's pick sends the agent (data: the host's label and id, quoted). */
@@ -411,7 +411,7 @@ export function inlineView(boot: Pick<ShellBoot, 'type'>, shellHref: string, emb
   const url = new URL(shellHref);
   if (boot.type === 'data' && (url.hash === DASHBOARD_PIECES || isDashboardAnchor(url.hash))) return true;
   return url.hash === INLINE_VIEW_FRAGMENT || (boot.type === 'slides' && (
-    ['#view-pieces', '#view-thumbnail', '#watch'].includes(url.hash) || url.searchParams.get('open_artifacts_card') === 'read'
+    ['#view-pieces', '#view-thumbnail', '#watch'].includes(url.hash) || url.searchParams.get('open_handoff_card') === 'read'
   ));
 }
 
@@ -419,7 +419,7 @@ export function inlineView(boot: Pick<ShellBoot, 'type'>, shellHref: string, emb
 const EDITORS_TOLD_A_LANGUAGE: ReadonlySet<string> = new Set(['data', 'design', 'design-system', 'docs', 'motion', 'sheets', 'slides', 'whiteboard']);
 
 /**
- * The page's address in the frame: the boot's page with `open_artifacts_shell`, `open_artifacts_id`
+ * The page's address in the frame: the boot's page with `open_handoff_shell`, `open_handoff_id`
  * and the `comment` thread taken from the Shell's own address. `null` when
  * there is no page.
  *
@@ -436,15 +436,13 @@ export function pageAddress(boot: Pick<ShellBoot, 'page' | 'id'> & Partial<Pick<
     at.searchParams.set(SHELL_PARAMS.shell, shell.origin);
     at.searchParams.set(SHELL_PARAMS.id, boot.id);
     // Under their names before the rename too: a type server's page on an older SDK or runtime finds its Shell by them.
-    at.searchParams.set(LEGACY_SHELL_PARAMS.shell, shell.origin);
-    at.searchParams.set(LEGACY_SHELL_PARAMS.id, boot.id);
     // A browser in English leaves the editor to its default; a language the person chose is said, English too.
     const language = shell.searchParams.get('lang') ?? (!chosen && baseLanguage(viewer) === 'en' ? null : viewer || null);
     if (language !== null && boot.type !== undefined && EDITORS_TOLD_A_LANGUAGE.has(boot.type)) at.searchParams.set('lang', language);
     if (boot.type === 'slides') {
       const path = boot.typeServer ? shell.pathname : `/a/${encodeURIComponent(boot.id)}`;
       at.searchParams.set('slide_link_base', shell.origin + path);
-      if (embedded && shell.searchParams.get('open_artifacts_card') === 'edit') at.searchParams.set('open_artifacts_card', 'edit');
+      if (embedded && shell.searchParams.get('open_handoff_card') === 'edit') at.searchParams.set('open_handoff_card', 'edit');
       if (SLIDE_FRAGMENT.test(shell.hash)) at.hash = shell.hash;
     }
     if (boot.type !== undefined && inlineView({ type: boot.type }, shell.href, embedded)) at.hash = shell.hash;
@@ -459,7 +457,7 @@ export function pageAddress(boot: Pick<ShellBoot, 'page' | 'id'> & Partial<Pick<
       const tab = shell.searchParams.get('tab');
       if (tab) at.searchParams.set('tab', tab);
       // A doc in a card that may be edited is told so: it leaves its bars, the keyboard and the scrolling to the page around it.
-      if (embedded && shell.searchParams.get('open_artifacts_card') === 'edit') at.searchParams.set('open_artifacts_card', 'edit');
+      if (embedded && shell.searchParams.get('open_handoff_card') === 'edit') at.searchParams.set('open_handoff_card', 'edit');
       at.hash = shell.hash;
     }
     if (boot.type === 'sheets') at.hash = sheetPageFragment(shell.hash);
@@ -468,10 +466,10 @@ export function pageAddress(boot: Pick<ShellBoot, 'page' | 'id'> & Partial<Pick<
         if (shell.searchParams.get(option) === '1') at.searchParams.set(option, '1');
       }
       // A board in a card that may be edited is told so: its own cards stay cards there.
-      if (embedded && shell.searchParams.get('open_artifacts_card') === 'edit') at.searchParams.set('open_artifacts_card', 'edit');
+      if (embedded && shell.searchParams.get('open_handoff_card') === 'edit') at.searchParams.set('open_handoff_card', 'edit');
       if (ELEMENT_FRAGMENT.test(shell.hash) || GROUP_FRAGMENT.test(shell.hash) || BOARD_PAGE_FRAGMENT.test(shell.hash)) at.hash = shell.hash;
     }
-    if (embedded && shell.searchParams.get('open_artifacts_card') === 'read') at.searchParams.set('open_artifacts_card', 'read');
+    if (embedded && shell.searchParams.get('open_handoff_card') === 'read') at.searchParams.set('open_handoff_card', 'read');
     // A page artifact shows this Shell inside one of its elements: the page in the frame is the embedded one.
     if (embedded && shell.searchParams.get(SHELL_PARAMS.embed) === '1') {
       at.searchParams.set(SHELL_PARAMS.embed, '1');
@@ -485,22 +483,22 @@ export function pageAddress(boot: Pick<ShellBoot, 'page' | 'id'> & Partial<Pick<
       // An editable board card may measure this page without entering the embedded page mode.
       const query = shell.searchParams;
       const local = !boot.cloud && !boot.snapshot && (!boot.typeServer || ['owner', 'editor'].includes(boot.typeServer.role));
-      if (embedded && local && query.get('open_artifacts_card') === 'edit' && query.get('toolbar') === '0'
-        && query.get(SHELL_PARAMS.embed) !== '1' && query.get('open_artifacts_card_fit') === '1') {
-        at.searchParams.set('open_artifacts_card_fit', '1');
+      if (embedded && local && query.get('open_handoff_card') === 'edit' && query.get('toolbar') === '0'
+        && query.get(SHELL_PARAMS.embed) !== '1' && query.get('open_handoff_card_fit') === '1') {
+        at.searchParams.set('open_handoff_card_fit', '1');
       }
     }
     if (boot.type === 'motion' && FILM_PLACE_FRAGMENT.test(shell.hash)) at.hash = shell.hash;
     if (boot.type === 'design') {
       // A canvas in a card that may be edited is told so: it rests its selection while the person is elsewhere.
-      if (embedded && shell.searchParams.get('open_artifacts_card') === 'edit') at.searchParams.set('open_artifacts_card', 'edit');
+      if (embedded && shell.searchParams.get('open_handoff_card') === 'edit') at.searchParams.set('open_handoff_card', 'edit');
       const hash = designPlaceFragment(shell.hash);
       if (hash) at.hash = hash;
       if (designPart(hash, embedded)) at.searchParams.set('design_view', 'part');
     }
     if (boot.type === 'design' || boot.type === 'slides') {
-      if (shell.searchParams.get('open_artifacts_engine') === 'off') at.searchParams.set('open_artifacts_engine', 'off');
-      if (shell.searchParams.get('open_artifacts_live') === 'all') at.searchParams.set('open_artifacts_live', 'all');
+      if (shell.searchParams.get('open_handoff_engine') === 'off') at.searchParams.set('open_handoff_engine', 'off');
+      if (shell.searchParams.get('open_handoff_live') === 'all') at.searchParams.set('open_handoff_live', 'all');
     }
     if (thread) at.searchParams.set(SHELL_PARAMS.comment, thread);
     return at.href;
@@ -763,9 +761,9 @@ export function problemBoot(boot: ShellBoot, problem: string): ShellBoot {
  * reads as `not_open`: the address is asked for again either way.
  */
 export function frameDeniedReason(message: unknown): FrameDeniedReason | null {
-  // A type server on an older SDK sends the envelope under `openArtifact` only.
-  const m = adoptLegacyEnvelope(message) as { openArtifacts?: unknown; reason?: unknown } | null;
-  if (!m || typeof m !== 'object' || m.openArtifacts !== 'frame_denied') return null;
+  // A type server on an older SDK sends the envelope under `openHandoff` only.
+  const m = message as { openHandoff?: unknown; reason?: unknown } | null;
+  if (!m || typeof m !== 'object' || m.openHandoff !== 'frame_denied') return null;
   return (FRAME_DENIED_REASONS as readonly unknown[]).includes(m.reason) ? (m.reason as FrameDeniedReason) : 'not_open';
 }
 

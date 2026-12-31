@@ -1,4 +1,4 @@
-import { fitTextToWidth, minResizeSizeForText, type TextResizeFitting } from '@openartifactsai/whiteboard-core';
+import { fitTextToWidth, minResizeSizeForText, type TextResizeFitting } from '@openhandoff/whiteboard-core';
 
 export const RESIZE_FITTING: TextResizeFitting = {
   fitTextToWidth,

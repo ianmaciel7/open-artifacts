@@ -1,5 +1,5 @@
 /** What a person wrote in a tab that is gone, as the content of a tab of its own. */
-import { applyOps, type Block, type DocState, type Inline, isAtom, isText, Refusal, type Session, type SuggestionInfo, walk } from '@openartifactsai/docs-core';
+import { applyOps, type Block, type DocState, type Inline, isAtom, isText, Refusal, type Session, type SuggestionInfo, walk } from '@openhandoff/docs-core';
 
 type Json = Record<string, unknown>;
 

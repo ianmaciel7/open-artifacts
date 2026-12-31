@@ -9,14 +9,14 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { after, before, describe, it } from 'node:test';
-import type { DaemonState } from '@openartifactsai/protocol';
+import type { DaemonState } from '@openhandoff/protocol';
 import { api, readDaemon } from '../src/client.ts';
 import { startDaemon, type Daemon } from '../src/daemon.ts';
 import { ORCA_WAKE_TIMING } from '../src/orca-wake.ts';
 
 const skip = process.platform === 'win32' ? 'the stand-in for Orca is a #! script' : false;
 const PANE = 'tab-e2e:0f1e2d3c-4b5a-4968-8776-655443322110';
-const LINE = 'Open Artifacts: new messages from an artifact page are waiting. Handle them.';
+const LINE = 'Open Handoff: new messages from an artifact page are waiting. Handle them.';
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 describe('an idle agent in an Orca terminal, woken by the daemon', { skip }, () => {
@@ -50,7 +50,7 @@ describe('an idle agent in an Orca terminal, woken by the daemon', { skip }, () 
     });
 
   before(async () => {
-    const root = tempDir('open-artifacts-orca-wake-');
+    const root = tempDir('open-handoff-orca-wake-');
     const types = path.join(root, 'types');
     const note = path.join(types, 'note');
     fs.mkdirSync(note, { recursive: true });
@@ -80,8 +80,8 @@ describe('an idle agent in an Orca terminal, woken by the daemon', { skip }, () 
     );
     agentIs('working');
 
-    process.env.OPEN_ARTIFACTS_USER_TYPES = types;
-    process.env.OPEN_ARTIFACTS_ORCA = scriptFile;
+    process.env.OPEN_HANDOFF_USER_TYPES = types;
+    process.env.OPEN_HANDOFF_ORCA = scriptFile;
     const shellDir = path.join(root, 'shell');
     fs.mkdirSync(shellDir, { recursive: true });
     daemon = await startDaemon({
@@ -90,7 +90,7 @@ describe('an idle agent in an Orca terminal, woken by the daemon', { skip }, () 
       shellDir,
       homeDir: path.join(shellDir, 'no-home'),
       orcaWake: {
-        env: { ...process.env, OPEN_ARTIFACTS_ORCA: scriptFile, ORCA_PANE_KEY: 'stale:1', ORCA_WORKTREE_ID: 'stale-worktree', ORCA_CLI_CWD: '/', ORCA_USER_DATA_PATH: orcaData },
+        env: { ...process.env, OPEN_HANDOFF_ORCA: scriptFile, ORCA_PANE_KEY: 'stale:1', ORCA_WORKTREE_ID: 'stale-worktree', ORCA_CLI_CWD: '/', ORCA_USER_DATA_PATH: orcaData },
         timing: { ...ORCA_WAKE_TIMING, firstMs: 120, maxMs: 250, settleMs: 100 },
       },
     });
@@ -111,10 +111,10 @@ describe('an idle agent in an Orca terminal, woken by the daemon', { skip }, () 
   it('(b) a request from the page: nothing while the agent works; one line once it is idle', async () => {
     await hook('sessionStart');
     const made = JSON.parse(
-      await cli(['artifact', JSON.stringify({ action: 'publish', type_url: 'open-artifacts://type/note', title: 'Server notes', open: 'never' }), '--session', 'cursor-e2e', '--harness', 'cursor']),
+      await cli(['artifact', JSON.stringify({ action: 'publish', type_url: 'open-handoff://type/note', title: 'Server notes', open: 'never' }), '--session', 'cursor-e2e', '--harness', 'cursor']),
     );
     assert.equal(made.error, undefined, JSON.stringify(made.error));
-    const id = String(made.url).replace('open-artifacts://artifact/', '');
+    const id = String(made.url).replace('open-handoff://artifact/', '');
     const asked = await api<{ via?: string }>(state, 'artifacts.ask', { id, text: 'Add a closing line' });
     assert.equal(asked.via, 'inbox');
 

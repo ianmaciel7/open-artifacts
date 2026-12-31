@@ -1,5 +1,5 @@
 import { Popover } from '../../kit/popover.tsx';
-import { isComposingKey } from '@openartifactsai/ui/keys';
+import { isComposingKey } from '@openhandoff/ui/keys';
 import { usePreloadWorkingMark } from '../../kit/agent-mark.tsx';
 import { Button } from '../../kit/button.tsx';
 import * as React from 'react';
@@ -22,7 +22,7 @@ import type { PopoverPopupProps, PopoverRootProps } from '../../kit/popover.tsx'
 import type { PageMode } from '../../state/transitions.ts';
 import type { SheetController } from '../../state/controller.ts';
 import type { ChatWithAgent } from '../../agent/chat-with-agent.ts';
-import type { SheetId } from '@openartifactsai/sheets-core';
+import type { SheetId } from '@openhandoff/sheets-core';
 import type { WhereFixesShow } from '../../i18n/formula-fix-labels.ts';
 import type { OfferListRow } from '../from-words/offer-list.tsx';
 import type { FixesBarStage } from './fixes-on-cells.ts';

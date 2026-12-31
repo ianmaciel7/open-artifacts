@@ -8,7 +8,7 @@
  * Every piece of text that reaches a page goes through {@link escapeHtml}.
  */
 
-import { isSvgIconUrl } from '@openartifactsai/protocol';
+import { isSvgIconUrl } from '@openhandoff/protocol';
 import { base64urlEncode } from '../crypto.ts';
 
 /** `text` safe inside HTML text and quoted attribute values. */

@@ -3,8 +3,8 @@
  * being dragged on the stage without writing them, and makes each write an undo step.
  */
 
-import { announce } from '@openartifactsai/editor-kit';
-import { errorToast, toast } from '@openartifactsai/ui';
+import { announce } from '@openhandoff/editor-kit';
+import { errorToast, toast } from '@openhandoff/ui';
 import {
   PALETTE_RETOUCH_PROPERTIES,
   TEXT_RETOUCH_PROPERTIES,
@@ -19,8 +19,8 @@ import {
   type RetouchProperty,
   type RetouchedRecord,
   type RetouchTarget,
-} from '@openartifactsai/motion-core';
-import type { LayerRow } from '@openartifactsai/motion-stage/protocol';
+} from '@openhandoff/motion-core';
+import type { LayerRow } from '@openhandoff/motion-stage/protocol';
 import { filmEngine } from '../engine/engine-context.ts';
 import { filmColors } from '../engine/records.ts';
 import { pushUndo } from '../engine/undo.ts';

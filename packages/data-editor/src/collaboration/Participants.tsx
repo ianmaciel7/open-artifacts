@@ -1,6 +1,6 @@
 import { Users, X } from 'lucide-react';
 import { useEffect } from 'react';
-import { Menu, MenuItem, MenuLabel, cn } from '@openartifactsai/ui';
+import { Menu, MenuItem, MenuLabel, cn } from '@openhandoff/ui';
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { usePageRuntime } from '../page/runtime.ts';
 import { useShellDraws } from '../services/shell.ts';

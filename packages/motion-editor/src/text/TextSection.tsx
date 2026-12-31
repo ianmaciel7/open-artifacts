@@ -1,9 +1,9 @@
 import { useEffect, useId, useRef, type ReactElement } from 'react';
 import { Pause, RotateCcw } from 'lucide-react';
-import { ChromeButton, ToolButton } from '@openartifactsai/editor-kit/react';
-import { cn, isComposingKey } from '@openartifactsai/ui';
+import { ChromeButton, ToolButton } from '@openhandoff/editor-kit/react';
+import { cn, isComposingKey } from '@openhandoff/ui';
 import { FoldSection } from '../panels/FoldSection.tsx';
-import type { EditableWord, EditableWordGroup } from '@openartifactsai/motion-core';
+import type { EditableWord, EditableWordGroup } from '@openhandoff/motion-core';
 import { useComments } from '../comments/comments.ts';
 import { useTextDraft } from './restart-fields.ts';
 import { pause } from '../engine/actions.ts';

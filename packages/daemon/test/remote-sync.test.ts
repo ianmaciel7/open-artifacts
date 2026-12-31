@@ -11,7 +11,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, utimesSync, writeFileSync,
 import { createServer, type Server } from 'node:http';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
-import { COMMENT_HEADER, DEFAULT_SETTINGS, artifactIdOf, type DaemonState, type ToolCallResult } from '@openartifactsai/protocol';
+import { COMMENT_HEADER, DEFAULT_SETTINGS, artifactIdOf, type DaemonState, type ToolCallResult } from '@openhandoff/protocol';
 import { archiveEntries, writeZip } from '../../type-server/src/archive.ts';
 import { api, readDaemon } from '../src/client.ts';
 import { AppLinks } from '../src/app-links.ts';
@@ -23,8 +23,8 @@ import { ArtifactStore, sessionKeyOf } from '../src/store.ts';
 import type { WakeResult } from '../src/wake.ts';
 import { FakeHost, HostFailure } from './fake-host.ts';
 
-process.env.OPEN_ARTIFACTS_LINK_RETRY_MS = '40';
-process.env.OPEN_ARTIFACTS_LINK_RESCAN_MS = '400';
+process.env.OPEN_HANDOFF_LINK_RETRY_MS = '40';
+process.env.OPEN_HANDOFF_LINK_RESCAN_MS = '400';
 
 let daemon: Daemon;
 let state: DaemonState;
@@ -48,7 +48,7 @@ function fakeTypeServer(): Promise<number> {
           res.writeHead(status, { 'Content-Type': 'application/json' });
           res.end(JSON.stringify(body));
         };
-        if (url.pathname === '/card/__open-artifacts/archive') {
+        if (url.pathname === '/card/__open-handoff/archive') {
           const record = daemon.store.get(url.searchParams.get('id') ?? '');
           if (!record) return send(404, { code: 'not_found', message: 'no artifact' });
           const chunks: Buffer[] = [];
@@ -56,9 +56,9 @@ function fakeTypeServer(): Promise<number> {
           res.writeHead(200, { 'Content-Type': 'application/zip' });
           return res.end(Buffer.concat(chunks));
         }
-        if (url.pathname === '/card/__open-artifacts/actions') return send(200, { actions: [{ name: 'check', title: 'Check', effect: 'read' }] });
-        if (url.pathname.startsWith('/card/__open-artifacts/actions/')) {
-          const name = decodeURIComponent(url.pathname.slice('/card/__open-artifacts/actions/'.length));
+        if (url.pathname === '/card/__open-handoff/actions') return send(200, { actions: [{ name: 'check', title: 'Check', effect: 'read' }] });
+        if (url.pathname.startsWith('/card/__open-handoff/actions/')) {
+          const name = decodeURIComponent(url.pathname.slice('/card/__open-handoff/actions/'.length));
           localCalls.push(name);
           if (name === 'check') return send(200, { ok: true, where: 'local' });
           return send(404, { code: 'unknown_action', message: `no action ${name}` });
@@ -73,10 +73,10 @@ function fakeTypeServer(): Promise<number> {
 before(async () => {
   host = await new FakeHost().start();
   const port = await fakeTypeServer();
-  const dir = join(process.env.OPEN_ARTIFACTS_USER_TYPES!, 'card');
+  const dir = join(process.env.OPEN_HANDOFF_USER_TYPES!, 'card');
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, 'artifact-type.json'), JSON.stringify({ name: 'card', description: 'The card test type.', entry: { url: `http://127.0.0.1:${port}/card/{id}`, actions: true } }));
-  daemon = await startDaemon({ port: 0, quiet: true, shellDir: tempDir('open-artifacts-shell-'), homeDir: tempDir('open-artifacts-no-home-'),
+  daemon = await startDaemon({ port: 0, quiet: true, shellDir: tempDir('open-handoff-shell-'), homeDir: tempDir('open-handoff-no-home-'),
     sessionOpener: new SessionOpener({ ...claudeHere, openLink: async (link) => (openedLinks.push(link), true) }),
     appLinks: new AppLinks({ ...claudeHere, ready: () => true, open: async (link) => (openedLinks.push(link), true) }),
   });
@@ -91,7 +91,7 @@ after(() => {
   typeServer.close();
 });
 
-const caller = { harness: 'dsh', session: 'link-1', workspace: tempDir('open-artifacts-ws-') };
+const caller = { harness: 'dsh', session: 'link-1', workspace: tempDir('open-handoff-ws-') };
 const ownerKey = sessionKeyOf(caller)!;
 
 async function tool(name: string, args: Record<string, unknown>): Promise<ToolCallResult> {
@@ -100,7 +100,7 @@ async function tool(name: string, args: Record<string, unknown>): Promise<ToolCa
 
 /** A new card artifact with `files`, owned by {@link caller}. */
 async function create(title: string, files: Record<string, string> = { 'index.html': `<h1>${title}</h1>` }): Promise<string> {
-  const made = await tool('Artifact', { action: 'publish', type_url: 'open-artifacts://type/card', title });
+  const made = await tool('Artifact', { action: 'publish', type_url: 'open-handoff://type/card', title });
   assert.equal(made.error, undefined, JSON.stringify(made.error));
   const url = String(made.url);
   const wrote = await tool('Artifact', { action: 'publish', url, files });
@@ -134,7 +134,7 @@ test('remote add signs in through the device flow the daemon polls', async () =>
   const start = await api<{ user_code: string; verification_uri_complete: string; opened: boolean }>(state, 'remotes.add', { name: 'dev', host: host.url });
   assert.equal(start.user_code, host.lastDevice()!.userCode);
   assert.ok(start.verification_uri_complete.startsWith(`${host.url}/link?code=`));
-  assert.equal(start.opened, false, 'OPEN_ARTIFACTS_BROWSER=none: nothing opens');
+  assert.equal(start.opened, false, 'OPEN_HANDOFF_BROWSER=none: nothing opens');
   const pending = await api<{ status: string }>(state, 'remotes.add.wait', { name: 'dev', ms: 150 });
   assert.equal(pending.status, 'pending');
   host.lastDevice()!.state = 'approved';
@@ -214,10 +214,10 @@ test('publish imports the folder; tools then give the cloud address', async () =
   const listed = await api<{ artifacts: Array<{ id: string; remote?: { url: string } | null }> }>(state, 'artifacts');
   assert.equal(listed.artifacts.find((a) => a.id === id)?.remote?.url, `${host.url}/a/${id}`);
 
-  const read = await tool('Artifact', { action: 'read', url: `open-artifacts://artifact/${id}` });
+  const read = await tool('Artifact', { action: 'read', url: `open-handoff://artifact/${id}` });
   assert.equal(read.view_url, `${host.url}/a/${id}`);
   assert.equal((read.cloud as { remote: string }).remote, 'dev');
-  const share = await tool('Artifact', { action: 'share', url: `open-artifacts://artifact/${id}` });
+  const share = await tool('Artifact', { action: 'share', url: `open-handoff://artifact/${id}` });
   assert.equal(share.view_url, `${host.url}/a/${id}`);
 
   // The local page sends people to the host while it answers.
@@ -252,7 +252,7 @@ test('renaming a linked artifact goes to the site and rejects stale working copi
 });
 
 test('a page goes only to a site whose hello says it runs pages; its capabilities then travel both ways', async () => {
-  const made = await tool('Artifact', { action: 'publish', type_url: 'open-artifacts://type/page', title: 'Linked page', open: 'never', capabilities: { db: true } });
+  const made = await tool('Artifact', { action: 'publish', type_url: 'open-handoff://type/page', title: 'Linked page', open: 'never', capabilities: { db: true } });
   assert.equal(made.error, undefined, JSON.stringify(made.error));
   const id = artifactIdOf(String(made.url))!;
   await tool('Artifact', { action: 'publish', url: made.url, files: { 'index.html': '<!doctype html><title>Linked page</title><p>hi</p>' } });
@@ -290,7 +290,7 @@ test('a page goes only to a site whose hello says it runs pages; its capabilitie
 test('the agent’s writes are pushed; a person’s edit on the host is pulled and shows in changed_files', async () => {
   const id = await create('Synced card');
   await publish(id);
-  const url = `open-artifacts://artifact/${id}`;
+  const url = `open-handoff://artifact/${id}`;
 
   // A tool write.
   await tool('Artifact', { action: 'publish', url, files: { 'notes.txt': 'from the agent' } });
@@ -341,8 +341,8 @@ test('uploads under _blobs/ travel both ways', async () => {
 });
 
 test('a write made while the watch is armed is pushed by the catch-up sync, with no rescan timer', async (t) => {
-  const rescan = process.env.OPEN_ARTIFACTS_LINK_RESCAN_MS;
-  process.env.OPEN_ARTIFACTS_LINK_RESCAN_MS = '0';
+  const rescan = process.env.OPEN_HANDOFF_LINK_RESCAN_MS;
+  process.env.OPEN_HANDOFF_LINK_RESCAN_MS = '0';
   try {
     // The last catch-up sync is 1.5 s after the watch starts. A write later than that proves nothing, so a computer that
     // was too busy to write in time does it again with another artifact.
@@ -368,8 +368,8 @@ test('a write made while the watch is armed is pushed by the catch-up sync, with
     }
     assert.fail('no write came before the last catch-up sync');
   } finally {
-    if (rescan === undefined) delete process.env.OPEN_ARTIFACTS_LINK_RESCAN_MS;
-    else process.env.OPEN_ARTIFACTS_LINK_RESCAN_MS = rescan;
+    if (rescan === undefined) delete process.env.OPEN_HANDOFF_LINK_RESCAN_MS;
+    else process.env.OPEN_HANDOFF_LINK_RESCAN_MS = rescan;
   }
 });
 
@@ -438,7 +438,7 @@ test('a site edit downloaded before a history pull fails still reaches the agent
   const id = await create('Interrupted download', { 'a.txt': 'base' });
   await publish(id);
   await daemon.link.syncNow(id);
-  const url = `open-artifacts://artifact/${id}`;
+  const url = `open-handoff://artifact/${id}`;
   await tool('Artifact', { action: 'read', url });
   const history = 'doc/history/draft/2.json';
   const blocked = join(rootOf(id), history);
@@ -514,7 +514,7 @@ test('while the host is unreachable, writes wait (status shows them) and go once
   assert.equal((await status())?.reachable, false);
   // Said plainly: in remote status, in a write's result, in read's cloud summary, and in a forwarded action's error.
   assert.match((await status())?.note ?? '', /queued on this computer/);
-  const url = `open-artifacts://artifact/${id}`;
+  const url = `open-handoff://artifact/${id}`;
   const wrote = await tool('Artifact', { action: 'publish', url, files: { 'more.txt': 'also offline' } });
   assert.ok(((wrote.notes as string[] | undefined) ?? []).some((n) => /queued on this computer/.test(n)), JSON.stringify(wrote.notes));
   const read = await tool('Artifact', { action: 'read', url });
@@ -665,7 +665,7 @@ test('the site is told whether the session that has an artifact listens, and ope
 
   // Its background hook waits again, then goes away with the app.
   const app = new AbortController();
-  const listening = fetch(`${state.url}/api/open-artifacts.session.idle`, {
+  const listening = fetch(`${state.url}/api/open-handoff.session.idle`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', authorization: `Bearer ${state.token}` },
     body: JSON.stringify({ harness: claude.harness, session: claude.session, timeoutMs: 60_000 }),
@@ -711,7 +711,7 @@ test('the site is told where a request it sent stands: taken by the session, don
   daemon.inbox.take(ownerKey);
   const said = (): string[] => host.requestStates.filter((s) => s.artifact === id).map((s) => `${s.kind} ${s.id} ${s.state}`);
   const stop = async (): Promise<void> => {
-    await fetch(`${state.url}/api/open-artifacts.hook`, {
+    await fetch(`${state.url}/api/open-handoff.hook`, {
       method: 'POST',
       headers: { 'content-type': 'application/json', authorization: `Bearer ${state.token}` },
       body: JSON.stringify({ event: 'Stop', harness: caller.harness, session: caller.session, workspace: caller.workspace, pids: [] }),
@@ -774,7 +774,7 @@ test('the site is sent the answer to what was typed there, once; not a button’
     const event = host.emit({ type: 'wake', artifact: id, requests: [request], from: { name: 'Ada', role: 'owner' } } as never);
     await waitFor(() => host.acked.has(event.id) && daemon.inbox.peek(ownerKey).length > 0);
     await tool('Artifact', { action: 'list' });
-    await fetch(`${state.url}/api/open-artifacts.hook`, {
+    await fetch(`${state.url}/api/open-handoff.hook`, {
       method: 'POST',
       headers: { 'content-type': 'application/json', authorization: `Bearer ${state.token}` },
       body: JSON.stringify({ event: 'Stop', harness: caller.harness, session: caller.session, workspace: caller.workspace, pids: [], reply }),
@@ -843,7 +843,7 @@ test('a request the person only prepared on the site waits here for the session,
   const staged: string[] = [];
   const woken: string[] = [];
   const store = new ArtifactStore();
-  const record = store.create({ root: tempDir('open-artifacts-staged-'), type: 'card', owner: caller, title: 'Staged' });
+  const record = store.create({ root: tempDir('open-handoff-staged-'), type: 'card', owner: caller, title: 'Staged' });
   store.update(record.id, { remote: { name: 'dev', host: host.url, url: `${host.url}/a/${record.id}`, publishedAt: new Date().toISOString() } as never });
   const from: string[] = [];
   const hub = new LinkHub({
@@ -881,18 +881,18 @@ test('an artifact removed on the host is local only again, and its owner is told
   assert.equal(daemon.store.require(id).remote ?? null, null);
   const told = daemon.inbox.take(ownerKey);
   assert.ok(told.some((m) => m.text.includes('was removed')));
-  const read = await tool('Artifact', { action: 'read', url: `open-artifacts://artifact/${id}` });
+  const read = await tool('Artifact', { action: 'read', url: `open-handoff://artifact/${id}` });
   assert.ok(String(read.view_url).startsWith(state.url), String(read.view_url));
 });
 
 test('comments and the db go to the host; check stays local', async () => {
   const id = await create('Forward card');
   await publish(id);
-  const url = `open-artifacts://artifact/${id}`;
+  const url = `open-handoff://artifact/${id}`;
   host.onCall = (_id, action, args) => {
-    if (action === 'open-artifacts.comments.read') return { threads: [{ id: 't_9', agent: true, messages: [{ from: 'user', text: 'Hi' }] }], sent_tracked: true };
-    if (action === 'open-artifacts.comments.reply') return { thread_id: args.thread_id };
-    if (action === 'open-artifacts.db.write') return { writes: [{ op: 'set', path: 'votes/a', sha256: 'abc' }] };
+    if (action === 'open-handoff.comments.read') return { threads: [{ id: 't_9', agent: true, messages: [{ from: 'user', text: 'Hi' }] }], sent_tracked: true };
+    if (action === 'open-handoff.comments.reply') return { thread_id: args.thread_id };
+    if (action === 'open-handoff.db.write') return { writes: [{ op: 'set', path: 'votes/a', sha256: 'abc' }] };
     return { ok: true };
   };
   host.calls.length = 0;
@@ -901,11 +901,11 @@ test('comments and the db go to the host; check stays local', async () => {
   const reply = await tool('ArtifactComments', { action: 'reply', url, thread_id: 't_9', text: 'On it' });
   assert.equal(reply.error, undefined, JSON.stringify(reply.error));
   assert.equal(reply.replied, true);
-  assert.deepEqual(host.calls.find((c) => c.action === 'open-artifacts.comments.reply')?.args, { thread_id: 't_9', text: 'On it', resolve: false });
+  assert.deepEqual(host.calls.find((c) => c.action === 'open-handoff.comments.reply')?.args, { thread_id: 't_9', text: 'On it', resolve: false });
 
   const write = await tool('ArtifactData', { action: 'set', url, collection: 'votes', doc_id: 'a', data: { n: 1 } });
   assert.equal(write.error, undefined, JSON.stringify(write.error));
-  const dbCall = host.calls.find((c) => c.action === 'open-artifacts.db.write');
+  const dbCall = host.calls.find((c) => c.action === 'open-handoff.db.write');
   assert.ok(dbCall);
   assert.equal(((dbCall.args.writes as Array<{ path: string }>)[0])!.path, 'votes/a');
 
@@ -917,7 +917,7 @@ test('comments and the db go to the host; check stays local', async () => {
   const record = daemon.store.require(id);
   const docs = { id: 'docs', store: 'doc' } as Parameters<typeof daemon.link.forwards>[1];
   for (const name of ['check', 'upload', 'read-captions', 'snapshot', 'share', 'duplicate', 'export', 'coverage']) assert.equal(daemon.link.forwards(record, docs, name), false, name);
-  for (const name of ['import', 'insert', 'context', 'open-artifacts.db.read']) assert.equal(daemon.link.forwards(record, docs, name), true, name);
+  for (const name of ['import', 'insert', 'context', 'open-handoff.db.read']) assert.equal(daemon.link.forwards(record, docs, name), true, name);
   assert.equal(daemon.link.forwards(record, null, 'insert'), false, 'a type without a server store keeps its own actions');
 
   // A host's refusal comes back in the tool's usual error shape.
@@ -965,10 +965,10 @@ test('a published artifact renders here: brought up to date first, or drawn as i
 
 test('the agent publishes to a remote only when the person allows it', async () => {
   const id = await create('Agent card');
-  const url = `open-artifacts://artifact/${id}`;
+  const url = `open-handoff://artifact/${id}`;
   const refused = await tool('Artifact', { action: 'share', url, cloud: 'dev' });
   assert.equal((refused.error as { code: string }).code, 'not_granted');
-  assert.match(String((refused.error as { fix?: string }).fix), /open-artifacts publish .* --remote dev/);
+  assert.match(String((refused.error as { fix?: string }).fix), /open-handoff publish .* --remote dev/);
   assert.equal(daemon.store.require(id).remote ?? null, null);
 
   daemon.settings = { ...daemon.settings, remotes: { dev: { agentMayPublish: true } } };
@@ -987,7 +987,7 @@ test('the agent publishes to a remote only when the person allows it', async () 
 
 test('delegating sharing permits publishing and revoking it stops new publications', async () => {
   const previous = daemon.settings;
-  const publishAsAgent = (id: string) => tool('Artifact', { action: 'share', url: `open-artifacts://artifact/${id}`, cloud: 'dev' });
+  const publishAsAgent = (id: string) => tool('Artifact', { action: 'share', url: `open-handoff://artifact/${id}`, cloud: 'dev' });
   try {
     daemon.settings = { ...previous, agentAccess: 'sharing' };
     const first = await create('Delegated publishing');

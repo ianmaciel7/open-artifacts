@@ -1,7 +1,7 @@
 /** What the keys do in a field that says a step of a diagram. */
 
-import type { StepMove } from '@openartifactsai/slides-core';
-import { isComposingKey, shortcutLetter } from '@openartifactsai/ui/keys';
+import type { StepMove } from '@openhandoff/slides-core';
+import { isComposingKey, shortcutLetter } from '@openhandoff/ui/keys';
 
 export interface StepField {
   /** What is in the field. */

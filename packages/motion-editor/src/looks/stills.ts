@@ -3,8 +3,8 @@
  * one-scene film of its HTML with the film's assets, so pictures and fonts load as they will in the film.
  */
 
-import { firstLookDocuments, type FirstLook, type FirstLooks } from '@openartifactsai/motion-core';
-import type { DocumentValue } from '@openartifactsai/live-store';
+import { firstLookDocuments, type FirstLook, type FirstLooks } from '@openhandoff/motion-core';
+import type { DocumentValue } from '@openhandoff/live-store';
 import type { FilmDocuments } from '../host/live-film.ts';
 
 type Entry = readonly [string, DocumentValue];

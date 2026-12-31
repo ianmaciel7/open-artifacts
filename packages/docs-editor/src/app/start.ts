@@ -1,5 +1,5 @@
 /** Opens the page: connects to the host, takes a writing session and shows the tab the address names. */
-import { lastSeen } from '@openartifactsai/editor-kit';
+import { lastSeen } from '@openhandoff/editor-kit';
 import { DocClient, maybeDocClient, setDocClient } from './doc-client.ts';
 import { startDocShell } from './shell.ts';
 import { followDocLink, reportPlace } from '../selbar/navigate.ts';

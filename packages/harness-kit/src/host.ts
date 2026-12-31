@@ -1,5 +1,5 @@
 /**
- * An app that carries Open Artifacts as its own (`host` of `createHarness`): what its product offers, written once to
+ * An app that carries Open Handoff as its own (`host` of `createHarness`): what its product offers, written once to
  * `<home>/host.json` (`embedding-host.ts` of the protocol), which everything that runs on that home goes by.
  *
  * The file is what counts, not who wrote it: an app in another language writes the same file itself. A daemon says which
@@ -10,7 +10,7 @@
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { EMBEDDING_HOST_FILE, OpenArtifactsError, readEmbeddingHost, type DaemonState, type EmbeddingHost } from '@openartifactsai/protocol';
+import { EMBEDDING_HOST_FILE, OpenHandoffError, readEmbeddingHost, type DaemonState, type EmbeddingHost } from '@openhandoff/protocol';
 import { isSharedHome, resolveHome } from './legacy.ts';
 
 /** What an app says of itself: an {@link EmbeddingHost} without what the kit fills in. */
@@ -25,7 +25,7 @@ function hostBytes(home: string): Buffer | null {
     return readFileSync(pathOf(home));
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null;
-    throw new OpenArtifactsError('invalid_host', `${pathOf(home)} cannot be read: ${(error as Error).message}`);
+    throw new OpenHandoffError('invalid_host', `${pathOf(home)} cannot be read: ${(error as Error).message}`);
   }
 }
 
@@ -46,7 +46,7 @@ export function readHost(home: string): { host: EmbeddingHost | null; problem: s
     const { host, problems } = readEmbeddingHost(JSON.parse(bytes.toString('utf8')));
     return { host, problem: problems.length ? `${pathOf(home)}: ${problems.join(' ')}` : null };
   } catch (error) {
-    return { host: null, problem: error instanceof OpenArtifactsError ? error.message : `${pathOf(home)} is not JSON: ${(error as Error).message}` };
+    return { host: null, problem: error instanceof OpenHandoffError ? error.message : `${pathOf(home)} is not JSON: ${(error as Error).message}` };
   }
 }
 
@@ -57,12 +57,12 @@ export function readHost(home: string): { host: EmbeddingHost | null; problem: s
  */
 export function declareHost(home: string | undefined, harness: string, declaration: HostDeclaration): string {
   if (!home) {
-    throw new OpenArtifactsError('invalid_host', 'host needs an Open Artifacts home of the app\'s own.', { fix: 'Pass home: a folder in your app\'s data, e.g. <userData>/open-artifacts.' });
+    throw new OpenHandoffError('invalid_host', 'host needs an Open Handoff home of the app\'s own.', { fix: 'Pass home: a folder in your app\'s data, e.g. <userData>/open-handoff.' });
   }
   const at = resolveHome({ home });
   if (isSharedHome(at)) {
-    throw new OpenArtifactsError('invalid_host', `${at} is the home the person's agent apps share: host is for a home of the app's own.`, {
-      fix: 'Pass another home: a folder in your app\'s data, e.g. <userData>/open-artifacts.',
+    throw new OpenHandoffError('invalid_host', `${at} is the home the person's agent apps share: host is for a home of the app's own.`, {
+      fix: 'Pass another home: a folder in your app\'s data, e.g. <userData>/open-handoff.',
     });
   }
   const { title, types, marketplaces, preinstall, places, ...unknown } = declaration;
@@ -70,7 +70,7 @@ export function declareHost(home: string | undefined, harness: string, declarati
   const said = { schema: 1, harness, title, types, marketplaces, preinstall, places, ...unknown };
   const text = `${JSON.stringify(said, null, 2)}\n`;
   const { problems } = readEmbeddingHost(JSON.parse(text));
-  if (problems.length) throw new OpenArtifactsError('invalid_host', `host: ${problems.join(' ')}`);
+  if (problems.length) throw new OpenHandoffError('invalid_host', `host: ${problems.join(' ')}`);
   const kept = hostBytes(at);
   if (kept) {
     let owner: unknown;
@@ -80,7 +80,7 @@ export function declareHost(home: string | undefined, harness: string, declarati
       // Not readable as a host: this app's word replaces it.
     }
     if (typeof owner === 'string' && owner !== harness) {
-      throw new OpenArtifactsError('invalid_host', `${at} belongs to ${owner}: ${pathOf(at)} says so.`, { fix: `Give ${harness} a home of its own.` });
+      throw new OpenHandoffError('invalid_host', `${at} belongs to ${owner}: ${pathOf(at)} says so.`, { fix: `Give ${harness} a home of its own.` });
     }
     if (kept.toString('utf8') === text) return digestOf(kept);
   }

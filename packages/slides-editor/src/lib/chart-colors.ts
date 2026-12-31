@@ -14,7 +14,7 @@ import {
   type ChartSeriesSpec,
   type ChartSpec,
   type Rgba,
-} from '@openartifactsai/slides-core';
+} from '@openhandoff/slides-core';
 import type { ChartPart } from './chart-parts.ts';
 
 /** `deck` takes the colors in turn, `shades` one color ever lighter, `highlight` greys and one color. */

@@ -7,8 +7,8 @@
 
 import { uiFormat } from '../i18n/locale.ts';
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
-import { Tip } from '@openartifactsai/editor-kit/react';
-import { cn } from '@openartifactsai/ui';
+import { Tip } from '@openhandoff/editor-kit/react';
+import { cn } from '@openhandoff/ui';
 import { useDocument } from '../state/document.ts';
 import { useView } from '../state/view.ts';
 import { useLiveCamera } from '../services/camera-frame.ts';

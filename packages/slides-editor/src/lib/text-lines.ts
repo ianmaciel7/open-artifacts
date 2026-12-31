@@ -17,7 +17,7 @@ import {
   type TextBlock,
   type TextBoxNode,
   type TextColumns,
-} from '@openartifactsai/slides-core';
+} from '@openhandoff/slides-core';
 import { fitted, toReactStyle } from '../render/css.ts';
 import { startsRtl } from './letters.ts';
 
@@ -103,13 +103,13 @@ export function inlineMarkerStyle({ color, font }: LineLook): CSSProperties {
   return style;
 }
 
-/** What `li::marker` reads its font from; an item with one also carries `data-open-artifacts-marker-font`. */
+/** What `li::marker` reads its font from; an item with one also carries `data-open-handoff-marker-font`. */
 export function markerFontStyle(font: LineMarkerFont | undefined): Record<string, string> {
   if (!font) return {};
   return {
-    '--open-artifacts-marker-size': font.size === undefined ? 'initial' : `${font.size}em`,
-    '--open-artifacts-marker-gap': font.gap === undefined ? 'initial' : `${font.gap}em`,
-    '--open-artifacts-marker-face': font.face ? markerFace(font.face) : 'initial',
+    '--open-handoff-marker-size': font.size === undefined ? 'initial' : `${font.size}em`,
+    '--open-handoff-marker-gap': font.gap === undefined ? 'initial' : `${font.gap}em`,
+    '--open-handoff-marker-face': font.face ? markerFace(font.face) : 'initial',
   };
 }
 
@@ -119,7 +119,7 @@ export function listItemStyle(look: LineLook | undefined, space: number | undefi
   if (space) style.paddingTop = fitted(px(space));
   if (look?.type) style.listStyleType = look.type;
   if (look?.inside !== undefined) style.listStylePosition = look.inside ? 'inside' : 'outside';
-  if (look?.color) style['--open-artifacts-marker'] = look.color;
+  if (look?.color) style['--open-handoff-marker'] = look.color;
   return style;
 }
 
@@ -206,7 +206,7 @@ export function cellLineStyle({ runs, look, marker, space }: DrawnLine, side: Ce
   style.listStyleType = marker.type;
   style.listStylePosition = look?.inside ? 'inside' : 'outside';
   const color = look?.color ?? runs.find((run) => run.text.trim())?.marks?.color;
-  if (color) style['--open-artifacts-marker'] = color;
+  if (color) style['--open-handoff-marker'] = color;
   if (look?.inside) return style;
   const shift = look?.shift ?? 0;
   const end = look?.end ?? 0;

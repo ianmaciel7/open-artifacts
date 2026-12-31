@@ -19,9 +19,9 @@ import {
   type NoteMark,
   type NoteSpan,
   type NotesState,
-} from '@openartifactsai/slides-core';
-import { announce, isApplePlatform } from '@openartifactsai/editor-kit';
-import { isComposingKey } from '@openartifactsai/ui/keys';
+} from '@openhandoff/slides-core';
+import { announce, isApplePlatform } from '@openhandoff/editor-kit';
+import { isComposingKey } from '@openhandoff/ui/keys';
 import { uiText } from '../i18n/locale.ts';
 import { NoteSteps, runsOn } from '../lib/note-steps.ts';
 import { noteCaretBox, noteOffsetAt, noteRange, noteSpan, notesMarkup, readNotes, selectNotes, showNoteCaret } from '../lib/notes-dom.ts';

@@ -1,6 +1,6 @@
-# Open Artifacts host
+# Open Handoff host
 
-The Open Artifacts host is a single Node process that serves artifacts to people over the web. You run it on a server
+The Open Handoff host is a single Node process that serves artifacts to people over the web. You run it on a server
 you control: an EC2 or Lightsail instance, any VPS, or a machine at home. People sign in, open the artifacts shared
 with them, edit and comment together, and share by email, group, domain or link. Agents work with the same artifacts
 through the remote MCP endpoint, or through a computer's local daemon that is linked to the host.
@@ -19,7 +19,7 @@ For your own second device, the local daemon can [serve your library over HTTPS]
 
 - It is not a cluster. Each artifact's live room is in memory, so you run one process per host.
 - It runs no code from a type package on the server. The built-in types are the ones in the checkout or the image;
-  besides them, while it runs, it takes the page-kind types its people publish to it (`open-artifacts types publish`,
+  besides them, while it runs, it takes the page-kind types its people publish to it (`open-handoff types publish`,
   `OA_TYPES_PUBLISH`; it never fetches one from elsewhere), kept as plain files under `<OA_DATA_DIR>/types/` whose pages
   run restricted on page hosts. Each has a page at `/t/<id>` that a computer installs it from, and the site's MCP makes
   artifacts of them (see [Published types](../../docs/hosting.md#published-types)).
@@ -51,12 +51,12 @@ You need Node 22.18 or newer. The host runs its TypeScript source directly and u
 Node 22 this prints an `ExperimentalWarning`; `NODE_OPTIONS=--disable-warning=ExperimentalWarning` hides it.
 
 ```sh
-git clone https://github.com/openartifactsai/open-artifacts.git
-cd open-artifacts
+git clone https://github.com/ianmaciel7/open-handoff.git
+cd open-handoff
 npm ci
 npm run build                      # editors, Shell and home page into dist/
 
-export OA_DATA_DIR="$HOME/.open-artifacts-host"
+export OA_DATA_DIR="$HOME/.open-handoff-host"
 node packages/host/src/node/main.ts import test-artifacts/whiteboard/elements
 node packages/host/src/node/main.ts serve
 ```
@@ -64,12 +64,12 @@ node packages/host/src/node/main.ts serve
 On its first start the host prints the owner's sign-in address, once:
 
 ```
-Open Artifacts host 0.16.1 listening on http://127.0.0.1:4900
+Open Handoff host 0.16.1 listening on http://127.0.0.1:4900
   app:     http://localhost:4900
   content: http://{id}.content.localhost:4900
-  data:    /Users/you/.open-artifacts-host
+  data:    /Users/you/.open-handoff-host
 
-Sign in as the owner (shown this once; `open-artifacts-host owner-key` makes a new one):
+Sign in as the owner (shown this once; `open-handoff-host owner-key` makes a new one):
   http://localhost:4900/auth/sign-in#key=…
 ```
 
@@ -116,7 +116,7 @@ app's own host name (421 for any other).
 In the content host name, `{id}` is the artifact id with `_` turned into `-`. For example `art_0mwr…` is served at
 `art-0mwr….oa-content.example.net`.
 
-The app origin also answers `GET /.well-known/open-artifacts`, the site's discovery document: its name (`OA_SITE_NAME`,
+The app origin also answers `GET /.well-known/open-handoff`, the site's discovery document: its name (`OA_SITE_NAME`,
 `OA_SITE_ICON`), live sharing and where the Link API is, the access levels (`OA_PUBLIC_ACCESS`), the roles
 (`OA_LINK_MAX_ROLE`) and the kinds of people an artifact may be shared with by name (`OA_SHARE_PEOPLE`; none: `people`
 is left out). It is public, sets no cookie, is readable from any origin, and is never answered on a content host.
@@ -203,10 +203,10 @@ This needs the computers on the LAN to reach the public `nip.io` DNS, and some r
 private addresses (DNS rebinding protection): allow `nip.io` there, or use the wildcard set-up. `sslip.io` works the same
 way.
 
-Then link each computer to it: `open-artifacts remote add home http://192.168.1.20:4900`. The daemon accepts http for the
+Then link each computer to it: `open-handoff remote add home http://192.168.1.20:4900`. The daemon accepts http for the
 same names. For a private-network host it prints a short reminder that the connection is not encrypted; for
 `localhost` and other loopback addresses it prints nothing. Any other name over http is refused unless
-`--insecure-http` (or `OPEN_ARTIFACTS_REMOTE_INSECURE_HTTP=1`) is given, and then the warning says the token and
+`--insecure-http` (or `OPEN_HANDOFF_REMOTE_INSECURE_HTTP=1`) is given, and then the warning says the token and
 everything published cross the internet in clear text.
 
 ## Deploy with Docker and Caddy
@@ -232,7 +232,7 @@ The image:
 - uses Node 22 LTS and runs as the non-root `node` user;
 - keeps everything in the `/data` volume;
 - listens on 4900;
-- has a health check on `GET /__open-artifacts/health`.
+- has a health check on `GET /__open-handoff/health`.
 
 Caddy needs a certificate for every content host. There are two ways to get them, and you pick one in `.env`:
 
@@ -333,7 +333,7 @@ that; do not set it on a real site.
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `OA_DATA_DIR` | `~/.open-artifacts-host` (`~/.open-artifact-host` when only that one exists: a host set up before 0.23) | The catalog (`host.db`), `artifacts/`, and `keys.json` on localhost. The Docker image sets `/data`. One host at a time: a second one on the same folder refuses to start. |
+| `OA_DATA_DIR` | `~/.open-handoff-host` (`~/.open-handoff-host` when only that one exists: a host set up before 0.23) | The catalog (`host.db`), `artifacts/`, and `keys.json` on localhost. The Docker image sets `/data`. One host at a time: a second one on the same folder refuses to start. |
 | `OA_DATABASE_URL` | none: `host.db` in the data folder | The catalog's Postgres database (tested on version 17), `postgres://user:password@host:5432/database`. See [Without a disk to keep](#without-a-disk-to-keep-postgres-and-azure-blob-storage). |
 | `OA_DATABASE_AUTH` | `password` | `azure` signs in to the database with the Azure managed identity the host runs as; the address then has the identity's name as its user and no password. |
 | `OA_ARTIFACTS_URL` | none: `artifacts/` and `types/` in the data folder | The Azure Blob Storage container the artifacts and published types are kept in, `https://<account>.blob.core.windows.net/<container>`, with a folder after it if you like. The data folder then holds copies of what is in use. |
@@ -350,7 +350,7 @@ that; do not set it on a real site.
 | `OA_TYPES_DIR` | the checkout's `artifact-types` | The host reads each type's `artifact-type.json`, `SKILL.md` and optional `reference/` files here for remote MCP. The `page` folder supplies the page runtime. |
 | `OA_PAGE_NETWORK` | `self` | What a `page` artifact may fetch: `self` (its own origin only) or `https` (any https origin too). |
 | `OA_PAGE_CDN_ORIGINS` | none | https origins, comma-separated, a `page` artifact may load scripts, stylesheets and fonts from (a CDN), without being able to fetch from them. |
-| `OA_TYPES_PUBLISH` | `admins` | Who may publish a type to the site: `admins`, `members` or `off`. Always `off` with `OA_CONTENT_SAME_SITE=true`. Published types live in `<OA_DATA_DIR>/types/<uid>/<version>/`; their pages fetch only what their manifest's `openArtifacts.network` lists. |
+| `OA_TYPES_PUBLISH` | `admins` | Who may publish a type to the site: `admins`, `members` or `off`. Always `off` with `OA_CONTENT_SAME_SITE=true`. Published types live in `<OA_DATA_DIR>/types/<uid>/<version>/`; their pages fetch only what their manifest's `openHandoff.network` lists. |
 | `OA_SAMPLE` | `viewer-key` | Controls a page's `sample` calls and the editor features that use them. With `viewer-key`, each viewer keeps their key in the browser and calls the endpoint directly. With `off`, calls return `tools_unavailable` without a prompt. Media sources and their consent prompts work independently. The start-up line `models:` shows the setting. |
 | `OA_SAMPLE_ENDPOINTS` | any https | Comma-separated origins a viewer may use as a model endpoint (`https://api.openai.com,https://gateway.example.com`); the app origin's `connect-src` allows exactly these. Unset: any https endpoint (`connect-src https:`). |
 | `OA_MEDIA` | `viewer-key` | Whether a page's `media` and an editor's media features may use a viewer's own key on the site: `viewer-key` (each viewer adds their own key in Settings → Models, kept in their browser; the browser calls the provider, never this server) or `off` (no media rows in Settings; a page has no `media`, except the kinds a host plugin's `media` makes). Only the owner and editors of an artifact make media for it. The start-up line `media:` says which, and names the plugin's kinds. |
@@ -448,7 +448,7 @@ URL. This example uses the callback `https://artifacts.example.com/auth/oidc:sso
 
 ```sh
 OA_AUTH='[{"kind":"oidc","id":"sso","name":"Company SSO","issuer":"https://login.example.com/realms/staff",
-  "clientId":"open-artifacts","clientSecret":"…","scopes":["openid","email","profile","groups"]}]'
+  "clientId":"open-handoff","clientSecret":"…","scopes":["openid","email","profile","groups"]}]'
 ```
 
 Microsoft Entra ID sends no `email_verified`, so its addresses never count, and it has no `groups` scope:
@@ -489,8 +489,8 @@ the 10 minutes are over), so the same cookie and callback sent again, or two sen
 built-in OIDC and GitHub sign-ins record nothing: their provider's authorization code is single use. `start` and
 `finish` get the sign-in page's language (`language`: `en` or `zh-CN`) for a `{reject}` sentence in it.
 
-**Desktop sign-in handoff.** `GET /api/open-artifacts.auth.me` advertises `desktopSignInUrl` (`<appOrigin>/auth/desktop`).
-Open Artifacts Desktop opens that address in the person's system browser with a PKCE S256 `code_challenge`, a random
+**Desktop sign-in handoff.** `GET /api/open-handoff.auth.me` advertises `desktopSignInUrl` (`<appOrigin>/auth/desktop`).
+Open Handoff Desktop opens that address in the person's system browser with a PKCE S256 `code_challenge`, a random
 `state`, a `http://127.0.0.1:<port>/callback` `redirect_uri` (ports 1024–65535 only), and `return_to`. Someone not yet
 signed in goes through `/auth/sign-in` first; once signed in, the page asks them to confirm **Continue in Desktop**
 (`POST /auth/desktop`, same-origin) and redirects to the loopback callback with a 2-minute, single-use code (stored by
@@ -579,8 +579,8 @@ on.
 
 From **Settings → Member sessions** on the site home page, admins can sign out a member. They cannot target
 themselves or another admin. [Look up the account](../../docs/hosting.md#member-sessions) by full email or user ID
-with `POST /api/open-artifacts.admin.users.lookup`. Confirm the ID and send it as `userId` to
-`POST /api/open-artifacts.admin.sessions.revoke`. The host ends all browser sessions and revokes Link and MCP tokens.
+with `POST /api/open-handoff.admin.users.lookup`. Confirm the ID and send it as `userId` to
+`POST /api/open-handoff.admin.sessions.revoke`. The host ends all browser sessions and revokes Link and MCP tokens.
 The audit entry `user.sessions_ended` records the admin's ID in `actorId` and the member's ID and both counts in
 `detail` as `{user, sessions, tokens}`. This leaves the account active and roles on open pages unchanged.
 
@@ -600,7 +600,7 @@ New artifacts inherit current folder access. A refusal to file leaves the artifa
 
 Renaming an artifact from a folder or the home page uses the same editor store as a rename in the artifact.
 Owners and editors can rename. A locked document refuses the change (HTTP 423) until its owner unlocks it.
-The owner's linked computer can also use `POST /api/open-artifacts.link.rename` with `{ id, title, expectedTitle? }`.
+The owner's linked computer can also use `POST /api/open-handoff.link.rename` with `{ id, title, expectedTitle? }`.
 A stale `expectedTitle` gets 409. A page's HTML and a published type's files stay as written. Their Library name
 persists until the content declares a different title. Link import with `manualTitle=1` keeps such a name across
 publication. Catalog migration 18 tracks title changes separately from other edits.
@@ -671,7 +671,7 @@ There are four ways to get an artifact onto the host:
 - **Import on the server:** `node packages/host/src/node/main.ts import <folder|zip> [--owner <email>]`. In Docker
   (**not run here**), first copy the zip into the volume:
   `docker compose cp my.zip host:/data/my.zip && docker compose exec host node packages/host/src/node/main.ts import /data/my.zip`.
-- **Upload:** `POST /api/open-artifacts.artifacts.import` takes a `.zip` of up to 100 MiB from a signed-in person. The
+- **Upload:** `POST /api/open-handoff.artifacts.import` takes a `.zip` of up to 100 MiB from a signed-in person. The
   home page's Upload button (or dropping a `.zip` on the page) uses it.
 - **Link a computer's daemon and publish** (next section).
 - **Create one over remote MCP.**
@@ -682,16 +682,16 @@ must have Unix regular-file attributes and paths allowed by the artifact exporte
 
 ## Linking a computer's daemon
 
-The local `open-artifacts` daemon can link to a host and publish artifacts there. Run against this host by hand
+The local `open-handoff` daemon can link to a host and publish artifacts there. Run against this host by hand
 (a daemon with a preset token auto-publishing, local edits syncing, the local Share panel), by the end-to-end tests
 (`npm run e2e -- --only host`, `host-auto`, `host-data`), and against a real Cloudflare deployment on 2026-11-22
 (`remote add` by browser approval, `publish`, local edits on the open page about 4 s later, a guest by share link).
 
 ```sh
-open-artifacts remote add work https://artifacts.example.com   # opens the browser to approve this computer
-open-artifacts remote list
-open-artifacts publish <id|folder> --remote work
-open-artifacts unpublish <id>
+open-handoff remote add work https://artifacts.example.com   # opens the browser to approve this computer
+open-handoff remote list
+open-handoff publish <id|folder> --remote work
+open-handoff unpublish <id>
 ```
 
 After `publish`:
@@ -741,8 +741,8 @@ outbox. Neither goes through the delivery hook. After queuing comments sent to t
 [`agent.comments_queued`](../../docs/plugins.md#events) once per outbox entry. This skips staged requests and
 leaves delivery to Link or remote MCP.
 
-`open-artifacts remote default <name>` picks the remote `publish` uses when none is named (the first one added is the
-default; with one remote, that one is always the default). `open-artifacts remote auto on` publishes every artifact
+`open-handoff remote default <name>` picks the remote `publish` uses when none is named (the first one added is the
+default; with one remote, that one is always the default). `open-handoff remote auto on` publishes every artifact
 created from then on to the default remote by itself, in the background.
 
 The local CLI checks [agent permissions](../../docs/settings.md#agent-permissions) for commands from agent sessions.
@@ -754,7 +754,7 @@ The host continues to enforce account permissions, scopes and plugin policies.
 - `publish` of a dashboard with live data asks at a terminal whether its rows go to the site too; with no terminal
   (or in an agent's session) the dashboard is published without its rows, and the command says how to add them.
 - The daemon writes every publish, unpublish, data confirmation, site change and automatic-publishing change to
-  `<OPEN_ARTIFACTS_HOME>/logs/daemon.log` as an `audit:` line naming who asked (the Shell, the command line, or a
+  `<OPEN_HANDOFF_HOME>/logs/daemon.log` as an `audit:` line naming who asked (the Shell, the command line, or a
   process holding the daemon token, and the agent session when there was one).
 - This is a guard rail, not a security boundary: an agent runs as the person's user and can unset the variables, call
   the daemon with the token in `daemon.json`, or edit `settings.json`. Agent apps whose sessions set no variable
@@ -765,7 +765,7 @@ The host continues to enforce account permissions, scopes and plugin policies.
 To link computers without each person approving in a browser, mint a token for each person on the host:
 
 ```sh
-open-artifacts-host link-token --user ada@example.com --label "Ada's laptop"
+open-handoff-host link-token --user ada@example.com --label "Ada's laptop"
 ```
 
 Run it with the same environment as the server (with Docker:
@@ -774,18 +774,18 @@ Run it with the same environment as the server (with Docker:
 address it prints is the default (`http://localhost:4900`), and it says so; use the address people open the site at.
 
 It prints the token once (it is stored only as a hash, and the audit log records who and which token, never the
-token). Set it on the computer, in the environment the daemon starts with or in `<OPEN_ARTIFACTS_HOME>/preset.json`:
+token). Set it on the computer, in the environment the daemon starts with or in `<OPEN_HANDOFF_HOME>/preset.json`:
 
 ```sh
-OPEN_ARTIFACTS_REMOTE=https://artifacts.example.com
-OPEN_ARTIFACTS_REMOTE_TOKEN=oa_rt_…
-OPEN_ARTIFACTS_PUBLISH=auto      # optional: publish new artifacts by themselves
+OPEN_HANDOFF_REMOTE=https://artifacts.example.com
+OPEN_HANDOFF_REMOTE_TOKEN=oa_rt_…
+OPEN_HANDOFF_PUBLISH=auto      # optional: publish new artifacts by themselves
 ```
 
 At start the daemon adds the remote as the default and signs in with the token once. The token rotates on that first
 use; for a minute it still gives the same new tokens (a retry after a lost answer), and after that it cannot be used
 again. Without a token, the daemon still adds the remote and shows an approval link in
-`open-artifacts remote status`, in the Share panel and once to the agent. `link-token --revoke <id>` signs that
+`open-handoff remote status`, in the Share panel and once to the agent. `link-token --revoke <id>` signs that
 computer out.
 
 A token made this way publishes and syncs, but it does not let the computer change the sharing of the person's
@@ -868,8 +868,8 @@ when the new version starts. Back up first.
 On [Cloudflare](../../docs/hosting-cloudflare.md), requests can check the D1 schema concurrently on first use.
 The Worker caches only a completed check, so another request can proceed if the first one stops.
 
-A host set up before 0.23 without `OA_DATA_DIR` keeps its data in `~/.open-artifact-host`, the old name. It goes on
-using that folder while there is no `~/.open-artifacts-host`; nothing is moved. To use the new name, stop the host and
+A host set up before 0.23 without `OA_DATA_DIR` keeps its data in `~/.open-handoff-host`, the old name. It goes on
+using that folder while there is no `~/.open-handoff-host`; nothing is moved. To use the new name, stop the host and
 rename the folder.
 
 Without Docker (each step was run here except the restart of a service):
@@ -909,7 +909,7 @@ not there. Restore both to the same moment. `deploy/backup.sh` is for a site tha
 
 Settings for the script:
 
-- `BACKUP_DIR`: where archives go. The default is `/var/backups/open-artifacts`.
+- `BACKUP_DIR`: where archives go. The default is `/var/backups/open-handoff`.
 - `BACKUP_KEEP`: how many archives to keep. The default is 7.
 - `BACKUP_S3`: an `s3://bucket/prefix` to upload each archive to, using the `aws` CLI.
 
@@ -925,7 +925,7 @@ To restore, stop the host, unpack the archive into an empty data folder, rename 
 
 ```sh
 mkdir /srv/oa-restored
-tar -xzf /srv/backups/open-artifacts-20261122T054431Z.tar.gz -C /srv/oa-restored
+tar -xzf /srv/backups/open-handoff-20261122T054431Z.tar.gz -C /srv/oa-restored
 mv /srv/oa-restored/.backup-host.db /srv/oa-restored/host.db
 OA_DATA_DIR=/srv/oa-restored node packages/host/src/node/main.ts serve
 ```
@@ -934,8 +934,8 @@ In Docker (**not run here**), stop compose, then unpack into the volume through 
 
 ```sh
 docker compose down
-docker run --rm -v open-artifact_oa-data:/data -v /srv/backups:/b alpine \
-  sh -c 'rm -rf /data/* /data/.backup-host.db; tar -xzf /b/open-artifacts-….tar.gz -C /data && mv /data/.backup-host.db /data/host.db && chown -R 1000:1000 /data'
+docker run --rm -v open-handoff_oa-data:/data -v /srv/backups:/b alpine \
+  sh -c 'rm -rf /data/* /data/.backup-host.db; tar -xzf /b/open-handoff-….tar.gz -C /data && mv /data/.backup-host.db /data/host.db && chown -R 1000:1000 /data'
 docker compose up -d
 ```
 
@@ -1000,5 +1000,5 @@ backup stop working.
     `OA_SIGNING_KEYS is required` or `OA_CONTENT_ORIGIN must be a different site from OA_APP_ORIGIN` (the message
     names `OA_CONTENT_SAME_SITE=true` for a site with only one domain).
 - **Is it up?**
-  - `curl https://artifacts.example.com/__open-artifacts/health` answers `{"openArtifacts":1,"version":"…"}`. It
+  - `curl https://artifacts.example.com/__open-handoff/health` answers `{"openHandoff":1,"version":"…"}`. It
     answers 503 if the catalog cannot be read.

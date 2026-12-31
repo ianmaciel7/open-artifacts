@@ -11,8 +11,8 @@
  */
 
 import { create } from 'zustand';
-import { documentSha256 } from '@openartifactsai/live-store/doc-hash';
-import type { DbCapability, DbDocument, JsonRecord } from '@openartifactsai/runtime';
+import { documentSha256 } from '@openhandoff/live-store/doc-hash';
+import type { DbCapability, DbDocument, JsonRecord } from '@openhandoff/runtime';
 import {
   DASH_PARAMS_PATH,
   DRAFT_COLLECTIONS,
@@ -36,7 +36,7 @@ import {
   type DraftDocs,
   type DraftHead,
   type UnknownRecord,
-} from '@openartifactsai/data-core';
+} from '@openhandoff/data-core';
 import { maybeSession } from '../services/session.ts';
 import { readCollections, type DraftListing } from './draft-listing.ts';
 

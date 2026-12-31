@@ -1,5 +1,5 @@
 /**
- * `@openartifactsai/host/node`: the Node adapter of the cloud host.
+ * `@openhandoff/host/node`: the Node adapter of the cloud host.
  *
  * - `sqlite.ts`: a `SqlDriver` over `node:sqlite`.
  * - `database-env.ts`, `postgres.ts`, `postgres-sql.ts`: the catalog on Postgres (the driver is not exported: it loads `pg`).
@@ -16,7 +16,7 @@
  * - `mcp.ts`: the remote MCP services over the rooms (installed types, new artifacts, files, actions).
  * - `host.ts`: the whole host started (`startHost`), and the app origin's services over the rooms.
  * - `tls-ask.ts`: the internal listener a proxy asks before it gets an on-demand certificate for a name.
- * - `main.ts`: the `open-artifacts-host` command line (not exported: it runs).
+ * - `main.ts`: the `open-handoff-host` command line (not exported: it runs).
  */
 export * from './sqlite.ts';
 export * from './database-env.ts';

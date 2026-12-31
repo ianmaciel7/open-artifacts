@@ -1,5 +1,5 @@
-import { setUiLanguage } from '@openartifactsai/ui/language';
-import { setKitLanguage } from '@openartifactsai/editor-kit/language';
+import { setUiLanguage } from '@openhandoff/ui/language';
+import { setKitLanguage } from '@openhandoff/editor-kit/language';
 import { packages, type PageLanguage } from './packs.ts';
 
 const supported = new Map<string, PageLanguage>([['en', 'en']]);

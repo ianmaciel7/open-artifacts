@@ -6,8 +6,8 @@
 
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { imageFile } from './image-file.ts';
-import { toast } from '@openartifactsai/ui';
-import { cleanNoteCss, isLockedObject, noteCssValue, type CanvasNote } from '@openartifactsai/design-core';
+import { toast } from '@openhandoff/ui';
+import { cleanNoteCss, isLockedObject, noteCssValue, type CanvasNote } from '@openhandoff/design-core';
 import { altFromName, cleanAlt, refitCss } from '../lib/replace-picture.ts';
 import { useDocument } from '../state/document.ts';
 import { useVideo } from '../state/video.ts';
@@ -15,11 +15,11 @@ import { session } from './session.ts';
 import { announce } from './announce.ts';
 import { rememberPictureSize } from './picture-sizes.ts';
 import { captureCover, CoverNotStored, preparationMessage, uploadVideo, VideoRefused, type UploadedVideo } from './videos.ts';
-import { ShrinkCancelled, shrinkCancelled, shrinkFailureMessage } from '@openartifactsai/editor-kit/video-shrink';
+import { ShrinkCancelled, shrinkCancelled, shrinkFailureMessage } from '@openhandoff/editor-kit/video-shrink';
 import { looksLikeVideo, uploadRefusal, videoRefusalMessage } from '../lib/video-files.ts';
 import { MEDIA_MESSAGES, MEDIA_UNDO, videoSettingPatch, type VideoToggle } from '../lib/video-settings.ts';
 import { fitPatch } from '../lib/note-look.ts';
-import { setShrinkWaiting } from '@openartifactsai/editor-kit/video-shrink';
+import { setShrinkWaiting } from '@openhandoff/editor-kit/video-shrink';
 import { busyEditing, whenIdle } from './when-idle.ts';
 
 /** The note, when it can be changed now. */

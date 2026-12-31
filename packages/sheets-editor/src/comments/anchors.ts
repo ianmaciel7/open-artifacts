@@ -1,4 +1,4 @@
-import type { SheetId } from '@openartifactsai/sheets-core';
+import type { SheetId } from '@openhandoff/sheets-core';
 import type { CellId } from '../model/workbook.ts';
 import type { CellsOfComment } from '../state/initial-state.ts';
 

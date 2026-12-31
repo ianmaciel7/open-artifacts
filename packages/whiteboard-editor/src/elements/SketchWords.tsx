@@ -4,7 +4,7 @@
  * says); words a moved part covers are cut away where it lies.
  */
 
-import { TEXT_SIZE_STYLES, type ColorScheme, type ImageElement, type SketchWord } from '@openartifactsai/whiteboard-core';
+import { TEXT_SIZE_STYLES, type ColorScheme, type ImageElement, type SketchWord } from '@openhandoff/whiteboard-core';
 import { sketchWordClip, sketchWordInk, wordHaloShadow } from '../lib/screen-sketch.ts';
 import type { ViewStyle } from './style.ts';
 

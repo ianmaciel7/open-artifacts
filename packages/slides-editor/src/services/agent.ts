@@ -1,7 +1,7 @@
 /**
  * Working with the agent and other viewers: the view context published as
  * presence (what this viewer has on screen, through the shared presence
- * controller of `@openartifactsai/editor-kit`), "Ask agent", "Ask agent to fix"
+ * controller of `@openhandoff/editor-kit`), "Ask agent", "Ask agent to fix"
  * and the other requests the page writes itself, the agent's working status,
  * and following: a peer, the
  * agent (the slides it writes), or "Follow me" (everyone else follows this
@@ -31,10 +31,10 @@ import {
   validateViewContext,
   type DeckSize,
   type SlidesViewContext,
-} from '@openartifactsai/slides-core';
-import { fenceUntrusted, type AgentSendResult, type AgentStatus, type Peer } from '@openartifactsai/runtime';
-import { agentResultMessage, askTooLong, createPresence, sendFailure, watchAgentStatus, type PeerView as KitPeerView } from '@openartifactsai/editor-kit';
-import { toast } from '@openartifactsai/ui';
+} from '@openhandoff/slides-core';
+import { fenceUntrusted, type AgentSendResult, type AgentStatus, type Peer } from '@openhandoff/runtime';
+import { agentResultMessage, askTooLong, createPresence, sendFailure, watchAgentStatus, type PeerView as KitPeerView } from '@openhandoff/editor-kit';
+import { toast } from '@openhandoff/ui';
 import { create } from 'zustand';
 import { deckOrder, isDirty, useDeck } from '../state/deck.ts';
 import { useView } from '../state/view.ts';
@@ -120,7 +120,7 @@ function highlighted(slideId: string | null, notes: string): { inNotes: boolean;
   const picked = notesPick(slideId, notes);
   if (picked) return picked.text ? { inNotes: true, words: picked } : { inNotes: true };
   const active = document.activeElement;
-  const root = active?.closest('[data-open-artifacts-editing]');
+  const root = active?.closest('[data-open-handoff-editing]');
   const selection = document.getSelection();
   if (!root || !selection || selection.rangeCount === 0 || selection.isCollapsed) return { inNotes: false };
   const range = selection.getRangeAt(0);

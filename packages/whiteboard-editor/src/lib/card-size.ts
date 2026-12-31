@@ -1,4 +1,4 @@
-import { ARTIFACT_FRAME, isElementLocked, moveElements, planPushBelow, type BoardContent, type CardMeasurement, type ElementMeasures, type LinkElement } from '@openartifactsai/whiteboard-core';
+import { ARTIFACT_FRAME, isElementLocked, moveElements, planPushBelow, type BoardContent, type CardMeasurement, type ElementMeasures, type LinkElement } from '@openhandoff/whiteboard-core';
 
 export const FIT_WINDOW_MS = 30_000;
 export const FIT_SAMPLE_MS = 250;

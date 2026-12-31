@@ -14,7 +14,7 @@ A program that the daemon starts once per call is the other way to add a source;
 ## Declare it
 
 ```js
-import { createHarness } from '@openartifactsai/harness-kit';
+import { createHarness } from '@openhandoff/harness-kit';
 
 const oa = await createHarness({
   harness: 'my-agent',
@@ -53,7 +53,7 @@ For each call the daemon picks one source, in this order:
 1. the source the person chose for this artifact (the AI models panel of its page);
 2. your app, when one of your sessions owns the artifact and you make the kind: your own models and quota, at no
    extra cost to the person;
-3. the person's source for the kind (Settings → Models, or `open-artifacts media use <kind> harness:<app>`);
+3. the person's source for the kind (Settings → Models, or `open-handoff media use <kind> harness:<app>`);
 4. none: the call answers `no_source`.
 
 When the person wants a kind always from their source (**First** in Settings → Models, `models.json`
@@ -64,13 +64,13 @@ quota on someone else's work. When the person chose your app and it is not conne
 no other source answers in its place.
 
 Settings → Models lists your app as a source of the kinds you make (`harness:<name>`). When your app is not
-connected it stays in the list, greyed, with the reason. `open-artifacts media list` shows it the same way, and
-`open-artifacts doctor --harness <name>` says which kinds you answer.
+connected it stays in the list, greyed, with the reason. `open-handoff media list` shows it the same way, and
+`open-handoff doctor --harness <name>` says which kinds you answer.
 
 ## One call
 
 `run(request, context)` gets the request as an artifact asked for it (`SpeechRequest`, `TranscriptRequest`,
-`ImageRequest`, `MusicRequest`, `SfxRequest`, `VideoRequest` in `@openartifactsai/protocol`), with names in place of
+`ImageRequest`, `MusicRequest`, `SfxRequest`, `VideoRequest` in `@openhandoff/protocol`), with names in place of
 files: a transcript's `audio` is `"audio"`, an image's or a video's `references` are `"reference-1"`, …, a video's
 `firstFrame` is `"first-frame"`. The `context` has:
 
@@ -118,14 +118,14 @@ The kit moves files for you. Each `media.create` carries both ways of reaching t
 
 ## Over stdio
 
-The `open-artifacts harness --stdio` bridge forwards `media.create` and the notification `media.cancel` only when your
+The `open-handoff harness --stdio` bridge forwards `media.create` and the notification `media.cancel` only when your
 `hello` caps declare `media` with at least one kind, and passes your `media.progress` notifications on. Without the kit,
 the wire is as in the [Harness API](../spec/harness-api.md#mediacreate).
 
 ## Test it
 
 ```js
-import { startFakeDaemon } from '@openartifactsai/harness-kit/testing';
+import { startFakeDaemon } from '@openhandoff/harness-kit/testing';
 
 const fake = await startFakeDaemon();
 // … createHarness({ home: fake.home, autoStart: false, media })

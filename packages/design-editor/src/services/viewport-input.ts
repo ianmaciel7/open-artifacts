@@ -1,5 +1,5 @@
 /** One path for viewport input, whether it comes through an artboard or over the surrounding surface. */
-import { wheelZooms } from '@openartifactsai/editor-kit';
+import { wheelZooms } from '@openhandoff/editor-kit';
 import { editorIsHidden } from '../state/full-screen.ts';
 import { pinchedCamera } from '../lib/focused-fit.ts';
 import { MAX_ZOOM, useView, type Camera } from '../state/view.ts';

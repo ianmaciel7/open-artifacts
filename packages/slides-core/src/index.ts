@@ -84,7 +84,7 @@ export * from './diagram/fit-words.ts';
 export { settleMoved } from './diagram/follow.ts';
 export * from './css/color.ts';
 export * from './css/values.ts';
-export { parseHtml, type HtmlElement, type HtmlNode } from '@openartifactsai/dc/html';
+export { parseHtml, type HtmlElement, type HtmlNode } from '@openhandoff/dc/html';
 export * from './css/clip-path.ts';
 export * from './css/properties.ts';
 export * from './compile.ts';

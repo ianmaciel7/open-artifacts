@@ -1,9 +1,9 @@
 /**
- * `open-artifacts statistics [show | on | off]`: the command line of the anonymous statistics (`statistics.ts`,
+ * `open-handoff statistics [show | on | off]`: the command line of the anonymous statistics (`statistics.ts`,
  * `docs/statistics.md`), the one-time notice a person sees at their terminal, and the line of an install that is
  * counted. An agent's session never sees the notice (it is for a person), and changes the switch only with full access.
  */
-import { LIBRARY_ROUTES, STATISTICS_PAGE, STATISTICS_USAGE_PATH, statisticsEnvironment, type SentStatistic, type StatisticsReason, type StatisticsView, type TypePackagePreview } from '@openartifactsai/protocol';
+import { LIBRARY_ROUTES, STATISTICS_ENDPOINT, STATISTICS_PAGE, STATISTICS_USAGE_PATH, statisticsEnvironment, type SentStatistic, type StatisticsReason, type StatisticsView, type TypePackagePreview } from '@openhandoff/protocol';
 import type { ShareCommandIo } from './cli-share.ts';
 import { loadSettings } from './settings.ts';
 import { Statistics } from './statistics.ts';
@@ -16,20 +16,20 @@ const SENT_SHOWN = 5;
 export const STATISTICS_NOTICE = `Anonymous statistics: from tomorrow, this computer sends a few counts once a day, to help decide what to
 improve: how many artifacts were made, and with which built-in types, official templates and agent apps.
 Installing an official template also adds one to its public count. Nothing you made or named, and no identifier.
-  See what is sent: open-artifacts statistics
-  Turn it off:      open-artifacts statistics off
+  See what is sent: open-handoff statistics
+  Turn it off:      open-handoff statistics off
 `;
 
 /** Said before the question of an install that adds one to the template's public count. */
-export const INSTALL_COUNTED = "Installing adds one to this template's public count. Only its name and version are sent (open-artifacts statistics).";
+export const INSTALL_COUNTED = "Installing adds one to this template's public count. Only its name and version are sent (open-handoff statistics).";
 
 /** Why nothing is sent, or that it is. */
 const REASONS: Record<StatisticsReason, string> = {
   on: 'on',
   notice: 'on, not started: it starts a day after the notice was first shown, on the home page or in a terminal',
-  setting: 'off: you turned it off (open-artifacts statistics on turns it on)',
-  do_not_track: 'off: DO_NOT_TRACK is set where Open Artifacts was started',
-  environment: 'off: OPEN_ARTIFACTS_STATISTICS=off is set where Open Artifacts was started',
+  setting: 'off: you turned it off (open-handoff statistics on turns it on)',
+  do_not_track: 'off: DO_NOT_TRACK is set where Open Handoff was started',
+  environment: 'off: OPEN_HANDOFF_STATISTICS=off is set where Open Handoff was started',
   ci: 'off: this is an automated build (CI is set)',
   redirected: 'off: the marketplaces are read from somewhere other than GitHub',
 };
@@ -71,23 +71,25 @@ function sentText(e: SentStatistic): string {
   return `  ${e.at.slice(0, 16).replace('T', ' ')} UTC  ${what}  ${e.status === null ? `no answer${e.answer ? ` (${e.answer})` : ''}` : `HTTP ${e.status}`}\n    ${e.body}`;
 }
 
-/** `open-artifacts statistics`, as text. */
+/** `open-handoff statistics`, as text. */
 export function statisticsText(view: StatisticsView, env: Readonly<Record<string, string | undefined>> = process.env): string {
-  const lines = [`Anonymous statistics: ${REASONS[view.reason]}`];
+  const configured = Boolean((env.OPEN_HANDOFF_STATISTICS_ENDPOINT || STATISTICS_ENDPOINT).trim());
+  const reasonText = view.reason === 'environment' && !configured ? 'unavailable: no statistics service is configured' : REASONS[view.reason];
+  const lines = [`Anonymous statistics: ${reasonText}`];
   if (view.on && view.startsAt && Date.parse(view.startsAt) > Date.now()) lines.push(`The first daily report goes after ${view.startsAt.slice(0, 16).replace('T', ' ')} UTC.`);
   // The daemon has the environment it was started with, which is not always this terminal's.
-  if (view.installs && statisticsEnvironment(env) === 'do_not_track') lines.push('DO_NOT_TRACK is set in this terminal, but not where Open Artifacts was started: open-artifacts statistics off turns it off there too.');
+  if (view.installs && statisticsEnvironment(env) === 'do_not_track') lines.push('DO_NOT_TRACK is set in this terminal, but not where Open Handoff was started: open-handoff statistics off turns it off there too.');
   lines.push('', 'What will be sent next:');
   if (view.pending.length) for (const report of view.pending) lines.push(`  ${JSON.stringify(report)}`);
   else lines.push('  nothing');
   lines.push('', `What was sent${view.sent.length > SENT_SHOWN ? ` (the last ${SENT_SHOWN} of ${view.sent.length}; --json has them all)` : ''}:`);
   if (view.sent.length) for (const e of view.sent.slice(0, SENT_SHOWN)) lines.push(sentText(e));
   else lines.push('  nothing yet');
-  lines.push('', `Every field: https://github.com/openartifactsai/open-artifacts/blob/main/docs/statistics.md`, `The public numbers: ${STATISTICS_PAGE}`);
+  lines.push('', `Every field: https://github.com/ianmaciel7/open-handoff/blob/main/docs/statistics.md`, ...(STATISTICS_PAGE ? [`The public numbers: ${STATISTICS_PAGE}`] : []));
   return lines.join('\n');
 }
 
-/** `open-artifacts statistics …`; answers the exit code. */
+/** `open-handoff statistics …`; answers the exit code. */
 export async function statisticsCommand(sub: string | undefined, io: ShareCommandIo): Promise<number> {
   const args = [...(sub !== undefined ? [sub] : []), ...io.args];
   const at = args.indexOf('--json');
@@ -95,13 +97,13 @@ export async function statisticsCommand(sub: string | undefined, io: ShareComman
   const json = at >= 0;
   const [act = 'show', ...rest] = args;
   if (rest.length || !['show', 'on', 'off'].includes(act)) {
-    io.say(`open-artifacts: ${USAGE_LINE}`);
+    io.say(`open-handoff: ${USAGE_LINE}`);
     return 1;
   }
   let view: StatisticsView;
   if (act === 'show') view = await io.call<StatisticsView>(LIBRARY_ROUTES.statistics);
   else {
-    io.personOnly('config-set', `open-artifacts statistics ${act}`);
+    io.personOnly('config-set', `open-handoff statistics ${act}`);
     view = await io.call<StatisticsView>(LIBRARY_ROUTES.statisticsSet, { on: act === 'on', where: 'terminal' });
   }
   if (json) io.out(view);

@@ -4,8 +4,8 @@
  */
 
 import { useRef, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactElement } from 'react';
-import { cn, toast } from '@openartifactsai/ui';
-import type { LayerOutline, LayerRow } from '@openartifactsai/motion-stage/protocol';
+import { cn, toast } from '@openhandoff/ui';
+import type { LayerOutline, LayerRow } from '@openhandoff/motion-stage/protocol';
 import { ON_OUTLINE, handleOwners, movePoint, pointOnFilm, shownPoints, type PointsAt, type Pulls } from './points.ts';
 import { dropPullsDrag, pointsValue, pullsNow, setPointsAt, showPulls, takesPoints, writePulls } from './points-edit.ts';
 import { setNear } from './store.ts';

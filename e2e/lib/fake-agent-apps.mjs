@@ -438,13 +438,13 @@ function node(args) {
   const flag = (name) => rest[rest.indexOf(`--${name}`) + 1];
   const version = readJson(join(script, '..', '..', 'vendor', 'runtime.json'), {})?.version ?? '0.0.0';
   const file = join(flag('dir'), flag('command'), 'SKILL.md');
-  if (existsSync(file) && !/^generated-by:/m.test(readFileSync(file, 'utf8'))) return fail(`${file} was not written by Open Artifacts: it stays.`);
+  if (existsSync(file) && !/^generated-by:/m.test(readFileSync(file, 'utf8'))) return fail(`${file} was not written by Open Handoff: it stays.`);
   mkdirSync(resolve(file, '..'), { recursive: true });
-  writeFileSync(file, `---\nname: ${flag('command')}\ndescription: Open Artifacts for ${flag('harness')}\ngenerated-by: open-artifacts ${version}\netag: fake\n---\n\nThe skill.\n`);
+  writeFileSync(file, `---\nname: ${flag('command')}\ndescription: Open Handoff for ${flag('harness')}\ngenerated-by: open-handoff ${version}\netag: fake\n---\n\nThe skill.\n`);
   return ok(`Wrote ${file} (etag fake).`);
 }
 
-/** An npm source's name and version (`npm:pi-open-artifacts@0.25.0`, `omp-open-artifacts@0.25.0`). */
+/** An npm source's name and version (`npm:pi-open-handoff@0.25.0`, `omp-open-handoff@0.25.0`). */
 const npmSpec = (source) => {
   const spec = String(source ?? '').replace(/^npm:/, '');
   const at = spec.indexOf('@', 1);
@@ -621,7 +621,7 @@ function orca(args, home) {
     const match = /^([\w.-]+)\/([\w.-]+)@v?(.+)$/.exec(target ?? '');
     if (!match) return answer(1, { code: 'invalid_argument', message: `Cannot install ${target}` });
     const [, owner, repo, version] = match;
-    const id = repo === 'open-artifacts-orca' ? 'open-artifacts' : repo;
+    const id = (repo === 'open-handoff-orca' || repo === 'open-handoff-orca') ? 'open-handoff' : repo;
     const key = `${owner.toLowerCase()}.${id}`;
     const fingerprint = `ap1-${Buffer.from(`${key}@${version}`).toString('hex').slice(0, 32)}`;
     const kept = lock.plugins[key]?.approved === true;
@@ -730,7 +730,7 @@ export function setDbxSignedIn(home, signedIn = true) {
 }
 
 /** A personal plugin already in the person's Doubao account: its display name and its `plugin.json` (`name`, `version`). */
-export function addDbxPlugin(home, { displayName = 'Open Artifacts', name = 'open-artifacts', version = '1.0.2', pluginVersion = '0.24.0' } = {}) {
+export function addDbxPlugin(home, { displayName = 'Open Handoff', name = 'open-handoff', version = '1.0.2', pluginVersion = '0.24.0' } = {}) {
   const state = dbxState(home);
   const id = String(state.nextId++);
   state.resources[id] = { display_name: displayName, version, files: { 'plugin.json': Buffer.from(JSON.stringify({ name, version: pluginVersion })).toString('base64'), 'skills/old/SKILL.md': Buffer.from('old').toString('base64') } };
@@ -781,7 +781,7 @@ function dbx(args, home) {
   if (group === 'upload') {
     const project = readJson(join(cwd ?? '', 'project.json'), null);
     if (!project || project.publicationType !== 'PERSONAL' || project.resourceType !== 'plugin') return fail('project.json 无效');
-    if (existsSync(join(home, '.fake-dbx', 'refuse'))) return { code: 1, stdout: '保存个人插件', stderr: '个人插件包未通过平台检查，未保存新版本。\n- skills/open-artifacts/SKILL.md: description 过长' };
+    if (existsSync(join(home, '.fake-dbx', 'refuse'))) return { code: 1, stdout: '保存个人插件', stderr: '个人插件包未通过平台检查，未保存新版本。\n- skills/open-handoff/SKILL.md: description 过长' };
     const files = filesOf(cwd);
     const manifest = JSON.parse(Buffer.from(files['plugin.json'] ?? '', 'base64').toString('utf8') || 'null');
     if (!manifest?.name) return fail('plugin.json 缺少 name');
@@ -793,7 +793,7 @@ function dbx(args, home) {
     } else {
       id = String(state.nextId++);
     }
-    state.resources[id] = { display_name: manifest.name === 'open-artifacts' ? 'Open Artifacts' : manifest.name, version, files };
+    state.resources[id] = { display_name: manifest.name === 'open-handoff' ? 'Open Handoff' : manifest.name, version, files };
     saveDbx(home, state);
     writeJsonFile(join(cwd, 'project.json'), { ...project, resourceId: id });
     writeJsonFile(join(cwd, '.dbx', 'state.json'), { resourceId: id, baseVersion: version });
@@ -830,7 +830,7 @@ const realOf = (path) => {
  * What the person's click on + (Install) or Update in Kimi Work's Plugins → Personal does: the registered folder of
  * `id` copied whole into Kimi's plugins and listed in its `installed.json` (the version it then runs). Returns the copy.
  */
-export function clickKimiInstall(share, id = 'open-artifacts') {
+export function clickKimiInstall(share, id = 'open-handoff') {
   const entry = readJson(kimiMarket(share, id), null);
   if (!entry?.sourcePath) throw new Error(`${id} is not registered in ${share}`);
   const root = join(share, 'daimon', 'runtime', 'kimi-code', 'home', 'plugins', 'managed', id);
@@ -848,7 +848,7 @@ export function clickKimiInstall(share, id = 'open-artifacts') {
 }
 
 /** `kimi-plugin install <folder>`: installed with no registration, as plugin-builder or a GitHub link leaves it. */
-export function installKimiDirectly(share, folder, id = 'open-artifacts') {
+export function installKimiDirectly(share, folder, id = 'open-handoff') {
   const root = join(share, 'daimon', 'runtime', 'kimi-code', 'home', 'plugins', 'managed', id);
   rmSync(root, { recursive: true, force: true });
   cpSync(folder, root, { recursive: true });

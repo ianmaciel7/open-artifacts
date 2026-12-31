@@ -1,5 +1,5 @@
 /** The picture shown larger, over the page, from View larger or a double-click. */
-import { PictureViewer } from '@openartifactsai/ui';
+import { PictureViewer } from '@openhandoff/ui';
 import type { ReactNode } from 'react';
 import { closePictureView } from './actions.ts';
 import { useImages } from './store.ts';

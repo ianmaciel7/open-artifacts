@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
-import { ArtifactError, type FileListing } from '@openartifactsai/runtime';
+import { ArtifactError, type FileListing } from '@openhandoff/runtime';
 import { openDesign, projectListing, withAccessRetry } from '../src/lib/project-load.ts';
 
 const board = 'project/Card.dc.html';

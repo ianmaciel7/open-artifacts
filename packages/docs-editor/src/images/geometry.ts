@@ -1,6 +1,6 @@
 /** The arithmetic of pictures and videos: which files are taken, size names, alt text, crops and widths. */
-import { hostedVideoOf, validPictureSize } from '@openartifactsai/docs-core';
-import { uiFormat, uiText } from '@openartifactsai/ui/language';
+import { hostedVideoOf, validPictureSize } from '@openhandoff/docs-core';
+import { uiFormat, uiText } from '@openhandoff/ui/language';
 
 /** Pictures and videos larger than this are not taken. */
 export const MAX_IMAGE_BYTES = 25 * 1024 * 1024;

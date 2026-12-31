@@ -13,8 +13,8 @@
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { History, Loader2, RotateCcw, X } from 'lucide-react';
-import { Button, ConfirmDialog, HistoryPanel, cn } from '@openartifactsai/ui';
-import { elementBounds, formatBoardHistoryPath, type Board } from '@openartifactsai/whiteboard-core';
+import { Button, ConfirmDialog, HistoryPanel, cn } from '@openhandoff/ui';
+import { elementBounds, formatBoardHistoryPath, type Board } from '@openhandoff/whiteboard-core';
 import { exportFrameFor, type ExportFrame } from '../export/frame.ts';
 import { loadPictureAssets } from '../export/images.ts';
 import { canvasToPngBlob, drawBoardCanvas } from '../export/paint.ts';

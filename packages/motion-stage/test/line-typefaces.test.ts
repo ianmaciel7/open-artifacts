@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { before, describe, it } from 'node:test';
-import { parseRetouchedRecord } from '@openartifactsai/motion-core';
+import { parseRetouchedRecord } from '@openhandoff/motion-core';
 import { familyList, fillStacks, pickedStack, wornFace } from '../src/runtime/fonts.ts';
 import { entriesOf, rulesText } from '../src/runtime/retouch/state.ts';
 import { typeRule } from '../src/runtime/retouch/type-style.ts';

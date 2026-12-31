@@ -11,7 +11,7 @@ export interface StartNote {
   here?: boolean;
 }
 
-const KEY = 'open-artifacts.start-note';
+const KEY = 'open-handoff.start-note';
 /** A note older than this is not about the opening it is found at. */
 const NOTE_MS = 60_000;
 

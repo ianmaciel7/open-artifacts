@@ -5,7 +5,7 @@
 
 import { closeSync, mkdirSync, openSync, readFileSync, rmSync, statSync, writeSync } from 'node:fs';
 import { dirname } from 'node:path';
-import { isRefusal, whenFree } from '@openartifactsai/protocol';
+import { isRefusal, whenFree } from '@openhandoff/protocol';
 
 /** How long a change waits for another's (they take milliseconds), and when a lock is left over from a crash. */
 const LOCK_WAIT_MS = 10_000;

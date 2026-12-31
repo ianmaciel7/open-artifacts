@@ -19,7 +19,7 @@
  */
 
 import { create } from 'zustand';
-import { type ElementId, type HtmlElement } from '@openartifactsai/whiteboard-core';
+import { type ElementId, type HtmlElement } from '@openhandoff/whiteboard-core';
 import { announce, announceIfIdle } from '../services/announce.ts';
 import { useSelection } from '../state/selection.ts';
 import { canRunEmbedAgain, embedRefusal, EMBED_RUNS_AGAIN_MESSAGE, EMBED_SILENCE_MESSAGES, EMBED_SILENT_STOPS_SAY_MS, type EmbedShown, type EmbedStopReason } from './embed.ts';

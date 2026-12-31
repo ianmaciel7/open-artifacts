@@ -1,7 +1,7 @@
 /**
  * The two things the command does with a source's settings: say what it can do (`describe`), and answer one request
  * (`run`), as `MEDIA_COMMAND` in the protocol package describes. The key comes from the environment
- * (`OPEN_ARTIFACTS_MEDIA_KEY`) and from nowhere else, and is taken out of every line written.
+ * (`OPEN_HANDOFF_MEDIA_KEY`) and from nowhere else, and is taken out of every line written.
  */
 
 import { mkdir } from 'node:fs/promises';
@@ -19,7 +19,7 @@ import {
   type MediaRequest,
   type MediaSourceDescription,
   type MediaSourceSettings,
-} from '@openartifactsai/protocol';
+} from '@openhandoff/protocol';
 import { cancelledFailure, MediaFailure, missingKey, scrubDeep, scrubKey, toMediaFailure } from './failure.ts';
 import { baseUrlProblem, isLoopbackUrl, stopped, trimBase } from './http.ts';
 import { MEDIA_PROVIDERS, providerNamed } from './providers/index.ts';
@@ -59,7 +59,7 @@ function settingsOf(raw: unknown): { config: MediaSourceSettings; provider: Medi
 /** What every source of the package says when no provider is named: the kinds it can answer, nothing more. */
 const PACKAGE_DESCRIPTION: MediaSourceDescription = {
   kinds: [...MEDIA_KINDS],
-  label: 'Open Artifacts media providers',
+  label: 'Open Handoff media providers',
   remote: true,
 };
 

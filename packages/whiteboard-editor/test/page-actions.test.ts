@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it } from 'node:test';
-import { boardPages, createCommandHistory, isPageId, normalizePages, pageOf, type Board, type BoardElement } from '@openartifactsai/whiteboard-core';
+import { boardPages, createCommandHistory, isPageId, normalizePages, pageOf, type Board, type BoardElement } from '@openhandoff/whiteboard-core';
 import { PAGE_MESSAGES, addPage, copiedPageName, deletePage, duplicatePage, pageRemovalPendingUntil, movePage, movePageTo, openPage, pageMoves, pageStays, renamePage, sendSelectionToPage, setPageHistory } from '../src/services/pages.ts';
 import { usePresence } from '../src/state/presence.ts';
 import { useSelection } from '../src/state/selection.ts';

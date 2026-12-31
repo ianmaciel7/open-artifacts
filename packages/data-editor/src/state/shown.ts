@@ -10,7 +10,7 @@
  */
 
 import { create } from 'zustand';
-import type { DashboardContent } from '@openartifactsai/data-core';
+import type { DashboardContent } from '@openhandoff/data-core';
 import { useDocument } from './document.ts';
 
 export type ShownMode = 'live' | 'draft' | 'version';

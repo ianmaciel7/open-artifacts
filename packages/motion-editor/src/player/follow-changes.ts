@@ -5,7 +5,7 @@
  */
 
 import { useEffect } from 'react';
-import { joinSplitModules } from '@openartifactsai/motion-core';
+import { joinSplitModules } from '@openhandoff/motion-core';
 import { commenting } from '../comments/comments.ts';
 import { filmEngine } from '../engine/engine-context.ts';
 import { partKey, textParts } from '../reading/film-text.ts';

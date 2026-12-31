@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { screenParts } from '@openartifactsai/whiteboard-core';
+import { screenParts } from '@openhandoff/whiteboard-core';
 import { partMovedMessage, partWayOf, screenPartDepth, screenPartName, screenPartRowName } from '../src/lib/screen-parts.ts';
 
 const SCREEN =

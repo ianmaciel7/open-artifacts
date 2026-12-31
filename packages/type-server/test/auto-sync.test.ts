@@ -12,14 +12,14 @@ import { syncBuiltinESMExports } from 'node:module';
 import { dirname, join } from 'node:path';
 import { after, afterEach, before, beforeEach, describe, it, mock } from 'node:test';
 import { setTimeout as wait } from 'node:timers/promises';
-import type { SystemCopyStatus } from '@openartifactsai/runtime/capabilities';
-import { API } from '@openartifactsai/runtime/http-api';
+import type { SystemCopyStatus } from '@openhandoff/runtime/capabilities';
+import { API } from '@openhandoff/runtime/http-api';
 import { readAutoSync, turnOnAutoSync, writeAutoSync, type AutoSyncSetting } from '../src/auto-sync.ts';
 import { compareSystem, folderFiles, readRecords, type FoundSource } from '../src/ds-sync.ts';
 import { createTypeServer, TYPES, type TypeApiLike, type TypeServer } from '../src/index.ts';
 
-const SYSTEM_URL = 'open-artifacts://artifact/art_system000001';
-const OTHER_URL = 'open-artifacts://artifact/art_system000002';
+const SYSTEM_URL = 'open-handoff://artifact/art_system000001';
+const OTHER_URL = 'open-handoff://artifact/art_system000002';
 const SETTINGS = join('_agent', 'design-systems.json');
 
 async function writeFiles(root: string, files: Record<string, string>): Promise<void> {
@@ -111,7 +111,7 @@ describe('automatic sync of an installed design system', () => {
         res.body!.pipeTo(new WritableStream()).catch(() => undefined);
       },
       async guest(role) {
-        const share = await fetch(new URL('/__open-artifacts/share', page), { method: 'POST', headers: { authorization: `Bearer ${secret}`, 'content-type': 'application/json' }, body: JSON.stringify({ id, lan: true }) });
+        const share = await fetch(new URL('/__open-handoff/share', page), { method: 'POST', headers: { authorization: `Bearer ${secret}`, 'content-type': 'application/json' }, body: JSON.stringify({ id, lan: true }) });
         const link = ((await share.json()) as { links: Record<string, { url: string }> }).links[role]!.url;
         const joined = await fetch(link, guest('', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: 'name=Val' }));
         return joined.headers.get('set-cookie')!.split(';')[0]!;
@@ -124,7 +124,7 @@ describe('automatic sync of an installed design system', () => {
   };
 
   before(async () => {
-    dir = await mkdtemp(join(tmpdir(), 'open-artifacts-auto-sync-'));
+    dir = await mkdtemp(join(tmpdir(), 'open-handoff-auto-sync-'));
     const assets = join(dir, 'assets');
     for (const type of ['design', 'slides']) await writeFiles(join(assets, 'editors', type), { 'index.html': `<!doctype html><title>${type}</title>` });
     await writeFiles(assets, { 'support.js': '/* runtime */' });
@@ -360,7 +360,7 @@ describe('automatic sync when a file refuses to be read', () => {
   };
 
   beforeEach(async () => {
-    dir = await mkdtemp(join(tmpdir(), 'open-artifacts-auto-sync-refused-'));
+    dir = await mkdtemp(join(tmpdir(), 'open-handoff-auto-sync-refused-'));
     project = join(dir, 'canvas', 'project');
     await writeFiles(join(dir, 'system', 'project'), { 'tokens.json': '{"color":"new"}', 'styles.css': '.a{}' });
     found = { label: SYSTEM_URL, url: SYSTEM_URL, files: folderFiles(join(dir, 'system', 'project')) };

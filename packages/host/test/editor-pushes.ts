@@ -186,7 +186,7 @@ export const EDITOR_PUSHES: PushCase[] = [
       await site.bob.share('editor');
       const sticky = (text: string): string => b64(JSON.stringify({ kind: 'sticky', text }));
       ok(await push(site.bob, [{ path: 'db/elements/n1.json', if_match: null, content: sticky('one'), by: 'person' }, { path: 'db/elements/n2.json', if_match: null, content: sticky('two'), by: 'agent' }]));
-      const { versions } = ok(await site.link('call', { action: 'open-artifacts.history.list', args: {} })) as { versions: Json[] };
+      const { versions } = ok(await site.link('call', { action: 'open-handoff.history.list', args: {} })) as { versions: Json[] };
       const by = versions.map((version) => [JSON.stringify(version).includes('Bob\'s laptop'), JSON.stringify(version).includes('"Bob"')]);
       assert.deepEqual(by.slice(0, 2), [[true, false], [false, true]], JSON.stringify(versions).slice(0, 900));
       assert.ok(versions.length >= 3, 'the board as it was comes first');

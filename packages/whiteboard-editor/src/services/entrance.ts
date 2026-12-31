@@ -1,6 +1,6 @@
 
 /** A short presentation of newly written items. Never touch persisted paint or geometry. */
-import type { BoardElement } from '@openartifactsai/whiteboard-core';
+import type { BoardElement } from '@openhandoff/whiteboard-core';
 import { entrances, type Entrance } from '../lib/entrance.ts';
 import { useMeasures } from '../state/measures.ts';
 import { useSelection } from '../state/selection.ts';

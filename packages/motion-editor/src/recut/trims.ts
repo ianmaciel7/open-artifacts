@@ -6,8 +6,8 @@
 
 import { videoFlags } from '../host/flags.ts';
 import { uiText } from '../i18n/labels.ts';
-import { announce } from '@openartifactsai/editor-kit';
-import { toast } from '@openartifactsai/ui';
+import { announce } from '@openhandoff/editor-kit';
+import { toast } from '@openhandoff/ui';
 import {
   TUNED_MODULE,
   HAND_TITLES_MODULE,
@@ -34,7 +34,7 @@ import {
   type RecutRecord,
   type TrimLimits,
   type TrimPart,
-} from '@openartifactsai/motion-core';
+} from '@openhandoff/motion-core';
 import { moduleDocuments, writeStep, type StepSays } from '../clips/edits.ts';
 import { sceneClip } from '../clips/scene-clip.ts';
 import { useFilm } from '../stores/film.ts';

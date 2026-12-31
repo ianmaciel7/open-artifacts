@@ -1,9 +1,9 @@
 {
-  "name": "@openartifactsai/protocol",
+  "name": "@openhandoff/protocol",
   "version": "0.43.2",
   "private": true,
   "type": "module",
-  "description": "The Open Artifacts protocol: typed contracts shared by the daemon, harness adapters, type servers, the Shell and pages.",
+  "description": "The Open Handoff protocol: typed contracts shared by the daemon, harness adapters, type servers, the Shell and pages.",
   "exports": {
     ".": "./src/index.ts",
     "./workspace-files": "./src/workspace-files.ts",
@@ -11,7 +11,7 @@
     "./page-mcp": "./src/page-mcp.ts",
     "./stream": "./src/stream.ts",
     "./pending": "./src/pending.ts",
-    "./legacy-wire": "./src/legacy-wire.ts",
+    "./wire": "./src/wire.ts",
     "./local-names": "./src/local-names.ts",
     "./video-links": "./src/video-links.ts",
     "./media": "./src/media.ts",

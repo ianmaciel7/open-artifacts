@@ -72,7 +72,7 @@ export function feedbackPayloadSchema(options: { session: boolean; root: boolean
         required: ['id', 'url'],
         properties: {
           id: { type: 'string' },
-          url: { type: 'string', description: 'open-artifacts://artifact/<id>: the url the tools take.' },
+          url: { type: 'string', description: 'open-handoff://artifact/<id>: the url the tools take.' },
           title: { type: 'string' },
           viewUrl: { type: 'string', description: 'Where the person views it.' },
           ...(options.root ? { root: { type: 'string', description: 'Its folder on this computer.' } } : {}),

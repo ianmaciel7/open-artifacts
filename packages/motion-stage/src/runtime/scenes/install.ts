@@ -9,7 +9,7 @@ import {
   type SceneFault,
   type SceneFaultWhen,
   type SharedFault,
-} from '@openartifactsai/motion-core';
+} from '@openhandoff/motion-core';
 import { pickedEntrance, playedPieces, type PlayedPiece } from '../recut.ts';
 import type { RenderMode, SceneEntrance, SceneReport } from '../../protocol.ts';
 import type { Kit } from '../kit/index.ts';
@@ -19,7 +19,7 @@ import { sceneFault, type RunningModule } from './faults.ts';
 import { readScenes, sharedNumber, sharedParts } from './read.ts';
 import type { SceneEntry } from './read.ts';
 import { giveSeam, type Arrival } from './seams.ts';
-import { timedSceneText, TUNED_MODULE } from '@openartifactsai/motion-core';
+import { timedSceneText, TUNED_MODULE } from '@openhandoff/motion-core';
 import { cameraEffects } from '../kit/lens-effects.ts';
 import { controlTime, parameters, sceneEffects, tuneMath } from '../kit/controls.ts';
 import { SceneImports } from './imported.ts';

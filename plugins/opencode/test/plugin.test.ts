@@ -9,11 +9,11 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, it } from 'node:test';
-import { localSkill } from '@openartifactsai/harness-kit';
-import { startFakeDaemon, type FakeDaemon } from '@openartifactsai/harness-kit/testing';
-import { AGENT_PROMPT, ENTRY_TOOL, onDemandPrompt, shortToolDefinitions, TOOL_DEFINITIONS, type HelloParams, type ToolCallResult, type ToolDefinition } from '@openartifactsai/protocol';
+import { localSkill } from '@openhandoff/harness-kit';
+import { startFakeDaemon, type FakeDaemon } from '@openhandoff/harness-kit/testing';
+import { AGENT_PROMPT, ENTRY_TOOL, onDemandPrompt, shortToolDefinitions, TOOL_DEFINITIONS, type HelloParams, type ToolCallResult, type ToolDefinition } from '@openhandoff/protocol';
 import { findNode, NO_NODE_MESSAGE } from '../src/node.ts';
-import { HUB_KEY, openArtifacts, patchPaths, PROFILE, setup, SKILL, SYNTHETIC_LABEL, writtenPaths, type OpenArtifactsOpenCodeOptions } from '../src/plugin.ts';
+import { HUB_KEY, openHandoff, patchPaths, PROFILE, setup, SKILL, SYNTHETIC_LABEL, writtenPaths, type OpenHandoffOpenCodeOptions } from '../src/plugin.ts';
 import { hostRuntime } from '../src/runtime.ts';
 import type {
   OpenCodeCleanup,
@@ -282,9 +282,9 @@ const tempDir = (prefix: string): string => {
 };
 
 /** Loads the plugin for a location, as OpenCode does; unloaded at the end of the test (or by `unload`). */
-async function load(oc: FakeProcess, directory: string, options: OpenArtifactsOpenCodeOptions, config: Pick<OpenCodeContext, 'options' | 'mcp'> = {}) {
+async function load(oc: FakeProcess, directory: string, options: OpenHandoffOpenCodeOptions, config: Pick<OpenCodeContext, 'options' | 'mcp'> = {}) {
   const location = oc.location(directory);
-  const done = (await openArtifacts(options).setup({ ...location.ctx, ...config })) as OpenCodeCleanup;
+  const done = (await openHandoff(options).setup({ ...location.ctx, ...config })) as OpenCodeCleanup;
   location.setupReturned();
   let unloaded = false;
   const unload = async () => {
@@ -303,7 +303,7 @@ async function loaded(daemonOptions: Parameters<typeof startFakeDaemon>[0] = {},
   const oc = fakeOpenCode();
   const dir = tempDir('oa-oc-loc-');
   oc.sessions.set(SESSION, { directory: dir, title: 'Make a deck' });
-  const options: OpenArtifactsOpenCodeOptions = { home: daemon.home, runtime: null, key: Symbol('test hub') };
+  const options: OpenHandoffOpenCodeOptions = { home: daemon.home, runtime: null, key: Symbol('test hub') };
   beforeLoad?.(daemon, oc);
   const a = await load(oc, dir, options);
   await until(() => daemon.connected, 'the connection');
@@ -316,13 +316,13 @@ const skillRegistered = (location: FakeLocation) => until(() => location.skillTr
 /** A host that fails on any use. */
 const untouched = (): never => new Proxy({}, { get: (_target, name) => assert.fail(`the plugin used ${String(name)}`) }) as never;
 
-describe('opencode-open-artifacts', () => {
-  it('does nothing in a session where the plugin is off (OPEN_ARTIFACTS_PLUGIN=off)', async () => {
-    process.env.OPEN_ARTIFACTS_PLUGIN = 'off';
+describe('opencode-open-handoff', () => {
+  it('does nothing in a session where the plugin is off (OPEN_HANDOFF_PLUGIN=off)', async () => {
+    process.env.OPEN_HANDOFF_PLUGIN = 'off';
     try {
       await (await setup(untouched(), { runtime: null }))();
     } finally {
-      delete process.env.OPEN_ARTIFACTS_PLUGIN;
+      delete process.env.OPEN_HANDOFF_PLUGIN;
     }
   });
 
@@ -338,7 +338,7 @@ describe('opencode-open-artifacts', () => {
       assert.equal(tool.description, definition.description);
       assert.deepEqual(tool.options, { codemode: false });
     }
-    assert.ok(a.commands().has('open-artifacts'));
+    assert.ok(a.commands().has('open-handoff'));
   });
 
   it('does not start a daemon when it loads and none runs', async () => {
@@ -355,7 +355,7 @@ describe('opencode-open-artifacts', () => {
     const home = tempDir('oa-oc-home-');
     const runtime = { dir: tempDir('oa-oc-runtime-'), version: '1.0.0' };
     mkdirSync(join(runtime.dir, 'scripts'));
-    const bin = join(runtime.dir, 'scripts', 'open-artifacts.mjs');
+    const bin = join(runtime.dir, 'scripts', 'open-handoff.mjs');
     writeFileSync(bin, '');
     const options = { home, runtime, key: Symbol('test hub') };
     const transforms = new Set<(editor: OpenCodeMcpEditor) => void>();
@@ -380,16 +380,16 @@ describe('opencode-open-artifacts', () => {
     assert.deepEqual([...on.tools().keys()], [...TOOL_DEFINITIONS.map((d) => d.name), ENTRY_TOOL]);
     assert.equal(transforms.size, 1);
     rebuild();
-    assert.deepEqual(servers.get('open_artifacts'), {
+    assert.deepEqual(servers.get('open_handoff'), {
       type: 'local',
       command: [findNode(), bin, 'mcp', '--harness', 'opencode'],
-      environment: { OPEN_ARTIFACTS_MCP_PREVIEW_ONLY: '1', OPEN_ARTIFACTS_HOME: home },
+      environment: { OPEN_HANDOFF_MCP_PREVIEW_ONLY: '1', OPEN_HANDOFF_HOME: home },
       codemode: false,
     });
     const existing = { disabled: true };
-    servers.set('open_artifacts', existing);
+    servers.set('open_handoff', existing);
     rebuild();
-    assert.equal(servers.get('open_artifacts'), existing);
+    assert.equal(servers.get('open_handoff'), existing);
     await on.unload();
     assert.equal(transforms.size, 0);
   });
@@ -404,9 +404,9 @@ describe('opencode-open-artifacts', () => {
       { home, runtime: null, key: Symbol(), log: (text) => logs.push(text) },
       { options: { preview: true }, mcp: { transform: async () => assert.fail('no runtime to register') } },
     );
-    assert.ok(logs.some((line) => line.includes('no Open Artifacts runtime')));
+    assert.ok(logs.some((line) => line.includes('no Open Handoff runtime')));
     assert.deepEqual([...location.tools().keys()], [...TOOL_DEFINITIONS.map((d) => d.name), ENTRY_TOOL]);
-    assert.ok(location.commands().has('open-artifacts'));
+    assert.ok(location.commands().has('open-handoff'));
   });
 
   it('connects once as harness opencode, with its profile, when a daemon runs', async () => {
@@ -416,7 +416,7 @@ describe('opencode-open-artifacts', () => {
     assert.equal(hello.harness, 'opencode');
     assert.equal(hello.caps?.tools, 'native');
     assert.deepEqual(hello.caps?.wake, { resume: true });
-    assert.deepEqual(hello.caps?.commands, { names: ['open-artifacts'] });
+    assert.deepEqual(hello.caps?.commands, { names: ['open-handoff'] });
     assert.deepEqual(hello.caps?.sessions, { start: true, models: true });
     // Pages through OpenCode Desktop's side browser (open.ts): `host.open`, with no embed.
     assert.equal(hello.caps?.open, true);
@@ -424,14 +424,14 @@ describe('opencode-open-artifacts', () => {
     const shipped = JSON.parse(readFileSync(new URL('../../../packages/daemon/harnesses/opencode.json', import.meta.url), 'utf8'));
     for (const [key, value] of Object.entries(PROFILE)) assert.deepEqual(shipped[key], value, key);
     assert.equal(shipped.agentName, 'OpenCode');
-    assert.deepEqual(shipped.caps, { tools: 'native', open: true, commands: { names: ['open-artifacts'] }, wake: { resume: true } });
+    assert.deepEqual(shipped.caps, { tools: 'native', open: true, commands: { names: ['open-handoff'] }, wake: { resume: true } });
     assert.deepEqual(hello.profile && { ...hello.profile, caps: undefined, agentName: undefined, commands: undefined }, { ...PROFILE, caps: undefined, agentName: undefined, commands: undefined });
     // Nothing is attached until a session calls a tool or is woken.
     assert.equal(daemon.sessions.size, 0);
   });
 
   it('calls a tool for its session and folder, attaching the session first', async () => {
-    const result: ToolCallResult = { url: 'open-artifacts://artifact/a1', view_url: 'http://x/a/a1', messages: ['[Artifact comment sent to agent] hi'] };
+    const result: ToolCallResult = { url: 'open-handoff://artifact/a1', view_url: 'http://x/a/a1', messages: ['[Artifact comment sent to agent] hi'] };
     const { daemon, oc, a, dir } = await loaded({ onToolCall: () => result });
     // The session's folder is OpenCode's record of it, not the location's.
     const sub = join(dir, 'sub');
@@ -444,9 +444,9 @@ describe('opencode-open-artifacts', () => {
     assert.ok(Array.isArray(answer.content));
     const content = answer.content as Array<{ type: string; text: string }>;
     assert.equal(content.length, 2);
-    assert.match(content[0]!.text, /"url": "open-artifacts:\/\/artifact\/a1"/);
+    assert.match(content[0]!.text, /"url": "open-handoff:\/\/artifact\/a1"/);
     assert.equal(content[1]!.text, '[Artifact comment sent to agent] hi');
-    assert.deepEqual(answer.metadata, { openArtifacts: true });
+    assert.deepEqual(answer.metadata, { openHandoff: true });
     // One attach per session.
     await a.call('Artifact', { action: 'list' });
     assert.equal(daemon.calls.filter((c) => c.method === 'session.attach').length, 1);
@@ -499,10 +499,10 @@ describe('opencode-open-artifacts', () => {
   it('gives the owner’s comment as a user message: a new turn when idle, into the running one otherwise', async () => {
     const { daemon, oc, dir } = await loaded();
     const source = { reason: 'comment', from: { kind: 'owner' } } as never;
-    assert.deepEqual(await daemon.wake({ session: SESSION, workspace: dir, artifact: 'open-artifacts://artifact/a1', text: 'bigger title', source }), { status: 'resumed' });
+    assert.deepEqual(await daemon.wake({ session: SESSION, workspace: dir, artifact: 'open-handoff://artifact/a1', text: 'bigger title', source }), { status: 'resumed' });
     const prompt = oc.prompts.at(-1)!;
     assert.deepEqual([prompt.sessionID, prompt.text, prompt.delivery], [SESSION, 'bigger title', 'steer']);
-    assert.deepEqual(prompt.metadata, { openArtifacts: { artifact: 'open-artifacts://artifact/a1', reason: 'comment', from: 'owner' } });
+    assert.deepEqual(prompt.metadata, { openHandoff: { artifact: 'open-handoff://artifact/a1', reason: 'comment', from: 'owner' } });
     // Woken, the session is attached, and runs.
     await until(() => daemon.sessions.size === 1, 'the attach');
     assert.equal([...daemon.sessions.values()][0]!.status, 'running');
@@ -555,10 +555,10 @@ describe('opencode-open-artifacts', () => {
     const before = await a.context(SESSION);
     assert.equal(before[0]!.text, 'You are OpenCode.');
     assert.deepEqual(before[1], { type: 'text', text: AGENT_PROMPT });
-    assert.match(before[1]!.text, /^<open_artifacts>/);
+    assert.match(before[1]!.text, /^<open_handoff>/);
 
-    const custom = '<open_artifacts>\nUse the tools, with slides.\n</open_artifacts>';
-    const { a: b, daemon } = await loaded({ onSkill: () => ({ name: 'open-artifacts', description: 'd', argumentHint: '', body: 'b', version: '1', etag: 'e', prompt: custom }) });
+    const custom = '<open_handoff>\nUse the tools, with slides.\n</open_handoff>';
+    const { a: b, daemon } = await loaded({ onSkill: () => ({ name: 'open-handoff', description: 'd', argumentHint: '', body: 'b', version: '1', etag: 'e', prompt: custom }) });
     await until(() => daemon.calls.some((c) => c.method === 'skill.get'), 'skill.get');
     await tick(50);
     assert.equal((await b.context(SESSION)).at(-1)!.text, custom);
@@ -578,39 +578,39 @@ describe('opencode-open-artifacts', () => {
 
   it('registers the skill only after setup returned, so it wins over a skill file of the same id', async () => {
     const oc = fakeOpenCode();
-    oc.setDiskSkill({ id: 'open-artifacts', name: 'open-artifacts', description: 'the command line one', path: '/home/.agents/skills/open-artifacts/SKILL.md', content: 'Run open-artifacts in a shell.' });
+    oc.setDiskSkill({ id: 'open-handoff', name: 'open-handoff', description: 'the command line one', path: '/home/.agents/skills/open-handoff/SKILL.md', content: 'Run open-handoff in a shell.' });
     const home = tempDir('oa-oc-home-');
     const location = oc.location(tempDir('oa-oc-loc-'));
-    const done = (await openArtifacts({ home, runtime: null, key: Symbol('test hub') }).setup(location.ctx)) as OpenCodeCleanup;
+    const done = (await openHandoff({ home, runtime: null, key: Symbol('test hub') }).setup(location.ctx)) as OpenCodeCleanup;
     cleanup.push(done);
     // Nothing during setup.
     assert.equal(location.skillTransforms(), 0);
     location.setupReturned();
     await skillRegistered(location);
-    const skill = location.skills().get('open-artifacts')!;
+    const skill = location.skills().get('open-handoff')!;
     const kit = localSkill(SKILL);
     assert.equal(skill.content, kit.body);
     assert.equal(skill.description, kit.description);
-    assert.equal(skill.path, join(home, 'skills', 'opencode', 'open-artifacts', 'SKILL.md'));
+    assert.equal(skill.path, join(home, 'skills', 'opencode', 'open-handoff', 'SKILL.md'));
     // The file is there, so the reference files next to it are too.
-    assert.match(readFileSync(skill.path, 'utf8'), /^generated-by: open-artifacts /m);
+    assert.match(readFileSync(skill.path, 'utf8'), /^generated-by: open-handoff /m);
   });
 
   it('registers the skill again when OpenCode reads a skill file of the same id after it, and only then', async () => {
     const oc = fakeOpenCode();
-    const cli = { id: 'open-artifacts', name: 'open-artifacts', description: 'the command line one', path: '/home/.agents/skills/open-artifacts/SKILL.md', content: 'Run open-artifacts in a shell.' };
+    const cli = { id: 'open-handoff', name: 'open-handoff', description: 'the command line one', path: '/home/.agents/skills/open-handoff/SKILL.md', content: 'Run open-handoff in a shell.' };
     oc.setDiskSkill(cli);
     const home = tempDir('oa-oc-home-');
     const location = await load(oc, tempDir('oa-oc-loc-'), { home, runtime: null, key: Symbol('test hub') });
     await skillRegistered(location);
-    const ours = join(home, 'skills', 'opencode', 'open-artifacts', 'SKILL.md');
-    await until(() => location.skills().get('open-artifacts')!.path === ours, 'the plugin’s skill');
+    const ours = join(home, 'skills', 'opencode', 'open-handoff', 'SKILL.md');
+    await until(() => location.skills().get('open-handoff')!.path === ours, 'the plugin’s skill');
     assert.equal(location.skillRegistrations(), 1);
     // OpenCode's `~/.agents/skills` source finished reading after the plugin registered: it wins, until the plugin
     // registers its skill again.
     location.diskSourceLate();
     await until(() => location.skillRegistrations() === 2, 'the skill registered again');
-    assert.equal(location.skills().get('open-artifacts')!.path, ours);
+    assert.equal(location.skills().get('open-handoff')!.path, ours);
     assert.equal(location.skillTransforms(), 1);
     // Another skills change that leaves the plugin's in place changes nothing.
     oc.emit({ type: 'skill.updated', location: { directory: location.directory }, data: {} });
@@ -625,27 +625,27 @@ describe('opencode-open-artifacts', () => {
 
   it('renders the skill with the daemon once connected, and has OpenCode read it again when it changes', async () => {
     let body = 'First body, with `slides`.';
-    const { a, daemon } = await loaded({ onSkill: () => ({ name: 'open-artifacts', description: 'Make artifacts.', argumentHint: '<type>', body, version: '9.9.9', etag: body.length.toString(16) + body.slice(0, 5) }) });
+    const { a, daemon } = await loaded({ onSkill: () => ({ name: 'open-handoff', description: 'Make artifacts.', argumentHint: '<type>', body, version: '9.9.9', etag: body.length.toString(16) + body.slice(0, 5) }) });
     await skillRegistered(a);
-    await until(() => a.skills().get('open-artifacts')!.content === body, 'the daemon’s skill');
-    const file = join(daemon.home, 'skills', 'opencode', 'open-artifacts', 'SKILL.md');
+    await until(() => a.skills().get('open-handoff')!.content === body, 'the daemon’s skill');
+    const file = join(daemon.home, 'skills', 'opencode', 'open-handoff', 'SKILL.md');
     assert.match(readFileSync(file, 'utf8'), /First body/);
     // A reconnect (to a daemon with other types, say) renders it again.
     const reloads = a.skillReloads();
     body = 'Second body.';
     daemon.drop();
-    await until(() => a.skills().get('open-artifacts')!.content === body && a.skillReloads() > reloads, 'the new skill', 6000);
+    await until(() => a.skills().get('open-handoff')!.content === body && a.skillReloads() > reloads, 'the new skill', 6000);
     assert.match(readFileSync(file, 'utf8'), /Second body/);
   });
 
-  it('runs /open-artifacts as a prompt that carries the skill', async () => {
+  it('runs /open-handoff as a prompt that carries the skill', async () => {
     const { oc, a } = await loaded();
-    const command = a.commands().get('open-artifacts')!;
-    assert.match(command.description!, /\/open-artifacts <type or template> <what to make>/);
+    const command = a.commands().get('open-handoff')!;
+    assert.match(command.description!, /\/open-handoff <type or template> <what to make>/);
     await command.execute({ sessionID: SESSION, prompt: { text: 'slides a pitch deck', skills: [{ id: 'other' }] }, delivery: 'steer' });
     const prompt = oc.prompts.at(-1)!;
     assert.deepEqual([prompt.sessionID, prompt.text, prompt.delivery], [SESSION, 'slides a pitch deck', 'steer']);
-    assert.deepEqual(prompt.skills, [{ id: 'other' }, { id: 'open-artifacts' }]);
+    assert.deepEqual(prompt.skills, [{ id: 'other' }, { id: 'open-handoff' }]);
   });
 
   it('passes an attached session’s state, title and end on to the daemon; others only count for wakes', async () => {
@@ -728,7 +728,7 @@ describe('opencode-open-artifacts', () => {
     const oc = fakeOpenCode();
     const home = tempDir('oa-oc-home-');
     const a = await load(oc, tempDir('oa-oc-loc-'), { home, runtime: null });
-    assert.match(HUB_KEY.description ?? '', /^open-artifacts\.opencode\/\d+\.\d+\.\d+/);
+    assert.match(HUB_KEY.description ?? '', /^open-handoff\.opencode\/\d+\.\d+\.\d+/);
     assert.ok((globalThis as Record<symbol, unknown>)[HUB_KEY]);
     await a.unload();
     assert.equal((globalThis as Record<symbol, unknown>)[HUB_KEY], undefined);
@@ -799,7 +799,7 @@ describe('opencode: the tools on demand', () => {
   const ENTERED = { tools: ['read', ...OURS, ENTRY_TOOL], prompt: AGENT_PROMPT };
   const says = (text: string, role = 'user'): OpenCodeMessage => ({ role, content: [{ type: 'text', text }] });
   const calls = (name: string, input: unknown = {}): OpenCodeMessage => ({ role: 'assistant', content: [{ type: 'tool-call', name, input }] });
-  const one = async (config: Pick<OpenCodeContext, 'options'> = {}, options: Partial<OpenArtifactsOpenCodeOptions> = {}, oc = fakeOpenCode()) =>
+  const one = async (config: Pick<OpenCodeContext, 'options'> = {}, options: Partial<OpenHandoffOpenCodeOptions> = {}, oc = fakeOpenCode()) =>
     load(oc, tempDir('oa-oc-loc-'), { home: tempDir('oa-oc-home-'), runtime: null, key: Symbol('test hub'), ...options }, config);
 
   it('starts an ordinary session with the short text and the entry tool alone', async () => {
@@ -807,7 +807,7 @@ describe('opencode: the tools on demand', () => {
     const messages = [says('What is 2 + 2?')];
     assert.deepEqual(await a.request(SESSION, messages), SHORT);
     // The model's own words do not bring the tools, nor does a folder of the name.
-    messages.push(says('4. Write /open-artifacts for a page.', 'assistant'), says('see packages/open-artifacts/README.md'), calls('read', { path: 'open-artifacts' }));
+    messages.push(says('4. Write /open-handoff for a page.', 'assistant'), says('see packages/open-handoff/README.md'), calls('read', { path: 'open-handoff' }));
     assert.deepEqual(await a.request(SESSION, messages), SHORT);
   });
 
@@ -816,7 +816,7 @@ describe('opencode: the tools on demand', () => {
     const messages = [says('Make a deck')];
     await a.request(SESSION, messages);
     const { content } = await a.call(ENTRY_TOOL, {});
-    assert.equal(content, 'This session has the Open Artifacts tools now (Artifact, ArtifactData, ArtifactComments), and their instructions. Go on with the request.');
+    assert.equal(content, 'This session has the Open Handoff tools now (Artifact, ArtifactData, ArtifactComments), and their instructions. Go on with the request.');
     messages.push(calls(ENTRY_TOOL));
     assert.deepEqual(await a.request(SESSION, messages), ENTERED);
     assert.deepEqual(await a.request('ses_two', [says('Hello')]), SHORT);
@@ -826,15 +826,15 @@ describe('opencode: the tools on demand', () => {
 
   it('has the tools in the same request as the command, an address or the skill', async () => {
     for (const message of [
-      says('/open-artifacts slides about Q3'),
-      says('Take over open-artifacts://artifact/a1'),
-      says('<skill_content name="open-artifacts">\n# Make an artifact\n</skill_content>\n\nslides about Q3'),
-      { role: 'user', content: 'open-artifacts://type/slides' },
-      calls('skill', { id: 'open-artifacts' }),
+      says('/open-handoff slides about Q3'),
+      says('Take over open-handoff://artifact/a1'),
+      says('<skill_content name="open-handoff">\n# Make an artifact\n</skill_content>\n\nslides about Q3'),
+      { role: 'user', content: 'open-handoff://type/slides' },
+      calls('skill', { id: 'open-handoff' }),
     ]) {
       assert.deepEqual(await (await one()).request(SESSION, [says('Hello'), message]), WHOLE, JSON.stringify(message));
     }
-    assert.deepEqual(await (await one()).request(SESSION, [calls('skill', { id: 'open-artifacts-old' })]), SHORT);
+    assert.deepEqual(await (await one()).request(SESSION, [calls('skill', { id: 'open-handoff-old' })]), SHORT);
   });
 
   it('leaves a session resumed in another process, or forked, what it had', async () => {
@@ -870,13 +870,13 @@ describe('opencode: the tools on demand', () => {
     assert.equal(oc.prompts.at(-1)!.sessionID, session);
     assert.deepEqual(await a.request(session, [says('Make the deck')]), WHOLE);
     oc.sessions.set(SESSION, { directory: a.directory });
-    await a.commands().get('open-artifacts')!.execute({ sessionID: SESSION, prompt: { text: 'slides' }, delivery: 'steer' } as never);
+    await a.commands().get('open-handoff')!.execute({ sessionID: SESSION, prompt: { text: 'slides' }, delivery: 'steer' } as never);
     assert.deepEqual(await a.request(SESSION, [says('slides')]), WHOLE);
   });
 
   it('keeps to what the agent may use', async () => {
     const a = await one();
-    const command = [says('/open-artifacts slides')];
+    const command = [says('/open-handoff slides')];
     // None of the artifact tools: nothing to say, nothing to call.
     assert.deepEqual(await a.request('ses_none', command, ['read', ENTRY_TOOL]), { tools: ['read'], prompt: '' });
     // Some of them: only those, once it calls for them.
@@ -891,17 +891,17 @@ describe('opencode: the tools on demand', () => {
     assert.deepEqual(await a.request('ses_no_entry', [says('Hello')], ['read', ...OURS]), WHOLE);
   });
 
-  it('has the tools from the start with loading: always, by the plugin option or OPEN_ARTIFACTS_LOADING', async () => {
+  it('has the tools from the start with loading: always, by the plugin option or OPEN_HANDOFF_LOADING', async () => {
     const always = await one({ options: { loading: 'always' } });
     assert.deepEqual([...always.tools().keys()], OURS);
     assert.equal(always.tools().get('Artifact')!.description, TOOL_DEFINITIONS[0]!.description);
     assert.deepEqual(await always.request(SESSION, [says('Hello')]), WHOLE);
-    process.env.OPEN_ARTIFACTS_LOADING = 'always';
+    process.env.OPEN_HANDOFF_LOADING = 'always';
     try {
       assert.deepEqual(await (await one()).request(SESSION, [says('Hello')]), WHOLE);
       assert.deepEqual(await (await one({ options: { loading: 'on-demand' } })).request(SESSION, [says('Hello')]), SHORT);
     } finally {
-      delete process.env.OPEN_ARTIFACTS_LOADING;
+      delete process.env.OPEN_HANDOFF_LOADING;
     }
     const logs: string[] = [];
     const wrong = await one({ options: { loading: 'lazy' } }, { log: (line) => logs.push(line) });

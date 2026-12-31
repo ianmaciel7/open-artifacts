@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { compileSlide } from '@openartifactsai/slides-core';
+import { compileSlide } from '@openhandoff/slides-core';
 import type { BuildPhase } from '../src/render/SlideView.tsx';
 import { gridKey, slideOnScreen, tileAcrossRows, tileText, type TileCorner } from '../src/lib/show-grid.ts';
 

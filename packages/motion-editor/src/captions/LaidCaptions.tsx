@@ -4,9 +4,9 @@
  */
 
 import { useEffect, useState, type ReactElement } from 'react';
-import { announce } from '@openartifactsai/editor-kit';
-import { isComposingKey } from '@openartifactsai/ui';
-import { PHOTO_DESC_MAX, cleanPhotoDesc, rowCaptionsKey, type LaidItem, type LaidRecord, type LaidPart } from '@openartifactsai/motion-core';
+import { announce } from '@openhandoff/editor-kit';
+import { isComposingKey } from '@openhandoff/ui';
+import { PHOTO_DESC_MAX, cleanPhotoDesc, rowCaptionsKey, type LaidItem, type LaidRecord, type LaidPart } from '@openhandoff/motion-core';
 import { pause } from '../engine/actions.ts';
 import { changeItem, editInPanel, laidNow, laidParts, selectLaid } from '../laid/state.ts';
 import { usePlayback } from '../stores/playback.ts';

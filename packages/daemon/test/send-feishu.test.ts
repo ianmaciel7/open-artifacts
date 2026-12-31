@@ -8,7 +8,7 @@
 import { assertClean, docxJob, failureOf, REDIRECT, rigOf, signInAt, type Rig } from './send-provider-rig.ts';
 import assert from 'node:assert/strict';
 import { after, afterEach, test } from 'node:test';
-import type { SendErrorCode } from '@openartifactsai/protocol';
+import type { SendErrorCode } from '@openhandoff/protocol';
 import { feishu, feishuProvider } from '../src/send/providers/feishu.ts';
 import { startFakeFeishu, type FakeFeishu, type FakeFeishuOptions } from '../../../e2e/lib/fake-send-services.mjs';
 
@@ -18,12 +18,12 @@ const fakes: FakeFeishu[] = [];
 after(async () => {
   for (const fake of fakes) await fake.close();
 });
-afterEach(() => void delete process.env.OPEN_ARTIFACTS_SEND_FEISHU_URL);
+afterEach(() => void delete process.env.OPEN_HANDOFF_SEND_FEISHU_URL);
 
 async function app(options: FakeFeishuOptions = {}): Promise<{ fake: FakeFeishu; settings: Record<string, string>; secrets: Record<string, string>; signedIn: (more?: Record<string, string>) => Promise<Rig> }> {
   const fake = await startFakeFeishu(options);
   fakes.push(fake);
-  process.env.OPEN_ARTIFACTS_SEND_FEISHU_URL = fake.origin;
+  process.env.OPEN_HANDOFF_SEND_FEISHU_URL = fake.origin;
   const settings = { region: 'feishu', appId: fake.appId };
   const secrets = { appSecret: fake.appSecret };
   return { fake, settings, secrets, signedIn: async (more = {}) => rigOf(quick, { ...settings, ...more }, secrets, (await signInAt(quick, settings, secrets)).tokens) };
@@ -34,7 +34,7 @@ test('the sign-in: what the browser opens, and the tokens it ends in', async () 
   const { tokens, code, verifier, url } = await signInAt(feishu, settings, secrets);
   assert.equal(url.pathname, '/open-apis/authen/v1/authorize');
   assert.equal(url.searchParams.get('scope'), 'docs:document:import docs:document.media:upload offline_access');
-  assert.equal(url.searchParams.get('redirect_uri'), 'http://localhost:4800/api/open-artifacts.send.callback');
+  assert.equal(url.searchParams.get('redirect_uri'), 'http://localhost:4800/api/open-handoff.send.callback');
   assert.equal(url.searchParams.get('code_challenge_method'), 'S256');
   assert.equal(tokens.account, 'Zhang San');
   assert.ok(tokens.refreshToken);
@@ -57,8 +57,8 @@ test('the sign-in: what the browser opens, and the tokens it ends in', async () 
 
 test('the real addresses: Feishu and Lark, and a variable that names another computer is not heard', () => {
   for (const value of [undefined, 'https://evil.example.com', 'http://192.168.1.4:80', 'nonsense']) {
-    if (value === undefined) delete process.env.OPEN_ARTIFACTS_SEND_FEISHU_URL;
-    else process.env.OPEN_ARTIFACTS_SEND_FEISHU_URL = value;
+    if (value === undefined) delete process.env.OPEN_HANDOFF_SEND_FEISHU_URL;
+    else process.env.OPEN_HANDOFF_SEND_FEISHU_URL = value;
     const at = (region: string): string => new URL(feishu.signIn!.authorizeUrl({ settings: { region, appId: 'cli' }, redirectUri: REDIRECT(feishu), state: 's', challenge: 'c' })).origin;
     assert.equal(at('feishu'), 'https://accounts.feishu.cn');
     assert.equal(at('lark'), 'https://accounts.larksuite.com');

@@ -1,10 +1,10 @@
 import { useRef } from 'react';
 import { ChevronDown, MoveHorizontal } from 'lucide-react';
-import { fontWeight } from '@openartifactsai/design-system-core';
+import { fontWeight } from '@openhandoff/design-system-core';
 import {
   announceFromField, CommitInput, evaluateNumberInput, fontSizeChoices, looksLikeArithmetic,
   Menu, MenuRadioGroup, MenuRadioItem, notANumberMessage, prepareFieldAnnounce, ScrubNumberField,
-} from '@openartifactsai/ui';
+} from '@openhandoff/ui';
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { measurement, type StyleLength } from './type-edit.ts';
 

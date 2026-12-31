@@ -1,5 +1,5 @@
 /** Where the keys a person enters are kept on their computer, in words: beside each key field, and under the sources. */
-import type { KeyStorageView, KeyStoreName } from '@openartifactsai/protocol';
+import type { KeyStorageView, KeyStoreName } from '@openhandoff/protocol';
 import type { SettingsKey } from '../words.ts';
 
 const STORE_WORDS: Readonly<Record<KeyStoreName, SettingsKey>> = Object.freeze({

@@ -3,7 +3,7 @@
  * comment's box is round them, and when part of them is highlighted, the comment says which.
  */
 
-import { quotedPart } from '@openartifactsai/motion-core';
+import { quotedPart } from '@openhandoff/motion-core';
 import { boxAnchorAt, filmMomentOf } from '../comments/anchor-place.ts';
 import { commentPressedOn, draftComment, useComments } from '../comments/comments.ts';
 import { filmSizeNow } from '../layers/layer-actions.ts';

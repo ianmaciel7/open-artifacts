@@ -20,7 +20,7 @@
 
 import { closeSync, existsSync, openSync, readdirSync, readSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import type { SessionInfo, SessionInfoName, SessionRef } from '@openartifactsai/protocol';
+import type { SessionInfo, SessionInfoName, SessionRef } from '@openhandoff/protocol';
 import { sessionKeyOf } from './store.ts';
 import { codexHome, codexThreadRolloutFile } from './codex.ts';
 import { appHome, liveEnvFiles } from './nudge.ts';

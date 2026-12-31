@@ -1,6 +1,6 @@
 /** The card that stands, at a folded heading, for the suggestions its section hides; choosing it unfolds them. */
-import { cn } from '@openartifactsai/ui';
-import { uiFormat, uiText } from '@openartifactsai/ui/language';
+import { cn } from '@openhandoff/ui';
+import { uiFormat, uiText } from '@openhandoff/ui/language';
 import { ChevronRight, ListChecks } from 'lucide-react';
 import { type CSSProperties, forwardRef, type ReactNode } from 'react';
 import { useEditor } from '../editor/format.ts';

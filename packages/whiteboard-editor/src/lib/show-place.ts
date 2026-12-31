@@ -20,8 +20,8 @@ import {
   type ElementId,
   type ElementMeasures,
   type PageId,
-} from '@openartifactsai/whiteboard-core';
-import type { AgentView } from '@openartifactsai/runtime';
+} from '@openhandoff/whiteboard-core';
+import type { AgentView } from '@openhandoff/runtime';
 
 /** Kept clear around a shown place, screen px. */
 export const SHOW_PADDING = 48;

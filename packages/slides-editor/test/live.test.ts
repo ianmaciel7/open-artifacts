@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { compileSlide, emptySlide, type Slide } from '@openartifactsai/slides-core';
+import { compileSlide, emptySlide, type Slide } from '@openhandoff/slides-core';
 import { captureOrder, hashText, lookKey, slideHash, snapshotKey, snapshotSize, wantedLive, type DeckLook, type PlacedThumb } from '../src/services/live-plan.ts';
 
 const look: Omit<DeckLook, 'sceneJs'> = { width: 1920, height: 1080, faces: {}, fontEpoch: 0 };

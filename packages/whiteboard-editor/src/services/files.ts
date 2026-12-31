@@ -34,9 +34,9 @@ import {
   videoLimit,
   type ShrinkTicket,
   type ShrunkVideo,
-} from '@openartifactsai/editor-kit/video-shrink';
-import { toast } from '@openartifactsai/ui';
-import { MAX_ELEMENT_SIZE, createElementId, isElementLocked, wouldExceedElementLimit, type ElementId, type ImageElement } from '@openartifactsai/whiteboard-core';
+} from '@openhandoff/editor-kit/video-shrink';
+import { toast } from '@openhandoff/ui';
+import { MAX_ELEMENT_SIZE, createElementId, isElementLocked, wouldExceedElementLimit, type ElementId, type ImageElement } from '@openhandoff/whiteboard-core';
 import type { Point } from '../lib/camera.ts';
 import {
   fileMimeType,

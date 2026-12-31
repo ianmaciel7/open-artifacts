@@ -8,7 +8,7 @@
  * comment, in a dialog or menu.
  */
 
-import { boardPages, type ClaimedArea } from '@openartifactsai/whiteboard-core';
+import { boardPages, type ClaimedArea } from '@openhandoff/whiteboard-core';
 import { useComments } from '../collab/comments.ts';
 import { useAsks } from '../collab/asks.ts';
 import { agentWorkPage, createPageTurner, noteRunChange, startRun, type RunStart } from '../lib/agent-page.ts';

@@ -3,7 +3,7 @@ import { randomBytes } from 'node:crypto';
 import { lstatSync, readFileSync, realpathSync, renameSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
-import { OpenArtifactsError } from './errors.ts';
+import { OpenHandoffError } from './errors.ts';
 import { whenFree } from './steadily.ts';
 
 /** The largest file {@link readAtOnce} reads: a doc's or a sheet's, not a film. */
@@ -29,7 +29,7 @@ function includesPath(root: string, target: string): boolean {
   return path !== '..' && !path.startsWith('..' + sep) && !isAbsolute(path);
 }
 
-const forbidden = () => new OpenArtifactsError('not_granted', 'File is outside the authorized workspace.', { status: 403 });
+const forbidden = () => new OpenHandoffError('not_granted', 'File is outside the authorized workspace.', { status: 403 });
 
 export interface WorkspaceDirectoryIdentity {
   root: string;

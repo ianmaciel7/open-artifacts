@@ -5,13 +5,13 @@
 import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
 import { after, before, beforeEach, it } from 'node:test';
-import { EMPTY_DASHBOARD_CONTENT, SHARED_DRAFT_ID, draftDocumentPath } from '@openartifactsai/data-core';
-import type { DbWrite, JsonRecord } from '@openartifactsai/runtime';
+import { EMPTY_DASHBOARD_CONTENT, SHARED_DRAFT_ID, draftDocumentPath } from '@openhandoff/data-core';
+import type { DbWrite, JsonRecord } from '@openhandoff/runtime';
 
 const stub = new URL('./toast-stub.ts', import.meta.url).href;
 registerHooks({
   resolve(specifier, context, next) {
-    if (specifier === '@openartifactsai/ui') return { url: stub, shortCircuit: true };
+    if (specifier === '@openhandoff/ui') return { url: stub, shortCircuit: true };
     return next(specifier, context);
   },
 });

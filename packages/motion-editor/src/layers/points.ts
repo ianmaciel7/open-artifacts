@@ -4,8 +4,8 @@
  * "<key>@<pulls>" with "|" between.
  */
 
-import { MAX_RETOUCH_POINTS_CHARS, MAX_RETOUCH_POINT_SETS } from '@openartifactsai/motion-core';
-import type { LayerOutline, LayerRow } from '@openartifactsai/motion-stage/protocol';
+import { MAX_RETOUCH_POINTS_CHARS, MAX_RETOUCH_POINT_SETS } from '@openhandoff/motion-core';
+import type { LayerOutline, LayerRow } from '@openhandoff/motion-stage/protocol';
 import { appearanceRow } from './tints.ts';
 
 /** `of` of a point the outline goes through (not a curve handle). */

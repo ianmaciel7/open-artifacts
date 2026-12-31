@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { decodeFilm } from '@openartifactsai/motion-core';
+import { decodeFilm } from '@openhandoff/motion-core';
 import { filmWash, washColors, washStyle } from '../src/blank/wash.ts';
 
 const scenes = { v: 1, stage: 'rough', prompt: '2', width: 1920, height: 1080, fps: 30, scenes: [{ id: 'one', dur: 3 }, { id: 'two', dur: 3 }, { id: 'clip', dur: 4 }] };

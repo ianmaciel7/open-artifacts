@@ -1,5 +1,5 @@
 /**
- * Sharing a library folder on the site: `GET`/`POST /api/open-artifacts.folder.share` (as an artifact's Share panel
+ * Sharing a library folder on the site: `GET`/`POST /api/open-handoff.folder.share` (as an artifact's Share panel
  * reads and changes `artifact.share`), and what a folder's link does at `/s/<token>`.
  *
  * Whatever is in a folder, at any depth, follows its sharing (`authz/folders.ts`). Every role on the folder may read
@@ -24,8 +24,8 @@ import {
   type ShareGuest,
   type ShareRole,
   type ShareView,
-} from '@openartifactsai/protocol';
-import type { ShareChanges } from '@openartifactsai/host-plugin';
+} from '@openhandoff/protocol';
+import type { ShareChanges } from '@openhandoff/host-plugin';
 import { folderInviteOn, folderRoles } from '../authz/folders.ts';
 import { capRole, peopleKindOf, peopleKindOn, roleAtLeast } from '../authz/roles.ts';
 import type { FolderFacts, FolderLinkRecord, FolderRow } from '../catalog/folders.ts';
@@ -339,7 +339,7 @@ export async function changeFolderShare(ctx: FolderCtx, folder: FolderRow, by: F
   await accessChanged(ctx, affected);
 }
 
-/** Registers `GET`/`POST /api/open-artifacts.folder.share`. */
+/** Registers `GET`/`POST /api/open-handoff.folder.share`. */
 export function folderShareRoutes(router: Router<AppCtx>): void {
   router.get(libraryPath(LIBRARY_ROUTES.folderShare), async (request, ctx) => {
     const id = new URL(request.url).searchParams.get('id') ?? '';

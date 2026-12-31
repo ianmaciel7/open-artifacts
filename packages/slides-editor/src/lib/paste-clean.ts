@@ -235,7 +235,7 @@ export function pictureAltIn(html: string): string {
 
 /** Tidies a paste from another app. `plain`: the person asked for plain text. Our own clipboard passes as is. */
 export function cleanPaste(content: PasteContent, plain = false): CleanPaste {
-  if (content.html.length > MAX_HTML || content.html.includes('data-open-artifacts-clipboard')) return content;
+  if (content.html.length > MAX_HTML || content.html.includes('data-open-handoff-clipboard')) return content;
   const emojiByName = new Map<string, string>();
   let html = swapPictureTags(content.html.replace(PLACEHOLDERS, ''), (tag) => {
     const name = statedEmojiName(tag);

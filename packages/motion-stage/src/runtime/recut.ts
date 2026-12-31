@@ -1,5 +1,5 @@
-import { inPlayOrder, parseRecutRecord } from '@openartifactsai/motion-core';
-import type { FilmSeconds, PlaySeconds, ScoreData } from '@openartifactsai/motion-core';
+import { inPlayOrder, parseRecutRecord } from '@openhandoff/motion-core';
+import type { FilmSeconds, PlaySeconds, ScoreData } from '@openhandoff/motion-core';
 import type { Chapter, FilmPart, PlayedScore } from '../protocol.ts';
 
 /** A part of the film on its own time, before a person's lengths are laid on it. */

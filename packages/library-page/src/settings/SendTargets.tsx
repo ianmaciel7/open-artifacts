@@ -6,7 +6,7 @@
  * found, Test (unsaved) and Save. The bodies, the checks and the words for a failure are logic/send-targets.ts; a
  * secret leaves only in a `send.set` or `send.test` body, and none comes back.
  */
-import { SEND_FORMATS, SEND_KEY_ENV, type SendError, type SendFormat, type SendListResponse, type SendSetting, type SendTargetView, type SendTestResult } from '@openartifactsai/protocol';
+import { SEND_FORMATS, SEND_KEY_ENV, type SendError, type SendFormat, type SendListResponse, type SendSetting, type SendTargetView, type SendTestResult } from '@openhandoff/protocol';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { Dialog } from '../components/Dialog.tsx';
 import { Icon, ICON } from '../look.tsx';

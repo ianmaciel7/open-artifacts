@@ -10,9 +10,9 @@
 import { uiText } from '../i18n/locale.ts';
 import { useEffect, useId, useMemo, useRef, useState, type ReactElement } from 'react';
 import { Check, CircleAlert, FileUp, Hourglass, LoaderCircle, Sparkles, X } from 'lucide-react';
-import { DASHBOARD_FORMS, IMPORT_FILE_ACCEPT } from '@openartifactsai/data-core';
-import { syncedNote } from '@openartifactsai/editor-kit';
-import { Button, IconButton, cn } from '@openartifactsai/ui';
+import { DASHBOARD_FORMS, IMPORT_FILE_ACCEPT } from '@openhandoff/data-core';
+import { syncedNote } from '@openhandoff/editor-kit';
+import { Button, IconButton, cn } from '@openhandoff/ui';
 import { FormPicture } from '../drafts/FormPictures.tsx';
 import { AGENT_WORKING_TEXT } from '../page/check.ts';
 import { pickForm, storingFiles, useEmptyPage, type BuildSent, type PickedImport } from '../state/empty-page.ts';

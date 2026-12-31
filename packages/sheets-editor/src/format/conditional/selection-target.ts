@@ -7,7 +7,7 @@ import type {
   RowId,
   RuleInIds,
   SheetId,
-} from '@openartifactsai/sheets-core';
+} from '@openhandoff/sheets-core';
 import { areasOfRuleRanges } from './descriptions.ts';
 import { measureOfColumn } from '../../words/column-holds.ts';
 import { conditionalFormatSuggestionsOf, formatsGivenIfWorkedOut } from './agent-prompts.ts';

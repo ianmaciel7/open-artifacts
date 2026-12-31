@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { DocState } from '@openartifactsai/docs-core';
+import type { DocState } from '@openhandoff/docs-core';
 import { ownAdded, partlyGone } from '../src/suggest/own-part.ts';
 
 const char = (n: number, ch: string, id?: string) => ({ id: `s.${n}`, ch, ...(id ? { suggest: { id, op: 'ins' } } : {}) });

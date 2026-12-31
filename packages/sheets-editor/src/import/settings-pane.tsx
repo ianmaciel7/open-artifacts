@@ -39,7 +39,7 @@ import { OverflowTooltip } from '../kit/tooltip.tsx';
 import type { ImportFile, ImportPreviewColumn, ImportQuestion, ImportQuestionExample } from '../state/initial-state.ts';
 import type { ImportChangeByHand, ImportReading, SortKeyOfColumn } from '../state/event-reducer.ts';
 import type { SortColumnSaid } from '../tables/filter-button.ts';
-import type { ColumnId, SortDirection } from '@openartifactsai/sheets-core';
+import type { ColumnId, SortDirection } from '@openhandoff/sheets-core';
 import { MENU_POPUP_RADIUS_CLASSES, ROW_BUTTON_HOVER_CLASSES } from '../kit/menu-row-styles.ts';
 interface OwnSortPaneProps {
   isOpen: boolean;

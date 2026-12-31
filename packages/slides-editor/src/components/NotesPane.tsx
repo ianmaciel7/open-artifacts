@@ -7,8 +7,8 @@
  */
 
 import { useRef, type ReactNode } from 'react';
-import { LIMITS, setNotes, slideTitle, type NotesState } from '@openartifactsai/slides-core';
-import { cn, toast } from '@openartifactsai/ui';
+import { LIMITS, setNotes, slideTitle, type NotesState } from '@openhandoff/slides-core';
+import { cn, toast } from '@openhandoff/ui';
 import { uiText } from '../i18n/locale.ts';
 import { notesCutWords, notesFieldName } from '../lib/notes-size.ts';
 import { useDeck } from '../state/deck.ts';

@@ -33,7 +33,7 @@ each change and change only what you mean to.
 
 A canvas holds 512 files and 1 GB.
 
-- `v` is 3. `createdOnFiles` marks a canvas made on files; `open-artifacts open` writes
+- `v` is 3. `createdOnFiles` marks a canvas made on files; `open-handoff open` writes
   it for a new folder.
 - `title` names the design.
 - `launch` is what opens first: `{"view": "canvas", "page": "<id>"}` or
@@ -150,7 +150,7 @@ Lines and arrows run from `x,y` to `x2,y2`. A pen stores `points` as pairs relat
 drawn path (`d`), any control points and the box together. To put a picture inside an outline, place an image
 behind the stroke. Keep the original drawing in front.
 
-To replace a picture, run `open-artifacts upload` and use the returned `/_blob/<id>` for `src`.
+To replace a picture, run `open-handoff upload` and use the returned `/_blob/<id>` for `src`.
 Clear the old `cutout`. For a sharper copy with the same framing, keep `crop` and `css`.
 If the composition changes, clear `crop` and choose a fit such as `"object-fit": "contain"` to show the whole photo.
 
@@ -211,7 +211,7 @@ its components: `design-systems.md`.
 
 ## Checking
 
-`open-artifacts check <dir>` reports: a missing or invalid `canvas.json`, a wrong `v`,
+`open-handoff check <dir>` reports: a missing or invalid `canvas.json`, a wrong `v`,
 bad page or note ids, boards whose file is missing, sizes out of range,
 unknown pages, boards missing from `order` (or listed twice), artboard files
 not on the canvas, a `launch` that names nothing, a

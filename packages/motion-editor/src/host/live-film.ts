@@ -4,17 +4,17 @@
  * {@link writeFilmDocument}. Leaving or hiding the page sends what is waiting; the Shell is told the save state.
  */
 
-import { announce } from '@openartifactsai/editor-kit';
+import { announce } from '@openhandoff/editor-kit';
 import { hasFieldEdits, watchFieldEdits } from '../engine/field-edits.ts';
 import { exportPending } from '../export/session.ts';
 import { useExport } from '../export/store.ts';
 import { uiText } from '../i18n/labels.ts';
-import type { ChromeCommand, ChromeReport } from '@openartifactsai/runtime';
-import { createLiveStore, localStorageCache, LiveWriteError, type DocumentValue, type LiveCodec, type LiveSnapshot, type LiveStore, type SyncTransport } from '@openartifactsai/live-store';
-import { jsonValueDepth } from '@openartifactsai/live-store/json';
-import { DB_LIMITS } from '@openartifactsai/runtime/capabilities';
-import { FILM_COLLECTIONS, FILM_META_PATH, FILM_SCRIPT_PATH, VERSION_COLLECTIONS, isReplaceOnlyPath, storeWriteRefusal } from '@openartifactsai/motion-core';
-import { toast } from '@openartifactsai/ui';
+import type { ChromeCommand, ChromeReport } from '@openhandoff/runtime';
+import { createLiveStore, localStorageCache, LiveWriteError, type DocumentValue, type LiveCodec, type LiveSnapshot, type LiveStore, type SyncTransport } from '@openhandoff/live-store';
+import { jsonValueDepth } from '@openhandoff/live-store/json';
+import { DB_LIMITS } from '@openhandoff/runtime/capabilities';
+import { FILM_COLLECTIONS, FILM_META_PATH, FILM_SCRIPT_PATH, VERSION_COLLECTIONS, isReplaceOnlyPath, storeWriteRefusal } from '@openhandoff/motion-core';
+import { toast } from '@openhandoff/ui';
 import { followEditRecords } from './edit-recovery.ts';
 import { markEdit } from '../engine/edit-origin.ts';
 import { automaticEdit, commitFields } from '../engine/field-edits.ts';

@@ -3,7 +3,7 @@
  * a thing they added by hand (`laid.json`) or a title they wrote (`hand-titles.json`), with its box in film pixels.
  */
 
-import { highlightedWords, parseHandTitles, type PickedEntry } from '@openartifactsai/motion-core';
+import { highlightedWords, parseHandTitles, type PickedEntry } from '@openhandoff/motion-core';
 import { shownLaid, useLaidUi } from '../laid/state.ts';
 import { useLayers } from '../layers/store.ts';
 import { useText } from '../text/text-store.ts';

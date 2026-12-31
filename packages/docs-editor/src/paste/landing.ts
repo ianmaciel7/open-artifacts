@@ -4,7 +4,7 @@
  * and stands on its own. A cell of a table and a picture's caption take their lines as plain text. Over words from one
  * cell to another it goes in where they begin.
  */
-import { PARAGRAPH_STYLES } from '@openartifactsai/docs-core';
+import { PARAGRAPH_STYLES } from '@openhandoff/docs-core';
 import { Fragment, type Node as PMNode, type ResolvedPos, Slice } from 'prosemirror-model';
 import { type EditorState, Plugin, Selection, TextSelection, type Transaction } from 'prosemirror-state';
 import { __insertCells, __pastedCells, CellSelection, isInTable, selectionCell, TableMap } from 'prosemirror-tables';

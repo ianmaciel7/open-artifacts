@@ -1,7 +1,7 @@
 /**
  * Doubao Work with Doubao's Dev CLI (`dbx`): where the command line is (dbx itself, else npx beside a Node.js that runs
  * it), the sign-in (begun, then completed on the next run with the device code saved in between, which never shows),
- * the upload (Open Artifacts found by its display name and pulled, or a new plugin; refused by Doubao), what the ledger
+ * the upload (Open Handoff found by its display name and pulled, or a new plugin; refused by Doubao), what the ledger
  * keeps and the state until Doubao's copy shows the upload, `prepare` for the ZIP in every state, the guide's prompt
  * for Doubao's own agent, and the one exception to the agent-session guard. The fake dbx is in
  * `e2e/lib/fake-agent-apps.mjs`, run in process; nothing real is run or uploaded.
@@ -39,7 +39,7 @@ const codes = (status: AgentAppStatus): string[] => status.notes.map((note) => n
 const labels = (result: AgentsActionResult): string[] => result.steps.map((step) => step.label);
 const stepCodes = (guide: AgentGuide): string[] => guide.steps.map((step) => step.code);
 const configOf = (w: World): string => join(w.userHome, 'Library', 'Application Support', 'DoubaoWork');
-const skillDir = (w: World, profile = 'Default'): string => join(configOf(w), profile, '.doubaowork', 'agent_mode', 'workspace', '.user_skills', 'open-artifacts');
+const skillDir = (w: World, profile = 'Default'): string => join(configOf(w), profile, '.doubaowork', 'agent_mode', 'workspace', '.user_skills', 'open-handoff');
 const signInFile = (w: World): string => join(w.market, '.doubao-sign-in.json');
 
 /**
@@ -66,7 +66,7 @@ const statusOf = async (ctx: AgentsContext): Promise<AgentAppStatus> => (await i
 /** The skill Doubao copies from the plugin when a task starts, rendered by `version`. */
 function doubaoCopy(w: World, version: string): void {
   mkdirSync(skillDir(w), { recursive: true });
-  writeFileSync(join(skillDir(w), 'SKILL.md'), `---\nname: open-artifacts\ndescription: Slides.\nmetadata:\n  display_name: Open Artifacts\n  generated-by: open-artifacts ${version}\n---\n\n# Make an artifact\n`);
+  writeFileSync(join(skillDir(w), 'SKILL.md'), `---\nname: open-handoff\ndescription: Slides.\nmetadata:\n  display_name: Open Handoff\n  generated-by: open-handoff ${version}\n---\n\n# Make an artifact\n`);
 }
 /** The temporary folders an upload left in the managed folder. */
 const leftovers = (w: World): string[] => (existsSync(w.market) ? readdirSync(w.market).filter((name) => name.startsWith('.doubao-upload-')) : []);
@@ -100,9 +100,9 @@ test('doubao: dbx is found as a program, else npx beside a Node.js that runs it;
   assert.equal((await statusOf(onMac(w, ['npx']))).app.cli, null);
   assert.equal((await statusOf(onMac(w, ['node']))).app.cli, null);
 
-  // OPEN_ARTIFACTS_DBX_BIN: the one it names; one that is not there turns npx off too.
-  assert.equal((await statusOf(onMac(w, ['node', 'npx', 'my-dbx'], { env: { OPEN_ARTIFACTS_DBX_BIN: `${BIN}/my-dbx` } }))).app.cli, `${BIN}/my-dbx`);
-  assert.equal((await statusOf(onMac(w, ['node', 'npx', 'dbx'], { env: { OPEN_ARTIFACTS_DBX_BIN: `${BIN}/gone` } }))).app.cli, null);
+  // OPEN_HANDOFF_DBX_BIN: the one it names; one that is not there turns npx off too.
+  assert.equal((await statusOf(onMac(w, ['node', 'npx', 'my-dbx'], { env: { OPEN_HANDOFF_DBX_BIN: `${BIN}/my-dbx` } }))).app.cli, `${BIN}/my-dbx`);
+  assert.equal((await statusOf(onMac(w, ['node', 'npx', 'dbx'], { env: { OPEN_HANDOFF_DBX_BIN: `${BIN}/gone` } }))).app.cli, null);
 
   // Found by its .app, with dbx: the list says where it was found, the .app, not dbx.
   const app = '/Applications/DoubaoWork.app';
@@ -212,15 +212,15 @@ test('doubao: install with none in Doubao makes a new personal plugin of the fil
   assert.deepEqual(labels(result), ['step-doubao-check', 'step-dbx-auth', 'step-dbx-list', 'step-dbx-files', 'step-dbx-upload', 'step-dbx-status']);
   assert.match(result.steps[1]!.command!, /\/fake-bin\/npx -y @doubao-dev\/cli@1 auth status$/);
   const [id, resource] = Object.entries(dbx.readDbxState(w.userHome).resources)[0]!;
-  assert.equal(resource.display_name, 'Open Artifacts');
+  assert.equal(resource.display_name, 'Open Handoff');
   assert.equal(resource.version, '1.0.0');
-  assert.deepEqual(Object.keys(resource.files).sort(), ['com.doubao/assets/plugin-icon.png', 'plugin.json', 'skills/open-artifacts/SKILL.md', 'skills/open-artifacts/scripts/open-artifacts.mjs']);
+  assert.deepEqual(Object.keys(resource.files).sort(), ['com.doubao/assets/plugin-icon.png', 'plugin.json', 'skills/open-handoff/SKILL.md', 'skills/open-handoff/scripts/open-handoff.mjs']);
   assert.equal(JSON.parse(Buffer.from(resource.files['plugin.json']!, 'base64').toString('utf8')).version, '0.25.0');
 
   const record = readLedger(ctx).apps.doubao!;
   assert.deepEqual(record, { version: '0.25.0', method: 'cli', path: skillDir(w), at: record.at, resource: { id, version: '1.0.0' } });
   // Doubao takes it in when a task starts: until then the upload is what the list says.
-  assert.deepEqual(result.app!.plugin, { state: 'current', version: '0.25.0', path: null, source: 'copy', legacy: null });
+  assert.deepEqual(result.app!.plugin, { state: 'current', version: '0.25.0', path: null, source: 'copy' });
   assert.deepEqual(result.app!.notes.find((note) => note.code === 'doubao-upload-pending'), { code: 'doubao-upload-pending', args: { version: '0.25.0' } });
   assert.match(agentText(result.app!.notes.find((note) => note.code === 'doubao-upload-pending')!), /^Version 0\.25\.0 was uploaded to Doubao Work: Doubao Work loads it when the next task starts\.$/);
   assert.deepEqual(result.next, [{ code: 'doubao-new-task' }]);
@@ -229,7 +229,7 @@ test('doubao: install with none in Doubao makes a new personal plugin of the fil
   assert.equal(existsSync(join(w.market, 'doubao')), false, 'no ZIP or folder is made for it');
 });
 
-test('doubao: update finds Open Artifacts by its display name, pulls it, keeps its binding and replaces its files', async () => {
+test('doubao: update finds Open Handoff by its display name, pulls it, keeps its binding and replaces its files', async () => {
   const w = world();
   dbx.setDbxSignedIn(w.userHome);
   dbx.addDbxPlugin(w.userHome, { displayName: 'Something else', name: 'something-else' });
@@ -278,7 +278,7 @@ test('doubao: an upload Doubao refuses fails with what it printed; nothing is re
   const result = await runAgentAction(ctx, 'doubao', 'install');
   assert.equal(result.ok, false);
   assert.equal(result.error?.code, 'doubao_refused');
-  assert.match(result.error!.message, /^Doubao did not take the plugin: 保存个人插件 个人插件包未通过平台检查，未保存新版本。 - skills\/open-artifacts\/SKILL\.md: description 过长$/);
+  assert.match(result.error!.message, /^Doubao did not take the plugin: 保存个人插件 个人插件包未通过平台检查，未保存新版本。 - skills\/open-handoff\/SKILL\.md: description 过长$/);
   assert.equal(result.steps.at(-1)!.label, 'step-dbx-upload');
   assert.equal(result.steps.at(-1)!.code, 1);
   assert.equal(readLedger(ctx).apps.doubao, undefined);
@@ -332,7 +332,7 @@ test('doubao: a broken copy is installed again with install', async () => {
   const w = world();
   dbx.setDbxSignedIn(w.userHome);
   mkdirSync(skillDir(w), { recursive: true });
-  writeFileSync(join(skillDir(w), 'SKILL.md'), '---\nname: open-artifacts\n---\n');
+  writeFileSync(join(skillDir(w), 'SKILL.md'), '---\nname: open-handoff\n---\n');
   const ctx = onMac(w);
   const broken = await statusOf(ctx);
   assert.deepEqual([broken.plugin.state, broken.actions], ['broken', ['install', 'guide', 'prepare']]);
@@ -376,13 +376,13 @@ test('doubao: the guide with dbx: the command, then a prompt for Doubao’s agen
   const ctx = onMac(w);
   const guide = await guideFor(ctx, 'doubao');
   assert.deepEqual(stepCodes(guide), ['guide-use-install', 'guide-doubao-prompt', 'guide-prepare-zip', 'guide-doubao-upload', 'guide-doubao-use', 'guide-doubao-runtime', 'guide-doubao-comments']);
-  assert.deepEqual(guide.steps[0], { code: 'guide-use-install', args: { command: 'open-artifacts agents install doubao' }, command: 'open-artifacts agents install doubao' });
-  const entry = join(w.runtimeDir, 'scripts', 'open-artifacts.mjs');
+  assert.deepEqual(guide.steps[0], { code: 'guide-use-install', args: { command: 'open-handoff agents install doubao' }, command: 'open-handoff agents install doubao' });
+  const entry = join(w.runtimeDir, 'scripts', 'open-handoff.mjs');
   const command = `node "${entry.replace(/(["$`\\])/g, '\\$1')}" agents install doubao`;
   const prompt = guide.steps[1]!;
   assert.deepEqual(prompt.args, { command });
   assert.equal(prompt.command, DOUBAO_PROMPT.replace('{command}', command));
-  assert.match(prompt.command!, /^Please install or update the Open Artifacts plugin of Doubao Work/);
+  assert.match(prompt.command!, /^Please install or update the Open Handoff plugin of Doubao Work/);
   assert.match(prompt.command!, /send me the link and the code it prints/);
   assert.match(prompt.command!, /tell me to start a new 本地电脑 \(Local computer\) task/);
 
@@ -391,11 +391,11 @@ test('doubao: the guide with dbx: the command, then a prompt for Doubao’s agen
   // A runtime folder whose path has a space and a $: quoted for the shell. No entry: the published command line.
   const odd = join(w.userHome, 'Open $Artifacts');
   mkdirSync(join(odd, 'scripts'), { recursive: true });
-  writeFileSync(join(odd, 'scripts', 'open-artifacts.mjs'), '');
-  assert.match((await guideFor({ ...ctx, runtimeDir: odd }, 'doubao')).steps.find((s) => s.code === 'guide-doubao-prompt')!.args!.command!, /^node ".*Open \\\$Artifacts.*open-artifacts\.mjs" agents install doubao$/);
+  writeFileSync(join(odd, 'scripts', 'open-handoff.mjs'), '');
+  assert.match((await guideFor({ ...ctx, runtimeDir: odd }, 'doubao')).steps.find((s) => s.code === 'guide-doubao-prompt')!.args!.command!, /^node ".*Open \\\$Artifacts.*open-handoff\.mjs" agents install doubao$/);
   const bare = join(w.userHome, 'bare');
   mkdirSync(bare, { recursive: true });
-  assert.equal((await guideFor({ ...ctx, runtimeDir: bare }, 'doubao')).steps.find((s) => s.code === 'guide-doubao-prompt')!.args!.command, 'npx -y @openartifactsai/cli@latest agents install doubao');
+  assert.equal((await guideFor({ ...ctx, runtimeDir: bare }, 'doubao')).steps.find((s) => s.code === 'guide-doubao-prompt')!.args!.command, 'npx -y @openhandoff/cli@latest agents install doubao');
 
   // The command line prints the prompt under its sentence.
   const out: string[] = [];
@@ -408,7 +408,7 @@ test('doubao: the guide with dbx: the command, then a prompt for Doubao’s agen
 test('the guard: Doubao Work’s agent may install or update Doubao Work’s plugin, and nothing else', () => {
   const doubao: AgentSession = { harness: 'doubao', variable: 'DOUBAO_OFFICE_AGENT_NAME', session: 'conv-1' };
   const claude: AgentSession = { harness: 'claude-code', variable: 'CLAUDECODE', session: null };
-  const refused = (act: PersonAct, agent: AgentSession | null, plugin?: PluginAct): boolean => personOnlyRefusal(act, agent, { settings: {}, command: 'open-artifacts agents …', plugin }) !== null;
+  const refused = (act: PersonAct, agent: AgentSession | null, plugin?: PluginAct): boolean => personOnlyRefusal(act, agent, { settings: {}, command: 'open-handoff agents …', plugin }) !== null;
   assert.equal(refused('agent-plugin', doubao, { app: 'doubao', action: 'install' }), false);
   assert.equal(refused('agent-plugin', doubao, { app: 'doubao', action: 'update' }), false);
   for (const action of ['uninstall', 'repair', 'migrate', 'prepare', 'remove-legacy']) assert.equal(refused('agent-plugin', doubao, { app: 'doubao', action }), true, action);
@@ -448,14 +448,14 @@ test('the guard: the agents command names the plugin only for a plain install or
   assert.deepEqual(
     asked.map(([, command, plugin]) => [command, plugin ?? null]),
     [
-      ['open-artifacts agents install doubao', { app: 'doubao', action: 'install' }],
-      ['open-artifacts agents update doubao', { app: 'doubao', action: 'update' }],
-      ['open-artifacts agents install doubao --replace', null],
-      ['open-artifacts agents update doubao --restart-daemon', null],
-      ['open-artifacts agents prepare doubao', null],
-      ['open-artifacts agents uninstall doubao', null],
-      ['open-artifacts agents update --all', null],
-      ['open-artifacts agents install claude-code', { app: 'claude-code', action: 'install' }],
+      ['open-handoff agents install doubao', { app: 'doubao', action: 'install' }],
+      ['open-handoff agents update doubao', { app: 'doubao', action: 'update' }],
+      ['open-handoff agents install doubao --replace', null],
+      ['open-handoff agents update doubao --restart-daemon', null],
+      ['open-handoff agents prepare doubao', null],
+      ['open-handoff agents uninstall doubao', null],
+      ['open-handoff agents update --all', null],
+      ['open-handoff agents install claude-code', { app: 'claude-code', action: 'install' }],
     ],
   );
 });

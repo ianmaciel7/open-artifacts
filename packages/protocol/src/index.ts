@@ -1,19 +1,19 @@
 /**
- * `@openartifactsai/protocol`: the typed contracts of Open Artifacts.
+ * `@openhandoff/protocol`: the typed contracts of Open Handoff.
  *
  * - `refs.ts`: artifact / type URLs and Session Refs.
  * - `manifest.ts`: `artifact-type.json`.
- * - `library.ts`: the daemon's records and the Library API (`/api/open-artifacts.*`).
+ * - `library.ts`: the daemon's records and the Library API (`/api/open-handoff.*`).
  * - `folders.ts`: library folders: their records, the rules for names and moves, and the `folders.*` routes' bodies.
  * - `folder-shares.ts`: sharing a library folder to a site: the share's record, which shares take what, what a share sends.
  * - `design-systems.ts`: default design systems (a folder's, the person's own, the site's) and how they are inherited.
  * - `harness.ts`: the Harness API (`/__harness`, JSON-RPC) and polling API.
- * - `type-server.ts`: `entry.start`, `/__open-artifacts/*` and the Type API.
+ * - `type-server.ts`: `entry.start`, `/__open-handoff/*` and the Type API.
  * - `artifact-search.ts`: finding an artifact by its title, for an editor's artifact picker.
  * - `wake.ts`: wake messages from pages to agent sessions.
  * - `annotation.ts`: marks drawn on an artifact with a comment, their picture, and a comment's place for the agent.
  * - `ask-attachments.ts`: images the person sends the agent with a message from the Ask pane.
- * - `link.ts`: the Link API between a daemon and a cloud host (`/api/open-artifacts.link.*`).
+ * - `link.ts`: the Link API between a daemon and a cloud host (`/api/open-handoff.link.*`).
  * - `share.ts`: the share service (sharing an artifact to the web, read-only, by link) and the daemon's routes for it.
  * - `work-here.ts`: how a live artifact's page on its site leads back to a local copy on the computer it came from.
  * - `sites.ts`: the sites an artifact can be shared to, what each offers (the discovery document), and an artifact's shares.
@@ -32,7 +32,7 @@
  * - `lean-tools.ts`: the tools with the everyday arguments alone, for apps that send every tool whole in each request.
  * - `action-arguments.ts`: which arguments each action takes, what `help` answers, and a call read back into one form.
  * - `quickstart.ts`: how quickstart comes to a type: an exact match, else the catalog the model chooses from.
- * - `skill.ts`: the `/open-artifacts` skill as a template (`SKILL.md` is its default rendering).
+ * - `skill.ts`: the `/open-handoff` skill as a template (`SKILL.md` is its default rendering).
  * - `settings.ts`: `settings.json`.
  * - `mcp.ts`: MCP versions, messages and one message's answer, shared by the daemon's and the host's `/mcp`.
  * - `mcp-card.ts`: what the MCP Apps cards share (colours, the script that talks to the host), and a site's card.
@@ -50,18 +50,18 @@
  *   pixels and a video's pixels and seconds, read from their bytes.
  * - `page-mcp.ts`: the `mcp` capability of a page: its declaration, page API, wire messages and Harness bodies.
  * - `declaration.ts`: a frame type's inline `// artifact.json` declaration, read statically (never run).
- * - `type-authoring.ts`: what `open-artifacts types check` asks of a type folder, and of one to share.
+ * - `type-authoring.ts`: what `open-handoff types check` asks of a type folder, and of one to share.
  * - `type-package.ts`: type packages (`types pack`, `types install`): the share rules, the installed index, the notice.
  * - `stream.ts`: reading a streamed body: server-sent events and newline-delimited lines.
  * - `pending.ts`: a table of calls waiting for their answer, each ended once (answer, deadline, abort, disconnect).
  * - `video-links.ts`: links to hosted videos (YouTube, Vimeo, Loom, Google Drive): their ids, players and watch pages.
  * - `errors.ts`: errors on the wire.
- * - `legacy-wire.ts`: the names the wire protocols had before the rename, still accepted from older peers and files.
+ * - `wire.ts`: the handshake marker and platform action namespace.
  *
  * - `template.ts`: templates (types with a `base`), start inputs and prompts, the gallery fields.
  * - `marketplace.ts`: marketplaces (`marketplace.json`, its lock), and what the gallery is answered.
  * - `marketplace-signature.ts`: the official list's signature (`marketplace.signed.json`) and withdrawn versions.
- * - `embedding-host.ts`: what an app that carries Open Artifacts in a home of its own offers (`host.json`).
+ * - `embedding-host.ts`: what an app that carries Open Handoff in a home of its own offers (`host.json`).
  * - `statistics.ts`: anonymous statistics: the two requests' bodies, the names they may carry, and how a report is built.
  * - `start-files.ts`: the files a person adds on a start form, kept in the new artifact's `sources/`.
  *
@@ -138,4 +138,4 @@ export * from './embedding-host.ts';
 export * from './statistics.ts';
 export * from './stream.ts';
 export * from './pending.ts';
-export * from './legacy-wire.ts';
+export * from './wire.ts';

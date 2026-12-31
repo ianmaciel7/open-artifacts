@@ -8,7 +8,7 @@
  */
 
 import { create } from 'zustand';
-import { BOARD_PAGES_PATH, boardPages, elementIdOfPath, pageOf, type BoardContent, type PageId } from '@openartifactsai/whiteboard-core';
+import { BOARD_PAGES_PATH, boardPages, elementIdOfPath, pageOf, type BoardContent, type PageId } from '@openhandoff/whiteboard-core';
 import { useCollabPeers } from '../collab/peers.ts';
 import { createChangedPages } from '../lib/changed-pages.ts';
 import { useBoard } from '../state/board.ts';

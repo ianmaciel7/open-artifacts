@@ -1,5 +1,5 @@
 import { uiText } from '../i18n/labels.ts';
-import { isLaidTake, type LaidItem, type LaidShape } from '@openartifactsai/motion-core';
+import { isLaidTake, type LaidItem, type LaidShape } from '@openhandoff/motion-core';
 
 /** Seconds as people read them: up to two decimals, no trailing zeros. */
 export const secs = (value: number): string => uiText('{0} s', Math.round(value * 100) / 100);

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it } from 'node:test';
-import { compileSlide, LAYOUT_IDS, makeLayout, nodeText, parseDeckIndex, setSlideSize, walkNodes, type Slide, type SlideNode, type StyleMap } from '@openartifactsai/slides-core';
+import { compileSlide, LAYOUT_IDS, makeLayout, nodeText, parseDeckIndex, setSlideSize, walkNodes, type Slide, type SlideNode, type StyleMap } from '@openhandoff/slides-core';
 import { slideFromLayout } from '../src/services/new-slide.ts';
 import { layoutInDeckLook } from '../src/services/theme/layout-look.ts';
 import { configureDeck, useDeck } from '../src/state/deck.ts';

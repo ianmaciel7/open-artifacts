@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react';
 import { Table2 } from 'lucide-react';
-import { chartIsDense, chartIsRound, chartSeriesOnRight, pathKey, type ChartNode, type ChartSpec, type NodePath } from '@openartifactsai/slides-core';
+import { chartIsDense, chartIsRound, chartSeriesOnRight, pathKey, type ChartNode, type ChartSpec, type NodePath } from '@openhandoff/slides-core';
 import { IconButton, Row, Section, SelectInput } from '../components/properties/kit.tsx';
 import { targetLocked, type Target } from '../components/properties/shared.tsx';
 import { uiText } from '../i18n/locale.ts';

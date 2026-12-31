@@ -6,7 +6,7 @@
 
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { ArrowElement, BoardElement, NoteElement } from '@openartifactsai/whiteboard-core';
+import type { ArrowElement, BoardElement, NoteElement } from '@openhandoff/whiteboard-core';
 import { anchorBox, areaCommentDraft, boardSpace, itemCommentDraft, kitCamera, pointCommentDraft } from '../src/collab/comment-places.ts';
 import { itemsInArea } from '../src/export/area-items.ts';
 

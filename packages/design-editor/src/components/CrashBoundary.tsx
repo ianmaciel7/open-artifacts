@@ -8,7 +8,7 @@
 import { uiText } from '../i18n/locale.ts';
 import type { ReactNode } from 'react';
 import { RotateCw, TriangleAlert } from 'lucide-react';
-import { Button, CrashBoundary as Boundary } from '@openartifactsai/ui';
+import { Button, CrashBoundary as Boundary } from '@openhandoff/ui';
 
 /** Shows {@link CrashCard} when `children` fail to render. */
 export function CrashBoundary({ children }: { children: ReactNode }): ReactNode {

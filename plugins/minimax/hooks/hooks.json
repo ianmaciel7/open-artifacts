@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"${MINIMAX_PLUGIN_ROOT}/skills/open-artifacts/scripts/open-artifacts.mjs\" hook SessionStart --harness minimax",
+            "command": "node \"${MINIMAX_PLUGIN_ROOT}/skills/open-handoff/scripts/open-handoff.mjs\" hook SessionStart --harness minimax",
             "timeout": 10
           }
         ]
@@ -16,7 +16,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"${MINIMAX_PLUGIN_ROOT}/skills/open-artifacts/scripts/open-artifacts.mjs\" hook UserPromptSubmit --harness minimax",
+            "command": "node \"${MINIMAX_PLUGIN_ROOT}/skills/open-handoff/scripts/open-handoff.mjs\" hook UserPromptSubmit --harness minimax",
             "timeout": 10
           }
         ]
@@ -27,7 +27,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"${MINIMAX_PLUGIN_ROOT}/skills/open-artifacts/scripts/open-artifacts.mjs\" hook Stop --harness minimax",
+            "command": "node \"${MINIMAX_PLUGIN_ROOT}/skills/open-handoff/scripts/open-handoff.mjs\" hook Stop --harness minimax",
             "timeout": 10
           }
         ]

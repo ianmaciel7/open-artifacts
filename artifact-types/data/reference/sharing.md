@@ -2,7 +2,7 @@
 
 Read this before the dashboard is shared or published, before you add or change a query on a connector whose access
 the owner shares, before you show the dashboard inside another page, and when the person asks who will see what or
-what the Export menu saves. Sharing is the person's to turn on, never yours. The `open-artifacts` commands named
+what the Export menu saves. Sharing is the person's to turn on, never yours. The `open-handoff` commands named
 here are the type's own command line, in `reference/cli.md`.
 
 ## On the local network
@@ -18,8 +18,8 @@ even when they open a link.
 
 - **Under a host**, sharing is the person's: `Artifact {action: "open", url, panel: "share"}` opens the Share panel
   for them, `Artifact {action: "share", url}` tells you how it is shared. Never turn it on yourself.
-- **Standalone**, when the person asks: `open-artifacts share <root>` shares it and prints a link per role
-  (`open-artifacts open <root> --lan` shares as it opens); `--off` stops. `--disable <role>` / `--enable <role>` turn
+- **Standalone**, when the person asks: `open-handoff share <root>` shares it and prints a link per role
+  (`open-handoff open <root> --lan` shares as it opens); `--off` stops. `--disable <role>` / `--enable <role>` turn
   links off or on (`<role>`: one, `editor,viewer`, or `all`; off holds whoever came by it until it is on again),
   `--reset <role>` gives a role a new link (the old one stops working and whoever came by it is out), `--role
   <guest>=<role>` and `--remove <guest>` change who joined (`<guest>`: an id it prints). The link options leave it
@@ -50,7 +50,7 @@ a query to see which parameter values viewers can vary. Review the full rules be
 
 ## Published to a cloud host
 
-**Published to a cloud host** (the Share panel's publish section, or `open-artifacts publish`), the page there has no
+**Published to a cloud host** (the Share panel's publish section, or `open-handoff publish`), the page there has no
 connectors either, shared or not. Publishing a dashboard publishes its data: once the person confirms it, which they do on publishing
 it themselves, the owner's linked computer runs the live queries at the stored filters and saves what they answered
 beside the dashboard, so every reader sees real figures under "Data as of <time>, from <owner>'s computer". Until they

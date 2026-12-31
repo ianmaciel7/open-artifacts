@@ -3,7 +3,7 @@
  * moves and zooms, and the card is dragged, as if the page were part of the board.
  */
 
-import type { CardGesture, CardTakes } from '@openartifactsai/protocol';
+import type { CardGesture, CardTakes } from '@openhandoff/protocol';
 import { scrollsAny } from './scroll-room.ts';
 
 /** Turns of the wheel closer together than this are one movement of the hand, and stay with whoever took the first. */

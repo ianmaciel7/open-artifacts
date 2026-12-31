@@ -33,7 +33,7 @@ import {
   type SiteSignInResult,
   type SiteSignInStart,
   type SitesView,
-} from '@openartifactsai/protocol';
+} from '@openhandoff/protocol';
 import { api, readDaemon } from '../src/client.ts';
 import { startDaemon, type Daemon } from '../src/daemon.ts';
 import { files } from '../src/paths.ts';
@@ -53,10 +53,10 @@ type Answer<T> = T & { code?: string; message?: string; fix?: string };
 const call = <T>(name: string, body?: unknown, query?: Record<string, string>, headers?: Record<string, string>): Promise<Answer<T>> =>
   api<Answer<T>>(state, name, body, { ...(query ? { query } : {}), ...(headers ? { headers } : {}) });
 
-const AGENT = { 'X-Open-Artifacts-Agent': 'claude-code%20session%20s1' };
+const AGENT = { 'X-Open-Handoff-Agent': 'claude-code%20session%20s1' };
 
 function artifact(title: string): string {
-  const root = tempDir('open-artifacts-sites-');
+  const root = tempDir('open-handoff-sites-');
   writeFileSync(join(root, 'index.json'), JSON.stringify({ title }));
   return daemon.store.create({ root, type: 'slides', title }).id;
 }
@@ -90,14 +90,14 @@ before(async () => {
   plain = await startFakeShareServer();
   modern = await startFakeShareServer({
     discovery: (origin: string) => ({
-      open_artifacts: 1,
+      open_handoff: 1,
       site: { name: 'Team Share', account_url: `${origin}/account` },
       snapshot: { protocol: 1, api: `${origin}/api/v1`, access: ['link'], roles: ['viewer'], copy: true },
     }),
     capabilities: { snapshot: { access: ['link'], roles: ['viewer', 'commenter'] } },
   });
   host = await new FakeHost().start();
-  const shellDir = tempDir('open-artifacts-shell-');
+  const shellDir = tempDir('open-handoff-shell-');
   daemon = await startDaemon({ port: 0, quiet: true, shellDir, homeDir: `${shellDir}/no-home`, browse: () => true });
   state = (await readDaemon())!;
 });
@@ -149,7 +149,7 @@ test('what a site offers: its discovery document, else each protocol\'s address;
   const hostile: Server = createServer((req, res) => {
     if (req.url === SITE_DISCOVERY_PATH) {
       if (mode === 'redirect') return void res.writeHead(302, { location: `${plain.origin}/api/v1/meta` }).end();
-      if (mode === 'big') return void res.writeHead(200, { 'content-type': 'application/json' }).end(`{"open_artifacts":1,"pad":"${'x'.repeat(70 * 1024)}"}`);
+      if (mode === 'big') return void res.writeHead(200, { 'content-type': 'application/json' }).end(`{"open_handoff":1,"pad":"${'x'.repeat(70 * 1024)}"}`);
       return void res.writeHead(200).end('<html>not json');
     }
     res.writeHead(404).end();
@@ -176,7 +176,7 @@ test('what a site offers: its discovery document, else each protocol\'s address;
 });
 
 test('the routes are refused to another origin, and every change inside an agent session', async () => {
-  const other = await fetch(`${state.url}/api/open-artifacts.${SITES_ROUTES.list}`, { headers: { authorization: `Bearer ${state.token}`, origin: 'http://evil.example' } });
+  const other = await fetch(`${state.url}/api/open-handoff.${SITES_ROUTES.list}`, { headers: { authorization: `Bearer ${state.token}`, origin: 'http://evil.example' } });
   assert.equal(other.status, 403);
   const id = artifact('Agent tries');
   const refusals: Array<[string, unknown]> = [
@@ -557,7 +557,7 @@ test('the command line: site list | status | default | disable | enable, share -
 test('what sites offer survives a restart, without the network', async () => {
   daemon.close();
   await modern.close();
-  const shellDir = tempDir('open-artifacts-shell-');
+  const shellDir = tempDir('open-handoff-shell-');
   daemon = await startDaemon({ port: 0, quiet: true, shellDir, homeDir: `${shellDir}/no-home`, browse: () => true });
   state = (await readDaemon())!;
   const view = await call<SitesView>(SITES_ROUTES.list);
@@ -573,13 +573,13 @@ test('what sites offer survives a restart, without the network', async () => {
   await until(() => true, 10);
 });
 
-test('install presets: OPEN_ARTIFACTS_DEFAULT_SITE, and OPEN_ARTIFACTS_OFFICIAL_SITE=0 locks the official site off', async () => {
+test('install presets: OPEN_HANDOFF_DEFAULT_SITE, and OPEN_HANDOFF_OFFICIAL_SITE=0 locks the official site off', async () => {
   const { readPreset } = await import('../src/preset.ts');
   const { SiteRegistry } = await import('../src/sites.ts');
-  const preset = readPreset({ OPEN_ARTIFACTS_DEFAULT_SITE: 'b', OPEN_ARTIFACTS_OFFICIAL_SITE: 'off' });
+  const preset = readPreset({ OPEN_HANDOFF_DEFAULT_SITE: 'b', OPEN_HANDOFF_OFFICIAL_SITE: 'off' });
   assert.equal(preset.defaultSite, 'b');
   assert.equal(preset.officialSite, false);
-  assert.equal(readPreset({ OPEN_ARTIFACTS_OFFICIAL_SITE: '1' }).officialSite, undefined);
+  assert.equal(readPreset({ OPEN_HANDOFF_OFFICIAL_SITE: '1' }).officialSite, undefined);
   let settings: Record<string, any> = { sharing: { sites: { a: { url: 'https://a.example', addedAt: '2026-01-01T00:00:00Z' }, b: { url: 'https://b.example', addedAt: '2026-01-02T00:00:00Z' } } } };
   const saves: unknown[] = [];
   const registry = new SiteRegistry({

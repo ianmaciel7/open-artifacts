@@ -18,7 +18,7 @@
 
 import { create } from 'zustand';
 import { autoMerge, mergeTokensText } from './merge.ts';
-import { stripUsageBlock } from '@openartifactsai/design-system-core';
+import { stripUsageBlock } from '@openhandoff/design-system-core';
 
 /** The server's record of one file. */
 export interface ListedFile {

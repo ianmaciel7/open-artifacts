@@ -1,4 +1,4 @@
-import { isUploadedBlobSource, ridesHost, type BoardElement, type ImageElement } from '@openartifactsai/whiteboard-core';
+import { isUploadedBlobSource, ridesHost, type BoardElement, type ImageElement } from '@openhandoff/whiteboard-core';
 
 type Read = (url: string, options: RequestInit) => Promise<Response>;
 type Availability = 'keep' | 'retry' | 'absent';

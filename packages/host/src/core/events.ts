@@ -7,7 +7,7 @@
  * `onError`).
  */
 
-import type { RequestState } from '@openartifactsai/protocol';
+import type { RequestState } from '@openhandoff/protocol';
 
 /** The events and their payloads. */
 export interface HostEventMap {

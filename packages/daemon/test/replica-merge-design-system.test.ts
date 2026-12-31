@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { generateSystemFiles } from '@openartifactsai/design-system-core';
+import { generateSystemFiles } from '@openhandoff/design-system-core';
 import type { FileTree } from '../src/replica/types.ts';
 import { bytes, edit, joined, json, merge, named, sample, text, type Json, type Sides, type Tree } from './replica-merge-kit.ts';
 

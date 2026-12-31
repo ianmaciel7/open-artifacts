@@ -1,4 +1,4 @@
-import type { Run } from '@openartifactsai/slides-core';
+import type { Run } from '@openhandoff/slides-core';
 
 /**
  * Digits a `<sup>` raises, written as superscript characters where only plain text travels: a raised 5 after 10 must

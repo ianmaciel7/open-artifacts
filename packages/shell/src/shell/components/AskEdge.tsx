@@ -6,7 +6,7 @@
  */
 
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type RefObject } from 'react';
-import { dragCover, type DragCover } from '@openartifactsai/ui/drag-cover';
+import { dragCover, type DragCover } from '@openhandoff/ui/drag-cover';
 import { t } from '../../lib/i18n.ts';
 import { ASK_DRAG_SLOP, ASK_WIDTH_KEY, ASK_WIDTH_MIN, askEdgeDistance, askWidthMax, clampAskWidth, keyedAskWidth, readAskWidth, writeAskWidth } from '../ask-width.ts';
 

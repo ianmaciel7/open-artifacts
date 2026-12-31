@@ -20,12 +20,12 @@ exception. Leave out anything already settled. Ask at most four questions.
 2. **What should this focus on?** Ask it in these words, with at most four options: this is the story question. A known format
    doesn't settle it, so ask unless the request already says what the story is. For something people fill in, such as
    a tracker, leave out this question and the first.
-3. **Where the numbers come from.** When one connector fits (a server in their open-artifacts `connectors.json`, explored
+3. **Where the numbers come from.** When one connector fits (a server in their open-handoff `connectors.json`, explored
    with your session's own tools for the same service), use it, say which, and don't search. Ask only if several fit
    equally, as a pick-any question listing only those, with no file, paste or sample option. Files they imported or
    gave you are the answer: leave this question out.
 4. **How it should look.** Offer Use the standard look, Clay, Ocean and Meadow. If the person has
-   design-system artifacts (`Artifact {action: "list", type: "design-system"}` under a host, `open-artifacts list`
+   design-system artifacts (`Artifact {action: "list", type: "design-system"}` under a host, `open-handoff list`
    standalone; check silently), the one they changed last goes first, under its title, and replaces Meadow. Leave this
    question out if the request says how it should look or names a design system.
 
@@ -34,7 +34,7 @@ names the measure or the segment, and the decision it would help with. Offer opt
 would suit somebody else's request just as well. Never offer a finding you haven't seen.
 
 **If you ask, no connector fits and no data was given**, say in one line that this works best on live numbers, and
-that they can add the server that holds them to their open-artifacts `connectors.json` or carry on with a file or
+that they can add the server that holds them to their open-handoff `connectors.json` or carry on with a file or
 sample data, unless they asked for sample data, mean to type the numbers in on the page themselves, or you can look the numbers up.
 
 ## After the answers

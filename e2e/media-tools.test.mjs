@@ -16,7 +16,7 @@ import { createServer } from 'node:https';
 import net from 'node:net';
 import path from 'node:path';
 import { after, before, describe, it } from 'node:test';
-import { api, readDaemon } from '@openartifactsai/harness-kit';
+import { api, readDaemon } from '@openhandoff/harness-kit';
 import { findChrome, launch } from './lib/browser.mjs';
 import { clickOn } from './lib/host-page.mjs';
 import { selfSignedCert } from './lib/self-signed-cert.mjs';
@@ -70,14 +70,14 @@ describe('a media source that binds a tool of a connector', { skip: skip() }, ()
       if (value === undefined) delete process.env[name];
       else process.env[name] = value;
     };
-    for (const name of ['OPEN_ARTIFACTS_EXTRA_TYPES', 'OPEN_ARTIFACTS_SHELL_DIR', 'OPEN_ARTIFACTS_HOME_DIR', 'OPEN_ARTIFACTS_REMOTE', 'OPEN_ARTIFACTS_REMOTE_TOKEN', 'OPEN_ARTIFACTS_HARNESS', 'OPEN_ARTIFACTS_SESSION', 'OPEN_ARTIFACTS_MODELS', 'OPEN_ARTIFACTS_MEDIA_PROVIDERS', 'OPEN_ARTIFACTS_CONNECTORS']) set(name, undefined);
+    for (const name of ['OPEN_HANDOFF_EXTRA_TYPES', 'OPEN_HANDOFF_SHELL_DIR', 'OPEN_HANDOFF_HOME_DIR', 'OPEN_HANDOFF_REMOTE', 'OPEN_HANDOFF_REMOTE_TOKEN', 'OPEN_HANDOFF_HARNESS', 'OPEN_HANDOFF_SESSION', 'OPEN_HANDOFF_MODELS', 'OPEN_HANDOFF_MEDIA_PROVIDERS', 'OPEN_HANDOFF_CONNECTORS']) set(name, undefined);
     for (const name of Object.keys(process.env)) if (/_API_KEY$|^OPENAI_|^ELEVENLABS_|^GEMINI_|^GOOGLE_|^MINIMAX_/.test(name)) set(name, undefined);
     ctx.home = path.join(tmp, 'home');
     fs.mkdirSync(ctx.home, { recursive: true });
-    set('OPEN_ARTIFACTS_HOME', ctx.home);
-    set('OPEN_ARTIFACTS_USER_TYPES', path.join(tmp, 'types'));
-    set('OPEN_ARTIFACTS_TYPE_SERVER_HOME', path.join(tmp, 'servers'));
-    set('OPEN_ARTIFACTS_REGISTRY', 'http://127.0.0.1:9/');
+    set('OPEN_HANDOFF_HOME', ctx.home);
+    set('OPEN_HANDOFF_USER_TYPES', path.join(tmp, 'types'));
+    set('OPEN_HANDOFF_TYPE_SERVER_HOME', path.join(tmp, 'servers'));
+    set('OPEN_HANDOFF_REGISTRY', 'http://127.0.0.1:9/');
     set('npm_config_registry', 'http://127.0.0.1:9/');
 
     // The address the picture tool answers: this test's own https server, under a name only this daemon resolves.
@@ -114,7 +114,7 @@ describe('a media source that binds a tool of a connector', { skip: skip() }, ()
     const saved = await api(ctx.state, 'media.set', { name: 'studio-pictures', source: pictures, makeDefault: ['image'] });
     assert.equal(saved.sources?.find((s) => s.name === 'studio-pictures')?.available, true, JSON.stringify(saved));
     ctx.caller = { harness: 'dsh', session: 'e2e-media-tools', workspace };
-    const made = await call('Artifact', { action: 'publish', type_url: 'open-artifacts://type/page', title: 'Lighthouse', capabilities: { media: true }, open: 'never' });
+    const made = await call('Artifact', { action: 'publish', type_url: 'open-handoff://type/page', title: 'Lighthouse', capabilities: { media: true }, open: 'never' });
     assert.equal(made.error, undefined, JSON.stringify(made.error));
     await call('Artifact', { action: 'publish', url: made.url, files: { 'index.html': fs.readFileSync(PAGE_FILE, 'utf8') } });
     const record = ctx.daemon.store.require(made.url);

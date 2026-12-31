@@ -1,5 +1,5 @@
 /**
- * Where Open Artifacts keeps its things. Every path can be moved with an
+ * Where Open Handoff keeps its things. Every path can be moved with an
  * environment variable, so tests and dev checkouts never touch the real
  * home folder.
  */
@@ -7,8 +7,8 @@
 import { closeSync, existsSync, mkdirSync, openSync, readFileSync, realpathSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { basename, dirname, join, resolve, sep } from 'node:path';
-import { isSharedHome, resolveHomeDetail, type HomeResolution } from '@openartifactsai/harness-kit/legacy';
-import { EMBEDDING_HOST_DIRS, EMBEDDING_HOST_FILE, OpenArtifactsError } from '@openartifactsai/protocol';
+import { isSharedHome, resolveHomeDetail, type HomeResolution } from '@openhandoff/harness-kit/legacy';
+import { EMBEDDING_HOST_DIRS, EMBEDDING_HOST_FILE, OpenHandoffError } from '@openhandoff/protocol';
 
 /**
  * One word of a command line an agent types: as it is, or in double quotes when it has spaces or shell characters
@@ -54,14 +54,14 @@ export function expandHome(path: string): string {
 }
 
 /**
- * `~/.agents/open-artifacts`, or `$OPEN_ARTIFACTS_HOME`. A home from before 0.23 (`~/.agents/open-artifact`) is moved
+ * `~/.agents/open-handoff`, or `$OPEN_HANDOFF_HOME`. A home from before 0.23 (`~/.agents/open-handoff`) is moved
  * there the first time, or used where it is when that cannot be done ({@link homeResolution}).
  */
-export function openArtifactsHome(): string {
+export function openHandoffHome(): string {
   return homeResolution().path;
 }
 
-/** How {@link openArtifactsHome} was found (found once per process): what the daemon's log and `doctor` say about it. */
+/** How {@link openHandoffHome} was found (found once per process): what the daemon's log and `doctor` say about it. */
 export function homeResolution(): HomeResolution {
   return resolveHomeDetail();
 }
@@ -83,97 +83,97 @@ function realOrResolved(path: string): string {
 }
 
 /**
- * Why `root` cannot be an artifact's folder, or null: the Open Artifacts home itself, a folder inside it (its records,
+ * Why `root` cannot be an artifact's folder, or null: the Open Handoff home itself, a folder inside it (its records,
  * permissions, keys and logs: a page must never be served from there or write there), or a folder that holds it (a
- * page's files would include them). In the home of an app that carries Open Artifacts (`host.json`), the folders inside
+ * page's files would include them). In the home of an app that carries Open Handoff (`host.json`), the folders inside
  * its `workspace` can: that is where its artifacts go, and it holds nothing else.
  */
-export function homeRootProblem(root: string, home: string = openArtifactsHome()): string | null {
+export function homeRootProblem(root: string, home: string = openHandoffHome()): string | null {
   const r = realOrResolved(root);
   const h = realOrResolved(home);
   const within = (a: string, b: string): boolean => a === b || a.startsWith(b.endsWith(sep) ? b : b + sep);
   const workspace = join(h, EMBEDDING_HOST_DIRS.homeWorkspace);
   if (r !== workspace && within(r, workspace) && existsSync(join(h, EMBEDDING_HOST_FILE)) && !isSharedHome(h)) return null;
-  if (within(r, h)) return `${root} is inside the Open Artifacts folder (${home}), which holds its settings and keys: choose a folder outside it.`;
-  if (within(h, r)) return `${root} holds the Open Artifacts folder (${home}), which holds its settings and keys: choose a folder that does not.`;
+  if (within(r, h)) return `${root} is inside the Open Handoff folder (${home}), which holds its settings and keys: choose a folder outside it.`;
+  if (within(h, r)) return `${root} holds the Open Handoff folder (${home}), which holds its settings and keys: choose a folder that does not.`;
   return null;
 }
 
-/** Well-known files and folders under {@link openArtifactsHome}. */
+/** Well-known files and folders under {@link openHandoffHome}. */
 export const files = {
-  ownerAccess: (): string => join(openArtifactsHome(), 'owner-access.json'),
-  ownerPorts: (): string => join(openArtifactsHome(), 'owner-ports.json'),
+  ownerAccess: (): string => join(openHandoffHome(), 'owner-access.json'),
+  ownerPorts: (): string => join(openHandoffHome(), 'owner-ports.json'),
   /** The browsers that stay signed in over HTTPS, each by the hash of its ticket (`owner-devices.ts`). */
-  ownerDevices: (): string => join(openArtifactsHome(), 'owner-devices.json'),
-  daemon: (): string => join(openArtifactsHome(), 'daemon.json'),
-  lock: (): string => join(openArtifactsHome(), 'daemon.lock'),
-  settings: (): string => join(openArtifactsHome(), 'settings.json'),
-  artifacts: (): string => join(openArtifactsHome(), 'artifacts'),
+  ownerDevices: (): string => join(openHandoffHome(), 'owner-devices.json'),
+  daemon: (): string => join(openHandoffHome(), 'daemon.json'),
+  lock: (): string => join(openHandoffHome(), 'daemon.lock'),
+  settings: (): string => join(openHandoffHome(), 'settings.json'),
+  artifacts: (): string => join(openHandoffHome(), 'artifacts'),
   /** The library's folders, all in one file so a move or a delete that changes several lands at once (`folders.ts`). */
-  folders: (): string => join(openArtifactsHome(), 'folders.json'),
+  folders: (): string => join(openHandoffHome(), 'folders.json'),
   /** The person's own default design system (`design-defaults.ts`). */
-  designSystems: (): string => join(openArtifactsHome(), 'design-systems.json'),
-  inbox: (): string => join(openArtifactsHome(), 'inbox'),
+  designSystems: (): string => join(openHandoffHome(), 'design-systems.json'),
+  inbox: (): string => join(openHandoffHome(), 'inbox'),
   /** What MCP clients took through the Events extension, a log per session key (`mcp-event-log.ts`). */
-  mcpEvents: (): string => join(openArtifactsHome(), 'mcp-events'),
+  mcpEvents: (): string => join(openHandoffHome(), 'mcp-events'),
   /** The request ledger: where what pages sent to the agent stands, a file per artifact (`requests.ts`). */
-  requests: (): string => join(openArtifactsHome(), 'requests'),
-  harnesses: (): string => join(openArtifactsHome(), 'harnesses'),
-  sessions: (): string => join(openArtifactsHome(), 'sessions.json'),
-  logs: (): string => join(openArtifactsHome(), 'logs'),
+  requests: (): string => join(openHandoffHome(), 'requests'),
+  harnesses: (): string => join(openHandoffHome(), 'harnesses'),
+  sessions: (): string => join(openHandoffHome(), 'sessions.json'),
+  logs: (): string => join(openHandoffHome(), 'logs'),
   /** The daemon's log (runtime installs and switches are written there too). */
-  daemonLog: (): string => join(openArtifactsHome(), 'logs', 'daemon.log'),
-  trash: (): string => join(openArtifactsHome(), 'trash'),
-  thumbnails: (): string => join(openArtifactsHome(), 'thumbnails'),
-  servers: (): string => join(openArtifactsHome(), 'servers'),
+  daemonLog: (): string => join(openHandoffHome(), 'logs', 'daemon.log'),
+  trash: (): string => join(openHandoffHome(), 'trash'),
+  thumbnails: (): string => join(openHandoffHome(), 'thumbnails'),
+  servers: (): string => join(openHandoffHome(), 'servers'),
   /** This home's own secret, what names that last across restarts are made with (mode 0600; `home-key.ts`). */
-  homeKey: (): string => join(openArtifactsHome(), 'home-key.json'),
+  homeKey: (): string => join(openHandoffHome(), 'home-key.json'),
   /** Which keys in the system's key store are this home's, by id (`key-keeper.ts`): never a key. */
-  keyStore: (): string => join(openArtifactsHome(), 'key-store.json'),
+  keyStore: (): string => join(openHandoffHome(), 'key-store.json'),
   /** Cloud remotes and their tokens (`remotes.json`, mode 0600). */
-  remotes: (): string => join(openArtifactsHome(), 'remotes.json'),
+  remotes: (): string => join(openHandoffHome(), 'remotes.json'),
   /** The share service's device tokens, by endpoint (mode 0600; `web-share.ts`). */
-  shareAccounts: (): string => join(openArtifactsHome(), 'share-accounts.json'),
+  shareAccounts: (): string => join(openHandoffHome(), 'share-accounts.json'),
   /** First shares created at the share service and not committed yet: deleted at the next start (`web-share.ts`). */
-  sharePending: (): string => join(openArtifactsHome(), 'share-pending.json'),
+  sharePending: (): string => join(openHandoffHome(), 'share-pending.json'),
   /** Shares that ended without this computer stopping them (taken down, stopped elsewhere), by artifact (`web-share.ts`). */
-  shareEnded: (): string => join(openArtifactsHome(), 'share-ended.json'),
+  shareEnded: (): string => join(openHandoffHome(), 'share-ended.json'),
   /** The services artifacts are sent to, with their keys (mode 0600; `send/config.ts`). */
-  send: (): string => join(openArtifactsHome(), 'send.json'),
+  send: (): string => join(openHandoffHome(), 'send.json'),
   /** The sign-ins of those that have one (mode 0600; `send/tokens.ts`). */
-  sendTokens: (): string => join(openArtifactsHome(), 'send-tokens.json'),
+  sendTokens: (): string => join(openHandoffHome(), 'send-tokens.json'),
   /** What was sent where, a file per artifact (`send/records.ts`): outside its folder, which is shared and packed. */
-  sendRecords: (): string => join(openArtifactsHome(), 'send'),
+  sendRecords: (): string => join(openHandoffHome(), 'send'),
   /** What each site offers, as last read from it (`sites.ts`): kept a day, so a restart or an offline start still knows. */
-  siteOffers: (): string => join(openArtifactsHome(), 'site-offers.json'),
+  siteOffers: (): string => join(openHandoffHome(), 'site-offers.json'),
   /** Install-time cloud presets for machines that cannot set environment variables (`preset.json`, read at start). */
-  preset: (): string => join(openArtifactsHome(), 'preset.json'),
-  /** What the app that carries Open Artifacts in this home offers (`embedding-host.ts`). */
-  host: (): string => join(openArtifactsHome(), EMBEDDING_HOST_FILE),
+  preset: (): string => join(openHandoffHome(), 'preset.json'),
+  /** What the app that carries Open Handoff in this home offers (`embedding-host.ts`). */
+  host: (): string => join(openHandoffHome(), EMBEDDING_HOST_FILE),
   /** Templates agents need and the person has not answered about yet (`install-requests.ts`). */
-  installRequests: (): string => join(openArtifactsHome(), 'install-requests.json'),
+  installRequests: (): string => join(openHandoffHome(), 'install-requests.json'),
   /** Which of the app's `preinstall` entries were installed once: one the person took away stays away. */
-  preinstalled: (): string => join(openArtifactsHome(), 'preinstalled.json'),
-  /** The installed types (`types install`): `$OPEN_ARTIFACTS_INSTALLED_TYPES`, else `<home>/types`. */
-  installedTypes: (): string => resolve(expandHome(process.env.OPEN_ARTIFACTS_INSTALLED_TYPES || join(openArtifactsHome(), 'types'))),
+  preinstalled: (): string => join(openHandoffHome(), 'preinstalled.json'),
+  /** The installed types (`types install`): `$OPEN_HANDOFF_INSTALLED_TYPES`, else `<home>/types`. */
+  installedTypes: (): string => resolve(expandHome(process.env.OPEN_HANDOFF_INSTALLED_TYPES || join(openHandoffHome(), 'types'))),
   /** Where each installed type came from (`types.json`, {@link InstalledTypesIndex}). */
-  typesIndex: (): string => join(openArtifactsHome(), 'types.json'),
+  typesIndex: (): string => join(openHandoffHome(), 'types.json'),
   /** Packages read for an install the person has not confirmed yet (the home page's preview), by sha256. */
-  typesStaging: (): string => join(openArtifactsHome(), 'types-staging'),
+  typesStaging: (): string => join(openHandoffHome(), 'types-staging'),
   /** What each marketplace was last read as, a folder per name: its entries, its state and its pictures (`marketplaces.ts`). */
-  marketplaces: (): string => join(openArtifactsHome(), 'marketplaces'),
+  marketplaces: (): string => join(openHandoffHome(), 'marketplaces'),
   /** What the newest signed list of the official marketplace said: its number, the withdrawn versions (`official-list.ts`). */
-  officialTemplates: (): string => join(openArtifactsHome(), 'official-templates.json'),
+  officialTemplates: (): string => join(openHandoffHome(), 'official-templates.json'),
   /** Anonymous statistics (`statistics.ts`): when the person was told and the last day reported. */
-  statisticsState: (): string => join(openArtifactsHome(), 'statistics', 'state.json'),
+  statisticsState: (): string => join(openHandoffHome(), 'statistics', 'state.json'),
   /** What was counted and not sent yet, by UTC day; gone once statistics are off. */
-  statisticsDays: (): string => join(openArtifactsHome(), 'statistics', 'days.json'),
+  statisticsDays: (): string => join(openHandoffHome(), 'statistics', 'days.json'),
   /** The last requests sent, word for word. */
-  statisticsSent: (): string => join(openArtifactsHome(), 'statistics', 'sent.json'),
+  statisticsSent: (): string => join(openHandoffHome(), 'statistics', 'sent.json'),
   /** The agent apps' plugins the `agents` command installed, as the marketplace folder they come from (`agent-apps/`). */
-  agentPlugins: (): string => agentPluginsOf(openArtifactsHome()),
+  agentPlugins: (): string => agentPluginsOf(openHandoffHome()),
   /** What the `agents` command installed, and where (`installs.json`). */
-  agentInstalls: (): string => agentInstallsOf(openArtifactsHome()),
+  agentInstalls: (): string => agentInstallsOf(openHandoffHome()),
 };
 
 /** `<home>/agent-plugins`: the plugins the `agents` command assembled, laid out as a marketplace folder. */
@@ -269,9 +269,9 @@ export function realInside(root: string, full: string): boolean {
 
 /** A path under `root` that does not leave it. Throws `bad_path` on `..` and absolute paths. */
 export function inside(root: string, rel: unknown): string {
-  if (typeof rel !== 'string' || !rel || rel.includes('\0')) throw new OpenArtifactsError('bad_path', `Not a usable path: ${JSON.stringify(rel)}`);
+  if (typeof rel !== 'string' || !rel || rel.includes('\0')) throw new OpenHandoffError('bad_path', `Not a usable path: ${JSON.stringify(rel)}`);
   const clean = rel.replace(/\\/g, '/').replace(/^\/+/, '');
   const full = resolve(root, clean);
-  if (full !== root && !full.startsWith(root + sep)) throw new OpenArtifactsError('bad_path', `${rel} leaves the artifact folder.`);
+  if (full !== root && !full.startsWith(root + sep)) throw new OpenHandoffError('bad_path', `${rel} leaves the artifact folder.`);
   return full;
 }

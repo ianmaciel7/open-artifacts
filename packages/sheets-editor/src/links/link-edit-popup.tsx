@@ -20,7 +20,7 @@ import { IS_APPLE_PLATFORM } from '../ui/dom-events.ts';
 import { isCommandHeld, latinKeyOf } from '../keys/key-press.ts';
 import { readWordsAsFilter } from '../words/read-filter.ts';
 import { MOST_CHARACTERS_OF_WORDS } from '../words/vocabulary.ts';
-import type { KindOfAColumn } from '@openartifactsai/sheets-core';
+import type { KindOfAColumn } from '@openhandoff/sheets-core';
 import type { SortHoldsOfColumn, TableHolds } from '../state/initial-state.ts';
 import type { SortColumnSaid } from '../tables/filter-button.ts';
 interface LinkEditFormProps {

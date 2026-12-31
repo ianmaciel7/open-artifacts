@@ -17,7 +17,7 @@ import {
 } from '../import/import-picture.tsx';
 import { namedViewChangedByOthers } from './named-view-model.ts';
 import * as React from 'react';
-import type { ColumnId, SheetId } from '@openartifactsai/sheets-core';
+import type { ColumnId, SheetId } from '@openhandoff/sheets-core';
 import type { PopoverPopupProps } from '../kit/popover.tsx';
 import type { LayerCardProps } from '../ui/repeated-key-guards.tsx';
 import type { SortKeyOfColumn } from '../state/event-reducer.ts';

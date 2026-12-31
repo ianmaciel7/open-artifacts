@@ -1,11 +1,11 @@
 import { uiText } from '../i18n/locale.ts';
-import { createHistory } from '@openartifactsai/editor-kit';
-import { useCapability } from '@openartifactsai/runtime';
-import { DECK_PATH, DECK_STYLESHEET_PATH, parseDeckIndex, resolveOrder, slideIdFromPath } from '@openartifactsai/slides-core';
+import { createHistory } from '@openhandoff/editor-kit';
+import { useCapability } from '@openhandoff/runtime';
+import { DECK_PATH, DECK_STYLESHEET_PATH, parseDeckIndex, resolveOrder, slideIdFromPath } from '@openhandoff/slides-core';
 import { isDirty, useDeck } from '../state/deck.ts';
 import { sheetWithDesignColors } from './design-colors.ts';
 import { flush } from './sync.ts';
-import { toast } from '@openartifactsai/ui';
+import { toast } from '@openhandoff/ui';
 
 /** Keep the historical index and stylesheet together. Slide files are read as the viewer selects them. */
 export const slideHistory = createHistory({

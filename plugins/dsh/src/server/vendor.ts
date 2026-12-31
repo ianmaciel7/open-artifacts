@@ -2,17 +2,17 @@
  * The daemon the plugin starts. DSH links a plugin folder in place and installs none of its dependencies, so the build
  * (scripts/build.mjs) puts what the daemon needs into `vendor/`:
  *
- *   vendor/open-artifacts.mjs                    the daemon, one Node ESM file
+ *   vendor/open-handoff.mjs                    the daemon, one Node ESM file
  *   vendor/shell, vendor/home        the Shell and home pages, when built
- *   vendor/frame-host                the type server of original hosted artifact types (the daemon finds it next to open-artifacts.mjs)
+ *   vendor/frame-host                the type server of original hosted artifact types (the daemon finds it next to open-handoff.mjs)
  *   vendor/harnesses                 the harness profiles
  *   vendor/type-server               the type server every built-in type runs: its CLI, editors and engines
  *   vendor/artifact-types            the built-in types (data, design, design-system, docs, motion, sheets, slides, whiteboard),
  *                                    each scripts/cli.mjs running vendor/type-server (scripts/vendor-types.mjs)
  *
- * and `scripts/open-artifacts.mjs`, the open-artifacts skill's launcher, with `vendor/runtime.json` (the version and the
+ * and `scripts/open-handoff.mjs`, the open-handoff skill's launcher, with `vendor/runtime.json` (the version and the
  * protocols the daemon speaks). With those two the plugin folder is a runtime folder like the skill's
- * (`scripts/open-artifacts.mjs` beside `vendor/`), which is what the daemon records from `hello` and what another
+ * (`scripts/open-handoff.mjs` beside `vendor/`), which is what the daemon records from `hello` and what another
  * harness on this computer may start.
  *
  * Every harness on this computer shares one daemon: whichever starts it first decides these folders.
@@ -20,11 +20,11 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { EnsureDaemonOptions } from '@openartifactsai/harness-kit';
-import { PROTOCOL_MAX, PROTOCOL_MIN, type HarnessRuntime } from '@openartifactsai/protocol';
+import type { EnsureDaemonOptions } from '@openhandoff/harness-kit';
+import { PROTOCOL_MAX, PROTOCOL_MIN, type HarnessRuntime } from '@openhandoff/protocol';
 
 /** The package's name, as package.json and DSH know it. */
-export const PACKAGE_NAME = 'dsh-open-artifacts';
+export const PACKAGE_NAME = 'dsh-open-handoff';
 
 /**
  * The plugin folder: the nearest parent of this module whose package.json is this package's. This module runs from
@@ -49,7 +49,7 @@ export function packageRoot(from: string = dirname(fileURLToPath(import.meta.url
 export function vendorPaths(root: string = packageRoot()): { bin: string; shell: string; home: string; types: string; harnesses: string } {
   const vendor = join(root, 'vendor');
   return {
-    bin: join(vendor, 'open-artifacts.mjs'),
+    bin: join(vendor, 'open-handoff.mjs'),
     shell: join(vendor, 'shell'),
     home: join(vendor, 'home'),
     types: join(vendor, 'artifact-types'),
@@ -74,11 +74,11 @@ export function endsWithApp(platform: string = process.platform, electron: strin
  * fails (`EPERM`) halfway through the update. Only when the copy cannot be made does it start from the plugin folder.
  *
  * The vendored Shell, home page, built-in types and harness profiles go into the environment
- * (`OPEN_ARTIFACTS_SHELL_DIR`, `OPEN_ARTIFACTS_HOME_DIR`, `OPEN_ARTIFACTS_BUILTIN_TYPES`, `OPEN_ARTIFACTS_HARNESS_PROFILES`)
+ * (`OPEN_HANDOFF_SHELL_DIR`, `OPEN_HANDOFF_HOME_DIR`, `OPEN_HANDOFF_BUILTIN_TYPES`, `OPEN_HANDOFF_HARNESS_PROFILES`)
  * unless it already names them; the kit drops them again when another runtime starts, which brings its own, and so
  * does the copy.
  *
- * `daemonBin` (a DSH setting) or `$OPEN_ARTIFACTS_DAEMON_BIN` names one entry instead, and skips the choice.
+ * `daemonBin` (a DSH setting) or `$OPEN_HANDOFF_DAEMON_BIN` names one entry instead, and skips the choice.
  *
  * The daemon runs on the executable this plugin runs on: in the desktop app, DSH's own, run as Node. On Windows the app's
  * updater cannot replace that file while the daemon or a type server runs on it, so there the daemon ends when DSH
@@ -91,10 +91,10 @@ export function daemonOptions(config: { daemonBin?: string; endWithApp?: boolean
   const folder = (name: string, dir: string) => {
     if (!daemonEnv[name] && existsSync(dir)) daemonEnv[name] = dir;
   };
-  folder('OPEN_ARTIFACTS_SHELL_DIR', paths.shell);
-  folder('OPEN_ARTIFACTS_HOME_DIR', paths.home);
-  folder('OPEN_ARTIFACTS_BUILTIN_TYPES', paths.types);
-  folder('OPEN_ARTIFACTS_HARNESS_PROFILES', paths.harnesses);
+  folder('OPEN_HANDOFF_SHELL_DIR', paths.shell);
+  folder('OPEN_HANDOFF_HOME_DIR', paths.home);
+  folder('OPEN_HANDOFF_BUILTIN_TYPES', paths.types);
+  folder('OPEN_HANDOFF_HARNESS_PROFILES', paths.harnesses);
   if (config.daemonBin) return { env: daemonEnv, endWithApp, bin: config.daemonBin };
   if (!existsSync(paths.bin)) return { env: daemonEnv, endWithApp };
   const { dir, version } = runtimeOf(root);
@@ -105,7 +105,7 @@ export function daemonOptions(config: { daemonBin?: string; endWithApp?: boolean
 }
 
 /**
- * The runtime this plugin carries, as `hello` declares it: the plugin folder (a runtime folder, `scripts/open-artifacts.mjs`
+ * The runtime this plugin carries, as `hello` declares it: the plugin folder (a runtime folder, `scripts/open-handoff.mjs`
  * beside `vendor/`) and the plugin's version (the daemon it vendors is built from the same release). DSH's plugin
  * manager updates the plugin, and the runtime with it: `bundled`.
  */

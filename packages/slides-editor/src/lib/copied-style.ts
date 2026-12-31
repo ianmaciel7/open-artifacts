@@ -3,7 +3,7 @@ import {
   TEXT_DEFAULTS, canFlipPicture, connectorAtWidth, dropLineLook, isTextual, mapRuns, parseBackground, parseDeclaration, patchStyle,
   type ConnectorNode, type CssProperty, type ImageNode, type LineLook, type ShapeNode, type SlideNode, type StyleMap, type TextTag,
   type WordsLook, type Marks, type StylePatch,
-} from '@openartifactsai/slides-core';
+} from '@openhandoff/slides-core';
 import { connectorStroke, parseStroke } from '../render/geometry.ts';
 import { isOutlinedPicture } from './box-look.ts';
 import { elementKindOf } from './style.ts';

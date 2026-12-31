@@ -5,7 +5,7 @@
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { FOLDER_LIMITS, type FolderMovePreview } from '@openartifactsai/protocol';
+import { FOLDER_LIMITS, type FolderMovePreview } from '@openhandoff/protocol';
 import { artifactActs, folderAccess, folderActs, folderStatus, previewWords, sharingKnown } from '../src/access.ts';
 import type { FolderApi, PageApi } from '../src/api.ts';
 import { moveOptions, refusalOf } from '../src/folders.ts';

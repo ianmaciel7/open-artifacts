@@ -1,5 +1,5 @@
 {
-  "library": "Open Artifacts library",
+  "library": "Open Handoff library",
   "library.description": "Your slides, designs, boards, docs and other artifacts",
-  "library.unavailable": "Open Artifacts could not start"
+  "library.unavailable": "Open Handoff could not start"
 }

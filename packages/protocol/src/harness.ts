@@ -12,11 +12,11 @@
  * `features`, which adapters check before using anything newer.
  *
  * Adapters that cannot hold a socket use the HTTP polling API instead
- * ({@link POLL_ROUTES}): the same methods as `POST /api/open-artifacts.session.*`, and
+ * ({@link POLL_ROUTES}): the same methods as `POST /api/open-handoff.session.*`, and
  * `session.wait` long-polls for wakes.
  */
 
-import type { OpenArtifactsErrorBody } from './errors.ts';
+import type { OpenHandoffErrorBody } from './errors.ts';
 import type { HarnessInfo, LibraryEvent, OwnerStatus } from './library.ts';
 import type { SessionRef } from './refs.ts';
 import type { AdapterSampleCaps, HarnessSampleCancel, HarnessSampleCreateParams, HarnessSampleCreateResult, HarnessSampleDelta, ModelEffort } from './sample.ts';
@@ -30,7 +30,7 @@ import type { WakeDeliverStatus, WakePayload } from './wake.ts';
 export const HARNESS_PATH = '/__harness';
 
 /** WebSocket subprotocol of the Harness API. */
-export const HARNESS_SUBPROTOCOL = 'open-artifacts-harness';
+export const HARNESS_SUBPROTOCOL = 'open-handoff-harness';
 
 /**
  * The Harness API versions this daemon speaks. An adapter says the versions it speaks in `hello` (`protocols`); the
@@ -93,7 +93,7 @@ export const PROTOCOL_MAX = 1;
  * - `media.create`: the daemon calls `media.create` on an adapter whose caps declare `media` (speech, a transcript or
  *   pictures made with the app's own models, for an artifact), takes `media.progress` and sends `media.cancel`; the
  *   files go by path, or by one-time addresses of the daemon (`/__media/<token>/<name>`).
- * - `install.request`: in a home of an app that carries Open Artifacts (`host.json`), the daemon calls
+ * - `install.request`: in a home of an app that carries Open Handoff (`host.json`), the daemon calls
  *   `install.request` on the app's adapter when an agent needs a template that is not installed and that it may not
  *   install by itself, and takes `install.requests` and `install.answer`.
  * - `embed.language`: the pages an app shows speak the language it says: `lang` on their address, and `language` in
@@ -137,7 +137,7 @@ export type HarnessFeature =
 
 /**
  * The features this release's daemon implements, the `features` its `hello` answers. Kept here, not in the daemon, so
- * the kit's fake daemon (`@openartifactsai/harness-kit/testing`) answers the same list. A name goes in when the code
+ * the kit's fake daemon (`@openhandoff/harness-kit/testing`) answers the same list. A name goes in when the code
  * that answers it lands, never before, so an adapter can trust every name it reads.
  */
 export const HARNESS_FEATURES: readonly HarnessFeature[] = Object.freeze(['hello.profile', 'embed.origins', 'shell.command', 'shell.event', 'view.context', 'wake.from', 'wake.drafted', 'wake.session', 'skill.get', 'commands.list', 'session.may', 'tools.actions', 'quickstart.steps', 'types.remote', 'hello.runtime', 'runtime.update', 'types.source', 'view.open', 'inbox.return', 'wake.request.parts', 'sample.create', 'mcp.proxy', 'wake.held', 'session.orca', 'session.start', 'session.models', 'wake.comment.marks', 'wake.request.attachments', 'media.create', 'install.request', 'embed.language', 'embed.shown', 'view.resume'] as const);
@@ -181,7 +181,7 @@ export interface AdapterCaps {
    * Where the person finds artifacts in the harness: the embedded home page, cards under messages, or its own library.
    * With `cards`, the agent is told to name an artifact by its title and give no page address, and an `Artifact open`
    * shown nowhere says that the card opens it. The other values are a declaration only: the daemon records and shows them
-   * (its log, `GET /api/open-artifacts.harnesses`, `doctor`). Leave it out when the harness has no place that lists
+   * (its log, `GET /api/open-handoff.harnesses`, `doctor`). Leave it out when the harness has no place that lists
    * artifacts (there is no value for that); artifact events and the home page work the same either way.
    */
   library?: 'home' | 'cards' | 'own';
@@ -222,7 +222,7 @@ export interface ProtocolRange {
 }
 
 /**
- * The Open Artifacts runtime a harness carries (the `@openartifactsai/cli` folder), said in `hello`: the daemon picks the
+ * The Open Handoff runtime a harness carries (the `@openhandoff/cli` folder), said in `hello`: the daemon picks the
  * newest compatible one it knows when it starts. `update`: how the runtime updates itself for this harness.
  */
 export interface HarnessRuntime {
@@ -252,7 +252,7 @@ export interface RuntimeSource {
   harness?: string;
 }
 
-/** `runtime.status` result (also `open-artifacts runtime status --json`). */
+/** `runtime.status` result (also `open-handoff runtime status --json`). */
 export interface RuntimeStatus {
   /** The version of the daemon that answers, or `null` when none runs. */
   running: string | null;
@@ -263,7 +263,7 @@ export interface RuntimeStatus {
   missing: Array<{ dir: string; version: string; harness?: string }>;
   /** The update policy in effect and where it comes from; `off`: switched off for the whole computer. */
   policy: { update: RuntimeUpdatePolicy | 'off'; source: 'machine' | 'settings' | 'adapter' | 'default' };
-  /** The person's pin (`open-artifacts runtime pin`), or `null`. */
+  /** The person's pin (`open-handoff runtime pin`), or `null`. */
   pin: string | null;
   /** The npm registry updates come from. */
   registry: string;
@@ -575,7 +575,7 @@ export interface SessionStarterInfo {
    */
   mode?: 'auto' | 'link';
   /**
-   * Of a `link`: the app was found without the Open Artifacts plugin (or skill), so its agent could not take the
+   * Of a `link`: the app was found without the Open Handoff plugin (or skill), so its agent could not take the
    * artifact over. It can still be opened: the person may have added it in a way the daemon does not see.
    */
   pluginMissing?: true;
@@ -666,7 +666,7 @@ export interface HelloParams {
   token: string;
   /** The Harness API versions the adapter speaks. */
   protocols?: ProtocolRange;
-  /** The SDK the adapter is built on, e.g. `{ name: '@openartifactsai/harness-kit', version: '0.16.1' }`. */
+  /** The SDK the adapter is built on, e.g. `{ name: '@openhandoff/harness-kit', version: '0.16.1' }`. */
   kit?: { name: string; version: string };
   /**
    * The harness's profile, so the daemon knows it while no adapter is connected. The daemon keeps it as
@@ -805,7 +805,7 @@ export interface AdapterToDaemon {
   'runtime.update': { params: { version?: string }; result: RuntimeUpdateResult };
   /**
    * A view of one of this daemon's artifacts, for the host to show on its own: no tool call, no session (feature
-   * `view.open`). `url`: `open-artifacts://artifact/<id>` or the daemon's own `/a/<id>` address; any other address is
+   * `view.open`). `url`: `open-handoff://artifact/<id>` or the daemon's own `/a/<id>` address; any other address is
    * refused. The result is what `host.open` carries, with `session: null`.
    */
   'view.open': { params: { url: string }; result: ViewOpenResult };
@@ -836,7 +836,7 @@ export type ViewOpenResult = Omit<HostOpenParams, 'session'>;
 export interface SkillParams {
   /** `entry`: the short entry that defers to `quickstart`; `full` (the default): the whole body, as the skill file has it. */
   form?: 'entry' | 'full';
-  /** The command name (default `open-artifacts`); the body's `/open-artifacts` becomes `/<command>`. */
+  /** The command name (default `open-handoff`); the body's `/open-handoff` becomes `/<command>`. */
   command?: string;
   /** What the body calls the agent. */
   agentName?: string;
@@ -877,7 +877,7 @@ export interface SkillResult {
  * the built-in types, the other types, the templates (each group by id).
  */
 export interface CommandEntry {
-  /** What goes into the input box: `/artifact slides `, or `/artifact translate@open-artifacts ` for one from a marketplace. */
+  /** What goes into the input box: `/artifact slides `, or `/artifact translate@open-handoff ` for one from a marketplace. */
   text: string;
   /** The type's (or template's) id on this computer. */
   type: string;
@@ -909,7 +909,7 @@ export interface EmbedOriginEntry {
   remote: boolean;
 }
 
-/** `embed.origins` result (also `GET /api/open-artifacts.embed`). */
+/** `embed.origins` result (also `GET /api/open-handoff.embed`). */
 export interface EmbedOriginsResult {
   /** Every origin and pattern of {@link entries}, for a host's allow list as it is. */
   origins: string[];
@@ -1156,7 +1156,7 @@ export interface RpcResponse<R = unknown> {
   jsonrpc: '2.0';
   id: string | number;
   result?: R;
-  error?: { code: number; message: string; data?: Partial<OpenArtifactsErrorBody> };
+  error?: { code: number; message: string; data?: Partial<OpenHandoffErrorBody> };
 }
 
 /** JSON-RPC error codes the daemon and adapters use. */
@@ -1168,7 +1168,7 @@ export const RPC_ERRORS = {
 } as const;
 
 /**
- * The JSON-RPC `error.code` for an Open Artifacts error code, the same on every transport (the WebSocket and the stdio
+ * The JSON-RPC `error.code` for an Open Handoff error code, the same on every transport (the WebSocket and the stdio
  * bridge): `parse_error`, `method_not_found` and `invalid_argument` have JSON-RPC's own numbers, anything else is
  * {@link RPC_ERRORS.server}. Clients switch on `error.data.code`; the number is for generic JSON-RPC tooling.
  */
@@ -1178,16 +1178,16 @@ export function rpcErrorCode(code: string | undefined): number {
 
 /**
  * HTTP polling adapter routes (`POST`, `Authorization: Bearer <token>`,
- * header `X-Open-Artifacts-Harness: <name>`).
+ * header `X-Open-Handoff-Harness: <name>`).
  */
 export const POLL_ROUTES = {
-  attach: '/api/open-artifacts.session.attach',
+  attach: '/api/open-handoff.session.attach',
   /** Long-poll: answers with the next wakes for the session, or `[]` after the timeout. */
-  wait: '/api/open-artifacts.session.wait',
-  status: '/api/open-artifacts.session.status',
-  detach: '/api/open-artifacts.session.detach',
-  tools: '/api/open-artifacts.tools',
-  toolsCall: '/api/open-artifacts.tools.call',
+  wait: '/api/open-handoff.session.wait',
+  status: '/api/open-handoff.session.status',
+  detach: '/api/open-handoff.session.detach',
+  tools: '/api/open-handoff.tools',
+  toolsCall: '/api/open-handoff.tools.call',
 } as const;
 
 /**
@@ -1203,7 +1203,7 @@ export interface HarnessProfile {
   level: 'L1' | 'L2' | 'L3';
   /**
    * How the harness reaches the daemon: its adapter over the Harness API, an MCP server, a mod of the app, or the
-   * command line its agent runs (`cli`: a skill whose launcher runs `open-artifacts`, as in an app whose plugins can
+   * command line its agent runs (`cli`: a skill whose launcher runs `open-handoff`, as in an app whose plugins can
    * carry only skills).
    */
   entry: 'harness-api' | 'mcp' | 'mod' | 'cli';
@@ -1213,7 +1213,7 @@ export interface HarnessProfile {
   mcp?: { command: string; args: string[] };
   /**
    * The command line the harness's agent runs, when it is not this runtime's own launcher: what its skill and
-   * `quickstart` write before every command (`npx -y @openartifactsai/cli@${version} --harness <name>`, `${version}`
+   * `quickstart` write before every command (`npx -y @openhandoff/cli@${version} --harness <name>`, `${version}`
    * the runtime's). Only read from a profile file on disk, never from one an adapter reports.
    */
   cli?: string;
@@ -1293,7 +1293,7 @@ export interface HarnessProfile {
   /**
    * The app sends its model every tool whole in each request and does not look tools up, so its sessions get the lean
    * tools (`lean-tools.ts`): the everyday arguments declared, the others in `args`. Only for an app known to pass on
-   * arguments a schema does not declare. `OPEN_ARTIFACTS_LOADING=always` still gives the whole ones.
+   * arguments a schema does not declare. `OPEN_HANDOFF_LOADING=always` still gives the whole ones.
    */
   leanTools?: boolean;
   /** The harness's command names, e.g. `["artifact"]`. */
@@ -1304,7 +1304,7 @@ export interface HarnessProfile {
   source?: HarnessProfileSource;
 }
 
-/** One adapter connection, as `GET /api/open-artifacts.harnesses` lists it. */
+/** One adapter connection, as `GET /api/open-handoff.harnesses` lists it. */
 export interface AdapterInfo {
   /** Connection id. */
   id: string;
@@ -1316,7 +1316,7 @@ export interface AdapterInfo {
   polling: boolean;
 }
 
-/** `GET /api/open-artifacts.harnesses`: the harnesses, their adapters and the sessions the daemon knows. */
+/** `GET /api/open-handoff.harnesses`: the harnesses, their adapters and the sessions the daemon knows. */
 export interface HarnessesResponse {
   harnesses: HarnessInfo[];
   adapters: AdapterInfo[];

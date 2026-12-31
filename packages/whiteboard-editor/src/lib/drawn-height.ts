@@ -3,7 +3,7 @@
  * canvas the way an image export draws it, with the page's fonts.
  */
 
-import { TABLE_CELL_PADDING, TEXT_LINE_HEIGHT, tableColumnIds, tableRowIds, textStyleForSize, type TableElement, type TextElement } from '@openartifactsai/whiteboard-core';
+import { TABLE_CELL_PADDING, TEXT_LINE_HEIGHT, tableColumnIds, tableRowIds, textStyleForSize, type TableElement, type TextElement } from '@openhandoff/whiteboard-core';
 import { tableCellShape, tableHeadWeight, textAlignOf } from '../export/look.ts';
 import { layoutRasterTextLines, rasterTableRowHeight, type MeasureContext } from '../export/raster-text.ts';
 

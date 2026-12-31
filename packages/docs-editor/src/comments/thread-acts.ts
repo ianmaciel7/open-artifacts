@@ -3,7 +3,7 @@
  * the thread looks with it, and once the server answers again whether it still stands. Others may have written since,
  * so what would undo or hide words the person never saw is not done.
  */
-import type { CommentAuthor, CommentMessage, CommentThread } from '@openartifactsai/runtime';
+import type { CommentAuthor, CommentMessage, CommentThread } from '@openhandoff/runtime';
 import { isOwn, reactedByMe } from './threads.ts';
 
 export type ThreadAct =

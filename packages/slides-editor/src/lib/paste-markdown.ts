@@ -1,4 +1,4 @@
-import { normalizeRuns, type Marks, type Run } from '@openartifactsai/slides-core';
+import { normalizeRuns, type Marks, type Run } from '@openhandoff/slides-core';
 import { pastedAddress, type PasteLine } from './paste-lines.ts';
 
 /** Markdown as chat replies and editors put it on the clipboard: a line at a time, its emphasis, links and tables. */

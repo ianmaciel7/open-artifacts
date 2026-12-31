@@ -4,8 +4,8 @@
  * copy and live, and settles what both sides changed as the person asks. The local daemon's own Shell only.
  */
 
-import { shellPath, type ConflictAnswer, type ConflictChoice, type ReplicaMode } from '@openartifactsai/protocol';
-import { errorToast, toast } from '@openartifactsai/ui';
+import { shellPath, type ConflictAnswer, type ConflictChoice, type ReplicaMode } from '@openhandoff/protocol';
+import { errorToast, toast } from '@openhandoff/ui';
 import { ApiError, api, errorText } from '../lib/api.ts';
 import { t } from '../lib/i18n.ts';
 import { answerRest, answersToSend, copyProblem, EMPTY_COPY, joinRequest, syncEnded, withAnswer, withRead, type CopySaid, type LocalCopyState } from '../lib/local-copy.ts';

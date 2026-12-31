@@ -1,5 +1,5 @@
 // The Windows installer's events (Squirrel.Windows, `scripts/windows-distribution.ts`). Setup.exe installs the app
-// under %LOCALAPPDATA%\OpenArtifacts\app-<version>\ and starts it once with `--squirrel-install <version>`, an update
+// under %LOCALAPPDATA%\OpenHandoff\app-<version>\ and starts it once with `--squirrel-install <version>`, an update
 // with `--squirrel-updated`, the uninstall with `--squirrel-uninstall`, and an old version with `--squirrel-obsolete`.
 // The app answers each and quits, before anything else starts: it asks Squirrel's `Update.exe` (the folder above its
 // own) for the Start menu and desktop shortcuts, or to remove them. `--squirrel-firstrun` (the start right after
@@ -17,7 +17,7 @@ export function squirrelEvent(argv: readonly string[], platform: NodeJS.Platform
 
 /**
  * The `Update.exe` run that answers `event` (`null`: nothing to run, only quit). The shortcuts are named for the
- * executable, so they say "Open Artifacts".
+ * executable, so they say "Open Handoff".
  */
 export function squirrelCommand(event: NonNullable<ReturnType<typeof squirrelEvent>>, execPath: string) {
   const update = resolve(dirname(execPath), '..', 'Update.exe');

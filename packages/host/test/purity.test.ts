@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 const core = fileURLToPath(new URL('../src/core/', import.meta.url));
-const FORBIDDEN_PACKAGES = ['@openartifactsai/type-server', '@openartifactsai/server-sdk', '@openartifactsai/daemon'];
+const FORBIDDEN_PACKAGES = ['@openhandoff/type-server', '@openhandoff/server-sdk', '@openhandoff/daemon'];
 const BUILTINS = new Set(builtinModules);
 
 async function files(dir: string): Promise<string[]> {

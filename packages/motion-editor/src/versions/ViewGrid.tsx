@@ -2,9 +2,9 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 import { Ellipsis } from 'lucide-react';
 import { GridZoom } from './GridZoom.tsx';
 import { maybeSession } from '../host/session.ts';
-import { ToolButton, useExportAllowed } from '@openartifactsai/editor-kit/react';
-import { isComposingKey, Menu, MenuItem, MenuSeparator } from '@openartifactsai/ui';
-import { sameFilmView, shapeIdOfSize, type FilmView } from '@openartifactsai/motion-core';
+import { ToolButton, useExportAllowed } from '@openhandoff/editor-kit/react';
+import { isComposingKey, Menu, MenuItem, MenuSeparator } from '@openhandoff/ui';
+import { sameFilmView, shapeIdOfSize, type FilmView } from '@openhandoff/motion-core';
 import { filmSource, storedFilmDocuments } from '../host/live-film.ts';
 import { useFilm } from '../stores/film.ts';
 import { usePlayback } from '../stores/playback.ts';

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactElement } from 'react';
-import { isComposingKey } from '@openartifactsai/ui';
+import { isComposingKey } from '@openhandoff/ui';
 import {
   PHOTO_DESC_MAX,
   SAID_TEXT_MAX,
@@ -11,7 +11,7 @@ import {
   recordingSceneSeconds,
   sceneModuleName,
   withRecordingSaid,
-} from '@openartifactsai/motion-core';
+} from '@openhandoff/motion-core';
 import { filmSource } from '../host/live-film.ts';
 import { moduleDocuments, writeStep } from '../clips/edits.ts';
 import { moduleText, useFilmDocuments } from '../clips/scene-clip.ts';

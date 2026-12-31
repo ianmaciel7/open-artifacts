@@ -2,8 +2,8 @@
  * The editor's side of pictures and videos: upload boxes, files pasted or dropped into the text, Enter into a selected
  * picture's bar or a video's controls, a double-click to show a picture larger and a right-click for its menu.
  */
-import { announce } from '@openartifactsai/editor-kit';
-import { uiText } from '@openartifactsai/ui/language';
+import { announce } from '@openhandoff/editor-kit';
+import { uiText } from '@openhandoff/ui/language';
 import { NodeSelection, Plugin } from 'prosemirror-state';
 import type { EditorView } from 'prosemirror-view';
 import { useEditor } from '../editor/format.ts';

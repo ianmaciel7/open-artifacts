@@ -20,12 +20,12 @@ if (!existsSync(path.join(REPO, 'dist', 'daemon', 'home', 'index.html'))) {
   process.exit(1);
 }
 
-// Everything the daemon keeps goes under .home, never into the real Open Artifacts home folder.
+// Everything the daemon keeps goes under .home, never into the real Open Handoff home folder.
 Object.assign(process.env, {
-  OPEN_ARTIFACTS_HOME: path.join(HOME, 'daemon'),
-  OPEN_ARTIFACTS_USER_TYPES: path.join(HOME, 'types'),
-  OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(HOME, 'servers'),
-  OPEN_ARTIFACTS_CONNECTORS: writeTestConnectors(HOME),
+  OPEN_HANDOFF_HOME: path.join(HOME, 'daemon'),
+  OPEN_HANDOFF_USER_TYPES: path.join(HOME, 'types'),
+  OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(HOME, 'servers'),
+  OPEN_HANDOFF_CONNECTORS: writeTestConnectors(HOME),
 });
 
 /** `{ type, name, root }` for every artifact folder here (`<type>/<name>/`). */

@@ -1,7 +1,7 @@
 import { useEffect, useId, useMemo, useState, type ReactElement, type ReactNode } from 'react';
 import { ChevronRight, MessageSquare, RotateCw, TriangleAlert } from 'lucide-react';
-import { announce } from '@openartifactsai/editor-kit';
-import { Button, IconButton, cn } from '@openartifactsai/ui';
+import { announce } from '@openhandoff/editor-kit';
+import { Button, IconButton, cn } from '@openhandoff/ui';
 import {
   describeToolCallGot,
   type CalculationSource,
@@ -14,7 +14,7 @@ import {
   type Parameters,
   type QuerySource,
   type ToolCall,
-} from '@openartifactsai/data-core';
+} from '@openhandoff/data-core';
 import { dedentFunctionCode } from '../data/calculations.ts';
 import { connectionFixAriaLabel, connectionFixLabel } from '../data/fixes.ts';
 import { ASK_AGENT_LABEL } from '../data/SourcesNotice.tsx';

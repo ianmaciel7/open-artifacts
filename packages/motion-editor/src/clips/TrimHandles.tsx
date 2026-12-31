@@ -1,8 +1,8 @@
 import { sliderText, useSpokenTips } from '../timeline/slider-words.ts';
 import type { KeyboardEvent, PointerEvent, ReactElement, ReactNode } from 'react';
 import { create } from 'zustand';
-import { CLIP_TRIM_STEP, clipTrimRange, snapClipSecond, type ClipTrimRange } from '@openartifactsai/motion-core';
-import { cn } from '@openartifactsai/ui';
+import { CLIP_TRIM_STEP, clipTrimRange, snapClipSecond, type ClipTrimRange } from '@openhandoff/motion-core';
+import { cn } from '@openhandoff/ui';
 import { seekTo } from '../engine/actions.ts';
 import { selectFps, useFilm } from '../stores/film.ts';
 import { usePlayback } from '../stores/playback.ts';

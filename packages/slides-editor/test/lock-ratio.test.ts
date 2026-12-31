@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { compileSlide, type SlideNode } from '@openartifactsai/slides-core';
+import { compileSlide, type SlideNode } from '@openhandoff/slides-core';
 import { dragKeepsRatio, ratioAfterSize, ratioEligible, ratioLocked, ratioSize } from '../src/lib/multi-resize.ts';
 
 const nodes = (): SlideNode[] =>

@@ -10,8 +10,8 @@ import { TEST_HOME, tempDir, until } from './helpers.ts';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
-import { createHarness, type Harness } from '@openartifactsai/harness-kit';
-import { HARNESS_FEATURES, type DaemonState, type WakeDeliverParams } from '@openartifactsai/protocol';
+import { createHarness, type Harness } from '@openhandoff/harness-kit';
+import { HARNESS_FEATURES, type DaemonState, type WakeDeliverParams } from '@openhandoff/protocol';
 import { readDaemon } from '../src/client.ts';
 import { startDaemon, type Daemon } from '../src/daemon.ts';
 
@@ -23,10 +23,10 @@ const delivered: WakeDeliverParams[] = [];
 let n = 0;
 
 before(async () => {
-  daemon = await startDaemon({ port: 0, quiet: true, shellDir: tempDir('open-artifacts-shell-'), homeDir: tempDir('open-artifacts-no-home-') });
+  daemon = await startDaemon({ port: 0, quiet: true, shellDir: tempDir('open-handoff-shell-'), homeDir: tempDir('open-handoff-no-home-') });
   state = (await readDaemon())!;
   harness = await createHarness({ harness: 'parts-app', home: TEST_HOME, autoStart: false, wake: (params) => (delivered.push(params), 'delivered') });
-  workspace = tempDir('open-artifacts-ws-');
+  workspace = tempDir('open-handoff-ws-');
   await harness.attach({ session: 'chat-1', workspace });
 });
 
@@ -52,7 +52,7 @@ const snapshot = {
 async function pageWake(type: string, request: Record<string, unknown>): Promise<WakeDeliverParams> {
   const record = daemon.store.create({ root: join(workspace, `parts-${++n}`), type, owner: owner(), title: `Parts ${n}` });
   const before = delivered.length;
-  const response = await fetch(`${state.url}/api/open-artifacts.type.wake`, {
+  const response = await fetch(`${state.url}/api/open-handoff.type.wake`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${daemon.typeToken(type)}` },
     body: JSON.stringify({ id: record.id, requests: [request] }),
@@ -105,7 +105,7 @@ test('a snapshot that is not one (no kind, count 0) is left out', async () => {
 test('the Shell’s Ask pane: its words are the userText, with no snapshot', async () => {
   const record = daemon.store.create({ root: join(workspace, `parts-${++n}`), type: 'slides', owner: owner(), title: 'Asked' });
   const before = delivered.length;
-  const response = await fetch(`${state.url}/api/open-artifacts.artifacts.ask`, {
+  const response = await fetch(`${state.url}/api/open-handoff.artifacts.ask`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', origin: state.url },
     body: JSON.stringify({ id: record.id, text: 'Two lines\nof words' }),

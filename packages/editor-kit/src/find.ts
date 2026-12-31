@@ -118,8 +118,8 @@ export function createFind<M>(adapter: FindAdapter<M>): UseBoundStore<StoreApi<F
 /* -------------------------------------------------------------------------- */
 
 /** Highlight names: every match, and the one shown. */
-export const FIND_HIGHLIGHT = 'open-artifacts-find';
-export const FIND_HIGHLIGHT_CURRENT = 'open-artifacts-find-current';
+export const FIND_HIGHLIGHT = 'open-handoff-find';
+export const FIND_HIGHLIGHT_CURRENT = 'open-handoff-find-current';
 
 type HighlightRegistry = Map<string, unknown>;
 type HighlightCtor = new (...ranges: Range[]) => unknown;
@@ -144,9 +144,9 @@ const HIGHLIGHT_CSS = [
 ].join('');
 
 function installStyles(doc: Document): void {
-  if (doc.getElementById('open-artifacts-find-styles')) return;
+  if (doc.getElementById('open-handoff-find-styles')) return;
   const style = doc.createElement('style');
-  style.id = 'open-artifacts-find-styles';
+  style.id = 'open-handoff-find-styles';
   style.textContent = HIGHLIGHT_CSS;
   (doc.head ?? doc.documentElement).appendChild(style);
 }

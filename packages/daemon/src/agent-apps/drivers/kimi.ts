@@ -10,7 +10,7 @@
  * that runs the daemon's Node.js entry with the Node.js named by `--node` or `DAIMON_BUNDLE_NODE_BIN`, which the app
  * carries as `Contents/Resources/resources/runtime/node` (`programEnv`). Nothing named so is on PATH, and a `kimi` there
  * is Kimi Code's own command line (another home folder): only the one inside the app is Kimi Work's
- * (`programInPlacesOnly`), unless `OPEN_ARTIFACTS_KIMI_BIN` names another. `kimi-plugin register-personal <folder>
+ * (`programInPlacesOnly`), unless `OPEN_HANDOFF_KIMI_BIN` names another. `kimi-plugin register-personal <folder>
  * --share-dir <share> --json` (measured with Kimi.app 3.2.31) registers a folder (its real path) in the Personal market
  * without installing it, needs no sign-in, does not talk to the running app, and prints `{"ok": true, "id", …}`; refused,
  * it prints `{"ok": false, "error"}` (in Chinese) and exits 1. Registering the name again from another folder replaces
@@ -20,7 +20,7 @@
  * Its files are in its share folder: `$KIMI_SHARE_DIR`, else the one the app's `daimon-storage.json` names
  * (`shareDir`), else `~/Library/Application Support/kimi-desktop/daimon-share`. Two are read:
  *
- *   daimon/plugin-market/personal/open-artifacts.json            the registration: `sourcePath`, `pluginVersion`
+ *   daimon/plugin-market/personal/open-handoff.json            the registration: `sourcePath`, `pluginVersion`
  *   daimon/runtime/kimi-code/home/plugins/installed.json         `plugins[]`: the install (`id`, `root`, `enabled`)
  *
  * The install's copy (`root`) says the version it runs (its `kimi.plugin.json`). Its source is the registered folder's:
@@ -46,7 +46,7 @@ import { commandLine, findProgram } from '../programs.ts';
 import { engineStep, folderSource, managedRoot, pluginAt, prepareSteps, preparedFolder } from './shared.ts';
 
 const TITLE = 'Kimi Work';
-/** The name its command line is known by here (`OPEN_ARTIFACTS_KIMI_BIN`): the script itself is `kimi-daimon`. */
+/** The name its command line is known by here (`OPEN_HANDOFF_KIMI_BIN`): the script itself is `kimi-daimon`. */
 const PROGRAM = 'kimi';
 const BUNDLES = ['Kimi.app'];
 /** The command line inside the `.app`, and the Node.js it runs with (`runtime/node`, beside `daimon-bundle/`). */

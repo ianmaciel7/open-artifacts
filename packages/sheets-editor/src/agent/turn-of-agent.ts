@@ -1,4 +1,4 @@
-import type { SheetId } from '@openartifactsai/sheets-core';
+import type { SheetId } from '@openhandoff/sheets-core';
 import { mergeChangedCellAreas, mergeClustersOfChangedCells, changesSpanWholeLines, AGENT_CHANGE_MAX_WAIT_MS, mergeChangesByAgent, type CellsOfChange } from './changes-by-agent.ts';
 import { areaOfPosition, areaGrownOverMerges, unionOfAreas, type CellArea } from '../selection/model.ts';
 import { areaToA1AsStored } from '../formulas/from-words/where.ts';

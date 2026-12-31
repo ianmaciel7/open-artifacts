@@ -4,7 +4,7 @@
  */
 
 import { create } from 'zustand';
-import { layoutPath } from '@openartifactsai/slides-core';
+import { layoutPath } from '@openhandoff/slides-core';
 import { uiText } from '../i18n/locale.ts';
 import { layoutsAsUsed, type OwnLayout } from '../lib/own-layouts.ts';
 import { deckFaces, deckOrder, readSlide, useDeck } from '../state/deck.ts';

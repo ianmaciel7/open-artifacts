@@ -1,40 +1,13 @@
 /**
  * The Type API client: what a type server started by the daemon calls back
- * (`/api/open-artifacts.type.*`, Bearer `OPEN_ARTIFACTS_TYPE_TOKEN`).
+ * (`/api/open-handoff.type.*`, Bearer `OPEN_HANDOFF_TYPE_TOKEN`).
  *
- * It reads `OPEN_ARTIFACTS_DAEMON_URL` and `OPEN_ARTIFACTS_TYPE_TOKEN`. A server without them
+ * It reads `OPEN_HANDOFF_DAEMON_URL` and `OPEN_HANDOFF_TYPE_TOKEN`. A server without them
  * (started by hand, or remote) gets a client whose calls fail with
  * `no_daemon`; its pages simply cannot wake the agent.
  */
 
-import {
-  OpenArtifactsError,
-  SAMPLE_STREAM_CONTENT_TYPE,
-  TYPE_API_ROUTES,
-  adoptLegacyEnvNames,
-  fetchCurrentOrLegacy,
-  readSse,
-  type PeerNames,
-  type SampleLimits,
-  type TypeApiArtifact,
-  type ArtifactMatches,
-  type TypeApiArtifactInfo,
-  type TypeApiArtifactPictureRequest,
-  type TypeApiSystemSource,
-  type TypeApiEvent,
-  type TypeApiPresence,
-  type MediaOffers,
-  type MediaProvenanceResponse,
-  type TypeApiMediaRequest,
-  type TypeApiSampleLimitsQuery,
-  type TypeApiSampleRequest,
-  type TypeApiSampleToolRequest,
-  type TypeApiTask,
-  type TypeApiTouch,
-  type TypeApiWakeRequest,
-  type TypeApiWakeResult,
-  type TypeServerEnv,
-} from '@openartifactsai/protocol';
+import { OpenHandoffError, SAMPLE_STREAM_CONTENT_TYPE, TYPE_API_ROUTES, readSse, type SampleLimits, type TypeApiArtifact, type ArtifactMatches, type TypeApiArtifactInfo, type TypeApiArtifactPictureRequest, type TypeApiSystemSource, type TypeApiEvent, type TypeApiPresence, type MediaOffers, type MediaProvenanceResponse, type TypeApiMediaRequest, type TypeApiSampleLimitsQuery, type TypeApiSampleRequest, type TypeApiSampleToolRequest, type TypeApiTask, type TypeApiTouch, type TypeApiWakeRequest, type TypeApiWakeResult, type TypeServerEnv } from '@openhandoff/protocol';
 import type {
   FrameMcpState,
   PageMcpListResult,
@@ -47,22 +20,22 @@ import type {
   TypeApiMcpPageDescribeRequest,
   TypeApiMcpPageToolsRequest,
   TypeApiMcpToolsResponse,
-} from '@openartifactsai/protocol/page-mcp';
+} from '@openhandoff/protocol/page-mcp';
 
-// A daemon from before the rename starts type servers with `OPEN_ARTIFACT_*` only: read as the new names everywhere
+// A daemon from before the rename starts type servers with `OPEN_HANDOFF_*` only: read as the new names everywhere
 // in this process (only names not set are added).
-adoptLegacyEnvNames(process.env);
 
-/** The `OPEN_ARTIFACTS_*` variable names of {@link TypeServerEnv}. */
-const ENV_KEYS = ['OPEN_ARTIFACTS_PROTOCOL', 'OPEN_ARTIFACTS_TYPE', 'OPEN_ARTIFACTS_TYPE_DIR', 'OPEN_ARTIFACTS_PORT', 'OPEN_ARTIFACTS_SECRET', 'OPEN_ARTIFACTS_DAEMON_URL', 'OPEN_ARTIFACTS_DAEMON_PID', 'OPEN_ARTIFACTS_TYPE_TOKEN', 'OPEN_ARTIFACTS_STATE_DIR'] as const;
+
+/** The `OPEN_HANDOFF_*` variable names of {@link TypeServerEnv}. */
+const ENV_KEYS = ['OPEN_HANDOFF_PROTOCOL', 'OPEN_HANDOFF_TYPE', 'OPEN_HANDOFF_TYPE_DIR', 'OPEN_HANDOFF_PORT', 'OPEN_HANDOFF_SECRET', 'OPEN_HANDOFF_DAEMON_URL', 'OPEN_HANDOFF_DAEMON_PID', 'OPEN_HANDOFF_TYPE_TOKEN', 'OPEN_HANDOFF_STATE_DIR'] as const;
 
 /**
- * The `OPEN_ARTIFACTS_*` variables the daemon passed, without empty ones. Every field is
+ * The `OPEN_HANDOFF_*` variables the daemon passed, without empty ones. Every field is
  * missing when the server was started by hand.
  */
 export function typeServerEnv(env: NodeJS.ProcessEnv = process.env): Partial<TypeServerEnv> {
   const out: Partial<TypeServerEnv> = {};
-  const named = adoptLegacyEnvNames({ ...env });
+  const named = { ...env };
   for (const key of ENV_KEYS) {
     const value = named[key];
     if (value) out[key] = value;
@@ -75,9 +48,9 @@ export type TypeApiRoute = (typeof TYPE_API_ROUTES)[keyof typeof TYPE_API_ROUTES
 
 /** Options of {@link TypeApi}. `null` means "none"; `undefined` reads the environment. */
 export interface TypeApiOptions {
-  /** Base URL of the daemon (default `OPEN_ARTIFACTS_DAEMON_URL`). */
+  /** Base URL of the daemon (default `OPEN_HANDOFF_DAEMON_URL`). */
   url?: string | null;
-  /** Bearer token of the Type API (default `OPEN_ARTIFACTS_TYPE_TOKEN`). */
+  /** Bearer token of the Type API (default `OPEN_HANDOFF_TYPE_TOKEN`). */
   token?: string | null;
   /** Per-request timeout, ms. Default 15 s. */
   timeoutMs?: number;
@@ -93,7 +66,7 @@ export type TypeApiWakeBody = Omit<TypeApiWakeRequest, 'id'>;
 export type TypeApiLike = Pick<TypeApi, 'wake' | 'presence' | 'touch'> & Partial<Pick<TypeApi, 'quiet'>>;
 
 /** A failed `type.mcp.call`: the connector's code, and whether trying again may help. */
-export class TypeApiMcpError extends OpenArtifactsError {
+export class TypeApiMcpError extends OpenHandoffError {
   readonly retryable: boolean;
   constructor(code: string, message: string, retryable: boolean, status?: number) {
     super(code, message, status === undefined ? {} : { status });
@@ -109,13 +82,12 @@ export class TypeApi {
   readonly token: string | null;
   /** Per-request timeout, ms. */
   readonly timeoutMs: number;
-  /** Whether the daemon is from before the rename (answers `/api/open-artifact.type.*` only); learned on the first 404. */
-  private readonly names: PeerNames = {};
+  /** Whether the daemon is from before the rename (answers `/api/open-handoff.type.*` only); learned on the first 404. */
 
   /** Reads the daemon address and token from `options`, else from the environment. */
   constructor(options: TypeApiOptions = {}) {
-    const url = options.url === undefined ? process.env.OPEN_ARTIFACTS_DAEMON_URL : options.url;
-    const token = options.token === undefined ? process.env.OPEN_ARTIFACTS_TYPE_TOKEN : options.token;
+    const url = options.url === undefined ? process.env.OPEN_HANDOFF_DAEMON_URL : options.url;
+    const token = options.token === undefined ? process.env.OPEN_HANDOFF_TYPE_TOKEN : options.token;
     this.url = url ? url.replace(/\/+$/, '') : null;
     this.token = token || null;
     this.timeoutMs = options.timeoutMs ?? 15_000;
@@ -123,7 +95,7 @@ export class TypeApi {
 
   /** A Type API request: the new path first, the older one when a daemon from before the rename answers 404. */
   private fetchApi(url: string, init: RequestInit): Promise<Response> {
-    return fetchCurrentOrLegacy(fetch, url, init, this.names);
+    return fetch(url, init);
   }
 
   /** True when the server was started by a daemon and can call it. */
@@ -132,15 +104,15 @@ export class TypeApi {
   }
 
   /**
-   * Calls `open-artifacts.type.<name>`: `GET` with `query`, or `POST` with `body`.
-   * Throws an {@link OpenArtifactsError} (`no_daemon`, `daemon_failed`, or the daemon's
+   * Calls `open-handoff.type.<name>`: `GET` with `query`, or `POST` with `body`.
+   * Throws an {@link OpenHandoffError} (`no_daemon`, `daemon_failed`, or the daemon's
    * own code) on failure.
    */
   async call<T>(name: TypeApiRoute, init: { query?: Record<string, string | number>; body?: unknown; timeoutMs?: number } = {}): Promise<T> {
     if (!this.available) {
-      throw new OpenArtifactsError('no_daemon', 'This server was not started by an Open Artifacts daemon (no OPEN_ARTIFACTS_DAEMON_URL / OPEN_ARTIFACTS_TYPE_TOKEN).');
+      throw new OpenHandoffError('no_daemon', 'This server was not started by an Open Handoff daemon (no OPEN_HANDOFF_DAEMON_URL / OPEN_HANDOFF_TYPE_TOKEN).');
     }
-    const url = new URL(`${this.url}/api/open-artifacts.type.${name}`);
+    const url = new URL(`${this.url}/api/open-handoff.type.${name}`);
     for (const [key, value] of Object.entries(init.query ?? {})) url.searchParams.set(key, String(value));
     const post = init.body !== undefined;
     let response: Response;
@@ -152,13 +124,13 @@ export class TypeApi {
         signal: AbortSignal.timeout(init.timeoutMs ?? this.timeoutMs),
       });
     } catch (error) {
-      throw new OpenArtifactsError('daemon_failed', `The Open Artifacts daemon did not answer (${error instanceof Error ? error.message : String(error)}).`);
+      throw new OpenHandoffError('daemon_failed', `The Open Handoff daemon did not answer (${error instanceof Error ? error.message : String(error)}).`);
     }
     const out = (await response.json().catch(() => ({}))) as { code?: unknown; message?: unknown; fix?: unknown };
     if (!response.ok) {
-      throw new OpenArtifactsError(
+      throw new OpenHandoffError(
         typeof out.code === 'string' ? out.code : 'daemon_failed',
-        typeof out.message === 'string' ? out.message : `open-artifacts.type.${name}: HTTP ${response.status}`,
+        typeof out.message === 'string' ? out.message : `open-handoff.type.${name}: HTTP ${response.status}`,
         typeof out.fix === 'string' ? { fix: out.fix } : {},
       );
     }
@@ -228,29 +200,29 @@ export class TypeApi {
   }
 
   /**
-   * Starts one `sample` call (`open-artifacts.type.sample`): resolves with the answer's NDJSON body (one
+   * Starts one `sample` call (`open-handoff.type.sample`): resolves with the answer's NDJSON body (one
    * `SampleStreamEvent` per line, open until `done` or `error`) once the daemon answered 200. No timeout of its own:
-   * the daemon ends an over-long call; aborting `signal` cancels it. Throws an {@link OpenArtifactsError} when the call
+   * the daemon ends an over-long call; aborting `signal` cancels it. Throws an {@link OpenHandoffError} when the call
    * could not be started (`no_daemon`, `daemon_failed`, or the daemon's own code).
    */
   async sampleStream(body: TypeApiSampleRequest, signal: AbortSignal): Promise<AsyncIterable<Uint8Array>> {
-    if (!this.available) throw new OpenArtifactsError('no_daemon', 'This server was not started by an Open Artifacts daemon.');
+    if (!this.available) throw new OpenHandoffError('no_daemon', 'This server was not started by an Open Handoff daemon.');
     let response: Response;
     try {
-      response = await this.fetchApi(`${this.url}/api/open-artifacts.type.${TYPE_API_ROUTES.sample}`, {
+      response = await this.fetchApi(`${this.url}/api/open-handoff.type.${TYPE_API_ROUTES.sample}`, {
         method: 'POST',
         headers: { authorization: `Bearer ${this.token}`, 'content-type': 'application/json', accept: SAMPLE_STREAM_CONTENT_TYPE },
         body: JSON.stringify(body),
         signal,
       });
     } catch (error) {
-      throw new OpenArtifactsError('daemon_failed', `The Open Artifacts daemon did not answer (${error instanceof Error ? error.message : String(error)}).`);
+      throw new OpenHandoffError('daemon_failed', `The Open Handoff daemon did not answer (${error instanceof Error ? error.message : String(error)}).`);
     }
     if (!response.ok || !response.body) {
       const out = (await response.json().catch(() => ({}))) as { code?: unknown; message?: unknown };
-      throw new OpenArtifactsError(
+      throw new OpenHandoffError(
         typeof out.code === 'string' ? out.code : 'daemon_failed',
-        typeof out.message === 'string' ? out.message : `open-artifacts.type.${TYPE_API_ROUTES.sample}: HTTP ${response.status}`,
+        typeof out.message === 'string' ? out.message : `open-handoff.type.${TYPE_API_ROUTES.sample}: HTTP ${response.status}`,
       );
     }
     const reader = response.body.getReader();
@@ -279,27 +251,27 @@ export class TypeApi {
   }
 
   /**
-   * A page's or an editor's media call (`open-artifacts.type.media`): resolves with the answer's NDJSON body (one
+   * A page's or an editor's media call (`open-handoff.type.media`): resolves with the answer's NDJSON body (one
    * `MediaStreamEvent` per line, open until `done` or `error`). Aborting `signal` cancels the call. Throws an
-   * {@link OpenArtifactsError} when it could not be started (`no_daemon`, `daemon_failed`, `not_found` from a daemon
+   * {@link OpenHandoffError} when it could not be started (`no_daemon`, `daemon_failed`, `not_found` from a daemon
    * without the route).
    */
   async mediaStream(body: TypeApiMediaRequest, signal: AbortSignal): Promise<AsyncIterable<Uint8Array>> {
-    if (!this.available) throw new OpenArtifactsError('no_daemon', 'This server was not started by an Open Artifacts daemon.');
+    if (!this.available) throw new OpenHandoffError('no_daemon', 'This server was not started by an Open Handoff daemon.');
     let response: Response;
     try {
-      response = await this.fetchApi(`${this.url}/api/open-artifacts.type.${TYPE_API_ROUTES.media}`, {
+      response = await this.fetchApi(`${this.url}/api/open-handoff.type.${TYPE_API_ROUTES.media}`, {
         method: 'POST',
         headers: { authorization: `Bearer ${this.token}`, 'content-type': 'application/json', accept: SAMPLE_STREAM_CONTENT_TYPE },
         body: JSON.stringify(body),
         signal,
       });
     } catch (error) {
-      throw new OpenArtifactsError('daemon_failed', `The Open Artifacts daemon did not answer (${error instanceof Error ? error.message : String(error)}).`);
+      throw new OpenHandoffError('daemon_failed', `The Open Handoff daemon did not answer (${error instanceof Error ? error.message : String(error)}).`);
     }
     if (!response.ok || !response.body) {
       const out = (await response.json().catch(() => ({}))) as { code?: unknown; message?: unknown };
-      throw new OpenArtifactsError(typeof out.code === 'string' ? out.code : 'daemon_failed', typeof out.message === 'string' ? out.message : `open-artifacts.type.${TYPE_API_ROUTES.media}: HTTP ${response.status}`);
+      throw new OpenHandoffError(typeof out.code === 'string' ? out.code : 'daemon_failed', typeof out.message === 'string' ? out.message : `open-handoff.type.${TYPE_API_ROUTES.media}: HTTP ${response.status}`);
     }
     const reader = response.body.getReader();
     return (async function* chunks(): AsyncGenerator<Uint8Array> {
@@ -330,8 +302,8 @@ export class TypeApi {
    * `signal` says how long to wait, and gives up a picture the daemon has not started on.
    */
   async artifactPicture(request: TypeApiArtifactPictureRequest, signal: AbortSignal): Promise<Buffer> {
-    if (!this.available) throw new OpenArtifactsError('no_daemon', 'This server was not started by an Open Artifacts daemon.');
-    const name = `open-artifacts.type.${TYPE_API_ROUTES.artifactPicture}`;
+    if (!this.available) throw new OpenHandoffError('no_daemon', 'This server was not started by an Open Handoff daemon.');
+    const name = `open-handoff.type.${TYPE_API_ROUTES.artifactPicture}`;
     let response: Response;
     try {
       response = await this.fetchApi(`${this.url}/api/${name}`, {
@@ -342,11 +314,11 @@ export class TypeApi {
       });
       if (response.ok) return Buffer.from(await response.arrayBuffer());
     } catch (error) {
-      if (signal.aborted) throw new OpenArtifactsError('timeout', 'The picture was not taken in time.', { status: 504 });
-      throw new OpenArtifactsError('daemon_failed', `The Open Artifacts daemon did not answer (${error instanceof Error ? error.message : String(error)}).`);
+      if (signal.aborted) throw new OpenHandoffError('timeout', 'The picture was not taken in time.', { status: 504 });
+      throw new OpenHandoffError('daemon_failed', `The Open Handoff daemon did not answer (${error instanceof Error ? error.message : String(error)}).`);
     }
     const out = (await response.json().catch(() => ({}))) as { code?: unknown; message?: unknown };
-    throw new OpenArtifactsError(
+    throw new OpenHandoffError(
       typeof out.code === 'string' ? out.code : 'daemon_failed',
       typeof out.message === 'string' ? out.message : `${name}: HTTP ${response.status}`,
       { status: response.status },
@@ -359,15 +331,15 @@ export class TypeApi {
   }
 
   /**
-   * One tool call of this type's own editor on the daemon's connectors. Rejects with an {@link OpenArtifactsError}
+   * One tool call of this type's own editor on the daemon's connectors. Rejects with an {@link OpenHandoffError}
    * ({@link TypeApiMcpError}) whose `code` is the connector's (`server_not_connected`, `needs_reauth`,
    * `upstream_error`, ...). Aborting `signal` cancels it on the connector.
    */
   async mcpCall(body: TypeApiMcpCallRequest, signal?: AbortSignal): Promise<PageMcpToolResult> {
-    if (!this.available) throw new OpenArtifactsError('no_daemon', 'This server was not started by an Open Artifacts daemon.');
+    if (!this.available) throw new OpenHandoffError('no_daemon', 'This server was not started by an Open Handoff daemon.');
     let response: Response;
     try {
-      response = await this.fetchApi(`${this.url}/api/open-artifacts.type.${TYPE_API_ROUTES.mcpCall}`, {
+      response = await this.fetchApi(`${this.url}/api/open-handoff.type.${TYPE_API_ROUTES.mcpCall}`, {
         method: 'POST',
         headers: { authorization: `Bearer ${this.token}`, 'content-type': 'application/json' },
         body: JSON.stringify(body),
@@ -375,13 +347,13 @@ export class TypeApi {
       });
     } catch (error) {
       if (signal?.aborted) throw signal.reason;
-      throw new OpenArtifactsError('daemon_failed', `The Open Artifacts daemon did not answer (${error instanceof Error ? error.message : String(error)}).`);
+      throw new OpenHandoffError('daemon_failed', `The Open Handoff daemon did not answer (${error instanceof Error ? error.message : String(error)}).`);
     }
     const out = (await response.json().catch(() => ({}))) as Record<string, unknown>;
     if (!response.ok) {
       throw new TypeApiMcpError(
         typeof out.code === 'string' ? out.code : 'daemon_failed',
-        typeof out.message === 'string' ? out.message : `open-artifacts.type.${TYPE_API_ROUTES.mcpCall}: HTTP ${response.status}`,
+        typeof out.message === 'string' ? out.message : `open-handoff.type.${TYPE_API_ROUTES.mcpCall}: HTTP ${response.status}`,
         out.retryable === true,
         response.status,
       );
@@ -394,21 +366,21 @@ export class TypeApi {
    * Aborting `signal` cancels the call.
    */
   async mcpPageStream(body: TypeApiMcpPageCallRequest, signal: AbortSignal): Promise<AsyncIterable<Uint8Array>> {
-    if (!this.available) throw new OpenArtifactsError('no_daemon', 'This server was not started by an Open Artifacts daemon.');
+    if (!this.available) throw new OpenHandoffError('no_daemon', 'This server was not started by an Open Handoff daemon.');
     let response: Response;
     try {
-      response = await this.fetchApi(`${this.url}/api/open-artifacts.type.${TYPE_API_ROUTES.mcpPageCall}`, {
+      response = await this.fetchApi(`${this.url}/api/open-handoff.type.${TYPE_API_ROUTES.mcpPageCall}`, {
         method: 'POST',
         headers: { authorization: `Bearer ${this.token}`, 'content-type': 'application/json', accept: SAMPLE_STREAM_CONTENT_TYPE },
         body: JSON.stringify(body),
         signal,
       });
     } catch (error) {
-      throw new OpenArtifactsError('daemon_failed', `The Open Artifacts daemon did not answer (${error instanceof Error ? error.message : String(error)}).`);
+      throw new OpenHandoffError('daemon_failed', `The Open Handoff daemon did not answer (${error instanceof Error ? error.message : String(error)}).`);
     }
     if (!response.ok || !response.body) {
       const out = (await response.json().catch(() => ({}))) as { code?: unknown; message?: unknown };
-      throw new OpenArtifactsError(typeof out.code === 'string' ? out.code : 'daemon_failed', typeof out.message === 'string' ? out.message : `open-artifacts.type.${TYPE_API_ROUTES.mcpPageCall}: HTTP ${response.status}`);
+      throw new OpenHandoffError(typeof out.code === 'string' ? out.code : 'daemon_failed', typeof out.message === 'string' ? out.message : `open-handoff.type.${TYPE_API_ROUTES.mcpPageCall}: HTTP ${response.status}`);
     }
     const reader = response.body.getReader();
     return (async function* chunks(): AsyncGenerator<Uint8Array> {
@@ -461,7 +433,7 @@ export class TypeApi {
       while (!stopped) {
         controller = new AbortController();
         try {
-          const url = `${this.url}/api/open-artifacts.type.${TYPE_API_ROUTES.events}?ids=${encodeURIComponent(ids.join(','))}`;
+          const url = `${this.url}/api/open-handoff.type.${TYPE_API_ROUTES.events}?ids=${encodeURIComponent(ids.join(','))}`;
           const response = await this.fetchApi(url, { headers: { authorization: `Bearer ${this.token}` }, signal: controller.signal });
           if (!response.ok || !response.body) throw new Error(`HTTP ${response.status}`);
           for await (const { data } of readSse(response.body)) {

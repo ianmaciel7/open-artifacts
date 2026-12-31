@@ -15,7 +15,7 @@ import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
-import { HttpMcpClient } from '@openartifactsai/type-server';
+import { HttpMcpClient } from '@openhandoff/type-server';
 import { History } from '../../type-server/src/history.ts';
 import { parseConfig } from '../src/core/config.ts';
 import { parseMcpConfig } from '../src/core/mcp/config.ts';
@@ -43,14 +43,14 @@ describe('remote MCP on a Node host, end to end', () => {
   let client: HttpMcpClient;
 
   before(async () => {
-    dir = await mkdtemp(join(tmpdir(), 'open-artifacts-host-mcp-e2e-'));
+    dir = await mkdtemp(join(tmpdir(), 'open-handoff-host-mcp-e2e-'));
     const assets = join(dir, 'assets');
     for (const type of ['whiteboard']) {
       await mkdir(join(assets, 'editors', type), { recursive: true });
       await writeFile(join(assets, 'editors', type, 'index.html'), '<!doctype html><html><head></head><body></body></html>');
     }
     await mkdir(join(assets, 'shell'), { recursive: true });
-    await writeFile(join(assets, 'shell', 'index.html'), '<!doctype html><script>window.boot=/*__OPEN_ARTIFACTS_BOOT__*/null;</script>');
+    await writeFile(join(assets, 'shell', 'index.html'), '<!doctype html><script>window.boot=/*__OPEN_HANDOFF_BOOT__*/null;</script>');
     await writeFile(join(assets, 'support.js'), '/* runtime */');
     const uiDir = join(dir, 'ui');
     await mkdir(join(uiDir, 'shell'), { recursive: true });
@@ -109,7 +109,7 @@ describe('remote MCP on a Node host, end to end', () => {
     });
     assert.equal(token.status, 200);
     access = ((await token.json()) as { access_token: string }).access_token;
-    client = new HttpMcpClient('open-artifacts', { url: `${app}/mcp`, headers: { authorization: `Bearer ${access}` } });
+    client = new HttpMcpClient('open-handoff', { url: `${app}/mcp`, headers: { authorization: `Bearer ${access}` } });
   });
 
   it('lists the tools and the installed types', async () => {
@@ -122,10 +122,10 @@ describe('remote MCP on a Node host, end to end', () => {
   });
 
   it('creates a whiteboard, writes and reads its files, reads its comments, and hears a wake once', async () => {
-    const created = textOf(await client.callTool('Artifact', { action: 'publish', type_url: 'open-artifacts://type/whiteboard', title: 'Retro' }));
+    const created = textOf(await client.callTool('Artifact', { action: 'publish', type_url: 'open-handoff://type/whiteboard', title: 'Retro' }));
     assert.ok(!created.error, JSON.stringify(created));
     const url = String(created.url);
-    const id = url.replace('open-artifacts://artifact/', '');
+    const id = url.replace('open-handoff://artifact/', '');
     assert.match(String(created.instructions), /whiteboard/i);
     const row = await host.catalog.getArtifact(id);
     assert.equal(row?.ownerUser, ownerId);
@@ -165,10 +165,10 @@ describe('remote MCP on a Node host, end to end', () => {
   // With no page open, an MCP publish never became a version, the history had no MCP action, and read ignored `at`
   // and answered the files as they are now (#190).
   it('keeps each MCP publish as a version, lists the versions and reads a file as a version left it', async () => {
-    const created = textOf(await client.callTool('Artifact', { action: 'publish', type_url: 'open-artifacts://type/design', title: 'Approval' }));
+    const created = textOf(await client.callTool('Artifact', { action: 'publish', type_url: 'open-handoff://type/design', title: 'Approval' }));
     assert.ok(!created.error, JSON.stringify(created));
     const url = String(created.url);
-    const root = host.rooms.rootOf(url.replace('open-artifacts://artifact/', ''));
+    const root = host.rooms.rootOf(url.replace('open-handoff://artifact/', ''));
     const approved = '<!doctype html><p>The approved board</p>\n';
     const later = '<!doctype html><p>Edited after the approval</p>\n';
     const sha = (text: string): string => createHash('sha256').update(text).digest('hex');
@@ -231,7 +231,7 @@ describe('remote MCP on a Node host, end to end', () => {
         req.end();
       });
     const make = async (type: string): Promise<{ url: string; actions: string[] }> => {
-      const created = textOf(await client.callTool('Artifact', { action: 'publish', type_url: `open-artifacts://type/${type}`, title: 'Look at me' }));
+      const created = textOf(await client.callTool('Artifact', { action: 'publish', type_url: `open-handoff://type/${type}`, title: 'Look at me' }));
       assert.ok(!created.error, JSON.stringify(created));
       const read = textOf(await client.callTool('Artifact', { action: 'read', url: String(created.url) }));
       return { url: String(created.url), actions: (read.actions as Array<{ name: string }>).map((a) => a.name) };
@@ -270,9 +270,9 @@ describe('remote MCP on a Node host, end to end', () => {
 
   // A snapshot showed the page as it is now: edits made after an approval showed in the pictures of it (#191).
   it('serves a snapshot address of a version as that version left the files, and the live page as it is', async () => {
-    const created = textOf(await client.callTool('Artifact', { action: 'publish', type_url: 'open-artifacts://type/design', title: 'Approved boards' }));
+    const created = textOf(await client.callTool('Artifact', { action: 'publish', type_url: 'open-handoff://type/design', title: 'Approved boards' }));
     const url = String(created.url);
-    const root = host.rooms.rootOf(url.replace('open-artifacts://artifact/', ''));
+    const root = host.rooms.rootOf(url.replace('open-handoff://artifact/', ''));
     const approved = '<!doctype html><p>Approved</p>\n';
     const later = '<!doctype html><p>Changed after the approval</p>\n';
     const sha = (text: string): string => createHash('sha256').update(text).digest('hex');
@@ -314,7 +314,7 @@ describe('remote MCP on a Node host, end to end', () => {
   });
 
   it('says a doc keeps its versions its own way', async () => {
-    const created = textOf(await client.callTool('Artifact', { action: 'publish', type_url: 'open-artifacts://type/docs', title: 'Notes' }));
+    const created = textOf(await client.callTool('Artifact', { action: 'publish', type_url: 'open-handoff://type/docs', title: 'Notes' }));
     const url = String(created.url);
     const listed = textOf(await client.callTool('Artifact', { action: 'history', url }));
     assert.equal((listed.error as { code: string }).code, 'unsupported');

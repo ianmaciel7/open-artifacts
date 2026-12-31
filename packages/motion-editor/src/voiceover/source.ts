@@ -4,7 +4,7 @@
  * stay meanwhile, marked not fresh, so the lane does not blink while a changed film reloads.
  */
 
-import { voiceoverLines, type FilmSoundInput } from '@openartifactsai/motion-audio';
+import { voiceoverLines, type FilmSoundInput } from '@openhandoff/motion-audio';
 import { useFilm } from '../stores/film.ts';
 import { timingLines } from '../recut/voice-fit.ts';
 import { hasNarrationCode } from './narration-code.ts';

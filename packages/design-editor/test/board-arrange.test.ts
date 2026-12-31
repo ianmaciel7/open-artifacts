@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { emptyCanvas, type BoardEntry, type Canvas, type CanvasNote } from '@openartifactsai/design-core';
+import { emptyCanvas, type BoardEntry, type Canvas, type CanvasNote } from '@openhandoff/design-core';
 import { applyArrangement, canTidy, moveToPage, pageMoveShift, pagesOfMove, tidyBoards } from '../src/lib/board-arrange.ts';
 import { noteBounds } from '../src/lib/notes.ts';
 

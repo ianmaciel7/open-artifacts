@@ -3,9 +3,9 @@
  * selected, why the menu row is off, and the wait for the next system paste.
  */
 
-import { attributeValue, elementChildren, parseTemplate } from '@openartifactsai/dc';
+import { attributeValue, elementChildren, parseTemplate } from '@openhandoff/dc';
 import { imageKey } from './clipboard-images.ts';
-import type { CanvasNote } from '@openartifactsai/design-core';
+import type { CanvasNote } from '@openhandoff/design-core';
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import type { ClipboardPayload } from './clipboard-data.ts';
 import { LOCKED_REASON } from './locks.ts';

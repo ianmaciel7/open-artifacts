@@ -1,7 +1,7 @@
 /** Check the destination on each attempt, including after a change of permissions. */
 import { uiFormat, uiText } from '../i18n/locale.ts';
-import { isUploadId } from '@openartifactsai/design-system-core';
-import { validByteLimit, type AssetsCapability, type AssetRecord } from '@openartifactsai/runtime';
+import { isUploadId } from '@openhandoff/design-system-core';
+import { validByteLimit, type AssetsCapability, type AssetRecord } from '@openhandoff/runtime';
 
 type ResolveStore = () => Promise<AssetsCapability | null>;
 type Pause = (delay: number) => Promise<void>;

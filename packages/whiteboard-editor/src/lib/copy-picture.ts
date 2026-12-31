@@ -6,7 +6,7 @@
  * picture follows a moment later (see `services/copy-picture.ts`).
  */
 
-import { escapeClipboardHtml, isSvgBase64DataUrl, isUploadedBlobSource, ridesHost, type BoardElement, type ElementId, type ImageElement } from '@openartifactsai/whiteboard-core';
+import { escapeClipboardHtml, isSvgBase64DataUrl, isUploadedBlobSource, ridesHost, type BoardElement, type ElementId, type ImageElement } from '@openhandoff/whiteboard-core';
 
 /** What the picture shows. */
 export type CopiedPicture =

@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState, type ReactElement } from 'react';
-import type { SceneBuild } from '@openartifactsai/motion-core';
-import { announce } from '@openartifactsai/editor-kit';
+import type { SceneBuild } from '@openhandoff/motion-core';
+import { announce } from '@openhandoff/editor-kit';
 import { useFilm } from '../stores/film.ts';
 import { uiText } from '../i18n/labels.ts';
-import { Button } from '@openartifactsai/ui';
+import { Button } from '@openhandoff/ui';
 import { askContinue, askFinalize } from '../agent/requests.ts';
 import { useWorking } from '../stores/working.ts';
 import { useSceneSummary } from './scene-summary.ts';

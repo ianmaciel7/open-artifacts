@@ -64,7 +64,7 @@ const Page = component('main:');
 const Entry = component('sidebar.panellist:');
 const DetailAction = component('plugins.detail.actions:');
 const DetailBadge = component('plugins.detail.badge:');
-const subject = { kind: 'bundle', pkg: { name: 'dsh-open-artifacts' } };
+const subject = { kind: 'bundle', pkg: { name: 'dsh-open-handoff' } };
 
 flushSync(() => createRoot(document.getElementById('main')).render(createElement(Page, {})));
 flushSync(() =>
@@ -72,7 +72,7 @@ flushSync(() =>
     createElement(
       'div',
       { className: 'look-outside' },
-      createElement('button', { type: 'button', className: 'look-row' }, createElement(Entry, { size: 16 }), createElement('span', null, 'Open Artifacts')),
+      createElement('button', { type: 'button', className: 'look-row' }, createElement(Entry, { size: 16 }), createElement('span', null, 'Open Handoff')),
       createElement('button', { type: 'button', className: 'look-rail' }, createElement(Entry, { size: 18 })),
       createElement('div', { className: 'look-detail' }, createElement(DetailBadge, { subject }), createElement(DetailAction, { subject })),
     ),

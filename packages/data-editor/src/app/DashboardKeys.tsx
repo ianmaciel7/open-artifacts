@@ -1,9 +1,9 @@
 import { uiText } from '../i18n/locale.ts';
 import { useEffect, useEffectEvent, useRef, useState, type ReactElement } from 'react';
 import { flushSync } from 'react-dom';
-import { isApplePlatform } from '@openartifactsai/editor-kit';
-import { ALT, MOD, SHIFT, ShortcutsSheet, type SheetGroup, type SheetRow } from '@openartifactsai/editor-kit/react';
-import { isComposingKey, shortcutLetter } from '@openartifactsai/ui/keys';
+import { isApplePlatform } from '@openhandoff/editor-kit';
+import { ALT, MOD, SHIFT, ShortcutsSheet, type SheetGroup, type SheetRow } from '@openhandoff/editor-kit/react';
+import { isComposingKey, shortcutLetter } from '@openhandoff/ui/keys';
 import { redoPageEdit, undoPageEdit } from '../drafts/edit-flow.ts';
 import { hasOpenOverlay } from '../edit/marks.tsx';
 import { pageComments, useComments } from './comments.ts';

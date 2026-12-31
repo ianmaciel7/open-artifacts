@@ -6,7 +6,7 @@
 import { createHash } from 'node:crypto';
 import { closeSync, lstatSync, openSync, readFileSync, readSync, realpathSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
-import { PAGE_THUMBNAIL_MAX_BYTES, pageThumbnailFile, thumbnailLinksInHtml, type PageThumbnailLinks } from '@openartifactsai/protocol';
+import { PAGE_THUMBNAIL_MAX_BYTES, pageThumbnailFile, thumbnailLinksInHtml, type PageThumbnailLinks } from '@openhandoff/protocol';
 import type { PagePicture } from '../core/thumbnails.ts';
 
 /** How much of `index.html` is read: the links are in its first 8 KB of text. */

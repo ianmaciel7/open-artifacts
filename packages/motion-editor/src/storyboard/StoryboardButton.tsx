@@ -1,7 +1,7 @@
 import { createElement, useContext, type ReactElement } from 'react';
 import { LayoutGrid } from 'lucide-react';
-import { MenuCheckboxItem } from '@openartifactsai/ui';
-import { ToolButton } from '@openartifactsai/editor-kit/react';
+import { MenuCheckboxItem } from '@openhandoff/ui';
+import { ToolButton } from '@openhandoff/editor-kit/react';
 import { useFilm } from '../stores/film.ts';
 import { MORE_GROUP, registerMoreItem } from '../transport/more.ts';
 import { barButtonShown } from '../transport/MorePlaybackRows.tsx';

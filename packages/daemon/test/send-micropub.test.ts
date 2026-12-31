@@ -11,7 +11,7 @@ import { tempDir } from './helpers.ts';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { after, test } from 'node:test';
-import type { SendCheckStep, SendErrorCode } from '@openartifactsai/protocol';
+import type { SendCheckStep, SendErrorCode } from '@openhandoff/protocol';
 import type { SendExamination, SendJob } from '../src/send/provider.ts';
 import { micropub, micropubWith } from '../src/send/providers/micropub.ts';
 import { siteConfigOf, siteDescription } from '../src/send/providers/micropub-site.ts';
@@ -447,7 +447,7 @@ test('what a site says of itself decides what the form asks; its wrong parts are
   assert.equal(describe({ 'post-types': [{ type: 'article', properties: ['name', 'post-status'] }] }).drafts, 'yes');
 
   const own = describe({
-    'open-artifacts': { v: 1, label: ' My\nblog ', body: 'html', videos: false, titleMax: 60, properties: ['summary', 'photo', 'mp-slug'], update: 'none', fields: [{ name: 'series', label: 'Series', type: 'text', required: true, newOnly: true }], pictures: { types: ['image/webp', 'image/png'], maxWidth: 1200 } },
+    'open-handoff': { v: 1, label: ' My\nblog ', body: 'html', videos: false, titleMax: 60, properties: ['summary', 'photo', 'mp-slug'], update: 'none', fields: [{ name: 'series', label: 'Series', type: 'text', required: true, newOnly: true }], pictures: { types: ['image/webp', 'image/png'], maxWidth: 1200 } },
   });
   assert.deepEqual([own.label, own.drafts, own.titleMax, own.update, own.wrong], ['My blog', 'no', 60, 'none', []]);
   // The switch stays: on, it is the person's word that the post is public.
@@ -459,7 +459,7 @@ test('what a site says of itself decides what the form asks; its wrong parts are
 
   const wrong = describe({
     'media-endpoint': 'http://files.example.com/media',
-    'open-artifacts': {
+    'open-handoff': {
       v: 1, label: 7, body: 'xml', pictures: { types: [] }, titleMax: 'many', properties: 'all', update: 1, idempotency: 'yes',
       fields: [{ name: 'content', label: 'Content', type: 'text' }, { name: 'mp-syndicate-to', label: 'To', type: 'text' }, { name: 'publish', label: 'Now', type: 'switch' }, { name: 'Tags', label: 'Tags', type: 'text' }, { name: 'mood', label: 'Mood', type: 'text' }, { name: 'mood', label: 'Mood', type: 'text' }, { name: 'x' }, 'no'],
     },
@@ -468,9 +468,9 @@ test('what a site says of itself decides what the form asks; its wrong parts are
   assert.deepEqual(names(wrong).filter((name) => !names(silent).includes(name)), ['Tags', 'mood', 'x']);
   assert.equal(wrong.wrong.length, 12, wrong.wrong.join('\n'));
   assert.match(wrong.wrong.join('\n'), /^media-endpoint: it has to be https/m);
-  assert.match(wrong.wrong.join('\n'), /^open-artifacts\.fields\[0\]\.name: content is a property that has a meaning already\.$/m);
+  assert.match(wrong.wrong.join('\n'), /^open-handoff\.fields\[0\]\.name: content is a property that has a meaning already\.$/m);
   // Of another version nothing is known.
-  assert.deepEqual(names(describe({ 'open-artifacts': { v: 2, properties: [] } })), names(silent));
+  assert.deepEqual(names(describe({ 'open-handoff': { v: 2, properties: [] } })), names(silent));
 
   const blogs = (list: unknown): unknown => describe({ destination: list }).fields!.find((field) => field.name === 'destination');
   assert.equal(blogs([{ uid: 'https://one.example.com/', name: 'One' }]), undefined);
@@ -514,7 +514,7 @@ test('a check tries everything a send uses, and leaves one draft that says what 
   assert.equal(fake.posts.size, 1);
   const [post] = fake.posts.values();
   assert.equal(url, fake.addressOf(post!));
-  assert.match(post!.properties.name![0], /^Open Artifacts test post, changed once/);
+  assert.match(post!.properties.name![0], /^Open Handoff test post, changed once/);
   assert.equal(post!.draft, true);
   // A wrong token only ever tries to change a post that is not there.
   const others = fake.requests.filter((request) => request.headers.authorization !== `Bearer ${fake.token}`);
@@ -568,7 +568,7 @@ test('a check finds what a site gets wrong', async () => {
   closing.push(() => careless.close());
   const origin = `http://127.0.0.1:${(careless.address() as { port: number }).port}`;
   fake.state.location = true;
-  fake.state.config = { 'media-endpoint': `${origin}/media`, 'open-artifacts': { v: 1, properties: ['post-status'] } };
+  fake.state.config = { 'media-endpoint': `${origin}/media`, 'open-handoff': { v: 1, properties: ['post-status'] } };
   const { steps } = await checked(rigOf(quick, { ...settings, endpoint: `${origin}/micropub` }, secrets));
   const detail = (id: string): string => steps.find((step) => step.id === id && step.state === 'fail')?.detail ?? '';
   assert.match(detail('token'), /HTTP 400 to a wrong token/);

@@ -28,8 +28,8 @@ import { createReadStream } from 'node:fs';
 import { lstat, mkdir, readdir, readFile, rename, rm, stat, utimes, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { ARTIFACT_ID, isRefusal, keptHashHolds, steadily, type KeptFileHash } from '@openartifactsai/protocol';
-import { readAtOnce, readWhole } from '@openartifactsai/protocol/workspace-files';
+import { ARTIFACT_ID, isRefusal, keptHashHolds, steadily, type KeptFileHash } from '@openhandoff/protocol';
+import { readAtOnce, readWhole } from '@openhandoff/protocol/workspace-files';
 import { httpError } from '../core/http.ts';
 import type { SiteLease } from './lease.ts';
 import { eachOf, type ObjectStore } from './object-store.ts';
@@ -147,7 +147,7 @@ export function localFolders(dataDir: string): ArtifactFolders {
 
 /** An artifact as the store's index has it. */
 interface FolderIndex {
-  openArtifacts: 'folder';
+  openHandoff: 'folder';
   v: 1;
   id: string;
   /** Names this save: how a host knows its own index again. */
@@ -381,7 +381,7 @@ export function keptFolders(options: KeptFoldersOptions): KeptFolders {
     const got = await store.get(indexKey(id));
     if (!got) return null;
     const index = JSON.parse(Buffer.from(got.bytes).toString('utf8')) as FolderIndex;
-    if (index.openArtifacts !== 'folder' || index.v !== 1 || index.id !== id) throw new Error(`${store.place}/${indexKey(id)} is not an artifact's index this version reads.`);
+    if (index.openHandoff !== 'folder' || index.v !== 1 || index.id !== id) throw new Error(`${store.place}/${indexKey(id)} is not an artifact's index this version reads.`);
     // It names files to write here: nothing but plain paths inside the folder.
     for (const [path, file] of Object.entries(index.files)) if (!plainPath(path) || !SHA256.test(file.sha256)) throw new Error(`${store.place}/${indexKey(id)} names a file that cannot be: ${JSON.stringify(path)}.`);
     for (const dir of index.dirs) if (!plainPath(dir)) throw new Error(`${store.place}/${indexKey(id)} names a folder that cannot be: ${JSON.stringify(dir)}.`);
@@ -564,7 +564,7 @@ export function keptFolders(options: KeptFoldersOptions): KeptFolders {
 
     const next = randomBytes(12).toString('hex');
     const index: FolderIndex = {
-      openArtifacts: 'folder',
+      openHandoff: 'folder',
       v: 1,
       id,
       save: next,

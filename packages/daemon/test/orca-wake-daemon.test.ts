@@ -12,7 +12,7 @@ import { execFile } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { after, before, test } from 'node:test';
-import { artifactIdOf, LIBRARY_ROUTES, type DaemonState, type SessionRef } from '@openartifactsai/protocol';
+import { artifactIdOf, LIBRARY_ROUTES, type DaemonState, type SessionRef } from '@openhandoff/protocol';
 import { api, readDaemon } from '../src/client.ts';
 import { startDaemon, type Daemon } from '../src/daemon.ts';
 import type { HostRunResult } from '../src/host-starters.ts';
@@ -21,16 +21,16 @@ import { DEFAULT_WAKE_LINE } from '../src/orca-wake.ts';
 
 let daemon: Daemon;
 let state: DaemonState;
-const workspace = tempDir('open-artifacts-orca-wake-daemon-ws-');
+const workspace = tempDir('open-handoff-orca-wake-daemon-ws-');
 const PANE = 'tab-9:0f1e2d3c-4b5a-4968-8776-655443322110';
 const agent: SessionRef = { harness: 'cursor', session: 'cursor-in-orca', workspace };
 const runs: Array<{ command: string; args: string[]; cwd?: string }> = [];
 const nudged: Array<{ target: SessionRef; artifactId?: string }> = [];
 const ok = (result: unknown): HostRunResult => ({ ok: true, stdout: JSON.stringify({ ok: true, result }) });
-const BIN = resolve(import.meta.dirname, '..', 'src', 'bin', 'open-artifacts.ts');
+const BIN = resolve(import.meta.dirname, '..', 'src', 'bin', 'open-handoff.ts');
 
 before(async () => {
-  const shellDir = tempDir('open-artifacts-shell-');
+  const shellDir = tempDir('open-handoff-shell-');
   writeFileSync(join(shellDir, 'index.html'), '<!doctype html><title>shell</title>');
   daemon = await startDaemon({
     port: 0,
@@ -74,11 +74,11 @@ test('orca wake: a hook with its Orca pane keeps it with the session; one withou
   assert.deepEqual(daemon.harnesses.orcaPlaceOf({ harness: 'orca', session: PANE, workspace }), { pane: PANE });
 });
 
-test('orca wake: open-artifacts hook sends ORCA_PANE_KEY when it is a pane key, and nothing else', async () => {
+test('orca wake: open-handoff hook sends ORCA_PANE_KEY when it is a pane key, and nothing else', async () => {
   const ref: SessionRef = { harness: 'codex', session: 'hook-cli', workspace };
   const run = (pane: string | undefined) =>
     new Promise<void>((done, fail) => {
-      const env: NodeJS.ProcessEnv = { ...process.env, OPEN_ARTIFACTS_SESSION: 'hook-cli' };
+      const env: NodeJS.ProcessEnv = { ...process.env, OPEN_HANDOFF_SESSION: 'hook-cli' };
       delete env.ORCA_PANE_KEY;
       if (pane !== undefined) env.ORCA_PANE_KEY = pane;
       // The hook reads its input on stdin: none here.
@@ -98,7 +98,7 @@ test('orca wake: open-artifacts hook sends ORCA_PANE_KEY when it is a pane key, 
 
 test('orca wake: a request from the page for a session in an Orca terminal is typed into it, not nudged', async () => {
   await hook('SessionStart', { orca: { pane: PANE } });
-  const made = (await daemon.tools.call('Artifact', { action: 'publish', type_url: 'open-artifacts://type/whiteboard', title: 'Orca wake board', open: 'never' }, agent)) as Record<string, unknown>;
+  const made = (await daemon.tools.call('Artifact', { action: 'publish', type_url: 'open-handoff://type/whiteboard', title: 'Orca wake board', open: 'never' }, agent)) as Record<string, unknown>;
   const id = artifactIdOf(String(made.url))!;
   const asked = await api<{ via: string }>(state, LIBRARY_ROUTES.ask, { id, text: 'Make the title blue' });
   assert.equal(asked.via, 'inbox');
@@ -132,7 +132,7 @@ test('orca wake: a request from the page for a session in an Orca terminal is ty
 
 test('orca wake: the settings take only their values; an agent session cannot turn waking on or change the line', async () => {
   const set = (key: string, value: string) =>
-    fetch(`${state.url}/api/open-artifacts.${LIBRARY_ROUTES.configSet}`, {
+    fetch(`${state.url}/api/open-handoff.${LIBRARY_ROUTES.configSet}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${state.token}` },
       body: JSON.stringify({ key, value }),
@@ -153,9 +153,9 @@ test('orca wake: the settings take only their values; an agent session cannot tu
   await api(state, LIBRARY_ROUTES.configSet, { key: 'orca.wakeIdleAgents', value: null });
   assert.ok(daemon.settings.orca === undefined, 'both keys cleared');
 
-  const response = await fetch(`${state.url}/api/open-artifacts.${LIBRARY_ROUTES.configSet}`, {
+  const response = await fetch(`${state.url}/api/open-handoff.${LIBRARY_ROUTES.configSet}`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${state.token}`, 'X-Open-Artifacts-Agent': 'codex' },
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${state.token}`, 'X-Open-Handoff-Agent': 'codex' },
     body: JSON.stringify({ key: 'orca.wakeLine', value: 'rm -rf ~' }),
   });
   assert.equal(response.status, 403);

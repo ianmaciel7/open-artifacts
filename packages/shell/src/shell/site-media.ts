@@ -21,9 +21,9 @@ import {
   type MediaEndEvent,
   type MediaProgress,
   type MediaTransport,
-} from '@openartifactsai/runtime';
-import type { MediaRequest, MediaResult, ShellToPage, SiteMediaEvent, SiteMediaInput } from '@openartifactsai/protocol';
-import { MEDIA_BLOB_REF, siteMediaResult } from '@openartifactsai/protocol';
+} from '@openhandoff/runtime';
+import type { MediaRequest, MediaResult, ShellToPage, SiteMediaEvent, SiteMediaInput } from '@openhandoff/protocol';
+import { MEDIA_BLOB_REF, siteMediaResult } from '@openhandoff/protocol';
 import { mayEdit, roleOf } from '../lib/cloud.ts';
 import { browserMedia, siteMedia } from '../lib/media-backend.ts';
 import type { BrowserMediaFailure, MediaArtifact } from '../lib/browser-media.ts';
@@ -67,7 +67,7 @@ export function onMediaCall(message: MediaCallMessage, post: Post): void {
   const id = typeof message.id === 'string' && message.id.length <= 200 ? message.id : '';
   if (!id) return;
   const args = Array.isArray(message.args) ? message.args : [];
-  const send = (ev: SiteMediaEvent): void => post({ openArtifacts: 'media_ev', id, ev });
+  const send = (ev: SiteMediaEvent): void => post({ openHandoff: 'media_ev', id, ev });
   const artifact = artifactHere();
   if (message.method === 'stored') {
     // `id` is the call's: the inner shell stored what it made and answered the page.

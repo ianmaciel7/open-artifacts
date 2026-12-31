@@ -3,9 +3,9 @@
  * keyboard back), and the other keys, wheel turns and drags the board said it takes.
  */
 
-import { cardTakesOf, TAKES_NOTHING } from '@openartifactsai/protocol/card-input';
-import { unusedGestures } from '@openartifactsai/runtime/unused-gestures';
-import { watchUnusedKeys } from '@openartifactsai/runtime/unused-keys';
+import { cardTakesOf, TAKES_NOTHING } from '@openhandoff/protocol/card-input';
+import { unusedGestures } from '@openhandoff/runtime/unused-gestures';
+import { watchUnusedKeys } from '@openhandoff/runtime/unused-keys';
 import { fromShell, post } from './frame.ts';
 
 /** `leave` tells the board to take the keyboard. */

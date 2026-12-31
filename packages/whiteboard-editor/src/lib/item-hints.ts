@@ -8,7 +8,7 @@
  */
 
 import { uiFormat, uiText } from '../i18n/locale.ts';
-import { isApplePlatform } from '@openartifactsai/editor-kit';
+import { isApplePlatform } from '@openhandoff/editor-kit';
 import type { EmbedShown } from '../elements/embed.ts';
 import type { ToolName } from './tools.ts';
 

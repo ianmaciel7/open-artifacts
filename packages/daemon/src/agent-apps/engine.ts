@@ -11,7 +11,7 @@
 
 import { mkdirSync, rmdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { compareVersions } from '@openartifactsai/harness-kit';
+import { compareVersions } from '@openhandoff/harness-kit';
 import { agentText, type AgentAction, type AgentAppStatus, type AgentCode, type AgentGuide, type AgentMessage, type AgentPluginState, type AgentsActionResult, type AgentsBatchResult, type AgentsReport, type AgentStep } from './contract.ts';
 import { isFolder, type AgentsContext, type ExecResult } from './context.ts';
 import { folderInUse } from './daemon-use.ts';
@@ -34,7 +34,7 @@ const STEP_TIMEOUT_MS = 180_000;
 const TAIL_CHARS = 2000;
 
 /** The actions that put the plugin carried here in place. */
-const INSTALLING: readonly AgentAction[] = ['install', 'update', 'repair', 'migrate'];
+const INSTALLING: readonly AgentAction[] = ['install', 'update', 'repair'];
 /** The actions that need the plugin files this runtime carries (`vendor/agent-plugins/`). */
 const NEEDS_PAYLOAD: readonly AgentAction[] = [...INSTALLING, 'prepare'];
 
@@ -63,19 +63,16 @@ function tailOf(run: ExecResult, hide: (text: string) => string = (text) => text
 }
 
 /** The plugin's state from what was found. */
-function stateOf(ctx: AgentsContext, current: FoundPlugin | null, legacy: FoundPlugin | null): AgentPluginState {
+function stateOf(ctx: AgentsContext, current: FoundPlugin | null): AgentPluginState {
   if (current && !current.foreign) {
     if (current.dev) return 'dev';
     if (current.problem || !current.version) return 'broken';
     const order = compareVersions(current.version, ctx.version);
     return order === 0 ? 'current' : order < 0 ? 'outdated' : 'newer';
   }
-  if (legacy && !legacy.leftover) return legacy.dev ? 'dev' : 'legacy';
   return 'absent';
 }
 
-/** Whether there is something under the old name to remove (an install, a registration, a dangling entry). */
-const hasLegacy = (legacy: FoundPlugin | null): boolean => !!legacy && !legacy.dev && !legacy.foreign;
 
 /** Whether a `cli` app's steps can do `action` (Doubao's command line cannot remove a plugin, so it is not offered). */
 function canDo(driver: AgentDriver, action: AgentAction): boolean {
@@ -86,27 +83,23 @@ function canDo(driver: AgentDriver, action: AgentAction): boolean {
       return !!steps.uninstall;
     case 'repair':
       return !!steps.repair || !!steps.uninstall;
-    case 'remove-legacy':
-      return !!steps.removeLegacy;
     default:
       return true;
   }
 }
 
 /** The actions offered for a state (before what the app and this runtime allow). */
-function actionsFor(state: AgentPluginState, legacy: FoundPlugin | null): AgentAction[] {
+function actionsFor(state: AgentPluginState): AgentAction[] {
   const actions: AgentAction[] = (
     {
       absent: ['install'],
       current: ['uninstall', 'repair'],
       outdated: ['update', 'uninstall', 'repair'],
       newer: ['uninstall'],
-      legacy: ['migrate', 'remove-legacy'],
       broken: ['repair', 'uninstall'],
       dev: [],
     } satisfies Record<AgentPluginState, AgentAction[]>
   )[state];
-  if (state !== 'legacy' && state !== 'dev' && hasLegacy(legacy)) actions.push('remove-legacy');
   return actions;
 }
 
@@ -134,9 +127,9 @@ async function locate(ctx: AgentsContext, driver: AgentDriver): Promise<{ app: A
 function foldersOf(ctx: AgentsContext, driver: AgentDriver, detection: Detection): string[] {
   if (driver.method === 'guide') return driver.prepare && driver.wrapper ? [join(managedRoot(ctx), driver.wrapper)] : [];
   const folders = [...detection.folders];
-  for (const found of [detection.current, detection.legacy]) if (found?.path && !found.dev) folders.push(found.path);
+  for (const found of [detection.current]) if (found?.path && !found.dev) folders.push(found.path);
   if (driver.wrapper) folders.push(join(managedRoot(ctx), driver.wrapper));
-  if (driver.copy) folders.push(driver.copy.target(ctx), driver.copy.legacyTarget(ctx));
+  if (driver.copy) folders.push(driver.copy.target(ctx));
   return [...new Set(folders)];
 }
 
@@ -158,9 +151,9 @@ export async function inspect(ctx: AgentsContext, driver: AgentDriver, options: 
   const title = titleOf(ctx, driver, options.profiles ?? null);
   const { app, cli, cliArgs } = await locate(ctx, driver);
   const detection = driver.detect(ctx);
-  const { current, legacy } = detection;
-  const state = stateOf(ctx, current, legacy);
-  const shown = current && !current.foreign ? current : state === 'legacy' || state === 'dev' ? legacy : null;
+  const { current } = detection;
+  const state = stateOf(ctx, current);
+  const shown = current && !current.foreign ? current : null;
   const notes: AgentMessage[] = [];
 
   if (current?.foreign) notes.push({ code: 'foreign-folder', args: { path: current.foreign.path, name: current.foreign.name } });
@@ -173,11 +166,6 @@ export async function inspect(ctx: AgentsContext, driver: AgentDriver, options: 
     notes.push({ code: 'replaces-other-source', args: { path: current.path ?? '', source: current.source } });
   } else if (detection.conflict && driver.method !== 'guide') {
     notes.push({ code: 'replaces-other-source', args: { path: detection.conflict.path, source: detection.conflict.source } });
-  }
-  if (legacy && !legacy.dev) {
-    if (legacy.leftover) notes.push({ code: 'legacy-leftover', args: { what: legacy.leftover.what, path: legacy.leftover.path } });
-    else if (legacy.dangling) notes.push({ code: 'legacy-dangling' });
-    else if (current && !current.foreign) notes.push({ code: 'legacy-also-installed', args: { version: legacy.version ?? '?' } });
   }
   // What cannot be read from an app's files is only worth saying for an app that is here.
   notes.push(...detection.notes.filter((note) => note.code !== 'detection-unknown' || app.found));
@@ -215,7 +203,7 @@ export async function inspect(ctx: AgentsContext, driver: AgentDriver, options: 
   } else if (current?.foreign) {
     actions = [];
   } else {
-    actions = actionsFor(state, legacy).filter((action) => canDo(driver, action));
+    actions = actionsFor(state).filter((action) => canDo(driver, action));
     if (driver.installUpdates && state === 'broken' && !actions.includes('install')) actions.unshift('install');
     if (payload) {
       actions = actions.filter((action) => !NEEDS_PAYLOAD.includes(action));
@@ -240,7 +228,6 @@ export async function inspect(ctx: AgentsContext, driver: AgentDriver, options: 
       version: shown?.version ?? null,
       path: shown?.path ?? null,
       source: shown?.source ?? null,
-      legacy: legacy && !legacy.leftover && shown !== legacy ? { version: legacy.version, path: legacy.path } : null,
     },
     actions,
     notes,
@@ -296,16 +283,16 @@ function refusal(inspection: Inspection, action: AgentAction): AgentsError {
   const current = detection.current;
   const incomplete = status.notes.find((note) => note.code === 'runtime-incomplete');
   if (action === 'prepare' && !incomplete && inspection.prepared && status.app.found) {
-    return new AgentsError('not_available', { action, title: status.title, state: `the folder is ${inspection.prepared.state}` }, 'It is there at the version this Open Artifacts carries.');
+    return new AgentsError('not_available', { action, title: status.title, state: `the folder is ${inspection.prepared.state}` }, 'It is there at the version this Open Handoff carries.');
   }
   if (inspection.issue) return new AgentsError('not_available', { action, title: status.title, state: status.plugin.state }, agentText(inspection.issue));
   if (current?.foreign) return new AgentsError('foreign_folder', { path: current.foreign.path }, 'Move that folder away first, then run it again.');
   if (status.plugin.state === 'dev' && status.plugin.path) return new AgentsError('dev_install', { path: status.plugin.path }, 'Update it where it points (rebuild the checkout), or remove the link yourself.');
   if (driver.method === 'cli' && !inspection.cli && status.app.found) {
     if (driver.tool) return new AgentsError('cli_not_found', { program: driver.tool.name }, driver.tool.fix);
-    return new AgentsError('cli_not_found', { program: driver.program ?? driver.id }, `Install ${status.title}'s command line, or name it with OPEN_ARTIFACTS_${(driver.program ?? driver.id).toUpperCase()}_BIN.`);
+    return new AgentsError('cli_not_found', { program: driver.program ?? driver.id }, `Install ${status.title}'s command line, or name it with OPEN_HANDOFF_${(driver.program ?? driver.id).toUpperCase()}_BIN.`);
   }
-  if (incomplete && NEEDS_PAYLOAD.includes(action)) return new AgentsError('runtime_incomplete', { path: incomplete.args?.path ?? '' }, 'Rebuild the skill (node scripts/build-skill.mjs) or reinstall Open Artifacts.');
+  if (incomplete && NEEDS_PAYLOAD.includes(action)) return new AgentsError('runtime_incomplete', { path: incomplete.args?.path ?? '' }, 'Rebuild the skill (node scripts/build-skill.mjs) or reinstall Open Handoff.');
   const fix = status.actions.length ? `Offered now: ${status.actions.join(', ')}.` : 'Nothing can be done to it here now.';
   return new AgentsError('not_available', { action, title: status.title, state: status.plugin.state }, fix);
 }
@@ -325,12 +312,9 @@ function verified(action: AgentAction, after: Inspection): boolean {
     case 'install':
     case 'update':
     case 'repair':
-    case 'migrate':
       return state === 'current' && source === installSource(after.driver);
     case 'uninstall':
       return !after.detection.current && !after.detection.registrationUnknown;
-    case 'remove-legacy':
-      return !hasLegacy(after.detection.legacy);
     case 'prepare':
       return after.prepared?.state === 'current';
     default:
@@ -338,12 +322,6 @@ function verified(action: AgentAction, after: Inspection): boolean {
   }
 }
 
-/** What is left under the old name, as `legacy-left`. */
-function legacyLeft(after: Inspection): AgentMessage | null {
-  const legacy = after.detection.legacy;
-  if (!hasLegacy(legacy)) return null;
-  return { code: 'legacy-left', args: legacy!.leftover ? { what: legacy!.leftover.what, path: legacy!.leftover.path } : { what: `open-artifact ${legacy!.version ?? ''}`.trim(), path: legacy!.path ?? '' } };
-}
 
 /** Removes `root/file` and the folders it leaves empty (never `root`). */
 function removeFile(root: string, file: string): void {
@@ -370,11 +348,11 @@ export async function runAgentAction(ctx: AgentsContext, id: string, action: Age
 
   const elsewhere = INSTALLING.includes(action) ? otherSource(before) : null;
   if (elsewhere && !options.replace) {
-    return failed(before.status, steps, new AgentsError('needs_replace', { path: elsewhere }, `open-artifacts agents ${action} ${id} --replace`));
+    return failed(before.status, steps, new AgentsError('needs_replace', { path: elsewhere }, `open-handoff agents ${action} ${id} --replace`));
   }
   const inUse = await folderInUse(ctx, before.folders, true);
   if (inUse && !options.restartDaemon) {
-    return failed(before.status, steps, new AgentsError('daemon_in_use', { path: inUse }, `open-artifacts agents ${action} ${id} --restart-daemon`));
+    return failed(before.status, steps, new AgentsError('daemon_in_use', { path: inUse }, `open-handoff agents ${action} ${id} --restart-daemon`));
   }
 
   const swaps: FolderSwap[] = [];
@@ -410,7 +388,7 @@ export async function runAgentAction(ctx: AgentsContext, id: string, action: Age
     unrecord?.();
     // Report the state after rollback. A stopped daemon is checked again after it restarts below.
     if (!stopped && (error || swaps.length || unrecord)) after = await inspect(ctx, driver, { profiles });
-    if (!error) error = new AgentsError('verify_failed', {}, 'See the steps; run `open-artifacts agents list` to see the app as it is now.');
+    if (!error) error = new AgentsError('verify_failed', {}, 'See the steps; run `open-handoff agents list` to see the app as it is now.');
   } else {
     for (const swap of swaps) swap.commit();
     // The managed folder of an app whose plugin is gone goes too.
@@ -437,15 +415,11 @@ export async function runAgentAction(ctx: AgentsContext, id: string, action: Age
 
   const next: AgentMessage[] = [];
   if (ok && action === 'prepare' && after.prepared) {
-    next.push({ code: after.prepared.zip ? 'prepared-zip-follow-guide' : 'prepared-follow-guide', args: { path: after.prepared.path, command: `open-artifacts agents guide ${id}` } });
+    next.push({ code: after.prepared.zip ? 'prepared-zip-follow-guide' : 'prepared-follow-guide', args: { path: after.prepared.path, command: `open-handoff agents guide ${id}` } });
   } else if (ok) {
     const key: AgentAction = INSTALLING.includes(action) ? 'install' : action;
     for (const code of driver.next?.[key] ?? []) next.push({ code });
     for (const message of said) if (!next.some((n) => JSON.stringify(n) === JSON.stringify(message))) next.push(message);
-  }
-  if (action === 'migrate' || action === 'remove-legacy') {
-    const left = legacyLeft(after);
-    if (left) next.push(left);
   }
   if (stopped) next.push({ code: 'daemon-restarted' });
   return { ok, app: after.status, steps, next, ...(error ? { error: { code: error.agentCode, message: error.message } } : {}) };
@@ -586,18 +560,9 @@ async function runCli(
       if (!steps_.uninstall) throw unavailable();
       await steps_.uninstall(io);
       return steps_.install(io);
-    case 'migrate':
-      await ready();
-      if (steps_.migrate) return steps_.migrate(io);
-      // Best effort: what stays under the old name does not stop the new one.
-      await steps_.removeLegacy?.(io).catch(() => undefined);
-      return steps_.install(io);
     case 'uninstall':
       if (!steps_.uninstall) throw unavailable();
       return steps_.uninstall(io);
-    case 'remove-legacy':
-      if (!steps_.removeLegacy) throw unavailable();
-      return steps_.removeLegacy(io);
     default:
       throw unavailable();
   }
@@ -607,9 +572,8 @@ async function runCli(
 async function runCopy(ctx: AgentsContext, before: Inspection, action: AgentAction, approve: string | null, steps: AgentStep[], swaps: FolderSwap[]): Promise<void> {
   const { driver, detection } = before;
   const copy = driver.copy!;
-  const register = action === 'remove-legacy' ? null : copy.prepareRegistration?.(ctx, action, approve);
+  const register = copy.prepareRegistration?.(ctx, action, approve);
   const target = copy.target(ctx);
-  const legacyTarget = copy.legacyTarget(ctx);
   // Where the new folder is built and the old one set aside: beside it, unless the app would load them there.
   const aside = copy.aside ? { aside: copy.aside(ctx) } : {};
   const place = async (): Promise<void> => {
@@ -623,7 +587,7 @@ async function runCopy(ctx: AgentsContext, before: Inspection, action: AgentActi
             target,
             async (dest) => {
               await assemblePlugin(ctx, driver.wrapper!, dest, driver.skillAt);
-              writeFileSync(join(dest, INSTALL_MARK), `${JSON.stringify({ by: 'open-artifacts agents', version: ctx.version, at: ctx.now().toISOString() }, null, 2)}\n`);
+              writeFileSync(join(dest, INSTALL_MARK), `${JSON.stringify({ by: 'open-handoff agents', version: ctx.version, at: ctx.now().toISOString() }, null, 2)}\n`);
             },
             aside,
           ),
@@ -631,23 +595,15 @@ async function runCopy(ctx: AgentsContext, before: Inspection, action: AgentActi
       ),
     );
   };
-  const removeLegacy = async (): Promise<void> => {
-    if (!hasLegacy(detection.legacy)) return;
-    swaps.push(await fileStep(steps, 'step-remove-legacy-folder', () => removeFolder(ctx, legacyTarget, aside)));
-  };
   switch (action) {
     case 'install':
     case 'update':
     case 'repair':
-    case 'migrate':
       await place();
-      if (action === 'migrate') await removeLegacy().catch(() => undefined);
       break;
     case 'uninstall':
       swaps.push(await fileStep(steps, 'step-remove-folder', () => removeFolder(ctx, target, aside)));
       break;
-    case 'remove-legacy':
-      return removeLegacy();
     default:
       throw new AgentsError('not_available', { action, title: before.status.title, state: before.status.plugin.state });
   }

@@ -7,7 +7,7 @@ import { dirname, join, resolve } from 'node:path';
 import {
   composeBoard, decomposeBoard, drawingFillShapes, encodeReplaySamples,
   parseBoardContent, refillDrawing, refillFor, svgToBase64DataUrl,
-} from '@openartifactsai/whiteboard-core';
+} from '@openhandoff/whiteboard-core';
 
 const root = join(import.meta.dirname, 'brushes');
 const cli = resolve(import.meta.dirname, '../../artifact-types/whiteboard/scripts/cli.mjs');

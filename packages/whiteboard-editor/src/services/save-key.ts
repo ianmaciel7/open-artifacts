@@ -5,7 +5,7 @@
  * its draft on the same key is written too.
  */
 
-import { isComposingKey } from '@openartifactsai/ui/keys';
+import { isComposingKey } from '@openhandoff/ui/keys';
 import { isSaveShortcut } from './keyboard.ts';
 import { flushSync } from './sync.ts';
 

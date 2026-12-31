@@ -10,7 +10,7 @@ import { createServer as createHttpServer, type IncomingMessage, type Server, ty
 import { connect, createServer, type AddressInfo } from 'node:net';
 import { hostname, networkInterfaces, type NetworkInterfaceInfo } from 'node:os';
 import type { Duplex } from 'node:stream';
-import { SHARING_FILE, WorkspaceDirectory, readSharingState } from '@openartifactsai/protocol/workspace-files';
+import { SHARING_FILE, WorkspaceDirectory, readSharingState } from '@openhandoff/protocol/workspace-files';
 
 /** The file in an artifact folder that records its sharing state. */
 export { SHARING_FILE };

@@ -1,6 +1,6 @@
 /** The browser's media and text gateways share storage and usage without loading each other. */
-import { callsOf, foldedRefusal, startOfDay } from '@openartifactsai/model-gateway';
-import type { SampleUsageRecord } from '@openartifactsai/protocol';
+import { callsOf, foldedRefusal, startOfDay } from '@openhandoff/model-gateway';
+import type { SampleUsageRecord } from '@openhandoff/protocol';
 import type { KeyValueStorage } from './site-models.ts';
 
 /** Where a {@link JsonStore} hears that another tab wrote (`window`, or a fake). */

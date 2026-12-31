@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { BoardElement, ElementId } from '@openartifactsai/whiteboard-core';
+import type { BoardElement, ElementId } from '@openhandoff/whiteboard-core';
 import { editedText, REMOTE_EDIT_MESSAGES, remoteEditNotice } from '../src/lib/remote-edits.ts';
 import type { TextEditTarget } from '../src/state/selection.ts';
 

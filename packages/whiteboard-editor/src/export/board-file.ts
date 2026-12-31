@@ -32,10 +32,10 @@ import {
   type ImageElement,
   type PageId,
   type TableElement,
-} from '@openartifactsai/whiteboard-core';
+} from '@openhandoff/whiteboard-core';
 import { boardFileItems, sketchesKeepingWords } from './board-items.ts';
 import { BOARD_FILE_IMAGE_MAX_CHARS, BOARD_FILE_JPEG_QUALITY, BOARD_FILE_PREVIEW_MAX_CHARS, BOARD_FILE_PREVIEW_SIZES, embedLongEdges, embedPixelSize, embedScale, fitBoardFileToBudget } from './file-budget.ts';
-import { optimizePng } from '@openartifactsai/wasm-export';
+import { optimizePng } from '@openhandoff/wasm-export';
 import { exportFrameFor } from './frame.ts';
 import { loadPictureAssets, RASTER_IMAGE_LOAD_TIMEOUT_MS, type ImageLoadTally, type PictureAssets } from './images.ts';
 import { canvasToPngBlob, drawBoardCanvas, drawDrawing, drawSketchWords, layoutRasterTableCells } from './paint.ts';

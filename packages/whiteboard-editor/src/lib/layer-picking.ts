@@ -6,7 +6,7 @@
  */
 
 import { uiFormat, uiText } from '../i18n/locale.ts';
-import { DRAWING_STYLES, drawingPlacement, type ImageCrop, type LayerBox } from '@openartifactsai/whiteboard-core';
+import { DRAWING_STYLES, drawingPlacement, type ImageCrop, type LayerBox } from '@openhandoff/whiteboard-core';
 import type { SyncStatus } from '../state/board.ts';
 
 /** The drawing styles whose drawings offer their layers (all but `plain`). */

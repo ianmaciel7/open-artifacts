@@ -66,7 +66,7 @@ describe('kinds of page', { skip: skip() }, () => {
   const inPage = async (page, expression) => (await page.evaluateAll(`${IN_PAGE} ? (${expression}) : undefined`).catch(() => [])).find(v => v !== undefined);
   /** A page artifact made from a fixture, open in its own tab once `ready` holds in the page. */
   async function makePage(fixture, capabilities, ready = "document.getElementById('status')?.textContent === 'ready'") {
-    const made = await call('Artifact', { action: 'publish', type_url: 'open-artifacts://type/page', title: 'Untitled page', capabilities, open: 'never' });
+    const made = await call('Artifact', { action: 'publish', type_url: 'open-handoff://type/page', title: 'Untitled page', capabilities, open: 'never' });
     await call('Artifact', { action: 'publish', url: made.url, files: fixtureFiles(fixture) });
     const id = ctx.daemon.store.require(made.url).id;
     const view = `${ctx.daemon.origin}/a/${id}`;
@@ -94,11 +94,11 @@ describe('kinds of page', { skip: skip() }, () => {
     const tmp = tmpDir('page-kinds');
     const workspace = path.join(tmp, 'workspace');
     fs.mkdirSync(workspace, { recursive: true });
-    for (const name of ['OPEN_ARTIFACTS_EXTRA_TYPES', 'OPEN_ARTIFACTS_SHELL_DIR', 'OPEN_ARTIFACTS_HOME_DIR', 'OPEN_ARTIFACTS_REMOTE', 'OPEN_ARTIFACTS_REMOTE_TOKEN', 'OPEN_ARTIFACTS_HARNESS', 'OPEN_ARTIFACTS_SESSION']) delete process.env[name];
+    for (const name of ['OPEN_HANDOFF_EXTRA_TYPES', 'OPEN_HANDOFF_SHELL_DIR', 'OPEN_HANDOFF_HOME_DIR', 'OPEN_HANDOFF_REMOTE', 'OPEN_HANDOFF_REMOTE_TOKEN', 'OPEN_HANDOFF_HARNESS', 'OPEN_HANDOFF_SESSION']) delete process.env[name];
     Object.assign(process.env, {
-      OPEN_ARTIFACTS_HOME: path.join(tmp, 'home'),
-      OPEN_ARTIFACTS_USER_TYPES: path.join(tmp, 'types'),
-      OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmp, 'servers'),
+      OPEN_HANDOFF_HOME: path.join(tmp, 'home'),
+      OPEN_HANDOFF_USER_TYPES: path.join(tmp, 'types'),
+      OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmp, 'servers'),
     });
     const { startDaemon } = await import('../packages/daemon/src/daemon.ts');
     ctx.daemon = await startDaemon({ port: await freePort(), idleMs: 0, quiet: true, browse: null });
@@ -244,7 +244,7 @@ describe('kinds of page', { skip: skip() }, () => {
     const html = fs.readFileSync(path.join(made.root, 'index.html'), 'utf8');
     assert.match(html, /^<!doctype html>\n<html lang="en"><head>\n<meta charset="utf-8">/, 'the page as it was, without the runtime served in its <head>');
     assert.match(html, /<h1 id="heading">Second version<\/h1>/);
-    assert.doesNotMatch(html, /_runtime\/|open-artifacts-frame/, 'the injected runtime was not written into the page');
+    assert.doesNotMatch(html, /_runtime\/|open-handoff-frame/, 'the injected runtime was not written into the page');
     assert.equal((html.match(/<script>/g) ?? []).length, 1, 'one script, the page\'s own');
     assert.deepEqual([...page.problems, ...other.problems], []);
     await other.close();
@@ -269,15 +269,15 @@ describe('kinds of page', { skip: skip() }, () => {
     assert.deepEqual(page.problems, []);
     // Two views: a message on a sub-room reaches the same sub-room only.
     const other = await ctx.browser.load(made.view, { ready: `${IN_PAGE} && document.getElementById('status')?.textContent === 'ready'`, ignore: [/favicon\.ico/] });
-    await inPage(page, `window.openArtifacts.use('room').then(room => {
+    await inPage(page, `window.openHandoff.use('room').then(room => {
       window.heard = [];
       room.on('note', d => window.heard.push(['root', d.n]));
       room.join('team').on('note', d => window.heard.push(['team', d.n]));
       room.join('other').on('note', d => window.heard.push(['other', d.n]));
       return true;
     })`);
-    assert.ok(await other.waitFor(`${IN_PAGE} && window.openArtifacts.room.peers().length === 2`, 10000), 'the second view sees both');
-    await inPage(other, "window.openArtifacts.use('room').then(async room => { await room.join('team').emit('note', { n: 1 }); await room.emit('note', { n: 2 }); return true; })");
+    assert.ok(await other.waitFor(`${IN_PAGE} && window.openHandoff.room.peers().length === 2`, 10000), 'the second view sees both');
+    await inPage(other, "window.openHandoff.use('room').then(async room => { await room.join('team').emit('note', { n: 1 }); await room.emit('note', { n: 2 }); return true; })");
     assert.ok(await page.waitFor(`${IN_PAGE} && window.heard.length === 2`, 10000), 'both messages arrived');
     await sleep(300);
     assert.deepEqual(await inPage(page, 'window.heard'), [['team', 1], ['root', 2]]);

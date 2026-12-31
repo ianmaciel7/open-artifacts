@@ -31,7 +31,7 @@ import { createServer, type Server } from 'node:https';
 import type { AddressInfo } from 'node:net';
 import path from 'node:path';
 import { after, before, describe, it } from 'node:test';
-import type { DaemonState } from '@openartifactsai/protocol';
+import type { DaemonState } from '@openhandoff/protocol';
 import { api, readDaemon } from '../src/client.ts';
 import { startDaemon, type Daemon } from '../src/daemon.ts';
 import { selfSignedCert } from '../../../e2e/lib/self-signed-cert.mjs';
@@ -65,7 +65,7 @@ describe('a media source that binds a tool of a connector', () => {
   let studioLog: string;
   /** Where `say_outside` writes. */
   let outside: string;
-  const workspace = tempDir('open-artifacts-studio-ws-');
+  const workspace = tempDir('open-handoff-studio-ws-');
   /** What the daemon did: its log's lines, the artifact's connector calls, the tasks that ended. */
   const logs: string[] = [];
   const used: Array<Record<string, any>> = [];
@@ -93,7 +93,7 @@ describe('a media source that binds a tool of a connector', () => {
 
   before(async () => {
     for (const name of Object.keys(process.env)) if (/_API_KEY$|^OPENAI_|^ELEVENLABS_|^GEMINI_|^GOOGLE_|^MINIMAX_/.test(name)) delete process.env[name];
-    for (const name of ['OPEN_ARTIFACTS_MODELS', 'OPEN_ARTIFACTS_MEDIA_PROVIDERS', 'OPEN_ARTIFACTS_CONNECTORS']) delete process.env[name];
+    for (const name of ['OPEN_HANDOFF_MODELS', 'OPEN_HANDOFF_MEDIA_PROVIDERS', 'OPEN_HANDOFF_CONNECTORS']) delete process.env[name];
     process.env.npm_config_registry = 'http://127.0.0.1:9/';
 
     // The address the picture tool answers: this test's own https server, under a name only this daemon resolves.
@@ -104,7 +104,7 @@ describe('a media source that binds a tool of a connector', () => {
     });
     await new Promise<void>((done) => files.listen(0, '127.0.0.1', done));
 
-    const root = tempDir('open-artifacts-studio-');
+    const root = tempDir('open-handoff-studio-');
     studioLog = path.join(root, 'studio-calls.jsonl');
     outside = path.join(root, 'outside');
     const env = { MEDIA_MCP_LOG: studioLog, MEDIA_MCP_FILES: `https://files.media.test:${(files.address() as AddressInfo).port}`, MEDIA_MCP_OUTSIDE: outside };
@@ -136,7 +136,7 @@ describe('a media source that binds a tool of a connector', () => {
       return log(line);
     };
     state = (await readDaemon())!;
-    const made = await call({ action: 'publish', type_url: 'open-artifacts://type/page', title: 'Lighthouse', capabilities: { media: true }, open: 'never' });
+    const made = await call({ action: 'publish', type_url: 'open-handoff://type/page', title: 'Lighthouse', capabilities: { media: true }, open: 'never' });
     assert.equal(made.error, undefined, JSON.stringify(made.error));
     const record = daemon.store.require(made.url);
     page = { url: made.url, id: record.id, root: record.root };
@@ -259,7 +259,7 @@ describe('a media source that binds a tool of a connector', () => {
     for (const name of ['studio-music', 'studio-sounds', 'studio-film']) assert.equal(listed.sources.find((s: Named) => s.name === name)?.available, true, name);
 
     // What the agent is told: each kind from its tool, as from any source.
-    const read = await call({ action: 'read', type_url: 'open-artifacts://type/page' });
+    const read = await call({ action: 'read', type_url: 'open-handoff://type/page' });
     const lines = statusLines(read);
     const line = (kind: string) => lines.find((l) => l.startsWith(`- ${kind}:`)) ?? '';
     assert.deepEqual(['music', 'sfx', 'video'].map(line), [
@@ -319,8 +319,8 @@ describe('a media source that binds a tool of a connector', () => {
     const usage = await usageOf('studio-film');
     const records = usage.trim().split('\n').filter(Boolean).map((l) => JSON.parse(l));
     assert.deepEqual(records.filter((r) => r.kind === 'video').map((r) => [r.provider, r.code, r.units]), [['studio-film', 'ok', { seconds: 4, pixels: 64 * 36 }]]);
-    // `open-artifacts-media-` is the folder made for a call.
-    for (const leak of ['harbour', 'gull', 'lamp turns', 'output_directory', 'job-', 'open-artifacts-media-']) {
+    // `open-handoff-media-` is the folder made for a call.
+    for (const leak of ['harbour', 'gull', 'lamp turns', 'output_directory', 'job-', 'open-handoff-media-']) {
       assert.equal(usage.includes(leak), false, `no ${leak} in the usage records`);
       assert.equal(logs.some((l) => l.includes(leak)), false, `no ${leak} in the log`);
     }

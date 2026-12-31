@@ -32,8 +32,8 @@ import {
   Undo2,
 } from 'lucide-react';
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
-import { MAX_PAGES, boardsOnPage } from '@openartifactsai/design-core';
-import { CommitInput, ConfirmDialog, cn, isComposingKey, watchPopupBack } from '@openartifactsai/ui';
+import { MAX_PAGES, boardsOnPage } from '@openhandoff/design-core';
+import { CommitInput, ConfirmDialog, cn, isComposingKey, watchPopupBack } from '@openhandoff/ui';
 import { duplicatePage, TOO_MANY_PAGES } from '../services/arrange.ts';
 import { canTakeStep, useDocument, type SaveState } from '../state/document.ts';
 import { PEN_WEIGHTS, toggleCanvasFps, toggleGuides, useView, type PenStyle, type Tool } from '../state/view.ts';
@@ -54,8 +54,8 @@ import { commentKeyLabel, KEYBOARD_SHORTCUTS } from '../lib/shortcut-sheet.ts';
 import { setShortcutSheet, useSingleKeys } from '../services/single-keys.ts';
 import { MAX_ZOOM, MIN_ZOOM } from '../state/view.ts';
 import { openFind } from '../services/find.ts';
-import { isApplePlatform } from '@openartifactsai/editor-kit';
-import { Card, ChromeButton, ChromeDivider, ChromeMenu, ChromeMenuItem, ChromeMenuLabel, ChromeMenuSeparator, MOD, Tip, useShellDraw, useWheelZooms, WheelZoomMenuItem } from '@openartifactsai/editor-kit/react';
+import { isApplePlatform } from '@openhandoff/editor-kit';
+import { Card, ChromeButton, ChromeDivider, ChromeMenu, ChromeMenuItem, ChromeMenuLabel, ChromeMenuSeparator, MOD, Tip, useShellDraw, useWheelZooms, WheelZoomMenuItem } from '@openhandoff/editor-kit/react';
 import { ErrorsList } from './BoardErrors.tsx';
 import { FullScreenButton } from './FullScreen.tsx';
 import { ArrowIcon, CursorIcon, FrameIcon, LineIcon, NoteIcon, OvalIcon, PencilIcon, RectIcon, TableIcon, TextIcon } from './tool-icons.tsx';

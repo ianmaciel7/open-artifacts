@@ -1,7 +1,7 @@
 /** Pure client-side spelling and mechanical quick-fix rules. */
 import type { Node as PMNode } from 'prosemirror-model';
 import { isSuggestionMark } from '../editor/schema.ts';
-import { uiText } from '@openartifactsai/ui/language';
+import { uiText } from '@openhandoff/ui/language';
 import { COMMON_JOINED, COMMON_TYPOS, preserveCase } from './dictionary.ts';
 
 export type IssueKind = 'spelling' | 'grammar';

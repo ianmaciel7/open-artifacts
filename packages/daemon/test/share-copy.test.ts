@@ -5,7 +5,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 
 import { createServer, request, type IncomingHttpHeaders, type Server } from 'node:http';
 import { join } from 'node:path';
 import { after, before, describe, test } from 'node:test';
-import { LIBRARY_ROUTES, parseWebShareCopyLink, type DaemonState, type ToolCallResult } from '@openartifactsai/protocol';
+import { LIBRARY_ROUTES, parseWebShareCopyLink, type DaemonState, type ToolCallResult } from '@openhandoff/protocol';
 import { readDaemon } from '../src/client.ts';
 import { startDaemon, type Daemon } from '../src/daemon.ts';
 import { files as paths } from '../src/paths.ts';
@@ -18,8 +18,8 @@ import { fetchSharedCopy } from '../src/share-copy.ts';
  * route's `{ url }` and `Artifact {action: "import"}` (permission, result).
  */
 
-const workspace = tempDir('open-artifacts-copy-ws-');
-const userTypes = process.env.OPEN_ARTIFACTS_USER_TYPES!;
+const workspace = tempDir('open-handoff-copy-ws-');
+const userTypes = process.env.OPEN_HANDOFF_USER_TYPES!;
 const COPYABLE_UID = randomUUID();
 const POLL_UID = randomUUID();
 const POLL_PAGE = '<!doctype html><title>Poll</title><link rel="stylesheet" href="artifact-type/app.css">\n<script>\n// artifact.json\nvar key = "pollster";\nvar capabilities = { "db": {} };\n// end\n</script>\n';
@@ -159,7 +159,7 @@ function post(name: string, body: unknown): Promise<{ status: number; body: Reco
       {
         host: '127.0.0.1',
         port: daemon.port,
-        path: `/api/open-artifacts.${name}`,
+        path: `/api/open-handoff.${name}`,
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Host: `127.0.0.1:${daemon.port}`, Authorization: `Bearer ${state.token}` },
       },
@@ -195,7 +195,7 @@ before(async () => {
   mkdirSync(dir, { recursive: true });
   writeFileSync(
     join(dir, 'artifact-type.json'),
-    JSON.stringify({ slug: 'copyable', uid: COPYABLE_UID, name: 'Copyable', title: 'Copyable', description: 'A page.', version: '1.0.0', skill: 'SKILL.md', intents: ['copyable'], engines: { openArtifacts: '>=1' } }),
+    JSON.stringify({ slug: 'copyable', uid: COPYABLE_UID, name: 'Copyable', title: 'Copyable', description: 'A page.', version: '1.0.0', skill: 'SKILL.md', intents: ['copyable'], engines: { openHandoff: '>=1' } }),
   );
   writeFileSync(join(dir, 'index.html'), '<!doctype html><title>copyable</title>\n');
   writeFileSync(join(dir, 'SKILL.md'), '---\nname: copyable\ndescription: A page.\n---\n\nWrite index.html.\n');
@@ -205,13 +205,13 @@ before(async () => {
   mkdirSync(join(poll, 'artifact-type'), { recursive: true });
   writeFileSync(
     join(poll, 'artifact-type.json'),
-    JSON.stringify({ slug: 'pollster', uid: POLL_UID, name: 'Pollster', title: 'Pollster', description: 'A poll.', version: '2.0.0', skill: 'SKILL.md', intents: ['pollster'], engines: { openArtifacts: '>=1' } }),
+    JSON.stringify({ slug: 'pollster', uid: POLL_UID, name: 'Pollster', title: 'Pollster', description: 'A poll.', version: '2.0.0', skill: 'SKILL.md', intents: ['pollster'], engines: { openHandoff: '>=1' } }),
   );
   writeFileSync(join(poll, 'index.html'), POLL_PAGE);
   writeFileSync(join(poll, 'artifact-type', 'app.css'), 'body{}');
   writeFileSync(join(poll, 'SKILL.md'), '---\nname: pollster\ndescription: A poll.\n---\n\nWrite db/.\n');
   await shareService();
-  const shellDir = tempDir('open-artifacts-shell-');
+  const shellDir = tempDir('open-handoff-shell-');
   daemon = await startDaemon({ port: 0, quiet: true, shellDir, homeDir: join(shellDir, 'no-home') });
   state = (await readDaemon())!;
 });
@@ -246,31 +246,31 @@ describe('the copy link', () => {
   test('its three forms, with or without a trailing slash, query and fragment ignored', () => {
     const id = 'abcdefghij0123456789';
     for (const link of [
-      `https://openartifacts.net/a/${id}/copy`,
-      `https://openartifacts.net/a/${id}/copy/`,
-      `https://openartifacts.net/a/${id}/copy.json`,
-      `https://openartifacts.net/a/${id}`,
-      `https://openartifacts.net/a/${id}/?from=mail#top`,
+      `https://artifacts.example.com/a/${id}/copy`,
+      `https://artifacts.example.com/a/${id}/copy/`,
+      `https://artifacts.example.com/a/${id}/copy.json`,
+      `https://artifacts.example.com/a/${id}`,
+      `https://artifacts.example.com/a/${id}/?from=mail#top`,
     ]) {
       assert.deepEqual(parseWebShareCopyLink(link), {
-        origin: 'https://openartifacts.net',
+        origin: 'https://artifacts.example.com',
         id,
-        pageUrl: `https://openartifacts.net/a/${id}`,
-        copyUrl: `https://openartifacts.net/a/${id}/copy`,
-        copyJsonUrl: `https://openartifacts.net/a/${id}/copy.json`,
+        pageUrl: `https://artifacts.example.com/a/${id}`,
+        copyUrl: `https://artifacts.example.com/a/${id}/copy`,
+        copyJsonUrl: `https://artifacts.example.com/a/${id}/copy.json`,
       }, link);
     }
     assert.equal(parseWebShareCopyLink(`http://127.0.0.1:9/a/${id}/copy`)?.copyJsonUrl, `http://127.0.0.1:9/a/${id}/copy.json`, 'plain http on loopback');
     assert.equal(parseWebShareCopyLink(`https://shares.example.org/a/${id}`)?.origin, 'https://shares.example.org', 'any https host');
     for (const bad of [
-      `http://openartifacts.net/a/${id}/copy`,
-      `https://user:pw@openartifacts.net/a/${id}/copy`,
-      `https://openartifacts.net/a/${id.slice(1)}/copy`,
-      `https://openartifacts.net/a/${id.toUpperCase()}/copy`,
-      `https://openartifacts.net/b/${id}/copy`,
-      `https://openartifacts.net/a/${id}/copy/more`,
-      `https://openartifacts.net/x/a/${id}`,
-      `ftp://openartifacts.net/a/${id}`,
+      `http://artifacts.example.com/a/${id}/copy`,
+      `https://user:pw@artifacts.example.com/a/${id}/copy`,
+      `https://artifacts.example.com/a/${id.slice(1)}/copy`,
+      `https://artifacts.example.com/a/${id.toUpperCase()}/copy`,
+      `https://artifacts.example.com/b/${id}/copy`,
+      `https://artifacts.example.com/a/${id}/copy/more`,
+      `https://artifacts.example.com/x/a/${id}`,
+      `ftp://artifacts.example.com/a/${id}`,
       'not a link',
     ]) {
       assert.equal(parseWebShareCopyLink(bad), null, bad);
@@ -336,7 +336,7 @@ describe('the copy link', () => {
     assert.equal(closed.status, 403);
     assert.equal(closed.body.code, 'copy_not_allowed');
     assert.ok(closed.body.fix);
-    const bad = await importUrl('https://openartifacts.net/s/nothing');
+    const bad = await importUrl('https://artifacts.example.com/s/nothing');
     assert.equal(bad.body.code, 'invalid_argument');
     assert.match(bad.body.fix, /\/a\/<id>\/copy/);
     assert.equal(footprint(), before);
@@ -410,11 +410,11 @@ describe('Artifact {action: "import"}', () => {
     const link = await share(s);
     const r = await tool(caller, { action: 'import', source: link, open: 'never' });
     assert.equal(r.error, undefined, JSON.stringify(r.error));
-    assert.match(String(r.url), /^open-artifacts:\/\/artifact\/art_/);
+    assert.match(String(r.url), /^open-handoff:\/\/artifact\/art_/);
     assert.ok(String(r.view_url).startsWith('http://'));
     assert.equal(r.title, 'Team retro');
     assert.equal(r.type, 'copyable');
-    assert.equal(r.type_url, 'open-artifacts://type/copyable');
+    assert.equal(r.type_url, 'open-handoff://type/copyable');
     assert.equal(r.files, 3);
     assert.equal(r.bytes, s.files.filter((f) => f.path !== `media/${BLOB}.png`).reduce((sum, f) => sum + f.bytes.byteLength, 0));
     assert.equal(r.copied_from, `${shareOrigin}/a/${s.id}`);
@@ -502,7 +502,7 @@ describe('a share that says where it came from (_artifact.json)', () => {
     assert.deepEqual(daemon.store.get(String(r.body.id))?.capabilities, { db: {} });
     const notes = (r.body.notes as string[]).join('\n');
     assert.match(notes, new RegExp(`the type pollster \\(uid ${other}\\), which this computer does not have`));
-    assert.match(notes, /open-artifacts types install https:\/\/types\.example\.com\/pollster-2\.0\.0\.oatype\), then import the link again/);
+    assert.match(notes, /open-handoff types install https:\/\/types\.example\.com\/pollster-2\.0\.0\.oatype\), then import the link again/);
     assert.match(notes, /asked for sample/);
     assert.match(notes, /may reach https:\/\/api\.example\.com/);
   });
@@ -523,7 +523,7 @@ describe('a share that says where it came from (_artifact.json)', () => {
       assert.deepEqual(marker.template, template);
       const notes = (r.body.notes as string[]).join('\n');
       assert.match(notes, new RegExp(`the type pollster \\(uid ${POLL_UID}\\), which is turned off on this computer: the copy is a page`));
-      assert.match(notes, /Turn the type on \(open-artifacts types enable pollster, or Settings → Types\), then import the link again to have it as a pollster artifact\./);
+      assert.match(notes, /Turn the type on \(open-handoff types enable pollster, or Settings → Types\), then import the link again to have it as a pollster artifact\./);
       assert.doesNotMatch(notes, /does not have|types install/);
     } finally {
       await post(LIBRARY_ROUTES.typesEnable, { id: 'pollster' });

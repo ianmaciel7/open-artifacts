@@ -1,6 +1,6 @@
 /** How far the stage zooms out and in, and where a zoom step lands. Fitting the window is a zoom of its own: it follows the window. */
 
-import { clampZoom, nextZoomStep } from '@openartifactsai/canvas-engine/camera';
+import { clampZoom, nextZoomStep } from '@openhandoff/canvas-engine/camera';
 
 /** Zoom of the stage: a factor, or fit to the window. */
 export type Zoom = number | 'fit';

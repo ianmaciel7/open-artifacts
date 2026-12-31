@@ -9,14 +9,14 @@
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { Eraser, Paintbrush, Undo2 } from 'lucide-react';
-import { SliderInput, cn, isComposingKey, type SliderLook } from '@openartifactsai/ui';
-import { isTextField } from '@openartifactsai/editor-kit';
+import { SliderInput, cn, isComposingKey, type SliderLook } from '@openhandoff/ui';
+import { isTextField } from '@openhandoff/editor-kit';
 import { useDocument } from '../state/document.ts';
 import { useView } from '../state/view.ts';
 import { useLiveCamera } from '../services/camera-frame.ts';
 import { boardApi } from '../services/frames.ts';
 import { templateOf } from '../services/agent.ts';
-import { resolveElement } from '@openartifactsai/dc';
+import { resolveElement } from '@openhandoff/dc';
 import { announce } from '../services/announce.ts';
 import { isUndoKey } from '../lib/mode-keys.ts';
 import { BRUSH_MAX, BRUSH_MIN, PICTURE_WORDS, fittedPicture, type BrushMode } from '../lib/picture-cut.ts';

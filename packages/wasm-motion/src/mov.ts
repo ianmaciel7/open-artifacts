@@ -14,7 +14,7 @@
  * file, made at the end, kept a 2.6 GB movie.
  */
 
-import type { MovEncoder as WasmMovEncoder } from '../generated/open_artifacts_motion.js';
+import type { MovEncoder as WasmMovEncoder } from '../generated/open_handoff_motion.js';
 import { pixelBytes, videoModule, type RgbaPixels } from './module.ts';
 
 /**

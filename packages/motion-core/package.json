@@ -1,5 +1,5 @@
 {
-  "name": "@openartifactsai/motion-core",
+  "name": "@openhandoff/motion-core",
   "version": "0.43.2",
   "private": true,
   "type": "module",
@@ -11,7 +11,7 @@
     "./ink": "./src/ink.ts"
   },
   "dependencies": {
-    "@openartifactsai/wasm-motion": "0.43.2"
+    "@openhandoff/wasm-motion": "0.43.2"
   },
   "license": "Apache-2.0"
 }

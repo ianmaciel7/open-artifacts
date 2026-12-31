@@ -33,7 +33,7 @@ system first (its colors are in `base.css` already) and write the list again.
 ## 1. See what it holds
 
 Find the system the way questions.md describes: under a host, `Artifact {action: "list", type: "design-system"}`;
-standalone, `open-artifacts list`, which shows each system's `title` and `root` (its folder). Read it only from its own
+standalone, `open-handoff list`, which shows each system's `title` and `root` (its folder). Read it only from its own
 folder: under a host with `Artifact {action: "read", url, path}` on the system's url, standalone from the files under
 its `root`. All paths below sit under `project/`, and so does any path the system mentions, so add that prefix when it
 is missing.
@@ -113,7 +113,7 @@ components' color rules. Safety, contrast, facts and readable timing still apply
 
 - **Logos, icons, pictures and clips:** use the actual file, never a copy you typed out again. Upload it into the film
   straight from the system's folder (the file in `project/assets/<Group>/`, or an upload the index refers to by id,
-  `<its root>/_blobs/<id>.<ext>`) with `open-artifacts upload <root> <file>` (under a host,
+  `<its root>/_blobs/<id>.<ext>`) with `open-handoff upload <root> <file>` (under a host,
   `Artifact {action: "call", url, name: "upload", args: {file}}`), and write its `assets` document from the reply,
   under a short plain name. A film never uses the system's own ids or `_blob/` urls. Upload from the system's folder
   only, and upload the file as it is: no moving it, no copying it somewhere else, no converting it beforehand. Look at

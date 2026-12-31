@@ -1,6 +1,6 @@
 /** What others changed while the page was cut off: the pill turns into a button that lists it, each change a press away. */
-import { announce } from '@openartifactsai/editor-kit';
-import { Popover } from '@openartifactsai/ui';
+import { announce } from '@openhandoff/editor-kit';
+import { Popover } from '@openhandoff/ui';
 import { Check, History } from 'lucide-react';
 import { type ReactNode, useEffect, useState } from 'react';
 import { useDocs } from '../app/store.ts';

@@ -3,7 +3,7 @@
  */
 
 import { useEffect, useState } from 'react';
-import { MOST_FOOTAGE_FILE_BYTES } from '@openartifactsai/motion-audio';
+import { MOST_FOOTAGE_FILE_BYTES } from '@openhandoff/motion-audio';
 import { originalFile, playbackRef } from '../footage/files.ts';
 import { assetBytes } from '../host/assets.ts';
 import { useFilm } from '../stores/film.ts';

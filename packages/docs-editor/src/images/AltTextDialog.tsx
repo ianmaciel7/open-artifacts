@@ -1,6 +1,6 @@
 /** The dialog that sets a picture's alt text. */
-import { Button, Dialog, cn, isComposingKey } from '@openartifactsai/ui';
-import { uiText } from '@openartifactsai/ui/language';
+import { Button, Dialog, cn, isComposingKey } from '@openhandoff/ui';
+import { uiText } from '@openhandoff/ui/language';
 import { type FocusEvent, type KeyboardEvent, type ReactNode, useRef, useState } from 'react';
 import { altDrafts } from '../editor/unsaved-drafts.ts';
 import { findTarget, saveAltText } from './actions.ts';

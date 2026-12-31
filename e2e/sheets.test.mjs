@@ -45,9 +45,9 @@ describe(TYPE, { skip: skip() }, () => {
   before(() => {
     const { dir } = install(typePath(TYPE), TYPE);
     ctx.cli = cli(dir, {
-      OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmpDir('sheets-state'), 'state'),
+      OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmpDir('sheets-state'), 'state'),
       HOME: tmpDir('sheets-home'),
-      OPEN_ARTIFACTS_USER: 'E2E',
+      OPEN_HANDOFF_USER: 'E2E',
     });
     ctx.root = path.join(tmpDir('sheets-root'), 'budget');
     fs.mkdirSync(ctx.root, { recursive: true });
@@ -105,7 +105,7 @@ describe(TYPE, { skip: skip() }, () => {
     assert.equal(again.url, opened.url, 'open again gave another address');
     const response = await fetch(opened.url);
     assert.equal(response.status, 200);
-    assert.match(await response.text(), /__OPEN_ARTIFACTS_BOOT__/);
+    assert.match(await response.text(), /__OPEN_HANDOFF_BOOT__/);
     // The cases below count the Sheet's revisions from this update, with or without a browser.
     const renameItem = () => ctx.cli.json(['update', ctx.root, edits(3, [{ kind: 'writeCells', sheet: 'Budget', topLeft: 'A1', rows: [['Line']] }])]);
     if (browserOff) return void (await renameItem());
@@ -297,7 +297,7 @@ describe(TYPE, { skip: skip() }, () => {
     const grid = "document.querySelector('[role=gridcell]')";
     const owner = await browser.load(opened.url, { ready: grid, ignore: [/\/favicon\.ico$/] });
     let guest;
-    const frame = "document.querySelector('iframe[name=open-artifacts-shell]')";
+    const frame = "document.querySelector('iframe[name=open-handoff-shell]')";
     const click = async (page, expr, inSheet = true) => {
       assert.ok(await page.waitFor(expr, 8000), expr);
       const point = await page.evaluate(`(() => {
@@ -318,7 +318,7 @@ describe(TYPE, { skip: skip() }, () => {
       assert.ok(await owner.waitFor("!document.querySelector('[data-share-pop]')", 5000), 'Share panel did not close');
       guest = await browser.load(links.editor.url, { ready: 'document.querySelector("form input[name=name]")', ignore: [/\/favicon\.ico$/] });
       await guest.evaluate(`(() => { const form = document.querySelector('form'); form.elements.name.value = 'Sheet guest'; form.submit() })()`);
-      assert.ok(await guest.waitFor("document.querySelector('iframe[name=open-artifacts-shell]')"));
+      assert.ok(await guest.waitFor("document.querySelector('iframe[name=open-handoff-shell]')"));
       assert.equal(await guest.evaluate("fetch('_api/frame/share').then(r => r.status)"), 403);
       await click(guest, grid);
       await guest.type('Guest edit');
@@ -363,7 +363,7 @@ describe(TYPE, { skip: skip() }, () => {
       fs.mkdirSync(path.dirname(context), { recursive: true });
       const selection = JSON.stringify({ context: { activeCell: 'B2' } });
       fs.writeFileSync(context, selection);
-      const response = await fetch(new URL('/__open-artifacts/actions/snapshot', opened.url), {
+      const response = await fetch(new URL('/__open-handoff/actions/snapshot', opened.url), {
         method: 'POST', headers: { authorization: 'Bearer ' + secret, 'content-type': 'application/json' },
         body: JSON.stringify({ id: opened.id, root, args: { width: 800, height: 600 } }),
       });
@@ -380,10 +380,10 @@ describe(TYPE, { skip: skip() }, () => {
     const browser = await (ctx.browserPromise ??= launch());
     const overrides = {
       HOME: tmpDir('sheets-shell-home'),
-      OPEN_ARTIFACTS_HOME: tmpDir('sheets-daemon'),
-      OPEN_ARTIFACTS_TYPE_SERVER_HOME: tmpDir('sheets-shell-state'),
-      OPEN_ARTIFACTS_USER_TYPES: tmpDir('sheets-user-types'),
-      OPEN_ARTIFACTS_BROWSER: 'none',
+      OPEN_HANDOFF_HOME: tmpDir('sheets-daemon'),
+      OPEN_HANDOFF_TYPE_SERVER_HOME: tmpDir('sheets-shell-state'),
+      OPEN_HANDOFF_USER_TYPES: tmpDir('sheets-user-types'),
+      OPEN_HANDOFF_BROWSER: 'none',
     };
     const previous = Object.fromEntries(Object.keys(overrides).map(key => [key, process.env[key]]));
     Object.assign(process.env, overrides);
@@ -394,7 +394,7 @@ describe(TYPE, { skip: skip() }, () => {
       daemon = await startDaemon({ port: 0, quiet: true, idleMs: 0, builtinTypesDir: path.dirname(typePath(TYPE)) });
       const state = await readDaemon();
       const made = await api(state, 'tools.call', {
-        name: 'Artifact', arguments: { action: 'publish', type_url: 'open-artifacts://type/sheets', title: 'Frame workbook' },
+        name: 'Artifact', arguments: { action: 'publish', type_url: 'open-handoff://type/sheets', title: 'Frame workbook' },
         caller: { harness: 'e2e', session: 'sheet-frame', workspace: tmpDir('sheets-workspace') },
       });
       assert.equal(made.error, undefined, JSON.stringify(made));
@@ -483,10 +483,10 @@ describe(TYPE, { skip: skip() }, () => {
     const browser = await (ctx.browserPromise ??= launch());
     const overrides = {
       HOME: tmpDir('sheets-whole-home'),
-      OPEN_ARTIFACTS_HOME: tmpDir('sheets-whole-daemon'),
-      OPEN_ARTIFACTS_TYPE_SERVER_HOME: tmpDir('sheets-whole-state'),
-      OPEN_ARTIFACTS_USER_TYPES: tmpDir('sheets-whole-types'),
-      OPEN_ARTIFACTS_BROWSER: 'none',
+      OPEN_HANDOFF_HOME: tmpDir('sheets-whole-daemon'),
+      OPEN_HANDOFF_TYPE_SERVER_HOME: tmpDir('sheets-whole-state'),
+      OPEN_HANDOFF_USER_TYPES: tmpDir('sheets-whole-types'),
+      OPEN_HANDOFF_BROWSER: 'none',
     };
     const previous = Object.fromEntries(Object.keys(overrides).map(key => [key, process.env[key]]));
     Object.assign(process.env, overrides);
@@ -497,7 +497,7 @@ describe(TYPE, { skip: skip() }, () => {
       daemon = await startDaemon({ port: 0, quiet: true, idleMs: 0, builtinTypesDir: path.dirname(typePath(TYPE)) });
       const state = await readDaemon();
       const made = await api(state, 'tools.call', {
-        name: 'Artifact', arguments: { action: 'publish', type_url: 'open-artifacts://type/sheets', title: 'Whole workbook' },
+        name: 'Artifact', arguments: { action: 'publish', type_url: 'open-handoff://type/sheets', title: 'Whole workbook' },
         caller: { harness: 'e2e', session: 'sheet-whole', workspace: tmpDir('sheets-whole-workspace') },
       });
       assert.equal(made.error, undefined, JSON.stringify(made));
@@ -560,7 +560,7 @@ describe(TYPE, { skip: skip() }, () => {
   });
 
   // The cases below drive the page as a person does. `open` serves the Shell, and the sheet page runs in its frame.
-  const SHELL = "document.querySelector('iframe[name=open-artifacts-shell]')";
+  const SHELL = "document.querySelector('iframe[name=open-handoff-shell]')";
   /** Statements run in the tab, with `shell` the Shell's frame and `document` the sheet page's own. */
   const inShellFrame = body => `((shell) => ((document) => { ${body} })(shell?.contentDocument))(${SHELL})`;
   /** `expression`, asked of the sheet page alone: the Shell around it has no cells, so a check that something is gone needs it. */
@@ -813,7 +813,7 @@ describe(TYPE, { skip: skip() }, () => {
     }
   });
 
-  // openartifactsai/open-artifacts#182: the server tells an open page the time once; the page keeps it going.
+  // ianmaciel7/open-handoff#182: the server tells an open page the time once; the page keeps it going.
   it('TODAY and NOW move on in a page left open, with no word from the server', { ...T, skip: browserOff }, async () => {
     const root = path.join(tmpDir('sheets-clock'), 'book');
     const opened = await ctx.cli.json(['open', root, '--type', 'sheets', '--json']);

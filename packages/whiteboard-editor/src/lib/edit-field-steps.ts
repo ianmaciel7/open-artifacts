@@ -5,7 +5,7 @@
  * as they were right after it.
  */
 
-import { ridesHost, type BoardElement, type ElementId, type HostRider, type followTextFrame } from '@openartifactsai/whiteboard-core';
+import { ridesHost, type BoardElement, type ElementId, type HostRider, type followTextFrame } from '@openhandoff/whiteboard-core';
 
 interface RiderChange {
   was: HostRider;

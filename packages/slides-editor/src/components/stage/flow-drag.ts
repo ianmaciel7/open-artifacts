@@ -4,7 +4,7 @@
  * drag goes on, while the dragged elements stay under the pointer.
  */
 
-import { isLocked, isPinned, nodeAt, rotationOf, type NodePath, type Rect, type Slide } from '@openartifactsai/slides-core';
+import { isLocked, isPinned, nodeAt, rotationOf, type NodePath, type Rect, type Slide } from '@openhandoff/slides-core';
 import { flushSync } from 'react-dom';
 import { ownShift, reorderedBy, STRAY, withFlowOrder, type FlowKind, type Point } from '../../lib/flow-reorder.ts';
 import { elementOf, measure, unionRect } from './geometry.ts';

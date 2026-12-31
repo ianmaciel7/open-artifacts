@@ -31,8 +31,8 @@ import {
   picturesReady,
   SVG_NS,
   type CaptureLimits,
-} from '@openartifactsai/export-kit';
-import { fitOf, nodeAt, parsePathKey, SLIDE_HEIGHT, SLIDE_WIDTH, type DeckFace, type Slide } from '@openartifactsai/slides-core';
+} from '@openhandoff/export-kit';
+import { fitOf, nodeAt, parsePathKey, SLIDE_HEIGHT, SLIDE_WIDTH, type DeckFace, type Slide } from '@openhandoff/slides-core';
 import { embedStillsReady, retakeStills } from '../render/embed-still.ts';
 import { SlideView, type RenderOptions } from '../render/SlideView.tsx';
 import { installSlideStyles, slideStylesheet } from '../render/css.ts';
@@ -86,7 +86,7 @@ export interface CaptureContext {
 /** A slide rendered offscreen. */
 export interface MountedSlide {
   slide: Slide;
-  /** The `.open-artifacts-slide` element (1920×1080, at the page's far left). */
+  /** The `.open-handoff-slide` element (1920×1080, at the page's far left). */
   root: HTMLDivElement;
   /** Unmounts and removes the host. */
   dispose(): void;
@@ -104,8 +104,8 @@ const wait = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(
 
 /** Refits every fitted text element now (export hosts may not get resize callbacks). */
 export function refit(root: HTMLElement, slide: Slide): void {
-  for (const el of Array.from(root.querySelectorAll<HTMLElement>('[data-open-artifacts-kind="text"],[data-open-artifacts-kind="list"],[data-open-artifacts-kind="textbox"],[data-open-artifacts-kind="table"]'))) {
-    const node = nodeAt(slide, parsePathKey(el.getAttribute('data-open-artifacts-path') ?? ''));
+  for (const el of Array.from(root.querySelectorAll<HTMLElement>('[data-open-handoff-kind="text"],[data-open-handoff-kind="list"],[data-open-handoff-kind="textbox"],[data-open-handoff-kind="table"]'))) {
+    const node = nodeAt(slide, parsePathKey(el.getAttribute('data-open-handoff-path') ?? ''));
     if (!node || fitOf(node) === 'none') continue;
     fitElement(el);
   }
@@ -122,7 +122,7 @@ export async function mountSlide(slide: Slide, context: MountContext, captureEmb
   syncDeckFonts(context.faces, context.resolveSrc);
   const host = document.createElement('div');
   host.setAttribute('aria-hidden', 'true');
-  host.setAttribute('data-open-artifacts-export-host', '');
+  host.setAttribute('data-open-handoff-export-host', '');
   Object.assign(host.style, {
     position: 'fixed',
     left: '-100000px',

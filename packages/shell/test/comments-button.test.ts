@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { ChromeReport } from '@openartifactsai/protocol';
+import type { ChromeReport } from '@openhandoff/protocol';
 import { translate, type MessageKey } from '../src/lib/i18n.ts';
 import { commentsButtonWords } from '../src/shell/labels.ts';
 import { normalizeReport } from '../src/shell/model.ts';

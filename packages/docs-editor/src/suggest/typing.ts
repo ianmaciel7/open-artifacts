@@ -10,8 +10,8 @@
  * Every plan is worked out before anything is written, so a refusal changes nothing. What the model can't hold as a
  * suggestion yet (a list item split in two, tables, new pictures) is refused with a line to show.
  */
-import { uiText } from '@openartifactsai/ui/language';
-import { type Block, type DocState, type Inline, type Proposal, findBlock, isText, suggestionAsOf, walk } from '@openartifactsai/docs-core';
+import { uiText } from '@openhandoff/ui/language';
+import { type Block, type DocState, type Inline, type Proposal, findBlock, isText, suggestionAsOf, walk } from '@openhandoff/docs-core';
 import type { Node as PMNode, ResolvedPos, Slice } from 'prosemirror-model';
 import { type EditorState, Selection, type Transaction } from 'prosemirror-state';
 import { cellAround } from 'prosemirror-tables';

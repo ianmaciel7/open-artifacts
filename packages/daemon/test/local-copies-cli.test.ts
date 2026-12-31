@@ -1,5 +1,5 @@
 /**
- * `open-artifacts sync` and `open-artifacts pull` (`cli-sync.ts`): what they print, their exit codes and `--json`,
+ * `open-handoff sync` and `open-handoff pull` (`cli-sync.ts`): what they print, their exit codes and `--json`,
  * against a daemon with a stand-in for the service that syncs local copies (`local-copies-fake.ts`).
  */
 
@@ -7,7 +7,7 @@ import { tempDir } from './helpers.ts';
 import { runTestCli, type CliRunResult } from './cli-helper.ts';
 import assert from 'node:assert/strict';
 import { after, before, beforeEach, test } from 'node:test';
-import { artifactUrl, type ReplicaConflict } from '@openartifactsai/protocol';
+import { artifactUrl, type ReplicaConflict } from '@openhandoff/protocol';
 import { startDaemon, type Daemon } from '../src/daemon.ts';
 import { CONFLICT, FakeReplicas, GONE, SITE, publishedCopy, siteUrl } from './local-copies-fake.ts';
 
@@ -16,7 +16,7 @@ const replicas = new FakeReplicas();
 const cli = (args: string[], env: Record<string, string> = {}): Promise<CliRunResult> => runTestCli(args, { env });
 
 before(async () => {
-  daemon = await startDaemon({ port: 0, quiet: true, shellDir: tempDir('open-artifacts-shell-'), homeDir: tempDir('open-artifacts-no-home-'), replicas });
+  daemon = await startDaemon({ port: 0, quiet: true, shellDir: tempDir('open-handoff-shell-'), homeDir: tempDir('open-handoff-no-home-'), replicas });
   replicas.store = daemon.store;
 });
 
@@ -73,7 +73,7 @@ test('sync names what waits for a choice and how to answer it, and exits 1 until
       '  my notes.txt: deleted here, changed on Work; both changed title',
       '    take this computer\'s: --mine "my notes.txt"   both: --both "my notes.txt"',
       '    to compare: base _agent/conflicts/my notes.txt/base, site _agent/conflicts/my notes.txt/site',
-      `  Answer all of them: open-artifacts sync ${id} --mine <path> --site <path> …, or every one that is left at once: --mine all | --site all   (the files are in ${root})`,
+      `  Answer all of them: open-handoff sync ${id} --mine <path> --site <path> …, or every one that is left at once: --mine all | --site all   (the files are in ${root})`,
       '',
     ].join('\n'),
   );
@@ -133,7 +133,7 @@ test('sync --live and --local change where an artifact is edited; a refusal is s
   replicas.refuses = null;
   replicas.given.set(id, { state: 'signed_out', error: { code: 'signed_out', message: 'signed out' } });
   run = await cli(['sync', id]);
-  assert.match(run.stdout, new RegExp(`\n  Sign in again: open-artifacts site login ${SITE}\n$`));
+  assert.match(run.stdout, new RegExp(`\n  Sign in again: open-handoff site login ${SITE}\n$`));
 });
 
 test('sync refuses what it does not understand, before it syncs anything', async () => {
@@ -156,14 +156,14 @@ test('sync refuses what it does not understand, before it syncs anything', async
   for (const command of ['sync', 'pull']) {
     const help = await cli([command, '--help']);
     assert.equal(help.code, 0);
-    assert.match(help.stdout, /^open-artifacts sync \[<id\|url>…\]/);
+    assert.match(help.stdout, /^open-handoff sync \[<id\|url>…\]/);
   }
-  assert.match((await cli(['help'])).stdout, /\nopen-artifacts pull <link> \[--json\]/);
+  assert.match((await cli(['help'])).stdout, /\nopen-handoff pull <link> \[--json\]/);
 });
 
 test('an agent\'s session may sync and pull: neither gives anyone access', async () => {
   const id = publishedCopy(daemon.store, 'By an agent');
-  const env = { OPEN_ARTIFACTS_HARNESS: 'dsh', OPEN_ARTIFACTS_SESSION: 'copies-cli' };
+  const env = { OPEN_HANDOFF_HARNESS: 'dsh', OPEN_HANDOFF_SESSION: 'copies-cli' };
   const run = await cli(['sync', id], env);
   assert.equal(run.code, 0, run.stderr);
   assert.equal((await cli(['pull', siteUrl(id)], env)).code, 0);
@@ -178,6 +178,6 @@ test('pull: where the copy opens, whether it was here already, and a link that l
   assert.deepEqual(JSON.parse(run.stdout), { id, url: artifactUrl(id), view_url: `${daemon.origin}/a/${id}`, created: false });
   run = await cli(['pull', 'https://artifacts.example.com/a/art_none']);
   assert.equal(run.code, 1);
-  assert.match(run.stderr, /No connected site has an artifact of yours[^]*open-artifacts site add <url>/);
+  assert.match(run.stderr, /No connected site has an artifact of yours[^]*open-handoff site add <url>/);
   assert.equal((await cli(['pull'])).code, 1);
 });

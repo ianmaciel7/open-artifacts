@@ -84,7 +84,7 @@ it('says what it takes', async () => {
   assert.equal(response.status, 200);
   const config = await response.json();
   assert.equal(config['media-endpoint'], `${blog.endpoint}/media`);
-  const own = config['open-artifacts'];
+  const own = config['open-handoff'];
   assert.deepEqual([own.v, own.body, own.update, own.idempotency], [1, 'markdown', 'replace', true]);
   assert.ok(own.properties.includes('post-status'));
   assert.deepEqual(own.fields.map((field) => [field.name, field.type]), [['series', 'choice']]);
@@ -269,7 +269,7 @@ it('the smallest version in the guide works as it is written', async () => {
     await refusal(await micropub(new Request('https://example.com/micropub?q=config'), site), 401, 'unauthorized');
     await refusal(await call('/micropub?q=config', { token: 'wrong' }), 403, 'forbidden');
     const config = await (await call('/micropub?q=config')).json();
-    assert.deepEqual([config['media-endpoint'], config['open-artifacts'].properties], ['https://example.com/micropub/media', []]);
+    assert.deepEqual([config['media-endpoint'], config['open-handoff'].properties], ['https://example.com/micropub/media', []]);
     const form = new FormData();
     form.append('file', new Blob([PNG]), 'p1.png');
     assert.equal((await call('/micropub/media', { method: 'POST', body: form })).headers.get('location'), 'https://example.com/media/1');
@@ -282,12 +282,12 @@ it('the smallest version in the guide works as it is written', async () => {
 });
 
 it('every JSON example in the guide is JSON, and the ones the blog answers are what it answers', async () => {
-  const own = (await (await ask(`${blog.endpoint}?q=config`)).json())['open-artifacts'];
+  const own = (await (await ask(`${blog.endpoint}?q=config`)).json())['open-handoff'];
   for (const page of ['blog-endpoint.md', 'blog-endpoint.zh-CN.md']) {
     const text = readFileSync(join(here, '..', '..', 'docs', 'integrating', page), 'utf8');
     const examples = [...text.matchAll(/```json\r?\n([\s\S]*?)```/g)].map((match) => JSON.parse(match[1]));
     assert.equal(examples.length, 5);
-    const described = examples.find((example) => example['open-artifacts'])['open-artifacts'];
+    const described = examples.find((example) => example['open-handoff'])['open-handoff'];
     assert.deepEqual(Object.keys(described), Object.keys(own));
     // The post, its update and what comes back are taken as they stand in the guide, but for the address of this blog.
     const [post, , change] = examples;

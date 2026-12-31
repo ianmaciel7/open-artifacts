@@ -6,7 +6,7 @@
  * The maths is pure; {@link composePicture} needs a browser (canvas, `createImageBitmap`).
  */
 
-import type { CommentAnnotationInput } from '@openartifactsai/runtime';
+import type { CommentAnnotationInput } from '@openhandoff/runtime';
 import { drawMarks } from './draw.ts';
 import { markToScreen, unionBox } from './model.ts';
 import { ANNOTATE_LIMITS, type AnnotationBox, type AnnotationMark, type AnnotationPictureUpload } from './types.ts';

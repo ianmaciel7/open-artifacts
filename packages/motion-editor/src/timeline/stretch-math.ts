@@ -1,6 +1,6 @@
 /** Selecting a stretch of the film on the scene cards: which stretch a press and its drag make, and what a press opens. Pure. */
 
-import { makeRangeCommentAnchor, playSeconds, type AnchorClock } from '@openartifactsai/motion-core';
+import { makeRangeCommentAnchor, playSeconds, type AnchorClock } from '@openhandoff/motion-core';
 
 /** A stretch of the film, in seconds as played. */
 export interface Stretch {

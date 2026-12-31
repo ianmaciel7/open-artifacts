@@ -3,7 +3,7 @@
  * change, and where their links lead.
  */
 
-import { toast } from '@openartifactsai/ui';
+import { toast } from '@openhandoff/ui';
 import { useEffect, useMemo } from 'react';
 import { create } from 'zustand';
 import { uiFormat } from '../i18n/locale.ts';

@@ -13,7 +13,7 @@ import {
   wrapUntrusted,
   type FilmShape,
   type VideoAgentRequest,
-} from '@openartifactsai/motion-core';
+} from '@openhandoff/motion-core';
 import { useFilm, type StageProblem } from '../stores/film.ts';
 import { useWorking } from '../stores/working.ts';
 import { formatPlaybackTime } from '../transport/time-format.ts';

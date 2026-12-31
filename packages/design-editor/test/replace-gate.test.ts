@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { alignKeyAction } from '../src/lib/text-align-keys.ts';
 import { describe, it } from 'node:test';
-import type { CanvasNote } from '@openartifactsai/design-core';
+import type { CanvasNote } from '@openhandoff/design-core';
 import type { ClipboardPayload } from '../src/lib/clipboard-data.ts';
 import { unusablePicture,
   createFreshness,

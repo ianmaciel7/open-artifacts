@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { VoiceoverLine } from '@openartifactsai/motion-audio';
+import type { VoiceoverLine } from '@openhandoff/motion-audio';
 import type { PlayedLine } from '../recut/voice-fit.ts';
 import { keepTypedFor, lineKeys, withTyped, type TypedWords } from './lines.ts';
 

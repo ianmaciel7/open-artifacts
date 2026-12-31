@@ -4,7 +4,7 @@
  * glyphs supplied by a fallback font. A non-graphical reader leaves native
  * text intact and uses a box for layer selection.
  */
-import { wbGeom } from '@openartifactsai/wasm-wb-geom';
+import { wbGeom } from '@openhandoff/wasm-wb-geom';
 import type { DrawingStyle } from '../schema.ts';
 import { createSvgElement, type XmlElement } from './xml.ts';
 

@@ -11,7 +11,7 @@
  * changed, keeps its still art.
  */
 
-import { flattenSvgShape, IDENTITY_MATRIX, parseSvgTransform, type SvgShapeSource } from '@openartifactsai/whiteboard-core';
+import { flattenSvgShape, IDENTITY_MATRIX, parseSvgTransform, type SvgShapeSource } from '@openhandoff/whiteboard-core';
 import { notoEmojiArt } from './noto-emoji.ts';
 
 /** Side of the square Noto draws in. */

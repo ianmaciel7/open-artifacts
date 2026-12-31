@@ -6,9 +6,9 @@
  */
 
 import { create } from 'zustand';
-import { createInstalledFonts, localFontAccess, type LocalFontAccess } from '@openartifactsai/editor-kit';
-import { faceOrigin, type DeckFace } from '@openartifactsai/slides-core';
-import { installedTextWidth, isFontAvailable } from '@openartifactsai/ui/font-probe';
+import { createInstalledFonts, localFontAccess, type LocalFontAccess } from '@openhandoff/editor-kit';
+import { faceOrigin, type DeckFace } from '@openhandoff/slides-core';
+import { installedTextWidth, isFontAvailable } from '@openhandoff/ui/font-probe';
 import { faceNamed } from '../lib/fonts.ts';
 import { lacksCopies, missingFamilies } from '../lib/missing-fonts.ts';
 import { deckCanName, FAMILIAR_FONTS, LINUX_STAND_INS, menuFamilies, typedFamily } from '../lib/installed-names.ts';

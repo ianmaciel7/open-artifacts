@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
-import { ShellNoAnswerError } from '@openartifactsai/runtime';
+import { ShellNoAnswerError } from '@openhandoff/runtime';
 import { linkNotCopied } from '../src/selbar/copy-link.ts';
 
 it('a link that was not copied says what to do about it', () => {

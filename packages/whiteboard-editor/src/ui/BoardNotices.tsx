@@ -6,8 +6,8 @@
  */
 
 import { useEffect } from 'react';
-import { ALL_COMMENTS_RIGHT, useNoticeCorner } from '@openartifactsai/editor-kit/react';
-import { useNoticeCornerState, type CornerFoot, type NoticeCornerParts } from '@openartifactsai/editor-kit';
+import { ALL_COMMENTS_RIGHT, useNoticeCorner } from '@openhandoff/editor-kit/react';
+import { useNoticeCornerState, type CornerFoot, type NoticeCornerParts } from '@openhandoff/editor-kit';
 import { boardComments } from '../collab/comments.ts';
 import { setShellReport } from '../services/shell.ts';
 

@@ -339,7 +339,7 @@ describe('design canvas interactions', { skip: skipFor('design') || chromeSkip()
     await sharing.listen();
     t.after(() => sharing.stop());
     const { url, id } = await sharing.open({ root: sample.root, type: 'design' });
-    const response = await fetch(new URL('/__open-artifacts/share', url), {
+    const response = await fetch(new URL('/__open-handoff/share', url), {
       method: 'POST', headers: { authorization: 'Bearer ' + local, 'x-test-owner': 'yes', 'content-type': 'application/json' },
       body: JSON.stringify({ id, lan: true }),
     });
@@ -349,7 +349,7 @@ describe('design canvas interactions', { skip: skipFor('design') || chromeSkip()
     t.after(() => page.close());
     await typeInto(page, login, 'Remy');
     await page.press('Enter');
-    const shell = query('iframe[name="open-artifacts-shell"]');
+    const shell = query('iframe[name="open-handoff-shell"]');
     const doc = shell + '?.contentDocument';
     const inEditor = expr => expr.replaceAll('document.', doc + '?.');
     assert.ok(await page.waitFor(inEditor(loaded('Main') + ' && ' + loaded('East')), 12000));
@@ -424,7 +424,7 @@ describe('design canvas interactions', { skip: skipFor('design') || chromeSkip()
   it('keeps a comment on the same text when a full-window preview scrolls', async t => {
     const sample = project('comment-watch', { Main: {} });
     const { url } = await server.open({ root: sample.root, type: 'design' });
-    const shell = query('iframe[name="open-artifacts-shell"]');
+    const shell = query('iframe[name="open-handoff-shell"]');
     const doc = shell + '?.contentDocument';
     const inside = s => doc + '?.querySelector(' + JSON.stringify(s) + ')';
     const main = inside('iframe[data-board="Main.dc.html"]');

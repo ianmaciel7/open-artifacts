@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { Catalog, MIGRATIONS, MISSED_EDITS, migrate } from '@openartifactsai/host';
+import { Catalog, MIGRATIONS, MISSED_EDITS, migrate } from '@openhandoff/host';
 import { D1_MAX_PARAMS, D1LimitError, d1Driver, ensureMigrated } from '../src/d1.ts';
 import { fakeD1 } from './d1-fake.ts';
 

@@ -1,5 +1,5 @@
 /**
- * The daemon's release notes (`src/changelog.ts`): carried `CHANGELOG.md` discovery, `OPEN_ARTIFACTS_RELEASE_NOTES`
+ * The daemon's release notes (`src/changelog.ts`): carried `CHANGELOG.md` discovery, `OPEN_HANDOFF_RELEASE_NOTES`
  * sources, and `daemonChangelog` with and without an offered runtime update.
  */
 import assert from 'node:assert/strict';
@@ -93,7 +93,7 @@ describe('daemonChangelog', () => {
     assert.equal(asked.length, 2);
   });
 
-  it('OPEN_ARTIFACTS_RELEASE_NOTES supports off, custom {version} URL, and npmmirror first when configured', () => {
+  it('OPEN_HANDOFF_RELEASE_NOTES supports off, custom {version} URL, and npmmirror first when configured', () => {
     assert.equal(releaseNotesSources('off'), null);
     const custom = releaseNotesSources('http://127.0.0.1:9/{version}/CHANGELOG.md');
     assert.ok(custom);
@@ -102,11 +102,11 @@ describe('daemonChangelog', () => {
     assert.ok(mirror);
     assert.equal(
       mirror('1.2.3', 'https://registry.npmmirror.com/')[0],
-      'https://registry.npmmirror.com/@openartifactsai/cli/1.2.3/files/vendor/CHANGELOG.md',
+      'https://registry.npmmirror.com/@openhandoff/cli/1.2.3/files/vendor/CHANGELOG.md',
     );
   });
 
-  it('defaultChangelogFile locates CHANGELOG.md beside vendor/open-artifacts.mjs or at repo root', () => {
+  it('defaultChangelogFile locates CHANGELOG.md beside vendor/open-handoff.mjs or at repo root', () => {
     const dir = makeTemp();
     const vendor = join(dir, 'vendor');
     mkdirSync(vendor, { recursive: true });

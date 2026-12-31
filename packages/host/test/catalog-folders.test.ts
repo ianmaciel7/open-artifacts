@@ -18,7 +18,7 @@ const KEYS = ['k'.repeat(32)];
 const CONFIG = { linkMaxRole: 'editor' as const, publicAccess: false };
 
 test('migration 14 comes on a catalog at 13 and leaves its artifacts, shares and links as they were', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'open-artifacts-host-folders-migration-'));
+  const dir = await mkdtemp(join(tmpdir(), 'open-handoff-host-folders-migration-'));
   const driver = openSqlite(join(dir, 'catalog.db'));
   try {
     await migrate(driver, MIGRATIONS.filter((m) => m.version <= 13));
@@ -65,7 +65,7 @@ test('migration 14 comes on a catalog at 13 and leaves its artifacts, shares and
 });
 
 test('a folder read as JSON (FOLDER_JSON) has every column of the folders table, and reads as the row does', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'open-artifacts-host-folder-json-'));
+  const dir = await mkdtemp(join(tmpdir(), 'open-handoff-host-folder-json-'));
   const driver = openSqlite(join(dir, 'catalog.db'));
   try {
     const catalog = await Catalog.open(driver, { signingKeys: KEYS });

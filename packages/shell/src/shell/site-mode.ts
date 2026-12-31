@@ -2,8 +2,8 @@
  * The way from a live artifact's page on its site back to a local copy on this computer: what the daemon put on the
  * address (`lib/work-here.ts`), and the switch, which the daemon's own page does (`workLocalAddress`).
  */
-import { withoutWorkHere, workHereOf, workLocalAddress, type WorkHere } from '@openartifactsai/protocol';
-import { errorToast } from '@openartifactsai/ui';
+import { withoutWorkHere, workHereOf, workLocalAddress, type WorkHere } from '@openhandoff/protocol';
+import { errorToast } from '@openhandoff/ui';
 import { ownsOnSite } from '../lib/cloud.ts';
 import { t } from '../lib/i18n.ts';
 import { hereFor, keepHere } from '../lib/work-here.ts';

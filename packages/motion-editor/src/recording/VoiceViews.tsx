@@ -2,8 +2,8 @@ import { uiText } from '../i18n/labels.ts';
 import { useEffect, useRef, useState, type CSSProperties, type ReactElement } from 'react';
 import { createPortal } from 'react-dom';
 import { Camera, Mic, Pencil, Square, Volume2, VolumeX } from 'lucide-react';
-import { Button, Dialog, IconButton, MenuItem, SwitchInput } from '@openartifactsai/ui';
-import { ChromeMenuItem } from '@openartifactsai/editor-kit/react';
+import { Button, Dialog, IconButton, MenuItem, SwitchInput } from '@openhandoff/ui';
+import { ChromeMenuItem } from '@openhandoff/editor-kit/react';
 import {
   readingCues,
   DEFAULT_TAKE_FACE,
@@ -26,7 +26,7 @@ import {
   type LaidItem,
   type LaidRecord,
   type LaidVoice,
-} from '@openartifactsai/motion-core';
+} from '@openhandoff/motion-core';
 import type { StageOverlayContext } from '../player/overlays.ts';
 import { usePlayback } from '../stores/playback.ts';
 import { agentName, editingShown, useWorking } from '../stores/working.ts';

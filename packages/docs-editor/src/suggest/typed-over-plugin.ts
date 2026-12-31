@@ -1,5 +1,5 @@
 /** Typing over a selection that crosses a pending block suggestion, in Editing. */
-import { announce } from '@openartifactsai/editor-kit';
+import { announce } from '@openhandoff/editor-kit';
 import { Plugin } from 'prosemirror-state';
 import { suggestingNow } from './mode.ts';
 import { showNotice } from './store.ts';

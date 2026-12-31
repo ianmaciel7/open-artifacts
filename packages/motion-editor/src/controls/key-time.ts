@@ -8,7 +8,7 @@ import {
   type FilmControl,
   type MotionKey,
   type SliderField,
-} from '@openartifactsai/motion-core';
+} from '@openhandoff/motion-core';
 
 export const sceneOfPart = (part: ClockPart): string => part.piece?.of ?? part.key ?? '';
 const start = (p: ClockPart): number => (p.piece?.from ?? 0) + (p.trimFrom ?? 0);

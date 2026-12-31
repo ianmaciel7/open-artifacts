@@ -1,4 +1,4 @@
-import { subripTime } from '@openartifactsai/motion-core';
+import { subripTime } from '@openhandoff/motion-core';
 
 export interface TimedWords {
   from: number;

@@ -201,7 +201,7 @@ export const START_FORM_CSS = `
 .oa-gdetail-prompt>.oa-prompt{margin:0}
 `;
 
-/** The Open Artifacts page. */
+/** The Open Handoff page. */
 /**
  * A narrow page (`data-narrow` on the root, below `NARROW_PAGE` pixels, as in a side panel): a bar instead of the
  * heading and its tabs, the narrow home's sections, and the dialogs that take the whole page (`data-panel`).

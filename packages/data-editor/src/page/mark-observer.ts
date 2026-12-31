@@ -1,4 +1,4 @@
-import { FIELD_ATTRIBUTE, ROW_ATTRIBUTE, WHERE_ATTRIBUTE, readSourceAddress, type SourceAddress } from '@openartifactsai/data-core';
+import { FIELD_ATTRIBUTE, ROW_ATTRIBUTE, WHERE_ATTRIBUTE, readSourceAddress, type SourceAddress } from '@openhandoff/data-core';
 import { EMPTY_VALUE_PATTERN, MAX_MARK_NUMBER_CHARACTERS } from './numbers.ts';
 import { DERIVED_SOURCE_ATTRIBUTE, MARK_SOURCE_ATTRIBUTE, ROW_KEY_ATTRIBUTE, ROW_KEY_VALUES_ATTRIBUTE } from './sources.ts';
 

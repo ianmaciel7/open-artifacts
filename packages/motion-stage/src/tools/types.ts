@@ -1,4 +1,4 @@
-import type { BandTrack, PlaySeconds, ScoreTempo } from '@openartifactsai/motion-core';
+import type { BandTrack, PlaySeconds, ScoreTempo } from '@openhandoff/motion-core';
 import type { ConsoleLevel, ErrorPhase, RenderMode, StageMeta } from '../protocol.ts';
 import type { FlashScan } from './flash-spans.ts';
 

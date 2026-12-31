@@ -3,18 +3,18 @@
  * Publishes a built agent plugin (`dist/plugins/<app>/`) to the repository its app installs it from, so nobody has
  * to download the release ZIP and an upgrade is the app's own update command (or `git pull`):
  *
- *   antigravity  openartifactsai/open-artifacts-agy          agy plugin install https://github.com/openartifactsai/open-artifacts-agy
- *   grok         openartifactsai/open-artifacts-grok         grok plugin install openartifactsai/open-artifacts-grok --trust
- *   claude-code  openartifactsai/open-artifacts-claude-code  claude plugin marketplace add openartifactsai/open-artifacts-claude-code
- *   codex        openartifactsai/open-artifacts-codex        codex plugin marketplace add openartifactsai/open-artifacts-codex
- *   copilot      openartifactsai/open-artifacts-copilot      copilot plugin marketplace add openartifactsai/open-artifacts-copilot
- *   cursor       openartifactsai/open-artifacts-cursor       git clone … ~/.cursor/plugins/local/open-artifacts
- *   devin        openartifactsai/open-artifacts-devin        devin plugins install openartifactsai/open-artifacts-devin
- *   zcode        openartifactsai/open-artifacts-zcode        git clone …, added in ZCode as a plugin marketplace
- *   hermes       openartifactsai/open-artifacts-hermes       git clone … ~/.hermes/plugins/open-artifacts
- *   workbuddy    openartifactsai/open-artifacts-workbuddy    added in WorkBuddy as a plugin marketplace (owner/repo)
+ *   antigravity  ianmaciel7/open-handoff          agy plugin install https://github.com/ianmaciel7/open-handoff
+ *   grok         ianmaciel7/open-handoff         grok plugin install ianmaciel7/open-handoff --trust
+ *   claude-code  ianmaciel7/open-handoff  claude plugin marketplace add ianmaciel7/open-handoff
+ *   codex        ianmaciel7/open-handoff        codex plugin marketplace add ianmaciel7/open-handoff
+ *   copilot      ianmaciel7/open-handoff      copilot plugin marketplace add ianmaciel7/open-handoff
+ *   cursor       ianmaciel7/open-handoff       git clone … ~/.cursor/plugins/local/open-handoff
+ *   devin        ianmaciel7/open-handoff        devin plugins install ianmaciel7/open-handoff
+ *   zcode        ianmaciel7/open-handoff        git clone …, added in ZCode as a plugin marketplace
+ *   hermes       ianmaciel7/open-handoff       git clone … ~/.hermes/plugins/open-handoff
+ *   workbuddy    ianmaciel7/open-handoff    added in WorkBuddy as a plugin marketplace (owner/repo)
  *
- * The repository's root is the plugin folder, the skill and its vendored daemon included (in `skills/open-artifacts/`;
+ * The repository's root is the plugin folder, the skill and its vendored daemon included (in `skills/open-handoff/`;
  * WorkBuddy's at the root, as `scripts/plugin-wrappers.mjs` `SKILL_AT` says). For an app that installs
  * from a marketplace (Claude Code, Codex, Copilot CLI, WorkBuddy) the root is also a marketplace of that one plugin: the
  * catalog from `plugins/_marketplace/` is written with the plugin's source set to the root (`./`). Relative links of
@@ -46,47 +46,47 @@ import { fileURLToPath } from 'node:url';
 import { skillPathOf } from './plugin-wrappers.mjs';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const sourceRepoBlob = 'https://github.com/openartifactsai/open-artifacts/blob/main';
-/** The skill's runtime file and launcher in app `app`'s plugin (`skills/open-artifacts/…`, or WorkBuddy's at the root). */
+const sourceRepoBlob = 'https://github.com/ianmaciel7/open-handoff/blob/main';
+/** The skill's runtime file and launcher in app `app`'s plugin (`skills/open-handoff/…`, or WorkBuddy's at the root). */
 const skillFile = (app, file) => posix.normalize(posix.join(skillPathOf(app), file));
 const RUNTIME = 'vendor/runtime.json';
-const ENTRY = 'scripts/open-artifacts.mjs';
+const ENTRY = 'scripts/open-handoff.mjs';
 
 /**
  * Per app: its repository, the prefix of its environment variables, its manifest (the version is checked when it is
  * JSON), the other files a build must have, and the marketplace catalog written at the root, if the app wants one.
  */
 export const PLUGIN_REPOS = {
-  antigravity: { repo: 'openartifactsai/open-artifacts-agy', env: 'ANTIGRAVITY', manifest: 'plugin.json', files: ['mcp_config.json', 'hooks.json'] },
-  grok: { repo: 'openartifactsai/open-artifacts-grok', env: 'GROK_PLUGIN', manifest: '.grok-plugin/plugin.json', files: ['.mcp.json', 'hooks/hooks.json'] },
+  antigravity: { repo: 'ianmaciel7/open-handoff-agy', env: 'ANTIGRAVITY', manifest: 'plugin.json', files: ['mcp_config.json', 'hooks.json'] },
+  grok: { repo: 'ianmaciel7/open-handoff-grok', env: 'GROK_PLUGIN', manifest: '.grok-plugin/plugin.json', files: ['.mcp.json', 'hooks/hooks.json'] },
   'claude-code': {
-    repo: 'openartifactsai/open-artifacts-claude-code',
+    repo: 'ianmaciel7/open-handoff-claude-code',
     env: 'CLAUDE_CODE_PLUGIN',
     manifest: '.claude-plugin/plugin.json',
     files: ['.mcp.json', 'hooks/hooks.json'],
     marketplace: '.claude-plugin/marketplace.json',
   },
   codex: {
-    repo: 'openartifactsai/open-artifacts-codex',
+    repo: 'ianmaciel7/open-handoff-codex',
     env: 'CODEX_PLUGIN',
     manifest: 'plugin.json',
     files: ['mcp.json', 'hooks/hooks.json'],
     marketplace: '.agents/plugins/marketplace.json',
   },
   copilot: {
-    repo: 'openartifactsai/open-artifacts-copilot',
+    repo: 'ianmaciel7/open-handoff-copilot',
     env: 'COPILOT_PLUGIN',
     manifest: 'plugin.json',
     files: ['mcp.json', 'com.github.copilot/hooks/hooks.json'],
     marketplace: '.github/plugin/marketplace.json',
   },
-  cursor: { repo: 'openartifactsai/open-artifacts-cursor', env: 'CURSOR_PLUGIN', manifest: '.cursor-plugin/plugin.json', files: ['mcp.json', 'hooks/hooks.json'] },
-  devin: { repo: 'openartifactsai/open-artifacts-devin', env: 'DEVIN_PLUGIN', manifest: 'plugin.json', files: ['.mcp.json', 'hooks.json'] },
+  cursor: { repo: 'ianmaciel7/open-handoff-cursor', env: 'CURSOR_PLUGIN', manifest: '.cursor-plugin/plugin.json', files: ['mcp.json', 'hooks/hooks.json'] },
+  devin: { repo: 'ianmaciel7/open-handoff-devin', env: 'DEVIN_PLUGIN', manifest: 'plugin.json', files: ['.mcp.json', 'hooks.json'] },
   // ZCode's folder is a marketplace of itself already (plugins/zcode/marketplace.json, source ".").
-  zcode: { repo: 'openartifactsai/open-artifacts-zcode', env: 'ZCODE_PLUGIN', manifest: '.zcode-plugin/plugin.json', files: ['.mcp.json', 'marketplace.json', 'extension/index.mjs'] },
-  hermes: { repo: 'openartifactsai/open-artifacts-hermes', env: 'HERMES_PLUGIN', manifest: 'plugin.yaml', files: ['__init__.py', 'bridge.py'] },
+  zcode: { repo: 'ianmaciel7/open-handoff-zcode', env: 'ZCODE_PLUGIN', manifest: '.zcode-plugin/plugin.json', files: ['.mcp.json', 'marketplace.json', 'extension/index.mjs'] },
+  hermes: { repo: 'ianmaciel7/open-handoff-hermes', env: 'HERMES_PLUGIN', manifest: 'plugin.yaml', files: ['__init__.py', 'bridge.py'] },
   workbuddy: {
-    repo: 'openartifactsai/open-artifacts-workbuddy',
+    repo: 'ianmaciel7/open-handoff-workbuddy',
     env: 'WORKBUDDY_PLUGIN',
     manifest: '.codebuddy-plugin/plugin.json',
     files: ['.mcp.json', 'hooks/hooks.json'],
@@ -136,7 +136,7 @@ function main(args) {
     if (arg('from')) throw new Error(`no built plugin in ${join(pluginsRoot, apps.find(missing) ?? apps[0])}`);
     log(`building ${all ? 'dist/plugins' : `dist/plugins/${named}`}...`);
     const build = [join(repoRoot, 'scripts', 'build-plugins.mjs'), ...(all ? [] : ['--only', named])];
-    if (existsSync(join(repoRoot, 'skills', 'open-artifacts', 'vendor', 'open-artifacts.mjs'))) build.push('--no-skill');
+    if (existsSync(join(repoRoot, 'skills', 'open-handoff', 'vendor', 'open-handoff.mjs'))) build.push('--no-skill');
     if (spawnSync(process.execPath, build, { stdio: 'inherit' }).status !== 0) throw new Error('build-plugins.mjs failed');
   }
 
@@ -174,7 +174,7 @@ function main(args) {
     }
     const tag = `v${version}`;
 
-    const scratch = mkdtempSync(join(tmpdir(), `open-artifacts-${app}-`));
+    const scratch = mkdtempSync(join(tmpdir(), `open-handoff-${app}-`));
     const work = join(scratch, 'repo');
     const env = { ...process.env };
     const hide = (text) => (token ? String(text).replaceAll(token, '***') : String(text));

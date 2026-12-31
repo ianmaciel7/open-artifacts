@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react';
 import { AudioLines, Undo2, Volume2, VolumeX } from 'lucide-react';
-import { MenuItem } from '@openartifactsai/ui';
-import { withLaidMute, withoutLaidMute } from '@openartifactsai/motion-core';
+import { MenuItem } from '@openhandoff/ui';
+import { withLaidMute, withoutLaidMute } from '@openhandoff/motion-core';
 import { videoFlags } from '../host/flags.ts';
 import { MUTE, MUTED, UNMUTE, UNMUTED } from '../objects/words.ts';
 import { useFilm } from '../stores/film.ts';

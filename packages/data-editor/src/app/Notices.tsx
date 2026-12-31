@@ -1,9 +1,9 @@
 import { uiText } from '../i18n/locale.ts';
 import { LoaderCircle, MessageSquare, TriangleAlert, X } from 'lucide-react';
 import { useEffect, useRef, type ReactElement } from 'react';
-import { useNoticeCornerState, type NoticeCornerParts } from '@openartifactsai/editor-kit';
-import { ALL_COMMENTS_RIGHT, useNoticeCorner } from '@openartifactsai/editor-kit/react';
-import { Button, IconButton } from '@openartifactsai/ui';
+import { useNoticeCornerState, type NoticeCornerParts } from '@openhandoff/editor-kit';
+import { ALL_COMMENTS_RIGHT, useNoticeCorner } from '@openhandoff/editor-kit/react';
+import { Button, IconButton } from '@openhandoff/ui';
 import { ASK_AGENT_LABEL, PAGE_FIXING_TEXT, PAGE_NEEDS_FIX_TEXT } from '../page/check.ts';
 import { setShellReport } from '../services/shell.ts';
 import { useFocusHandoff } from '../sources/focus.ts';

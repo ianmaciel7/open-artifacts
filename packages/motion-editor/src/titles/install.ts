@@ -6,10 +6,10 @@
 import { videoFlags } from '../host/flags.ts';
 import { createElement } from 'react';
 import { Type } from 'lucide-react';
-import { ToolButton } from '@openartifactsai/editor-kit/react';
-import { toast } from '@openartifactsai/ui';
-import { HAND_TITLES_MODULE, newTitleTimes, titleParts, titleSpan, titlesOnScene } from '@openartifactsai/motion-core';
-import type { TitleBox } from '@openartifactsai/motion-stage';
+import { ToolButton } from '@openhandoff/editor-kit/react';
+import { toast } from '@openhandoff/ui';
+import { HAND_TITLES_MODULE, newTitleTimes, titleParts, titleSpan, titlesOnScene } from '@openhandoff/motion-core';
+import type { TitleBox } from '@openhandoff/motion-stage';
 import { pause, seekTo } from '../engine/actions.ts';
 import { filmEngine } from '../engine/engine-context.ts';
 import { EDIT_TOOL_ORDER, registerEditTool } from '../edit-tools/slots.ts';

@@ -6,7 +6,7 @@
  * object or folder is opened for it; the computer then asks for the manifests of the artifacts named here.
  */
 
-import type { LinkChange, LinkChanges, LinkEvent } from '@openartifactsai/protocol';
+import type { LinkChange, LinkChanges, LinkEvent } from '@openhandoff/protocol';
 import type { Catalog } from '../catalog/catalog.ts';
 import type { OutboxRecord } from '../types.ts';
 import { linkEventOf, outboxRowStale } from './outbox.ts';

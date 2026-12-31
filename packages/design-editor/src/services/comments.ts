@@ -1,6 +1,6 @@
 /**
  * Comments on the design: the Design adapter of the shared comments
- * controller (`@openartifactsai/editor-kit`, comments.ts). The host stores the threads
+ * controller (`@openhandoff/editor-kit`, comments.ts). The host stores the threads
  * (`comments.json` beside `project/`, the `comments` capability); this file
  * says what a design anchor is (`lib/comment-anchors.ts`), resolves it
  * against the live document and shows it.
@@ -14,12 +14,12 @@
  */
 
 import { uiText } from '../i18n/locale.ts';
-import { attributeValue, elementPath, formatAddress, type BoardRect, type PickResult } from '@openartifactsai/dc';
-import { boardsOnPage, unionRect, type Rect } from '@openartifactsai/design-core';
-import { useCapability, type CommentThread, type JsonRecord } from '@openartifactsai/runtime';
-import { toast } from '@openartifactsai/ui';
-import { canSendComment, createComments, createPinChoice, openCount } from '@openartifactsai/editor-kit';
-import type { PinPlace } from '@openartifactsai/editor-kit';
+import { attributeValue, elementPath, formatAddress, type BoardRect, type PickResult } from '@openhandoff/dc';
+import { boardsOnPage, unionRect, type Rect } from '@openhandoff/design-core';
+import { useCapability, type CommentThread, type JsonRecord } from '@openhandoff/runtime';
+import { toast } from '@openhandoff/ui';
+import { canSendComment, createComments, createPinChoice, openCount } from '@openhandoff/editor-kit';
+import type { PinPlace } from '@openhandoff/editor-kit';
 import {
   anchorHighlight,
   anchorDetail,
@@ -122,7 +122,7 @@ export const designComments = createComments<DesignAnchor>({
 
 /** The comments store. */
 export const useComments = designComments.store;
-export const pinChoice = createPinChoice(() => `open-artifacts-design:pins-hidden:${location.pathname}`);
+export const pinChoice = createPinChoice(() => `open-handoff-design:pins-hidden:${location.pathname}`);
 
 export function pinsHeld(): 'saving' | 'writing' | undefined {
   const state = useComments.getState();

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { compileSlide, createSourceDeck, parseGradient, patchSourceSlide, readSourceSlide, serializeSlide, type Gradient, type Slide } from '@openartifactsai/slides-core';
+import { compileSlide, createSourceDeck, parseGradient, patchSourceSlide, readSourceSlide, serializeSlide, type Gradient, type Slide } from '@openhandoff/slides-core';
 import { flatGround, groundOf, sameGround, withGroundColor, withGroundGradient } from '../src/lib/slide-ground.ts';
 import { cardFace, followBackground, toneOn } from '../src/lib/card-face.ts';
 

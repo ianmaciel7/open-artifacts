@@ -12,7 +12,7 @@
  */
 
 import { uiFormat, uiText } from '../i18n/locale.ts';
-import { shortcutLetter } from '@openartifactsai/ui/keys';
+import { shortcutLetter } from '@openhandoff/ui/keys';
 
 /** Most matches counted; the counter shows "+" past it. */
 export const MAX_FIND_MATCHES = 1000;

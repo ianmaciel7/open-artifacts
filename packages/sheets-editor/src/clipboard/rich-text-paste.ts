@@ -1,4 +1,4 @@
-import type { EngineRun, Mark, Paragraph } from '@openartifactsai/sheets-core';
+import type { EngineRun, Mark, Paragraph } from '@openhandoff/sheets-core';
 import { decodeHtmlEntities } from './html-reading.ts';
 import type { HtmlAttributes, HtmlTag } from './html-reading.ts';
 import type { CellFont } from './css-looks.ts';

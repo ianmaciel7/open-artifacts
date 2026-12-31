@@ -1,7 +1,7 @@
 import './helpers.ts';
 import assert from 'node:assert/strict';
 import { after, before, describe, test } from 'node:test';
-import { PWA_ICON_PATHS, PWA_MANIFEST_PATH, PWA_SW_CSP, PWA_SW_PATH } from '@openartifactsai/protocol';
+import { PWA_ICON_PATHS, PWA_MANIFEST_PATH, PWA_SW_CSP, PWA_SW_PATH } from '@openhandoff/protocol';
 import { readDaemon } from '../src/client.ts';
 import { startDaemon, type Daemon } from '../src/daemon.ts';
 
@@ -26,7 +26,7 @@ describe('daemon PWA endpoints', () => {
     assert.equal(res.headers.get('cache-control'), 'no-cache');
     assert.equal(res.headers.get('x-content-type-options'), 'nosniff');
     const manifest = (await res.json()) as { name: string; display: string; start_url: string; scope: string; icons: Array<{ src: string; purpose?: string }> };
-    assert.equal(manifest.name, 'Open Artifacts');
+    assert.equal(manifest.name, 'Open Handoff');
     assert.equal(manifest.display, 'standalone');
     assert.equal(manifest.start_url, '/');
     assert.equal(manifest.scope, '/');
@@ -50,10 +50,10 @@ describe('daemon PWA endpoints', () => {
     assert.equal(res.headers.get('service-worker-allowed'), '/');
     assert.equal(res.headers.get('content-security-policy'), PWA_SW_CSP);
     const body = await res.text();
-    assert.match(body, /open-artifacts-static-/);
-    assert.match(body, /\/_open-artifacts/);
+    assert.match(body, /open-handoff-static-/);
+    assert.match(body, /\/_open-handoff/);
     // The page it answers with when the daemon is away speaks of this computer, not of a site or the network.
-    assert.match(body, /<h1 id=\\"t\\">Open Artifacts isn’t running/);
+    assert.match(body, /<h1 id=\\"t\\">Open Handoff isn’t running/);
 
     const head = await fetch(`${origin}${PWA_SW_PATH}`, { method: 'HEAD' });
     assert.equal(head.status, 200);

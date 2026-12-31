@@ -1,7 +1,7 @@
 /** Writing where the picked layer stands: what is dragged or set by hand now, and the changes a drag or a key makes. */
 
-import type { RetouchProperty } from '@openartifactsai/motion-core';
-import type { LayerRow } from '@openartifactsai/motion-stage/protocol';
+import type { RetouchProperty } from '@openhandoff/motion-core';
+import type { LayerRow } from '@openhandoff/motion-stage/protocol';
 import { entryCounts, knownEntryId } from './entry.ts';
 import { boxAt, changesOf, gripWrites, keepRatio, type Rect, type Grip, type Placed, type ReadValue, type Stand } from './place.ts';
 import { rowEntry, setLayerProperties, type LayerChange } from './retouch.ts';

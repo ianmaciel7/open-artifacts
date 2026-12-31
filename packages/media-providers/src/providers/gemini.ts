@@ -18,7 +18,7 @@ import {
   type MediaSourceSettings,
   type MusicRequest,
   type VideoRequest,
-} from '@openartifactsai/protocol';
+} from '@openhandoff/protocol';
 import { bytesToBase64 } from '../base64.ts';
 import { runClips } from '../clips.ts';
 import { failureFromTask, MediaFailure } from '../failure.ts';

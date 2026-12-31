@@ -1,4 +1,4 @@
-import type { DashboardFile } from '@openartifactsai/data-core';
+import type { DashboardFile } from '@openhandoff/data-core';
 import type { PageSourceState } from './source-state.ts';
 
 /** A reload may reuse measurements, never data or markup, from this document at this width. */

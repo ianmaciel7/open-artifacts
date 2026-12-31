@@ -6,12 +6,12 @@
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { ContextMenu } from '@base-ui/react/context-menu';
 import { useMemo, type ReactElement, type SyntheticEvent } from 'react';
-import { watchPopupBack, cn, toast } from '@openartifactsai/ui';
+import { watchPopupBack, cn, toast } from '@openhandoff/ui';
 import { commitTextEdit } from '../services/text-commit.ts';
 import { KEEP_TEXT_EDIT } from '../services/text-edit.ts';
-import { unlockedObjects } from '@openartifactsai/design-core';
+import { unlockedObjects } from '@openhandoff/design-core';
 import { hasDrawing } from '../lib/flip-annotation.ts';
-import { mayExportHere } from '@openartifactsai/editor-kit';
+import { mayExportHere } from '@openhandoff/editor-kit';
 import { session } from '../services/session.ts';
 import { zoomToFit } from '../services/viewport.ts';
 import { announce } from '../services/announce.ts';
@@ -45,10 +45,10 @@ import { OTHERS_CURSORS, toggleOthersCursors, useOthersCursors } from '../servic
 import { usePresence } from '../services/presence.ts';
 import { TableSubmenu } from './TableMenu.tsx';
 import { selectedTable } from '../services/table.ts';
-import { ChromeMenuItem, ChromeMenuSeparator, ChromeSubmenu, menuFit, MOD, POPUP } from '@openartifactsai/editor-kit/react';
+import { ChromeMenuItem, ChromeMenuSeparator, ChromeSubmenu, menuFit, MOD, POPUP } from '@openhandoff/editor-kit/react';
 import { canMoveToPage, moveSelectionToPage, newPageRefusal, otherPages, tidyApplies, tidyRefusal, tidySelection } from '../services/arrange.ts';
 import { groupSelection, ungroupMenuRefusal, ungroupSelection } from '../services/structure.ts';
-import { resolveElement } from '@openartifactsai/dc';
+import { resolveElement } from '@openhandoff/dc';
 import { templateOf } from '../services/agent.ts';
 import { describeElement } from '../lib/outline.ts';
 import { ARTBOARD_LINK_ONE, copyArtboardLink, copyPageLink, currentArtboard, linkablePage } from '../services/page-link.ts';

@@ -191,15 +191,13 @@ test('OA_ACCOUNT_LINKING: email (the default) or off', () => {
   fails({ OA_ACCOUNT_LINKING: 'subject' }, 'OA_ACCOUNT_LINKING', /email or off/);
 });
 
-test('OA_DATA_DIR: as given, else ~/.open-artifacts-host, else a host from before the rename keeps ~/.open-artifact-host', () => {
-  const home = mkdtempSync(join(tmpdir(), 'open-artifacts-host-home-'));
+test('OA_DATA_DIR: as given, else ~/.open-handoff-host, else a host from before the rename keeps ~/.open-handoff-host', () => {
+  const home = mkdtempSync(join(tmpdir(), 'open-handoff-host-home-'));
   try {
     assert.equal(dataDirOf({ OA_DATA_DIR: ' /srv/oa ' }, home), resolve('/srv/oa'));
-    assert.equal(dataDirOf({}, home), join(home, '.open-artifacts-host'), 'neither exists: the new name');
-    mkdirSync(join(home, '.open-artifact-host'));
-    assert.equal(dataDirOf({}, home), join(home, '.open-artifact-host'), 'only the older one exists');
-    mkdirSync(join(home, '.open-artifacts-host'));
-    assert.equal(dataDirOf({}, home), join(home, '.open-artifacts-host'), 'the new one wins once it exists');
+    assert.equal(dataDirOf({}, home), join(home, '.open-handoff-host'), 'neither exists: the new name');
+    mkdirSync(join(home, '.open-handoff-host'));
+    assert.equal(dataDirOf({}, home), join(home, '.open-handoff-host'), 'the new one wins once it exists');
   } finally {
     rmSync(home, { recursive: true, force: true });
   }

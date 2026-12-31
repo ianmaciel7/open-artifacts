@@ -1,4 +1,4 @@
-import type { FilmSeconds, PlaySeconds } from '@openartifactsai/motion-core';
+import type { FilmSeconds, PlaySeconds } from '@openhandoff/motion-core';
 import { assetNameOfUrl } from '../assets.ts';
 import { sampleForCheck } from '../console.ts';
 import { chaptersOf } from '../cut.ts';

@@ -12,7 +12,7 @@ import type { DrawnCell, DrawnRow } from './grid-drawing.tsx';
 import type { PaneRect } from './geometry.ts';
 import type { PaintPair } from './cell-drawing.tsx';
 import type { WorkbookReads } from '../model/workbook.ts';
-import type { SheetId } from '@openartifactsai/sheets-core';
+import type { SheetId } from '@openhandoff/sheets-core';
 /** What of a drawn cell tells where the middle of its text is. */
 export type CellToFindTextIn = Pick<
   DrawnCell,

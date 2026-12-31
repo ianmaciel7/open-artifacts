@@ -3,7 +3,7 @@
  * one document, its request on standard input and its answer on standard output as JSON lines (`SEND_COMMAND` in the
  * protocol). It runs as a media source's command does (`media/command.ts`): no shell, a new empty folder, a short list
  * of environment variables, a process group of its own that a cancel or the time limit ends whole. The key is in
- * `OPEN_ARTIFACTS_SEND_KEY` only. To the send service it is a {@link SendProvider} like any other.
+ * `OPEN_HANDOFF_SEND_KEY` only. To the send service it is a {@link SendProvider} like any other.
  */
 
 import {
@@ -22,7 +22,7 @@ import {
   type SendField,
   type SendResult,
   type SendTargetConfig,
-} from '@openartifactsai/protocol';
+} from '@openhandoff/protocol';
 import { CHILD_ENV, childEnv, PROGRAM_OUTPUT_MB, programOf, runProgram, type ProgramEnd } from '../media/command.ts';
 import { placeName } from '../person-step.ts';
 import { sendNotesOf } from './files.ts';
@@ -189,7 +189,7 @@ function answerOf(end: ProgramEnd, what: { label: string; limitMs: number; log(l
     throw new SendFailure(code, line(error.message, 1000) ?? `${label} failed.`, fix ? { fix } : {});
   }
   if (answer?.result === undefined) {
-    throw new SendFailure('upstream_error', `${label} ${outcome.code !== null ? `ended with code ${outcome.code}` : `ended (${outcome.signal ?? 'no code'})`} without an answer.`, { fix: 'What it wrote to its standard error is in logs/daemon.log in the Open Artifacts home folder.' });
+    throw new SendFailure('upstream_error', `${label} ${outcome.code !== null ? `ended with code ${outcome.code}` : `ended (${outcome.signal ?? 'no code'})`} without an answer.`, { fix: 'What it wrote to its standard error is in logs/daemon.log in the Open Handoff home folder.' });
   }
   return answer.result;
 }
@@ -226,7 +226,7 @@ function run(
     env: childEnv(env, CHILD_ENV, { name: SEND_KEY_ENV, value: key }, program.node === true),
     timeoutMs: what.limitMs,
     signal: ctx.signal,
-    folder: 'open-artifacts-send-program-',
+    folder: 'open-handoff-send-program-',
     ...(options.tmpRoot ? { tmpRoot: options.tmpRoot } : {}),
     ...(what.onProgress ? { onProgress: what.onProgress } : {}),
     use: (end) => answerOf(end, { label: what.label, limitMs: what.limitMs, log: ctx.log }),

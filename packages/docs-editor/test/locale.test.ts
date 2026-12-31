@@ -4,8 +4,8 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { it } from 'node:test';
 import ts from 'typescript';
-import { ANNOTATE_WORDS } from '@openartifactsai/editor-kit';
-import { dictionaryFor, formatLabel, matchLanguage } from '@openartifactsai/ui/language';
+import { ANNOTATE_WORDS } from '@openhandoff/editor-kit';
+import { dictionaryFor, formatLabel, matchLanguage } from '@openhandoff/ui/language';
 import { DOCS_LANGUAGES } from '../src/i18n/locale.ts';
 
 const here = join(import.meta.dirname, '..');

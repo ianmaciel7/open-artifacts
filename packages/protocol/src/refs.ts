@@ -5,10 +5,10 @@
  * adapters, the Shell and pages can all share them.
  */
 
-import { currentArtifactsUrl } from './legacy-wire.ts';
+
 
 /** Protocol version spoken by daemons, adapters and type servers. */
-export const OPEN_ARTIFACTS_PROTOCOL = 1;
+export const OPEN_HANDOFF_PROTOCOL = 1;
 
 /** An artifact id: `art_` + base36 time + random hex. */
 export const ARTIFACT_ID = /^art_[0-9a-z]{10,40}$/;
@@ -19,47 +19,47 @@ export const TYPE_ID = /^[a-z0-9][a-z0-9._-]{0,63}$/i;
 /** A harness name, as an adapter says it in `hello`. */
 export const HARNESS_NAME = /^[a-z0-9][a-z0-9._-]{0,40}$/i;
 
-/** `open-artifacts://artifact/<id>`: how agents and tools name an artifact. */
-export type ArtifactUrl = `open-artifacts://artifact/${string}`;
+/** `open-handoff://artifact/<id>`: how agents and tools name an artifact. */
+export type ArtifactUrl = `open-handoff://artifact/${string}`;
 
-/** `open-artifacts://type/<id>`: how agents and tools name a type. */
-export type TypeUrl = `open-artifacts://type/${string}`;
+/** `open-handoff://type/<id>`: how agents and tools name a type. */
+export type TypeUrl = `open-handoff://type/${string}`;
 
 /** The URL of an artifact id. */
 export function artifactUrl(id: string): ArtifactUrl {
-  return `open-artifacts://artifact/${id}`;
+  return `open-handoff://artifact/${id}`;
 }
 
 /** The URL of a type id. */
 export function typeUrl(id: string): TypeUrl {
-  return `open-artifacts://type/${id}`;
+  return `open-handoff://type/${id}`;
 }
 
 /**
- * `open-artifacts://artifact/<id>` or a bare id → the id, or `null` when it is neither. An older
- * `open-artifact://artifact/<id>` (written before the rename, in notes, prompts and links) names the same artifact.
+ * `open-handoff://artifact/<id>` or a bare id → the id, or `null` when it is neither. An older
+ * `open-handoff://artifact/<id>` (written before the rename, in notes, prompts and links) names the same artifact.
  */
 export function artifactIdOf(urlOrId: unknown): string | null {
   if (typeof urlOrId !== 'string') return null;
-  const match = /^open-artifacts:\/\/artifact\/([^/?#]+)/.exec(currentArtifactsUrl(urlOrId.trim()));
+  const match = /^open-handoff:\/\/artifact\/([^/?#]+)/.exec(urlOrId.trim());
   const id = match ? match[1]! : urlOrId.trim();
   return ARTIFACT_ID.test(id) ? id : null;
 }
 
 /**
  * A template's marketplace entry where a type is named: `<slug>@<marketplace>` (`parseEntryKey`), as a prompt copied
- * from a template's card gives it (`open-artifacts://type/translate@open-artifacts`). The daemon finds the type
+ * from a template's card gives it (`open-handoff://type/translate@open-handoff`). The daemon finds the type
  * installed from that entry, whatever its id here.
  */
 export const TYPE_ENTRY_REF = /^[a-z0-9][a-z0-9._-]{0,63}@[a-z0-9][a-z0-9-]{0,39}$/i;
 
 /**
- * `open-artifacts://type/<id>` (or an older `open-artifact://type/<id>`) or a bare id → the id, or `null` when it is
+ * `open-handoff://type/<id>` (or an older `open-handoff://type/<id>`) or a bare id → the id, or `null` when it is
  * neither. A marketplace entry (`<slug>@<marketplace>`, {@link TYPE_ENTRY_REF}) is answered as it is given, in either form.
  */
 export function typeIdOf(url: unknown): string | null {
   if (typeof url !== 'string') return null;
-  const match = /^open-artifacts:\/\/type\/([^/?#]+)/.exec(currentArtifactsUrl(url.trim()));
+  const match = /^open-handoff:\/\/type\/([^/?#]+)/.exec(url.trim());
   if (match) return match[1]!;
   return TYPE_ID.test(url.trim()) || TYPE_ENTRY_REF.test(url.trim()) ? url.trim() : null;
 }

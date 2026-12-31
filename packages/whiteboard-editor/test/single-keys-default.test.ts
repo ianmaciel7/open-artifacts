@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
 
-const KEY = 'open-artifacts-whiteboard-letter-keys';
+const KEY = 'open-handoff-whiteboard-letter-keys';
 
 /** The preferences as a page opened with `stored` in its storage reads them. */
 async function opened(stored: string | null) {

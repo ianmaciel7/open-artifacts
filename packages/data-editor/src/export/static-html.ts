@@ -6,7 +6,7 @@
  */
 
 import { uiFormat, uiText } from '../i18n/locale.ts';
-import { getElementSourceIds } from '@openartifactsai/data-core';
+import { getElementSourceIds } from '@openhandoff/data-core';
 import {
   ALLOWED_HTML_ATTRIBUTES,
   ALLOWED_SVG_ATTRIBUTES,

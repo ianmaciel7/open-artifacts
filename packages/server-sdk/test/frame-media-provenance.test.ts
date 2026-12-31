@@ -9,7 +9,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
-import { MEDIA_MAX_LINES, MEDIA_PROVENANCE_MAX_RECORDS } from '@openartifactsai/protocol';
+import { MEDIA_MAX_LINES, MEDIA_PROVENANCE_MAX_RECORDS } from '@openhandoff/protocol';
 import { keepSiteMediaProvenance, mediaProvenanceAnswer, mediaProvenancePath, readMediaProvenance } from '../src/frame/media-provenance.ts';
 
 const refOf = (n: number): string => `/_blob/${n.toString(16).padStart(32, '0')}`;

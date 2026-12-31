@@ -1,8 +1,8 @@
 import { videoFlags } from '../host/flags.ts';
 import type { ReactElement, ReactNode } from 'react';
 import { CircleAlert, Clapperboard, LoaderCircle } from 'lucide-react';
-import { Button } from '@openartifactsai/ui';
-import { ratioName, shapeIdOfSize, shownRatio, type ScenesFile } from '@openartifactsai/motion-core';
+import { Button } from '@openhandoff/ui';
+import { ratioName, shapeIdOfSize, shownRatio, type ScenesFile } from '@openhandoff/motion-core';
 import { askFixError } from '../agent/requests.ts';
 import { EmptyFilmAdd } from '../clips/AddVideoEntries.tsx';
 import { WaitingPicture } from '../presence/Presence.tsx';

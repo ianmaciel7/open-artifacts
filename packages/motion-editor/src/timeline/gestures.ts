@@ -5,7 +5,7 @@
  */
 
 import { useEffect, type RefObject } from 'react';
-import { watchTrackpadZoom } from '@openartifactsai/editor-kit';
+import { watchTrackpadZoom } from '@openhandoff/editor-kit';
 import { usePlayback } from '../stores/playback.ts';
 import { EDGE_REACH_PX, EDGE_SLOP_PX, REVEAL_MARGIN_PX, anchorShare, boxNeedsReveal, edgeScrollStep, keepView, pannedBy, revealed, useTimelineView, wheelZoom, zoomViewBy, type TimelineView } from './view.ts';
 

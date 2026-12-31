@@ -7,7 +7,7 @@
 
 import { uiText } from '../i18n/locale.ts';
 import { useEffect, useRef } from 'react';
-import { announce } from '@openartifactsai/editor-kit';
+import { announce } from '@openhandoff/editor-kit';
 
 /** `announced` holds the last problem read out, so a remount does not repeat it. */
 export function useToolbarAnnouncements(problem: string | null, loading: boolean, firstLoad: boolean, announced: { current: string | null }): void {

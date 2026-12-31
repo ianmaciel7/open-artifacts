@@ -1,7 +1,7 @@
-import { setKitLanguage } from '@openartifactsai/editor-kit/language';
+import { setKitLanguage } from '@openhandoff/editor-kit/language';
 import {
   languageDirection, languages, readEditorLanguage, setUiLanguage, uiFormat, uiLocale, uiText, type HostLanguage,
-} from '@openartifactsai/ui/language';
+} from '@openhandoff/ui/language';
 
 export { uiFormat, uiText };
 
@@ -10,8 +10,8 @@ export const SLIDES_LANGUAGES = [...languages, 'yo'] as const;
 
 /** Resolve the page language before the editor creates its menu and command labels. */
 export async function loadLanguage(): Promise<void> {
-  const page = window as Window & { openArtifactsSlidesLanguage?: HostLanguage };
-  const active = await readEditorLanguage(page.openArtifactsSlidesLanguage, SLIDES_LANGUAGES);
+  const page = window as Window & { openHandoffSlidesLanguage?: HostLanguage };
+  const active = await readEditorLanguage(page.openHandoffSlidesLanguage, SLIDES_LANGUAGES);
   setUiLanguage(active);
   setKitLanguage({ uiText, uiFormat, uiLocale });
   const root = document.documentElement;

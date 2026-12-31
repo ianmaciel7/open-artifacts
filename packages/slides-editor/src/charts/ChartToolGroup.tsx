@@ -2,9 +2,9 @@
 
 import { useRef, useState, type ReactNode } from 'react';
 import { ChartColumn, ChartLine, ChevronDown, Eye, Palette, Table2, type LucideIcon } from 'lucide-react';
-import { chartIsDense, type ChartNode, type NodePath, type Slide } from '@openartifactsai/slides-core';
-import { ChromeButton, FoldGroup } from '@openartifactsai/editor-kit/react';
-import { Popover } from '@openartifactsai/ui';
+import { chartIsDense, type ChartNode, type NodePath, type Slide } from '@openhandoff/slides-core';
+import { ChromeButton, FoldGroup } from '@openhandoff/editor-kit/react';
+import { Popover } from '@openhandoff/ui';
 import { ColorPanel } from '../components/properties/ColorField.tsx';
 import { stripSubject } from '../components/strip-subject.ts';
 import { uiText } from '../i18n/locale.ts';
@@ -50,7 +50,7 @@ export function ToolCard({ name, icon: Icon, disabled, className, children }: To
         </ChromeButton>
       }
     >
-      <div data-open-artifacts-format-bar className={className}>
+      <div data-open-handoff-format-bar className={className}>
         {children(close, () => {
           leaving.current = true;
           close();

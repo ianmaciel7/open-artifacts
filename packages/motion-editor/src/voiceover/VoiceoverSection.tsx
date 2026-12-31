@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, type KeyboardEvent, type ReactElement } from 'react';
 import { RotateCcw } from 'lucide-react';
-import type { VoiceoverLine } from '@openartifactsai/motion-audio';
-import { VOICE_SETTINGS } from '@openartifactsai/motion-core';
-import { announce } from '@openartifactsai/editor-kit';
-import { Button, IconButton, ScrubNumberField, Tooltip, cn, isComposingKey } from '@openartifactsai/ui';
+import type { VoiceoverLine } from '@openhandoff/motion-audio';
+import { VOICE_SETTINGS } from '@openhandoff/motion-core';
+import { announce } from '@openhandoff/editor-kit';
+import { Button, IconButton, ScrubNumberField, Tooltip, cn, isComposingKey } from '@openhandoff/ui';
 import { FoldSection } from '../panels/FoldSection.tsx';
 import { useComments } from '../comments/comments.ts';
 import { usePlayback } from '../stores/playback.ts';

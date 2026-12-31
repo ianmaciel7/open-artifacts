@@ -11,9 +11,9 @@
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import type { PointerEvent as ReactPointerEvent } from 'react';
 import { create } from 'zustand';
-import { nodeAt, rotationOf, SLIDE_HEIGHT, SLIDE_WIDTH, type NodePath, type Rect, type Slide } from '@openartifactsai/slides-core';
-import { announce } from '@openartifactsai/editor-kit';
-import { isComposingKey, toast } from '@openartifactsai/ui';
+import { nodeAt, rotationOf, SLIDE_HEIGHT, SLIDE_WIDTH, type NodePath, type Rect, type Slide } from '@openhandoff/slides-core';
+import { announce } from '@openhandoff/editor-kit';
+import { isComposingKey, toast } from '@openhandoff/ui';
 import {
   anchorShift,
   clampScale,
@@ -43,9 +43,9 @@ import { stageRoot } from './stage-measure.ts';
 import { elementOf, hostRect, measure, measureBox } from '../components/stage/geometry.ts';
 
 /** The strip while Scale is on (pointer presses in it leave the scale on). */
-export const SCALE_STRIP_ATTRIBUTE = 'data-open-artifacts-scale';
+export const SCALE_STRIP_ATTRIBUTE = 'data-open-handoff-scale';
 /** A grip that scales (presses on it leave the scale on). */
-export const SCALE_GRIP_ATTRIBUTE = 'data-open-artifacts-scale-grip';
+export const SCALE_GRIP_ATTRIBUTE = 'data-open-handoff-scale-grip';
 
 /** A scale in progress. */
 export interface ScaleSession {
@@ -216,7 +216,7 @@ function returnFocus(to: Element | null): void {
     // It may no longer take the focus (the stage only does while it holds it).
     if (document.activeElement === to) return;
   }
-  const stage = document.querySelector<HTMLElement>('[data-open-artifacts-stage]');
+  const stage = document.querySelector<HTMLElement>('[data-open-handoff-stage]');
   if (!stage) return;
   if (!stage.hasAttribute('tabindex')) {
     stage.setAttribute('tabindex', '-1');

@@ -4,10 +4,10 @@
  *
  * | Action | Arguments | Answer |
  * | --- | --- | --- |
- * | `open-artifacts.history.list` | `{all?}` | `{versions, more?}`: newest first, after catching up with the files |
- * | `open-artifacts.history.read` | `{n, paths?, encoding?}` | `{n, files}`: the files version `n` left (all of them without `paths`) |
- * | `open-artifacts.history.start` | `{}` | `{started}`: an empty history first records the files as they are |
- * | `open-artifacts.history.record` | `{paths, author: {id, name, kind?}}` | `{n}`: a host's write of `paths`, as that agent's, or with `kind: "person"` that person's |
+ * | `open-handoff.history.list` | `{all?}` | `{versions, more?}`: newest first, after catching up with the files |
+ * | `open-handoff.history.read` | `{n, paths?, encoding?}` | `{n, files}`: the files version `n` left (all of them without `paths`) |
+ * | `open-handoff.history.start` | `{}` | `{started}`: an empty history first records the files as they are |
+ * | `open-handoff.history.record` | `{paths, author: {id, name, kind?}}` | `{n}`: a host's write of `paths`, as that agent's, or with `kind: "person"` that person's |
  *
  * Paths are the agent's (`project/canvas.json`, `db/elements/n1.json`); the history keeps a document as `db/elements/n1`.
  * A doc and a Sheet keep their own versions, so these actions refuse them.
@@ -15,9 +15,9 @@
 
 import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
-import { HISTORY_ACTIONS } from '@openartifactsai/protocol';
-import type { HistoryAuthor, HistoryVersion } from '@openartifactsai/runtime/capabilities';
-import { DB_DIR, DbStore } from '@openartifactsai/server-sdk/db';
+import { HISTORY_ACTIONS } from '@openhandoff/protocol';
+import type { HistoryAuthor, HistoryVersion } from '@openhandoff/runtime/capabilities';
+import { DB_DIR, DbStore } from '@openhandoff/server-sdk/db';
 import { HttpError } from './http.ts';
 import { History, textOf } from './history.ts';
 import { catchUpHistory, docBytes, isTrackedPath, versionView, type DocFilter, type HistoryHost } from './history-host.ts';
@@ -25,7 +25,7 @@ import { ArtifactStore, PROJECT_DIR } from './store.ts';
 import { TYPES, historyTracksOf, type TypeName } from './types.ts';
 
 /** Whether `name` is one of the history's reserved actions ({@link HISTORY_ACTIONS}). */
-export const isHistoryAction = (name: string): boolean => name.startsWith('open-artifacts.history.');
+export const isHistoryAction = (name: string): boolean => name.startsWith('open-handoff.history.');
 
 /** Versions `list` answers without `all`. */
 export const HISTORY_LISTED = 30;

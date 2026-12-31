@@ -1,4 +1,4 @@
-import type { ColumnId, IdRun, RowId, SheetId, TableInIds, TableOfASheet, WhyNotRecognized } from '@openartifactsai/sheets-core';
+import type { ColumnId, IdRun, RowId, SheetId, TableInIds, TableOfASheet, WhyNotRecognized } from '@openhandoff/sheets-core';
 import { spanCutsOwnRowOrder, coveringRowSpanIn, ownRowOrderOfSheet } from '../model/line-ids.ts';
 import { layoutOfView, rowsHiddenByOwnFilters, findSheetById } from '../grid/layout.ts';
 import { isInSpan, isRangeInSight } from '../grid/geometry.ts';

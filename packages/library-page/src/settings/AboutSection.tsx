@@ -5,7 +5,7 @@
  * (the runtime on the daemon's page, the plugin in an app) is listed with Update / Restart now, and the release notes
  * open from here when the host has them.
  */
-import type { RuntimeStatus, RuntimeUpdatePolicy } from '@openartifactsai/protocol';
+import type { RuntimeStatus, RuntimeUpdatePolicy } from '@openhandoff/protocol';
 import { useEffect, useState } from 'react';
 import { openChangelog } from '../changelog-state.ts';
 import { usePageEnv, useUpdates } from '../env.tsx';

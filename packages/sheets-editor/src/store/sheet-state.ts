@@ -1,4 +1,4 @@
-import type { SheetFrame, SnapshotFrame } from '@openartifactsai/runtime/sheet-api';
+import type { SheetFrame, SnapshotFrame } from '@openhandoff/runtime/sheet-api';
 
 /** What the stream told of the Sheet: its snapshot, the revision it reached, and when each widget's code was published. */
 export interface SheetState {

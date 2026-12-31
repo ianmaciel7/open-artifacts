@@ -20,7 +20,7 @@ import {
   type OkRun,
   type PollClock,
   type Table,
-} from '@openartifactsai/data-core';
+} from '@openhandoff/data-core';
 import { loadDatasetFile, type FileEnvironment } from './files.ts';
 import { executeDatasetQuery, type QueryEnvironment } from './queries.ts';
 import { countToolCalls, createRereadAllowance } from './sheet-rereads.ts';

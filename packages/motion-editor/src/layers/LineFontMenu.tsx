@@ -1,8 +1,8 @@
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactElement } from 'react';
 import { Check, ChevronDown } from 'lucide-react';
-import { ChromeButton, ChromePopover } from '@openartifactsai/editor-kit/react';
-import { cn, isComposingKey } from '@openartifactsai/ui';
-import { LINE_FONT_WORDS, lineFontMenu, type LineFontMenuItem } from '@openartifactsai/motion-core';
+import { ChromeButton, ChromePopover } from '@openhandoff/editor-kit/react';
+import { cn, isComposingKey } from '@openhandoff/ui';
+import { LINE_FONT_WORDS, lineFontMenu, type LineFontMenuItem } from '@openhandoff/motion-core';
 import { loadBuiltinPreview, loadGooglePreviews, previewFontFamily, useFontPreviews } from '../style/font-previews.ts';
 import { NO_FONTS_MATCH, SEARCH_FONTS } from '../style/words.ts';
 import type { LineFontControl } from './text-style-model.ts';

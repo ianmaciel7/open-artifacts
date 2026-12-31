@@ -15,7 +15,7 @@ import {
   withPageContent,
   type BoardElement,
   type ImageElement,
-} from '@openartifactsai/whiteboard-core';
+} from '@openhandoff/whiteboard-core';
 import { inFrameCapture } from '../lib/wet-strokes.ts';
 import { pointerHeldRecently } from '../lib/held-pointers.ts';
 import { useAgent } from './agent.ts';

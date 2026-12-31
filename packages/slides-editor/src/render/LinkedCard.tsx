@@ -2,10 +2,10 @@
  * slide content remains available for print, export and disconnected hosts. */
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { ArrowUpRight, File, Link } from 'lucide-react';
-import { isLocked, samePath, type ArtifactCard, type BoxNode, type NodePath } from '@openartifactsai/slides-core';
-import { useCardInput, useCardPart } from '@openartifactsai/editor-kit/react';
-import { watchCardEscape } from '@openartifactsai/editor-kit/part-report';
-import type { CardKey } from '@openartifactsai/runtime';
+import { isLocked, samePath, type ArtifactCard, type BoxNode, type NodePath } from '@openhandoff/slides-core';
+import { useCardInput, useCardPart } from '@openhandoff/editor-kit/react';
+import { watchCardEscape } from '@openhandoff/editor-kit/part-report';
+import type { CardKey } from '@openhandoff/runtime';
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { liveFace, rowColors } from '../lib/card-face.ts';
 import { cardDestination, coversSlide } from '../lib/cards.ts';
@@ -41,7 +41,7 @@ const AROUND: CSSProperties = {
 
 /** The show around the frame turns on a key that the page in it had no use for, as on one pressed there. */
 function turnShow(frame: HTMLIFrameElement | null, key: CardKey): void {
-  frame?.closest('[data-open-artifacts-mode="present"]')?.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+  frame?.closest('[data-open-handoff-mode="present"]')?.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
 }
 
 /** The keyboard goes in and out of a frame in a show: Escape comes back to `stop`, and a frame that leaves the screen gives it back. */
@@ -99,7 +99,7 @@ export function LinkedCard({ path, card, node, presenting, onScreen, walked, all
       <>
         <iframe
           ref={place.ref}
-          data-open-artifacts-card={target.editable ? 'edit' : 'read'} title={name}
+          data-open-handoff-card={target.editable ? 'edit' : 'read'} title={name}
           src={place.src} allow="fullscreen" referrerPolicy="no-referrer" tabIndex={usable && !presenting && !part.missing ? 0 : -1}
           onError={() => failed(frame)}
           style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', border: 0,
@@ -127,7 +127,7 @@ export function LinkedCard({ path, card, node, presenting, onScreen, walked, all
   const line = { display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } as const;
   return (
     <a href={target.href} target="_blank" rel="noopener noreferrer" tabIndex={usable ? 0 : -1}
-      data-open-artifacts-card="link" aria-label={card.call}
+      data-open-handoff-card="link" aria-label={card.call}
       onClick={event => { if (!presenting && !readOnly && !event.metaKey && !event.ctrlKey) event.preventDefault(); event.stopPropagation(); }}
       style={face.untouched ? { display: 'flex', flex: '1 1 auto', minWidth: 0, alignItems: 'center', gap: 20, overflow: 'hidden', textDecoration: 'none', color: 'inherit' } : AROUND}>
       {face.untouched ? <>

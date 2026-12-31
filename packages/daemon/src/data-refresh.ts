@@ -2,7 +2,7 @@
  * Live data of published Data dashboards: the snapshot the owner's computer pushes to the host.
  *
  * The rule. Connectors run only on the owner's computer, so a dashboard published to a cloud host shows the answers
- * this daemon took for it: it runs the dashboard's live queries here (the type server's `open-artifacts.data.refresh`,
+ * this daemon took for it: it runs the dashboard's live queries here (the type server's `open-handoff.data.refresh`,
  * through the owner's own connectors, at the dashboard's stored filters) and Link pushes the answers as saved rows
  * (`db/data/live.json`, `db/data/live/answers/<dataset>.json`), which every page on the host replays with "Data as of
  * <time>, from <owner>'s computer". It refreshes a dashboard when it is published, when someone asks (the local Share
@@ -12,9 +12,9 @@
  * which most bill per query, and the owner's computer may be asleep anyway; the timer is a safety net, and people who
  * need newer figures press Refresh. It never refreshes an artifact that is not published, nor a dashboard whose owner
  * has not confirmed that its data goes with it (`ArtifactRecord.dataPublish`, kept in the daemon's record of the
- * artifact, `~/.agents/open-artifacts/artifacts/<id>.json`): only the person's own word confirms it: publishing from the Share
+ * artifact, `~/.agents/open-handoff/artifacts/<id>.json`): only the person's own word confirms it: publishing from the Share
  * panel (which says so, and sends `artifacts.publish {data: true}`), its "Publish its data", or a yes to the question
- * `open-artifacts publish` asks at a terminal (`artifacts.data {publish: true}`). A publish through the route without
+ * `open-handoff publish` asks at a terminal (`artifacts.data {publish: true}`). A publish through the route without
  * that flag, an automatic publish and an agent's do not, so such a dashboard is published without rows until the
  * person confirms once. Taking the confirmation back ("Stop publishing data") removes the snapshot and the dashboard
  * stays published; unpublishing removes it too and forgets the confirmation, so publishing again asks again. A failed refresh keeps
@@ -24,21 +24,21 @@
 
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { DEFAULT_DATA_REFRESH_MINUTES, type ArtifactRecord, type DataRefreshResult, type OpenArtifactsSettings } from '@openartifactsai/protocol';
+import { DEFAULT_DATA_REFRESH_MINUTES, type ArtifactRecord, type DataRefreshResult, type OpenHandoffSettings } from '@openhandoff/protocol';
 import { isLocalCopy, isSomeoneElses, ownersOnly } from './replica/mode.ts';
 import type { ArtifactStore } from './store.ts';
 
 /** The Data type's id. */
 export const DATA_TYPE = 'data';
 
-/** How often the timer looks for dashboards due a refresh, ms (`OPEN_ARTIFACTS_DATA_TICK_MS`). */
+/** How often the timer looks for dashboards due a refresh, ms (`OPEN_HANDOFF_DATA_TICK_MS`). */
 const TICK_MS = 60_000;
 
 /** Options of {@link DataRefresher}. */
 export interface DataRefresherOptions {
   store: ArtifactStore;
-  settings: () => OpenArtifactsSettings;
-  /** Runs `open-artifacts.data.refresh` on the artifact's working copy (its local type server). */
+  settings: () => OpenHandoffSettings;
+  /** Runs `open-handoff.data.refresh` on the artifact's working copy (its local type server). */
   run: (record: ArtifactRecord, args: { owner?: string; queries?: string[]; clear?: boolean }) => Promise<DataRefreshResult>;
   /** Pushes the working copy to its host now (Link's sync); resolves when it is done or has failed. */
   sync: (id: string) => Promise<void>;
@@ -125,7 +125,7 @@ export function snapshotStatusOf(root: string): { at: string | null; failed: str
 }
 
 /** The timer's interval in minutes: `settings.cloud.dataRefresh`, else the default; `0` is no timer. */
-export function refreshMinutes(settings: OpenArtifactsSettings): number {
+export function refreshMinutes(settings: OpenHandoffSettings): number {
   const value = settings.cloud?.dataRefresh;
   return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : DEFAULT_DATA_REFRESH_MINUTES;
 }
@@ -160,11 +160,11 @@ export class DataRefresher {
     return !!record && record.type === DATA_TYPE && !!record.remote && !isSomeoneElses(record) && record.dataPublish === true;
   }
 
-  /** Starts the timer (`OPEN_ARTIFACTS_DATA_TICK_MS` sets how often it looks, for tests). */
+  /** Starts the timer (`OPEN_HANDOFF_DATA_TICK_MS` sets how often it looks, for tests). */
   start(): void {
     if (this.timer || this.closed) return;
-    const raw = Number(process.env.OPEN_ARTIFACTS_DATA_TICK_MS);
-    const every = process.env.OPEN_ARTIFACTS_DATA_TICK_MS && Number.isFinite(raw) && raw > 0 ? raw : TICK_MS;
+    const raw = Number(process.env.OPEN_HANDOFF_DATA_TICK_MS);
+    const every = process.env.OPEN_HANDOFF_DATA_TICK_MS && Number.isFinite(raw) && raw > 0 ? raw : TICK_MS;
     this.timer = setInterval(() => void this.tick(), every);
     this.timer.unref?.();
   }

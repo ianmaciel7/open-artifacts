@@ -23,7 +23,7 @@ import {
   type SpeechRequest,
   type TranscriptRequest,
   type TranscriptSegment,
-} from '@openartifactsai/protocol';
+} from '@openhandoff/protocol';
 import { assignWords, languageTag, ms, primaryLanguage } from '../audio.ts';
 import { MediaFailure } from '../failure.ts';
 import { extensionOf, fromBase64, readInput, sniffImage, writeOut, type InputFile } from '../files.ts';

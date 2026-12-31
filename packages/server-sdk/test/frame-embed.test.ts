@@ -35,10 +35,10 @@ after(() => {
 /** The links an environment's lookups know, as the daemon would answer them. */
 function lookups(): FrameEmbeds & { asked: string[] } {
   const known: Record<string, FrameEmbedTarget> = {
-    [`open-artifacts://artifact/${DECK.id}`]: DECK,
+    [`open-handoff://artifact/${DECK.id}`]: DECK,
     [`http://localhost:4319/a/${DECK.id}`]: DECK,
-    [`open-artifacts://artifact/${PAGE_ART.id}`]: PAGE_ART,
-    [`open-artifacts://artifact/${SELF}`]: { id: SELF, type: 'page', title: 'Embedder' },
+    [`open-handoff://artifact/${PAGE_ART.id}`]: PAGE_ART,
+    [`open-handoff://artifact/${SELF}`]: { id: SELF, type: 'page', title: 'Embedder' },
   };
   const asked: string[] = [];
   return {
@@ -52,7 +52,7 @@ function lookups(): FrameEmbeds & { asked: string[] } {
 
 /** A page artifact's folder, with the capabilities its `.artifact.json` declares. */
 function pageRoot(capabilities: Record<string, unknown>): string {
-  const root = mkdtempSync(join(tmpdir(), 'open-artifacts-frame-embed-'));
+  const root = mkdtempSync(join(tmpdir(), 'open-handoff-frame-embed-'));
   roots.push(root);
   writeFileSync(join(root, '.artifact.json'), JSON.stringify({ id: SELF, type: 'page', capabilities }));
   writeFileSync(join(root, 'index.html'), '<!doctype html><html><head><title>Embedder</title></head><body>page</body></html>');
@@ -117,25 +117,25 @@ describe('embed.resolve', () => {
 
   it('names the artifact a link points at, with the place after # as given', async () => {
     embeds.asked.length = 0;
-    assert.deepEqual((await cap(core, 'embed', 'resolve', { link: `open-artifacts://artifact/${DECK.id}` })).result, { ...DECK, part: '' });
-    assert.deepEqual((await cap(core, 'embed', 'resolve', { link: `open-artifacts://artifact/${DECK.id}#slide-3` })).result, { ...DECK, part: '#slide-3' });
+    assert.deepEqual((await cap(core, 'embed', 'resolve', { link: `open-handoff://artifact/${DECK.id}` })).result, { ...DECK, part: '' });
+    assert.deepEqual((await cap(core, 'embed', 'resolve', { link: `open-handoff://artifact/${DECK.id}#slide-3` })).result, { ...DECK, part: '#slide-3' });
     assert.deepEqual((await cap(core, 'embed', 'resolve', { link: `http://localhost:4319/a/${DECK.id}#totals` })).result, { ...DECK, part: '#totals' });
     // A bare id is its address.
     assert.deepEqual((await cap(core, 'embed', 'resolve', { link: `${DECK.id}#totals`, editable: false })).result, { ...DECK, part: '#totals' });
     // A page artifact's link may name one of its pages, with a route in it.
-    const app = `open-artifacts://artifact/${PAGE_ART.id}`;
+    const app = `open-handoff://artifact/${PAGE_ART.id}`;
     assert.deepEqual((await cap(core, 'embed', 'resolve', { link: `${PAGE_ART.id}?path=/shop/index.html#/orders/7` })).result, { ...PAGE_ART, part: '#/orders/7', path: 'shop/index.html' });
     assert.deepEqual((await cap(core, 'embed', 'resolve', { link: `${DECK.id}?path=a.html` })).result, { ...DECK, part: '' }, 'a page artifact has pages, a deck does not');
     for (const path of ['../a.html', 'https://evil.example/', 'a%20b']) {
       assert.equal((await cap(core, 'embed', 'resolve', { link: `${PAGE_ART.id}?path=${path}` })).error.code, 'invalid_argument', path);
     }
-    assert.deepEqual(embeds.asked.splice(4), [app, `open-artifacts://artifact/${DECK.id}`]);
+    assert.deepEqual(embeds.asked.splice(4), [app, `open-handoff://artifact/${DECK.id}`]);
     // The lookup never sees the part.
     assert.deepEqual(embeds.asked, [
-      `open-artifacts://artifact/${DECK.id}`,
-      `open-artifacts://artifact/${DECK.id}`,
+      `open-handoff://artifact/${DECK.id}`,
+      `open-handoff://artifact/${DECK.id}`,
       `http://localhost:4319/a/${DECK.id}`,
-      `open-artifacts://artifact/${DECK.id}`,
+      `open-handoff://artifact/${DECK.id}`,
     ]);
   });
 
@@ -143,7 +143,7 @@ describe('embed.resolve', () => {
     assert.equal((await cap(core, 'embed', 'resolve', { link: 'art_nowhere0001' })).error.code, 'not_found');
     assert.equal((await cap(core, 'embed', 'resolve', { link: 'https://example.com/a/art_nowhere0001' })).error.code, 'not_found');
     assert.equal((await cap(core, 'embed', 'resolve', { link: SELF })).error.code, 'self');
-    assert.equal((await cap(core, 'embed', 'resolve', { link: `open-artifacts://artifact/${SELF}#top` })).error.code, 'self');
+    assert.equal((await cap(core, 'embed', 'resolve', { link: `open-handoff://artifact/${SELF}#top` })).error.code, 'self');
   });
 
   it('refuses a link that is not one, before looking it up', async () => {
@@ -201,8 +201,8 @@ describe("embed.resolve with the call's request (a site looks the link up for th
     resolve: async (link, req) => {
       seen.push({ link, req });
       if (req?.peer !== PEER) return null;
-      if (link === `open-artifacts://artifact/${DECK.id}`) return DECK;
-      return link === `open-artifacts://artifact/${SELF}` ? { id: SELF, type: 'page', title: 'Embedder' } : null;
+      if (link === `open-handoff://artifact/${DECK.id}`) return DECK;
+      return link === `open-handoff://artifact/${SELF}` ? { id: SELF, type: 'page', title: 'Embedder' } : null;
     },
   };
   const env = envFor({ embeds });
@@ -216,7 +216,7 @@ describe("embed.resolve with the call's request (a site looks the link up for th
     seen.length = 0;
     assert.deepEqual((await placed(`${DECK.id}#totals`)).result, { ...DECK, part: '#totals' });
     assert.equal(seen.length, 1);
-    assert.equal(seen[0]!.link, `open-artifacts://artifact/${DECK.id}`);
+    assert.equal(seen[0]!.link, `open-handoff://artifact/${DECK.id}`);
     assert.equal(seen[0]!.req?.peer, PEER);
     assert.equal(new URL(seen[0]!.req!.url, 'http://local').pathname, '/api/frame/cap');
   });
@@ -233,7 +233,7 @@ describe("embed.resolve with the call's request (a site looks the link up for th
     seen.length = 0;
     const reply = (await core.call({ cap: 'embed', method: 'resolve', args: [{ link: DECK.id }], client: 'embedclient01' }, OWNER)) as { error?: { code: string } };
     assert.equal(reply.error?.code, 'not_found');
-    assert.deepEqual(seen, [{ link: `open-artifacts://artifact/${DECK.id}`, req: undefined }]);
+    assert.deepEqual(seen, [{ link: `open-handoff://artifact/${DECK.id}`, req: undefined }]);
   });
 
   it('answers unsupported once the environment no longer looks artifacts up', async () => {
@@ -260,7 +260,7 @@ describe('the embed grant', () => {
       assert.equal((await cap(core, 'permissions', 'state', { name: 'embed' })).result, 'granted');
       const index = (await core.contentRequest({ method: 'GET', url: `/_f/${core.ver}/`, headers: {}, body: async () => new Uint8Array(0) })) as FrameReply;
       assert.equal(index.status, 200);
-      const boot = JSON.parse(/window\.__OPEN_ARTIFACTS_FRAME=(\{.*?\});<\/script>/.exec(Buffer.from(replyBytes(index.body)!).toString('utf8'))![1]!);
+      const boot = JSON.parse(/window\.__OPEN_HANDOFF_FRAME=(\{.*?\});<\/script>/.exec(Buffer.from(replyBytes(index.body)!).toString('utf8'))![1]!);
       assert.ok(boot.grants.includes('embed'), JSON.stringify(boot.grants));
       const events: FrameEvent[] = [];
       const closed = core.connect(ask('/api/frame/events?c=embedclient01'), 'embedclient01', { send: (e) => events.push(e), end: () => {} });
@@ -417,10 +417,10 @@ describe('embed on this computer', () => {
   const infoAsked: unknown[] = [];
 
   before(async () => {
-    tmp = mkdtempSync(join(tmpdir(), 'open-artifacts-frame-embed-local-'));
+    tmp = mkdtempSync(join(tmpdir(), 'open-handoff-frame-embed-local-'));
     const typeDir = join(tmp, 'page');
     mkdirSync(typeDir, { recursive: true });
-    writeFileSync(join(typeDir, 'artifact-type.json'), JSON.stringify({ name: 'Page', openArtifacts: { style: 'page' } }));
+    writeFileSync(join(typeDir, 'artifact-type.json'), JSON.stringify({ name: 'Page', openHandoff: { style: 'page' } }));
     writeFileSync(join(typeDir, 'SKILL.md'), '---\nname: page\ndescription: test\n---\n');
     const root = join(tmp, 'embedder');
     mkdirSync(root, { recursive: true });
@@ -435,18 +435,18 @@ describe('embed on this computer', () => {
         const url = new URL(req.url ?? '/', 'http://x');
         res.setHeader('Content-Type', 'application/json');
         if (req.headers.authorization !== 'Bearer type-token') return res.writeHead(401).end('{}');
-        if (url.pathname === '/api/open-artifacts.type.artifact.info') {
+        if (url.pathname === '/api/open-handoff.type.artifact.info') {
           infoAsked.push(body);
           const artifacts: Record<string, unknown> = {};
           for (const link of body.links as string[]) {
-            if (link === `open-artifacts://artifact/${DECK.id}`) artifacts[link] = DECK;
-            if (link === `open-artifacts://artifact/${SELF}`) artifacts[link] = { id: SELF, type: 'page', title: 'Embedder' };
-            if (link === `open-artifacts://artifact/${OLD}`) artifacts[link] = { type: 'docs', title: 'Older' };
+            if (link === `open-handoff://artifact/${DECK.id}`) artifacts[link] = DECK;
+            if (link === `open-handoff://artifact/${SELF}`) artifacts[link] = { id: SELF, type: 'page', title: 'Embedder' };
+            if (link === `open-handoff://artifact/${OLD}`) artifacts[link] = { type: 'docs', title: 'Older' };
           }
           return res.end(JSON.stringify({ artifacts }));
         }
-        if (url.pathname === '/api/open-artifacts.type.artifact') return res.end(JSON.stringify({ id: url.searchParams.get('id'), agentName: 'Agent' }));
-        if (url.pathname === '/api/open-artifacts.type.presence') return res.end(JSON.stringify({ presence: 'online', canSend: true, canSendSession: true, busy: false, agentName: 'Agent' }));
+        if (url.pathname === '/api/open-handoff.type.artifact') return res.end(JSON.stringify({ id: url.searchParams.get('id'), agentName: 'Agent' }));
+        if (url.pathname === '/api/open-handoff.type.presence') return res.end(JSON.stringify({ presence: 'online', canSend: true, canSendSession: true, busy: false, agentName: 'Agent' }));
         res.end('{}');
       });
     });
@@ -465,7 +465,7 @@ describe('embed on this computer', () => {
     });
     await server.listen();
     port = server.port;
-    const opened = await http(port, { method: 'POST', path: '/__open-artifacts/open', headers: { Authorization: `Bearer ${SECRET}` }, body: { id: SELF, root, title: 'Embedder' } });
+    const opened = await http(port, { method: 'POST', path: '/__open-handoff/open', headers: { Authorization: `Bearer ${SECRET}` }, body: { id: SELF, root, title: 'Embedder' } });
     assert.equal(opened.status, 200, opened.text);
     prefix = new URL(opened.json.url).pathname;
   });
@@ -490,7 +490,7 @@ describe('embed on this computer', () => {
     assert.ok((await api(prefix, 'session')).json.grants.includes('embed'));
     infoAsked.length = 0;
     assert.deepEqual((await resolve(prefix, `${DECK.id}#slide-2`)).result, { ...DECK, part: '#slide-2' });
-    assert.deepEqual(infoAsked, [{ id: SELF, links: [`open-artifacts://artifact/${DECK.id}`] }]);
+    assert.deepEqual(infoAsked, [{ id: SELF, links: [`open-handoff://artifact/${DECK.id}`] }]);
     assert.equal((await resolve(prefix, SELF)).error.code, 'self');
     assert.equal((await resolve(prefix, 'art_nowhere0001')).error.code, 'not_found');
     // A daemon from before embeds names the artifact without its id: nothing to show it by.

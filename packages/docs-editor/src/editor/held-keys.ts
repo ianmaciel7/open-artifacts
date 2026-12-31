@@ -3,9 +3,9 @@
  * none, and the box is hidden until it is drawn and placed. They would go into the text (over the words selected). A
  * field out of sight takes them instead, and the box's own field gets them, with the selection, as it takes the focus.
  */
-import { announce } from '@openartifactsai/editor-kit';
-import { toast } from '@openartifactsai/ui';
-import { uiText } from '@openartifactsai/ui/language';
+import { announce } from '@openhandoff/editor-kit';
+import { toast } from '@openhandoff/ui';
+import { uiText } from '@openhandoff/ui/language';
 import { writeText } from '../selbar/copy-link.ts';
 import { currentView } from './format.ts';
 import { type HeldBox, heldAct, heldWords } from './held-words.ts';

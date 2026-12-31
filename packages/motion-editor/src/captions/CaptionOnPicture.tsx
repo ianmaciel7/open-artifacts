@@ -6,9 +6,9 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactElement } from 'react';
 import { create } from 'zustand';
-import type { StageCaption, StageToHost } from '@openartifactsai/motion-stage';
-import { isComposingKey } from '@openartifactsai/ui';
-import { MAX_CAPTION_FIELD_LENGTH, activeCaptionLine, captionInset, movedCaption, placedCaption, clearOfSpans, heardTakeAt, rowCaptionsKey, takeCaptionsKey, takeHushSpans, visibleCaptionIndices } from '@openartifactsai/motion-core';
+import type { StageCaption, StageToHost } from '@openhandoff/motion-stage';
+import { isComposingKey } from '@openhandoff/ui';
+import { MAX_CAPTION_FIELD_LENGTH, activeCaptionLine, captionInset, movedCaption, placedCaption, clearOfSpans, heardTakeAt, rowCaptionsKey, takeCaptionsKey, takeHushSpans, visibleCaptionIndices } from '@openhandoff/motion-core';
 import { useLaidParts, useLaidRecord, useLaidSaid } from '../laid/state.ts';
 import { useVoiceover } from '../voiceover/store.ts';
 import { undo, redo } from '../engine/undo.ts';

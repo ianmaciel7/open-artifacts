@@ -1,7 +1,7 @@
 /** Asks what to do when text about to be edited is set in a font this computer doesn't have. */
 
 import { useEffect, useState, type ReactNode } from 'react';
-import { Button, Dialog } from '@openartifactsai/ui';
+import { Button, Dialog } from '@openhandoff/ui';
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { ALL_FONTS, familyCss, isFontAvailable, substituteFont } from '../lib/fonts.ts';
 import { addedFamilyNames, fontFacesFor, useAddedFonts } from '../services/added-fonts.ts';

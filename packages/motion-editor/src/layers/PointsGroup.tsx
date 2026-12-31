@@ -4,10 +4,10 @@
  */
 
 import type { ReactElement } from 'react';
-import { Button } from '@openartifactsai/ui';
+import { Button } from '@openhandoff/ui';
 import { FoldSection } from '../panels/FoldSection.tsx';
 import { unfoldSection } from '../panels/folds.ts';
-import type { LayerRow } from '@openartifactsai/motion-stage/protocol';
+import type { LayerRow } from '@openhandoff/motion-stage/protocol';
 import { useFilmSize } from '../player/StageView.tsx';
 import { useStoryboard } from '../storyboard/board.ts';
 import { NumberRow, onGroupKeyDown, useRetouchState } from './AppearanceGroup.tsx';

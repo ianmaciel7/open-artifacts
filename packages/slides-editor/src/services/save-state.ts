@@ -1,8 +1,8 @@
 /** Progress reported to the Shell and the person editing a deck. */
 import { uiText } from '../i18n/locale.ts';
-import type { ChromeReport } from '@openartifactsai/runtime';
-import type { ProjectSaveState } from '@openartifactsai/editor-kit';
-import { isArtifactError } from '@openartifactsai/runtime';
+import type { ChromeReport } from '@openhandoff/runtime';
+import type { ProjectSaveState } from '@openhandoff/editor-kit';
+import { isArtifactError } from '@openhandoff/runtime';
 
 export type SaveProblem = 'invalid' | 'rate' | 'conflict' | 'offline' | 'denied';
 

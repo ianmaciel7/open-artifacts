@@ -1,6 +1,6 @@
-// Sharing an artifact from the Shell's Share panel, one card per site, on a real daemon (`open-artifacts daemon run`,
-// from source, a temporary OPEN_ARTIFACTS_HOME and HOME on a free port) with the built Slides type, in Chrome. The
-// official site is a fake share service (`lib/fake-share-server.mjs`, through OPEN_ARTIFACTS_OFFICIAL_SITE_URL), and a
+// Sharing an artifact from the Shell's Share panel, one card per site, on a real daemon (`open-handoff daemon run`,
+// from source, a temporary OPEN_HANDOFF_HOME and HOME on a free port) with the built Slides type, in Chrome. The
+// official site is a fake share service (`lib/fake-share-server.mjs`, through OPEN_HANDOFF_OFFICIAL_SITE_URL), and a
 // second fake is the site added from the panel: nothing reaches a real one.
 //
 //  (a) An agent's session cannot share: `webshare.start` and `shares.start` with the agent header are refused.
@@ -39,14 +39,14 @@ import fs from 'node:fs';
 import { createServer } from 'node:net';
 import path from 'node:path';
 import { after, before, describe, it } from 'node:test';
-import { createHarness } from '@openartifactsai/harness-kit';
+import { createHarness } from '@openhandoff/harness-kit';
 import { findChrome, launch, screenshots } from './lib/browser.mjs';
 import { startFakeShareServer } from './lib/fake-share-server.mjs';
 import { byText, clickOn } from './lib/host-page.mjs';
 import { until } from './lib/http.mjs';
 import { browserOff, removeTmp, repoRoot, skipFor, tmpDir, typePath } from './lib/target.mjs';
 
-const CLI = path.join(repoRoot, 'packages', 'daemon', 'src', 'bin', 'open-artifacts.ts');
+const CLI = path.join(repoRoot, 'packages', 'daemon', 'src', 'bin', 'open-handoff.ts');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 /** The service's limit on one file, and a file over it (the refused artifact's). */
 const FILE_LIMIT = 200_000;
@@ -72,7 +72,7 @@ function freePort() {
 
 const framed = async (page, expression) => (await page.evaluateAll(expression).catch(() => [])).find(v => v !== undefined && v !== null);
 const slide = text => `<section class="slide"><h1>${text}</h1><p>Body</p></section>\n`;
-const idOf = url => url.slice('open-artifacts://artifact/'.length);
+const idOf = url => url.slice('open-handoff://artifact/'.length);
 /** A selector inside one site's card. */
 const inCard = (site, selector = '') => `[data-share-card="${site}"] ${selector}`.trim();
 const q = selector => `document.querySelector(${JSON.stringify(selector)})`;
@@ -91,8 +91,8 @@ describe('sharing an artifact from the Share panel’s site cards', { skip: skip
       limits: { file_bytes: FILE_LIMIT },
       capabilities,
       discovery: origin => ({
-        open_artifacts: 1,
-        site: { name: 'Open Artifacts', icon: `${origin}/apple-touch-icon.png`, account_url: `${origin}/account` },
+        open_handoff: 1,
+        site: { name: 'Open Handoff', icon: `${origin}/apple-touch-icon.png`, account_url: `${origin}/account` },
         snapshot: { protocol: 1, api: `${origin}/api/v1`, access: ['link'], roles: ['viewer'], copy: true },
         upcoming: { roles: ['commenter'] },
       }),
@@ -102,7 +102,7 @@ describe('sharing an artifact from the Share panel’s site cards', { skip: skip
     ctx.team = await startFakeShareServer({
       user: { id: 'u_robin', name: 'Robin' },
       discovery: origin => ({
-        open_artifacts: 1,
+        open_handoff: 1,
         site: { name: 'Team Share', account_url: `${origin}/account`, terms_url: `${origin}/terms` },
         snapshot: { protocol: 1, api: `${origin}/api/v1`, access: ['link'], roles: ['viewer'], copy: true },
       }),
@@ -120,17 +120,17 @@ describe('sharing an artifact from the Share panel’s site cards', { skip: skip
       ...process.env,
       HOME: userHome,
       USERPROFILE: userHome,
-      OPEN_ARTIFACTS_HOME: ctx.home,
-      OPEN_ARTIFACTS_USER_TYPES: user,
-      OPEN_ARTIFACTS_BUILTIN_TYPES: builtin,
-      OPEN_ARTIFACTS_BROWSER: 'none',
-      OPEN_ARTIFACTS_IDLE_MS: '0',
+      OPEN_HANDOFF_HOME: ctx.home,
+      OPEN_HANDOFF_USER_TYPES: user,
+      OPEN_HANDOFF_BUILTIN_TYPES: builtin,
+      OPEN_HANDOFF_BROWSER: 'none',
+      OPEN_HANDOFF_IDLE_MS: '0',
       // The official site is the fake: never the real one.
-      OPEN_ARTIFACTS_OFFICIAL_SITE_URL: ctx.fake.origin,
+      OPEN_HANDOFF_OFFICIAL_SITE_URL: ctx.fake.origin,
       // An automatic update a moment after the folder goes quiet, not 30 seconds.
-      OPEN_ARTIFACTS_SHARE_AUTO_MS: '400',
+      OPEN_HANDOFF_SHARE_AUTO_MS: '400',
     };
-    for (const key of ['OPEN_ARTIFACTS_EXTRA_TYPES', 'OPEN_ARTIFACTS_SHELL_DIR', 'OPEN_ARTIFACTS_HOME_DIR', 'OPEN_ARTIFACTS_REMOTE', 'OPEN_ARTIFACTS_REMOTE_TOKEN', 'OPEN_ARTIFACTS_HARNESS', 'OPEN_ARTIFACTS_SESSION', 'OPEN_ARTIFACTS_DAEMON_BIN', 'OPEN_ARTIFACTS_OFFICIAL_SITE', 'OPEN_ARTIFACTS_DEFAULT_SITE']) delete ctx.env[key];
+    for (const key of ['OPEN_HANDOFF_EXTRA_TYPES', 'OPEN_HANDOFF_SHELL_DIR', 'OPEN_HANDOFF_HOME_DIR', 'OPEN_HANDOFF_REMOTE', 'OPEN_HANDOFF_REMOTE_TOKEN', 'OPEN_HANDOFF_HARNESS', 'OPEN_HANDOFF_SESSION', 'OPEN_HANDOFF_DAEMON_BIN', 'OPEN_HANDOFF_OFFICIAL_SITE', 'OPEN_HANDOFF_DEFAULT_SITE']) delete ctx.env[key];
     const port = await freePort();
     assert.notEqual(port, 4800);
     ctx.daemonOut = '';
@@ -152,7 +152,7 @@ describe('sharing an artifact from the Share panel’s site cards', { skip: skip
       return result;
     };
     const deck = async title => {
-      const made = await ctx.call({ action: 'publish', type_url: 'open-artifacts://type/slides', title, open: 'never' });
+      const made = await ctx.call({ action: 'publish', type_url: 'open-handoff://type/slides', title, open: 'never' });
       const viewUrl = (await ctx.call({ action: 'open', url: made.url })).view_url;
       const deckFile = path.join(made.root, 'project', 'deck.json');
       assert.ok(await until(() => fs.existsSync(deckFile), 15000), 'the server scaffolds the deck');
@@ -184,7 +184,7 @@ describe('sharing an artifact from the Share panel’s site cards', { skip: skip
 
   /** A call to the daemon as the command line makes it (its token), with extra headers. */
   const daemonCall = async (route, { body, headers = {} } = {}) => {
-    const response = await fetch(`${ctx.state.url}/api/open-artifacts.${route}`, {
+    const response = await fetch(`${ctx.state.url}/api/open-handoff.${route}`, {
       method: body === undefined ? 'GET' : 'POST',
       headers: { authorization: `Bearer ${ctx.state.token}`, ...(body === undefined ? {} : { 'content-type': 'application/json' }), ...headers },
       body: body === undefined ? undefined : JSON.stringify(body),
@@ -195,7 +195,7 @@ describe('sharing an artifact from the Share panel’s site cards', { skip: skip
   /** Opens the artifact's Shell and its Share panel; resolves once the cards show. */
   const openPanel = async viewUrl => {
     const page = await ctx.browser.load(viewUrl, { ready: "document.querySelector('iframe')", ignore: [/favicon/, /\/device\?code=/, /\/account$/] });
-    assert.ok(await until(() => framed(page, `document.querySelector('[data-open-artifacts-mode="edit"] h1') ? true : undefined`), 20000), 'the slide did not show');
+    assert.ok(await until(() => framed(page, `document.querySelector('[data-open-handoff-mode="edit"] h1') ? true : undefined`), 20000), 'the slide did not show');
     await page.evaluate(`document.querySelector('header button[aria-label="Share"]').click()`);
     assert.ok(await page.waitFor(`document.querySelector('[data-share-targets] [data-share-card="official"]')`, 15000), `no cards: ${await page.evaluate('document.body.innerText')}`);
     return page;
@@ -269,10 +269,10 @@ describe('sharing an artifact from the Share panel’s site cards', { skip: skip
   };
 
   it('refuses webshare.start and shares.start from an agent’s session', async () => {
-    const old = await daemonCall('webshare.start', { body: { id: ctx.deck.id }, headers: { 'x-open-artifacts-agent': 'webshare-1' } });
+    const old = await daemonCall('webshare.start', { body: { id: ctx.deck.id }, headers: { 'x-open-handoff-agent': 'webshare-1' } });
     assert.equal(old.status, 403);
     assert.equal(old.body.code, 'not_granted');
-    const now = await daemonCall('shares.start', { body: { id: ctx.deck.id, site: 'official' }, headers: { 'x-open-artifacts-agent': 'webshare-1' } });
+    const now = await daemonCall('shares.start', { body: { id: ctx.deck.id, site: 'official' }, headers: { 'x-open-handoff-agent': 'webshare-1' } });
     assert.equal(now.status, 403);
     assert.equal(now.body.code, 'not_granted');
     assert.equal(ctx.fake.shares.size, 0);
@@ -503,7 +503,7 @@ describe('sharing an artifact from the Share panel’s site cards', { skip: skip
     assert.equal((await fetch(status.share.url)).status, 200);
     // The Share button counts it, and names the site.
     assert.ok(await page.waitFor(`document.querySelector('header [data-share-count="1"]')`, 8000));
-    assert.match(await page.evaluate(`document.querySelector('header button[aria-label="Share"]').title`), /Shared in 1 place: Open Artifacts/);
+    assert.match(await page.evaluate(`document.querySelector('header button[aria-label="Share"]').title`), /Shared in 1 place: Open Handoff/);
     await shots(page, 'card-official-shared.png');
   });
 

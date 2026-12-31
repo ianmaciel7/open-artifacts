@@ -12,9 +12,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { gunzipSync, gzipSync } from 'node:zlib';
-import { whenFree } from '@openartifactsai/protocol';
-import type { WorkspaceDirectory } from '@openartifactsai/protocol/workspace-files';
-import type { TableFileSlice } from '@openartifactsai/runtime/sheet-api';
+import { whenFree } from '@openhandoff/protocol';
+import type { WorkspaceDirectory } from '@openhandoff/protocol/workspace-files';
+import type { TableFileSlice } from '@openhandoff/runtime/sheet-api';
 
 export const TABLES_DIR = 'tables';
 export const REFRESHES_FILE = 'refreshes.jsonl';

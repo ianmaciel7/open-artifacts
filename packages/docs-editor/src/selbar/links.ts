@@ -1,7 +1,7 @@
 /** The link box's state, and what opening, following, copying, setting and removing a link does. */
-import { toast } from '@openartifactsai/ui';
+import { toast } from '@openhandoff/ui';
 import type { Node as PMNode } from 'prosemirror-model';
-import { uiText } from '@openartifactsai/ui/language';
+import { uiText } from '@openhandoff/ui/language';
 import type { EditorView } from 'prosemirror-view';
 import { create } from 'zustand';
 import { cellSelected, linkAt, removeLink, selectedMedia, setLink } from '../editor/commands.ts';

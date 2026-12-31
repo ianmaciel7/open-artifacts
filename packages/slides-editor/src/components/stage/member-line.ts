@@ -1,6 +1,6 @@
 /** The way a connector, a line or a rule runs across the slide, to show it picked together with other elements. */
 
-import { nodeAt, rotationOf, type NodePath, type Slide } from '@openartifactsai/slides-core';
+import { nodeAt, rotationOf, type NodePath, type Slide } from '@openhandoff/slides-core';
 import { arrowRoom, isStroke, strokeEnds } from '../../lib/multi-resize.ts';
 import { drawnConnector } from '../../render/anchors.ts';
 import { connectorData, connectorGeometry, type ConnectorPath, type Point } from '../../render/geometry.ts';

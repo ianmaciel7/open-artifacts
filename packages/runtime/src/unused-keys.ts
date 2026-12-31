@@ -4,7 +4,7 @@
  * others.
  */
 
-import type { CardKey } from '@openartifactsai/protocol';
+import type { CardKey } from '@openhandoff/protocol';
 import { outward, scrollsAny } from './scroll-room.ts';
 
 const FIELD = 'input:not([type=checkbox],[type=radio],[type=range],[type=button],[type=submit],[type=reset],[type=image]),textarea,select';

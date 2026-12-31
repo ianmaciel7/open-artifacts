@@ -59,14 +59,14 @@ export function withSheetsOff<T>(sheets: Iterable<{ disabled: boolean }>, task: 
  * are on again before anything is painted.
  */
 export function withoutBleeds<T>(element: Element, measure: () => T): T {
-  return withSheetsOff(element.ownerDocument.querySelectorAll<HTMLStyleElement>('style[data-open-artifacts-bleeds]'), measure);
+  return withSheetsOff(element.ownerDocument.querySelectorAll<HTMLStyleElement>('style[data-open-handoff-bleeds]'), measure);
 }
 
 export function createSlideBleed(): SlideBleed {
   const NEAR = 1.5;
   const EDGES = ['top', 'right', 'bottom', 'left'];
   const DIMENSIONS = ['width', 'min-width', 'max-width', 'height', 'min-height', 'max-height', 'flex-basis'];
-  const PATH = '[data-open-artifacts-path]';
+  const PATH = '[data-open-handoff-path]';
   const SVG_PICTURE = 'img[src^="data:image/svg+xml"],img[src$=".svg"]';
   // A length set to something other than zero: a calc() or a number with a non-zero digit.
   const setLength = (value: string): boolean => {
@@ -144,11 +144,11 @@ export function createSlideBleed(): SlideBleed {
       if (r.width > 0) words.push(boxOf(r));
     }
     const drawings = Array.from(
-      surface.querySelectorAll(`svg,[data-open-artifacts-kind="shape"],${SVG_PICTURE}`),
+      surface.querySelectorAll(`svg,[data-open-handoff-kind="shape"],${SVG_PICTURE}`),
       (el) => boxOf(el.getBoundingClientRect()),
     );
     const objects = Array.from(surface.querySelectorAll(PATH))
-      .filter((el) => !el.closest('[data-open-artifacts-cell]') && !el.querySelector(PATH))
+      .filter((el) => !el.closest('[data-open-handoff-cell]') && !el.querySelector(PATH))
       .map((el) => ({ el, box: boxOf(el.getBoundingClientRect()) }));
 
     let blocked = false;
@@ -191,11 +191,11 @@ export function createSlideBleed(): SlideBleed {
       const grow = reach(box, W, H, spare);
       if (!grow) return children();
       const touching = grow.filter((_n, side) => [-box.t, box.r - W, box.b - H, -box.l][side]! > -NEAR).length;
-      const kind = element.getAttribute('data-open-artifacts-kind');
+      const kind = element.getAttribute('data-open-handoff-kind');
       const embed = kind === 'embed';
       const scene = embed && element.querySelector('canvas') !== null;
       // Pages and cards drawn from elsewhere cannot be stretched.
-      if ((embed && !scene) || element.querySelector(':scope > [data-open-artifacts-card]')) {
+      if ((embed && !scene) || element.querySelector(':scope > [data-open-handoff-card]')) {
         if (touching === 4) blocked = true;
         return;
       }
@@ -332,21 +332,21 @@ export function createSlideBleed(): SlideBleed {
 
     const token = `b${Math.random().toString(36).slice(2, 10)}`;
     const sheet = doc.createElement('style');
-    sheet.setAttribute('data-open-artifacts-bleeds', '');
+    sheet.setAttribute('data-open-handoff-bleeds', '');
     sheet.textContent = rules
-      .map(([, css], i) => `[data-open-artifacts-bleed~="${token}-${i}"]{${css}}`)
+      .map(([, css], i) => `[data-open-handoff-bleed~="${token}-${i}"]{${css}}`)
       .join('')
       .replace(/</g, '\\3c ');
-    rules.forEach(([el], i) => el.setAttribute('data-open-artifacts-bleed', `${el.getAttribute('data-open-artifacts-bleed') ?? ''} ${token}-${i}`.trim()));
+    rules.forEach(([el], i) => el.setAttribute('data-open-handoff-bleed', `${el.getAttribute('data-open-handoff-bleed') ?? ''} ${token}-${i}`.trim()));
     holdPages(surface);
     doc.head.append(sheet);
     return () => {
       holdPages(surface);
       sheet.remove();
       for (const [el] of rules) {
-        const left = (el.getAttribute('data-open-artifacts-bleed') ?? '').split(' ').filter((t) => t && !t.startsWith(`${token}-`));
-        if (left.length) el.setAttribute('data-open-artifacts-bleed', left.join(' '));
-        else el.removeAttribute('data-open-artifacts-bleed');
+        const left = (el.getAttribute('data-open-handoff-bleed') ?? '').split(' ').filter((t) => t && !t.startsWith(`${token}-`));
+        if (left.length) el.setAttribute('data-open-handoff-bleed', left.join(' '));
+        else el.removeAttribute('data-open-handoff-bleed');
       }
     };
   }

@@ -1,53 +1,21 @@
-# Open Artifacts for Claude Code
+# Open Handoff for Claude Code
 
 Slide decks, design canvases, whiteboards, spreadsheets, data dashboards, docs, animated films and design systems as folders of files that open in one local page where you view, edit
-and comment. Type `/open-artifacts slides a 6-slide pitch for this repo` (or `design …`, `whiteboard …`, `sheets …`, `data …`, `docs …`, `motion …`, `page …`).
+and comment. Type `/open-handoff slides a 6-slide pitch for this repo` (or `design …`, `whiteboard …`, `sheets …`, `data …`, `docs …`, `motion …`, `page …`).
 
 For chat in **Claude Desktop**, use the [local MCP server](#claude-desktop). The plugin instructions below are for Claude Code, in a terminal, an IDE or the desktop app.
 
-## Install
-
-Install the plugin that Open Artifacts carries, with one command or with Open Artifacts Desktop's
-**Agent plugins** in the sidebar (**Install**). It is the same version as your command line or Desktop, and nothing is
-downloaded:
-
-```bash
-open-artifacts agents install claude-code
-```
-
-It uses `claude plugin marketplace add` and `claude plugin install` for you, from a folder it keeps in
-`<home>/agent-plugins/`. Then run `/reload-plugins` or start a new session. `open-artifacts agents list` shows the
-installed version and whether it needs an update. Node.js 22.18+ must be installed.
-
-Or install it from the plugin's repository with Claude Code's own commands. With Node.js 22.18+ installed, add the
-[prebuilt plugin repository](https://github.com/openartifactsai/open-artifacts-claude-code)
-as a marketplace and install the plugin from it. Nothing is downloaded by hand:
-
-```bash
-claude plugin marketplace add openartifactsai/open-artifacts-claude-code
-claude plugin install open-artifacts@open-artifacts
-```
-
-In a session, `/plugin marketplace add openartifactsai/open-artifacts-claude-code` and
-`/plugin install open-artifacts@open-artifacts` do the same.
-
-Without network access to GitHub, download `open-artifacts-claude-code.zip` from [GitHub Releases](https://github.com/openartifactsai/open-artifacts/releases),
-extract it to a permanent location and add that folder instead:
-`claude plugin marketplace add "/path/to/open-artifacts-claude-code"`. To try the plugin in one session, run
-`claude --plugin-dir "/path/to/open-artifacts-claude-code/claude-code"`.
-
 ## Claude Desktop
 
-Claude Desktop chat needs one local Open Artifacts MCP server. If a desktop extension already provides it, skip
-the manual setup. Otherwise, install the command with `npm install -g @openartifactsai/cli` (Node.js 22.18+) and
+Claude Desktop chat needs one local Open Handoff MCP server. If a desktop extension already provides it, skip
 add this entry to `claude_desktop_config.json`, keeping any other servers. You can use the full path to
-`open-artifacts` if Claude cannot find it.
+`open-handoff` if Claude cannot find it.
 
 ```json
 {
   "mcpServers": {
-    "open-artifacts": {
-      "command": "open-artifacts",
+    "open-handoff": {
+      "command": "open-handoff",
       "args": ["mcp", "--harness", "claude-code"]
     }
   }
@@ -73,59 +41,17 @@ tools run, allow `ArtifactPreview` when it asks; it only reads. So the card asks
 **Refresh**: press that after a change.
 
 If the card says that your app does not let pages from `127.0.0.1` show, or stays at "Preview unavailable" although
-nothing was refused, the plugin or the running Open Artifacts is an older version: [upgrade](#upgrade) and start a new
+nothing was refused, the plugin or the running Open Handoff is an older version: [upgrade](#upgrade) and start a new
 session. Claude Code in a terminal shows no cards.
-
-## Upgrade
-
-From Open Artifacts: `open-artifacts agents update claude-code` (or **Update** in Desktop's **Agent plugins** in the
-sidebar; `agents update --all` updates every app whose plugin is older), after you have updated Open Artifacts, then
-`/reload-plugins` or a new session. `agents uninstall claude-code` removes it. If the plugin was installed from the
-repository, the ZIP or a checkout, Open Artifacts replaces it only after you agree: Desktop asks, and the command
-needs `--replace`.
-
-From the repository, with Claude Code's own commands:
-
-```bash
-claude plugin marketplace update open-artifacts
-claude plugin update open-artifacts@open-artifacts
-```
-
-Then restart Claude Code, or run `/reload-plugins`. To have Claude Code fetch new releases by itself when it starts,
-turn on auto-update for the `open-artifacts` marketplace under `/plugin` → Marketplaces.
-
-If you installed from the extracted ZIP or from a checkout's `dist/plugins`, remove that marketplace, then follow
-[Install](#install) to switch to the repository. Claude Code 2.1.337 refuses to add the repository while the name
-`open-artifacts` belongs to a folder. Removing the marketplace also uninstalls the plugin and deletes its saved options;
-your artifacts stay.
-
-```bash
-claude plugin marketplace remove open-artifacts
-```
-
-To stay on the ZIP, replace the extracted folder at the same path with the one from the new ZIP
-and run `/reload-plugins`.
-
-## Switching from `open-artifact`
-
-Up to 0.22 the plugin was named `open-artifact`. It keeps working until you switch: its runtime keeps updating
-itself, to the newest `@openartifactsai/cli` (see [Switching from the `open-artifact` plugin](../README.md#switching-from-the-open-artifact-plugin)).
-To switch, run `open-artifacts agents migrate claude-code` (Desktop: **Migrate**), which removes the old plugin and
-installs the new one. By hand, remove the old plugin and its catalog, then follow [Install](#install):
-
-```bash
-claude plugin uninstall open-artifact@open-artifact
-claude plugin marketplace remove open-artifact
-```
 
 ## Where artifacts go
 
 New artifacts go in the folder Claude Code works in: `artifacts/<slug>`. In a Git checkout the daemon adds
 `artifacts/.gitignore` when it makes that folder, so they stay out of `git status` (delete the file to track them).
 
-To keep them under your own Open Artifacts folder instead (`~/OpenArtifacts/<project>/<slug>`), run
-`open-artifacts config set artifactsLocation home` in your terminal and let Claude Code write there:
-`claude --add-dir ~/OpenArtifacts`, or `"permissions": {"additionalDirectories": ["/Users/you/OpenArtifacts"]}` in its
+To keep them under your own Open Handoff folder instead (`~/OpenHandoff/<project>/<slug>`), run
+`open-handoff config set artifactsLocation home` in your terminal and let Claude Code write there:
+`claude --add-dir ~/OpenHandoff`, or `"permissions": {"additionalDirectories": ["/Users/you/OpenHandoff"]}` in its
 settings. Without that, Claude Code asks before each write outside the working folder (`auto` mode does not). See
 [Settings](../../docs/settings.md).
 
@@ -133,10 +59,10 @@ settings. Without that, Claude Code asks before each write outside the working f
 
 | Part | File | Does |
 |---|---|---|
-| MCP server `open-artifacts` | `.mcp.json` | the `Artifact`, `ArtifactData` and `ArtifactComments` tools, through the local daemon; in the desktop app also `ShowArtifact`, the [preview card](#claude-code-sessions-in-the-desktop-app) |
-| Skill `/open-artifacts` | `skills/open-artifacts/` | how to begin with the tools, which say the rest as it is needed ([in steps](../README.md#when-a-session-gets-the-tools)); its description is short, since it is in every request; carries the daemon |
+| MCP server `open-handoff` | `.mcp.json` | the `Artifact`, `ArtifactData` and `ArtifactComments` tools, through the local daemon; in the desktop app also `ShowArtifact`, the [preview card](#claude-code-sessions-in-the-desktop-app) |
+| Skill `/open-handoff` | `skills/open-handoff/` | how to begin with the tools, which say the rest as it is needed ([in steps](../README.md#when-a-session-gets-the-tools)); its description is short, since it is in every request; carries the daemon |
 | Hooks | `hooks/hooks.json` | SessionStart, UserPromptSubmit and Stop: comments sent from the page reach Claude at session start, with your next message, or keep its turn going when they arrive while it works. In the Claude desktop app a second Stop hook waits in the background and wakes an idle session when comments arrive |
-| Monitor | `monitors/monitors.json` | in the terminal, once the session has used the `/open-artifacts` skill, a notice whenever comments wait for it, so Claude reads them without you asking; a session that never uses the skill has none |
+| Monitor | `monitors/monitors.json` | in the terminal, once the session has used the `/open-handoff` skill, a notice whenever comments wait for it, so Claude reads them without you asking; a session that never uses the skill has none |
 
 ## Pages that ask a model
 
@@ -149,8 +75,8 @@ Nothing is sent until you allow the page, and the Shell's AI models panel shows 
   session.
 - The page's quick, default and complex tiers are `haiku`, `sonnet` and `opus`. The answer streams. Text only, no
   images; a page's tools are described to the model in text.
-- It is offered only when `claude` is on `PATH` (or `OPEN_ARTIFACTS_CLAUDE_BIN` names the program).
-  `open-artifacts doctor --harness claude-code` says whether Claude Code can answer, and by which way.
+- It is offered only when `claude` is on `PATH` (or `OPEN_HANDOFF_CLAUDE_BIN` names the program).
+  `open-handoff doctor --harness claude-code` says whether Claude Code can answer, and by which way.
 
 This entry was checked against one captured run of `claude`.
 
@@ -162,8 +88,8 @@ monitor in the terminal, the background hook in the desktop app), or with your n
 its title (`/rename`), with the model and effort of its latest answer, read from its transcript under
 `~/.claude/projects`, to you on this computer only.
 
-The monitor (`open-artifacts watch`) starts the first time the session uses the `/open-artifacts` skill (you type
-`/open-artifacts`, or Claude loads the skill by its full name, `open-artifacts:open-artifacts`, as its skill list
+The monitor (`open-handoff watch`) starts the first time the session uses the `/open-handoff` skill (you type
+`/open-handoff`, or Claude loads the skill by its full name, `open-handoff:open-handoff`, as its skill list
 shows it) and runs until the session ends. A session that never uses the skill has
 no monitor. Neither has a session that made artifacts with the tools alone, or one you resumed, until it uses the
 skill: comments still reach it while Claude works and with your next message, but an idle session gets no notice.
@@ -171,7 +97,7 @@ Claude Code runs monitors in its terminal only. The monitor ends by itself once 
 shell it ran in is gone, so a session that was closed or killed (on Windows Claude Code does not always stop it)
 leaves no Node.js process behind.
 
-**In the Claude desktop app** no monitor runs. There the plugin's second `Stop` hook (`open-artifacts watch --rewake`,
+**In the Claude desktop app** no monitor runs. There the plugin's second `Stop` hook (`open-handoff watch --rewake`,
 an `asyncRewake` hook) stays in the background after each turn of a session that owns an artifact, or used one of
 another session in the last 24 hours, and ends once comments wait: Claude Code then starts a turn, which has them.
 Such a session is in the page's **Send to** menu, also while it runs a turn: pick it, and the artifact and its
@@ -202,4 +128,4 @@ still reach Claude while it works and with your next message.
 
 **Channels (optional).** Claude Code's channels push messages into a running session. To use one instead of the
 monitor, add `"--channel"` to the server's `args` in `.mcp.json` and start Claude Code with
-`claude --dangerously-load-development-channels plugin:open-artifacts@open-artifacts` (a research preview).
+`claude --dangerously-load-development-channels plugin:open-handoff@open-handoff` (a research preview).

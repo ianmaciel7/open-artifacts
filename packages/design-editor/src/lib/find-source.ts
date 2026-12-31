@@ -1,4 +1,4 @@
-import { attributeValue, elementPath, holeRanges, lineSeparatesWords, type HtmlElement, type HtmlNode, type PropsSpec, type TemplateModel } from '@openartifactsai/dc';
+import { attributeValue, elementPath, holeRanges, lineSeparatesWords, type HtmlElement, type HtmlNode, type PropsSpec, type TemplateModel } from '@openhandoff/dc';
 import { lockMark } from './locks.ts';
 import { continuesLine, spaceMode, WordLine, type SpaceMode } from './find-text.ts';
 import type { Address } from './ops.ts';

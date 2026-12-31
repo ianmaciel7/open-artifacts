@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { compileSlide, nodeText, type LineLook, type SlideNode, type TextNode } from '@openartifactsai/slides-core';
+import { compileSlide, nodeText, type LineLook, type SlideNode, type TextNode } from '@openhandoff/slides-core';
 import { applyAppearance, copyAppearance } from '../src/lib/copied-style.ts';
 import { shiftedList } from '../src/lib/richtext.ts';
 

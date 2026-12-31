@@ -8,8 +8,8 @@ const records = [deck, doc];
 
 describe('the artifact a link names', () => {
   it('reads its address, its page on this computer at any port, its remote address and its folder', () => {
-    assert.equal(linkedRecord('open-artifacts://artifact/art_deck000001', records), deck);
-    assert.equal(linkedRecord('open-artifacts://artifact/art_deck000001#slide-3', records), deck);
+    assert.equal(linkedRecord('open-handoff://artifact/art_deck000001', records), deck);
+    assert.equal(linkedRecord('open-handoff://artifact/art_deck000001#slide-3', records), deck);
     assert.equal(linkedRecord('http://localhost:4319/a/art_deck000001', records), deck);
     assert.equal(linkedRecord('http://127.0.0.1:5000/a/art_deck000001/#slide-2', records), deck);
     assert.equal(linkedRecord('https://team.example.com/a/art_doc0000001/?x=1#h', records), doc);
@@ -25,10 +25,10 @@ describe('the artifact a link names', () => {
   });
 
   it('answers by each link as given, with the id, and leaves the rest out', () => {
-    assert.deepEqual(linkedArtifacts(['http://localhost:1/a/art_deck000001', 'https://example.com', '/work/notes', 'open-artifacts://artifact/art_doc0000001#h'], records), {
+    assert.deepEqual(linkedArtifacts(['http://localhost:1/a/art_deck000001', 'https://example.com', '/work/notes', 'open-handoff://artifact/art_doc0000001#h'], records), {
       'http://localhost:1/a/art_deck000001': { id: 'art_deck000001', title: 'Spring menu deck', type: 'slides' },
       '/work/notes': { id: 'art_doc0000001', title: 'Notes', type: 'docs' },
-      'open-artifacts://artifact/art_doc0000001#h': { id: 'art_doc0000001', title: 'Notes', type: 'docs' },
+      'open-handoff://artifact/art_doc0000001#h': { id: 'art_doc0000001', title: 'Notes', type: 'docs' },
     });
   });
 });

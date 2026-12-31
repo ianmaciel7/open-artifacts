@@ -8,7 +8,7 @@
 
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
-import { SHAPE_KIND_LABELS } from '@openartifactsai/whiteboard-core';
+import { SHAPE_KIND_LABELS } from '@openhandoff/whiteboard-core';
 import { SHAPE_MENU_KINDS, gridStep, verticalChoice, samePick, shapesButtonTools, shownShapeKind, toolShortcutKey, toolShortcutOf, type ToolName, type ToolPick } from '../lib/tools.ts';
 import { announce, toolNameMessage } from '../services/announce.ts';
 import { maybeSession } from '../services/session.ts';

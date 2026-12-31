@@ -1,8 +1,8 @@
 import { uiText } from '../i18n/labels.ts';
 import { useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
-import { HAND_TITLES_MODULE, filmModule, playSeconds, readFilmVersions, retouchedWithPaletteLinks, versionFilmDocuments, versionOrder } from '@openartifactsai/motion-core';
-import type { HistoryCapability } from '@openartifactsai/runtime';
-import { Button, Dialog, HistoryPanel } from '@openartifactsai/ui';
+import { HAND_TITLES_MODULE, filmModule, playSeconds, readFilmVersions, retouchedWithPaletteLinks, versionFilmDocuments, versionOrder } from '@openhandoff/motion-core';
+import type { HistoryCapability } from '@openhandoff/runtime';
+import { Button, Dialog, HistoryPanel } from '@openhandoff/ui';
 import runtime from 'virtual:motion-stage-runtime';
 import { filmColors } from '../engine/records.ts';
 import { StageController } from '../engine/stage-controller.ts';

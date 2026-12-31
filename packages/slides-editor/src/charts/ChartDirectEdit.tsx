@@ -5,10 +5,10 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { chartToCells, nodeAt, typeIntoChart, updateNodeAt, type ChartLabelHit, type ChartSpec, type NodePath } from '@openartifactsai/slides-core';
-import { announce } from '@openartifactsai/editor-kit';
-import { isComposingKey } from '@openartifactsai/ui';
-import { notANumberMessage } from '@openartifactsai/ui/number-entry';
+import { chartToCells, nodeAt, typeIntoChart, updateNodeAt, type ChartLabelHit, type ChartSpec, type NodePath } from '@openhandoff/slides-core';
+import { announce } from '@openhandoff/editor-kit';
+import { isComposingKey } from '@openhandoff/ui';
+import { notANumberMessage } from '@openhandoff/ui/number-entry';
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { withWrittenLabel } from '../lib/chart-parts.ts';
 import { focusStage } from '../lib/focus-landing.ts';

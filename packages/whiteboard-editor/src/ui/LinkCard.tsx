@@ -9,8 +9,8 @@
 import { uiText } from '../i18n/locale.ts';
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { ArrowUpRight, Check, Copy, LocateFixed, Pencil } from 'lucide-react';
-import { anchorSubtitle, anchorTitle, NOT_ON_THIS_BOARD } from '@openartifactsai/whiteboard-core';
-import { cn, isComposingKey } from '@openartifactsai/ui';
+import { anchorSubtitle, anchorTitle, NOT_ON_THIS_BOARD } from '@openhandoff/whiteboard-core';
+import { cn, isComposingKey } from '@openhandoff/ui';
 import { LINK_COPIED_MS, linkAddressParts, linkCardPlace, type LinkCardPlace } from '../lib/link-card.ts';
 import { LINK_EDIT_MESSAGES, announce } from '../services/announce.ts';
 import { useBoard } from '../state/board.ts';

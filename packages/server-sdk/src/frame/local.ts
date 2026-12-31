@@ -28,7 +28,7 @@ import type { Site, SiteContext, StreamResponse } from '../serve.ts';
 import { SHARE_LINK } from '../sharing.ts';
 import { FrameCore, MARKER_FILE, colorOf, pageDeclaration, storedFile, touchAuthor } from './core.ts';
 import { readDeclaration, type Declaration } from './declaration.ts';
-import { FRAME_MCP_ROUTES, FRAME_MEDIA_ROUTES, FRAME_SAMPLE_ROUTES } from '@openartifactsai/protocol';
+import { FRAME_MCP_ROUTES, FRAME_MEDIA_ROUTES, FRAME_SAMPLE_ROUTES } from '@openhandoff/protocol';
 import type { FrameMcpService } from './mcp-relay.ts';
 import type { TypeApi } from '../daemon.ts';
 import type { FrameEmbeds, FrameEnv, FrameFile, FrameMediaService, FrameReply, FrameRequest, FrameSampleService, FrameSampleStream, FrameTypeSource, FrameViewer } from './env.ts';
@@ -38,11 +38,11 @@ import { FrameSharing } from './network.ts';
 import type { FrameEvent } from './wire.ts';
 
 /**
- * Where the browser scripts and the shell page are: `$OPEN_ARTIFACTS_FRAME_CLIENT_DIR`,
+ * Where the browser scripts and the shell page are: `$OPEN_HANDOFF_FRAME_CLIENT_DIR`,
  * else `client/` beside this module (src/frame/client from source, or
  * dist/daemon/frame-host/client beside the bundle).
  */
-export const CLIENT_DIR = process.env.OPEN_ARTIFACTS_FRAME_CLIENT_DIR || join(dirname(fileURLToPath(import.meta.url)), 'client');
+export const CLIENT_DIR = process.env.OPEN_HANDOFF_FRAME_CLIENT_DIR || join(dirname(fileURLToPath(import.meta.url)), 'client');
 
 /**
  * When the artifact folder is looked through for what `fs.watch` did not tell ({@link FolderChanges}), each so many ms
@@ -55,18 +55,18 @@ const RESCAN_MS = 3_000;
 
 /** What {@link mountFrameSite} takes: serve()'s context, plus the type folder. */
 export interface FrameSiteContext extends SiteContext {
-  /** The type folder (default `OPEN_ARTIFACTS_TYPE_DIR`, else the working directory). */
+  /** The type folder (default `OPEN_HANDOFF_TYPE_DIR`, else the working directory). */
   typeDir?: string;
   /**
-   * Page mode, for a page type (`openArtifacts.style: "page"`): the page is the artifact's own `index.html`, in its root,
+   * Page mode, for a page type (`openHandoff.style: "page"`): the page is the artifact's own `index.html`, in its root,
    * which it may replace (`artifact.publish(html)`), and its capabilities are the ones `.artifact.json` declares (the
    * agent's `capabilities`), never the page's own `// artifact.json` block.
    */
   page?: boolean;
   /**
    * Sent on every response of the page's own origin (its index.html, its files, the type's `artifact-type/`
-   * files): frame-host gives a restricted type's pages `installedTypeCsp` (`OPEN_ARTIFACTS_TYPE_RESTRICTED=1`),
-   * which keeps them to their own origin and the manifest's `openArtifacts.network`. Absent: no policy.
+   * files): frame-host gives a restricted type's pages `installedTypeCsp` (`OPEN_HANDOFF_TYPE_RESTRICTED=1`),
+   * which keeps them to their own origin and the manifest's `openHandoff.network`. Absent: no policy.
    */
   contentSecurityPolicy?: string | null;
   /** The same origin grant used to construct the restricted page's policy. */
@@ -451,7 +451,7 @@ export function localFrameEnv(root: string, ctx: SiteContext, options: LocalFram
     page,
     guard: LINK_GUARD,
     imports: ctx.workspace,
-    debug: () => !!process.env.OPEN_ARTIFACTS_FRAME_DEBUG,
+    debug: () => !!process.env.OPEN_HANDOFF_FRAME_DEBUG,
     daemon: ctx.daemon,
     // Without a daemon there is nothing a page could have been allowed.
     beforeGuestPublish: async (viewer) => {
@@ -469,7 +469,7 @@ export function localFrameEnv(root: string, ctx: SiteContext, options: LocalFram
 
 /** Mounts one artifact folder. Throws when the type folder carries no declaration or the server has no content hosts. */
 export async function mountFrameSite(root: string, ctx: FrameSiteContext): Promise<FrameSite> {
-  const typeDir = resolve(ctx.typeDir ?? process.env.OPEN_ARTIFACTS_TYPE_DIR ?? process.cwd());
+  const typeDir = resolve(ctx.typeDir ?? process.env.OPEN_HANDOFF_TYPE_DIR ?? process.cwd());
   const page = ctx.page === true;
   const type = localTypeSource(typeDir);
   const declaration = page ? pageDeclaration(resolve(root)) : type.declaration();
@@ -666,7 +666,7 @@ export class FrameSite extends FrameCore implements Site {
     if (!res.writableEnded && !res.destroyed) res.end();
   }
 
-  /** The event stream of one inner shell: JSON objects, over a `baoyu-sse` WebSocket or as SSE. */
+  /** The event stream of one inner shell: JSON objects, over a `open-handoff-sse` WebSocket or as SSE. */
   private events(req: IncomingMessage, plain: FrameRequest, res: ServerResponse | StreamResponse): void {
     const client = String(new URL(plain.url || '/', 'http://local').searchParams.get('c') ?? '');
     if (!FrameCore.validClient(client)) {

@@ -1,7 +1,7 @@
 /** Room on a slide and in the deck: what does not fit is refused whole, and said. */
 
-import { toast } from '@openartifactsai/ui';
-import { countEffects, type Diagnostic, type Slide, type SlideNode } from '@openartifactsai/slides-core';
+import { toast } from '@openhandoff/ui';
+import { countEffects, type Diagnostic, type Slide, type SlideNode } from '@openhandoff/slides-core';
 import { changeRefusal, effectsRefusal, nodesRefusal, pasteRefusal, readRefusal, slidesRefusal, type Destination } from '../lib/paste-room.ts';
 import { deckOrder, useDeck } from '../state/deck.ts';
 

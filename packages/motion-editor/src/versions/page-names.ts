@@ -1,4 +1,4 @@
-import { filmPages, filmViewTitle, type FilmPage, type FilmVersions, type FilmView } from '@openartifactsai/motion-core';
+import { filmPages, filmViewTitle, type FilmPage, type FilmVersions, type FilmView } from '@openhandoff/motion-core';
 import { uiText } from '../i18n/labels.ts';
 import { versionLabel } from './store.ts';
 import { ORIGINAL, versionNumber } from './words.ts';

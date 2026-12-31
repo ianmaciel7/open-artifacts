@@ -6,9 +6,9 @@
  * `Mixed`.
  */
 
-import { normalizeBoardRadius, type BoardRadius } from '@openartifactsai/design-core';
+import { normalizeBoardRadius, type BoardRadius } from '@openhandoff/design-core';
 import { uiFormat, uiText } from '../i18n/locale.ts';
-import type { BoardEntry, CanvasNote } from '@openartifactsai/design-core';
+import type { BoardEntry, CanvasNote } from '@openhandoff/design-core';
 import { MIXED, mergedValue, sharedPaintRoles, type PaintKind, type PaintRole } from './selection.ts';
 
 /** Title of a row whose members differ. */

@@ -6,9 +6,9 @@
 import { uiText } from '../i18n/labels.ts';
 import { useId, useLayoutEffect, useMemo, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { bendLine } from '@openartifactsai/motion-core';
+import { bendLine } from '@openhandoff/motion-core';
 import { Film, Trash2, X } from 'lucide-react';
-import { Button, ColorPicker, IconButton, ScrubNumberField, Segmented, SwitchInput, Tooltip, cn, type ColorSwatch } from '@openartifactsai/ui';
+import { Button, ColorPicker, IconButton, ScrubNumberField, Segmented, SwitchInput, Tooltip, cn, type ColorSwatch } from '@openhandoff/ui';
 import {
   laidVideosLeftOutWhy,
   pitchFile,
@@ -39,7 +39,7 @@ import {
   type LaidInk,
   type LaidItem,
   type LaidLayer,
-} from '@openartifactsai/motion-core';
+} from '@openhandoff/motion-core';
 import { useFilm } from '../stores/film.ts';
 import { audioAction } from './sound.ts';
 import { fitBox, laidDisplayName, laidInkValue, soundOutOfStep } from './model.ts';

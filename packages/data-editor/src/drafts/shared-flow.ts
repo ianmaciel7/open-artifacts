@@ -13,8 +13,8 @@
  */
 
 import { create } from 'zustand';
-import { announce } from '@openartifactsai/editor-kit';
-import { toast } from '@openartifactsai/ui';
+import { announce } from '@openhandoff/editor-kit';
+import { toast } from '@openhandoff/ui';
 import {
   DASHBOARD_ENTRY_FILENAME,
   DASHBOARD_ENTRY_PATH,
@@ -40,8 +40,8 @@ import {
   type PastDraftHead,
   type SharedDraftHead,
   type UnknownRecord,
-} from '@openartifactsai/data-core';
-import type { SyncWrite } from '@openartifactsai/live-store';
+} from '@openhandoff/data-core';
+import type { SyncWrite } from '@openhandoff/live-store';
 import { useAgentActivity } from '../platform/agent-activity.ts';
 import { isInlineView } from '../platform/inline-view.ts';
 import { maybeSession } from '../services/session.ts';

@@ -1,6 +1,6 @@
 /** The picture files a set of objects shows. */
 
-import { svgPictures, type SlideNode } from '@openartifactsai/slides-core';
+import { svgPictures, type SlideNode } from '@openhandoff/slides-core';
 
 /** Where a picture's address is written: on the picture itself, and on a line of text it marks. */
 const PICTURE_KEYS = new Set(['src', 'image']);

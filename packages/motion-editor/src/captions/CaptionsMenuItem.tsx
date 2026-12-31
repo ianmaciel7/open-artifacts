@@ -1,10 +1,10 @@
 import type { ReactElement } from 'react';
 import { Captions } from 'lucide-react';
-import { MenuItem } from '@openartifactsai/ui';
+import { MenuItem } from '@openhandoff/ui';
 import type { SceneMenuContext } from '../timeline/scene-menu.ts';
 import { openSceneCaptions } from './open.ts';
 import { useSceneCaptions } from './scene-captions.ts';
-import { visibleCaptionIndices } from '@openartifactsai/motion-core';
+import { visibleCaptionIndices } from '@openhandoff/motion-core';
 import * as words from './words.ts';
 
 /** In a video scene's menu: go to its captions in Tweaks ("Add captions" while it has none). */

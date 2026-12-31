@@ -1,4 +1,4 @@
-import { MAX_PLUGIN_ID, PLUGIN_ID } from '@openartifactsai/host-plugin/contract';
+import { MAX_PLUGIN_ID, PLUGIN_ID } from '@openhandoff/host-plugin/contract';
 
 /** The configured id in the sign-in provider name `oidc:<id>`. */
 export const OIDC_PROVIDER_ID = /^[a-z0-9][a-z0-9_-]*$/;

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
-import { compileSlide } from '@openartifactsai/slides-core';
+import { compileSlide } from '@openhandoff/slides-core';
 import { slideStylesheet } from '../src/render/css.ts';
 
 it('keeps a slide in its own colors and letter widths, whatever the reader\u2019s display settings', () => {

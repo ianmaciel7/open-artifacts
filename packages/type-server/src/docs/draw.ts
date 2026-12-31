@@ -9,7 +9,7 @@
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { type Block, type DrawnCode, type DrawnKind, drawnScale, type DrawnPage, isDrawn, leftToDraw, type LineLook, type LineSheet, liveKind, pageToDraw, placeDrawings, walk } from '@openartifactsai/docs-core';
+import { type Block, type DrawnCode, type DrawnKind, drawnScale, type DrawnPage, isDrawn, leftToDraw, type LineLook, type LineSheet, liveKind, pageToDraw, placeDrawings, walk } from '@openhandoff/docs-core';
 import { readPageFile } from '../page-files.ts';
 import { type Browser, findChrome, launchChrome, oneAtATime, type Page, within } from './chrome.ts';
 

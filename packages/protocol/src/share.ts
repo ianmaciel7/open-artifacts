@@ -22,14 +22,14 @@
  * ({@link ArtifactWebShare}) and the shapes of the daemon's own routes for it ({@link WEB_SHARE_ROUTES}).
  */
 
-import { LEGACY_SHARE_ENDPOINTS } from './legacy-wire.ts';
+
 import type { ArtifactFlattenedFrom, ArtifactMarker } from './library.ts';
 import { isLoopbackHostName } from './network.ts';
 import type { SiteAccountCaps } from './sites.ts';
 import type { ArtifactTemplateRef } from './template.ts';
 
 /** The share service's API origin when the settings name none. */
-export const DEFAULT_SHARE_ENDPOINT = 'https://open-artifacts.ai';
+export { SERVICE_BASE_URL as DEFAULT_SHARE_ENDPOINT } from './service.ts';
 
 /** The protocol version this client speaks (`GET /api/v1/meta`'s `protocol`). */
 export const WEB_SHARE_PROTOCOL = 1;
@@ -47,7 +47,7 @@ export const WEB_SHARE_ACCOUNT_PATH = '/account';
 export function webShareAccountUrl(endpoint: string | undefined): string {
   try {
     const origin = new URL(String(endpoint)).origin;
-    return `${LEGACY_SHARE_ENDPOINTS.includes(origin) ? DEFAULT_SHARE_ENDPOINT : origin}${WEB_SHARE_ACCOUNT_PATH}`;
+    return `${origin}${WEB_SHARE_ACCOUNT_PATH}`;
   } catch {
     return endpoint ?? '';
   }
@@ -155,7 +155,7 @@ export interface WebShareErrorBody {
 }
 
 /**
- * What the daemon passes on beside an error's code and message (in `current`, as `OpenArtifactsError` carries it): the
+ * What the daemon passes on beside an error's code and message (in `current`, as `OpenHandoffError` carries it): the
  * fields of {@link WebShareErrorBody} the service sent, and `retry_after` (seconds) for `rate_limited`.
  */
 export interface WebShareErrorDetail {
@@ -428,7 +428,7 @@ export interface WebShareStoredManifest {
 
 /** Where a copy link points: the service's share origin, the share's id, and the addresses derived from them. */
 export interface WebShareCopyLink {
-  /** The share origin (`https://openartifacts.net`). */
+  /** The share origin (`https://artifacts.example.com`). */
   origin: string;
   /** 20 characters of `[a-z0-9]`. */
   id: string;
@@ -654,10 +654,10 @@ export interface ArtifactWebShare {
 // ---- the daemon's routes for it -------------------------------------------------------------------------------------
 
 /**
- * The daemon's routes for sharing to the web, after `/api/open-artifacts.`. Each one is for this computer's person: from
+ * The daemon's routes for sharing to the web, after `/api/open-handoff.`. Each one is for this computer's person: from
  * the command line (the daemon token) or the daemon's own Shell and home page, never from an artifact's page or another
  * origin. Signing in, starting, updating, stopping and changing a share are refused to a caller that says it runs
- * inside an agent's session (`X-Open-Artifacts-Agent`), as publishing is. When `share.enabled` is false, signing in,
+ * inside an agent's session (`X-Open-Handoff-Agent`), as publishing is. When `share.enabled` is false, signing in,
  * the facts, starting, updating and the settings answer 403 `share_disabled`; stopping, refreshing, the list, the
  * account, the status, signing out and a sign-in's wait and cancel still answer, so a link shared before can always be
  * stopped. Failures carry the service's code ({@link WebShareErrorCode}), with its extra fields in `current`
@@ -848,7 +848,7 @@ export interface WebShareFlattened {
   shadowed: number;
   /** The capabilities the type's page declares; on the service a page has only those the service gives every page. */
   capabilities: string[];
-  /** The sites the type's page may reach (`openArtifacts.network`), which a page on the service does not reach. */
+  /** The sites the type's page may reach (`openHandoff.network`), which a page on the service does not reach. */
   network: string[];
 }
 

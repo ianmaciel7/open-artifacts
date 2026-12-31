@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { FilmModule, LaidItem } from '@openartifactsai/motion-core';
+import type { FilmModule, LaidItem } from '@openhandoff/motion-core';
 import { musicHoldsMove, scoreCode, scoreNamesScene } from '../src/timeline/move-music.ts';
 
 const scenes = [

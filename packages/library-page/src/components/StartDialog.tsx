@@ -18,7 +18,7 @@
  * the hand-over went.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { TypePackagePreview } from '@openartifactsai/protocol';
+import type { TypePackagePreview } from '@openhandoff/protocol';
 import { lastStartFrom } from '../last-start.ts';
 import type { StartChoice, StartTo } from '../start-target.ts';
 import type { StartRequest } from '../store.ts';

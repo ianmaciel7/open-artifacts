@@ -1,6 +1,6 @@
 /** An artifact shown in the page: its frame, what stands there when its part is gone, and the handles that size it. */
-import { watchCardEscape, watchCardPart } from '@openartifactsai/editor-kit/part-report';
-import { uiText } from '@openartifactsai/ui/language';
+import { watchCardEscape, watchCardPart } from '@openhandoff/editor-kit/part-report';
+import { uiText } from '@openhandoff/ui/language';
 import type { ShownArtifact } from './artifacts.ts';
 import { type Handles, type Sized, sizeHandles } from './handles.ts';
 import type { Size } from './size.ts';
@@ -32,7 +32,7 @@ const START_MS = 5000;
 const LATE_MS = 100;
 
 /** An artifact of the type `page`: once it has loaded, and as it grows, its Shell tells its height to who asks. */
-export const tellsHeight = (src: string): boolean => new URL(src).searchParams.has('open_artifacts_embed');
+export const tellsHeight = (src: string): boolean => new URL(src).searchParams.has('open_handoff_embed');
 
 export function liveBox({ sized, left }: { sized: Sized; left(frame: HTMLIFrameElement): void }): LiveBox {
   const element = document.createElement('div');
@@ -88,7 +88,7 @@ export function liveBox({ sized, left }: { sized: Sized; left(frame: HTMLIFrameE
     if (frame || !artifact) return;
     const { frame: src, title, editable } = artifact;
     frame = document.createElement('iframe');
-    frame.dataset.openArtifactsCard = editable ? 'edit' : 'read';
+    frame.dataset.openHandoffCard = editable ? 'edit' : 'read';
     frame.title = title;
     frame.allow = 'fullscreen';
     frame.referrerPolicy = 'no-referrer';

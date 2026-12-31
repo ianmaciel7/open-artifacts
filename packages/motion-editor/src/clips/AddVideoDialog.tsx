@@ -1,9 +1,9 @@
 import { useEffect, useId, useRef, useState, type DragEvent, type KeyboardEvent, type PointerEvent, type ReactElement } from 'react';
 import { CurrentStorage, KeepFiles, StorageChoice } from '../footage/Storage.tsx';
 import { ArrowUp, Film, ImageIcon, LoaderCircle, Pause, Play, Upload, X } from 'lucide-react';
-import { announce } from '@openartifactsai/editor-kit';
-import { Button, Dialog, ScrubNumberField, cn, minusIgnoredMessage, toast } from '@openartifactsai/ui';
-import { MIN_CLIP_SCENE_SECONDS, PHOTO_DESC_MAX, partTimedCaptions } from '@openartifactsai/motion-core';
+import { announce } from '@openhandoff/editor-kit';
+import { Button, Dialog, ScrubNumberField, cn, minusIgnoredMessage, toast } from '@openhandoff/ui';
+import { MIN_CLIP_SCENE_SECONDS, PHOTO_DESC_MAX, partTimedCaptions } from '@openhandoff/motion-core';
 import { readCaptionFile } from '../captions/caption-file.ts';
 import { useWorking } from '../stores/working.ts';
 import { addBatch, addPhoto, askFitAdded, editBatchFile, endBatchEdit, moveBatchFileUp, pickFiles, setPhotoDesc, setPhotoLength, toggleBatchFile } from './add-media.ts';

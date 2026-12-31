@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
-import { ArtifactError } from '@openartifactsai/runtime';
+import { ArtifactError } from '@openhandoff/runtime';
 import { Revisions } from '../src/sync/revisions.ts';
 
 it('ignores a slow read after another revision and after leaving the live view', async () => {

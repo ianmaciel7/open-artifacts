@@ -1,17 +1,17 @@
 /**
- * Loading on demand in OpenCode (the rules every adapter keeps are in `@openartifactsai/protocol`'s `on-demand.ts`):
- * every tool is registered, `open_artifacts` too, and each request takes one side out (`session.hook('context')`).
+ * Loading on demand in OpenCode (the rules every adapter keeps are in `@openhandoff/protocol`'s `on-demand.ts`):
+ * every tool is registered, `open_handoff` too, and each request takes one side out (`session.hook('context')`).
  *
  * OpenCode asks before every request, with the session's id, its conversation and the tools its agent may use. A
  * conversation that has asked for the tools, or used them, has them: that also holds for a session resumed in another
  * process, or forked. {@link OnDemand} adds what the conversation does not show: a comment about to be delivered, and a
  * session whose compaction took the proof away.
  */
-import { ENTRY_TOOL, ENTRY_TOOL_DEFINITION, entryToolAnswer, needsArtifactTools, onDemandPrompt, sessionPrompt } from '@openartifactsai/protocol';
+import { ENTRY_TOOL, ENTRY_TOOL_DEFINITION, entryToolAnswer, needsArtifactTools, onDemandPrompt, sessionPrompt } from '@openhandoff/protocol';
 import type { OpenCodeMessage, OpenCodeSessionContext, OpenCodeTool } from './opencode.ts';
 
-/** How OpenCode gives the model this plugin's skill, whoever took it up: `/open-artifacts`, or the model itself. */
-const SKILL_CONTENT = '<skill_content name="open-artifacts">';
+/** How OpenCode gives the model this plugin's skill, whoever took it up: `/open-handoff`, or the model itself. */
+const SKILL_CONTENT = '<skill_content name="open-handoff">';
 
 /** What the conversation says: whether it needs the tools, and whether the model called {@link ENTRY_TOOL}. */
 function conversation(messages: readonly OpenCodeMessage[], names: readonly string[]): { needs: boolean; entered: boolean } {
@@ -24,7 +24,7 @@ function conversation(messages: readonly OpenCodeMessage[], names: readonly stri
         needs ||= role === 'user' && (needsArtifactTools(part.text) || part.text.includes(SKILL_CONTENT));
       } else if (part.type === 'tool-call' && part.name) {
         entered ||= part.name === ENTRY_TOOL;
-        needs ||= part.name === ENTRY_TOOL || names.includes(part.name) || (part.name === 'skill' && JSON.stringify(part.input ?? null).includes('"open-artifacts"'));
+        needs ||= part.name === ENTRY_TOOL || names.includes(part.name) || (part.name === 'skill' && JSON.stringify(part.input ?? null).includes('"open-handoff"'));
       }
     }
   }
@@ -79,7 +79,7 @@ export class OnDemand {
       options: { codemode: false },
       execute: async (_input, { sessionID }) => {
         this.give(sessionID);
-        return { content: entryToolAnswer(this.allowed.get(sessionID) ?? names()), metadata: { openArtifacts: true } };
+        return { content: entryToolAnswer(this.allowed.get(sessionID) ?? names()), metadata: { openHandoff: true } };
       },
     };
   }

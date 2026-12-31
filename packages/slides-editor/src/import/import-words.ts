@@ -1,6 +1,6 @@
 /** What the editor says when a file can't be imported. */
 
-import { isArtifactError } from '@openartifactsai/runtime';
+import { isArtifactError } from '@openhandoff/runtime';
 import { uiText } from '../i18n/locale.ts';
 import { problemSummary, saveProblem } from '../services/save-state.ts';
 import { DeckImportError } from './import-model.ts';

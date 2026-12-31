@@ -1,4 +1,4 @@
-import { isServerFailure } from '@openartifactsai/editor-kit';
+import { isServerFailure } from '@openhandoff/editor-kit';
 import { LONGEST_WAIT_MS } from './retry-waits.ts';
 
 /** One outstanding revision per path. Two requests for the same hash can

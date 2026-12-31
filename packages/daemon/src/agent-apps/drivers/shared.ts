@@ -6,9 +6,9 @@
 
 import { readFileSync } from 'node:fs';
 import { isAbsolute, join, resolve } from 'node:path';
-import { compareVersions } from '@openartifactsai/harness-kit';
-import { SKILL_GENERATED_BY, skillFileKey } from '@openartifactsai/protocol';
-import { readZip } from '@openartifactsai/server-sdk/zip';
+import { compareVersions } from '@openhandoff/harness-kit';
+import { SKILL_GENERATED_BY, skillFileKey } from '@openhandoff/protocol';
+import { readZip } from '@openhandoff/server-sdk/zip';
 import { agentPluginsOf, samePath, shellWord } from '../../paths.ts';
 import type { AgentAppStatus, AgentGuide, AgentPluginSource } from '../contract.ts';
 import type { AgentsContext } from '../context.ts';
@@ -60,7 +60,7 @@ export async function ensureMarketplace(
 
 /** The guide steps of an app the engine installs itself: the command, then what it does, by hand. */
 export function manualSteps(id: string, commands: string[]): AgentGuide['steps'] {
-  return [{ code: 'guide-use-install', args: { command: `open-artifacts agents install ${id}` }, command: `open-artifacts agents install ${id}` }, ...commands.map((command) => ({ code: 'guide-run' as const, args: { command }, command }))];
+  return [{ code: 'guide-use-install', args: { command: `open-handoff agents install ${id}` }, command: `open-handoff agents install ${id}` }, ...commands.map((command) => ({ code: 'guide-run' as const, args: { command }, command }))];
 }
 
 /**
@@ -69,8 +69,8 @@ export function manualSteps(id: string, commands: string[]): AgentGuide['steps']
  */
 export function engineStep(id: string, status: AgentAppStatus): AgentGuide['steps'] {
   const action = status.actions[0];
-  if (action !== 'install' && action !== 'update' && action !== 'migrate' && action !== 'repair') return [];
-  const command = `open-artifacts agents ${action} ${id}`;
+  if (action !== 'install' && action !== 'update' && action !== 'repair') return [];
+  const command = `open-handoff agents ${action} ${id}`;
   return [{ code: 'guide-use-install', args: { command }, command }];
 }
 
@@ -94,7 +94,7 @@ export function dependencyAt(folder: string, name: string): FoundPlugin | null {
   return npmPackageAt(join(folder, 'node_modules', name));
 }
 
-/** The version a skill's `generated-by` names (`open-artifacts 0.26.0`), or `null`. */
+/** The version a skill's `generated-by` names (`open-handoff 0.26.0`), or `null`. */
 export const generatedVersion = (skillFile: string | null): string | null => {
   const said = skillFile === null ? null : skillFileKey(skillFile, SKILL_GENERATED_BY);
   return said ? (/(\d+\.\d+\.\d+[\w.+-]*)\s*$/.exec(said)?.[1] ?? null) : null;
@@ -142,7 +142,7 @@ export function preparedFolder(ctx: AgentsContext, driver: Pick<AgentDriver, 'wr
 /** The first guide step of an app given a folder (or a ZIP): prepare it, when it is not there at the version carried here. */
 export function prepareSteps(id: string, prepared: PreparedFolder | null): AgentGuide['steps'] {
   if (!prepared || prepared.state === 'current' || prepared.state === 'newer') return [];
-  const command = `open-artifacts agents prepare ${id}`;
+  const command = `open-handoff agents prepare ${id}`;
   return [{ code: prepared.zip ? 'guide-prepare-zip' : 'guide-prepare', args: { command }, command, path: prepared.path }];
 }
 

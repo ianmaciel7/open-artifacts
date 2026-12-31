@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import { VERSION, startDaemon } from '../src/daemon.ts';
 import { files } from '../src/paths.ts';
 
-const CLI = resolve(import.meta.dirname, '..', 'src', 'bin', 'open-artifacts.ts');
+const CLI = resolve(import.meta.dirname, '..', 'src', 'bin', 'open-handoff.ts');
 const lines = (file: string): string[] => readFileSync(file, 'utf8').trimEnd().split('\n');
 const stopped = (reason: string): RegExp => new RegExp(`^\\[[^\\]]+\\] daemon ${VERSION.replaceAll('.', '\\.')} stopped \\(${reason}\\)$`);
 
@@ -28,10 +28,10 @@ test('a close with no reason says closed', async () => {
   assert.match(lines(files.daemonLog()).at(-1)!, stopped('closed'));
 });
 
-test('open-artifacts daemon run says which signal stopped it', { skip: process.platform === 'win32' ? 'no signals to handle on Windows' : false }, async () => {
-  const home = tempDir('open-artifacts-stop-home-');
+test('open-handoff daemon run says which signal stopped it', { skip: process.platform === 'win32' ? 'no signals to handle on Windows' : false }, async () => {
+  const home = tempDir('open-handoff-stop-home-');
   assert.notEqual(home, TEST_HOME);
-  const child = spawn(process.execPath, [CLI, 'daemon', 'run', '--port', '0'], { env: { ...process.env, OPEN_ARTIFACTS_HOME: home }, stdio: 'ignore' });
+  const child = spawn(process.execPath, [CLI, 'daemon', 'run', '--port', '0'], { env: { ...process.env, OPEN_HANDOFF_HOME: home }, stdio: 'ignore' });
   const exited = new Promise<number | null>((done) => child.once('exit', (code) => done(code)));
   try {
     await until(() => existsSync(join(home, 'daemon.json')), 20000);
@@ -48,9 +48,9 @@ test('open-artifacts daemon run says which signal stopped it', { skip: process.p
 // `daemon.json` not written yet or only just) must not end the process with the files left behind.
 test('a signal that comes while the daemon starts still stops it cleanly', { skip: process.platform === 'win32' ? 'no signals to handle on Windows' : false }, async () => {
   for (let round = 0; round < 5; round++) {
-    const home = tempDir('open-artifacts-stop-early-');
+    const home = tempDir('open-handoff-stop-early-');
     assert.notEqual(home, TEST_HOME);
-    const child = spawn(process.execPath, [CLI, 'daemon', 'run', '--port', '0'], { env: { ...process.env, OPEN_ARTIFACTS_HOME: home }, stdio: 'ignore' });
+    const child = spawn(process.execPath, [CLI, 'daemon', 'run', '--port', '0'], { env: { ...process.env, OPEN_HANDOFF_HOME: home }, stdio: 'ignore' });
     const exited = new Promise<number | null>((done) => child.once('exit', (code) => done(code)));
     try {
       const start = Date.now();
@@ -70,9 +70,9 @@ test('a signal that comes while the daemon starts still stops it cleanly', { ski
 // Held (as a very busy one would be), a daemon takes connections and answers nothing. It runs all the same: saying that
 // none does would have the person look for it elsewhere, or start another that cannot have its home.
 test('daemon status and stop say that a daemon runs without answering', { skip: process.platform === 'win32' ? 'no way to hold a process on Windows' : false }, async () => {
-  const home = tempDir('open-artifacts-silent-');
+  const home = tempDir('open-handoff-silent-');
   assert.notEqual(home, TEST_HOME);
-  const env = { ...process.env, OPEN_ARTIFACTS_HOME: home };
+  const env = { ...process.env, OPEN_HANDOFF_HOME: home };
   const cli = (...args: string[]): Promise<{ code: number; stdout: string; stderr: string }> =>
     new Promise((done) => execFile(process.execPath, [CLI, ...args], { env }, (error, stdout, stderr) => done({ code: error ? Number(error.code) : 0, stdout, stderr })));
   const child = spawn(process.execPath, [CLI, 'daemon', 'run', '--port', '0'], { env, stdio: 'ignore' });

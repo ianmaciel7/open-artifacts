@@ -4,8 +4,8 @@
  * means opens on hover or a press.
  */
 import { Popover } from '@base-ui/react/popover';
-import { announce } from '@openartifactsai/editor-kit';
-import { watchPopupBack } from '@openartifactsai/ui';
+import { announce } from '@openhandoff/editor-kit';
+import { watchPopupBack } from '@openhandoff/ui';
 import { Check, CloudOff, CloudUpload } from 'lucide-react';
 import { type ReactNode, useEffect, useRef } from 'react';
 import { inCard } from '../app/embedded.ts';

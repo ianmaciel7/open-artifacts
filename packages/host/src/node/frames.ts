@@ -34,10 +34,10 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { createReadStream } from 'node:fs';
 import { join } from 'node:path';
 import type { Duplex } from 'node:stream';
-import { installedTypeCsp, titleInHtml, type ArtifactRole } from '@openartifactsai/protocol';
-import { FrameCore, FrameError, frameActions, LINK_GUARD, localTypeSource, pageDeclaration, storedFile, type FrameClientFiles, type FrameEnv, type FrameReply, type FrameRequest, type FrameTypeSource, type FrameViewer } from '@openartifactsai/server-sdk/frame';
-import type { TypeApiLike } from '@openartifactsai/server-sdk';
-import { acceptWebSocket } from '@openartifactsai/server-sdk/ws';
+import { installedTypeCsp, titleInHtml, type ArtifactRole } from '@openhandoff/protocol';
+import { FrameCore, FrameError, frameActions, LINK_GUARD, localTypeSource, pageDeclaration, storedFile, type FrameClientFiles, type FrameEnv, type FrameReply, type FrameRequest, type FrameTypeSource, type FrameViewer } from '@openhandoff/server-sdk/frame';
+import type { TypeApiLike } from '@openhandoff/server-sdk';
+import { acceptWebSocket } from '@openhandoff/server-sdk/ws';
 import { refKey, type AccessCache, type CachedAccess, type PrincipalRef } from '../core/authz/access.ts';
 import type { Catalog } from '../core/catalog/catalog.ts';
 import type { HostEvents } from '../core/events.ts';
@@ -91,7 +91,7 @@ export interface SiteFrameType {
   page: boolean;
   /**
    * The CSP its pages run under and the origins its `network` capability reports, when the type says (a published
-   * type: its manifest's `openArtifacts.network`); absent, the site's `OA_PAGE_NETWORK`. Read when an artifact opens
+   * type: its manifest's `openHandoff.network`); absent, the site's `OA_PAGE_NETWORK`. Read when an artifact opens
    * and again on {@link FrameEngine.typeChanged}.
    */
   policy?: { contentSecurityPolicy: string; allowedNetworkOrigins: string[] };
@@ -149,11 +149,11 @@ interface Placed {
 }
 
 /** Host-side state on a viewer the core keeps (symbols: never sent to a page). */
-const REF = Symbol('open-artifacts.frame.principal');
-const ACCESS = Symbol('open-artifacts.frame.access');
-const OPAQUE = Symbol('open-artifacts.frame.page-host');
+const REF = Symbol('open-handoff.frame.principal');
+const ACCESS = Symbol('open-handoff.frame.access');
+const OPAQUE = Symbol('open-handoff.frame.page-host');
 /** When a snapshot's viewer ends (ms). */
-const UNTIL = Symbol('open-artifacts.frame.until');
+const UNTIL = Symbol('open-handoff.frame.until');
 type SiteViewer = FrameViewer & { [REF]?: PrincipalRef; [ACCESS]?: CachedAccess; [OPAQUE]?: string; [UNTIL]?: number };
 
 /** The viewer a principal's current access makes. */
@@ -258,7 +258,7 @@ export interface FrameEngine {
    * who edits the artifact); null for an artifact that does not run here.
    */
   documentRules(id: string, editor: { id: string }): Promise<((document: readonly string[]) => boolean) | null>;
-  /** Runs an action on a page artifact for the host: `info`, `open-artifacts.db.*`, `open-artifacts.comments.*`. */
+  /** Runs an action on a page artifact for the host: `info`, `open-handoff.db.*`, `open-handoff.comments.*`. */
   action(id: string, name: string, args: Record<string, unknown>): Promise<unknown>;
   /** Closes one artifact (it opens again on the next request): after it was removed or replaced. */
   close(id: string): void;
@@ -635,7 +635,7 @@ export function createFrameEngine(options: FrameEngineOptions): FrameEngine {
       if (!room.core.acceptsStream(request)) return no();
       const client = String(new URL(request.url, 'http://local').searchParams.get('c') ?? '');
       if (!FrameCore.validClient(client)) return no();
-      const ws = acceptWebSocket(req, socket, head, 'baoyu-sse');
+      const ws = acceptWebSocket(req, socket, head, 'open-handoff-sse');
       if (!ws) return;
       const untrack = track(room, placed.viewer, () => ws.close(4001));
       const closed = room.core.connect(request, client, { send: (obj) => ws.sendText(JSON.stringify(obj)), end: () => ws.close() });

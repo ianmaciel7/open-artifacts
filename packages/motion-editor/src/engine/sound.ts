@@ -4,9 +4,9 @@
  */
 
 import { playbackRef } from '../footage/files.ts';
-import { decodeNarration, identityTimeline, planNarration, type FilmSoundInput } from '@openartifactsai/motion-audio';
-import { filmSeconds, type FilmAsset, type NarrationData, type ScoreData } from '@openartifactsai/motion-core';
-import type { NarrationReport, PlayedScore } from '@openartifactsai/motion-stage';
+import { decodeNarration, identityTimeline, planNarration, type FilmSoundInput } from '@openhandoff/motion-audio';
+import { filmSeconds, type FilmAsset, type NarrationData, type ScoreData } from '@openhandoff/motion-core';
+import type { NarrationReport, PlayedScore } from '@openhandoff/motion-stage';
 import type { ReadyMessage } from './stage-controller.ts';
 
 /** The score as the sound player reads it: on an identity timeline, a moment as played is the film's moment. */

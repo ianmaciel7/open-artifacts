@@ -1,6 +1,6 @@
 /** What a widget is called in its menu, and the file a picture of it is saved as. */
 import { visualKindOf } from './visual-change.ts';
-import { uiText } from '@openartifactsai/ui/language';
+import { uiText } from '@openhandoff/ui/language';
 
 /** A chart is a chart; anything else (a diagram, a drawing) is a widget. */
 export type WidgetNoun = 'chart' | 'widget';

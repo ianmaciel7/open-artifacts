@@ -10,7 +10,7 @@
 import { uiFormat, uiText } from '../language.ts';
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
-import { isComposingKey } from '@openartifactsai/ui';
+import { isComposingKey } from '@openhandoff/ui';
 import {
   applyMention,
   mentionOptions,

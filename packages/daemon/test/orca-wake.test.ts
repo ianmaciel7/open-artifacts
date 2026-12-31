@@ -10,13 +10,13 @@
 import { tempDir } from './helpers.ts';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { OrcaSettings, SessionRef } from '@openartifactsai/protocol';
+import type { OrcaSettings, SessionRef } from '@openhandoff/protocol';
 import type { HostRunResult } from '../src/host-starters.ts';
 import { ORCA_CONTEXT_ENV, orcaPaneKey, orcaPlace, orcaPlaceFrom, sameOrcaPlace } from '../src/orca-cli.ts';
 import { chatRowOf, DEFAULT_WAKE_LINE, orcaAppOf, OrcaWaker, ORCA_WAKE_TIMING, rowOf, toolLine, wakeLine, wakeLineOf, type OrcaAgentRow, type OrcaApp } from '../src/orca-wake.ts';
 import { sessionKeyOf } from '../src/store.ts';
 
-const workspace = tempDir('open-artifacts-orca-wake-ws-');
+const workspace = tempDir('open-handoff-orca-wake-ws-');
 const PANE_A = 'tab-a:0f1e2d3c-4b5a-4968-8776-655443322110';
 const PANE_B = '7d0b6a63-4e9e-4b44-9a3e-2b5c0a1d9e8f:1a2b3c4d-5e6f-4a1b-8c2d-3e4f5a6b7c8d';
 const CHAT = '3540ecf3-47c3-4876-b825-81bf5d6b3595';
@@ -121,7 +121,7 @@ function setup(options: { settings?: OrcaSettings; screen?: boolean; env?: NodeJ
 }
 
 test('orca wake: an agent done for a while gets the line once, in its own terminal, through Orca run without the terminal\'s variables', async () => {
-  const env: NodeJS.ProcessEnv = { PATH: '/usr/bin:/bin', ORCA_USER_DATA_PATH: '/srv/orca-data', OPEN_ARTIFACTS_ORCA: '/opt/orca' };
+  const env: NodeJS.ProcessEnv = { PATH: '/usr/bin:/bin', ORCA_USER_DATA_PATH: '/srv/orca-data', OPEN_HANDOFF_ORCA: '/opt/orca' };
   for (const name of ORCA_CONTEXT_ENV) env[name] = `stale-${name}`;
   const t = setup({ env });
   t.orca.rows = [t.row()];
@@ -346,8 +346,8 @@ test('orca wake: which sessions it takes', () => {
   assert.equal(setup({ settings: { wakeIdleAgents: 'on' }, screen: true }).waker.claims(codex()), true);
   assert.equal(setup({ settings: { wakeIdleAgents: 'off' }, screen: false }).waker.claims(codex()), false);
 
-  // OPEN_ARTIFACTS_ORCA=off: no Orca command line, nothing claimed.
-  const off = setup({ env: { PATH: '/usr/bin:/bin', OPEN_ARTIFACTS_ORCA: 'off' } });
+  // OPEN_HANDOFF_ORCA=off: no Orca command line, nothing claimed.
+  const off = setup({ env: { PATH: '/usr/bin:/bin', OPEN_HANDOFF_ORCA: 'off' } });
   assert.equal(off.waker.claims(codex()), false);
   assert.ok(off.lines.some((l) => l.includes("Orca's command line was not found")), off.lines.join('\n'));
   assert.equal(setup({ program: null }).waker.claims(codex()), false);
@@ -370,7 +370,7 @@ test('orca wake: an orca session gets the line that names the tool call; a hooke
   t.wake(orcaSession, 'art_one');
   await t.advance(ORCA_WAKE_TIMING.firstMs);
   assert.equal(t.sends().at(-1)!.args[5], toolLine('art_one'));
-  assert.match(toolLine('art_one'), /ArtifactComments \{action: "read", url: "open-artifacts:\/\/artifact\/art_one"\}/);
+  assert.match(toolLine('art_one'), /ArtifactComments \{action: "read", url: "open-handoff:\/\/artifact\/art_one"\}/);
   // Messages about two artifacts: a wait hands them all over.
   t.wake(orcaSession, 'art_one');
   t.wake(orcaSession, 'art_two');
@@ -421,7 +421,7 @@ const chatRow = (fields: Partial<OrcaAgentRow> = {}): OrcaAgentRow => ({
 const inChat: SessionRef = { harness: 'antigravity', session: 'chat-1', workspace };
 
 test('orca wake: an idle chat gets the line through the chat command, once, and not as the chat that started the daemon', async () => {
-  const env: NodeJS.ProcessEnv = { PATH: '/usr/bin:/bin', ORCA_USER_DATA_PATH: '/srv/orca-data', OPEN_ARTIFACTS_ORCA: '/opt/orca' };
+  const env: NodeJS.ProcessEnv = { PATH: '/usr/bin:/bin', ORCA_USER_DATA_PATH: '/srv/orca-data', OPEN_HANDOFF_ORCA: '/opt/orca' };
   for (const name of ORCA_CONTEXT_ENV) env[name] = `stale-${name}`;
   const t = setup({ env });
   t.orca.send = ok({ status: 'accepted', receipt: { kind: 'chat', orcaSessionId: CHAT, delivery: 'admitted_submitted' } });
@@ -636,7 +636,7 @@ test("orca wake: the plugin's command line is used when none is found, never whe
   assert.equal(t.waker.claims(codex()), false, 'not there');
   t.apps.set('thread-1', { wake: true, terminal: 'term_1', cli });
   assert.equal(t.waker.claims(codex()), true);
-  env.OPEN_ARTIFACTS_ORCA = 'off';
+  env.OPEN_HANDOFF_ORCA = 'off';
   assert.equal(t.waker.claims(codex()), false);
 });
 

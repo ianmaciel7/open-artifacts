@@ -9,9 +9,9 @@
 
 import { uiFormat, uiText } from '../../i18n/locale.ts';
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
-import { pathKey, type NodePath, type Rect, type Slide } from '@openartifactsai/slides-core';
-import { COMMENT_TARGET as COMMENT_RING } from '@openartifactsai/editor-kit/react';
-import { announce } from '@openartifactsai/editor-kit';
+import { pathKey, type NodePath, type Rect, type Slide } from '@openhandoff/slides-core';
+import { COMMENT_TARGET as COMMENT_RING } from '@openhandoff/editor-kit/react';
+import { announce } from '@openhandoff/editor-kit';
 import { anchorLabel, canComment, elementAnchor, pointAnchor, slidePage, useComments } from '../../services/comments.ts';
 import { selectableElements } from '../../services/commands.ts';
 import { COMMENT_TARGET, targetInstructions, targetKeyDown, targetKeyUp, targetPoint, type TargetKey } from '../../lib/comment-targets.ts';
@@ -35,7 +35,7 @@ interface Target {
 }
 
 /** The scroller a slide is shown in. */
-const stageAround = (ctx: StageContext): HTMLElement | null => ctx.root.closest<HTMLElement>('[data-open-artifacts-stage]');
+const stageAround = (ctx: StageContext): HTMLElement | null => ctx.root.closest<HTMLElement>('[data-open-handoff-stage]');
 
 /** The stretch of the stage between its toolbars, in slide coordinates. */
 function openStage(ctx: StageContext): Rect | null {

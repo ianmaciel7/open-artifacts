@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { CommentsCapability, CommentThread, HistoryCapability, Peer, RoomCapability } from '@openartifactsai/runtime';
+import type { CommentsCapability, CommentThread, HistoryCapability, Peer, RoomCapability } from '@openhandoff/runtime';
 import { collabAside, createCollab } from '../src/collab/collab.ts';
 import { createComments, openCount, type CommentsAdapter } from '../src/collab/comments.ts';
 import { createHistory } from '../src/collab/history.ts';

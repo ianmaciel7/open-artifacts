@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
-import { LIMITS, compileSlide, layoutPath, newDeckIndex, parseDeckIndex, serializeDeckIndex, slidePath } from '@openartifactsai/slides-core';
+import { LIMITS, compileSlide, layoutPath, newDeckIndex, parseDeckIndex, serializeDeckIndex, slidePath } from '@openhandoff/slides-core';
 import { fileMark, importBatches, importedTitle, planImport } from '../src/import/import-plan.ts';
 import { pageNames, type ImportedDeck } from '../src/import/import-model.ts';
 import { buildPhases, buildSteps } from '../src/services/present.ts';

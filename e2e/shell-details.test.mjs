@@ -1,5 +1,5 @@
 // The Settings page of the Shell's Share dialog: the artifact's title and its thumbnail, on a real daemon
-// (`open-artifacts daemon run`, from source, a temporary OPEN_ARTIFACTS_HOME and HOME on a free port) with the built
+// (`open-handoff daemon run`, from source, a temporary OPEN_HANDOFF_HOME and HOME on a free port) with the built
 // Slides and Docs types, in Chrome. Sharing to the web is off: nothing reaches a share service.
 //
 //  (a) The gear beside the title opens Settings: the thumbnail, the title and whose it is. Edit puts a field in the
@@ -25,13 +25,13 @@ import fs from 'node:fs';
 import { createServer } from 'node:net';
 import path from 'node:path';
 import { after, before, describe, it } from 'node:test';
-import { createHarness } from '@openartifactsai/harness-kit';
+import { createHarness } from '@openhandoff/harness-kit';
 import { findChrome, launch } from './lib/browser.mjs';
 import { buttonNamed, clickOn } from './lib/editor.mjs';
 import { until } from './lib/http.mjs';
 import { browserOff, removeTmp, repoRoot, skipFor, tmpDir, typePath } from './lib/target.mjs';
 
-const CLI = path.join(repoRoot, 'packages', 'daemon', 'src', 'bin', 'open-artifacts.ts');
+const CLI = path.join(repoRoot, 'packages', 'daemon', 'src', 'bin', 'open-handoff.ts');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 function skip() {
@@ -54,7 +54,7 @@ function freePort() {
 
 const framed = async (page, expression) => (await page.evaluateAll(expression).catch(() => [])).find(v => v !== undefined && v !== null);
 const slide = text => `<section class="slide"><h1>${text}</h1><p>Body</p></section>\n`;
-const idOf = url => url.slice('open-artifacts://artifact/'.length);
+const idOf = url => url.slice('open-handoff://artifact/'.length);
 
 /** An expression that gives a PNG `File` drawn in the page, `width`×`height`, top half red and bottom half blue. */
 const pngFile = (width, height, name = 'picture.png') => `await new Promise(resolve => {
@@ -89,13 +89,13 @@ describe('the Settings page of the Share dialog', { skip: skip() }, () => {
       ...process.env,
       HOME: userHome,
       USERPROFILE: userHome,
-      OPEN_ARTIFACTS_HOME: ctx.home,
-      OPEN_ARTIFACTS_USER_TYPES: user,
-      OPEN_ARTIFACTS_BUILTIN_TYPES: builtin,
-      OPEN_ARTIFACTS_BROWSER: 'none',
-      OPEN_ARTIFACTS_IDLE_MS: '0',
+      OPEN_HANDOFF_HOME: ctx.home,
+      OPEN_HANDOFF_USER_TYPES: user,
+      OPEN_HANDOFF_BUILTIN_TYPES: builtin,
+      OPEN_HANDOFF_BROWSER: 'none',
+      OPEN_HANDOFF_IDLE_MS: '0',
     };
-    for (const key of ['OPEN_ARTIFACTS_EXTRA_TYPES', 'OPEN_ARTIFACTS_SHELL_DIR', 'OPEN_ARTIFACTS_HOME_DIR', 'OPEN_ARTIFACTS_REMOTE', 'OPEN_ARTIFACTS_REMOTE_TOKEN', 'OPEN_ARTIFACTS_HARNESS', 'OPEN_ARTIFACTS_SESSION', 'OPEN_ARTIFACTS_DAEMON_BIN']) delete ctx.env[key];
+    for (const key of ['OPEN_HANDOFF_EXTRA_TYPES', 'OPEN_HANDOFF_SHELL_DIR', 'OPEN_HANDOFF_HOME_DIR', 'OPEN_HANDOFF_REMOTE', 'OPEN_HANDOFF_REMOTE_TOKEN', 'OPEN_HANDOFF_HARNESS', 'OPEN_HANDOFF_SESSION', 'OPEN_HANDOFF_DAEMON_BIN']) delete ctx.env[key];
     const port = await freePort();
     assert.notEqual(port, 4800);
     ctx.daemonOut = '';
@@ -116,7 +116,7 @@ describe('the Settings page of the Share dialog', { skip: skip() }, () => {
       assert.equal(result.error, undefined, `${args.action}: ${JSON.stringify(result.error)}`);
       return result;
     };
-    const made = await ctx.call({ action: 'publish', type_url: 'open-artifacts://type/slides', title: 'Quarterly deck', open: 'never' });
+    const made = await ctx.call({ action: 'publish', type_url: 'open-handoff://type/slides', title: 'Quarterly deck', open: 'never' });
     const viewUrl = (await ctx.call({ action: 'open', url: made.url })).view_url;
     const deckFile = path.join(made.root, 'project', 'deck.json');
     assert.ok(await until(() => fs.existsSync(deckFile), 15000), 'the server scaffolds the deck');
@@ -125,7 +125,7 @@ describe('the Settings page of the Share dialog', { skip: skip() }, () => {
     ctx.deck = { ...made, id: idOf(made.url), viewUrl };
     ctx.browser = await launch({ width: 1280, height: 900 });
     ctx.page = await ctx.browser.load(viewUrl, { ready: "document.querySelector('iframe')", ignore: [/favicon/] });
-    assert.ok(await until(() => framed(ctx.page, `document.querySelector('[data-open-artifacts-mode="edit"] h1') ? true : undefined`), 20000), 'the slide did not show');
+    assert.ok(await until(() => framed(ctx.page, `document.querySelector('[data-open-handoff-mode="edit"] h1') ? true : undefined`), 20000), 'the slide did not show');
   });
 
   after(async () => {
@@ -142,7 +142,7 @@ describe('the Settings page of the Share dialog', { skip: skip() }, () => {
 
   /** The artifact as the Library answers it. */
   const library = async () => {
-    const response = await fetch(`${ctx.state.url}/api/open-artifacts.artifact?id=${encodeURIComponent(ctx.deck.id)}`, { headers: { authorization: `Bearer ${ctx.state.token}` } });
+    const response = await fetch(`${ctx.state.url}/api/open-handoff.artifact?id=${encodeURIComponent(ctx.deck.id)}`, { headers: { authorization: `Bearer ${ctx.state.token}` } });
     assert.equal(response.status, 200);
     return response.json();
   };
@@ -292,7 +292,7 @@ describe('the Settings page of the Share dialog', { skip: skip() }, () => {
   });
 
   it('pictures the slide itself for the current view, not the editor around it', async () => {
-    const response = await fetch(`${ctx.state.url}/api/open-artifacts.artifacts.thumbnail.view`, {
+    const response = await fetch(`${ctx.state.url}/api/open-handoff.artifacts.thumbnail.view`, {
       method: 'POST',
       headers: { authorization: `Bearer ${ctx.state.token}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ id: ctx.deck.id, width: 1280, height: 800 }),
@@ -342,7 +342,7 @@ describe('the Settings page of the Share dialog', { skip: skip() }, () => {
   // 2026-12-05: Edit details said Saved. and closed before the doc saved the name; when the doc could not, it put the
   // old name back with a message of its own, and the typed title was gone (issue #130).
   it('renames a doc once the doc has saved the name, and keeps the field when it could not', async () => {
-    const made = await ctx.call({ action: 'publish', type_url: 'open-artifacts://type/docs', title: 'Field notes', open: 'never' });
+    const made = await ctx.call({ action: 'publish', type_url: 'open-handoff://type/docs', title: 'Field notes', open: 'never' });
     const viewUrl = (await ctx.call({ action: 'open', url: made.url })).view_url;
     const page = await ctx.browser.load(viewUrl, { ready: "document.querySelector('iframe')", ignore: [/favicon/, /doc\/call/, /Failed to fetch/] });
     try {
@@ -391,7 +391,7 @@ describe('the Settings page of the Share dialog', { skip: skip() }, () => {
   });
 
   it('writes a board’s new title to the board itself', async () => {
-    const made = await ctx.call({ action: 'publish', type_url: 'open-artifacts://type/whiteboard', title: 'Planning board', open: 'never' });
+    const made = await ctx.call({ action: 'publish', type_url: 'open-handoff://type/whiteboard', title: 'Planning board', open: 'never' });
     const viewUrl = (await ctx.call({ action: 'open', url: made.url })).view_url;
     const meta = path.join(made.root, 'db', 'board', 'meta.json');
     const page = await ctx.browser.load(viewUrl, { ready: "document.querySelector('iframe')", ignore: [/favicon/] });

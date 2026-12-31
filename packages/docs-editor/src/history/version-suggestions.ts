@@ -1,5 +1,5 @@
 /** What the read-only suggestion cards of a past version say and let through. */
-import { uiFormat } from '@openartifactsai/ui/language';
+import { uiFormat } from '@openhandoff/ui/language';
 
 export const versionSuggestionsLabel = (count: number): string => (count === 1 ? uiFormat`${count} suggestion in this version` : uiFormat`${count} suggestions in this version`);
 

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import { ArtifactsIcon } from '@openartifactsai/editor-kit/react';
-import type { Slide } from '@openartifactsai/slides-core';
+import { ArtifactsIcon } from '@openhandoff/editor-kit/react';
+import type { Slide } from '@openhandoff/slides-core';
 import { uiText } from '../i18n/locale.ts';
 import { wholeSlideArtifact } from '../lib/cards.ts';
 import { canEmbedArtifacts } from '../services/linked-artifacts.ts';

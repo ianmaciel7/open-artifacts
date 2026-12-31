@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
-import type { LinkWrite } from '@openartifactsai/protocol';
+import type { LinkWrite } from '@openhandoff/protocol';
 import { FakeHost } from './fake-host.ts';
 import type { MergeFiles } from '../src/replica/types.ts';
 import { wholeFiles } from './whole-files.ts';

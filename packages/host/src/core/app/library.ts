@@ -1,5 +1,5 @@
 /**
- * The Library API on the host (`/api/open-artifacts.*`), as the Shell and the home page call it: the person's
+ * The Library API on the host (`/api/open-handoff.*`), as the Shell and the home page call it: the person's
  * artifacts with their role on each, rename and per-person pins, trash and restore, the archive, an uploaded
  * archive as a new artifact (decision 21), the pictures pages name for their cards, the Shell's boot, Ask (a request
  * into the owner's outbox), and opening the artifact's session on its owner's computer.
@@ -23,7 +23,7 @@ import {
   type OpenSessionResult,
   type UpdateArtifactRequest,
   type WakeRequestItem,
-} from '@openartifactsai/protocol';
+} from '@openhandoff/protocol';
 import { renameArtifact } from '../titles.ts';
 import { newArtifactId, purgeArtifact } from '../catalog/catalog.ts';
 import { randomId } from '../crypto.ts';
@@ -132,7 +132,7 @@ export async function artifactsWithRoles(
 
 /** Registers the Library routes. */
 export function libraryRoutes(router: Router<AppCtx>): void {
-  router.get('/api/open-artifacts.artifacts', async (request, ctx) => {
+  router.get('/api/open-handoff.artifacts', async (request, ctx) => {
     const { auth, person } = await signedIn(request, ctx);
     const params = new URL(request.url).searchParams;
     const [folder, ...extra] = params.getAll('folder');
@@ -153,7 +153,7 @@ export function libraryRoutes(router: Router<AppCtx>): void {
     return json({ artifacts }, headers ? { headers } : {});
   });
 
-  router.get(`/api/open-artifacts.${LIBRARY_ROUTES.thumbnail}`, async (request, ctx) => {
+  router.get(`/api/open-handoff.${LIBRARY_ROUTES.thumbnail}`, async (request, ctx) => {
     const params = new URL(request.url).searchParams;
     const { access } = await reach(request, ctx, params.get('id') ?? '');
     const picture = await ctx.thumbnails?.read(access.artifact, params.get('scheme') === 'dark');
@@ -163,7 +163,7 @@ export function libraryRoutes(router: Router<AppCtx>): void {
     return new Response(picture.bytes as BodyInit, { headers: { 'content-type': picture.type, 'content-length': String(picture.bytes.byteLength), 'cache-control': kept } });
   });
 
-  router.get('/api/open-artifacts.artifact', async (request, ctx) => {
+  router.get('/api/open-handoff.artifact', async (request, ctx) => {
     const id = new URL(request.url).searchParams.get('id') ?? '';
     const { access, principal } = await reach(request, ctx, id);
     // Read at the same time (one round trip on D1, not three).
@@ -183,13 +183,13 @@ export function libraryRoutes(router: Router<AppCtx>): void {
     return json(detail);
   });
 
-  router.get('/api/open-artifacts.artifacts.boot', async (request, ctx) => {
+  router.get('/api/open-handoff.artifacts.boot', async (request, ctx) => {
     const id = new URL(request.url).searchParams.get('id') ?? '';
     const { access } = await reach(request, ctx, id);
     return json(await shellBoot(ctx, access.artifact, access.principal, access.role));
   });
 
-  router.post('/api/open-artifacts.artifacts.update', async (request, ctx) => {
+  router.post('/api/open-handoff.artifacts.update', async (request, ctx) => {
     const body = await bodyWithId<UpdateArtifactRequest>(request);
     const { access, principal } = await reach(request, ctx, body.id);
     const person = personOf(principal);
@@ -203,7 +203,7 @@ export function libraryRoutes(router: Router<AppCtx>): void {
     return json(await artifactViewFor(ctx, row, access.role, person));
   });
 
-  router.get(`/api/open-artifacts.${LIBRARY_ROUTES.designSystemsDefault}`, async (request, ctx) => {
+  router.get(`/api/open-handoff.${LIBRARY_ROUTES.designSystemsDefault}`, async (request, ctx) => {
     const { person } = await signedIn(request, ctx);
     const { you, site } = await designDefaultsOf(ctx, person);
     const answer: DesignSystemDefaultResponse = { you, site };
@@ -211,7 +211,7 @@ export function libraryRoutes(router: Router<AppCtx>): void {
   });
 
   // A person's own default (any design system they can open), or the site's (its admins', of one everyone can open).
-  router.post(`/api/open-artifacts.${LIBRARY_ROUTES.designSystemsDefault}`, async (request, ctx) => {
+  router.post(`/api/open-handoff.${LIBRARY_ROUTES.designSystemsDefault}`, async (request, ctx) => {
     const body = await bodyWithId<DesignSystemDefaultRequest>(request);
     if (body.level !== 'you' && body.level !== 'site') throw invalid("level is 'you' or 'site'.");
     if (typeof body.on !== 'boolean') throw invalid('on is true or false.');
@@ -248,7 +248,7 @@ export function libraryRoutes(router: Router<AppCtx>): void {
     return json(answer);
   });
 
-  router.post('/api/open-artifacts.artifacts.delete', async (request, ctx) => {
+  router.post('/api/open-handoff.artifacts.delete', async (request, ctx) => {
     const body = await bodyWithId<{ id: string }>(request);
     const { access, principal } = await reach(request, ctx, body.id);
     if (access.role !== 'owner' || principal.kind !== 'user') throw refused('Only its owner deletes an artifact.');
@@ -263,7 +263,7 @@ export function libraryRoutes(router: Router<AppCtx>): void {
     return json({ deleted: access.artifact.id, folderKept: '' });
   });
 
-  router.post('/api/open-artifacts.artifacts.restore', async (request, ctx) => {
+  router.post('/api/open-handoff.artifacts.restore', async (request, ctx) => {
     const body = await bodyWithId<{ id: string }>(request);
     const seen = await visit(request, ctx, body.id);
     // The owner still has a trashed artifact (and nobody else does).
@@ -278,7 +278,7 @@ export function libraryRoutes(router: Router<AppCtx>): void {
     return json(await artifactViewFor(ctx, row, 'owner', seen.principal));
   });
 
-  router.post('/api/open-artifacts.artifacts.purge', async (request, ctx) => {
+  router.post('/api/open-handoff.artifacts.purge', async (request, ctx) => {
     const body = await bodyWithId<{ id: string }>(request);
     const seen = await visit(request, ctx, body.id);
     // Only the owner, and only from the trash: deleting for good is the second step.
@@ -296,7 +296,7 @@ export function libraryRoutes(router: Router<AppCtx>): void {
     return json({ purged: id });
   });
 
-  router.get('/api/open-artifacts.artifact.archive', async (request, ctx) => {
+  router.get('/api/open-handoff.artifact.archive', async (request, ctx) => {
     const id = new URL(request.url).searchParams.get('id') ?? '';
     const { access, principal } = await reach(request, ctx, id);
     if (!mayExport(access.role, access.artifact)) throw refused('The owner does not let viewers download this artifact.');
@@ -304,7 +304,7 @@ export function libraryRoutes(router: Router<AppCtx>): void {
     return ctx.archive(access.artifact.id, request.method === 'HEAD' ? 'HEAD' : 'GET');
   });
 
-  router.post('/api/open-artifacts.artifacts.import', async (request, ctx) => {
+  router.post('/api/open-handoff.artifacts.import', async (request, ctx) => {
     const { auth, person } = await signedIn(request, ctx);
     const type = (request.headers.get('content-type') ?? '').split(';')[0]!.trim().toLowerCase();
     if (type !== ARCHIVE_CONTENT_TYPE && type !== 'application/x-zip-compressed') {
@@ -334,7 +334,7 @@ export function libraryRoutes(router: Router<AppCtx>): void {
     return json(await artifactViewFor(ctx, row, 'owner', person), { status: 201 });
   });
 
-  router.post('/api/open-artifacts.artifacts.ask', async (request, ctx) => {
+  router.post('/api/open-handoff.artifacts.ask', async (request, ctx) => {
     const body = await bodyWithId<AskRequest>(request);
     const { access, principal } = await reach(request, ctx, body.id);
     if (!mayAsk(access.role, access.artifact)) throw refused(access.role === 'editor' ? 'The owner does not let editors ask their agent.' : 'Only its owner and editors ask the agent.');
@@ -373,7 +373,7 @@ export function libraryRoutes(router: Router<AppCtx>): void {
 
   // The owner goes on with the artifact's session, or a new one, on their computer: it is asked to open the app. What it
   // opens is the computer's to know; the site names neither.
-  router.post('/api/open-artifacts.artifacts.open_session', async (request, ctx) => {
+  router.post('/api/open-handoff.artifacts.open_session', async (request, ctx) => {
     const body = await bodyWithId<OpenSessionRequest>(request);
     const { access, principal } = await reach(request, ctx, body.id);
     if (access.role !== 'owner' || principal.kind !== 'user') throw refused('Only its owner opens the session of an artifact, on their computer.');

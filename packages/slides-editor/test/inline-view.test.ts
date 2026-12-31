@@ -31,11 +31,11 @@ describe('inline view', () => {
   });
 
   it('steps through builds in a card or a part of a page, not where a page frames the view by itself', () => {
-    assert.equal(stepsInCard({ search: '?toolbar=0&ask=0&open_artifacts_card=read', hash: '#view-inline' }), true);
-    assert.equal(stepsInCard({ search: '?open_artifacts_card=read', hash: '#slide-~intro' }), true);
-    assert.equal(stepsInCard({ search: '?open_artifacts_embed=1', hash: '' }), true);
+    assert.equal(stepsInCard({ search: '?toolbar=0&ask=0&open_handoff_card=read', hash: '#view-inline' }), true);
+    assert.equal(stepsInCard({ search: '?open_handoff_card=read', hash: '#slide-~intro' }), true);
+    assert.equal(stepsInCard({ search: '?open_handoff_embed=1', hash: '' }), true);
     assert.equal(stepsInCard({ search: '', hash: '#view-inline' }), false);
-    assert.equal(stepsInCard({ search: '?open_artifacts_card=read', hash: '#view-pieces' }), false);
+    assert.equal(stepsInCard({ search: '?open_handoff_card=read', hash: '#view-pieces' }), false);
   });
 
   it('shows the bars of a small card only for a save that failed, hangs or can no longer be made', () => {

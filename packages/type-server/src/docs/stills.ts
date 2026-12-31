@@ -3,7 +3,7 @@
  * is built from the video's id on YouTube's picture host; a picture that can't be had is left out, and the file keeps
  * the video's link alone.
  */
-import { type Block, hostedVideoOf, imageInfo, isAtom, videoStills, walk } from '@openartifactsai/docs-core';
+import { type Block, hostedVideoOf, imageInfo, isAtom, videoStills, walk } from '@openhandoff/docs-core';
 
 /** How long an export waits for all of them, ms. */
 const WAIT_MS = 8_000;

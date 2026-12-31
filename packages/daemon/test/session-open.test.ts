@@ -1,6 +1,6 @@
 /**
  * Opening an existing owner session or activating its app on this computer (`session-open.ts`,
- * `POST /api/open-artifacts.artifacts.open_session`).
+ * `POST /api/open-handoff.artifacts.open_session`).
  */
 
 import { tempDir } from './helpers.ts';
@@ -8,15 +8,15 @@ import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
-import type { ArtifactDetail, ArtifactView, DaemonState, HarnessOpenSession, OpenSessionResult, StartSessionResult } from '@openartifactsai/protocol';
+import type { ArtifactDetail, ArtifactView, DaemonState, HarnessOpenSession, OpenSessionResult, StartSessionResult } from '@openhandoff/protocol';
 import { readDaemon } from '../src/client.ts';
 import { startDaemon, type Daemon } from '../src/daemon.ts';
 import { addUserProfile, openSessionOf, openSessionScheme, sanitizeAdapterProfile, shippedProfilesDir, validOpenSession } from '../src/harness-profiles.ts';
 import { SessionOpener, sessionLinkUrl } from '../src/session-open.ts';
 
 const SHIPPED = shippedProfilesDir();
-const profiles = tempDir('open-artifacts-open-session-profiles-');
-const scripts = tempDir('open-artifacts-open-session-scripts-');
+const profiles = tempDir('open-handoff-open-session-profiles-');
+const scripts = tempDir('open-handoff-open-session-scripts-');
 const fakeScript = join(scripts, 'start.mjs');
 writeFileSync(fakeScript, `console.log(JSON.stringify({ id: 'sess-42' }));\n`);
 
@@ -51,7 +51,7 @@ writeFileSync(
   }),
 );
 
-process.env.OPEN_ARTIFACTS_HARNESS_PROFILES = profiles;
+process.env.OPEN_HANDOFF_HARNESS_PROFILES = profiles;
 
 test('validOpenSession and openSessionScheme: custom-scheme ${session} URLs and safe macOS bundle ids only', () => {
   assert.equal(openSessionScheme('codex://threads/${session}'), 'codex');
@@ -59,7 +59,7 @@ test('validOpenSession and openSessionScheme: custom-scheme ${session} URLs and 
   // Disallowed schemes, missing or repeated placeholders, or unknown placeholders are rejected.
   assert.equal(openSessionScheme('https://example.com/${session}'), null);
   assert.equal(openSessionScheme('file:///${session}'), null);
-  assert.equal(openSessionScheme('open-artifacts://artifact/${session}'), null);
+  assert.equal(openSessionScheme('open-handoff://artifact/${session}'), null);
   assert.equal(openSessionScheme('codex://threads/static'), null);
   assert.equal(openSessionScheme('codex://threads/${session}/${session}'), null);
   assert.equal(openSessionScheme('codex://threads/${session}?x=${other}'), null);
@@ -85,13 +85,13 @@ test('validOpenSession and openSessionScheme: custom-scheme ${session} URLs and 
 });
 
 test('shipped profiles declare openSession for Antigravity (macOS app activation), Codex and Claude Code (deep link of the session)', () => {
-  process.env.OPEN_ARTIFACTS_HARNESS_PROFILES = SHIPPED;
+  process.env.OPEN_HANDOFF_HARNESS_PROFILES = SHIPPED;
   try {
     assert.deepEqual(openSessionOf('antigravity'), { app: { darwinBundleId: 'com.google.antigravity' } });
     assert.deepEqual(openSessionOf('codex'), { url: 'codex://threads/${session}' });
     assert.deepEqual(openSessionOf('claude-code'), { url: 'claude://resume?session=${session}' });
   } finally {
-    process.env.OPEN_ARTIFACTS_HARNESS_PROFILES = profiles;
+    process.env.OPEN_HANDOFF_HARNESS_PROFILES = profiles;
   }
 });
 
@@ -144,8 +144,8 @@ test('SessionOpener: prefers session deep link over app activation, falls back c
   assert.equal(await opener.warm({ harness: 'appOnly', session: 's1', workspace: null }), null);
   assert.equal((await opener.open({ harness: 'appOnly', session: 's1', workspace: null })).opened, false);
 
-  // OPEN_ARTIFACTS_APP_LINKS=off disables opening completely.
-  const disabled = new SessionOpener({ openSessionOf: (h) => specs[h] ?? null, env: { OPEN_ARTIFACTS_APP_LINKS: 'off' } });
+  // OPEN_HANDOFF_APP_LINKS=off disables opening completely.
+  const disabled = new SessionOpener({ openSessionOf: (h) => specs[h] ?? null, env: { OPEN_HANDOFF_APP_LINKS: 'off' } });
   assert.equal(await disabled.warm({ harness: 'both', session: 's1', workspace: null }), null);
   assert.equal((await disabled.open({ harness: 'both', session: 's1', workspace: null })).opened, false);
 });
@@ -156,7 +156,7 @@ const openedUrls: string[] = [];
 const openedBundles: string[] = [];
 let daemon: Daemon;
 let state: DaemonState;
-const home = tempDir('open-artifacts-open-session-ws-');
+const home = tempDir('open-handoff-open-session-ws-');
 let seq = 0;
 
 before(async () => {
@@ -171,8 +171,8 @@ before(async () => {
   daemon = await startDaemon({
     port: 0,
     quiet: true,
-    shellDir: tempDir('open-artifacts-shell-'),
-    homeDir: tempDir('open-artifacts-no-home-'),
+    shellDir: tempDir('open-handoff-shell-'),
+    homeDir: tempDir('open-handoff-no-home-'),
     sessionOpener,
   });
   state = (await readDaemon())!;
@@ -180,7 +180,7 @@ before(async () => {
 after(() => daemon.close());
 
 async function post<T>(name: string, body: unknown, headers: Record<string, string> = { origin: state.url }): Promise<{ status: number; body: T }> {
-  const response = await fetch(`${state.url}/api/open-artifacts.${name}`, {
+  const response = await fetch(`${state.url}/api/open-handoff.${name}`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', ...headers },
     body: JSON.stringify(body),
@@ -189,7 +189,7 @@ async function post<T>(name: string, body: unknown, headers: Record<string, stri
 }
 
 async function get<T>(name: string, query = ''): Promise<T> {
-  return (await (await fetch(`${state.url}/api/open-artifacts.${name}${query}`)).json()) as T;
+  return (await (await fetch(`${state.url}/api/open-handoff.${name}${query}`)).json()) as T;
 }
 
 async function makeArtifact(title: string): Promise<ArtifactView> {
@@ -226,7 +226,7 @@ test('artifacts.start + GET artifact report owner.openable and artifacts.open_se
 
 test('artifacts.open_session refuses GET, cross-origin, agent calls, unowned artifacts, and apps without openSession', async () => {
   const unowned = await makeArtifact('Unowned');
-  assert.equal((await fetch(`${state.url}/api/open-artifacts.artifacts.open_session?id=${unowned.id}`)).status, 400);
+  assert.equal((await fetch(`${state.url}/api/open-handoff.artifacts.open_session?id=${unowned.id}`)).status, 400);
   assert.equal((await post('artifacts.open_session', { id: unowned.id })).status, 409);
 
   const plain = await makeArtifact('Plain');
@@ -234,5 +234,5 @@ test('artifacts.open_session refuses GET, cross-origin, agent calls, unowned art
   assert.equal(started.body.artifact.owner?.openable, undefined);
   assert.equal((await post('artifacts.open_session', { id: plain.id })).status, 502);
   assert.equal((await post('artifacts.open_session', { id: plain.id }, { origin: 'https://evil.example' })).status, 403);
-  assert.equal((await post('artifacts.open_session', { id: plain.id }, { origin: state.url, 'x-open-artifacts-agent': '1' })).status, 403);
+  assert.equal((await post('artifacts.open_session', { id: plain.id }, { origin: state.url, 'x-open-handoff-agent': '1' })).status, 403);
 });

@@ -1,13 +1,13 @@
 /**
- * The server half against a fake DSH context and the kit's fake daemon (`@openartifactsai/harness-kit/testing`): tool
+ * The server half against a fake DSH context and the kit's fake daemon (`@openhandoff/harness-kit/testing`): tool
  * parameter schemas, tool calls, session attach and status, the wake message and where `wake.deliver` puts it by who
  * sent it, the inbox an attach hands over, `host.open` with its view and the Shell's messages, the tools the daemon
  * describes, and the skill.
  */
 import assert from 'node:assert/strict';
 import { afterEach, describe, it } from 'node:test';
-import { startFakeDaemon, type FakeDaemon, type FakeDaemonOptions } from '@openartifactsai/harness-kit/testing';
-import { AGENT_PROMPT, shortToolDefinitions, TOOL_DEFINITIONS, TOOL_SCHEMAS, WAKE_SOURCE_KIND, type ToolInputSchema, type WakeDeliverParams, type WakeSource } from '@openartifactsai/protocol';
+import { startFakeDaemon, type FakeDaemon, type FakeDaemonOptions } from '@openhandoff/harness-kit/testing';
+import { AGENT_PROMPT, shortToolDefinitions, TOOL_DEFINITIONS, TOOL_SCHEMAS, WAKE_SOURCE_KIND, type ToolInputSchema, type WakeDeliverParams, type WakeSource } from '@openhandoff/protocol';
 import type { DshAgent, DshContext, DshEvents, DshPromptSection, DshQuestionWait, DshRoute, DshSessionController, DshSkillProvider, DshToolDefinition, DshUserMessage, DshWorkspace } from '../src/server/dsh.ts';
 import { HostOpens } from '../src/server/host-open.ts';
 import { dshParameters, setup, ToolError, wakeMessage, type Plugin } from '../src/server/index.ts';
@@ -102,7 +102,7 @@ function fakeContext(host: FakeHost = {}) {
 const source = (over: Partial<WakeSource> = {}): WakeSource => ({
   kind: WAKE_SOURCE_KIND,
   artifactId: 'a1',
-  url: 'open-artifacts://artifact/a1',
+  url: 'open-handoff://artifact/a1',
   title: 'Landing page',
   root: '/work/landing',
   viewUrl: 'http://127.0.0.1:4100/a/a1/',
@@ -117,9 +117,9 @@ const source = (over: Partial<WakeSource> = {}): WakeSource => ({
 const wake = (session: string | null, over: Partial<WakeSource> = {}): Partial<WakeDeliverParams> & { text: string } => ({
   session,
   workspace: '/work',
-  artifact: 'open-artifacts://artifact/a1',
+  artifact: 'open-handoff://artifact/a1',
   artifactId: 'a1',
-  text: '[Open Artifacts]\nA comment on Landing page: Bigger, please',
+  text: '[Open Handoff]\nA comment on Landing page: Bigger, please',
   source: source(over),
 });
 
@@ -152,7 +152,7 @@ async function started(host: FakeHost = {}, daemon: FakeDaemonOptions = {}, extr
   return { fake, plugin, harness, ...context };
 }
 
-/** The Open Artifacts section as DSH resolves it for one agent's step. */
+/** The Open Handoff section as DSH resolves it for one agent's step. */
 function guidance(sections: readonly DshPromptSection[], agent: string): string {
   assert.equal(sections.length, 1);
   const { text } = sections[0]!;
@@ -165,12 +165,12 @@ function guidance(sections: readonly DshPromptSection[], agent: string): string 
 const untouched = (): never => new Proxy({}, { get: (_target, name) => assert.fail(`the plugin used ${String(name)}`) }) as never;
 
 describe('dshParameters', () => {
-  it('does nothing in a session where the plugin is off (OPEN_ARTIFACTS_PLUGIN=off)', async () => {
-    process.env.OPEN_ARTIFACTS_PLUGIN = 'off';
+  it('does nothing in a session where the plugin is off (OPEN_HANDOFF_PLUGIN=off)', async () => {
+    process.env.OPEN_HANDOFF_PLUGIN = 'off';
     try {
       await assert.rejects(setup(untouched()).harness(), /is off in this session/);
     } finally {
-      delete process.env.OPEN_ARTIFACTS_PLUGIN;
+      delete process.env.OPEN_HANDOFF_PLUGIN;
     }
   });
 
@@ -232,7 +232,7 @@ describe('wakeMessage', () => {
   });
 
   it('summarises by the first line that is not a bracketed header when the source has no summary', () => {
-    const message = wakeMessage({ text: '[Open Artifacts]\n\nPlease fix the header\nmore', source: null });
+    const message = wakeMessage({ text: '[Open Handoff]\n\nPlease fix the header\nmore', source: null });
     assert.equal(message.source.summary, 'Please fix the header');
     assert.equal(message.source.kind, WAKE_SOURCE_KIND);
   });
@@ -280,25 +280,25 @@ describe('the system prompt section', () => {
 describe('setup', () => {
   it('registers the three tools, the prompt section and the page routes, and says hello with what the plugin does', async () => {
     const { fake, tools, routes, skills, sections, dispose } = await started();
-    assert.deepEqual(skills.map((s) => s.name), ['dsh-open-artifacts']);
+    assert.deepEqual(skills.map((s) => s.name), ['dsh-open-handoff']);
     assert.ok(routes.some((r) => r.path === PATHS.hostOpens));
     assert.ok(routes.some((r) => r.path === PATHS.shellCommand));
     assert.deepEqual([...tools.keys()].sort(), Object.keys(TOOL_SCHEMAS).sort());
-    assert.deepEqual(sections.map(({ text: _text, ...section }) => section), [{ name: 'open-artifacts', order: 900, interpolate: false }]);
+    assert.deepEqual(sections.map(({ text: _text, ...section }) => section), [{ name: 'open-handoff', order: 900, interpolate: false }]);
     assert.equal(guidance(sections, 's1'), AGENT_PROMPT);
-    assert.ok(routes.length > 0 && routes.every((r) => r.path.startsWith('/api/open-artifacts.artifacts')));
+    assert.ok(routes.length > 0 && routes.every((r) => r.path.startsWith('/api/open-handoff.artifacts')));
     const hello = fake.hellos[0]!;
     assert.equal(hello.harness, 'dsh');
     const { open, ...caps } = hello.caps as Record<string, unknown> & { open: { embed: string; origins: string[]; remote?: string } };
     // `sessions`: offered while DSH's session controller is not there yet to say it cannot start one.
-    assert.deepEqual(caps, { wake: { resume: true }, tools: 'native', library: 'own', agentName: 'Agent', commands: { names: ['open-artifacts'] }, sessions: { start: true, models: true } });
+    assert.deepEqual(caps, { wake: { resume: true }, tools: 'native', library: 'own', agentName: 'Agent', commands: { names: ['open-handoff'] }, sessions: { start: true, models: true } });
     // Top-level views (the sidebar's Browser tab), with no frame origin of its own to declare.
     assert.equal(open.embed, 'view');
     assert.deepEqual(open.origins, []);
     // The Browser tab is a general-purpose browser: a remote type's page is shown like any other.
     assert.equal(open.remote, 'allow');
-    assert.equal(hello.kit?.name, '@openartifactsai/harness-kit');
-    // The runtime is the plugin folder itself (scripts/open-artifacts.mjs beside vendor/), which the daemon can record.
+    assert.equal(hello.kit?.name, '@openhandoff/harness-kit');
+    // The runtime is the plugin folder itself (scripts/open-handoff.mjs beside vendor/), which the daemon can record.
     assert.equal(hello.runtime?.dir, packageRoot());
     assert.equal(hello.runtime?.update, 'bundled');
     assert.ok(hello.runtime?.version);
@@ -420,7 +420,7 @@ describe('wake.deliver', () => {
     const { fake, emit } = await started({ agents: new Map([['s1', agent]]) });
     emit('session/event', agent.session!, { type: 'tool/call', data: { name: 'ask_user_question', callId: 'c1' } });
     const { reason: _r, from: _f, ...old } = source();
-    const text = '[Open Artifacts]\nFrom: Ana (commenter, not the owner)\nBigger, please';
+    const text = '[Open Handoff]\nFrom: Ana (commenter, not the owner)\nBigger, please';
     assert.deepEqual(await fake.wake({ ...wake('s1'), text, source: old as WakeSource }), { status: 'delivered' });
     assert.equal(got.cancel.length, 0);
     assert.deepEqual(await fake.wake({ ...wake('s1'), source: old as WakeSource }), { status: 'resumed' });
@@ -573,21 +573,21 @@ describe('host.open', () => {
     hostOpens.listenShell((event) => shell.push(event));
     const { fake, routes } = await started({}, {}, { hostOpens });
     const embedUrl = `${fake.url}/a/a1/?oa_view=v1`;
-    assert.deepEqual(await fake.open({ url: 'open-artifacts://artifact/a1', session: 's1', title: 'Deck', view: 'v1', embed_url: embedUrl }), { opened: true });
+    assert.deepEqual(await fake.open({ url: 'open-handoff://artifact/a1', session: 's1', title: 'Deck', view: 'v1', embed_url: embedUrl }), { opened: true });
     assert.deepEqual(seen.map(({ id: _id, ...rest }) => rest), [{ session: 's1', url: embedUrl, title: 'Deck', view: 'v1', agentName: 'Agent' }]);
 
-    await fake.shellEvent('v1', { openArtifacts: 'comment_summon', text: 'Bigger' } as never, 's1');
+    await fake.shellEvent('v1', { openHandoff: 'comment_summon', text: 'Bigger' } as never, 's1');
     assert.equal(shell.length, 1);
     assert.equal((shell[0] as { view: string }).view, 'v1');
 
     const route = routes.find((r) => r.path === PATHS.shellCommand)!;
     const post = (view: string, body: unknown) =>
       route.fetch(new Request(`http://app.local${PATHS.shellCommand}?view=${view}`, { method: 'POST', body: JSON.stringify(body) }));
-    assert.equal((await post('v1', { openArtifacts: 'goto', hash: '#slide-2' })).status, 200);
-    assert.deepEqual(fake.shellCommands, [{ view: 'v1', command: { openArtifacts: 'goto', hash: '#slide-2' } }]);
+    assert.equal((await post('v1', { openHandoff: 'goto', hash: '#slide-2' })).status, 200);
+    assert.deepEqual(fake.shellCommands, [{ view: 'v1', command: { openHandoff: 'goto', hash: '#slide-2' } }]);
     // Only host messages a host may send, and only to a view the daemon opened.
-    assert.equal((await post('v1', { openArtifacts: 'new_session', prompt: 'x' })).status, 400);
-    assert.notEqual((await post('v9', { openArtifacts: 'goto', hash: '#x' })).status, 200);
+    assert.equal((await post('v1', { openHandoff: 'new_session', prompt: 'x' })).status, 400);
+    assert.notEqual((await post('v9', { openHandoff: 'goto', hash: '#x' })).status, 200);
   });
 
   it("shows a remote type's page in the Browser tab without asking, as before the kit", async () => {
@@ -599,14 +599,14 @@ describe('host.open', () => {
     });
     const { fake } = await started({}, {}, { hostOpens });
     const embedUrl = `${fake.url}/a/a2/?oa_view=v2`;
-    const opened = await fake.open({ url: 'open-artifacts://artifact/a2', session: 's1', title: 'Remote deck', view: 'v2', embed_url: embedUrl, remote: { type: 'slides', origins: ['https://types.example.com'] } });
+    const opened = await fake.open({ url: 'open-handoff://artifact/a2', session: 's1', title: 'Remote deck', view: 'v2', embed_url: embedUrl, remote: { type: 'slides', origins: ['https://types.example.com'] } });
     assert.deepEqual(opened, { opened: true });
     assert.deepEqual(seen.map((r) => r.url), [embedUrl]);
   });
 
   it('answers false when no browser half shows it', async () => {
     const { fake } = await started({}, {}, { hostOpens: new HostOpens(30) });
-    assert.deepEqual(await fake.open({ url: 'open-artifacts://artifact/a1', session: 's1', view: 'v1' }), { opened: false });
+    assert.deepEqual(await fake.open({ url: 'open-handoff://artifact/a1', session: 's1', view: 'v1' }), { opened: false });
   });
 });
 
@@ -620,19 +620,19 @@ describe('skill', () => {
         handle: (method, params) => {
           if (method !== 'skill.get') return undefined;
           asked.push(params);
-          return { name: 'open-artifacts', description: 'Daemon words.', argumentHint: '<type>', body: '# From the daemon\n\n## Installed types\n\n- `slides`: Slides', version: '9.9.9', etag: 'e' };
+          return { name: 'open-handoff', description: 'Daemon words.', argumentHint: '<type>', body: '# From the daemon\n\n## Installed types\n\n- `slides`: Slides', version: '9.9.9', etag: 'e' };
         },
       },
     );
     const provider = skills[0]!;
     const [candidate] = await provider.list();
-    assert.equal(candidate!.name, 'open-artifacts');
+    assert.equal(candidate!.name, 'open-handoff');
     assert.deepEqual(candidate!.invocation, { modelInvocable: false, userInvocable: true });
     const skill = await provider.get(candidate!);
     assert.ok(!('rank' in skill));
     assert.equal(skill.content, '# From the daemon\n\n## Installed types\n\n- `slides`: Slides\n');
     assert.equal(skill.description, 'Daemon words.');
-    assert.deepEqual(asked, [{ command: 'open-artifacts', form: 'entry', agentName: 'Agent', tools: 'native', opens: 'host' }]);
+    assert.deepEqual(asked, [{ command: 'open-handoff', form: 'entry', agentName: 'Agent', tools: 'native', opens: 'host' }]);
   });
 
   it("is the kit's own without it, saying how to find the types", async () => {

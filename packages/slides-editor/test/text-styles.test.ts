@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { compileSlide, serializeSlide, type Slide } from '@openartifactsai/slides-core';
+import { compileSlide, serializeSlide, type Slide } from '@openhandoff/slides-core';
 import { deckTextStyles, restyleText, textStyleDetail, textStyleSummary, textStyleTitle, textStylesCount } from '../src/lib/text-styles.ts';
 
 const slide = (id: string, body: string): Slide => compileSlide(`<section id="${id}" style="font-family:Inter, sans-serif">\n  ${body}\n</section>\n`, { id, lints: false }).slide;

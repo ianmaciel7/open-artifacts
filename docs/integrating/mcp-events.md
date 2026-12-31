@@ -34,13 +34,13 @@ Clients that never use revision `2026-07-28` see no change.
 | Server | How |
 | --- | --- |
 | The daemon's HTTP `/mcp` | Always on: a request that names `2026-07-28` in its `_meta` is answered by that revision, with the extension. Every other request is answered as before. |
-| The stdio bridge (`open-artifacts mcp`) | Add `--events`, or set `OPEN_ARTIFACTS_EVENTS=1`. |
+| The stdio bridge (`open-handoff mcp`) | Add `--events`, or set `OPEN_HANDOFF_EVENTS=1`. |
 | A site (Node or Cloudflare) | `OA_MCP_EVENTS` (below). Unset, `/mcp` speaks the `initialize` era only. |
 
 ### The stdio bridge
 
 ```bash
-node <plugin>/skills/open-artifacts/scripts/open-artifacts.mjs mcp --harness my-agent --events
+node <plugin>/skills/open-handoff/scripts/open-handoff.mjs mcp --harness my-agent --events
 ```
 
 Without `--events` the bridge answers `server/discover` and every `events/*` request itself with `-32601` (method not
@@ -293,7 +293,7 @@ the whole answer.
 
 | `data` field | What |
 | --- | --- |
-| `artifact` | `id`, `url` (`open-artifacts://artifact/<id>`, what the tools take), `title`, `viewUrl`; from the daemon also `root`, its folder |
+| `artifact` | `id`, `url` (`open-handoff://artifact/<id>`, what the tools take), `title`, `viewUrl`; from the daemon also `root`, its folder |
 | `session` | daemon only: `harness`, `session`, `workspace` of the session it was sent to, the artifact's owner |
 | `reason` | `comment` (comment threads, with any requests) or `request` (page requests only) |
 | `from` | `{kind: "owner"}`, or `{kind: "collaborator", name, role}`: someone the artifact is shared with ([who sent it](wake.md#who-sent-it-sourcefrom)) |
@@ -316,7 +316,7 @@ From the daemon (a comment sent from slide 3 of a deck, `text` shortened):
 {
   "artifact": {
     "id": "art_8k2m4q",
-    "url": "open-artifacts://artifact/art_8k2m4q",
+    "url": "open-handoff://artifact/art_8k2m4q",
     "title": "Q4 review",
     "viewUrl": "http://127.0.0.1:4801/a/art_8k2m4q",
     "root": "/Users/me/project/artifacts/q4-review"
@@ -325,7 +325,7 @@ From the daemon (a comment sent from slide 3 of a deck, `text` shortened):
   "reason": "request",
   "from": { "kind": "owner" },
   "summary": "Make this title shorter",
-  "text": "[Artifact edit request sent to agent]\nArtifact: open-artifacts://artifact/art_8k2m4q\n…",
+  "text": "[Artifact edit request sent to agent]\nArtifact: open-handoff://artifact/art_8k2m4q\n…",
   "threads": [],
   "requests": [{ "id": "…", "label": "Comment: Slide 3 › Close", "text": "Make this title shorter\n\n…", "userText": "Make this title shorter" }]
 }
@@ -337,14 +337,14 @@ From a site (no `session`, no `artifact.root`):
 {
   "artifact": {
     "id": "art_8k2m4q",
-    "url": "open-artifacts://artifact/art_8k2m4q",
+    "url": "open-handoff://artifact/art_8k2m4q",
     "title": "Deck",
     "viewUrl": "https://artifacts.example.com/a/art_8k2m4q"
   },
   "reason": "comment",
   "from": { "kind": "owner" },
   "summary": "Make it bigger",
-  "text": "[Artifact comment sent to agent]\nArtifact: open-artifacts://artifact/art_8k2m4q\n…",
+  "text": "[Artifact comment sent to agent]\nArtifact: open-handoff://artifact/art_8k2m4q\n…",
   "threads": [{ "id": "th_1", "where": "Slide 3, heading", "text": "Make it bigger" }],
   "requests": []
 }
@@ -359,7 +359,7 @@ From a site (no `session`, no `artifact.root`):
   after it are sent again, with the same `eventId`. So de-duplicate by `eventId`, and treat the cursor as opaque (the
   daemon writes `<log id>:<n>`, a site `<n>.<n>`).
 - **Where the log is.** The daemon keeps, per session, what that session took as events: the last 500, for 14 days, in
-  `mcp-events/` in the Open Artifacts home. A site keeps the rows themselves, until the artifact is deleted.
+  `mcp-events/` in the Open Handoff home. A site keeps the rows themselves, until the artifact is deleted.
 - **`truncated: true`** means events may have been skipped: your cursor is not this server's (another daemon home, a
   log made again) or is older than what is kept, or `maxAgeMs` left some out. Delivery starts from the oldest event
   kept.
@@ -373,7 +373,7 @@ From a site (no `session`, no `artifact.root`):
 
 | Server | Who subscribes | Receives |
 | --- | --- | --- |
-| Daemon | as for tool calls, a session named in `_meta` (`sessionId`, `threadId`, `conversationId` or `chatSessionId`) or by the bridge's `X-Open-Artifacts-Session`, then a unique process or recent session match, otherwise the calling folder | the feedback sent to that session, that is on artifacts it owns |
+| Daemon | as for tool calls, a session named in `_meta` (`sessionId`, `threadId`, `conversationId` or `chatSessionId`) or by the bridge's `X-Open-Handoff-Session`, then a unique process or recent session match, otherwise the calling folder | the feedback sent to that session, that is on artifacts it owns |
 | Site | one MCP connection: one OAuth token, with the `comments` scope | its person's feedback on artifacts this connection read (`Artifact read`), made or changed (`publish`) or wrote documents of (`ArtifactData`) |
 
 A different session, or another connection of the same person, gets nothing. On a site, feedback on an artifact no
@@ -414,7 +414,7 @@ Event errors are JSON-RPC errors in an HTTP 200 answer, except where noted.
 
 ## Checking it
 
-- Run `open-artifacts mcp --events` with `OPEN_ARTIFACTS_SESSION=s1`, send `server/discover` and `events/list` on stdin,
+- Run `open-handoff mcp --events` with `OPEN_HANDOFF_SESSION=s1`, send `server/discover` and `events/list` on stdin,
   then open `events/stream` with `cursor: null`. Send a comment to the agent from a page of an artifact that session
   owns: one `notifications/events/event` arrives on stdout.
 - On a site, poll with `cursor: null`, keep the cursor, send a comment from a page of an artifact the connection read,

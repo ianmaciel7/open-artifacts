@@ -2,9 +2,9 @@
  * The insert tools at the foot of the page: a table, then Media, List and Insert menus of the slash menu's blocks, then
  * More with the doc's word count, the doc's fonts and the page's width.
  */
-import { announce } from '@openartifactsai/editor-kit';
-import { ChromeButton, ChromeMenu, ChromeMenuItem, ChromeMenuSeparator, TipButton, ToolButton } from '@openartifactsai/editor-kit/react';
-import { uiText } from '@openartifactsai/ui/language';
+import { announce } from '@openhandoff/editor-kit';
+import { ChromeButton, ChromeMenu, ChromeMenuItem, ChromeMenuSeparator, TipButton, ToolButton } from '@openhandoff/editor-kit/react';
+import { uiText } from '@openhandoff/ui/language';
 import { ChevronDown, Images, List, MoreHorizontal, Plus, Table2 } from 'lucide-react';
 import { Fragment, type ReactNode } from 'react';
 import { useDisplay, useDocs } from '../app/store.ts';

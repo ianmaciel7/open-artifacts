@@ -1,4 +1,4 @@
-import { boxesIn, readMoov, typeAt, type Box } from '@openartifactsai/editor-kit/video-codecs';
+import { boxesIn, readMoov, typeAt, type Box } from '@openhandoff/editor-kit/video-codecs';
 
 interface Region {
   start: number;

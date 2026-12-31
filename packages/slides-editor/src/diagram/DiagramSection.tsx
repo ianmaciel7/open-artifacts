@@ -2,9 +2,9 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { MoreHorizontal, Plus } from 'lucide-react';
-import { isLocked, pathKey, readSteps, samePath, type ReadStep, type Slide, type StepMove, type StepPlace } from '@openartifactsai/slides-core';
-import { Button, cn } from '@openartifactsai/ui';
-import { ChromeMenu } from '@openartifactsai/editor-kit/react';
+import { isLocked, pathKey, readSteps, samePath, type ReadStep, type Slide, type StepMove, type StepPlace } from '@openhandoff/slides-core';
+import { Button, cn } from '@openhandoff/ui';
+import { ChromeMenu } from '@openhandoff/editor-kit/react';
 import { Note, Row, Section, TextInput } from '../components/properties/kit.tsx';
 import type { Target } from '../components/properties/shared.tsx';
 import { uiFormat, uiText } from '../i18n/locale.ts';

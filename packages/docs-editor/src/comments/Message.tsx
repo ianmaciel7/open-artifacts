@@ -1,8 +1,8 @@
 /** One message of a thread: who wrote it and when, its text (long ones folded), its reactions and what can be done with it. */
-import type { CommentMessage, CommentThread } from '@openartifactsai/runtime';
-import { ChromeButton, ChromeMenu, ChromeMenuItem, ChromeMenuSeparator, ChromeSubmenu, Tip } from '@openartifactsai/editor-kit/react';
-import { ConfirmDialog, cn } from '@openartifactsai/ui';
-import { uiFormat, uiText } from '@openartifactsai/ui/language';
+import type { CommentMessage, CommentThread } from '@openhandoff/runtime';
+import { ChromeButton, ChromeMenu, ChromeMenuItem, ChromeMenuSeparator, ChromeSubmenu, Tip } from '@openhandoff/editor-kit/react';
+import { ConfirmDialog, cn } from '@openhandoff/ui';
+import { uiFormat, uiText } from '@openhandoff/ui/language';
 import { Check, Ellipsis, RotateCcw } from 'lucide-react';
 import { type ReactNode, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { assignThread, copyLink, editMessage, remove, removePlace, reply, resolve } from './actions.ts';

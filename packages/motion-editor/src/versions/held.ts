@@ -1,5 +1,5 @@
 import {useVersions} from './store.ts';
-import {isBlankVersion} from '@openartifactsai/motion-core';
+import {isBlankVersion} from '@openhandoff/motion-core';
 import { useExport, isRunning } from '../export/store.ts';
 import { useFilm, type StagePhase } from '../stores/film.ts';
 import { LOADING } from '../player/words.ts';

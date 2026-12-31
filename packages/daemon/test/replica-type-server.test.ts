@@ -10,8 +10,8 @@ import { rmSync, writeFileSync } from 'node:fs';
 import { request, type IncomingMessage } from 'node:http';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
-import { REPLICA_ROUTES, artifactUrl, type DaemonState, type ReplicaStatus, type ReplicaSyncResult } from '@openartifactsai/protocol';
-import { CommentStore } from '@openartifactsai/server-sdk/comments';
+import { REPLICA_ROUTES, artifactUrl, type DaemonState, type ReplicaStatus, type ReplicaSyncResult } from '@openhandoff/protocol';
+import { CommentStore } from '@openhandoff/server-sdk/comments';
 import { api, readDaemon } from '../src/client.ts';
 import { startDaemon, type Daemon } from '../src/daemon.ts';
 import { FakeHost } from './fake-host.ts';
@@ -24,7 +24,7 @@ let state: DaemonState;
 before(async () => {
   host = await new FakeHost().start();
   host.stores = true;
-  const shellDir = tempDir('open-artifacts-shell-');
+  const shellDir = tempDir('open-handoff-shell-');
   daemon = await startDaemon({ port: 0, quiet: true, shellDir, homeDir: `${shellDir}/no-home`, browse: () => true });
   state = (await readDaemon())!;
   const tokens = host.connect('computer');
@@ -43,7 +43,7 @@ const sync = (id: string, answers?: unknown): Promise<ReplicaSyncResult> => call
 const rootOf = (id: string): string => daemon.store.require(id).root;
 
 async function publish(type: string, title: string, write: (root: string) => void): Promise<string> {
-  const record = daemon.store.create({ type, title, root: tempDir('open-artifacts-copy-') });
+  const record = daemon.store.create({ type, title, root: tempDir('open-handoff-copy-') });
   write(record.root);
   await daemon.link.publish(record, 'dev');
   assert.equal((await sync(record.id)).status.mode, 'local');
@@ -201,7 +201,7 @@ test('an agent works on a published doc as on any other: import, comment, export
     assert.ok(!answer.isError, JSON.stringify(answer));
     return answer as Record<string, any>;
   };
-  const file = join(tempDir('open-artifacts-import-'), 'more.md');
+  const file = join(tempDir('open-handoff-import-'), 'more.md');
   writeFileSync(file, '# More\n\nFrom a file.');
   await tool('Artifact', { action: 'call', name: 'import', args: { file } });
   new CommentStore(rootOf(id)).create({ text: 'Is this all?' });

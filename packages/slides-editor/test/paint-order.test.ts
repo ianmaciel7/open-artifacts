@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { parsePathKey } from '@openartifactsai/slides-core';
+import { parsePathKey } from '@openhandoff/slides-core';
 import { paintOrder } from '../src/lib/paint-order.ts';
 
 /** Painted order of path keys written in document order; the ones ending in `-` are beneath. */

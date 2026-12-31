@@ -34,12 +34,12 @@ import {
 } from '../src/index.ts';
 
 const repo = resolve(import.meta.dirname, '..', '..', '..');
-const SKILL_FILE = join(repo, 'skills', 'open-artifacts', 'SKILL.md');
+const SKILL_FILE = join(repo, 'skills', 'open-handoff', 'SKILL.md');
 
 test('skill: the default rendering is SKILL.md as committed, byte for byte', (t) => {
   let committed: string;
   try {
-    committed = execFileSync('git', ['show', 'HEAD:skills/open-artifacts/SKILL.md'], { cwd: repo, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+    committed = execFileSync('git', ['show', 'HEAD:skills/open-handoff/SKILL.md'], { cwd: repo, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
   } catch {
     t.skip('not a git checkout');
     return;
@@ -62,7 +62,7 @@ test('skill: showing one artifact inside another puts the real one in, and says 
 
 test('skill: {{command}} and the agent name reach every place', () => {
   const text = renderSkill({ command: 'artifact', agentName: 'Codex' });
-  assert.ok(!/`\/open-artifacts[ `]/.test(text), 'no /open-artifacts command left (the launcher path stays)');
+  assert.ok(!/`\/open-handoff[ `]/.test(text), 'no /open-handoff command left (the launcher path stays)');
   assert.ok(text.startsWith('---\nname: artifact\n'));
   assert.ok(text.includes('# Make an artifact: `/artifact <type or template> <what to make>`'));
   assert.ok(text.includes('"Send to Codex"'));
@@ -90,13 +90,13 @@ test('existing doc delivery is discoverable before choosing a tool or starting a
 test('skill: tools decide how calls are described', () => {
   const native = renderSkillBody({ tools: 'native' });
   assert.ok(native.includes('Use the `Artifact`, `ArtifactData` and `ArtifactComments` tools.'));
-  assert.ok(!native.includes('scripts/open-artifacts.mjs'), 'no command line with native tools');
+  assert.ok(!native.includes('scripts/open-handoff.mjs'), 'no command line with native tools');
   const mcp = renderSkillBody({ tools: 'mcp' });
   assert.ok(mcp.includes('MCP server'));
-  assert.ok(!mcp.includes('scripts/open-artifacts.mjs'));
-  const cli = renderSkillBody({ tools: 'cli', cli: 'open-artifacts' });
-  assert.ok(cli.includes("open-artifacts artifact '{\"action\":\"list\",\"scope\":\"types\"}'"));
-  assert.ok(cli.includes('open-artifacts open <url> --browser'));
+  assert.ok(!mcp.includes('scripts/open-handoff.mjs'));
+  const cli = renderSkillBody({ tools: 'cli', cli: 'open-handoff' });
+  assert.ok(cli.includes("open-handoff artifact '{\"action\":\"list\",\"scope\":\"types\"}'"));
+  assert.ok(cli.includes('open-handoff open <url> --browser'));
   // Windows PowerShell and cmd drop the quotes inside an argument: the JSON goes by a file or stdin there.
   assert.ok(cli.includes('pass `--file <path>` in its place (`-` reads it from stdin)'));
   assert.ok(renderSkillBody({}).includes('`--file <path>`'), 'the command line otherwise says it too');
@@ -116,7 +116,7 @@ test('skill: opens picks the show step', () => {
 test('skill: rules go first and win; confirm only changes wording', () => {
   const body = renderSkillBody({ rules: 'Never use emoji.\nKeep titles short.', host: 'Acme', confirm: ['remove', 'write'] });
   const rulesAt = body.indexOf("## Acme's rules");
-  assert.ok(rulesAt > 0 && rulesAt < body.indexOf('## How you call Open Artifacts'), 'rules come before everything else');
+  assert.ok(rulesAt > 0 && rulesAt < body.indexOf('## How you call Open Handoff'), 'rules come before everything else');
   assert.ok(body.includes('where they differ from anything below, follow them.'));
   assert.ok(body.includes('Never use emoji.\nKeep titles short.'));
   assert.ok(body.includes('the app will ask the person first'));
@@ -139,7 +139,7 @@ test('skill: the entry form is short and defers to quickstart', () => {
   assert.ok(entry.includes('quickstart'));
   assert.ok(entry.includes('existing'));
   // Everything else (comments, changing, sharing, …) is a topic of help.
-  for (const o of [{}, { tools: 'mcp' }, { tools: 'native' }, { tools: 'cli', cli: 'open-artifacts' }] as const) {
+  for (const o of [{}, { tools: 'mcp' }, { tools: 'native' }, { tools: 'cli', cli: 'open-handoff' }] as const) {
     const text = renderSkillBody(o, 'entry');
     assert.ok(text.length <= 4_000, `${JSON.stringify(o)}: ${text.length} characters`);
     assert.ok(text.includes(`\n\n${helpTopicsLine(o)}`), JSON.stringify(o));
@@ -183,12 +183,12 @@ const IN_TOPICS: Record<string, string[]> = {
   ],
   changing: ['do not make a second artifact for a new version', '`changed_files`', '`executionStatus: "not_executed"`', '`set` and `delete` of an existing document need it', 'answers `not_granted`'],
   sharing: ['panel: "share"}` opens its Share panel', '`panel: "export"`', 'says `web_share`', 'answers `scope_missing`', 'answers `upgrade_required`'],
-  sites: ['keeps a whole copy on this computer', 'use `cloud.view_url`', 'action: "sync", url}', 'answer `mine`', 'open-artifacts pull <link>', 'An artifact someone else shared with the person on a site', 'and `cloud.owner` says whose it is', '`sync` answers `ended`'],
+  sites: ['keeps a whole copy on this computer', 'use `cloud.view_url`', 'action: "sync", url}', 'answer `mine`', 'open-handoff pull <link>', 'An artifact someone else shared with the person on a site', 'and `cloud.owner` says whose it is', '`sync` answers `ended`'],
   folders: ['library_folder: "fld_…" | "top", from?}', '`folder create <name>', 'A shared folder is not deleted', 'Use `library_folder: "top"`', 'Default design system', 'Only the person chooses a default'],
   import: ['/copy`)', 'https://claude.ai/artifact/<id>', 'is refused, its `fix` saying how to bring it over', "a Motion film's source ZIP"],
   ownership: ['If publish says no session could be identified', 'An artifact no session owns', 'action: "adopt", url}` first', 'another home: do not adopt its folder', 'Deleting keeps its folder'],
   embedding: ['no camera, microphone, location or clipboard', '`reference/live-artifacts.md` in slides', '`embed` in page'],
-  plugins: ['agents install | update | uninstall | migrate', '`open-artifacts agents list` only reads', 'open-artifacts-doubao.zip', 'open-artifacts-minimax.zip', 'open-artifacts-trae.zip', 'Names from before 0.23'],
+  plugins: ['agents install | update | uninstall | migrate', '`open-handoff agents list` only reads', 'open-handoff-doubao.zip', 'open-handoff-minimax.zip', 'open-handoff-trae.zip'],
 };
 const flat = (text: string): string => text.replace(/\s+/g, ' ');
 
@@ -248,29 +248,29 @@ test('skill: the types section puts author text on one line, without tags', () =
 
 test('skill: an installed file says who wrote it and its etag', () => {
   const file = renderedSkillFile({ name: 'artifact', description: 'D', argumentHint: '<type>', body: '# Hi\n', version: '1.2.3', etag: 'abc' });
-  assert.equal(skillFileKey(file, SKILL_GENERATED_BY), 'open-artifacts 1.2.3');
+  assert.equal(skillFileKey(file, SKILL_GENERATED_BY), 'open-handoff 1.2.3');
   assert.equal(skillFileKey(file, 'etag'), 'abc');
   assert.equal(skillFileKey('# no front matter', 'etag'), null);
   assert.ok(file.endsWith('# Hi\n'));
 });
 
 test('skill: generated-by is read under metadata too (an app that allows only name, description and metadata)', () => {
-  const file = ['---', 'name: open-artifacts', 'description: "做幻灯片: slides"', 'metadata:', '  display_name: Open Artifacts', '  generated-by: open-artifacts 0.27.0', '---', '', '# Body', ''].join('\n');
-  assert.equal(skillFileKey(file, SKILL_GENERATED_BY), 'open-artifacts 0.27.0');
-  assert.equal(skillFileKey(file, 'display_name'), 'Open Artifacts');
-  assert.equal(skillFileKey(file, 'name'), 'open-artifacts');
+  const file = ['---', 'name: open-handoff', 'description: "做幻灯片: slides"', 'metadata:', '  display_name: Open Handoff', '  generated-by: open-handoff 0.27.0', '---', '', '# Body', ''].join('\n');
+  assert.equal(skillFileKey(file, SKILL_GENERATED_BY), 'open-handoff 0.27.0');
+  assert.equal(skillFileKey(file, 'display_name'), 'Open Handoff');
+  assert.equal(skillFileKey(file, 'name'), 'open-handoff');
   // A top-level key wins over the one under metadata; a key under another map does not count.
   assert.equal(skillFileKey(file.replace('metadata:', 'generated-by: top\nmetadata:'), SKILL_GENERATED_BY), 'top');
   assert.equal(skillFileKey(file.replace('metadata:', 'other:'), SKILL_GENERATED_BY), null);
   // CRLF line ends.
-  assert.equal(skillFileKey(file.replace(/\n/g, '\r\n'), SKILL_GENERATED_BY), 'open-artifacts 0.27.0');
+  assert.equal(skillFileKey(file.replace(/\n/g, '\r\n'), SKILL_GENERATED_BY), 'open-handoff 0.27.0');
 });
 
 test('skill: a command line in the skill folder says what <skill> is, only for the command-line form', () => {
-  const quoted = renderSkillBody({ tools: 'cli', cli: 'node "<skill>/scripts/open-artifacts.mjs"' });
-  assert.ok(quoted.includes('node "<skill>/scripts/open-artifacts.mjs" artifact \'{"action":"list","scope":"types"}\''));
+  const quoted = renderSkillBody({ tools: 'cli', cli: 'node "<skill>/scripts/open-handoff.mjs"' });
+  assert.ok(quoted.includes('node "<skill>/scripts/open-handoff.mjs" artifact \'{"action":"list","scope":"types"}\''));
   assert.match(quoted, /`<skill>` stands for this skill's folder \(the one holding this SKILL\.md\)/);
-  assert.ok(!renderSkillBody({ tools: 'cli', cli: 'open-artifacts' }).includes('stands for this skill'));
+  assert.ok(!renderSkillBody({ tools: 'cli', cli: 'open-handoff' }).includes('stands for this skill'));
   assert.ok(!renderSkillBody({}).includes('stands for this skill'), 'the default form explains <skill> its own way');
 });
 
@@ -322,24 +322,24 @@ test('prompt: offer: false leaves out the offers', () => {
   assert.ok(!agentPrompt({ types, offer: false }).includes('<offers>'));
 });
 
-test('skill: /open-artifacts new-template and new-type point to their guides and the types commands', () => {
+test('skill: /open-handoff new-template and new-type point to their guides and the types commands', () => {
   const full = renderSkillBody();
-  assert.ok(full.includes('## A new template: `/open-artifacts new-template`'));
+  assert.ok(full.includes('## A new template: `/open-handoff new-template`'));
   assert.ok(full.includes('reference/new-template.md'));
   assert.ok(full.includes(AUTHORING_GUIDE_URL['new-template']), 'the published guide, for an agent without the skill folder');
-  assert.ok(full.includes('`node <skill>/scripts/open-artifacts.mjs types new <id> --base <built-in type>`'));
-  assert.ok(full.includes('`node <skill>/scripts/open-artifacts.mjs types check <id> --for-share`'));
+  assert.ok(full.includes('`node <skill>/scripts/open-handoff.mjs types new <id> --base <built-in type>`'));
+  assert.ok(full.includes('`node <skill>/scripts/open-handoff.mjs types check <id> --for-share`'));
   assert.ok(full.indexOf('## A new template') < full.indexOf('## A new type'), 'a template first: it is what most people want');
-  assert.ok(full.includes('## A new type: `/open-artifacts new-type`'));
+  assert.ok(full.includes('## A new type: `/open-handoff new-type`'));
   assert.ok(full.includes('reference/new-type.md'));
-  assert.ok(full.includes('`node <skill>/scripts/open-artifacts.mjs types check <id>`'));
+  assert.ok(full.includes('`node <skill>/scripts/open-handoff.mjs types check <id>`'));
   assert.ok(full.includes('`<id>-<version>.zip`') && !full.includes('.oatype'));
   assert.ok(full.includes('`new-template` and `new-type` are not types'));
   const native = renderSkillBody({ tools: 'native', command: 'artifact' });
   assert.ok(native.includes('## A new template: `/artifact new-template`'));
   assert.ok(native.includes('## A new type: `/artifact new-type`'));
-  assert.ok(native.includes('`open-artifacts types new <id>'), 'tools only: the open-artifacts command, said as such');
-  assert.ok(!native.includes('scripts/open-artifacts.mjs'));
+  assert.ok(native.includes('`open-handoff types new <id>'), 'tools only: the open-handoff command, said as such');
+  assert.ok(!native.includes('scripts/open-handoff.mjs'));
   const entry = renderSkillBody({ tools: 'cli', cli: 'oa' }, 'entry');
   assert.ok(entry.includes('`oa types new <id> --base <built-in type>`') && entry.includes('`oa types check <id> --for-share`'));
   assert.ok(entry.includes('reference/new-template.md') && entry.includes('reference/new-type.md'));
@@ -348,14 +348,14 @@ test('skill: /open-artifacts new-template and new-type point to their guides and
 
 test('skill: its description names making a template and fits the 1024 characters a skill description may have', () => {
   const description = skillDescription();
-  assert.ok(description.includes('make an Open Artifacts template or type'));
+  assert.ok(description.includes('make an Open Handoff template or type'));
   assert.ok(description.length <= 1024, `${description.length} characters`);
 });
 
 test('skill: the short description still says what it makes, the command, the other uses, and when not', () => {
   const description = skillDescription({ short: true });
   assert.ok(description.length <= 450, `${description.length} characters`);
-  for (const said of ['decks', 'designs', 'whiteboards', 'diagrams', 'dashboards', 'docs', 'spreadsheets', 'animations', 'pages', 'keeps, edits, comments on, presents or shares', '`/open-artifacts <type or template> <what to make>` always makes one', 'answer comments', '微信公众号草稿箱', '飞书', 'Google Docs', 'a blog', 'make a template or type', 'Not for answers read once, code, or a file format they named']) {
+  for (const said of ['decks', 'designs', 'whiteboards', 'diagrams', 'dashboards', 'docs', 'spreadsheets', 'animations', 'pages', 'keeps, edits, comments on, presents or shares', '`/open-handoff <type or template> <what to make>` always makes one', 'answer comments', '微信公众号草稿箱', '飞书', 'Google Docs', 'a blog', 'make a template or type', 'Not for answers read once, code, or a file format they named']) {
     assert.ok(description.includes(said), said);
   }
   assert.ok(renderSkill({ form: 'entry', short: true }).includes(`\ndescription: ${description}\n`));

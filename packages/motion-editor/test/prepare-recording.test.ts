@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { RECORDING_SETTINGS } from '@openartifactsai/motion-core';
-import { VideoPartError } from '@openartifactsai/motion-export';
+import { RECORDING_SETTINGS } from '@openhandoff/motion-core';
+import { VideoPartError } from '@openhandoff/motion-export';
 import { encodeTake } from '../src/recording/prepare.ts';
 import { recordingIdle, useRecord, useVoiceTake } from '../src/recording/state.ts';
 import type { CapturedTake } from '../src/recording/capture.ts';

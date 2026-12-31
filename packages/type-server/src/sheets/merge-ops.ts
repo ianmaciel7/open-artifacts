@@ -2,7 +2,7 @@
  * What the operations of an edit log set, for joining two logs (merge-log.ts): the lines (rows and columns) they name,
  * the cells, formats and sizes they give, and every other thing by its key. Nothing here asks the engine.
  */
-import type { CellFormat, CellGrid, ColumnId, GridLines, IdRun, Op, RangeCorners, RowId, RunsOfABase, SheetId } from '@openartifactsai/sheets-core';
+import type { CellFormat, CellGrid, ColumnId, GridLines, IdRun, Op, RangeCorners, RowId, RunsOfABase, SheetId } from '@openhandoff/sheets-core';
 
 // ---- rows and columns ----
 

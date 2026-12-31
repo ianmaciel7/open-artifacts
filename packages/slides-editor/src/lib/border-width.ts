@@ -1,4 +1,4 @@
-import { LIMITS, type SlideNode } from '@openartifactsai/slides-core';
+import { LIMITS, type SlideNode } from '@openhandoff/slides-core';
 
 const BOX_BORDER = 16;
 

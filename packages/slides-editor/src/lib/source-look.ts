@@ -1,5 +1,5 @@
 /** What a copied object looked like where it came from: its drawn size and the colour it stood on. */
-import { SLIDE_HEIGHT, SLIDE_WIDTH, isPinned, isTextual, patchStyle, pinnedRectOf, type NodePath, type Rect, type Slide, type SlideNode, type StyleMap } from '@openartifactsai/slides-core';
+import { SLIDE_HEIGHT, SLIDE_WIDTH, isPinned, isTextual, patchStyle, pinnedRectOf, type NodePath, type Rect, type Slide, type SlideNode, type StyleMap } from '@openhandoff/slides-core';
 import { alphaOf, contrast, hexOf } from '../services/theme/color.ts';
 import type { Size } from './free-spot.ts';
 

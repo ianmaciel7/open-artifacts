@@ -1,4 +1,4 @@
-import { parseDcDocument } from '@openartifactsai/dc';
+import { parseDcDocument } from '@openhandoff/dc';
 import { retainedTweaks } from '../lib/tweak-values.ts';
 import { useDocument } from '../state/document.ts';
 import { useView, type ViewState } from '../state/view.ts';

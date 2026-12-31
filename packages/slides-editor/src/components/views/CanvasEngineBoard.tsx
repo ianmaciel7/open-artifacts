@@ -17,8 +17,8 @@ import { uiFormat, uiText } from '../../i18n/locale.ts';
 import { memo, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { useStore } from 'zustand';
 import { AlertTriangle, EyeOff, MessageCircle } from 'lucide-react';
-import { slideTitle } from '@openartifactsai/slides-core';
-import { cn } from '@openartifactsai/ui';
+import { slideTitle } from '@openhandoff/slides-core';
+import { cn } from '@openhandoff/ui';
 import { useDeck } from '../../state/deck.ts';
 import { useCommentCounts, usePeersBySlide } from '../../state/outline.ts';
 import { useView } from '../../state/view.ts';
@@ -75,7 +75,7 @@ export function CanvasEngineBoard({ columns, onFail }: CanvasEngineBoardProps): 
       }}
       className="relative flex min-h-0 flex-1 bg-stage outline-none"
     >
-      <div ref={surface} role="listbox" aria-label={uiText('Canvas')} aria-multiselectable data-open-artifacts-canvas-engine className="relative min-h-0 flex-1 touch-none overflow-hidden">
+      <div ref={surface} role="listbox" aria-label={uiText('Canvas')} aria-multiselectable data-open-handoff-canvas-engine className="relative min-h-0 flex-1 touch-none overflow-hidden">
         {board ? <LiveLayer board={board} /> : null}
         <canvas ref={canvas} className="absolute inset-0 size-full" />
         {board ? <Overlay board={board} /> : null}

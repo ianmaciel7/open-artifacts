@@ -1,7 +1,7 @@
 /** How far an import has come, for the notice above the slide and for whoever counts the slides still missing. */
 
 import { create } from 'zustand';
-import type { DeckIndex } from '@openartifactsai/slides-core';
+import type { DeckIndex } from '@openhandoff/slides-core';
 import { uiText } from '../i18n/locale.ts';
 import { slidesSoFar } from '../lib/arrival-words.ts';
 import { plannedIds } from '../services/creation-plan.ts';

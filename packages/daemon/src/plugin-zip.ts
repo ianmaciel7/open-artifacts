@@ -6,7 +6,7 @@
 
 import { lstat, readdir, rename, rm, writeFile } from 'node:fs/promises';
 import { basename, dirname, join } from 'node:path';
-import { zipBytes, type ArchiveEntry, type ZipEntry } from '@openartifactsai/server-sdk/zip';
+import { zipBytes, type ArchiveEntry, type ZipEntry } from '@openhandoff/server-sdk/zip';
 
 /** Names a package never carries, at any depth. */
 const JUNK = new Set(['.DS_Store', 'Thumbs.db', 'desktop.ini']);

@@ -1,4 +1,4 @@
-import { SNAPSHOT_SETTINGS, type PlaySeconds } from '@openartifactsai/motion-core';
+import { SNAPSHOT_SETTINGS, type PlaySeconds } from '@openhandoff/motion-core';
 import { STAGE_SANDBOX, openStagePort, stageDocument } from '../host.ts';
 import type { StagePort } from '../host.ts';
 import { ANIM_PLAYER_ID, MOTIFS_ID, OFFLINE_RUNTIME_ID } from '../offline/data.ts';
@@ -7,7 +7,7 @@ import { namesAnimFile } from '../runtime/anim/names.ts';
 import { STAGE_PROTOCOL_VERSION } from '../protocol.ts';
 import type { HostToStage, NarrationReport, PlayedScore, StageFilm, StageMeta, StageToHost } from '../protocol.ts';
 import { drawSnapshot, makeHoldFirstDraw, whyNoDecode } from '../raster.ts';
-import { createFlashAnalyzer, FLASH_RASTER_SCALE, FLASH_SAMPLE_FPS, flashesTooFast } from '@openartifactsai/wasm-motion';
+import { createFlashAnalyzer, FLASH_RASTER_SCALE, FLASH_SAMPLE_FPS, flashesTooFast } from '@openhandoff/wasm-motion';
 import { spaceStep } from '../runtime/look/space.ts';
 import { firstFlashSpan, flashSpans, MOST_FLASH_SECONDS, MOST_MISSED_PICTURES, type FlashScan } from './flash-spans.ts';
 import { toolsFilm } from './film.ts';

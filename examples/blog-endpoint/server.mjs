@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * A small blog with a Micropub endpoint, which Open Artifacts can send docs to. One file, no dependencies:
+ * A small blog with a Micropub endpoint, which Open Handoff can send docs to. One file, no dependencies:
  *
  *   BLOG_TOKEN=<a long random text> node examples/blog-endpoint/server.mjs [--data <folder>] [--port <port>] [--url <address>]
  *
@@ -29,7 +29,7 @@ const PICTURES = { types: ['image/png', 'image/jpeg', 'image/gif', 'image/webp']
 const VIDEOS = { types: ['video/mp4', 'video/webm'], maxBytes: 25 * MB };
 const TEXT_MAX = 10 * MB;
 const TITLE_MAX = 200;
-/** A field of this blog's own. Open Artifacts shows it in its form and sends the choice's id as the property `series`. */
+/** A field of this blog's own. Open Handoff shows it in its form and sends the choice's id as the property `series`. */
 const SERIES = [{ id: 'notes', label: 'Notes' }, { id: 'guides', label: 'Guides' }];
 /** The properties an update may change. The specification asks to leave out the ones a site does not know. */
 const CHANGEABLE = ['name', 'summary', 'content', 'category', 'featured', 'series', 'post-status'];
@@ -165,7 +165,7 @@ export function createBlog({ token, folder, base }) {
 
   const config = {
     'media-endpoint': `${base}/micropub/media`,
-    'open-artifacts': {
+    'open-handoff': {
       v: 1,
       label: 'Example blog',
       body: 'markdown',

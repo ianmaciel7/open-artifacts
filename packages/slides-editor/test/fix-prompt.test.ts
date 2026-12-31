@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { slideDimensions } from '@openartifactsai/slides-core';
+import { slideDimensions } from '@openhandoff/slides-core';
 import { fixPrompt, fixPromptOwner, notShownPrompt, quotedMarkup, resizePrompt, slideErrors, stylesheetPrompt, unreadablePrompt } from '../src/lib/fix-prompt.ts';
 import { slideSizeName } from '../src/lib/slide-size-name.ts';
 

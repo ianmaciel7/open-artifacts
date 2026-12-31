@@ -8,10 +8,10 @@
 
 import { create } from 'zustand';
 import { useEffect, useState } from 'react';
-import { MEDIA_BLOB_REF, MEDIA_MAX_PROMPT_CHARS, createMediaLookup, remakeRoute, remakeSource, type MediaLookup, type MediaProvenance, type MediaRemakeRoute } from '@openartifactsai/runtime';
-import type { NodePath } from '@openartifactsai/slides-core';
-import { errorToast } from '@openartifactsai/ui';
-import { announce } from '@openartifactsai/editor-kit';
+import { MEDIA_BLOB_REF, MEDIA_MAX_PROMPT_CHARS, createMediaLookup, remakeRoute, remakeSource, type MediaLookup, type MediaProvenance, type MediaRemakeRoute } from '@openhandoff/runtime';
+import type { NodePath } from '@openhandoff/slides-core';
+import { errorToast } from '@openhandoff/ui';
+import { announce } from '@openhandoff/editor-kit';
 import { uiText } from '../i18n/locale.ts';
 import { useUi } from '../state/ui.ts';
 import { maybeSession } from './session.ts';

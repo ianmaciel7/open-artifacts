@@ -26,7 +26,7 @@ const IN_PAGE = "location.hostname.endsWith('.frame.localhost') && !document.get
 /** The frame's shell, which holds the page's frame in `#stage`. */
 const IN_SHELL = "!!document.getElementById('stage') && !!document.querySelector('#stage iframe')";
 /** What the browser and these tests report on purpose: files the gate cut off. */
-const EXPECTED = [/favicon\.ico/, /open-artifacts\.artifact\.share/, /late\.svg|lost\.(svg|css)|never-there\.svg|open-artifacts-page\.js/, /ERR_EMPTY_RESPONSE|ERR_CONNECTION|ERR_PROXY/];
+const EXPECTED = [/favicon\.ico/, /open-handoff\.artifact\.share/, /late\.svg|lost\.(svg|css)|never-there\.svg|open-handoff-page\.js/, /ERR_EMPTY_RESPONSE|ERR_CONNECTION|ERR_PROXY/];
 
 function skip() {
   if (browserOff || !findChrome()) return 'no browser (E2E_BROWSER=0 or no Chrome)';
@@ -118,23 +118,23 @@ describe('a page replaced by a new version of itself', { skip: skip() }, () => {
   /** Scrolls the page and waits until the place is kept. */
   const scrollTo = async top => {
     await inPage(`(scrollTo(0, ${top}), true)`);
-    await until(() => inPage(`(JSON.parse(sessionStorage.getItem(Object.keys(sessionStorage).find(k => k.startsWith('open-artifacts:scroll'))) ?? '{}').y === ${top}) || undefined`), 'the place was not kept');
+    await until(() => inPage(`(JSON.parse(sessionStorage.getItem(Object.keys(sessionStorage).find(k => k.startsWith('open-handoff:scroll'))) ?? '{}').y === ${top}) || undefined`), 'the place was not kept');
   };
 
   before(async () => {
     const tmp = tmpDir('page-reload');
     const workspace = path.join(tmp, 'workspace');
     fs.mkdirSync(workspace, { recursive: true });
-    for (const name of ['OPEN_ARTIFACTS_EXTRA_TYPES', 'OPEN_ARTIFACTS_SHELL_DIR', 'OPEN_ARTIFACTS_HOME_DIR', 'OPEN_ARTIFACTS_REMOTE', 'OPEN_ARTIFACTS_REMOTE_TOKEN', 'OPEN_ARTIFACTS_HARNESS', 'OPEN_ARTIFACTS_SESSION']) delete process.env[name];
+    for (const name of ['OPEN_HANDOFF_EXTRA_TYPES', 'OPEN_HANDOFF_SHELL_DIR', 'OPEN_HANDOFF_HOME_DIR', 'OPEN_HANDOFF_REMOTE', 'OPEN_HANDOFF_REMOTE_TOKEN', 'OPEN_HANDOFF_HARNESS', 'OPEN_HANDOFF_SESSION']) delete process.env[name];
     Object.assign(process.env, {
-      OPEN_ARTIFACTS_HOME: path.join(tmp, 'home'),
-      OPEN_ARTIFACTS_USER_TYPES: path.join(tmp, 'types'),
-      OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmp, 'servers'),
+      OPEN_HANDOFF_HOME: path.join(tmp, 'home'),
+      OPEN_HANDOFF_USER_TYPES: path.join(tmp, 'types'),
+      OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmp, 'servers'),
     });
     const { startDaemon } = await import('../packages/daemon/src/daemon.ts');
     ctx.daemon = await startDaemon({ port: await freePort(), idleMs: 0, quiet: true, browse: null });
     ctx.caller = { harness: 'dsh', session: 'e2e-page-reload', workspace };
-    const made = await ctx.daemon.tools.call('Artifact', { action: 'publish', type_url: 'open-artifacts://type/page', title: 'Story', open: 'never' }, ctx.caller);
+    const made = await ctx.daemon.tools.call('Artifact', { action: 'publish', type_url: 'open-handoff://type/page', title: 'Story', open: 'never' }, ctx.caller);
     ctx.url = made.url;
     ctx.id = ctx.daemon.store.require(made.url).id;
     await publish({ 'index.html': STORY('Start') });
@@ -287,13 +287,13 @@ describe('a page replaced by a new version of itself', { skip: skip() }, () => {
   });
 
   it("loads the page's own behaviors again when their script did not arrive", T, async () => {
-    ctx.gate.cut(/open-artifacts-page\.js/);
+    ctx.gate.cut(/open-handoff-page\.js/);
     await publish({ 'index.html': STORY('Bare') });
     await shown('Bare');
-    assert.equal(await inPage('window.__openArtifactsPage === undefined'), true);
+    assert.equal(await inPage('window.__openHandoffPage === undefined'), true);
     ctx.gate.open();
-    await until(() => inPage('window.__openArtifactsPage || undefined'), 'the behaviors did not come');
-    assert.equal(await inPage("document.querySelectorAll('script[src*=\"open-artifacts-page\"]').length"), 1, 'the second try stayed in the document');
+    await until(() => inPage('window.__openHandoffPage || undefined'), 'the behaviors did not come');
+    assert.equal(await inPage("document.querySelectorAll('script[src*=\"open-handoff-page\"]').length"), 1, 'the second try stayed in the document');
   });
 
   describe('for a request sent from the Ask pane', () => {
@@ -306,7 +306,7 @@ describe('a page replaced by a new version of itself', { skip: skip() }, () => {
       await clickOn(ctx.page, field, 'the Ask field');
       await ctx.page.cdp('Input.insertText', { text: words });
       await ctx.page.press('Enter');
-      await until(() => inPage(`(JSON.parse(sessionStorage.getItem('open-artifacts:follow') ?? '{}').version === location.pathname.split('/')[2]) || undefined`), 'the page heard of no request');
+      await until(() => inPage(`(JSON.parse(sessionStorage.getItem('open-handoff:follow') ?? '{}').version === location.pathname.split('/')[2]) || undefined`), 'the page heard of no request');
     };
     const longer = n => (text, i) => (i === n ? `${text} The mayor of the time wrote about it at length, and people still quote what was said then.` : text);
 

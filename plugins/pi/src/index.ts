@@ -1,8 +1,8 @@
 /**
- * The Pi extension `pi-open-artifacts` loads (`package.json` → `pi.extensions`). See `extension.ts`.
+ * The Pi extension `pi-open-handoff` loads (`package.json` → `pi.extensions`). See `extension.ts`.
  */
-import { openArtifacts } from './extension.ts';
+import { openHandoff } from './extension.ts';
 
-export { openArtifacts, type OpenArtifactsPiOptions } from './extension.ts';
+export { openHandoff, type OpenHandoffPiOptions } from './extension.ts';
 
-export default openArtifacts();
+export default openHandoff();

@@ -1,6 +1,6 @@
 /**
  * The release notes: CHANGELOG.md read into releases, for the page's version badge and its changelog. A host's server
- * reads its copy (the DSH plugin's: plugins/dsh/src/server/changelog.ts; Open Artifacts Desktop's main process:
+ * reads its copy (the DSH plugin's: plugins/dsh/src/server/changelog.ts; Open Handoff Desktop's main process:
  * apps/desktop/src/changelog.ts; the daemon's library page: packages/daemon/src/changelog.ts) and answers with them,
  * asking the web ({@link fetchReleaseNotes}) for a release it has no copy of; the page draws them (src/changelog.tsx).
  * No Node or DOM code here.
@@ -107,7 +107,7 @@ const LOOKUP_MS = 8_000;
 
 /** Where the repository keeps a release's CHANGELOG.md, by its `v<version>` tag: a CDN's copy, then GitHub's own. */
 export function repositoryChangelogSources(version: string): string[] {
-  return [`https://cdn.jsdelivr.net/gh/openartifactsai/open-artifacts@v${version}/CHANGELOG.md`, `https://raw.githubusercontent.com/openartifactsai/open-artifacts/v${version}/CHANGELOG.md`];
+  return [`https://cdn.jsdelivr.net/gh/ianmaciel7/open-handoff@v${version}/CHANGELOG.md`, `https://raw.githubusercontent.com/ianmaciel7/open-handoff/v${version}/CHANGELOG.md`];
 }
 
 /**

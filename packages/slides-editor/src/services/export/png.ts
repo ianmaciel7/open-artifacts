@@ -4,7 +4,7 @@
  */
 
 import { uiText } from '../../i18n/locale.ts';
-import { optimizePng } from '@openartifactsai/wasm-export';
+import { optimizePng } from '@openhandoff/wasm-export';
 import { mountSlide, slidePicture } from '../capture.ts';
 import { noteStills, type ExportJob } from './job.ts';
 

@@ -3,7 +3,7 @@
  * when nothing is there, else the nearest clear one.
  */
 
-import type { Rect } from '@openartifactsai/slides-core';
+import type { Rect } from '@openhandoff/slides-core';
 
 export interface Point {
   x: number;
@@ -68,10 +68,10 @@ export function clearRect(taken: readonly Rect[], size: Size, wanted: Point, sli
 }
 
 /** A picture, a vector drawing, a page or a canvas counts whole; what is inside is not looked at. */
-const WHOLE = 'svg, img, video, iframe, canvas, [data-open-artifacts-kind="image"]';
+const WHOLE = 'svg, img, video, iframe, canvas, [data-open-handoff-kind="image"]';
 
 function paints(el: Element): boolean {
-  if (el.matches(`${WHOLE}, [data-open-artifacts-cell]`)) return true;
+  if (el.matches(`${WHOLE}, [data-open-handoff-cell]`)) return true;
   const css = getComputedStyle(el);
   if (css.backgroundImage !== 'none') return true;
   if ([css.borderTopWidth, css.borderRightWidth, css.borderBottomWidth, css.borderLeftWidth].some((width) => parseFloat(width) > 0)) return true;
@@ -100,6 +100,6 @@ export function takenAreas(root: HTMLElement, slideWidth: number): Rect[] {
       }
     }
   };
-  for (const child of root.children) if (child.matches('[data-open-artifacts-path]')) look(child);
+  for (const child of root.children) if (child.matches('[data-open-handoff-path]')) look(child);
   return taken.map((r) => ({ x: (r.left - base.left) / scale, y: (r.top - base.top) / scale, w: r.width / scale, h: r.height / scale }));
 }

@@ -4,7 +4,7 @@
  */
 
 import { uiFormat, uiText } from '../i18n/locale.ts';
-import { screenPartHolder, type ScreenPart, type ScreenParts } from '@openartifactsai/whiteboard-core';
+import { screenPartHolder, type ScreenPart, type ScreenParts } from '@openhandoff/whiteboard-core';
 import { layerLabel } from './layer-picking.ts';
 
 /** What a part with no words of its own is called, by the tags that are one. */

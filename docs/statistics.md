@@ -2,11 +2,11 @@
 
 [中文](statistics.zh-CN.md)
 
-Open Artifacts counts two things about how it is used, to help decide what to improve: how often each official template
+Open Handoff counts two things about how it is used, to help decide what to improve: how often each official template
 is installed, and a few numbers for each day a computer used it. Both are anonymous, both are told to you before
 anything is counted, and one switch turns both off. This page says exactly what is sent, when, and what happens to it.
 
-It is about versions of Open Artifacts from the first one that has Settings → Statistics. Earlier versions count and send
+It is about versions of Open Handoff from the first one that has Settings → Statistics. Earlier versions count and send
 nothing, and what they did is not counted afterwards.
 
 - [What is sent](#what-is-sent): [an install of an official template](#an-install-of-an-official-template),
@@ -21,8 +21,8 @@ nothing, and what they did is not counted afterwards.
 
 ## What is sent
 
-Everything goes to `https://open-artifacts.ai`, over HTTPS. A request has no cookie, no account, no token and no
-identifier of any kind. Its headers name the program as `open-artifacts`, with no version, and nothing else about your
+Everything goes to `https://artifacts.example.com`, over HTTPS. A request has no cookie, no account, no token and no
+identifier of any kind. Its headers name the program as `open-handoff`, with no version, and nothing else about your
 computer.
 
 ### An install of an official template
@@ -31,29 +31,29 @@ When you install a template of the official marketplace that is not on your comp
 install succeeded. The install dialog and the command line say so before you confirm.
 
 ```http
-POST https://open-artifacts.ai/api/v1/stats/installs
+POST https://artifacts.example.com/api/v1/stats/installs
 
-{"schema":1,"marketplace":"open-artifacts","template":"translate","version":"2.1.0"}
+{"schema":1,"marketplace":"open-handoff","template":"translate","version":"2.1.0"}
 ```
 
 | Field | What it is |
 | --- | --- |
 | `schema` | The format of this request. Always `1`. |
-| `marketplace` | Always `open-artifacts`, the official marketplace. |
+| `marketplace` | Always `open-handoff`, the official marketplace. |
 | `template` | The template's name in the official marketplace. |
 | `version` | The version that was installed. |
 
 These are not counted: an update, installing a template again over the installed one, a template of any other
-marketplace (that of an app which [carries Open Artifacts](integrating/host-app.md) included), and one installed from a file, a folder, a web address or a GitHub repository. An install that nobody was
+marketplace (that of an app which [carries Open Handoff](integrating/host-app.md) included), and one installed from a file, a folder, a web address or a GitHub repository. An install that nobody was
 shown that line for (an agent's, or `--yes` in a script) is counted only once you were told of the statistics
 ([below](#when-it-starts)). A request that fails is not sent again.
 
 ### The day's report
 
-At most one request for each day (UTC) on which Open Artifacts was used, sent after the day is over:
+At most one request for each day (UTC) on which Open Handoff was used, sent after the day is over:
 
 ```http
-POST https://open-artifacts.ai/api/v1/stats/usage
+POST https://artifacts.example.com/api/v1/stats/usage
 
 {"schema":1,"day":"2026-12-22","version":"0.35.0","platform":"darwin-arm64","first":["week"],"created":{"type":{"docs":1,"slides":2},"agent":{"claude-code":3},"template":{"translate":1}},"comments":4}
 ```
@@ -62,11 +62,11 @@ POST https://open-artifacts.ai/api/v1/stats/usage
 | --- | --- |
 | `schema` | The format of this request. Always `1`. |
 | `day` | The day the counts are of, in UTC. |
-| `version` | The version of Open Artifacts, as `x.y.z`. |
+| `version` | The version of Open Handoff, as `x.y.z`. |
 | `platform` | `darwin-arm64`, `darwin-x64`, `win32-x64`, `win32-arm64`, `linux-x64` or `linux-arm64`; anything else is `other`. |
 | `first` | Which longer periods this is the first report of from this computer: `ever`, `month`, `week` (ISO weeks), or none. It lets computers be counted without an identifier: your computer remembers the last day it reported and sends only these words. |
 | `created.type` | How many artifacts were made that day, by built-in type (`docs`, `slides`, …). One of your own types, or of anyone else's, is `other`. |
-| `created.agent` | The same artifacts, by the agent app that made them: the name of an app Open Artifacts comes with a plugin or profile for (`claude-code`, `codex`, …), `none` for one you made on the home page, `other` for any other app. |
+| `created.agent` | The same artifacts, by the agent app that made them: the name of an app Open Handoff comes with a plugin or profile for (`claude-code`, `codex`, …), `none` for one you made on the home page, `other` for any other app. |
 | `created.template` | Those made with a template: the name of an official one, `other` for any other. |
 | `comments` | How many comments were sent to an agent that day. Left out when there were none. |
 
@@ -83,7 +83,7 @@ To show how often each official template was installed, on the template's card i
 its tooltip on the home page, the home page reads the public counts, at most once an hour:
 
 ```http
-GET https://open-artifacts.ai/api/v1/stats/templates
+GET https://artifacts.example.com/api/v1/stats/templates
 ```
 
 It sends nothing of yours. While the statistics are off, or before you were told of them, it is not asked, and no counts
@@ -92,14 +92,14 @@ are shown.
 ### Not part of the statistics
 
 The list of official templates comes from GitHub. The first time, when GitHub does not give it, a copy is read from
-`https://open-artifacts.ai/templates/official.json`. That is a plain download: it sends nothing of yours, nothing is
+`https://artifacts.example.com/templates/official.json`. That is a plain download: it sends nothing of yours, nothing is
 counted from it, and the switch below does not affect it.
 
 ## What is never sent
 
 - What is in your artifacts, their titles, folders and file names.
 - Prompts, the text of comments, and anything an agent wrote.
-- The names of your own types, templates, projects and marketplaces, and of agent apps Open Artifacts does not know. They
+- The names of your own types, templates, projects and marketplaces, and of agent apps Open Handoff does not know. They
   become `other` before they are counted, so they are not even in the file with the counts on your computer.
 - Your name, account or e-mail address, your computer's name, and any identifier of you, the computer, the install or a
   session.
@@ -120,11 +120,11 @@ another program, does not show it.
 word for word, each with its time and the answer. In a terminal:
 
 ```bash
-open-artifacts statistics          # whether they are on and why, what is sent next, the last requests
-open-artifacts statistics --json   # the same, with every request kept
+open-handoff statistics          # whether they are on and why, what is sent next, the last requests
+open-handoff statistics --json   # the same, with every request kept
 ```
 
-Both read three small files on your computer, in `~/.agents/open-artifacts/statistics/`: `state.json` (when you were told,
+Both read three small files on your computer, in `~/.agents/open-handoff/statistics/`: `state.json` (when you were told,
 the last day that was reported), `days.json` (the counts not sent yet) and `sent.json` (the record of what was sent,
 which **Clear** in Settings empties).
 
@@ -135,28 +135,28 @@ Any one of these is enough. It turns off both requests and the reading of the co
 | How | For |
 | --- | --- |
 | **Turn off** in the notice, or the switch in **Settings → Statistics** | Your computer |
-| `open-artifacts statistics off` | Your computer |
-| `open-artifacts config set statistics off`, or `"statistics": false` in [`settings.json`](settings.md) | Your computer |
+| `open-handoff statistics off` | Your computer |
+| `open-handoff config set statistics off`, or `"statistics": false` in [`settings.json`](settings.md) | Your computer |
 | `DO_NOT_TRACK=1` in the environment | Every program that respects it |
-| `OPEN_ARTIFACTS_STATISTICS=off` in the environment | Open Artifacts, where it is started with it |
+| `OPEN_HANDOFF_STATISTICS=off` in the environment | Open Handoff, where it is started with it |
 
 What was counted and not sent yet is deleted at once. The record of what was sent stays until you clear it.
 
 The environment is that of the background service, which keeps the one it was started with: after adding a variable to
-your shell's profile, run `open-artifacts daemon restart` in a new terminal (or quit and open the Desktop app).
-`open-artifacts statistics off` works at once.
+your shell's profile, run `open-handoff daemon restart` in a new terminal (or quit and open the Desktop app).
+`open-handoff statistics off` works at once.
 
 They are always off in continuous integration (`CI` is set), on a [site](hosting.md) (a server that hosts artifacts), and
 when the marketplaces are read from somewhere other than GitHub. A project's settings file cannot turn them on or off. An
 agent can change the switch only when you gave it [full access](settings.md#agent-permissions), and turning them on that
 way does not count as telling you.
 
-An app that builds on Open Artifacts turns them off for its users with the same variable
+An app that builds on Open Handoff turns them off for its users with the same variable
 ([Integrating: anonymous statistics](integrating/runtime.md#anonymous-statistics)).
 
 ## What the service keeps
 
-The service is open-artifacts.ai, run by the Open Artifacts team on Cloudflare.
+The service is artifacts.example.com, run by the Open Handoff team on Cloudflare.
 
 - **Totals only.** A request adds to that day's totals (the day, what is counted, the name, the number) and is then
   forgotten. Its body is neither stored nor logged, and the parts of one report cannot be put together again.
@@ -170,10 +170,10 @@ The service is open-artifacts.ai, run by the Open Artifacts team on Cloudflare.
 ## Downloads
 
 How often the Desktop app, the plugins and the npm packages were downloaded is read once a day from the public counters
-of GitHub Releases and npm. Your computer sends nothing for that, and no download passes through open-artifacts.ai.
+of GitHub Releases and npm. Your computer sends nothing for that, and no download passes through artifacts.example.com.
 These numbers count downloads, not people: updates, automatic builds and mirrors are in them.
 
 ## The public numbers
 
-The installs of each official template and the downloads are at <https://open-artifacts.ai/stats/>, with what is counted
+The installs of each official template and the downloads are at <https://artifacts.example.com/stats/>, with what is counted
 and how. The totals of the daily reports are shown there once they are published.

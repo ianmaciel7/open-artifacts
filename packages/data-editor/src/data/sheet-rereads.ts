@@ -1,4 +1,4 @@
-import type { ToolCall } from '@openartifactsai/data-core';
+import type { ToolCall } from '@openhandoff/data-core';
 
 /** How many calls the page may spend an hour reading Sheets again because the reader came back. */
 export const MAX_SHEET_REREAD_CALLS_PER_HOUR = 100;

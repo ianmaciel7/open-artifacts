@@ -3,7 +3,7 @@
  * say it, and what the frame then becomes. Only a frame still at a size it was put on with is changed.
  */
 
-import { SLIDE_HEIGHT, SLIDE_WIDTH, type Rect } from '@openartifactsai/slides-core';
+import { SLIDE_HEIGHT, SLIDE_WIDTH, type Rect } from '@openhandoff/slides-core';
 import { fillsSlide, FRAME_SIZES, type SlideObject } from './card-place.ts';
 
 /** How long after a frame is put on its height may still change: the artifact has to open first. */

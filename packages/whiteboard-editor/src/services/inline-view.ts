@@ -7,11 +7,11 @@
  */
 
 import { create } from 'zustand';
-import { isComposingKey } from '@openartifactsai/ui/keys';
-import { asksAgain, frameHeight } from '@openartifactsai/editor-kit/frame-height';
-import { startPartReport } from '@openartifactsai/editor-kit/part-report';
-import type { ChromeCommand } from '@openartifactsai/runtime';
-import { boardPageAnchor, elementAnchor, groupAnchor, type BoardElement, type PageId } from '@openartifactsai/whiteboard-core';
+import { isComposingKey } from '@openhandoff/ui/keys';
+import { asksAgain, frameHeight } from '@openhandoff/editor-kit/frame-height';
+import { startPartReport } from '@openhandoff/editor-kit/part-report';
+import type { ChromeCommand } from '@openhandoff/runtime';
+import { boardPageAnchor, elementAnchor, groupAnchor, type BoardElement, type PageId } from '@openhandoff/whiteboard-core';
 import { surfaceRef } from '../canvas/surface.ts';
 import { panBy, type Camera, type Point, type Rect } from '../lib/camera.ts';
 import { localCardHost } from '../lib/card-size.ts';
@@ -98,7 +98,7 @@ function askForHeight(): void {
   const shell = maybeSession()?.shell;
   if (!shell?.embedSize) return;
   const query = new URLSearchParams(location.search);
-  const readCard = part && query.get('open_artifacts_card') === 'read' && query.get('open_artifacts_embed') !== '1' && localCardHost(new URL(shell.origin));
+  const readCard = part && query.get('open_handoff_card') === 'read' && query.get('open_handoff_embed') !== '1' && localCardHost(new URL(shell.origin));
   const tall = readCard ? tallPart(asked.shape, width, height) : undefined;
   shell.embedSize(frameHeight({ width, shape: asked.shape, screenHeight: window.screen.availHeight, margin: INLINE_MARGIN }), tall);
 }

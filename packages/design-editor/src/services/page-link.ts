@@ -10,12 +10,12 @@
 
 import { markOtherCopy } from './own-copy.ts';
 import { uiText } from '../i18n/locale.ts';
-import { pageOf } from '@openartifactsai/design-core';
+import { pageOf } from '@openhandoff/design-core';
 import { useDocument } from '../state/document.ts';
 import { useView } from '../state/view.ts';
 import { resumesPrototype } from '../lib/opening-page.ts';
-import { pageFromHash, writeClipboardText } from '@openartifactsai/editor-kit';
-import { toast } from '@openartifactsai/ui';
+import { pageFromHash, writeClipboardText } from '@openhandoff/editor-kit';
+import { toast } from '@openhandoff/ui';
 import { artboardFragment, namesMissingArtboard, placeFromHash, shownAddress } from '../lib/place-link.ts';
 import { pendingFit, zoomToBoards } from './viewport.ts';
 import { exitPrototype, openScreen } from './prototype.ts';

@@ -132,39 +132,39 @@ describe('statistics: the bodies', () => {
   });
 
   test('an install is the template and its version', () => {
-    assert.equal(JSON.stringify(installStatistic('translate', '2.1.0')), '{"schema":1,"marketplace":"open-artifacts","template":"translate","version":"2.1.0"}');
+    assert.equal(JSON.stringify(installStatistic('translate', '2.1.0')), '{"schema":1,"marketplace":"open-handoff","template":"translate","version":"2.1.0"}');
   });
 
   test('the public installs are read with care', () => {
-    const answer = { schema: 1, since: '2026-12-23', marketplaces: { 'open-artifacts': { templates: { translate: { installs: 12, last_30_days: 3 }, zero: { installs: 0 }, odd: { installs: '9' }, less: { installs: -1 }, none: null } }, elsewhere: { templates: { x: { installs: 9 } } } } };
+    const answer = { schema: 1, since: '2026-12-23', marketplaces: { 'open-handoff': { templates: { translate: { installs: 12, last_30_days: 3 }, zero: { installs: 0 }, odd: { installs: '9' }, less: { installs: -1 }, none: null } }, elsewhere: { templates: { x: { installs: 9 } } } } };
     assert.deepEqual(installsOf(answer), { translate: 12, zero: 0 });
-    for (const bad of [null, [], 'x', {}, { marketplaces: {} }, { marketplaces: { 'open-artifacts': [] } }]) assert.equal(installsOf(bad), null);
+    for (const bad of [null, [], 'x', {}, { marketplaces: {} }, { marketplaces: { 'open-handoff': [] } }]) assert.equal(installsOf(bad), null);
   });
 });
 
 describe('statistics: where, and what turns them off', () => {
-  test('they go to the official service', () => {
+  test('they have no default service', () => {
     assert.equal(STATISTICS_ENDPOINT, DEFAULT_SHARE_ENDPOINT);
-    assert.equal(STATISTICS_PAGE, 'https://open-artifacts.ai/stats/');
+    assert.equal(STATISTICS_PAGE, '');
   });
 
-  test('DO_NOT_TRACK, OPEN_ARTIFACTS_STATISTICS=off, CI, and marketplaces read from elsewhere', () => {
-    assert.equal(statisticsEnvironment({}), null);
+  test('DO_NOT_TRACK, OPEN_HANDOFF_STATISTICS=off, CI, and marketplaces read from elsewhere', () => {
+    assert.equal(statisticsEnvironment({}), 'environment');
     assert.equal(statisticsEnvironment({ DO_NOT_TRACK: '1' }), 'do_not_track');
     assert.equal(statisticsEnvironment({ DO_NOT_TRACK: 'true' }), 'do_not_track');
-    assert.equal(statisticsEnvironment({ DO_NOT_TRACK: '0' }), null);
-    assert.equal(statisticsEnvironment({ DO_NOT_TRACK: '' }), null);
-    assert.equal(statisticsEnvironment({ OPEN_ARTIFACTS_STATISTICS: 'off' }), 'environment');
-    assert.equal(statisticsEnvironment({ OPEN_ARTIFACTS_STATISTICS: 'OFF ' }), 'environment');
-    assert.equal(statisticsEnvironment({ OPEN_ARTIFACTS_STATISTICS: 'on' }), null);
+    assert.equal(statisticsEnvironment({ DO_NOT_TRACK: '0' }), 'environment');
+    assert.equal(statisticsEnvironment({ DO_NOT_TRACK: '' }), 'environment');
+    assert.equal(statisticsEnvironment({ OPEN_HANDOFF_STATISTICS: 'off' }), 'environment');
+    assert.equal(statisticsEnvironment({ OPEN_HANDOFF_STATISTICS: 'OFF ' }), 'environment');
+    assert.equal(statisticsEnvironment({ OPEN_HANDOFF_STATISTICS: 'on' }), 'environment');
     assert.equal(statisticsEnvironment({ CI: 'true' }), 'ci');
-    assert.equal(statisticsEnvironment({ CI: 'false' }), null);
-    assert.equal(statisticsEnvironment({ OPEN_ARTIFACTS_GITHUB_API: 'http://127.0.0.1:9' }), 'redirected');
-    assert.equal(statisticsEnvironment({ OPEN_ARTIFACTS_GITHUB_RAW: 'http://127.0.0.1:9' }), 'redirected');
-    assert.equal(statisticsEnvironment({ OPEN_ARTIFACTS_GITHUB_GIT: 'http://127.0.0.1:9' }), 'redirected');
-    assert.equal(statisticsEnvironment({ OPEN_ARTIFACTS_GITHUB_API: 'http://127.0.0.1:9', OPEN_ARTIFACTS_STATISTICS_ENDPOINT: 'http://127.0.0.1:8788' }), null);
+    assert.equal(statisticsEnvironment({ CI: 'false' }), 'environment');
+    assert.equal(statisticsEnvironment({ OPEN_HANDOFF_GITHUB_API: 'http://127.0.0.1:9' }), 'redirected');
+    assert.equal(statisticsEnvironment({ OPEN_HANDOFF_GITHUB_RAW: 'http://127.0.0.1:9' }), 'redirected');
+    assert.equal(statisticsEnvironment({ OPEN_HANDOFF_GITHUB_GIT: 'http://127.0.0.1:9' }), 'redirected');
+    assert.equal(statisticsEnvironment({ OPEN_HANDOFF_GITHUB_API: 'http://127.0.0.1:9', OPEN_HANDOFF_STATISTICS_ENDPOINT: 'http://127.0.0.1:8788' }), null);
     // A server of its own does not lift the person's no.
-    assert.equal(statisticsEnvironment({ DO_NOT_TRACK: '1', OPEN_ARTIFACTS_STATISTICS_ENDPOINT: 'http://127.0.0.1:8788' }), 'do_not_track');
-    assert.equal(statisticsEnvironment({ CI: '1', OPEN_ARTIFACTS_STATISTICS_ENDPOINT: 'http://127.0.0.1:8788' }), 'ci');
+    assert.equal(statisticsEnvironment({ DO_NOT_TRACK: '1', OPEN_HANDOFF_STATISTICS_ENDPOINT: 'http://127.0.0.1:8788' }), 'do_not_track');
+    assert.equal(statisticsEnvironment({ CI: '1', OPEN_HANDOFF_STATISTICS_ENDPOINT: 'http://127.0.0.1:8788' }), 'ci');
   });
 });

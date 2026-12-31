@@ -28,7 +28,7 @@ import {
   type BoardElement,
   type InkColor,
   type StrokeBrush,
-} from '@openartifactsai/whiteboard-core';
+} from '@openhandoff/whiteboard-core';
 
 /** The room topic live gestures travel on. */
 export const GESTURE_TOPIC = 'gesture';

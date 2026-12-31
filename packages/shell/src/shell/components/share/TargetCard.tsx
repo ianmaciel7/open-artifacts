@@ -18,11 +18,11 @@
  * footer keeps Stop sharing.
  */
 
-import { SiteIcon } from '@openartifactsai/library-page';
-import { viewerInvite, type GeneralAccess, type ShareRole, type ShareSiteView, type SitePeopleKind, type SyncMode, type WebShareEnded } from '@openartifactsai/protocol';
+import { SiteIcon } from '@openhandoff/library-page';
+import { viewerInvite, type GeneralAccess, type ShareRole, type ShareSiteView, type SitePeopleKind, type SyncMode, type WebShareEnded } from '@openhandoff/protocol';
 import { ChevronDown, ChevronRight, Globe, LoaderCircle, Lock, Network, Settings, TriangleAlert } from 'lucide-react';
 import { useState } from 'react';
-import { IconButton, cn } from '@openartifactsai/ui';
+import { IconButton, cn } from '@openhandoff/ui';
 import { RolePick } from '../../../components/CloudShare.tsx';
 import { accessRequest, peopleKindsOf } from '../../../lib/cloud.ts';
 import { locale, t } from '../../../lib/i18n.ts';

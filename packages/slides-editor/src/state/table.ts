@@ -1,4 +1,4 @@
-import { type NodePath, type TableScope } from '@openartifactsai/slides-core';
+import { type NodePath, type TableScope } from '@openhandoff/slides-core';
 import { usePickedLines } from './started.ts';
 import { useView } from './view.ts';
 

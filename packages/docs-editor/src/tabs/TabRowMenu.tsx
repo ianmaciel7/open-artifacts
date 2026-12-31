@@ -1,6 +1,6 @@
 /** A tab's menu in the list: rename, duplicate, add a subtab, copy its link, move it, delete it. */
-import { ChromeMenu, ChromeMenuItem, ChromeMenuSeparator, ChromeSubmenu } from '@openartifactsai/editor-kit/react';
-import { uiFormat, uiText } from '@openartifactsai/ui/language';
+import { ChromeMenu, ChromeMenuItem, ChromeMenuSeparator, ChromeSubmenu } from '@openhandoff/editor-kit/react';
+import { uiFormat, uiText } from '@openhandoff/ui/language';
 import { Ellipsis } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useHeldReason } from '../offline/held.ts';

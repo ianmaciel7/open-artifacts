@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { compileSlide } from '@openartifactsai/slides-core';
+import { compileSlide } from '@openhandoff/slides-core';
 import { anchoredElement, anchorLocation, describeAnchor, makeAnchor, partFromMarks, readAnchor } from '../src/lib/comment-anchor.ts';
 
 const html = [

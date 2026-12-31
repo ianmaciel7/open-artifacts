@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { compileSlide, type TextBoxNode, type TextNode } from '@openartifactsai/slides-core';
+import { compileSlide, type TextBoxNode, type TextNode } from '@openhandoff/slides-core';
 import { emptyHint } from '../src/render/empty-hint.ts';
 
 const first = (html: string) => compileSlide(`<section id="a">${html}</section>`, { id: 'a', lints: false }).slide.children[0] as TextNode | TextBoxNode;

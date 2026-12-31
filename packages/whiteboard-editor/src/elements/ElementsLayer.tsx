@@ -39,7 +39,7 @@ import {
   type ElementId,
   type StrokeElement,
   type TextBackdrop,
-} from '@openartifactsai/whiteboard-core';
+} from '@openhandoff/whiteboard-core';
 import { useBoard } from '../state/board.ts';
 import { useCamera } from '../state/camera.ts';
 import { useHighlightSettle, useSettlingStroke } from '../state/highlight-settle.ts';

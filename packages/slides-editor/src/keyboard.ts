@@ -102,11 +102,11 @@ import { alignSelectionText, hasSelectedText, toggleSelectionMark, stepSelection
 import { shownFontSize } from './components/properties/resolve.ts';
 import { commandLetter, holdsLayerKeyInField, layerMoveKey, leavesCommenting, undoRedoKey } from './lib/shortcut-keys.ts';
 import { slideMoveKey } from './lib/slide-order-key.ts';
-import { isApplePlatform, isTextField } from '@openartifactsai/editor-kit';
+import { isApplePlatform, isTextField } from '@openhandoff/editor-kit';
 import { flushSync } from 'react-dom';
-import { acceptsLabel, isLocked, nodeAt, pinnedRectOf } from '@openartifactsai/slides-core';
+import { acceptsLabel, isLocked, nodeAt, pinnedRectOf } from '@openhandoff/slides-core';
 import { REVEAL_FOCUS_EVENT, revealInList, ZOOM_SELECTION_EVENT, ZOOM_STEP_EVENT } from './lib/reveal.ts';
-import { isComposingKey, shortcutLetter } from '@openartifactsai/ui';
+import { isComposingKey, shortcutLetter } from '@openhandoff/ui';
 import { hasModalDialog, hasOpenOverlay } from './lib/open-overlay.ts';
 import { focusStage } from './lib/focus-landing.ts';
 import { activeEditor } from './components/TextEditor.tsx';
@@ -161,7 +161,7 @@ function spaceIsElsewhere(event: KeyboardEvent): boolean {
   if (!(view.mode === 'edit' || view.canvasEdit)) return true;
   const el = event.target instanceof Element ? event.target : null;
   // `main` holds the stage: the focus lands there when a banner it was on is dismissed.
-  return !(el === null || el === document.body || el === document.documentElement || el.tagName === 'MAIN' || el.closest('[data-open-artifacts-stage]'));
+  return !(el === null || el === document.body || el === document.documentElement || el.tagName === 'MAIN' || el.closest('[data-open-handoff-stage]'));
 }
 
 /** Zooms the stage one step in (1) or out (-1); what was in view stays in view. */
@@ -212,7 +212,7 @@ function shiftZoomKey(event: KeyboardEvent): 'actual' | 'selection' | null {
 }
 
 function inNotes(event: KeyboardEvent): boolean {
-  return event.target instanceof Element && event.target.closest('[data-open-artifacts-notes]') !== null;
+  return event.target instanceof Element && event.target.closest('[data-open-handoff-notes]') !== null;
 }
 
 /** True when the key event comes from the text being edited on the slide. */
@@ -247,7 +247,7 @@ function revealFocus(): void {
 
 /** Columns of the grid view on screen (it publishes them on its scroller), else 1. */
 function gridColumns(): number {
-  const value = Number(document.querySelector<HTMLElement>('[data-open-artifacts-grid-columns]')?.dataset.openArtifactsGridColumns);
+  const value = Number(document.querySelector<HTMLElement>('[data-open-handoff-grid-columns]')?.dataset.openHandoffGridColumns);
   return value > 0 ? value : 1;
 }
 
@@ -301,7 +301,7 @@ export function installKeyboard(): () => void {
       if (replace && canChange()) setSearchOptions({ replacing: true });
       view.toggle('findOpen', true);
       // Already open: the bar takes focus again.
-      window.dispatchEvent(new Event('open-artifacts-slides:focus-find'));
+      window.dispatchEvent(new Event('open-handoff-slides:focus-find'));
       return;
     }
     if (command === 'p' && !event.shiftKey && printsSlides()) {
@@ -330,7 +330,7 @@ export function installKeyboard(): () => void {
     const done = key === 'Escape' && !event.repeat && event.target instanceof HTMLInputElement && event.target === document.activeElement && regionToLeave(event) === 'panel';
     if ((typing(event) && (isComposingKey(event) || !(done || undoesScrub(event)))) || pressesControl(event)) return;
     // By the notes, a shortcut is not for what is selected on the slide.
-    if (undoRedoKey(event) === null && event.target instanceof Element && event.target.closest('[data-open-artifacts-notes], [data-note-format]')) return;
+    if (undoRedoKey(event) === null && event.target instanceof Element && event.target.closest('[data-open-handoff-notes], [data-note-format]')) return;
     const editing = canChange();
     // A character typed on a selected text box (just pressed on the slide) starts editing it; the character goes in.
     if (typesCharacter(event, apple) && typeArmed && !event.repeat && !singleKeyCommand(event) && startTypingInSelection()) {
@@ -363,8 +363,8 @@ export function installKeyboard(): () => void {
         if (move === 'earlier' || move === 'later') nudgeSlides(move === 'earlier' ? -1 : 1);
         else moveSlidesToEdge(move);
         requestAnimationFrame(() => {
-          const thumb = document.querySelector('[data-open-artifacts-thumbs] [aria-current]');
-          const list = thumb?.closest('[data-open-artifacts-thumbs]');
+          const thumb = document.querySelector('[data-open-handoff-thumbs] [aria-current]');
+          const list = thumb?.closest('[data-open-handoff-thumbs]');
           if (list && thumb) revealInList(list, thumb);
         });
         return;
@@ -510,7 +510,7 @@ export function installKeyboard(): () => void {
         event.preventDefault();
         if (slidesRegion) {
           // A shape picked for drawing is what the keys are for now, not the slide in the list.
-          if (view.tool === 'select' || (event.target instanceof Element && event.target.closest('[data-open-artifacts-thumbs]'))) deleteSlides(targetSlides());
+          if (view.tool === 'select' || (event.target instanceof Element && event.target.closest('[data-open-handoff-thumbs]'))) deleteSlides(targetSlides());
         } else if (hasSelection && !removePickedPart()) deleteSelection();
         return;
       case 'Enter':
@@ -625,7 +625,7 @@ export function installKeyboard(): () => void {
   };
   // A press on the slide arms typing into the selected text; a press elsewhere disarms it.
   const onPress = (event: PointerEvent): void => {
-    typeArmed = event.target instanceof Element && event.target.closest('[data-open-artifacts-stage]') !== null && !event.target.closest('[data-open-artifacts-notes]');
+    typeArmed = event.target instanceof Element && event.target.closest('[data-open-handoff-stage]') !== null && !event.target.closest('[data-open-handoff-notes]');
   };
   // F6 doesn't come to `onKey`, and leaves the text just pressed: a character typed after it doesn't go in there.
   const onWalk = (event: KeyboardEvent): void => {
@@ -642,7 +642,7 @@ export function installKeyboard(): () => void {
     const view = useView.getState();
     const onStage = view.mode === 'edit' || view.canvasEdit;
     const drawing = tools?.store.getState();
-    const picks = target instanceof Element && target.closest(`${PICKER},[data-open-artifacts-notes],[data-note-format]`) !== null;
+    const picks = target instanceof Element && target.closest(`${PICKER},[data-open-handoff-notes],[data-note-format]`) !== null;
     if (!picks && useSingleKeys.getState().on && leavesCommenting(event, { tool: drawing?.tool ?? null, onStage, dragging: drawing?.gesture ?? false })) {
       event.preventDefault();
       event.stopPropagation();

@@ -3,7 +3,7 @@
  * components that are written as pages. Each one gets a section of the page.
  */
 
-import { fileRole, type ComponentInfo } from '@openartifactsai/design-system-core';
+import { fileRole, type ComponentInfo } from '@openhandoff/design-system-core';
 
 /** How tall a page is shown when it says nothing about it. */
 export const OWN_PAGE_HEIGHT = 440;

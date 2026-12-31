@@ -5,7 +5,7 @@
  */
 
 import { create } from 'zustand';
-import type { ElementId, StrokeElement } from '@openartifactsai/whiteboard-core';
+import type { ElementId, StrokeElement } from '@openhandoff/whiteboard-core';
 import { HIGHLIGHT_SETTLE_MS, settleShare, settlingPoints } from '../lib/highlight-snap.ts';
 
 /** The highlight sliding: its id, its points as drawn (relative to the stroke), how far along it is. */

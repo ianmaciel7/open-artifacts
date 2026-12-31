@@ -1,5 +1,5 @@
 /**
- * The checks the Open Artifacts plugin for MiniMax Code passes before a build writes it, by the rules MiniMax Code
+ * The checks the Open Handoff plugin for MiniMax Code passes before a build writes it, by the rules MiniMax Code
  * (3.1.24) loads a local plugin with (`~/.minimax/plugins/<folder>/`, or `$MINIMAX_DATA_DIR/plugins/`): a plugin that
  * breaks one is not loaded, with nothing said in the chat.
  *

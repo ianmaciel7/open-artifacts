@@ -1,4 +1,4 @@
-import type { Asked, ColumnOfATable, EngineCellTable, Filter, KindOfAColumn, RoleOfRows } from '@openartifactsai/sheets-core';
+import type { Asked, ColumnOfATable, EngineCellTable, Filter, KindOfAColumn, RoleOfRows } from '@openhandoff/sheets-core';
 import { ownFiltersToKeep } from './own-filter-actions.ts';
 import { isNamedViewAsAsked } from './named-view-model.ts';
 import type { OwnFilterToKeep } from './own-filter-actions.ts';

@@ -24,7 +24,7 @@ import {
   type HtmlNode,
   type Splice,
   type TemplateModel,
-} from '@openartifactsai/dc';
+} from '@openhandoff/dc';
 import { isElementLocked } from '../locks.ts';
 import { readTools } from './check.ts';
 import { drawLayer, layerBleed } from './draw.ts';

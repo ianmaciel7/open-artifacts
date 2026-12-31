@@ -1,4 +1,4 @@
-import { toast } from '@openartifactsai/ui';
+import { toast } from '@openhandoff/ui';
 import { uiText } from '../i18n/locale.ts';
 import { onHistoryMove } from '../lib/history-moves.ts';
 import { useDeck } from '../state/deck.ts';

@@ -1,5 +1,5 @@
 /**
- * `open-artifacts config`: setting and removing a plain setting in the person's file, a project's file and the person's
+ * `open-handoff config`: setting and removing a plain setting in the person's file, a project's file and the person's
  * entry for a project; what is in effect and who set it; the daemon's route (the person's only); the command line.
  */
 import { tempDir } from './helpers.ts';
@@ -8,13 +8,13 @@ import assert from 'node:assert/strict';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { after, before, beforeEach, describe, test } from 'node:test';
-import { PROJECT_SETTINGS_FILE, type ConfigListResponse, type ConfigSetResponse, type DaemonState, type ToolCallResult } from '@openartifactsai/protocol';
+import { PROJECT_SETTINGS_FILE, type ConfigListResponse, type ConfigSetResponse, type DaemonState, type ToolCallResult } from '@openhandoff/protocol';
 import { api, readDaemon } from '../src/client.ts';
 import { configList, configSet } from '../src/config.ts';
 import { startDaemon, type Daemon } from '../src/daemon.ts';
 import { files } from '../src/paths.ts';
 
-const HOME_WS = process.env.OPEN_ARTIFACTS_HOME_WORKSPACE!;
+const HOME_WS = process.env.OPEN_HANDOFF_HOME_WORKSPACE!;
 
 function repo(): string {
   const dir = tempDir('oa-config-repo-');
@@ -170,13 +170,13 @@ describe('the daemon and the command line', () => {
   let state: DaemonState;
 
   before(async () => {
-    daemon = await startDaemon({ port: 0, quiet: true, shellDir: tempDir('open-artifacts-shell-'), homeDir: tempDir('open-artifacts-no-home-') });
+    daemon = await startDaemon({ port: 0, quiet: true, shellDir: tempDir('open-handoff-shell-'), homeDir: tempDir('open-handoff-no-home-') });
     state = (await readDaemon())!;
   });
   after(() => daemon.close());
 
   const post = (body: unknown, headers: Record<string, string> = {}): Promise<Response> =>
-    fetch(`${state.url}/api/open-artifacts.config.set`, {
+    fetch(`${state.url}/api/open-handoff.config.set`, {
       method: 'POST',
       headers: { authorization: `Bearer ${state.token}`, 'content-type': 'application/json', ...headers },
       body: JSON.stringify(body),
@@ -194,7 +194,7 @@ describe('the daemon and the command line', () => {
   test('config.set is the person\'s: refused inside an agent\'s session and from another origin, and the daemon uses what was set at once', async () => {
     const top = repo();
     const body = { key: 'artifactsLocation', value: 'workspace', scope: 'local', workspace: top };
-    const fromAgent = await post(body, { 'x-open-artifacts-agent': 'claude-code:abc' });
+    const fromAgent = await post(body, { 'x-open-handoff-agent': 'claude-code:abc' });
     assert.equal(fromAgent.status, 403);
     assert.equal(((await fromAgent.json()) as { code: string }).code, 'not_granted');
     assert.equal((await post(body, { origin: 'http://art.frame.localhost:1' })).status, 403);
@@ -206,7 +206,7 @@ describe('the daemon and the command line', () => {
     assert.equal(((await done.json()) as ConfigSetResponse).project, top);
     const made = await api<ToolCallResult>(state, 'tools.call', {
       name: 'Artifact',
-      arguments: { action: 'publish', type_url: 'open-artifacts://type/design', title: 'Config deck', open: 'never' },
+      arguments: { action: 'publish', type_url: 'open-handoff://type/design', title: 'Config deck', open: 'never' },
       caller: { harness: 'mcp', session: 'config-1', workspace: top },
     });
     assert.equal(made.error, undefined, JSON.stringify(made.error));
@@ -237,9 +237,9 @@ describe('the daemon and the command line', () => {
 
   test('CLI, settings view, prompt and tool schema agree, including after revocation', async () => {
     const agent = { CODEX_THREAD_ID: 'thread-1' };
-    const asAgent = { 'x-open-artifacts-agent': 'codex:thread-1' };
+    const asAgent = { 'x-open-handoff-agent': 'codex:thread-1' };
     const schema = () => daemon.tools.definitions().find((t) => t.name === 'Artifact')!.inputSchema.properties;
-    const set = (value: string, extra: Record<string, string> = {}) => fetch(`${state.url}/api/open-artifacts.access.agent.set`, {
+    const set = (value: string, extra: Record<string, string> = {}) => fetch(`${state.url}/api/open-handoff.access.agent.set`, {
       method: 'POST', headers: { origin: state.url, 'content-type': 'application/json', ...extra }, body: JSON.stringify({ value, key: 'serverPort' }),
     });
     assert.equal(schema().lan, undefined);

@@ -105,13 +105,13 @@ describe('a page shared on the local network', { skip: hasIpv6 ? false : 'no sec
     await server.listen();
     port = server.port;
     for (const [id, root] of roots) {
-      const r = await http({ host: '127.0.0.1', port }, '/__open-artifacts/open', { headers: { Authorization: `Bearer ${SECRET}` }, body: { id, root, title: id } });
+      const r = await http({ host: '127.0.0.1', port }, '/__open-handoff/open', { headers: { Authorization: `Bearer ${SECRET}` }, body: { id, root, title: id } });
       assert.equal(r.status, 200, r.text);
       paths.set(id, new URL(r.json.url).pathname);
     }
   };
   const share = async (id: string, change?: Record<string, unknown>): Promise<View> => {
-    const r = await http({ host: '127.0.0.1', port }, `/__open-artifacts/share${change ? '' : `?id=${id}`}`, { headers: { Authorization: `Bearer ${SECRET}` }, ...(change ? { body: { id, ...change } } : {}) });
+    const r = await http({ host: '127.0.0.1', port }, `/__open-handoff/share${change ? '' : `?id=${id}`}`, { headers: { Authorization: `Bearer ${SECRET}` }, ...(change ? { body: { id, ...change } } : {}) });
     assert.equal(r.status, 200, r.text);
     return r.json as View;
   };
@@ -148,7 +148,7 @@ describe('a page shared on the local network', { skip: hasIpv6 ? false : 'no sec
   const stream = async (cookie: string | null, client: string, origin?: string): Promise<Stream> => {
     const at = cookie === null ? `127.0.0.1:${port}` : `[${THERE}]:${port}`;
     // Node's WebSocket takes the headers a browser would send.
-    const ws = new WebSocket(`ws://${at}${paths.get(POLL)}api/frame/events?c=${client}`, { protocols: ['baoyu-sse'], headers: { Origin: origin ?? `http://${at}`, ...(cookie ? { Cookie: cookie } : {}) } } as never);
+    const ws = new WebSocket(`ws://${at}${paths.get(POLL)}api/frame/events?c=${client}`, { protocols: ['open-handoff-sse'], headers: { Origin: origin ?? `http://${at}`, ...(cookie ? { Cookie: cookie } : {}) } } as never);
     const events: unknown[] = [];
     const waiting = new Set<() => void>();
     ws.onmessage = (ev) => {
@@ -181,10 +181,10 @@ describe('a page shared on the local network', { skip: hasIpv6 ? false : 'no sec
   };
 
   before(async () => {
-    tmp = mkdtempSync(join(tmpdir(), 'open-artifacts-frame-network-'));
+    tmp = mkdtempSync(join(tmpdir(), 'open-handoff-frame-network-'));
     typeDir = join(tmp, 'page');
     mkdirSync(typeDir, { recursive: true });
-    writeFileSync(join(typeDir, 'artifact-type.json'), JSON.stringify({ name: 'Page', openArtifacts: { style: 'page' } }));
+    writeFileSync(join(typeDir, 'artifact-type.json'), JSON.stringify({ name: 'Page', openHandoff: { style: 'page' } }));
     writeFileSync(join(typeDir, 'SKILL.md'), '---\nname: page\ndescription: test\n---\n');
     for (const [id, capabilities] of [
       [POLL, { db: {}, room: {}, comments: {}, assets: {}, sample: {}, media: {}, mcp: true, downloads: {} }],
@@ -205,12 +205,12 @@ describe('a page shared on the local network', { skip: hasIpv6 ? false : 'no sec
         const url = new URL(req.url ?? '/', 'http://x');
         calls.push(url.pathname);
         res.setHeader('Content-Type', 'application/json');
-        if (url.pathname === '/api/open-artifacts.type.touch') {
+        if (url.pathname === '/api/open-handoff.type.touch') {
           touches.push({ body, html: readFileSync(join(roots.get(POLL)!, 'index.html'), 'utf8') });
           if (body.guestPublish && guestPublishFails) return res.writeHead(500).end('{"error":{"code":"internal","message":"no"}}');
           return res.end('{}');
         }
-        if (url.pathname === '/api/open-artifacts.type.presence') return res.end(JSON.stringify({ presence: 'online', canSend: true, canSendSession: true, busy: false, agentName: 'Agent' }));
+        if (url.pathname === '/api/open-handoff.type.presence') return res.end(JSON.stringify({ presence: 'online', canSend: true, canSendSession: true, busy: false, agentName: 'Agent' }));
         res.writeHead(404).end('{}');
       });
     });
@@ -242,7 +242,7 @@ describe('a page shared on the local network', { skip: hasIpv6 ? false : 'no sec
     assert.equal(s.me.isOwner, false);
     assert.equal(s.guest, true);
     // The daemon's routes stay on this computer.
-    assert.equal((await http(there(), '/__open-artifacts/health', { headers: { Authorization: `Bearer ${SECRET}` } })).status, 401);
+    assert.equal((await http(there(), '/__open-handoff/health', { headers: { Authorization: `Bearer ${SECRET}` } })).status, 401);
   });
 
   it("serves the page at a port of its own, for the guest's cookie, to no other origin", async () => {

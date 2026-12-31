@@ -1,4 +1,4 @@
-import type { LaidBox } from '@openartifactsai/motion-core';
+import type { LaidBox } from '@openhandoff/motion-core';
 
 /** The box of the circle a face takes in the picture, from its centre and width (fractions of the picture). */
 export function faceCircle(face: { x: number; y: number; w: number }, frame: { width: number; height: number }): LaidBox {

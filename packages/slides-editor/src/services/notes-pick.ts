@@ -1,10 +1,10 @@
 /** The words picked in the notes under the stage, as the agent is told of them. */
 
-import type { NotesState } from '@openartifactsai/slides-core';
+import type { NotesState } from '@openhandoff/slides-core';
 import { notesPickOf, pickedNoteWords, type NotesPick } from '../lib/notes-field.ts';
 
 /** Where the focus may go with the words still picked: asking the agent about them is one such place. */
-const KEEPS_PICK = '[data-open-artifacts-notes], [data-note-format], [data-open-artifacts-ask]';
+const KEEPS_PICK = '[data-open-handoff-notes], [data-note-format], [data-open-handoff-ask]';
 const keepsPick = (target: EventTarget | null): boolean => target instanceof Element && target.closest(KEEPS_PICK) !== null;
 
 let kept: { slideId: string; pick: NotesPick } | null = null;

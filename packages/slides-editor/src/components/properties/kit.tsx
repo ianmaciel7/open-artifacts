@@ -18,9 +18,9 @@ import { Toggle } from '@base-ui/react/toggle';
 import { ToggleGroup } from '@base-ui/react/toggle-group';
 import { Check, ChevronDown, ChevronRight, ChevronUp, RotateCcw, X } from 'lucide-react';
 import { Fragment, forwardRef, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ButtonHTMLAttributes, type CSSProperties, type FocusEvent, type InputHTMLAttributes, type KeyboardEvent, type ReactNode, type RefCallback, type RefObject } from 'react';
-import { SegmentStrip, SliderInput as KitSlider, blurredWithWindow, cn, isComposingKey, shortcutLetter, tabbableElements, usePopupBackRef, watchPopup, type SliderInputProps as KitSliderProps, type SliderLook } from '@openartifactsai/ui';
-import { announce } from '@openartifactsai/editor-kit';
-import { Tip } from '@openartifactsai/editor-kit/react';
+import { SegmentStrip, SliderInput as KitSlider, blurredWithWindow, cn, isComposingKey, shortcutLetter, tabbableElements, usePopupBackRef, watchPopup, type SliderInputProps as KitSliderProps, type SliderLook } from '@openhandoff/ui';
+import { announce } from '@openhandoff/editor-kit';
+import { Tip } from '@openhandoff/editor-kit/react';
 import { CornerIcon, CornersIcon, SideIcon, SidesIcon, type CornerName, type SideName } from './icons.tsx';
 import { captureNumberScrubPointer, SCRUBBED, useNumberScrubGesture } from '../../lib/number-scrub.ts';
 import { NO_LANDING_ATTRIBUTE, NO_LANDING_MARK, ROW_ATTRIBUTE, ROW_MARK } from '../../lib/focus-landing.ts';
@@ -28,7 +28,7 @@ import { popoverTabTarget } from '../../lib/popover-focus.ts';
 import { fitWords, type TightRow } from '../../lib/word-fit.ts';
 import { useHeldStep } from '../../services/held-step.ts';
 import { hasForeignText, isForeignKey, strictNumberText } from '../../lib/strict-number.ts';
-import { commaIsDecimal, isMinusSign, notANumberMessage, numberLimitMessage, readTypedNumber, refusesMinus, settleTypedText, startsWithMinus, stepTypedText, type NumberLimit } from '@openartifactsai/ui/number-entry';
+import { commaIsDecimal, isMinusSign, notANumberMessage, numberLimitMessage, readTypedNumber, refusesMinus, settleTypedText, startsWithMinus, stepTypedText, type NumberLimit } from '@openhandoff/ui/number-entry';
 
 /* --------------------------------- layout --------------------------------- */
 

@@ -1,6 +1,6 @@
 /**
  * "Make a template": the person says in a sentence what each artifact made with it should be, and copies the prompt
- * that has their agent make the whole template (`/open-artifacts new-template`, the skill's
+ * that has their agent make the whole template (`/open-handoff new-template`, the skill's
  * `reference/new-template.md`): the agent picks its id, the built-in type it builds on and what it asks for, writes it,
  * checks it and makes one example. The page writes nothing itself. Below, the other ways: Save as template… on an
  * artifact's card, and the form (New type on a built-in type), for a person who sets it up themself.

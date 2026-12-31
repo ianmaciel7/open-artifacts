@@ -6,7 +6,7 @@
 import { create } from 'zustand';
 import type { TextSpan } from '../lib/caret-offset.ts';
 import type { CopiedStyle } from '../lib/copied-style.ts';
-import type { NodePath, ShapeKind } from '@openartifactsai/slides-core';
+import type { NodePath, ShapeKind } from '@openhandoff/slides-core';
 import { editorInCard } from '../lib/inline-view.ts';
 import { PANEL_MIN_WIDTH, railFits } from '../lib/narrow.ts';
 import { readNotesChoice, writeNotesChoice, type PresentMode } from '../lib/present-start.ts';
@@ -145,7 +145,7 @@ export interface ViewState {
   setDropGap(gap: number | null): void;
 }
 
-const PREFS_KEY = 'open-artifacts-slides:view';
+const PREFS_KEY = 'open-handoff-slides:view';
 
 /** Panel preferences remembered across visits. */
 function readPrefs(): Partial<Pick<ViewState, 'showRail' | 'bottomRail' | 'thumbWidth' | 'showProperties' | 'showNotes' | 'showRulers'>> {
@@ -169,7 +169,7 @@ function writePrefs(state: Pick<ViewState, 'showRail' | 'bottomRail' | 'thumbWid
 
 const prefs = typeof window === 'undefined' ? {} : readPrefs();
 
-const TAB_KEY = 'open-artifacts-slides:properties-tab';
+const TAB_KEY = 'open-handoff-slides:properties-tab';
 
 function readPanelTab(): PanelTab {
   try {
@@ -180,7 +180,7 @@ function readPanelTab(): PanelTab {
   }
 }
 
-const NOTES_KEY = 'open-artifacts.slides.speakerNotes';
+const NOTES_KEY = 'open-handoff.slides.speakerNotes';
 
 function readPresentNotes(): boolean {
   try {

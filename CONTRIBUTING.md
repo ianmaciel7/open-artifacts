@@ -1,26 +1,26 @@
-# Contributing to Open Artifacts
+# Contributing to Open Handoff
 
-Thanks for your interest in Open Artifacts.
+Thanks for your interest in Open Handoff.
 
 **We are no longer accepting external pull requests.** Due to the high volume of pull requests and limited maintainer
 bandwidth, we cannot review and merge outside PRs. If you run into a bug, have a feature request, or spot something
-wrong, please describe it clearly and [open an issue](https://github.com/openartifactsai/open-artifacts/issues/new/choose)
+wrong, please describe it clearly and [open an issue](https://github.com/ianmaciel7/open-handoff/issues/new/choose)
 instead.
 
-What Open Artifacts is and how to install it is in the [README](README.md).
+What Open Handoff is and how to install it is in the [README](README.md).
 
 ## Opening an issue
 
-Use the [issue forms](https://github.com/openartifactsai/open-artifacts/issues/new/choose) to report a bug or request a feature.
+Use the [issue forms](https://github.com/ianmaciel7/open-handoff/issues/new/choose) to report a bug or request a feature.
 A clear report makes it much faster to diagnose and fix:
 
 - State what happened and what you expected.
 - Include the agent app and its version, the artifact type, and clear steps to reproduce.
-- For setup or connection problems, include the output of `open-artifacts doctor --harness <name>`.
+- For setup or connection problems, include the output of `open-handoff doctor --harness <name>`.
 
 ## Local development
 
-If you want to build, test, or run Open Artifacts from source locally, you need **Node.js 22.18 or later** (`engines` in
+If you want to build, test, or run Open Handoff from source locally, you need **Node.js 22.18 or later** (`engines` in
 `package.json`). Rust is only needed when changing a crate in `crates/` (its output is committed), and Chrome only for
 the end-to-end tests.
 
@@ -47,4 +47,4 @@ folders with it.
 
 ## License
 
-Open Artifacts is licensed under Apache-2.0 ([LICENSE](LICENSE), [NOTICE](NOTICE)).
+Open Handoff is licensed under Apache-2.0 ([LICENSE](LICENSE), [NOTICE](NOTICE)).

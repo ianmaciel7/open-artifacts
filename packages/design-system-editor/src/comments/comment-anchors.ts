@@ -17,7 +17,7 @@
  * - the whole system: `{}`
  */
 
-import type { CommentThread } from '@openartifactsai/runtime';
+import type { CommentThread } from '@openhandoff/runtime';
 
 /** What a comment can be on. Structurally the view's `Focus`, plus `page`. */
 export interface SystemItem {

@@ -14,8 +14,8 @@ import {
   SettingsButton,
   usePage,
   type SettingsSectionEntry,
-} from '@openartifactsai/library-page';
-import type { LinkSiteType, SiteTypesResult, SiteTypeVisibility } from '@openartifactsai/protocol';
+} from '@openhandoff/library-page';
+import type { LinkSiteType, SiteTypesResult, SiteTypeVisibility } from '@openhandoff/protocol';
 import { FolderInput, Shapes, ShieldUser, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { HomeCloud } from '../../lib/cloud.ts';

@@ -5,9 +5,9 @@
  * panel's gear (`CloudSettings`); someone who sees the default without changing it is told so here.
  */
 
-import type { GeneralAccess, ShareCloudView, ShareRole, ShareView } from '@openartifactsai/protocol';
+import type { GeneralAccess, ShareCloudView, ShareRole, ShareView } from '@openhandoff/protocol';
 import { useState } from 'react';
-import { SwitchInput } from '@openartifactsai/ui';
+import { SwitchInput } from '@openhandoff/ui';
 import { RolePick } from '../../../components/CloudShare.tsx';
 import { accessRequest, peopleKindsOf, roleOf, settingRequest, showsRoleLinks } from '../../../lib/cloud.ts';
 import { t } from '../../../lib/i18n.ts';

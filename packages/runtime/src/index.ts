@@ -1,14 +1,14 @@
 /**
- * `@openartifactsai/runtime`: the `window.openartifacts` page runtime.
+ * `@openhandoff/runtime`: the `window.openhandoff` page runtime.
  *
  * - `capabilities.ts`: the capability contracts (types and errors).
- * - `client.ts`: installs `window.openartifacts` over a provider.
+ * - `client.ts`: installs `window.openhandoff` over a provider.
  * - `local-provider.ts`: the provider backed by the local type server.
  * - `broker.ts`: the provider that brokers calls through the Shell (and `createPageProvider`).
- * - `http-api.ts`: the HTTP contract shared with `@openartifactsai/type-server`.
+ * - `http-api.ts`: the HTTP contract shared with `@openhandoff/type-server`.
  * - `sheet-api.ts`: the `sheet` capability's own routes and frames.
  * - `doc-api.ts`: the Docs type's HTTP contract (the `doc` capability).
- * - `shell.ts`: the page side of the Open Artifacts Shell protocol.
+ * - `shell.ts`: the page side of the Open Handoff Shell protocol.
  * - `untrusted.ts`: fencing untrusted text before it reaches a model.
  * - `sample.ts`: the `sample` capability (asking the person's model) and its transports.
  */
@@ -23,7 +23,7 @@ export * from './shell.ts';
 export * from './untrusted.ts';
 export * from './sample.ts';
 export * from './media.ts';
-export { ARTIFACT_SEARCH_MAX_QUERY, isSavedMessage, mediaTypeOf, titleHasWords } from '@openartifactsai/protocol';
+export { ARTIFACT_SEARCH_MAX_QUERY, isSavedMessage, mediaTypeOf, titleHasWords } from '@openhandoff/protocol';
 /** Comment annotations: the marks a person draws with a comment, their limits, and the picture's files. */
 export {
   ANNOTATE_TOOLS,
@@ -53,4 +53,4 @@ export {
   type CommentAnnotation,
   type CommentAnnotationInput,
   type CommentPlace,
-} from '@openartifactsai/protocol';
+} from '@openhandoff/protocol';

@@ -2,8 +2,8 @@
  * `$…$` becomes a formula: as the next character is typed, at Enter, and in what is pasted (dollars.ts says where, and
  * docs-core's inline-math.ts what). In Suggesting mode the change is a suggestion as well.
  */
-import { announce } from '@openartifactsai/editor-kit';
-import { uiText } from '@openartifactsai/ui/language';
+import { announce } from '@openhandoff/editor-kit';
+import { uiText } from '@openhandoff/ui/language';
 import { closeHistory } from 'prosemirror-history';
 import type { Node as PMNode } from 'prosemirror-model';
 import { type EditorState, TextSelection, type Transaction } from 'prosemirror-state';

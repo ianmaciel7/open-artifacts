@@ -19,7 +19,7 @@ const framed = (search: string, hash: string) => ({ parent: {}, location: { sear
 describe('the part view', () => {
   it('is asked for only in a frame, with design_view=part, at one artboard', () => {
     assert.equal(readPartView(framed('?design_view=part', '#artboard-poster')), true);
-    assert.equal(readPartView(framed('?open_artifacts_shell=x&design_view=part', '#play-phone')), true);
+    assert.equal(readPartView(framed('?open_handoff_shell=x&design_view=part', '#play-phone')), true);
     assert.equal(readPartView(framed('?design_view=part', '#page-flows')), false);
     assert.equal(readPartView(framed('?design_view=part', '')), false);
     assert.equal(readPartView(framed('', '#artboard-poster')), false);

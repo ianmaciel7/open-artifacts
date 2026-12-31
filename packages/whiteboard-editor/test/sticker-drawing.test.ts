@@ -6,7 +6,7 @@
 
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { normalizeElement, readLineDrawing, readPixelDrawing, type StickerDrawing, type StickerElement } from '@openartifactsai/whiteboard-core';
+import { normalizeElement, readLineDrawing, readPixelDrawing, type StickerDrawing, type StickerElement } from '@openhandoff/whiteboard-core';
 import { startStickerParty, stickerAnimation, useStickerParty } from '../src/lib/sticker-party.ts';
 import { setBoardSnapshot } from '../src/state/board.ts';
 import {

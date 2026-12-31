@@ -3,8 +3,8 @@
  * history, rename, locking the doc (owners) and the keyboard shortcuts. Also the open tab's word count, which the
  * toolbar's More shows.
  */
-import { announce } from '@openartifactsai/editor-kit';
-import { ChromeMenu, ChromeMenuItem, ChromeMenuSeparator, ALT, MOD } from '@openartifactsai/editor-kit/react';
+import { announce } from '@openhandoff/editor-kit';
+import { ChromeMenu, ChromeMenuItem, ChromeMenuSeparator, ALT, MOD } from '@openhandoff/editor-kit/react';
 import { Check, History, Keyboard, Lock, LockOpen, MessageSquareOff, MessagesSquare, Pencil } from 'lucide-react';
 import { type ReactElement, type ReactNode, useEffect, useState } from 'react';
 import { maybeSession } from '../app/session.ts';
@@ -18,7 +18,7 @@ import { useHeldReason } from '../offline/held.ts';
 import { toggleShortcuts } from './ShortcutsDialog.tsx';
 import { setTopBar } from './store.ts';
 import { countEditor, countLines } from './word-count.ts';
-import { uiText, uiFormat } from '@openartifactsai/ui/language';
+import { uiText, uiFormat } from '@openhandoff/ui/language';
 
 const ICON = 'size-4 text-chrome-muted';
 

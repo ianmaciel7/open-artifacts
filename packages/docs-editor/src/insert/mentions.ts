@@ -1,6 +1,6 @@
 /** What `@` finds: people, the agent, dates, the doc's tabs and its dropdowns. */
-import type { DocEnum, DocFile } from '@openartifactsai/runtime/doc-api';
-import { uiFormat, uiText } from '@openartifactsai/ui/language';
+import type { DocEnum, DocFile } from '@openhandoff/runtime/doc-api';
+import { uiFormat, uiText } from '@openhandoff/ui/language';
 import type { EditorView } from 'prosemirror-view';
 import { orderedTabs } from '../app/store.ts';
 import { dateLocale } from '../i18n/dates.ts';

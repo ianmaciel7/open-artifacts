@@ -66,10 +66,10 @@ describe(TYPE, { skip: skip() }, () => {
     const connectors = path.join(home, 'connectors.json');
     fs.writeFileSync(connectors, JSON.stringify({ mcpServers: { sales: { command: 'true' } } }));
     ctx.cli = cli(dir, {
-      OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmpDir('data-state'), 'state'),
+      OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmpDir('data-state'), 'state'),
       HOME: home,
-      OPEN_ARTIFACTS_USER: 'E2E',
-      OPEN_ARTIFACTS_CONNECTORS: connectors,
+      OPEN_HANDOFF_USER: 'E2E',
+      OPEN_HANDOFF_CONNECTORS: connectors,
     });
     ctx.root = path.join(tmpDir('data-root'), 'dashboard');
     const load = await run(path.join(fixtures, 'data', 'load.mjs'), [ctx.cli.script, ctx.root], { env: ctx.cli.env() });
@@ -149,7 +149,7 @@ function writeTryingDashboard(root) {
   writeDoc(root, 'dash/meta', { title: 'Saves' });
   writeDoc(root, 'files/index.html', { text: '<main><h1 id="saves">Saves</h1></main>\n<script src="app.js"></script>\n' });
   writeDoc(root, 'files/app.js', {
-    text: `openartifacts.use('db').then(async (db) => {
+    text: `openhandoff.use('db').then(async (db) => {
   const out = {};
   for (const [name, path] of [['own', 'data/users/me/notes'], ['team', 'data/team/notes/n1']]) {
     try { await db.write([{ op: 'set', path, data: { text: name } }]); out[name] = 'ok'; } catch (error) { out[name] = error.message; }
@@ -193,7 +193,7 @@ describe(`${TYPE} in a browser`, { skip: skip() || browserSkip }, () => {
     const folder = tmpDir('bike-counts');
     const downloads = path.join(folder, 'Downloads');
     fs.mkdirSync(downloads);
-    const serving = cli(dir, { OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(folder, 'state'), OPEN_ARTIFACTS_USER: 'Rider', HOME: folder });
+    const serving = cli(dir, { OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(folder, 'state'), OPEN_HANDOFF_USER: 'Rider', HOME: folder });
     const root = path.join(folder, 'counts');
     fs.cpSync(path.resolve(fixtures, '../../test-artifacts/data/crossings'), root, { recursive: true });
     prepare?.(root);
@@ -891,7 +891,7 @@ describe(`${TYPE} in a browser`, { skip: skip() || browserSkip }, () => {
     await crossings('', async ({ page, see, mod }) => {
       const field = `document.querySelector('[aria-label="Find in page"]')`;
       const status = `document.querySelector('.dash-find [aria-live]')?.textContent`;
-      const selected = `[...CSS.highlights.get('open-artifacts-find-current')][0]`;
+      const selected = `[...CSS.highlights.get('open-handoff-find-current')][0]`;
       await page.evaluate(`(() => {
         const words = new Range();
         words.selectNodeContents(document.querySelector('#morning i'));
@@ -920,7 +920,7 @@ describe(`${TYPE} in a browser`, { skip: skip() || browserSkip }, () => {
       await see(`${status} === 'No matches'`);
       await page.press('f', mod);
       await page.press('Escape');
-      await see(`!${field} && !CSS.highlights.has('open-artifacts-find-current')`);
+      await see(`!${field} && !CSS.highlights.has('open-handoff-find-current')`);
     });
   });
 
@@ -1039,7 +1039,7 @@ describe(`${TYPE} in a browser`, { skip: skip() || browserSkip }, () => {
         document.querySelector('#report').prepend(block);
       })()`);
       const status = `document.querySelector('.dash-find [aria-live]')?.textContent`;
-      const hit = `[...CSS.highlights.get('open-artifacts-find-current')][0]`;
+      const hit = `[...CSS.highlights.get('open-handoff-find-current')][0]`;
       await page.press('f', mod);
       await page.type('Quiet   lane');
       await see(`${status} === '1 of 2' && ${hit}.startContainer.parentElement.id === 'plain'`);
@@ -1071,7 +1071,7 @@ describe(`${TYPE} in a browser`, { skip: skip() || browserSkip }, () => {
       await page.press('f', mod);
       await page.type('Riverside');
       await see(`document.querySelector('.dash-find [aria-live]')?.textContent === '1 of 1' && getComputedStyle(document.querySelector('#appear')).opacity === '1'`);
-      await see(`[...CSS.highlights.get('open-artifacts-find-current')][0]?.startContainer.parentElement.closest('#appear') !== null`);
+      await see(`[...CSS.highlights.get('open-handoff-find-current')][0]?.startContainer.parentElement.closest('#appear') !== null`);
     });
   });
 
@@ -1409,7 +1409,7 @@ describe(`${TYPE} in a browser`, { skip: skip() || browserSkip }, () => {
       fs.cpSync(path.resolve(fixtures, '../../test-artifacts/data/crossings'), root, { recursive: true });
       await server.listen();
       const opened = await server.open({ root, type: TYPE, title: 'Bikes' });
-      const shared = await fetch(new URL('/__open-artifacts/share', opened.url), {
+      const shared = await fetch(new URL('/__open-handoff/share', opened.url), {
         method: 'POST', headers: { authorization: 'Bearer room-test', 'content-type': 'application/json' },
         body: JSON.stringify({ id: opened.id, lan: true }),
       });
@@ -1569,7 +1569,7 @@ describe(`${TYPE} in a browser`, { skip: skip() || browserSkip }, () => {
       writeTryingDashboard(root);
       await server.listen();
       const opened = await server.open({ root, type: TYPE, title: 'Saves' });
-      const shared = await fetch(new URL('/__open-artifacts/share', opened.url), {
+      const shared = await fetch(new URL('/__open-handoff/share', opened.url), {
         method: 'POST',
         headers: { authorization: 'Bearer data-guests', 'content-type': 'application/json' },
         body: JSON.stringify({ id: opened.id, lan: true }),
@@ -1610,7 +1610,7 @@ describe(`${TYPE} in a browser`, { skip: skip() || browserSkip }, () => {
 
   it('offers the formats on an empty dashboard, lists the imported files, and Build hands the agent the pick and the files', T, async () => {
     const { dir } = install(typePath(TYPE), 'data-empty-type');
-    const empty = cli(dir, { OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmpDir('data-empty-state'), 'state'), OPEN_ARTIFACTS_USER: 'E2E' });
+    const empty = cli(dir, { OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmpDir('data-empty-state'), 'state'), OPEN_HANDOFF_USER: 'E2E' });
     const root = path.join(tmpDir('data-empty'), 'dashboard');
     let page, waiter;
     try {
@@ -1660,12 +1660,12 @@ describe(`${TYPE} in a browser`, { skip: skip() || browserSkip }, () => {
 
   async function withDataShell(run) {
     const overrides = {
-      OPEN_ARTIFACTS_HOME: tmpDir('data-daemon'),
-      OPEN_ARTIFACTS_TYPE_SERVER_HOME: tmpDir('data-shell-state'),
-      OPEN_ARTIFACTS_USER_TYPES: tmpDir('data-user-types'),
-      OPEN_ARTIFACTS_BROWSER: 'none',
-      OPEN_ARTIFACTS_CONNECTORS: writeTestConnectors(tmpDir('data-shell-connectors')),
-      OPEN_ARTIFACTS_USER: 'Mira',
+      OPEN_HANDOFF_HOME: tmpDir('data-daemon'),
+      OPEN_HANDOFF_TYPE_SERVER_HOME: tmpDir('data-shell-state'),
+      OPEN_HANDOFF_USER_TYPES: tmpDir('data-user-types'),
+      OPEN_HANDOFF_BROWSER: 'none',
+      OPEN_HANDOFF_CONNECTORS: writeTestConnectors(tmpDir('data-shell-connectors')),
+      OPEN_HANDOFF_USER: 'Mira',
     };
     const previous = Object.fromEntries(Object.keys(overrides).map(key => [key, process.env[key]]));
     Object.assign(process.env, overrides);
@@ -1676,7 +1676,7 @@ describe(`${TYPE} in a browser`, { skip: skip() || browserSkip }, () => {
       daemon = await startDaemon({ port: 0, idleMs: 0, quiet: true, builtinTypesDir: path.dirname(typePath(TYPE)) });
       const state = await readDaemon();
       const made = await api(state, 'tools.call', {
-        name: 'Artifact', arguments: { action: 'publish', type_url: `open-artifacts://type/${TYPE}`, title: 'Saves' },
+        name: 'Artifact', arguments: { action: 'publish', type_url: `open-handoff://type/${TYPE}`, title: 'Saves' },
         caller: { harness: 'e2e', session: 'data-shell', workspace: tmpDir('data-workspace') },
       });
       assert.equal(made.error, undefined, JSON.stringify(made.error));
@@ -1836,7 +1836,7 @@ describe(`${TYPE} in a browser`, { skip: skip() || browserSkip }, () => {
     // colors, fonts). Before the aliases, most of them were set nowhere here and silently fell back to nothing.
     const { DASH_CLAUDE_TOKEN_ALIASES } = await import('../packages/data-core/src/look.ts');
     const { dir } = install(typePath(TYPE), 'data-claude-type');
-    const serving = cli(dir, { OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmpDir('data-claude-state'), 'state'), OPEN_ARTIFACTS_USER: 'E2E' });
+    const serving = cli(dir, { OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmpDir('data-claude-state'), 'state'), OPEN_HANDOFF_USER: 'E2E' });
     const root = path.join(tmpDir('data-claude'), 'dashboard');
     let page;
     try {
@@ -1894,10 +1894,10 @@ describe(`${TYPE} in a browser`, { skip: skip() || browserSkip }, () => {
     const downloads = path.join(home, 'Downloads');
     fs.mkdirSync(downloads, { recursive: true });
     const sourcing = cli(dir, {
-      OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmpDir('data-sources-state'), 'state'),
+      OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmpDir('data-sources-state'), 'state'),
       HOME: home,
-      OPEN_ARTIFACTS_USER: 'E2E',
-      OPEN_ARTIFACTS_CONNECTORS: writeTestConnectors(path.join(home, 'connectors')),
+      OPEN_HANDOFF_USER: 'E2E',
+      OPEN_HANDOFF_CONNECTORS: writeTestConnectors(path.join(home, 'connectors')),
     });
     const root = path.join(tmpDir('data-sources'), 'dashboard');
     let page;
@@ -1965,7 +1965,7 @@ describe(`${TYPE} in a browser`, { skip: skip() || browserSkip }, () => {
     // element hid the dashboard's own content. The PDF button and the browser's Print both mark the path; `beforeprint`
     // does it here, under print media, as the dialog would lay the page out.
     const { dir } = install(typePath(TYPE), 'data-print-type');
-    const printing = cli(dir, { OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmpDir('data-print-state'), 'state'), OPEN_ARTIFACTS_USER: 'E2E' });
+    const printing = cli(dir, { OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmpDir('data-print-state'), 'state'), OPEN_HANDOFF_USER: 'E2E' });
     const root = path.join(tmpDir('data-print'), 'dashboard');
     let page;
     try {
@@ -2005,7 +2005,7 @@ describe(`${TYPE} in a browser`, { skip: skip() || browserSkip }, () => {
     const home = tmpDir('data-pdf-home');
     const downloads = path.join(home, 'Downloads');
     fs.mkdirSync(downloads, { recursive: true });
-    const exporting = cli(dir, { OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmpDir('data-pdf-state'), 'state'), HOME: home, OPEN_ARTIFACTS_USER: 'E2E' });
+    const exporting = cli(dir, { OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmpDir('data-pdf-state'), 'state'), HOME: home, OPEN_HANDOFF_USER: 'E2E' });
     const root = path.join(tmpDir('data-pdf'), 'dashboard');
     let page;
     try {
@@ -2023,7 +2023,7 @@ describe(`${TYPE} in a browser`, { skip: skip() || browserSkip }, () => {
         f.style.cssText = 'border:0;width:1200px;height:800px';
         document.body.append(f);
       })()`);
-      const formats = `(window.__messages.filter(m => m?.openArtifacts === 'chrome_report' && m.report?.formats).at(-1)?.report.formats ?? [])`;
+      const formats = `(window.__messages.filter(m => m?.openHandoff === 'chrome_report' && m.report?.formats).at(-1)?.report.formats ?? [])`;
       assert.ok(
         await page.waitFor(`${formats}.some(f => f.format === 'pdf' && !f.disabled)`, 60000),
         `the page never offered its PDF: ${JSON.stringify(await page.evaluate(formats))}`,
@@ -2052,8 +2052,8 @@ describe(`${TYPE} in a browser`, { skip: skip() || browserSkip }, () => {
       assert.ok(await page.waitFor(`${frame}.querySelectorAll('#signups-chart svg rect').length > 0`, 30000), 'the signups chart drew no bars');
       const drawn = await page.evaluate(`${frame}.getElementById('dash-root').innerText`);
       assert.match(drawn, /Sales and signups/, 'the fixture drew no title');
-      await page.evaluate(`document.querySelector('iframe').contentWindow.postMessage({ openArtifacts: 'chrome_cmd', cmd: 'export_format', request: 'e2eDashboardPdf000001', format: 'pdf' }, location.origin)`);
-      const answers = `window.__messages.filter(m => m?.openArtifacts === 'chrome_export' && m.request === 'e2eDashboardPdf000001')`;
+      await page.evaluate(`document.querySelector('iframe').contentWindow.postMessage({ openHandoff: 'chrome_cmd', cmd: 'export_format', request: 'e2eDashboardPdf000001', format: 'pdf' }, location.origin)`);
+      const answers = `window.__messages.filter(m => m?.openHandoff === 'chrome_export' && m.request === 'e2eDashboardPdf000001')`;
       assert.ok(await page.waitFor(`${answers}.some(m => m.state === 'done' || m.state === 'failed')`, 90000), 'the PDF export never finished');
       assert.deepEqual((await page.evaluate(answers)).map(m => m.state), ['started', 'done'], JSON.stringify(await page.evaluate(answers)));
       const saved = path.join(downloads, 'Sales and signups.pdf');
@@ -2112,10 +2112,10 @@ describe(`${TYPE} in a browser`, { skip: skip() || browserSkip }, () => {
     // The fixture's sales sources call their connector, so the test one runs.
     const home = tmpDir('data-restore-home');
     const restoring = cli(dir, {
-      OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmpDir('data-restore-state'), 'state'),
+      OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmpDir('data-restore-state'), 'state'),
       HOME: home,
-      OPEN_ARTIFACTS_USER: 'E2E',
-      OPEN_ARTIFACTS_CONNECTORS: writeTestConnectors(path.join(home, 'connectors')),
+      OPEN_HANDOFF_USER: 'E2E',
+      OPEN_HANDOFF_CONNECTORS: writeTestConnectors(path.join(home, 'connectors')),
     });
     const root = path.join(tmpDir('data-restore'), 'dashboard');
     let page;
@@ -2180,10 +2180,10 @@ describe(`${TYPE} in a browser`, { skip: skip() || browserSkip }, () => {
     // The fixture's sales sources call their connector, so the test one runs.
     const home = tmpDir('data-note-home');
     const noting = cli(dir, {
-      OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmpDir('data-note-state'), 'state'),
+      OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmpDir('data-note-state'), 'state'),
       HOME: home,
-      OPEN_ARTIFACTS_USER: 'E2E',
-      OPEN_ARTIFACTS_CONNECTORS: writeTestConnectors(path.join(home, 'connectors')),
+      OPEN_HANDOFF_USER: 'E2E',
+      OPEN_HANDOFF_CONNECTORS: writeTestConnectors(path.join(home, 'connectors')),
     });
     const root = path.join(tmpDir('data-note'), 'dashboard');
     let page;
@@ -2293,7 +2293,7 @@ describe(`${TYPE} in a browser`, { skip: skip() || browserSkip }, () => {
       const showing = (p, text, ms = 15000) => p.waitFor(`(${shown}) === ${JSON.stringify(text)}`, ms);
 
       // A viewer sees the published page, and See draft shows the draft.
-      const shared = await fetch(new URL('/__open-artifacts/share', opened.url), {
+      const shared = await fetch(new URL('/__open-handoff/share', opened.url), {
         method: 'POST',
         headers: { authorization: 'Bearer data-drafts', 'content-type': 'application/json' },
         body: JSON.stringify({ id: opened.id, lan: true }),
@@ -2500,9 +2500,9 @@ describe(`${TYPE} in a browser`, { skip: skip() || browserSkip }, () => {
   it('publishes the agent’s changes to the shared draft when its turn ends, and holds them when auto-publish is off', T, async () => {
     const { dir } = install(typePath(TYPE), 'data-turn-type');
     const turning = cli(dir, {
-      OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmpDir('data-turn-state'), 'state'),
+      OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmpDir('data-turn-state'), 'state'),
       HOME: tmpDir('data-turn-home'),
-      OPEN_ARTIFACTS_USER: 'E2E',
+      OPEN_HANDOFF_USER: 'E2E',
     });
     const titled = title => ({ text: `<main><h1 id="title">${title}</h1></main>\n` });
     const button = label => `[...document.querySelectorAll('button')].find(b => (b.getAttribute('aria-label') ?? b.textContent.trim()) === ${JSON.stringify(label)})`;
@@ -2555,9 +2555,9 @@ describe(`${TYPE} in a browser`, { skip: skip() || browserSkip }, () => {
   it('holds the agent’s changes when the shared draft also has someone else’s, or the dashboard changed after the draft began', T, async () => {
     const { dir } = install(typePath(TYPE), 'data-hold-type');
     const turning = cli(dir, {
-      OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmpDir('data-hold-state'), 'state'),
+      OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmpDir('data-hold-state'), 'state'),
       HOME: tmpDir('data-hold-home'),
-      OPEN_ARTIFACTS_USER: 'E2E',
+      OPEN_HANDOFF_USER: 'E2E',
     });
     const titled = title => ({ text: `<main><h1 id="title">${title}</h1></main>\n` });
     const button = label => `[...document.querySelectorAll('button')].find(b => (b.getAttribute('aria-label') ?? b.textContent.trim()) === ${JSON.stringify(label)})`;
@@ -2656,10 +2656,10 @@ describe(`${TYPE} in a browser`, { skip: skip() || browserSkip }, () => {
     // The fixture's sales sources call their connector, so the test one runs.
     const home = tmpDir('data-links-home');
     const linking = cli(dir, {
-      OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmpDir('data-links-state'), 'state'),
+      OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmpDir('data-links-state'), 'state'),
       HOME: home,
-      OPEN_ARTIFACTS_USER: 'E2E',
-      OPEN_ARTIFACTS_CONNECTORS: writeTestConnectors(path.join(home, 'connectors')),
+      OPEN_HANDOFF_USER: 'E2E',
+      OPEN_HANDOFF_CONNECTORS: writeTestConnectors(path.join(home, 'connectors')),
     });
     const root = path.join(tmpDir('data-links'), 'dashboard');
     let page;
@@ -2707,7 +2707,7 @@ describe(`${TYPE} in a browser`, { skip: skip() || browserSkip }, () => {
   it('runs a calculation that reads the filters again when a filter changes, and no other', T, async () => {
     // A calc over a file (which no filter reloads) that calls dash.params(): only the filters can make it run again.
     const { dir } = install(typePath(TYPE), 'data-calc-filter-type');
-    const filtering = cli(dir, { OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmpDir('data-calc-filter-state'), 'state'), OPEN_ARTIFACTS_USER: 'E2E' });
+    const filtering = cli(dir, { OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmpDir('data-calc-filter-state'), 'state'), OPEN_HANDOFF_USER: 'E2E' });
     const root = path.join(tmpDir('data-calc-filter'), 'dashboard');
     let page;
     try {
@@ -2760,7 +2760,7 @@ dash.draw('no-filter', el => { const d = dash.data('signups_count'); el.textCont
 
   it('names people in a reply with @: the list, arrows, Escape, a pick, and whom the reply names', T, async () => {
     const { dir } = install(typePath(TYPE), 'data-mentions-type');
-    const naming = cli(dir, { OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmpDir('data-mentions-state'), 'state'), OPEN_ARTIFACTS_USER: 'E2E' });
+    const naming = cli(dir, { OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmpDir('data-mentions-state'), 'state'), OPEN_HANDOFF_USER: 'E2E' });
     const root = path.join(tmpDir('data-mentions'), 'dashboard');
     let page;
     try {
@@ -2840,7 +2840,7 @@ dash.draw('no-filter', el => { const d = dash.data('signups_count'); el.textCont
 
   it('writes a comment on the whole dashboard from All comments, and tags a message sent to the agent', T, async () => {
     const { dir } = install(typePath(TYPE), 'data-whole-type');
-    const whole = cli(dir, { OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmpDir('data-whole-state'), 'state'), OPEN_ARTIFACTS_USER: 'E2E' });
+    const whole = cli(dir, { OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmpDir('data-whole-state'), 'state'), OPEN_HANDOFF_USER: 'E2E' });
     const root = path.join(tmpDir('data-whole'), 'dashboard');
     let page;
     try {
@@ -2932,7 +2932,7 @@ dash.draw('no-filter', el => { const d = dash.data('signups_count'); el.textCont
 
   it('offers no pencil on a dashboard whose files have no page', T, async () => {
     const { dir } = install(typePath(TYPE), 'data-pageless-type');
-    const pageless = cli(dir, { OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmpDir('data-pageless-state'), 'state'), OPEN_ARTIFACTS_USER: 'E2E' });
+    const pageless = cli(dir, { OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmpDir('data-pageless-state'), 'state'), OPEN_HANDOFF_USER: 'E2E' });
     const root = path.join(tmpDir('data-pageless'), 'dashboard');
     let page;
     try {
@@ -2950,7 +2950,7 @@ dash.draw('no-filter', el => { const d = dash.data('signups_count'); el.textCont
 
   it('locks Edit file from the moment Save is pressed, while a slow loader reads the new text', T, async () => {
     const { dir } = install(typePath(TYPE), 'data-slow-loader-type');
-    const slow = cli(dir, { OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmpDir('data-slow-loader-state'), 'state'), OPEN_ARTIFACTS_USER: 'E2E' });
+    const slow = cli(dir, { OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmpDir('data-slow-loader-state'), 'state'), OPEN_HANDOFF_USER: 'E2E' });
     const root = path.join(tmpDir('data-slow-loader'), 'dashboard');
     let page;
     try {
@@ -3052,7 +3052,7 @@ dash.draw('no-filter', el => { const d = dash.data('signups_count'); el.textCont
       });
       await server.listen();
       const opened = await server.open({ root, type: TYPE, title: 'Shared' });
-      const invited = await fetch(new URL('/__open-artifacts/share', opened.url), {
+      const invited = await fetch(new URL('/__open-handoff/share', opened.url), {
         method: 'POST',
         headers: { authorization: 'Bearer data-shared', 'content-type': 'application/json' },
         body: JSON.stringify({ id: opened.id, lan: true }),
@@ -3196,7 +3196,7 @@ dash.draw('no-filter', el => { const d = dash.data('signups_count'); el.textCont
     const answers = value => fs.writeFileSync(state, value);
     answers('denied');
     fs.writeFileSync(connectors, JSON.stringify({ mcpServers: { sheets: { command: process.execPath, args: [path.join(fixtures, 'data', 'sheet-mcp.mjs')], env: { SHEET_MCP_STATE: state } } } }));
-    const sheets = cli(dir, { OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(home, 'state'), HOME: home, OPEN_ARTIFACTS_USER: 'E2E', OPEN_ARTIFACTS_CONNECTORS: connectors });
+    const sheets = cli(dir, { OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(home, 'state'), HOME: home, OPEN_HANDOFF_USER: 'E2E', OPEN_HANDOFF_CONNECTORS: connectors });
     const root = path.join(tmpDir('data-sheet'), 'dashboard');
     let page;
     try {
@@ -3268,7 +3268,7 @@ dash.draw('no-filter', el => { const d = dash.data('signups_count'); el.textCont
 
   it('names its toast region, covers the window while the panel edge is dragged, and says when a retried load is in', T, async () => {
     const { dir } = install(typePath(TYPE), 'data-chrome-type');
-    const chrome = cli(dir, { OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmpDir('data-chrome-state'), 'state'), OPEN_ARTIFACTS_USER: 'E2E' });
+    const chrome = cli(dir, { OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmpDir('data-chrome-state'), 'state'), OPEN_HANDOFF_USER: 'E2E' });
     const root = path.join(tmpDir('data-chrome'), 'dashboard');
     let page;
     try {
@@ -3346,7 +3346,7 @@ describe(`${TYPE} comment marks`, { skip: skip() || browserSkip }, () => {
     browser = await launch();
     const { dir } = install(typePath(TYPE), 'data-marks');
     const folder = tmpDir('data-marks');
-    serving = cli(dir, { OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(folder, 'state'), OPEN_ARTIFACTS_USER: 'Rider', HOME: folder });
+    serving = cli(dir, { OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(folder, 'state'), OPEN_HANDOFF_USER: 'Rider', HOME: folder });
     root = path.join(folder, 'counts');
     fs.cpSync(path.resolve(fixtures, '../../test-artifacts/data/crossings'), root, { recursive: true });
     const { url } = await serving.json(['open', root, '--json']);
@@ -4079,11 +4079,11 @@ describe(`${TYPE} comment marks`, { skip: skip() || browserSkip }, () => {
         f.style.cssText = 'border:0;width:1200px;height:800px';
         document.body.append(f);
       })()`);
-      const report = `(window.__messages.filter(m => m?.openArtifacts === 'chrome_report' && m.report?.comments).at(-1)?.report.comments ?? {})`;
+      const report = `(window.__messages.filter(m => m?.openHandoff === 'chrome_report' && m.report?.comments).at(-1)?.report.comments ?? {})`;
       assert.ok(await host.waitFor(`${report}.available === true`, 30000), `the dashboard reported no comments: ${JSON.stringify(await host.evaluate(report))}`);
       assert.equal(await host.evaluate(`${report}.annotate`), true, 'the dashboard did not say it offers marks');
       // As the Shell's "Mark…" does: comment mode on, the pen in hand.
-      await host.evaluate(`document.querySelector('iframe').contentWindow.postMessage({ openArtifacts: 'chrome_cmd', cmd: 'comments_mode', on: true, tool: 'pen' }, location.origin)`);
+      await host.evaluate(`document.querySelector('iframe').contentWindow.postMessage({ openHandoff: 'chrome_cmd', cmd: 'comments_mode', on: true, tool: 'pen' }, location.origin)`);
       const frame = `document.querySelector('iframe').contentDocument`;
       const pressed = `[...(${frame}.querySelector('[data-annotate-toolbar]')?.shadowRoot?.querySelectorAll('[data-annotate-tools] button[aria-pressed="true"]') ?? [])].map(b => b.getAttribute('aria-label')).join()`;
       assert.ok(await host.waitFor(`${frame}.documentElement.hasAttribute('data-dash-comment-layer') && ${pressed} === 'Pen'`, 6000), `comment mode with the pen did not open: ${await host.evaluate(pressed)}`);

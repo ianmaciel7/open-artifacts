@@ -1,6 +1,6 @@
 /** Asking the agent for the typos of a whole tab: the lines it gets, the answer it gives, and where each fix goes. */
-import type { SampleCapability } from '@openartifactsai/runtime';
-import { uiText } from '@openartifactsai/ui/language';
+import type { SampleCapability } from '@openhandoff/runtime';
+import { uiText } from '@openhandoff/ui/language';
 import type { Node as PMNode } from 'prosemirror-model';
 import { UNFINISHED } from '../writing/requests.ts';
 import { crosses, type KeptFix, keptOf } from './kept.ts';

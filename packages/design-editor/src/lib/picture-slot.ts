@@ -5,7 +5,7 @@
  * slot says `data-picture-slot="contain"`).
  */
 
-import { attributeValue, elementChildren, escapeAttribute, parseStyle, serializeStyle, type HtmlElement, type HtmlNode, type StyleDeclaration } from '@openartifactsai/dc';
+import { attributeValue, elementChildren, escapeAttribute, parseStyle, serializeStyle, type HtmlElement, type HtmlNode, type StyleDeclaration } from '@openhandoff/dc';
 import { isElementLocked } from './locks.ts';
 
 export const PICTURE_SLOT_ATTRIBUTE = 'data-picture-slot';

@@ -4,7 +4,7 @@
  * the very top or bottom), and up or down a row onto one it fits on.
  */
 
-import { laidAtEdge, setLaidLayer, titleStackId, type LaidRecord } from '@openartifactsai/motion-core';
+import { laidAtEdge, setLaidLayer, titleStackId, type LaidRecord } from '@openhandoff/motion-core';
 
 export type ArrangeCommand = 'front' | 'back' | 'forward' | 'backward' | 'up' | 'down';
 export type StackEdge = 'front' | 'back';

@@ -2,8 +2,8 @@
 
 import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'node:test';
-import { DOWNLOADS_WITHHELD_MESSAGE, useExportDelivery } from '@openartifactsai/editor-kit';
-import { ArtifactError, type DownloadsCapability } from '@openartifactsai/runtime';
+import { DOWNLOADS_WITHHELD_MESSAGE, useExportDelivery } from '@openhandoff/editor-kit';
+import { ArtifactError, type DownloadsCapability } from '@openhandoff/runtime';
 import { deliver, keepUndelivered, withheldNotice, type Undelivered } from '../src/services/export/delivery.ts';
 import { savesThroughHost } from '../src/services/export/files.ts';
 

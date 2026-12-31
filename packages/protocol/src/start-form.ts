@@ -101,7 +101,7 @@ export interface StartFormState<F extends StartFormFile = StartFormFile> {
   language: PromptLanguage;
   /** What else the person wants, in their own words. */
   note: string;
-  /** Whether the artifact's metadata includes Open Artifacts template attribution; omitted or `true` is on, `false` turns it off. */
+  /** Whether the artifact's metadata includes Open Handoff template attribution; omitted or `true` is on, `false` turns it off. */
   attribution?: boolean;
 }
 

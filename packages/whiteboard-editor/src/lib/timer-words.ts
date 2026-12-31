@@ -3,7 +3,7 @@
  * person's (`alone`) it is the timer; elsewhere the shared timer.
  */
 
-import { formatTimerDuration, type TimerAction } from '@openartifactsai/whiteboard-core';
+import { formatTimerDuration, type TimerAction } from '@openhandoff/whiteboard-core';
 import { uiFormat, uiText } from '../i18n/locale.ts';
 
 /** The timer's accessible name at rest. */

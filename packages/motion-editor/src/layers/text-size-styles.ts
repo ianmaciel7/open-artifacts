@@ -3,8 +3,8 @@
  * that dress it in one.
  */
 
-import type { RetouchProperty, TextSizeName, TextSizeStyle } from '@openartifactsai/motion-core';
-import type { TypeLook } from '@openartifactsai/motion-stage/protocol';
+import type { RetouchProperty, TextSizeName, TextSizeStyle } from '@openhandoff/motion-core';
+import type { TypeLook } from '@openhandoff/motion-stage/protocol';
 
 /** A line height of `normal`, counted as a number where one is needed. */
 const NORMAL_LEADING = 1.2;

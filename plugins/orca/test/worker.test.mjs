@@ -6,8 +6,8 @@
  */
 import assert from 'node:assert/strict';
 import { afterEach, describe, it } from 'node:test';
-import { createHarness, readDaemon } from '@openartifactsai/harness-kit';
-import { startFakeDaemon } from '@openartifactsai/harness-kit/testing';
+import { createHarness, readDaemon } from '@openhandoff/harness-kit';
+import { startFakeDaemon } from '@openhandoff/harness-kit/testing';
 import { createWorker } from '../src/worker.mjs';
 
 /** An Orca `activate` object that records what the worker does. */
@@ -200,7 +200,7 @@ describe('wakes', () => {
     const { fake, o, worker } = await setUp(one('codex', 'thread-1', 't1', 'done'), { cli: '/opt/orca' });
     await until(() => fake.sessions.has('codex:thread-1'));
     assert.deepEqual(fake.sessions.get('codex:thread-1').orca, { wake: true, terminal: 't1', cli: '/opt/orca' });
-    const answer = await fake.wake({ session: 'thread-1', workspace: '/repo/one', artifact: 'open-artifacts://artifact/a1', artifactId: 'a1', text: 'Make the title bigger' });
+    const answer = await fake.wake({ session: 'thread-1', workspace: '/repo/one', artifact: 'open-handoff://artifact/a1', artifactId: 'a1', text: 'Make the title bigger' });
     assert.equal(answer.status, 'failed', 'the daemon keeps it and starts the turn');
     assert.ok(worker.pending().has('a1'));
     fake.emit({ type: 'wake/state', artifactId: 'a1', via: 'inbox' });
@@ -335,7 +335,7 @@ describe('pages and the panel', () => {
     const { fake } = await setUp({ workspaces: [ws('w1', '/repo/one')], agents: { w1: [agent('codex', 'thread-1', 't1')] } }, { runCli });
     await until(() => fake.sessions.has('codex:thread-1'));
     assert.ok(fake.hellos.at(-1).caps.open, 'it shows pages');
-    const answer = await fake.open({ session: 'thread-1', url: 'open-artifacts://artifact/a1', view_url: 'http://127.0.0.1:7777/a/a1' });
+    const answer = await fake.open({ session: 'thread-1', url: 'open-handoff://artifact/a1', view_url: 'http://127.0.0.1:7777/a/a1' });
     assert.equal(answer.opened, true);
     assert.deepEqual(runs.at(-1), ['tab', 'create', '--url', 'http://127.0.0.1:7777/a/a1', '--worktree', 'path:/repo/one', '--json', '--focus']);
   });
@@ -349,11 +349,11 @@ describe('pages and the panel', () => {
     };
     const { fake, o } = await setUp({ workspaces: [ws('w1', '/repo/one')], agents: { w1: [agent('codex', 'thread-1', 't1')] } }, { runCli });
     await until(() => fake.sessions.has('codex:thread-1'));
-    assert.equal((await fake.open({ session: 'thread-1', url: 'open-artifacts://artifact/a1', view_url: 'http://127.0.0.1:7777/a/a1' })).opened, true);
+    assert.equal((await fake.open({ session: 'thread-1', url: 'open-handoff://artifact/a1', view_url: 'http://127.0.0.1:7777/a/a1' })).opened, true);
     assert.deepEqual(runs.at(-1).slice(0, 4), ['tab', 'switch', '--page', 'page-9']);
     o.state.settings = { openInOrca: false };
     const count = runs.length;
-    assert.equal((await fake.open({ session: 'thread-1', url: 'open-artifacts://artifact/a1', view_url: 'http://127.0.0.1:7777/a/a1' })).opened, false);
+    assert.equal((await fake.open({ session: 'thread-1', url: 'open-handoff://artifact/a1', view_url: 'http://127.0.0.1:7777/a/a1' })).opened, false);
     assert.equal(runs.length, count);
   });
 
@@ -365,10 +365,10 @@ describe('pages and the panel', () => {
 
   it('oa.list gives the focused workspace artifacts, newest first, with what waits', async () => {
     const artifacts = [
-      { id: 'a1', url: 'open-artifacts://artifact/a1', title: 'Deck', type: 'slides', typeTitle: 'Slides', root: '/repo/one/deck', view_url: 'http://x/a/a1', updatedAt: '2026-01-01T00:00:00Z', owner: { harness: 'codex', session: 'thread-1', workspace: '/repo/one', status: 'idle', live: true } },
-      { id: 'a2', url: 'open-artifacts://artifact/a2', title: 'Board', type: 'whiteboard', root: '/elsewhere/board', view_url: 'http://x/a/a2', updatedAt: '2026-02-01T00:00:00Z', owner: null },
-      { id: 'a3', url: 'open-artifacts://artifact/a3', title: 'Doc', type: 'doc', root: '/repo/one-more/doc', view_url: 'http://x/a/a3', updatedAt: '2026-03-01T00:00:00Z', owner: null },
-      { id: 'a4', url: 'open-artifacts://artifact/a4', title: 'Old', type: 'doc', root: '/repo/one/old', view_url: 'http://x/a/a4', updatedAt: '2026-04-01T00:00:00Z', owner: null, trashedAt: '2026-04-02T00:00:00Z' },
+      { id: 'a1', url: 'open-handoff://artifact/a1', title: 'Deck', type: 'slides', typeTitle: 'Slides', root: '/repo/one/deck', view_url: 'http://x/a/a1', updatedAt: '2026-01-01T00:00:00Z', owner: { harness: 'codex', session: 'thread-1', workspace: '/repo/one', status: 'idle', live: true } },
+      { id: 'a2', url: 'open-handoff://artifact/a2', title: 'Board', type: 'whiteboard', root: '/elsewhere/board', view_url: 'http://x/a/a2', updatedAt: '2026-02-01T00:00:00Z', owner: null },
+      { id: 'a3', url: 'open-handoff://artifact/a3', title: 'Doc', type: 'doc', root: '/repo/one-more/doc', view_url: 'http://x/a/a3', updatedAt: '2026-03-01T00:00:00Z', owner: null },
+      { id: 'a4', url: 'open-handoff://artifact/a4', title: 'Old', type: 'doc', root: '/repo/one/old', view_url: 'http://x/a/a4', updatedAt: '2026-04-01T00:00:00Z', owner: null, trashedAt: '2026-04-02T00:00:00Z' },
     ];
     const { fake, o } = await setUp(
       { workspaces: [ws('w1', '/repo/one')], agents: { w1: [agent('codex', 'thread-1', 't1', 'working')] }, context: { workspaceId: 'w1', branch: 'main', displayName: 'w1', terminals: [] } },
@@ -390,7 +390,7 @@ describe('pages and the panel', () => {
 
   it('oa.list for a workspace on another computer: remote, and no artifacts from this daemon', async () => {
     const asked = [];
-    const artifacts = [{ id: 'a1', url: 'open-artifacts://artifact/a1', title: 'Deck', type: 'slides', root: '/srv/work/repo/deck', view_url: 'http://x/a/a1', updatedAt: '2026-01-01T00:00:00Z', owner: null }];
+    const artifacts = [{ id: 'a1', url: 'open-handoff://artifact/a1', title: 'Deck', type: 'slides', root: '/srv/work/repo/deck', view_url: 'http://x/a/a1', updatedAt: '2026-01-01T00:00:00Z', owner: null }];
     const { fake, o } = await setUp(
       {
         workspaces: [ws('w1', '/repo/one'), ws('srv', '/srv/work/repo', { hostId: 'runtime:srv' }), ws('box', '/srv/repo', { hostId: 'ssh:x' }), ws('wsl', '\\\\wsl.localhost\\Ubuntu\\repo', { hostId: 'local' })],
@@ -425,7 +425,7 @@ describe('pages and the panel', () => {
   // readContext gives the server's own id; the panel matched it by name and branch to a local one, or to none.
   it('oa.list: a focused workspace Orca does not list is on a paired server, even with a local twin of its name', async () => {
     const asked = [];
-    const artifacts = [{ id: 'a1', url: 'open-artifacts://artifact/a1', title: 'Mac deck', type: 'slides', root: '/Users/me/main/deck', view_url: 'http://x/a/a1', updatedAt: '2026-01-01T00:00:00Z', owner: null }];
+    const artifacts = [{ id: 'a1', url: 'open-handoff://artifact/a1', title: 'Mac deck', type: 'slides', root: '/Users/me/main/deck', view_url: 'http://x/a/a1', updatedAt: '2026-01-01T00:00:00Z', owner: null }];
     const { o } = await setUp(
       {
         workspaces: [ws('identity:wt2:local:1', '/Users/me/main', { name: 'main' }), ws('folder:2', '/Users/me/notes', { name: 'notes', hostId: null, branch: null })],
@@ -451,7 +451,7 @@ describe('pages and the panel', () => {
   });
 
   it('oa.list: a workspace made since the last read is read again and listed here; a list cut short decides nothing', async () => {
-    const artifacts = [{ id: 'a1', url: 'open-artifacts://artifact/a1', title: 'New deck', type: 'slides', root: '/repo/new/deck', view_url: 'http://x/a/a1', updatedAt: '2026-01-01T00:00:00Z', owner: null }];
+    const artifacts = [{ id: 'a1', url: 'open-handoff://artifact/a1', title: 'New deck', type: 'slides', root: '/repo/new/deck', view_url: 'http://x/a/a1', updatedAt: '2026-01-01T00:00:00Z', owner: null }];
     const { o } = await setUp({ workspaces: [ws('w1', '/repo/one')], context: { workspaceId: 'w1', branch: 'main', displayName: 'w1', terminals: [] } }, { api: async (_state, name) => (name === 'artifacts' ? { artifacts } : null) });
     assert.equal((await o.request('oa.list', {})).workspace.id, 'w1');
     o.state.workspaces = [...o.state.workspaces, ws('w2', '/repo/new')];

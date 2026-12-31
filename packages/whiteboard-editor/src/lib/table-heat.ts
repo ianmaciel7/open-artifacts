@@ -6,7 +6,7 @@
 
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { fillColorLabel } from './color-names.ts';
-import { defaultTableHeatColor, tableHeatLevels, tableCellValue, tableColumnIds, plainTextOfMarkup, type TableHeatLevel, type TableCellMap, tableHeatPaint, tableLineHasHeat, tableRowIds, type ColorScheme, type FillColor, type TableAxis, type TableElement, type TableHeat } from '@openartifactsai/whiteboard-core';
+import { defaultTableHeatColor, tableHeatLevels, tableCellValue, tableColumnIds, plainTextOfMarkup, type TableHeatLevel, type TableCellMap, tableHeatPaint, tableLineHasHeat, tableRowIds, type ColorScheme, type FillColor, type TableAxis, type TableElement, type TableHeat } from '@openhandoff/whiteboard-core';
 
 /** What is said after a cell color or heat map change. */
 export const TABLE_TINT_MESSAGES = {

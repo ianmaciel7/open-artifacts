@@ -24,7 +24,7 @@ import {
   type SendTestResult,
   type SendUploadResponse,
   type ToolCallResult,
-} from '@openartifactsai/protocol';
+} from '@openhandoff/protocol';
 import { startFakeSendServices, type FakeSendServices } from '../../../e2e/lib/fake-send-services.mjs';
 import { api, readDaemon } from '../src/client.ts';
 import { startDaemon, type Daemon } from '../src/daemon.ts';
@@ -40,7 +40,7 @@ let typeServer: Server;
 let services: FakeSendServices;
 /** The type's `export` calls. */
 const exported: Record<string, unknown>[] = [];
-const workspace = tempDir('open-artifacts-send-ws-');
+const workspace = tempDir('open-handoff-send-ws-');
 const caller = { harness: 'dsh', session: 'send-1', workspace };
 /** Every answer of the daemon and every event it told the pages, as text. */
 const heard: string[] = [];
@@ -51,10 +51,10 @@ before(async () => {
   services = await startFakeSendServices();
   Object.assign(process.env, services.env);
   typeServer = await startLetterType(exported);
-  daemon = await startDaemon({ port: 0, quiet: true, shellDir: tempDir('open-artifacts-shell-'), homeDir: tempDir('open-artifacts-no-home-') });
+  daemon = await startDaemon({ port: 0, quiet: true, shellDir: tempDir('open-handoff-shell-'), homeDir: tempDir('open-handoff-no-home-') });
   state = (await readDaemon())!;
   letter = make('letter');
-  const events = await fetch(`${state.url}/api/open-artifacts.events`, { headers: { authorization: `Bearer ${state.token}` }, signal: stop.signal });
+  const events = await fetch(`${state.url}/api/open-handoff.events`, { headers: { authorization: `Bearer ${state.token}` }, signal: stop.signal });
   void (async () => {
     try {
       const decoder = new TextDecoder();
@@ -85,8 +85,8 @@ const allow = async (value: 'protected' | 'sharing' | 'full'): Promise<void> => 
 
 /** Who calls: the person's command line, an agent's, the home page, a page of another site, a stranger's process. */
 const WHO = {
-  person: (): Record<string, string> => ({ 'content-type': 'application/json', authorization: `Bearer ${state.token}`, 'x-open-artifacts-client': 'cli' }),
-  agent: (): Record<string, string> => ({ ...WHO.person(), 'x-open-artifacts-agent': 'codex%20session%20s1' }),
+  person: (): Record<string, string> => ({ 'content-type': 'application/json', authorization: `Bearer ${state.token}`, 'x-open-handoff-client': 'cli' }),
+  agent: (): Record<string, string> => ({ ...WHO.person(), 'x-open-handoff-agent': 'codex%20session%20s1' }),
   page: (): Record<string, string> => ({ 'content-type': 'application/json', origin: new URL(state.url).origin, 'sec-fetch-site': 'same-origin' }),
   otherSite: (): Record<string, string> => ({ 'content-type': 'application/json', origin: 'https://elsewhere.invalid', 'sec-fetch-site': 'cross-site' }),
   nobody: (): Record<string, string> => ({ 'content-type': 'application/json' }),
@@ -101,7 +101,7 @@ interface Answer<T> {
 async function call<T = any>(name: string, given?: unknown, who: keyof typeof WHO = 'person', more: Record<string, string> = {}): Promise<Answer<T>> {
   const [route, query] = name.split('?');
   const headers: Record<string, string> = { ...WHO[who](), ...more };
-  const response = await fetch(`${state.url}/api/open-artifacts.${route}${query ? `?${query}` : ''}`, {
+  const response = await fetch(`${state.url}/api/open-handoff.${route}${query ? `?${query}` : ''}`, {
     redirect: 'manual',
     ...(given === undefined ? { headers } : { method: 'POST', headers, body: given instanceof Uint8Array ? new Uint8Array(given) : JSON.stringify(given) }),
   });
@@ -122,7 +122,7 @@ async function tool(args: Record<string, unknown>): Promise<ToolCallResult> {
   heard.push(JSON.stringify(answer));
   return answer;
 }
-const urlOf = (id: string): string => `open-artifacts://artifact/${id}`;
+const urlOf = (id: string): string => `open-handoff://artifact/${id}`;
 const askSend = (args: Record<string, unknown>, id = letter): Promise<ToolCallResult> => tool({ action: 'call', url: urlOf(id), name: 'send', args });
 
 const wechat = (over: Record<string, unknown> = {}) => ({
@@ -155,7 +155,7 @@ test('reading a record discovers compatible targets without exporting, running a
     assert.equal((await tool({ action: 'read', url })).error?.code, 'not_found');
   }
   assert.equal((await tool({ action: 'call', url: page, name: 'send', args: {} })).error?.code, 'not_found');
-  const dump = join(tempDir('open-artifacts-send-read-'), 'program.json');
+  const dump = join(tempDir('open-handoff-send-read-'), 'program.json');
   const before = [exported.length, services.wechat.requests.length];
   // A fresh daemon has no description of this program. Asking it would write the dump.
   const config = { mp: wechat().target, gdocs: google().target, pdf: { ...program({ dump }).target, format: 'pdf' } };
@@ -253,7 +253,7 @@ test('a send is allowed an agent as sharing is; reading what there is always', a
     assert.equal((await call(S.sendList, undefined, 'agent')).status, 200);
     assert.equal((await call(`${S.sendFacts}?artifact=${letter}`, undefined, 'agent')).status, 200);
     assert.equal((await call(S.sendUpload, PNG, 'agent', { 'content-type': 'image/png' })).status, status);
-    const folder = tempDir('open-artifacts-send-out-');
+    const folder = tempDir('open-handoff-send-out-');
     await call(S.sendSet, program({ folder }));
     const started = await call(S.sendStart, { artifact: letter, to: 'blog' }, 'agent');
     assert.equal(started.status, status, agentAccess);
@@ -267,8 +267,8 @@ test('a send is allowed an agent as sharing is; reading what there is always', a
 });
 
 test('the person lets agents send to one target, which is then theirs at every access level; the others are not', async () => {
-  await call(S.sendSet, program({ folder: tempDir('open-artifacts-send-out-') }));
-  await call(S.sendSet, program({ folder: tempDir('open-artifacts-send-out-') }, 'other'));
+  await call(S.sendSet, program({ folder: tempDir('open-handoff-send-out-') }));
+  await call(S.sendSet, program({ folder: tempDir('open-handoff-send-out-') }, 'other'));
   const agentOf = async (name: string): Promise<unknown> => (await call<SendListResponse>(S.sendList)).body.targets.find((target) => target.name === name)!.agent;
   assert.equal(await agentOf('blog'), 'refused');
   const allowed = await call<SendListResponse>(S.sendAgent, { name: 'blog', allowed: true }, 'page');
@@ -307,7 +307,7 @@ test('the person lets agents send to one target, which is then theirs at every a
 
 test('a draft in the person’s account is an agent’s to make and to cancel at every access level', async () => {
   await call(S.sendSet, wechat());
-  const cover = join(tempDir('open-artifacts-cover-'), 'cover.png');
+  const cover = join(tempDir('open-handoff-cover-'), 'cover.png');
   writeFileSync(cover, PNG);
   for (const agentAccess of ['protected', 'sharing', 'full'] as const) {
     await allow(agentAccess);
@@ -339,7 +339,7 @@ test("another site's page, and a process without the token, get none of it", asy
 test('signing in: the callback works once, for its own state, as a page that repeats nothing', async () => {
   const listed = await call<SendListResponse>(S.sendSet, google(), 'page');
   const view = listed.body.targets.find((target) => target.name === 'gdocs')!;
-  assert.deepEqual([view.ready, view.signIn!.state, view.signIn!.callback], [false, 'out', `http://127.0.0.1:${new URL(state.url).port}/api/open-artifacts.${S.sendCallback}`]);
+  assert.deepEqual([view.ready, view.signIn!.state, view.signIn!.callback], [false, 'out', `http://127.0.0.1:${new URL(state.url).port}/api/open-handoff.${S.sendCallback}`]);
   const { body: signIn } = await call<{ url: string }>(S.sendSignIn, { name: 'gdocs' }, 'page');
   assert.ok(signIn.url.startsWith(`${services.google.origin}/`));
   heard.pop();
@@ -405,10 +405,10 @@ test('what is asked wrong is said as the send says it, with a status', async () 
 });
 
 test('a picture by its path is taken from the command line, never from a page', async () => {
-  const folder = tempDir('open-artifacts-send-out-');
+  const folder = tempDir('open-handoff-send-out-');
   const dump = join(folder, 'given.json');
   await call(S.sendSet, program({ folder, dump }));
-  const cover = join(tempDir('open-artifacts-cover-'), 'cover.png');
+  const cover = join(tempDir('open-handoff-cover-'), 'cover.png');
   writeFileSync(cover, PNG);
   assert.equal((await send({ to: 'blog', fields: { cover } })).state, 'done');
   const { request, files: there } = JSON.parse(readFileSync(dump, 'utf8'));
@@ -418,7 +418,7 @@ test('a picture by its path is taken from the command line, never from a page', 
 });
 
 test('the agent’s action: where it can go; refused until the person allows it; then sent, or a task', async () => {
-  const folder = tempDir('open-artifacts-send-out-');
+  const folder = tempDir('open-handoff-send-out-');
   // Only places an agent needs leave for: a WeChat account, which an earlier test set up, takes its drafts without.
   await call(S.sendRemove, { name: 'mp' });
   await call(S.sendSet, program({ folder, digest: 'x' }));
@@ -539,7 +539,7 @@ test('a blog or website: set up, tested and checked by the person; an agent is t
   assert.deepEqual(micropub.postAt(`${micropub.origin}/posts/a-letter`)!.properties.category, ['one', 'two']);
 
   // One that does not say whether it keeps drafts.
-  micropub.state.config = { 'open-artifacts': undefined };
+  micropub.state.config = { 'open-handoff': undefined };
   await call(S.sendTest, { name: 'site' });
   assert.match(String((await askSend({})).note), /drafts "unknown": the site does not say that it keeps drafts, so it may publish the post at once\. Say so before the first send there\./);
   const again = await askSend({ to: 'site', mode: 'new' });
@@ -549,7 +549,7 @@ test('a blog or website: set up, tested and checked by the person; an agent is t
 });
 
 test('what was sent is kept while the artifact is in the trash, and goes with a target that is removed', async () => {
-  await call(S.sendSet, program({ folder: tempDir('open-artifacts-send-out-') }));
+  await call(S.sendSet, program({ folder: tempDir('open-handoff-send-out-') }));
   const id = make('letter');
   const started = await call<SendRun>(S.sendStart, { artifact: id, to: 'blog' });
   assert.equal((await ended(started.body.id)).state, 'done');

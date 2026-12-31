@@ -1,9 +1,9 @@
 /** The link box's fields: the text, and the address, where `#` or `/` lists the open tab's headings and the doc's tabs. */
-import { announce } from '@openartifactsai/editor-kit';
-import { Button, TextInput, isComposingKey } from '@openartifactsai/ui';
-import { cn } from '@openartifactsai/ui';
+import { announce } from '@openhandoff/editor-kit';
+import { Button, TextInput, isComposingKey } from '@openhandoff/ui';
+import { cn } from '@openhandoff/ui';
 import type { EditorView } from 'prosemirror-view';
-import { uiText } from '@openartifactsai/ui/language';
+import { uiText } from '@openhandoff/ui/language';
 import { type ClipboardEvent, type KeyboardEvent, type ReactNode, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { orderedTabs, useDocs } from '../app/store.ts';
 import { useEditor } from '../editor/format.ts';

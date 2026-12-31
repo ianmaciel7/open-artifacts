@@ -6,7 +6,7 @@
 
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it } from 'node:test';
-import { LINK_API_PREFIX, LINK_FOLDER_ROUTES, type LinkFolderPut, type LinkFolderPutResult, type LinkHello } from '@openartifactsai/protocol';
+import { LINK_API_PREFIX, LINK_FOLDER_ROUTES, type LinkFolderPut, type LinkFolderPutResult, type LinkHello } from '@openhandoff/protocol';
 import { appRouter, type AppCtx } from '../src/core/app/index.ts';
 import type { Router } from '../src/core/http.ts';
 import { linkApiRoutes } from '../src/core/link/routes.ts';
@@ -52,7 +52,7 @@ describe('link.folders, link.folders.stop and link.folder.share', () => {
     assert.equal(response.status, status, await response.clone().text());
     return (await response.json()) as LinkFolderPutResult;
   };
-  const site = async (route: string, cookie: string, body?: unknown): Promise<Response> => app.fetch(`/api/open-artifacts.${route}`, { cookie, ...(body === undefined ? {} : { body }) });
+  const site = async (route: string, cookie: string, body?: unknown): Promise<Response> => app.fetch(`/api/open-handoff.${route}`, { cookie, ...(body === undefined ? {} : { body }) });
   const issue = async (user: UserRecord, scopes: string[]): Promise<string> => (await app.catalog.issueAgentToken({ userId: user.id, label: 'Ada laptop', scopes, accessTtlMs: 3600_000 })).accessToken;
 
   /** The computer's folder: Notes (one, home), with Drafts (two) and Old (three) in it. */

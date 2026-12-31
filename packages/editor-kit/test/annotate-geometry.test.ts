@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { AnnotationMark } from '@openartifactsai/runtime';
+import type { AnnotationMark } from '@openhandoff/runtime';
 import {
   arrowShape,
   bendLine,

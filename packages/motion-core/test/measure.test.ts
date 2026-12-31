@@ -18,7 +18,7 @@ import {
   verticalShift,
   writeLabel,
   writeReport,
-} from '@openartifactsai/motion-core/measure';
+} from '@openhandoff/motion-core/measure';
 
 function gray(w: number, h: number, at: (x: number, y: number) => number): Gray {
   const px = new Uint8Array(w * h);

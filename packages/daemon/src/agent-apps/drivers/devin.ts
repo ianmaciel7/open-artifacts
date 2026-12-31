@@ -2,7 +2,7 @@
  * Devin: `devin plugins install --local <folder>` installs a local plugin folder on this computer only (it is read from
  * there, so a new version of the folder is the update). An install assembles the managed folder
  * `<home>/agent-plugins/devin` and runs `devin plugins install --local -y <folder>` (`-y`: the trust prompt is the
- * person's click); an update replaces the folder; an uninstall runs `devin plugins remove open-artifacts --local -y`.
+ * person's click); an update replaces the folder; an uninstall runs `devin plugins remove open-handoff --local -y`.
  *
  * Devin's `plugins` commands work only for a signed-in person: signed out, each exits 1 with "You must be logged in to
  * manage plugins. Run `devin auth login` first." (measured, Devin CLI 3000.16.11), which is `sign_in_first`. Where Devin
@@ -71,9 +71,6 @@ export const devin: AgentDriver = {
     async uninstall(io) {
       const gone = /not installed|no (?:such |installed )?plugin|not found/i;
       await io.run('step-plugin-uninstall', ['plugins', 'remove', PLUGIN_NAME, '--local', '-y'], { tolerate: true, check: checked('step-plugin-uninstall', gone) });
-    },
-    async removeLegacy() {
-      // The old name was never read from Devin's files: nothing is known to remove.
     },
   },
   next: { install: ['devin-new-session'], uninstall: ['devin-new-session'] },

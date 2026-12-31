@@ -10,9 +10,9 @@
  */
 
 import { uiFormat } from '../i18n/locale.ts';
-import { isLockedObject, pageOf } from '@openartifactsai/design-core';
-import { askFullscreen, fullscreenElement, isApplePlatform, isTextField, keepAwake, leaveFullscreen, onFullscreenChange } from '@openartifactsai/editor-kit';
-import { isComposingKey } from '@openartifactsai/ui/keys';
+import { isLockedObject, pageOf } from '@openhandoff/design-core';
+import { askFullscreen, fullscreenElement, isApplePlatform, isTextField, keepAwake, leaveFullscreen, onFullscreenChange } from '@openhandoff/editor-kit';
+import { isComposingKey } from '@openhandoff/ui/keys';
 import { playsInPrototype } from '../lib/board-actions.ts';
 import { steppableArtboards, stepEndMessage } from '../lib/artboard-steps.ts';
 import { afterFullscreenLoss, EDITOR_HIDDEN, presentingTurn, screenTurn, scrollsFurther, scrollsSideways, settleTime, turnOrder, turnTarget, type Turn } from '../lib/full-screen.ts';

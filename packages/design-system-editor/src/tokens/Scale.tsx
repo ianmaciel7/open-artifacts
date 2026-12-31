@@ -4,8 +4,8 @@
  */
 
 import { uiFormat, uiText } from '../i18n/locale.ts';
-import { clearThemeOverride, setFamilyNote, setThemedValue, updateEntry, type PlainToken } from '@openartifactsai/design-system-core';
-import { CommitInput, Popover, ScrubNumberField, ShadowEditor, evaluateNumberInput, looksLikeArithmetic, type ColorSwatch } from '@openartifactsai/ui';
+import { clearThemeOverride, setFamilyNote, setThemedValue, updateEntry, type PlainToken } from '@openhandoff/design-system-core';
+import { CommitInput, Popover, ScrubNumberField, ShadowEditor, evaluateNumberInput, looksLikeArithmetic, type ColorSwatch } from '@openhandoff/ui';
 import { MoveHorizontal } from 'lucide-react';
 import { useMemo, useState, type ReactNode } from 'react';
 import { finishEdit } from '../sync/files.ts';

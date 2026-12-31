@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { parseNoteLines, type NoteSpan } from '@openartifactsai/slides-core';
+import { parseNoteLines, type NoteSpan } from '@openhandoff/slides-core';
 import {
   caretStartsItem,
   endOfNotes,

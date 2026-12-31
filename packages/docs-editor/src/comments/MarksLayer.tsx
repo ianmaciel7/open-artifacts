@@ -7,10 +7,10 @@
  * it); with the Comment tool the page keeps them (select, type, comment as always), except a press on a mark of the
  * comment being written, which picks it up.
  */
-import { annotateWord, drawMarks } from '@openartifactsai/editor-kit';
-import { AnnotateLayer, AnnotateToolbar, MarksCanvas } from '@openartifactsai/editor-kit/react';
-import type { AnnotationMark } from '@openartifactsai/runtime';
-import { uiText } from '@openartifactsai/ui/language';
+import { annotateWord, drawMarks } from '@openhandoff/editor-kit';
+import { AnnotateLayer, AnnotateToolbar, MarksCanvas } from '@openhandoff/editor-kit/react';
+import type { AnnotationMark } from '@openhandoff/runtime';
+import { uiText } from '@openhandoff/ui/language';
 import { type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { setMarksLayer } from './doc-annotate.ts';
 import { annotate } from './marks.ts';

@@ -4,14 +4,14 @@
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { StatisticsReason, StatisticsView } from '@openartifactsai/protocol';
+import type { StatisticsReason, StatisticsView } from '@openhandoff/protocol';
 import type { PageApi } from '../src/api.ts';
 import { en, ptBR, zh, type Translate } from '../src/i18n.ts';
 import { installCounts, installsText, installsTitle, statisticsDocs, statisticsOf } from '../src/statistics-view.ts';
 import { createPageStore, type PageHost } from '../src/store.ts';
 
 const words = (table: Record<string, string>): Translate => ((key: string, params: Record<string, string> = {}) => (table[key] ?? key).replace(/\{(\w+)\}/g, (_, name: string) => params[name] ?? '')) as Translate;
-const view = (reason: StatisticsReason, more: Partial<StatisticsView> = {}): StatisticsView => ({ on: reason === 'on', reason, setting: null, installs: reason === 'on' || reason === 'notice', notice: null, startsAt: null, endpoint: 'https://open-artifacts.ai', pending: [], sent: [], ...more });
+const view = (reason: StatisticsReason, more: Partial<StatisticsView> = {}): StatisticsView => ({ on: reason === 'on', reason, setting: null, installs: reason === 'on' || reason === 'notice', notice: null, startsAt: null, endpoint: 'https://artifacts.example.com', pending: [], sent: [], ...more });
 
 describe('how often a template was installed', () => {
   it('says it in every language, one apart from many, and nothing for none', () => {

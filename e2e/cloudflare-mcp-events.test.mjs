@@ -29,8 +29,8 @@ const SAMPLE = path.join(repoRoot, 'test-artifacts', 'whiteboard', 'elements');
 const TITLE = 'Whiteboard element test';
 const OWNER_KEY = `owner-${randomBytes(12).toString('hex')}`;
 const SIGNING_KEY = randomBytes(32).toString('hex');
-const IMPORT = '/api/open-artifacts.artifacts.import';
-const ASK = '/api/open-artifacts.artifacts.ask';
+const IMPORT = '/api/open-handoff.artifacts.import';
+const ASK = '/api/open-handoff.artifacts.ask';
 const SECRET = `whsec_${randomBytes(32).toString('base64')}`;
 
 describe('cloudflare: feedback as MCP events, the stream served by the site hub', { skip: wranglerMissing() }, () => {
@@ -52,7 +52,7 @@ describe('cloudflare: feedback as MCP events, the stream served by the site hub'
         OA_MCP_EVENTS: 'poll,push,webhook',
         OA_OAUTH_CLIENTS: JSON.stringify([CLIENT]),
       },
-      ready: async origin => (await fetch(`${origin}/__open-artifacts/health`)).status === 200,
+      ready: async origin => (await fetch(`${origin}/__open-handoff/health`)).status === 200,
     });
   });
 
@@ -70,7 +70,7 @@ describe('cloudflare: feedback as MCP events, the stream served by the site hub'
     const uploaded = await asOwner(IMPORT, { method: 'POST', headers: { 'content-type': 'application/zip' }, body: await zipFolder(SAMPLE) });
     assert.equal(uploaded.status, 201, await uploaded.clone().text());
     const { id } = await uploaded.json();
-    const url = `open-artifacts://artifact/${id}`;
+    const url = `open-handoff://artifact/${id}`;
 
     const a = mcpClient(app, await connect(app, session));
     const b = mcpClient(app, await connect(app, session));
@@ -124,7 +124,7 @@ describe('cloudflare: feedback as MCP events, the stream served by the site hub'
     const uploaded = await asOwner(IMPORT, { method: 'POST', headers: { 'content-type': 'application/zip' }, body: await zipFolder(SAMPLE) });
     assert.equal(uploaded.status, 201, await uploaded.clone().text());
     const { id } = await uploaded.json();
-    const url = `open-artifacts://artifact/${id}`;
+    const url = `open-handoff://artifact/${id}`;
     ctx.receiver = await webhookReceiver();
     const { receiver } = ctx;
     const c = mcpClient(app, await connect(app, session));

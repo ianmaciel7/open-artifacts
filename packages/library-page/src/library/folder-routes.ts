@@ -6,7 +6,7 @@
  * server side uses it too.
  */
 
-/** Each route (`/api/open-artifacts.<name>`), and its method. */
+/** Each route (`/api/open-handoff.<name>`), and its method. */
 export const FOLDER_ROUTES = Object.freeze({
   'folders.suggestions': 'GET',
   'folders.suggestions.dismiss': 'POST',

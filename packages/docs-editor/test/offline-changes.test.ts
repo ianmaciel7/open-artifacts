@@ -1,7 +1,7 @@
 /** What the list of others' changes says after a while without the server. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { type DocState, blockText, parseMarkdown, walk } from '@openartifactsai/docs-core';
+import { type DocState, blockText, parseMarkdown, walk } from '@openhandoff/docs-core';
 import { changesList, changesTitle } from '../src/offline/caught-up.ts';
 import { anyChange, changesSince } from '../src/offline/changes.ts';
 import { diffPage } from '../src/sync/diff.ts';

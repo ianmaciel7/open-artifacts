@@ -5,7 +5,7 @@
  * that thread's words with its name shown. Places are found again whenever peers move or the tab's text changes under them;
  * the page's own edits just map them along.
  */
-import { AGENT_COLOR, inkOnPeerColor } from '@openartifactsai/editor-kit';
+import { AGENT_COLOR, inkOnPeerColor } from '@openhandoff/editor-kit';
 import type { Node as PMNode } from 'prosemirror-model';
 import { type EditorState, Plugin, PluginKey } from 'prosemirror-state';
 import { Decoration, DecorationSet, type EditorView } from 'prosemirror-view';
@@ -16,7 +16,7 @@ import { commentsKey, rangesOf } from '../comments/plugin.ts';
 import { docComments, useCommentUi } from '../comments/store.ts';
 import { agentCaretOf, blockRange, type DocsPresence, rangeOf, workingThread } from './places.ts';
 import { usePresence } from './presence.ts';
-import { uiText } from '@openartifactsai/ui/language';
+import { uiText } from '@openhandoff/ui/language';
 
 /** How long a caret's name shows after it moved, ms. */
 export const LABEL_SHOWN_MS = 4000;

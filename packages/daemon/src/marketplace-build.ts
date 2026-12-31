@@ -1,5 +1,5 @@
 /**
- * `open-artifacts marketplace build [dir] [--check]`: writes a marketplace's lock (`marketplace.lock.json`, beside its
+ * `open-handoff marketplace build [dir] [--check]`: writes a marketplace's lock (`marketplace.lock.json`, beside its
  * `marketplace.json`) from its entries, in the command line's own process (no daemon).
  *
  * Each folder entry must pass `types check --for-share` first (an error refuses the whole build); its files are listed
@@ -11,7 +11,7 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { MARKETPLACE_ALT_DIR, MARKETPLACE_FILE, MARKETPLACE_LOCK_FILE, OpenArtifactsError, type MarketplaceLock, type MarketplaceLockEntry, type MarketplaceLockFile, type OpenArtifactsSettings } from '@openartifactsai/protocol';
+import { MARKETPLACE_ALT_DIR, MARKETPLACE_FILE, MARKETPLACE_LOCK_FILE, OpenHandoffError, type MarketplaceLock, type MarketplaceLockEntry, type MarketplaceLockFile, type OpenHandoffSettings } from '@openhandoff/protocol';
 import { writeFileAtomic } from './paths.ts';
 import { declaredCapabilities, entryWhere, githubCommit, githubPlace, loadPackageEntry, lockEntryOf, parseIndex, refText } from './marketplaces.ts';
 import { checkType, packageFolderEntries } from './type-authoring.ts';
@@ -34,22 +34,22 @@ export interface MarketplaceBuildResult {
 
 const hex = (bytes: Uint8Array): string => createHash('sha256').update(bytes).digest('hex');
 
-/** The index of the marketplace in `dir`: `marketplace.json`, else `.open-artifacts/marketplace.json`. */
+/** The index of the marketplace in `dir`: `marketplace.json`, else `.open-handoff/marketplace.json`. */
 function indexFileOf(dir: string): string {
   for (const file of [join(dir, MARKETPLACE_FILE), join(dir, MARKETPLACE_ALT_DIR, MARKETPLACE_FILE)]) if (existsSync(file)) return file;
-  throw new OpenArtifactsError('not_found', `${dir} has no ${MARKETPLACE_FILE} (nor ${MARKETPLACE_ALT_DIR}/${MARKETPLACE_FILE}).`, {
+  throw new OpenHandoffError('not_found', `${dir} has no ${MARKETPLACE_FILE} (nor ${MARKETPLACE_ALT_DIR}/${MARKETPLACE_FILE}).`, {
     fix: 'Write marketplace.json: { "schema": 1, "name": "<name>", "entries": [{ "source": "./types/<slug>" }] }.',
   });
 }
 
 /** The lock of one folder entry of the marketplace: checked for sharing, its files hashed. */
-function folderEntry(root: string, ref: MarketplaceLockEntry['ref'], folder: string, o: { settings: OpenArtifactsSettings; registry: TypeRegistry }): MarketplaceLockEntry {
+function folderEntry(root: string, ref: MarketplaceLockEntry['ref'], folder: string, o: { settings: OpenHandoffSettings; registry: TypeRegistry }): MarketplaceLockEntry {
   const dir = resolve(root, ...folder.split('/'));
-  if (!existsSync(dir) || !statSync(dir).isDirectory()) throw new OpenArtifactsError('not_found', `${refText(ref)}: ${dir} is not a folder.`);
+  if (!existsSync(dir) || !statSync(dir).isDirectory()) throw new OpenHandoffError('not_found', `${refText(ref)}: ${dir} is not a folder.`);
   const check = checkType(dir, { settings: o.settings, registry: o.registry, workspace: null, forShare: true });
   if (!check.ok) {
-    throw new OpenArtifactsError('invalid_argument', `${refText(ref)} is not ready to share:\n${check.errors.map((e) => `    - ${e.message}`).join('\n')}`, {
-      fix: `Fix what open-artifacts types check ${dir} --for-share lists, then build again.`,
+    throw new OpenHandoffError('invalid_argument', `${refText(ref)} is not ready to share:\n${check.errors.map((e) => `    - ${e.message}`).join('\n')}`, {
+      fix: `Fix what open-handoff types check ${dir} --for-share lists, then build again.`,
     });
   }
   const files: MarketplaceLockFile[] = packageFolderEntries(dir)
@@ -75,23 +75,23 @@ async function outsideEntry(ref: MarketplaceLockEntry['ref']): Promise<Marketpla
   const place = githubPlace(where.repo, await githubCommit(where.repo, where.ref), where.path);
   const listed = (await place.list('')) ?? [];
   const link = listed.find((f) => f.kind !== 'file');
-  if (link) throw new OpenArtifactsError('invalid_argument', `${place.where(link.path)} is a link or not a plain file: a type to share has plain files only.`);
+  if (link) throw new OpenHandoffError('invalid_argument', `${place.where(link.path)} is a link or not a plain file: a type to share has plain files only.`);
   const files: Array<{ path: string; sha256: string }> = [];
   let manifest: Buffer | null = null;
   let html: Buffer | null = null;
   for (const f of listed) {
     const bytes = await place.read(f.path, f.size + 1);
-    if (bytes === null) throw new OpenArtifactsError('not_found', `${place.where(f.path)} is not there.`);
+    if (bytes === null) throw new OpenHandoffError('not_found', `${place.where(f.path)} is not there.`);
     files.push({ path: f.path, sha256: hex(bytes) });
     if (f.path === 'artifact-type.json') manifest = bytes;
     if (f.path === 'index.html') html = bytes;
   }
-  if (!manifest) throw new OpenArtifactsError('not_found', `${place.where('artifact-type.json')} is not there.`);
+  if (!manifest) throw new OpenHandoffError('not_found', `${place.where('artifact-type.json')} is not there.`);
   return lockEntryOf(ref, JSON.parse(manifest.toString('utf8')) as unknown, { capabilities: declaredCapabilities(html), paths: files.map((f) => f.path), digest: listingDigest(files) });
 }
 
 /** The lock of the marketplace in `dir`, built now (see the module comment). Errors of every entry are said together. */
-export async function buildMarketplaceLock(dir: string, o: { settings: OpenArtifactsSettings; registry: TypeRegistry }): Promise<{ file: string; lock: MarketplaceLock; text: string; notes: string[] }> {
+export async function buildMarketplaceLock(dir: string, o: { settings: OpenHandoffSettings; registry: TypeRegistry }): Promise<{ file: string; lock: MarketplaceLock; text: string; notes: string[] }> {
   const root = resolve(dir);
   const indexFile = indexFileOf(root);
   const { index, notes } = parseIndex(readFileSync(indexFile), indexFile);
@@ -111,13 +111,13 @@ export async function buildMarketplaceLock(dir: string, o: { settings: OpenArtif
     if (before) problems.push(`  ${refText(e.ref)}: its slug ${e.slug} is ${before}'s too: one slug, one entry.`);
     slugs.set(e.slug, refText(e.ref));
   }
-  if (problems.length) throw new OpenArtifactsError('invalid_argument', `The lock of ${index.name} was not built:\n${problems.join('\n')}`);
+  if (problems.length) throw new OpenHandoffError('invalid_argument', `The lock of ${index.name} was not built:\n${problems.join('\n')}`);
   const lock: MarketplaceLock = { schema: 1, name: index.name, entries };
   return { file: join(indexFile, '..', MARKETPLACE_LOCK_FILE), lock, text: `${JSON.stringify(lock, null, 2)}\n`, notes };
 }
 
 /** `marketplace build [dir] [--check]`: writes the lock, or (`check`) compares it with the one there and writes nothing. */
-export async function marketplaceBuild(dir: string, o: { settings: OpenArtifactsSettings; registry: TypeRegistry; check?: boolean }): Promise<MarketplaceBuildResult> {
+export async function marketplaceBuild(dir: string, o: { settings: OpenHandoffSettings; registry: TypeRegistry; check?: boolean }): Promise<MarketplaceBuildResult> {
   const built = await buildMarketplaceLock(dir, o);
   const before = existsSync(built.file) ? readFileSync(built.file, 'utf8') : null;
   const changed = before !== built.text;

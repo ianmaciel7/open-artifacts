@@ -3,7 +3,7 @@
  *
  * Three drivers do the sharing; each wraps what was there before and adds nothing to it:
  *
- * - `local` (this computer's network): the type server's `/__open-artifacts/share`, kept in the artifact's
+ * - `local` (this computer's network): the type server's `/__open-handoff/share`, kept in the artifact's
  *   `.sharing.json` (what `artifact.share` does);
  * - `snapshot` (a share service): `web-share.ts`, the record's `share`;
  * - `live` (a site connected through Link): `link.ts`, the record's `remote`.
@@ -24,7 +24,7 @@
 
 import {
   LOCAL_SITE,
-  OpenArtifactsError,
+  OpenHandoffError,
   SHARE_ROLES_WIDEST_FIRST,
   WEB_SHARE_DISABLED,
   accessStanding,
@@ -54,7 +54,7 @@ import {
   type SyncMode,
   type WebShareEnded,
   type WebShareStatusView,
-} from '@openartifactsai/protocol';
+} from '@openhandoff/protocol';
 import { DATA_TYPE, type DataPublishStatus } from './data-refresh.ts';
 import type { LinkHub } from './link.ts';
 import { syncText, syncUnsettled } from './replica-text.ts';
@@ -146,41 +146,41 @@ const ACCESS: readonly GeneralAccess[] = ['restricted', 'link', 'public'];
  * refusals are passed on as it said them.
  */
 function liveChangeOf(sharing: Record<string, unknown>): Omit<ShareRequest, 'id'> {
-  if (sharing.lan !== undefined) throw new OpenArtifactsError('invalid_argument', 'sharing.lan: an artifact on a site is not shared on this network from there.');
+  if (sharing.lan !== undefined) throw new OpenHandoffError('invalid_argument', 'sharing.lan: an artifact on a site is not shared on this network from there.');
   const roleMap = (value: unknown, field: string, nullable: boolean): Record<string, unknown> => {
-    if (!isRecord(value)) throw new OpenArtifactsError('invalid_argument', `sharing.${field}: an object.`);
+    if (!isRecord(value)) throw new OpenHandoffError('invalid_argument', `sharing.${field}: an object.`);
     for (const [key, role] of Object.entries(value)) {
       const ok = nullable ? role === null || SHARE_ROLES_WIDEST_FIRST.includes(role as ShareRole) : typeof role === 'boolean';
-      if (!ok) throw new OpenArtifactsError('invalid_argument', `sharing.${field}.${key}: ${nullable ? 'viewer, commenter, editor or null' : 'true or false'}.`);
+      if (!ok) throw new OpenHandoffError('invalid_argument', `sharing.${field}.${key}: ${nullable ? 'viewer, commenter, editor or null' : 'true or false'}.`);
     }
     return value;
   };
   const change: Omit<ShareRequest, 'id'> = {};
   if (sharing.access !== undefined) {
-    if (!ACCESS.includes(sharing.access as GeneralAccess)) throw new OpenArtifactsError('invalid_argument', 'sharing.access: restricted, link or public.');
+    if (!ACCESS.includes(sharing.access as GeneralAccess)) throw new OpenHandoffError('invalid_argument', 'sharing.access: restricted, link or public.');
     change.access = sharing.access as GeneralAccess;
   }
   if (sharing.links !== undefined) {
     const links = roleMap(sharing.links, 'links', false);
-    for (const role of Object.keys(links)) if (!SHARE_ROLES_WIDEST_FIRST.includes(role as ShareRole)) throw new OpenArtifactsError('invalid_argument', `sharing.links.${role}: not a role.`);
+    for (const role of Object.keys(links)) if (!SHARE_ROLES_WIDEST_FIRST.includes(role as ShareRole)) throw new OpenHandoffError('invalid_argument', `sharing.links.${role}: not a role.`);
     change.links = links as ShareRequest['links'];
   }
   if (sharing.reset !== undefined) {
-    if (!Array.isArray(sharing.reset) || !sharing.reset.every((role) => SHARE_ROLES_WIDEST_FIRST.includes(role as ShareRole))) throw new OpenArtifactsError('invalid_argument', 'sharing.reset: a list of roles.');
+    if (!Array.isArray(sharing.reset) || !sharing.reset.every((role) => SHARE_ROLES_WIDEST_FIRST.includes(role as ShareRole))) throw new OpenHandoffError('invalid_argument', 'sharing.reset: a list of roles.');
     change.reset = sharing.reset as ShareRole[];
   }
   if (sharing.guests !== undefined) change.guests = roleMap(sharing.guests, 'guests', true) as ShareRequest['guests'];
   if (sharing.members !== undefined) change.members = roleMap(sharing.members, 'members', true) as ShareRequest['members'];
   if (sharing.settings !== undefined) {
-    if (!isRecord(sharing.settings)) throw new OpenArtifactsError('invalid_argument', 'sharing.settings: an object.');
+    if (!isRecord(sharing.settings)) throw new OpenHandoffError('invalid_argument', 'sharing.settings: an object.');
     change.settings = sharing.settings as ShareRequest['settings'];
   }
-  if (!Object.keys(change).length) throw new OpenArtifactsError('invalid_argument', 'sharing: nothing to change.');
+  if (!Object.keys(change).length) throw new OpenHandoffError('invalid_argument', 'sharing: nothing to change.');
   return change;
 }
 
 /** What an option the site does not offer is answered with. */
-function standingRefusal(standing: OptionStanding, what: string, site: string): OpenArtifactsError | null {
+function standingRefusal(standing: OptionStanding, what: string, site: string): OpenHandoffError | null {
   if (standing === 'available') return null;
   const why: Record<Exclude<OptionStanding, 'available'>, string> = {
     upcoming: `${site} does not offer ${what} yet.`,
@@ -188,12 +188,12 @@ function standingRefusal(standing: OptionStanding, what: string, site: string): 
     other_sync: `${site} offers ${what} only for the other way of sharing.`,
     unavailable: `${site} does not offer ${what}.`,
   };
-  return new OpenArtifactsError('unsupported', why[standing], { status: 422 });
+  return new OpenHandoffError('unsupported', why[standing], { status: 422 });
 }
 
 /** Sharing live on a site whose plan for this account has none: `current.url` is where to upgrade. Nothing was sent. */
-function upgradeRequired(site: string, url: string | undefined): OpenArtifactsError {
-  return new OpenArtifactsError('upgrade_required', `Live artifacts on ${site} need another plan of your account there.`, {
+function upgradeRequired(site: string, url: string | undefined): OpenHandoffError {
+  return new OpenHandoffError('upgrade_required', `Live artifacts on ${site} need another plan of your account there.`, {
     status: 403,
     fix: url ? `Upgrade at ${url}, or share it as a snapshot.` : `Change the plan on ${site}, or share it as a snapshot.`,
     current: { url: url ?? null },
@@ -205,8 +205,8 @@ function upgradeRequired(site: string, url: string | undefined): OpenArtifactsEr
  * stopped at as `current` ({@link ShareConvertFailure}), unless it carries a `current` of its own (`upgrade_required`).
  */
 function convertFailure(error: unknown, step: ShareConvertStep, done: ShareConvertStep[]): unknown {
-  if (!(error instanceof OpenArtifactsError) || error.current !== undefined) return error;
-  return new OpenArtifactsError(error.code, error.message, { ...(error.fix ? { fix: error.fix } : {}), ...(error.status !== undefined ? { status: error.status } : {}), current: { step, done } satisfies ShareConvertFailure });
+  if (!(error instanceof OpenHandoffError) || error.current !== undefined) return error;
+  return new OpenHandoffError(error.code, error.message, { ...(error.fix ? { fix: error.fix } : {}), ...(error.status !== undefined ? { status: error.status } : {}), current: { step, done } satisfies ShareConvertFailure });
 }
 
 /** Access flags for one signed-in site. Separate from the Share panel, so lists never fetch or keep invitations. */
@@ -401,7 +401,7 @@ export class Shares {
     const elsewhere = record.remote && caps.live ? `It is shared live on ${record.remote.name} already.` : record.share && caps.snapshot ? `Its snapshot is on ${this.snapshotSite(record)} already.` : null;
     if (elsewhere) return { offers: [], refusal: { code: 'conflict', message: elsewhere } };
     if (caps.live && !entry.remote) return { offers: [], refusal: { code: 'unauthorized', message: `Sign this computer in to ${entry.id} first.` } };
-    return { offers: [], refusal: { code: 'unsupported', message: `${entry.id} offers nothing Open Artifacts can share to.` } };
+    return { offers: [], refusal: { code: 'unsupported', message: `${entry.id} offers nothing Open Handoff can share to.` } };
   }
 
   private localTarget(view: ShareView): ShareTarget | null {
@@ -496,12 +496,12 @@ export class Shares {
     const result = await this.o.replicas.sync(record.id, { reason: 'asked' });
     const { status } = result;
     if (status.state === 'conflict') {
-      throw new OpenArtifactsError('conflict', `${status.conflicts.length === 1 ? 'A file' : `${status.conflicts.length} files`} of the artifact changed both here and on ${status.siteName}, and its sync waits for a choice.`, {
+      throw new OpenHandoffError('conflict', `${status.conflicts.length === 1 ? 'A file' : `${status.conflicts.length} files`} of the artifact changed both here and on ${status.siteName}, and its sync waits for a choice.`, {
         status: 409,
-        fix: `Choose first, then try again: open-artifacts sync ${record.id} lists what to choose.`,
+        fix: `Choose first, then try again: open-handoff sync ${record.id} lists what to choose.`,
       });
     }
-    if (syncUnsettled(status)) throw new OpenArtifactsError('connect_failed', `Could not bring the latest version from ${status.siteName} first. ${syncText(result)}`, { fix: 'Try again once the artifact syncs.' });
+    if (syncUnsettled(status)) throw new OpenHandoffError('connect_failed', `Could not bring the latest version from ${status.siteName} first. ${syncText(result)}`, { fix: 'Try again once the artifact syncs.' });
   }
 
   private liveTarget(record: ArtifactRecord, sharing: ShareView | null = null, siteName?: string): { target: ShareTarget; detail: NonNullable<ShareSiteView['live']> } | null {
@@ -557,7 +557,7 @@ export class Shares {
       code: 'upgrade_required',
       // What the person reads: the site's name (the command in `fix` takes its id).
       message: `${name} keeps it read-only: this account's plan there no longer has live artifacts.`,
-      fix: snapshot ? `Turn it back into a snapshot: open-artifacts share ${record.id} --site ${site} --sync snapshot${url ? `, or upgrade at ${url}` : ''}.` : url ? `Upgrade at ${url}.` : `Change the plan on ${site}.`,
+      fix: snapshot ? `Turn it back into a snapshot: open-handoff share ${record.id} --site ${site} --sync snapshot${url ? `, or upgrade at ${url}` : ''}.` : url ? `Upgrade at ${url}.` : `Change the plan on ${site}.`,
       ...(url ? { url } : {}),
       snapshot,
     };
@@ -604,7 +604,7 @@ export class Shares {
           return view;
         } catch (error) {
           if (this.liveReads.get(record.id) === reading) this.liveSharing.delete(record.id);
-          if ((error as OpenArtifactsError).code === 'scope_missing' && record.remote) this.o.link.forgetHello(record.remote.name);
+          if ((error as OpenHandoffError).code === 'scope_missing' && record.remote) this.o.link.forgetHello(record.remote.name);
           this.o.log(`shares: could not read the sharing of ${record.id} on ${record.remote?.name ?? 'its site'}: ${message(error)}`);
           return null;
         }
@@ -648,18 +648,18 @@ export class Shares {
    */
   private async requireLiveManage(record: ArtifactRecord, entry: SiteEntry, what: string): Promise<void> {
     const name = record.remote?.name ?? entry.remote;
-    if (!name) throw new OpenArtifactsError('unsupported', `${what} is set on ${entry.id}.`, { status: 422 });
+    if (!name) throw new OpenHandoffError('unsupported', `${what} is set on ${entry.id}.`, { status: 422 });
     await Promise.resolve()
       .then(() => this.o.link.hello(name, 60_000, 5_000))
       .catch(() => null);
     const access = this.o.link.shareAccess(name);
     if (!access?.offered) {
-      throw new OpenArtifactsError('unsupported', `${entry.id} does not let this computer change who may open an artifact: ${what} is set on the site.`, { status: 422, fix: 'Open it on the site and change its sharing there.' });
+      throw new OpenHandoffError('unsupported', `${entry.id} does not let this computer change who may open an artifact: ${what} is set on the site.`, { status: 422, fix: 'Open it on the site and change its sharing there.' });
     }
     if (!access.scoped || !this.o.link.remotes.get(name)?.refreshToken) {
-      throw new OpenArtifactsError('scope_missing', `This computer was connected to ${entry.id} before it could change sharing from here: connect it again to allow that.`, {
+      throw new OpenHandoffError('scope_missing', `This computer was connected to ${entry.id} before it could change sharing from here: connect it again to allow that.`, {
         status: 403,
-        fix: `open-artifacts site login ${entry.id} (the person approves again), or change it on the site.`,
+        fix: `open-handoff site login ${entry.id} (the person approves again), or change it on the site.`,
       });
     }
   }
@@ -672,7 +672,7 @@ export class Shares {
       this.liveSharing.set(record.id, { view, at: Date.now() });
       return view;
     } catch (error) {
-      if ((error as OpenArtifactsError).code === 'scope_missing' && record.remote) this.o.link.forgetHello(record.remote.name);
+      if ((error as OpenHandoffError).code === 'scope_missing' && record.remote) this.o.link.forgetHello(record.remote.name);
       this.forgetSharing(record.id);
       throw error;
     }
@@ -685,7 +685,7 @@ export class Shares {
 
   /** Configure a new artifact while it is still restricted. A site can apply access before links in a single request. */
   private async startLiveLink(record: ArtifactRecord, entry: SiteEntry, role: ShareRole, first: boolean): Promise<void> {
-    const refused = () => new OpenArtifactsError('conflict', `${entry.id} did not confirm the requested ${role} invitation.`, {
+    const refused = () => new OpenHandoffError('conflict', `${entry.id} did not confirm the requested ${role} invitation.`, {
       status: 409, fix: 'Check the sharing settings on the site before sending an invitation.',
     });
     // A previously synced, restricted copy may already have every switch on by default. Check the site afresh.
@@ -727,7 +727,7 @@ export class Shares {
             card.local = local;
             card.target = this.localTarget(local);
           } catch (error) {
-            card.refusal = { code: (error as OpenArtifactsError).code ?? 'error', message: message(error) };
+            card.refusal = { code: (error as OpenHandoffError).code ?? 'error', message: message(error) };
           }
           if (!card.refusal) card.offers = ['live'];
         }
@@ -785,7 +785,7 @@ export class Shares {
     if (raw === undefined || raw === null || raw === '') {
       const id = this.sites.defaultId();
       if (!id) {
-        throw new OpenArtifactsError('invalid_argument', 'No site to share to: name one.', { fix: 'open-artifacts site list shows the sites; pass --site <name>.' });
+        throw new OpenHandoffError('invalid_argument', 'No site to share to: name one.', { fix: 'open-handoff site list shows the sites; pass --site <name>.' });
       }
       raw = id;
     }
@@ -800,9 +800,9 @@ export class Shares {
   /** Sharing to the web is turned off (`sharing.enabled: false`). */
   private requireEnabled(entry: SiteEntry): void {
     if (entry.id === LOCAL_SITE || this.sites.sharing().enabled) return;
-    throw new OpenArtifactsError(WEB_SHARE_DISABLED, 'Sharing to the web is turned off on this computer (sharing.enabled is false).', {
+    throw new OpenHandoffError(WEB_SHARE_DISABLED, 'Sharing to the web is turned off on this computer (sharing.enabled is false).', {
       status: 403,
-      fix: 'The person turns it on in the settings (Sharing), or runs open-artifacts config set sharing.enabled true.',
+      fix: 'The person turns it on in the settings (Sharing), or runs open-handoff config set sharing.enabled true.',
     });
   }
 
@@ -814,8 +814,8 @@ export class Shares {
     return null;
   }
 
-  private notShared(record: ArtifactRecord, entry: SiteEntry): OpenArtifactsError {
-    return new OpenArtifactsError('not_found', `${artifactUrl(record.id)} is not shared on ${entry.id}.`, { status: 404, fix: `open-artifacts share ${record.id} --status shows where it is shared.` });
+  private notShared(record: ArtifactRecord, entry: SiteEntry): OpenHandoffError {
+    return new OpenHandoffError('not_found', `${artifactUrl(record.id)} is not shared on ${entry.id}.`, { status: 404, fix: `open-handoff share ${record.id} --status shows where it is shared.` });
   }
 
   /** `GET shares.facts?id=&site=[&sync=]`. */
@@ -823,7 +823,7 @@ export class Shares {
     const record = this.o.store.require(rawId);
     const entry = this.site(rawSite);
     if (isSomeoneElses(record)) throw ownersOnly(record, 'share it');
-    if (entry.id === LOCAL_SITE) throw new OpenArtifactsError('invalid_argument', 'Sharing on this network needs no confirmation: nothing leaves this computer.');
+    if (entry.id === LOCAL_SITE) throw new OpenHandoffError('invalid_argument', 'Sharing on this network needs no confirmation: nothing leaves this computer.');
     const sync = this.syncFor(record, entry, rawSync);
     const convert = this.convertFacts(record, entry, sync);
     if (sync === 'snapshot') return { id: record.id, site: entry.id, sync, snapshot: await this.o.webShare.facts(record.id, entry.url), ...(convert ? { convert } : {}) };
@@ -896,18 +896,18 @@ export class Shares {
 
   /** The way to share the artifact on the site: the one asked for (checked), else the first the site offers. */
   private syncFor(record: ArtifactRecord, entry: SiteEntry, raw: unknown): SyncMode {
-    if (raw !== undefined && raw !== null && raw !== '' && raw !== 'snapshot' && raw !== 'live') throw new OpenArtifactsError('invalid_argument', 'sync: snapshot or live.');
+    if (raw !== undefined && raw !== null && raw !== '' && raw !== 'snapshot' && raw !== 'live') throw new OpenHandoffError('invalid_argument', 'sync: snapshot or live.');
     const asked = raw === 'snapshot' || raw === 'live' ? raw : null;
     if (entry.id === LOCAL_SITE) {
-      if (asked === 'snapshot') throw new OpenArtifactsError('unsupported', 'This network shares the artifact live from this computer: there is no snapshot.', { status: 422 });
+      if (asked === 'snapshot') throw new OpenHandoffError('unsupported', 'This network shares the artifact live from this computer: there is no snapshot.', { status: 422 });
       return 'live';
     }
     const caps = this.sites.caps(entry);
     const offered = syncModesOf(caps);
     if (asked === 'live' && syncStanding(caps, 'live') === 'upgrade') throw upgradeRequired(entry.id, caps.upgrade?.url);
     if (asked) {
-      if (asked === 'live' && !entry.remote && !caps.live) throw new OpenArtifactsError('unsupported', `${entry.id} does not offer live artifacts.`, { status: 422 });
-      if (asked === 'snapshot' && !caps.snapshot) throw new OpenArtifactsError('unsupported', `${entry.id} does not take snapshots.`, { status: 422 });
+      if (asked === 'live' && !entry.remote && !caps.live) throw new OpenHandoffError('unsupported', `${entry.id} does not offer live artifacts.`, { status: 422 });
+      if (asked === 'snapshot' && !caps.snapshot) throw new OpenHandoffError('unsupported', `${entry.id} does not take snapshots.`, { status: 422 });
       return asked;
     }
     const shared = this.sharedAs(record, entry);
@@ -915,9 +915,9 @@ export class Shares {
     const usable = offered.filter((mode) => mode === 'snapshot' || entry.remote);
     if (usable[0]) return usable[0];
     if (caps.live) {
-      throw new OpenArtifactsError('unauthorized', `This computer is not signed in to ${entry.id} for live artifacts.`, { status: 401, fix: `open-artifacts site login ${entry.id}` });
+      throw new OpenHandoffError('unauthorized', `This computer is not signed in to ${entry.id} for live artifacts.`, { status: 401, fix: `open-handoff site login ${entry.id}` });
     }
-    throw new OpenArtifactsError('unsupported', `${entry.id} offers nothing Open Artifacts can share to.`, { status: 422 });
+    throw new OpenHandoffError('unsupported', `${entry.id} offers nothing Open Handoff can share to.`, { status: 422 });
   }
 
   /** The per-site exception covers a plain live publish or its removal, without conversions or invitations. */
@@ -943,13 +943,13 @@ export class Shares {
     this.requireEnabled(entry);
     const sync = this.syncFor(record, entry, body.sync);
     const access = body.access === undefined || body.access === null ? undefined : body.access;
-    if (access !== undefined && !ACCESS.includes(access)) throw new OpenArtifactsError('invalid_argument', 'access: restricted, link or public.');
+    if (access !== undefined && !ACCESS.includes(access)) throw new OpenHandoffError('invalid_argument', 'access: restricted, link or public.');
     const role = body.role === undefined || body.role === null ? undefined : body.role;
-    if (role !== undefined && !SHARE_ROLES_WIDEST_FIRST.includes(role)) throw new OpenArtifactsError('invalid_argument', 'role: viewer, commenter or editor.');
-    if (role && access && access !== 'link') throw new OpenArtifactsError('invalid_argument', 'A link role requires link access.');
+    if (role !== undefined && !SHARE_ROLES_WIDEST_FIRST.includes(role)) throw new OpenHandoffError('invalid_argument', 'role: viewer, commenter or editor.');
+    if (role && access && access !== 'link') throw new OpenHandoffError('invalid_argument', 'A link role requires link access.');
     const bool = (value: unknown, field: string): boolean | undefined => {
       if (value === undefined || value === null) return undefined;
-      if (typeof value !== 'boolean') throw new OpenArtifactsError('invalid_argument', `${field}: true or false.`);
+      if (typeof value !== 'boolean') throw new OpenHandoffError('invalid_argument', `${field}: true or false.`);
       return value;
     };
     const allowCopy = bool(body.allow_copy, 'allow_copy');
@@ -958,14 +958,14 @@ export class Shares {
     const withType = bool(body.withType, 'withType');
     const way = this.conversion(record, entry, sync);
     if (way === 'toSnapshot') {
-      if (access !== undefined || role !== undefined) throw new OpenArtifactsError('invalid_argument', 'A snapshot is shared by its link: access and role are not set when a live artifact turns back into one.');
+      if (access !== undefined || role !== undefined) throw new OpenHandoffError('invalid_argument', 'A snapshot is shared by its link: access and role are not set when a live artifact turns back into one.');
       await this.toSnapshot(record, entry, { ...(allowCopy !== undefined ? { allow_copy: allowCopy } : {}), ...(typeof body.title === 'string' ? { title: body.title } : {}), ...(template !== undefined ? { template } : {}) });
       return { view: await this.view(record.id), site: entry.id, sync, converted: true };
     }
     let warnings: Array<{ code: ShareWarningCode; message: string }> = [];
     if (entry.id === LOCAL_SITE) {
       if (access && access !== 'link') {
-        throw new OpenArtifactsError('unsupported', 'On this network an artifact is shared by its links: access is link.', { status: 422 });
+        throw new OpenHandoffError('unsupported', 'On this network an artifact is shared by its links: access is link.', { status: 422 });
       }
       const local = await this.o.local(record);
       const requested = role ?? 'viewer';
@@ -976,12 +976,12 @@ export class Shares {
     } else if (sync === 'snapshot') {
       const at = this.snapshotSite(record);
       if (at && at !== entry.id) {
-        throw new OpenArtifactsError('conflict', `${artifactUrl(record.id)} has its snapshot on ${at} already: an artifact has one snapshot on the web.`, {
+        throw new OpenHandoffError('conflict', `${artifactUrl(record.id)} has its snapshot on ${at} already: an artifact has one snapshot on the web.`, {
           status: 409,
-          fix: `Stop it there first (open-artifacts share ${record.id} --stop --site ${at}).`,
+          fix: `Stop it there first (open-handoff share ${record.id} --stop --site ${at}).`,
         });
       }
-      if (at === entry.id) throw new OpenArtifactsError('conflict', `${artifactUrl(record.id)} is shared on ${entry.id} already.`, { status: 409, fix: `Update it: open-artifacts share ${record.id} --update --site ${entry.id}.` });
+      if (at === entry.id) throw new OpenHandoffError('conflict', `${artifactUrl(record.id)} is shared on ${entry.id} already.`, { status: 409, fix: `Update it: open-handoff share ${record.id} --update --site ${entry.id}.` });
       const caps = this.sites.caps(entry);
       const refused = standingRefusal(accessStanding(caps, 'snapshot', access ?? 'link'), `${access ?? 'link'} access`, entry.id) ?? standingRefusal(roleStanding(caps, 'snapshot', role ?? 'viewer'), `the ${role ?? 'viewer'} role`, entry.id);
       if (refused) throw refused;
@@ -992,11 +992,11 @@ export class Shares {
         if (this.o.store.get(record.id)?.share) this.starting.delete(record.id);
       }
     } else {
-      if (!entry.remote) throw new OpenArtifactsError('unauthorized', `This computer is not signed in to ${entry.id} for live artifacts.`, { status: 401, fix: `open-artifacts site login ${entry.id}` });
+      if (!entry.remote) throw new OpenHandoffError('unauthorized', `This computer is not signed in to ${entry.id} for live artifacts.`, { status: 401, fix: `open-handoff site login ${entry.id}` });
       if (record.remote && record.remote.name !== entry.remote) {
-        throw new OpenArtifactsError('conflict', `${artifactUrl(record.id)} is shared live on ${record.remote.name} already: an artifact is live on one site.`, {
+        throw new OpenHandoffError('conflict', `${artifactUrl(record.id)} is shared live on ${record.remote.name} already: an artifact is live on one site.`, {
           status: 409,
-          fix: `Stop it there first (open-artifacts share ${record.id} --stop --site ${record.remote.name}).`,
+          fix: `Stop it there first (open-handoff share ${record.id} --stop --site ${record.remote.name}).`,
         });
       }
       // General access and roles on a live site: set from here only where the site lets this computer (checked before publishing).
@@ -1004,8 +1004,8 @@ export class Shares {
         try {
           await this.requireLiveManage(record, entry, 'Who may open it');
         } catch (error) {
-          const refusal = error as OpenArtifactsError;
-          throw new OpenArtifactsError(refusal.code, `${refusal.message} Share it without access and role, then change them${refusal.code === 'scope_missing' ? ' after connecting again' : ' on the site'}.`, {
+          const refusal = error as OpenHandoffError;
+          throw new OpenHandoffError(refusal.code, `${refusal.message} Share it without access and role, then change them${refusal.code === 'scope_missing' ? ' after connecting again' : ' on the site'}.`, {
             status: refusal.status ?? 422,
             ...(refusal.fix ? { fix: refusal.fix } : {}),
           });
@@ -1034,8 +1034,8 @@ export class Shares {
         } catch (error) {
           this.forgetSharing(next.id);
           if (!first) throw error;
-          const failure = error as OpenArtifactsError;
-          throw new OpenArtifactsError(failure.code ?? 'error', `Published to ${entry.id}, but could not confirm sharing: ${message(error)}`, {
+          const failure = error as OpenHandoffError;
+          throw new OpenHandoffError(failure.code ?? 'error', `Published to ${entry.id}, but could not confirm sharing: ${message(error)}`, {
             status: failure.status ?? 502, fix: failure.fix ?? 'Check who can open the artifact on the site before sharing it.',
           });
         } finally {
@@ -1065,7 +1065,7 @@ export class Shares {
       return [];
     } catch (error) {
       this.o.log(`shares: could not have ${share.url} redirect to ${live}: ${message(error)}`);
-      if ((error as OpenArtifactsError).code === 'unsupported') {
+      if ((error as OpenHandoffError).code === 'unsupported') {
         return [
           {
             code: 'redirect_unsupported',
@@ -1090,20 +1090,20 @@ export class Shares {
   private async toSnapshot(record: ArtifactRecord, entry: SiteEntry, options: { allow_copy?: boolean; title?: string; template?: boolean }): Promise<void> {
     const at = this.snapshotSite(record);
     if (record.share && at !== entry.id) {
-      throw new OpenArtifactsError('conflict', `${artifactUrl(record.id)} has its snapshot on ${at} already: an artifact has one snapshot on the web.`, {
+      throw new OpenHandoffError('conflict', `${artifactUrl(record.id)} has its snapshot on ${at} already: an artifact has one snapshot on the web.`, {
         status: 409,
-        fix: `Stop it there first (open-artifacts share ${record.id} --stop --site ${at}).`,
+        fix: `Stop it there first (open-handoff share ${record.id} --stop --site ${at}).`,
       });
     }
     const redirecting = !!record.share?.live_url;
     const done: string[] = [];
     const steps: ShareConvertStep[] = [];
-    const fail = (at: ShareConvertStep, step: string, error: unknown): OpenArtifactsError => {
-      const e = error as OpenArtifactsError;
+    const fail = (at: ShareConvertStep, step: string, error: unknown): OpenHandoffError => {
+      const e = error as OpenHandoffError;
       const so = done.length ? ` Done: ${done.join('; ')}.` : ' Nothing was changed.';
-      return new OpenArtifactsError(e?.code ?? 'error', `Could not ${step}: ${message(error).replace(/\.$/, '')}.${so} It is still live on ${entry.id}.`, {
+      return new OpenHandoffError(e?.code ?? 'error', `Could not ${step}: ${message(error).replace(/\.$/, '')}.${so} It is still live on ${entry.id}.`, {
         status: e?.status ?? 502,
-        fix: `${e?.code === 'conflict' && at === 'pull' && e.fix ? `${e.fix} ` : ''}Run the same command again once that is fixed: open-artifacts share ${record.id} --site ${entry.id} --sync snapshot.`,
+        fix: `${e?.code === 'conflict' && at === 'pull' && e.fix ? `${e.fix} ` : ''}Run the same command again once that is fixed: open-handoff share ${record.id} --site ${entry.id} --sync snapshot.`,
         current: { step: at, done: [...steps] } satisfies ShareConvertFailure,
       });
     };
@@ -1114,7 +1114,7 @@ export class Shares {
     } else {
       await this.o.link.syncNow(record.id);
       const synced = this.o.link.artifactStatus(record.id);
-      if (synced?.lastError) throw fail('pull', `bring the latest from ${entry.id}`, new OpenArtifactsError(synced.code ?? 'connect_failed', synced.lastError));
+      if (synced?.lastError) throw fail('pull', `bring the latest from ${entry.id}`, new OpenHandoffError(synced.code ?? 'connect_failed', synced.lastError));
     }
     done.push(`the latest was brought from ${entry.id}`);
     steps.push('pull');
@@ -1175,7 +1175,7 @@ export class Shares {
     const said: string[] = [];
     const bool = (value: unknown, field: string): boolean | undefined => {
       if (value === undefined || value === null) return undefined;
-      if (typeof value !== 'boolean') throw new OpenArtifactsError('invalid_argument', `${field}: true or false.`);
+      if (typeof value !== 'boolean') throw new OpenHandoffError('invalid_argument', `${field}: true or false.`);
       return value;
     };
     const auto = bool(body.auto, 'auto');
@@ -1186,10 +1186,10 @@ export class Shares {
     const sharing = isRecord(body.sharing) ? body.sharing : undefined;
     // An artifact of a shared folder no longer chooses whether it has a link of its own: every share has one.
     if ((body as { visibility?: unknown }).visibility !== undefined && (body as { visibility?: unknown }).visibility !== null) {
-      throw new OpenArtifactsError('invalid_argument', 'visibility is not a setting: every snapshot has its own link, also in a shared folder.');
+      throw new OpenHandoffError('invalid_argument', 'visibility is not a setting: every snapshot has its own link, also in a shared folder.');
     }
     if (entry.id === LOCAL_SITE) {
-      if (auto !== undefined || allowCopy !== undefined || title !== undefined || data !== undefined || template !== undefined) throw new OpenArtifactsError('invalid_argument', 'On this network only its links, guests and access change.');
+      if (auto !== undefined || allowCopy !== undefined || title !== undefined || data !== undefined || template !== undefined) throw new OpenHandoffError('invalid_argument', 'On this network only its links, guests and access change.');
       if (sharing) {
         const change: Omit<ShareRequest, 'id'> = {
           ...(typeof sharing.lan === 'boolean' ? { lan: sharing.lan } : {}),
@@ -1206,7 +1206,7 @@ export class Shares {
     this.requireEnabled(entry);
     if (!sync) throw this.notShared(record, entry);
     if (sync === 'snapshot') {
-      if (data !== undefined || sharing) throw new OpenArtifactsError('unsupported', `A snapshot on ${entry.id} is shared by its link: only automatic updates, copying, naming its template and its title change.`, { status: 422 });
+      if (data !== undefined || sharing) throw new OpenHandoffError('unsupported', `A snapshot on ${entry.id} is shared by its link: only automatic updates, copying, naming its template and its title change.`, { status: 422 });
       await this.o.webShare.settings(record.id, {
         ...(auto !== undefined ? { auto } : {}),
         ...(allowCopy !== undefined ? { allow_copy: allowCopy } : {}),
@@ -1218,7 +1218,7 @@ export class Shares {
       if (template !== undefined) said.push(`its template ${template ? 'named' : 'not named'} from its next update`);
       if (title !== undefined) said.push('a new title');
     } else {
-      if (auto !== undefined || allowCopy !== undefined || title !== undefined || template !== undefined) throw new OpenArtifactsError('unsupported', `A live artifact on ${entry.id} follows this computer's copy: there are no automatic updates, copying, template or title to set.`, { status: 422 });
+      if (auto !== undefined || allowCopy !== undefined || title !== undefined || template !== undefined) throw new OpenHandoffError('unsupported', `A live artifact on ${entry.id} follows this computer's copy: there are no automatic updates, copying, template or title to set.`, { status: 422 });
       if (sharing) {
         await this.requireLiveManage(record, entry, 'Who may open it');
         const change = liveChangeOf(sharing);
@@ -1227,7 +1227,7 @@ export class Shares {
         said.push(`its sharing on ${entry.id}`);
       }
       if (data !== undefined) {
-        if (record.type !== DATA_TYPE) throw new OpenArtifactsError('invalid_argument', `${artifactUrl(record.id)} is not a Data dashboard.`);
+        if (record.type !== DATA_TYPE) throw new OpenHandoffError('invalid_argument', `${artifactUrl(record.id)} is not a Data dashboard.`);
         if (data !== (record.dataPublish === true)) said.push(data ? 'its data published' : 'its data no longer published');
         await this.o.confirmData(record.id, data);
       }
@@ -1245,8 +1245,8 @@ export class Shares {
     // Asked by a client from before every share had its own link: it meant "keep it in its folders", which is gone.
     // Refused rather than stopping it everywhere, which the caller did not ask for.
     if ((body as { keepInFolders?: unknown }).keepInFolders === true) {
-      throw new OpenArtifactsError('invalid_argument', 'keepInFolders is gone: every snapshot has its own link, and stopping it stops it everywhere on the site (its shared folders leave it out).', {
-        fix: `To take it out of a shared folder, move it out of the folder; to stop it everywhere: open-artifacts share ${record.id} --stop --site ${entry.id}.`,
+      throw new OpenHandoffError('invalid_argument', 'keepInFolders is gone: every snapshot has its own link, and stopping it stops it everywhere on the site (its shared folders leave it out).', {
+        fix: `To take it out of a shared folder, move it out of the folder; to stop it everywhere: open-handoff share ${record.id} --stop --site ${entry.id}.`,
       });
     }
     const sync = this.stopOne(record, entry);

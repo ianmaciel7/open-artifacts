@@ -1,7 +1,7 @@
 /** The safe zones drawn over the picture while Show safe zones is on, as the film's shape calls for. */
 
 import { createElement, type CSSProperties, type ReactElement } from 'react';
-import { safeZonesFor, type SafeBox } from '@openartifactsai/motion-core';
+import { safeZonesFor, type SafeBox } from '@openhandoff/motion-core';
 import { isInlineDisplay } from '../host/display-mode.ts';
 import { registerStageOverlay, type StageOverlayContext } from '../player/overlays.ts';
 import { useUi } from '../stores/ui.ts';

@@ -4,7 +4,7 @@ import {
   allRuns, cellStyle, firstCell, FONT_SIZE_RANGE, formatTableCells, includesCell, mapRuns, nodeAt, normalizeRuns, patchNodeStyle, pxValue, tableCellStyles, updateNodeAt,
   type CssProperty, type NodePath, type Run, type Slide, type SlideNode, type StyleMap, type StylePatch, type TableCell, type TableNode, type TableScope, type TextBlock, type WordsLook,
   type WordsLookProperty,
-} from '@openartifactsai/slides-core';
+} from '@openhandoff/slides-core';
 import { withReadableWords } from './ink-colors.ts';
 import { scaleLines } from './scale-content.ts';
 

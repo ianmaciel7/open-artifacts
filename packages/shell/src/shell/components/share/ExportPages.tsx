@@ -10,10 +10,10 @@
  * lists them all, and picking one exports that.
  */
 
-import type { HostDestination } from '@openartifactsai/protocol';
+import type { HostDestination } from '@openhandoff/protocol';
 import { ArrowDownToLine, ArrowUpRight, ChevronDown, Code, Copy, File, FileText, Folder, Image, LayoutGrid, Presentation, Video } from 'lucide-react';
 import { useId, type ReactNode } from 'react';
-import { IconButton, cn, toast } from '@openartifactsai/ui';
+import { IconButton, cn, toast } from '@openhandoff/ui';
 import { formatKind, type FormatKind } from '../../../lib/format.ts';
 import { t } from '../../../lib/i18n.ts';
 import { cloudMayExport, downloadArchive, sendToDestination } from '../../actions.ts';

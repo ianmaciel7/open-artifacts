@@ -4,7 +4,7 @@
  * The canvas's origin is the grip, the middle of the note's top edge.
  */
 
-import { NOTE_SHADOWS, type ColorScheme } from '@openartifactsai/whiteboard-core';
+import { NOTE_SHADOWS, type ColorScheme } from '@openhandoff/whiteboard-core';
 import { bendLight, bendSheet, clamp, seen, shadeColor, type PeelPose, type SheetPoint } from '../lib/note-peel.ts';
 
 /** A canvas that draws one held note of a size. */

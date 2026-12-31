@@ -5,7 +5,7 @@ description: >-
   recurring report, as a page or scroll story of charts, numbers and tables that works itself out again
   each time someone opens it, from live queries on the person's MCP connectors, uploaded files and
   calculations. Its content is the artifact's own document store (small JSON documents under db/),
-  written through ArtifactData under a host or `open-artifacts write-db` locally, never as free-form files.
+  written through ArtifactData under a host or `open-handoff write-db` locally, never as free-form files.
   Use for any of those, whatever the data and wherever it comes from, and when someone sends a request
   from a dashboard's page.
 ---
@@ -15,7 +15,7 @@ description: >-
 A dashboard is a folder, `<root>`, and a page that works itself out again each time someone opens it. Its content
 is the documents under `<root>/db/`. **Datasets** say where its numbers come from, and the **page** is HTML whose
 scripts draw them. Nothing is published as a page file: the page is the document `files/index.html`. A local page
-(started by `open-artifacts open`) runs the queries, draws the page, saves what people change back into the same
+(started by `open-handoff open`) runs the queries, draws the page, saves what people change back into the same
 documents, and shows what you write as soon as you write it.
 
 What the person asks for wins. Everything here about looks is a default. The page can draw or do anything its code
@@ -25,19 +25,19 @@ draw another, say which and why.
 This file holds what every dashboard needs. The rest is in `reference/`, one file per kind of work (The references,
 at the end): read a file when you reach the work it names, and not before.
 
-**With the Artifact tool** (an Open Artifacts host runs this type for you): create a dashboard with `Artifact {action:
-"quickstart", intent: "other"}`, then `Artifact {action: "publish", type_url: "open-artifacts://type/data", title,
-open: "after_first_write"}`; its result gives the dashboard's `url` (`open-artifacts://artifact/<id>`) and its `root`.
+**With the Artifact tool** (an Open Handoff host runs this type for you): create a dashboard with `Artifact {action:
+"quickstart", intent: "other"}`, then `Artifact {action: "publish", type_url: "open-handoff://type/data", title,
+open: "after_first_write"}`; its result gives the dashboard's `url` (`open-handoff://artifact/<id>`) and its `root`.
 Read and write its documents with **ArtifactData** (`url` = the dashboard's): `get`, `list`, `query`, `set`, `update`,
 `delete`, `str_replace` and `batch`; a `set` over a document that exists, and a `delete`, take `if_match`, the sha256
-you read (or `"*"`). There, `open-artifacts check` is `Artifact {action: "call", url, name: "check"}` and
-`open-artifacts upload` is `Artifact {action: "call", url, name: "upload", args: {file: "<absolute path>"}}`. The page
+you read (or `"*"`). There, `open-handoff check` is `Artifact {action: "call", url, name: "check"}` and
+`open-handoff upload` is `Artifact {action: "call", url, name: "upload", args: {file: "<absolute path>"}}`. The page
 is shown as the create result says (its `view_url` in your app's built-in browser when you have one, else `Artifact
-{action: "open", url}`). Comments are **ArtifactComments**. Never run `open-artifacts open`, `serve`, `wait` or `stop`
+{action: "open", url}`). Comments are **ArtifactComments**. Never run `open-handoff open`, `serve`, `wait` or `stop`
 under a host.
 
 **Standalone** (no Artifact tool), the type's own command line does the same work: read `reference/cli.md` before
-anything else. `open-artifacts <command>` below is a command of it, and `read-db` and `write-db` are its reads and
+anything else. `open-handoff <command>` below is a command of it, and `read-db` and `write-db` are its reads and
 writes.
 
 ## Who runs what, with whose access
@@ -47,7 +47,7 @@ the page, shows where each number came from and how fresh it is, so the page dra
 timer: a query runs only in a page someone has open.
 
 A live query's connector is an MCP server the owner set up for open artifacts, in
-`~/.agents/open-artifacts/connectors.json`. The page calls it through the host on the owner's computer, so every query
+`~/.agents/open-handoff/connectors.json`. The page calls it through the host on the owner's computer, so every query
 runs with the access the owner gave that server, and only the owner's own page reaches it, unless the owner shares
 that access. A call goes out as stored, every time the page opens. You may write queries that only read. Any other
 call is the person's to decide: show them the call itself, and store or run it only once they approve. Read only the
@@ -143,7 +143,7 @@ Before you create or fill a new dashboard, read `reference/questions.md`: it say
 it's for, where the numbers come from, how it should look), in one form, and when to ask nothing.
 
 1. **Find the data.** Unless they gave you the data or named its source, look on their connectors first: what is there
-   is usually more useful than anything you gather or make. Their connectors are the servers in their open-artifacts
+   is usually more useful than anything you gather or make. Their connectors are the servers in their open-handoff
    `connectors.json`, and you explore them with your session's own tools for the same services. If a server could hold
    the data but isn't set up, ask them to add it before you use other data, and say what would do instead. If your
    tools list certified queries, prefer one that defines the requested metric (`reference/sources.md`, Connectors).
@@ -157,7 +157,7 @@ it's for, where the numbers come from, how it should look), in one form, and whe
    values has a tooltip, kept inside the page. Values worth reading at a glance are still printed.
 3. **Write** in one batch: `dash/meta`, `dash/params` if any, `dash/look` if the person picked one, every
    `datasets/<id>`, then `files/index.html` (and any file it names) last. Upload files before you write the datasets
-   that name them. Then `open-artifacts check <root>` and fix what it names until it reports no errors. Then show the
+   that name them. Then `open-handoff check <root>` and fix what it names until it reports no errors. Then show the
    page so the person sees it, as the create result says.
 
    The page first really runs in the dashboard the person has open, and only three documents in their own corner of

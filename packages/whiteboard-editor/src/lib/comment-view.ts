@@ -1,6 +1,6 @@
 /** Where the view goes to show a comment: the thing it is on, its pin, and room beside the pin for its card. */
 
-import { centerCameraOn, fitsInViewport, panCameraBy, panCameraToReveal, type Box, type Camera, type ViewInsets, type ViewSize } from '@openartifactsai/whiteboard-core';
+import { centerCameraOn, fitsInViewport, panCameraBy, panCameraToReveal, type Box, type Camera, type ViewInsets, type ViewSize } from '@openhandoff/whiteboard-core';
 import type { Point } from './camera.ts';
 
 /** Below this zoom text is too small to read, so showing a comment zooms in. */

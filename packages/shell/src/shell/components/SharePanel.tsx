@@ -26,10 +26,10 @@
  * closes the dialog, whatever page it is on. A title typed and not saved is there when it opens again.
  */
 
-import { LOCAL_SITE } from '@openartifactsai/protocol';
+import { LOCAL_SITE } from '@openhandoff/protocol';
 import { ArrowDownToLine, Files, Link, Lock, Settings, Share2, TriangleAlert } from 'lucide-react';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { Button, DialogPanel, IconButton, cn, type DialogCloseReason } from '@openartifactsai/ui';
+import { Button, DialogPanel, IconButton, cn, type DialogCloseReason } from '@openhandoff/ui';
 import { copyPlan } from '../../lib/share-link.ts';
 import { t } from '../../lib/i18n.ts';
 import { cardSettingsOffered, panelLink, sharePlaces, siteName, type SharePlace } from '../../lib/share-targets.ts';

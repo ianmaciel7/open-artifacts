@@ -1,9 +1,9 @@
 /**
  * What agents and the person are told about the local copy of a published artifact: the words of `Artifact sync` and
- * `open-artifacts sync`, in one place so both say the same.
+ * `open-handoff sync`, in one place so both say the same.
  */
 
-import { artifactUrl, OpenArtifactsError, type ConflictAnswer, type ConflictChoice, type EndedCopy, type ReplicaConflict, type ReplicaStatus, type ReplicaSyncResult } from '@openartifactsai/protocol';
+import { artifactUrl, OpenHandoffError, type ConflictAnswer, type ConflictChoice, type EndedCopy, type ReplicaConflict, type ReplicaStatus, type ReplicaSyncResult } from '@openhandoff/protocol';
 import { personStep } from './person-step.ts';
 import { joinByHand } from './replica/conflicts.ts';
 import { partOf } from './replica/parts.ts';
@@ -21,8 +21,8 @@ export const shortened = (text: string, max: number): string => (text.length > m
 /** `answers` as a request gives them; none when left out. */
 export function conflictAnswersOf(value: unknown): ConflictAnswer[] {
   if (value === undefined || value === null) return [];
-  const bad = (problem: string): OpenArtifactsError =>
-    new OpenArtifactsError('invalid_argument', problem, { fix: 'answers: [{"path": "<a conflict\'s path, or all>", "use": "mine" | "site" | "both"}], a use from that conflict\'s offers.' });
+  const bad = (problem: string): OpenHandoffError =>
+    new OpenHandoffError('invalid_argument', problem, { fix: 'answers: [{"path": "<a conflict\'s path, or all>", "use": "mine" | "site" | "both"}], a use from that conflict\'s offers.' });
   if (!Array.isArray(value)) throw bad('answers is a list, one answer for each conflict or one for all.');
   const seen = new Set<string>();
   return value.map((item, index) => {
@@ -122,7 +122,7 @@ export function syncFix(status: ReplicaStatus): string | null {
     case 'offline':
       return status.policy === 'auto' ? 'Go on working on the copy here: it syncs by itself once the site answers.' : 'Go on working on the copy here, and sync again later.';
     case 'signed_out':
-      return `${personStep('sharing', `sign in to ${status.siteName} again`, `Ask the person to sign in again: open-artifacts site login ${status.site}.`)} Nothing here is lost meanwhile.`;
+      return `${personStep('sharing', `sign in to ${status.siteName} again`, `Ask the person to sign in again: open-handoff site login ${status.site}.`)} Nothing here is lost meanwhile.`;
     case 'failed':
       return 'Nothing here is lost. Tell the person why it failed; do not sync again until that has changed.';
     default:
@@ -164,7 +164,7 @@ export function localCopyNote(status: ReplicaStatus | null, host: string): strin
       return `${all} Its sync waits for an answer to ${count(status.conflicts.length, 'conflict')}: Artifact {action: "sync", url} lists them.`;
     case 'signed_out': {
       const again = personStep('sharing', 'sign in again', '');
-      return `${all} This computer is signed out of ${host}${again ? `. ${again}` : `: the person signs in again with open-artifacts site login ${status.site}.`}`;
+      return `${all} This computer is signed out of ${host}${again ? `. ${again}` : `: the person signs in again with open-handoff site login ${status.site}.`}`;
     }
     case 'offline':
       return `${all} ${host} did not answer the last time; it is tried again.`;

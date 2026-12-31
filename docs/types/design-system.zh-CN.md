@@ -13,7 +13,7 @@
 - **组件预览**。在 `components/<Comp>/preview.html` 旁配上组件指南 `README.md` 和 TypeScript 属性表。纯 HTML 卡片可以单独显示，交互组件可以加载本地组件包及其依赖。开启系统的“减少动态效果”设置后，编辑器会静态预览 SVG 动画，保留原文件。
 - **自己写的页面**。放在 `project/` 里的 HTML 文件（如 `guides/voice.html`）会成为单独的一节，在侧栏里按顶层目录分组。组件包以外的组件也可以在预览开头标上 `page`，单独显示为一节。在页面开头写一行 `<!-- @dsCard name="Voice" group="Guides" subtitle="…" width=1280 height=720 -->`，就能指定名字、分组、说明和尺寸。页面之间的链接会跳到对应的那一节。
 - **品牌素材库分组管理**：在 `project/assets/<Group>/` 下按组整理 Logo、图标、插图、视频和 PDF，支持自定义网格平铺大小（`xl` 到 `xs`）。
-- **派生文件**。编辑器保存时和执行 `open-artifacts generate` 时都会更新样式表、清单、API 卡片和使用说明。手写的 `tokens.css` 和 `api/tokens.md` 会原样保留。
+- **派生文件**。编辑器保存时和执行 `open-handoff generate` 时都会更新样式表、清单、API 卡片和使用说明。手写的 `tokens.css` 和 `api/tokens.md` 会原样保留。
 - **嵌入浏览**。在其他作品的只读卡片里可以浏览各节。要编辑或评论，请打开设计系统本身。支持这项操作的 Android 浏览器会先用返回键关闭最上层菜单或对话框。
 - **打印**。用浏览器的打印功能，可以把整本品牌手册从头到尾打印出来，不带工具栏、侧栏和编辑控件。
 - **从真实来源提取**：支持直接从前端代码仓库、设计工具导出文件或品牌资产目录提取精确令牌、字体和组件，也可从零快速起步。
@@ -23,8 +23,8 @@
 
 ### 创建设计系统
 ```text
-/open-artifacts design-system 从 ./src 提取我们的品牌令牌、字体和 React 组件库
-/open-artifacts design-system 基于这些 Logo 和视觉规范为 Acme 创建一套品牌手册
+/open-handoff design-system 从 ./src 提取我们的品牌令牌、字体和 React 组件库
+/open-handoff design-system 基于这些 Logo 和视觉规范为 Acme 创建一套品牌手册
 ```
 
 不经 Agent：在首页的**新建**菜单里选 **设计系统**（Design System），会从空白开始并直接打开。欢迎页上的「Start by hand」会带你到各个分区，自己添加颜色、字体、间距和素材。
@@ -58,14 +58,14 @@
 
 ### 把 claude.ai 上的设计系统搬过来
 
-在 claude.ai 上做的设计系统，用的就是这个类型自己的格式（`project/design-system.json`、`tokens.json`、`README.md`、`components/`、`assets/`），所以 Open Artifacts 能在本机复制一份。先在 claude.ai 上把设计系统分享给任何拿到链接的人，再从它的 Share 菜单复制链接（`https://claude.ai/artifact/<id>`）。然后把链接贴给你的 Agent（“导入这个：https://claude.ai/artifact/…”），或者运行：
+在 claude.ai 上做的设计系统，用的就是这个类型自己的格式（`project/design-system.json`、`tokens.json`、`README.md`、`components/`、`assets/`），所以 Open Handoff 能在本机复制一份。先在 claude.ai 上把设计系统分享给任何拿到链接的人，再从它的 Share 菜单复制链接（`https://claude.ai/artifact/<id>`）。然后把链接贴给你的 Agent（“导入这个：https://claude.ai/artifact/…”），或者运行：
 
 ```bash
-open-artifacts import https://claude.ai/artifact/<id>                      # 放进你的 Open Artifacts 文件夹
-open-artifacts import https://claude.ai/artifact/<id> --folder ./brand     # 放进你指定的文件夹
+open-handoff import https://claude.ai/artifact/<id>                      # 放进你的 Open Handoff 文件夹
+open-handoff import https://claude.ai/artifact/<id> --folder ./brand     # 放进你指定的文件夹
 ```
 
-不用 Agent 的话，把链接粘贴到首页**新建**菜单里的**从链接导入…**（`open-artifacts open`；Open Artifacts Desktop 里在标签栏的 **+** 菜单里，或者用**文件 > 从链接导入…**），再点**复制一份**：副本放进你的 Open Artifacts 文件夹并打开。有素材没带过来时，对话框会在打开副本之前先说明是哪个，点**打开**再打开它。别的类型的 claude.ai 作品会在对话框里被拒绝，对话框也会说明 Claude 文档、表格、白板和数据看板该怎么搬过来。
+不用 Agent 的话，把链接粘贴到首页**新建**菜单里的**从链接导入…**（`open-handoff open`；Open Handoff Desktop 里在标签栏的 **+** 菜单里，或者用**文件 > 从链接导入…**），再点**复制一份**：副本放进你的 Open Handoff 文件夹并打开。有素材没带过来时，对话框会在打开副本之前先说明是哪个，点**打开**再打开它。别的类型的 claude.ai 作品会在对话框里被拒绝，对话框也会说明 Claude 文档、表格、白板和数据看板该怎么搬过来。
 
 - 副本是这台电脑上的一个新 design-system 作品，按设计系统的标题命名（没有标题时叫 `claude-design-system`）；交给 Agent 做的话，它会为你打开。改它不会改动 claude.ai 上的任何东西。这里的其他作品可以像安装别的设计系统一样安装它。
 - 设计系统必须公开分享，也就是分享给任何拿到链接的人；否则副本会被拒绝（`not_found`）。请它的所有者这样分享一下。
@@ -77,11 +77,11 @@ open-artifacts import https://claude.ai/artifact/<id> --folder ./brand     # 放
 
 ## Agent 怎么用
 
-- **类型 ID**：`design-system`（`type_url: "open-artifacts://type/design-system"`）
+- **类型 ID**：`design-system`（`type_url: "open-handoff://type/design-system"`）
 - **存储结构**：项目文件位于 `<root>/project/`：
   - `project/design-system.json` — 索引文件（`v: 3`、`layout: "files"`、`createdOnFiles`、`title`、`namespace`、`libraries`、`groups`、`assetGroups`、`lastChange`）。**务必最后再写此文件。**
   - `project/tokens.json` — 列表结构的令牌文件（每个族为 `{"tokens": [{"name","value","usage"}]}`，`type` 使用 `fonts`/`families`/`groups`）。*注意：若输入是 W3C DTCG 键值映射格式，必须先转换为列表结构。*
-  - `project/README.md`（及可选 `*.md` 章节）— 品牌手册；不要改动 `<!-- open-artifacts:usage -->` 自动生成块内部。
+  - `project/README.md`（及可选 `*.md` 章节）— 品牌手册；不要改动 `<!-- open-handoff:usage -->` 自动生成块内部。
   - `project/components/<Comp>/` — `preview.html`、`README.md`、`<Comp>.d.ts`，以及 `components/bundle.js`、`bundle.css`、`index.d.ts`、`lib/*.js` 和 `components/Cover/preview.html`。
   - `project/assets/<Group>/<file>` 与 `project/fonts/<file>` — 优先保存为真实文件而非上传项，便于其他作品安装时完整复制。
   - **自动生成文件（禁止手写）**：`tokens.css`、`manifest.json`、`api/*`。
@@ -91,10 +91,10 @@ open-artifacts import https://claude.ai/artifact/<id> --folder ./brand     # 放
 
 | 操作 | daemon 下（MCP 工具） | 独立 CLI（`artifact-types/design-system/scripts/cli.mjs`） |
 | --- | --- | --- |
-| 创建 | `Artifact {action: "publish", type_url: "open-artifacts://type/design-system", title, open: "after_first_write"}` | `open-artifacts open <root> --type design-system --title "<名称>" --json` |
-| 生成派生文件 | `Artifact {action: "call", url, name: "generate"}` | `open-artifacts generate <root>` |
-| 上传素材到分组 | `Artifact {action: "call", url, name: "upload", args: {file, group}}` | `open-artifacts upload <root> <file> --group <Group>` |
-| 校验 | `Artifact {action: "call", url, name: "check"}` | `open-artifacts check <root>` |
+| 创建 | `Artifact {action: "publish", type_url: "open-handoff://type/design-system", title, open: "after_first_write"}` | `open-handoff open <root> --type design-system --title "<名称>" --json` |
+| 生成派生文件 | `Artifact {action: "call", url, name: "generate"}` | `open-handoff generate <root>` |
+| 上传素材到分组 | `Artifact {action: "call", url, name: "upload", args: {file, group}}` | `open-handoff upload <root> <file> --group <Group>` |
+| 校验 | `Artifact {action: "call", url, name: "check"}` | `open-handoff check <root>` |
 
 ### Agent 关键规则
 1. 修改时**只在最后写一次 `project/design-system.json`**，且写入前先重新读取最新版本，避免覆盖用户在页面中新增的改动或素材，并同步更新 `lastChange`。

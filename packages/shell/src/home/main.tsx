@@ -4,11 +4,10 @@
  * daemon's home page is the same library page on its own API (`library/main.tsx`).
  */
 
-import '../lib/legacy-storage.ts';
-import { injectStyles, PAGE_CSS } from '@openartifactsai/library-page';
+import { injectStyles, PAGE_CSS } from '@openhandoff/library-page';
 import { StrictMode, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Toaster, TooltipProvider } from '@openartifactsai/ui';
+import { Toaster, TooltipProvider } from '@openhandoff/ui';
 import { keepSaidLanguage } from '../lib/host-language.ts';
 import { locale } from '../lib/i18n.ts';
 import { registerPwaServiceWorker } from '../lib/pwa.ts';
@@ -33,7 +32,7 @@ function App() {
   return homeBoot.cloud && homeBoot.typePage ? <TypePage detail={homeBoot.typePage} /> : <SiteHome />;
 }
 
-injectStyles('open-artifacts-site/page.css', TOKEN_CSS + PAGE_CSS + SITE_CSS + TYPE_PAGE_CSS);
+injectStyles('open-handoff-site/page.css', TOKEN_CSS + PAGE_CSS + SITE_CSS + TYPE_PAGE_CSS);
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <TooltipProvider>

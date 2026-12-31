@@ -8,11 +8,11 @@
  */
 
 import type { ReactNode } from 'react';
-import { SOURCE_ATTRIBUTE } from '@openartifactsai/data-core';
-import { isApplePlatform } from '@openartifactsai/editor-kit';
-import { isComposingKey } from '@openartifactsai/ui/keys';
-import { shortcutLetter } from '@openartifactsai/ui/keys';
-import { inSafari } from '@openartifactsai/ui/textarea-arrows';
+import { SOURCE_ATTRIBUTE } from '@openhandoff/data-core';
+import { isApplePlatform } from '@openhandoff/editor-kit';
+import { isComposingKey } from '@openhandoff/ui/keys';
+import { shortcutLetter } from '@openhandoff/ui/keys';
+import { inSafari } from '@openhandoff/ui/textarea-arrows';
 import { autoDirectionBlock, oneLine } from './auto-direction.ts';
 import { followAddress, lastAddress, wrapAddress } from './typed-address.ts';
 import type { DraftEnded, DraftVisit, PageDraft } from './draft.ts';

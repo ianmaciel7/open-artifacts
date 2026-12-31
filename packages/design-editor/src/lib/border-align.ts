@@ -23,7 +23,7 @@
  */
 
 import { uiFormat, uiText } from '../i18n/locale.ts';
-import { attributeValue, parseStyle, styleMap, type BoxSides, type HtmlElement, type StylePatch } from '@openartifactsai/dc';
+import { attributeValue, parseStyle, styleMap, type BoxSides, type HtmlElement, type StylePatch } from '@openhandoff/dc';
 
 export type BorderAlignment = 'inside' | 'center' | 'outside';
 

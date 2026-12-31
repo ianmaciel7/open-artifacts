@@ -1,9 +1,9 @@
 /**
  * Pagination of Flow artboards. The paging itself (paper sizes, where pages are cut) lives in
- * `@openartifactsai/export-kit`; this adds what an artboard entry says about its paper.
+ * `@openhandoff/export-kit`; this adds what an artboard entry says about its paper.
  */
 
-import { PAPER, type Paper } from '@openartifactsai/export-kit';
+import { PAPER, type Paper } from '@openhandoff/export-kit';
 
 export {
   BREAK_MARGIN,
@@ -20,7 +20,7 @@ export {
   type PageSlice,
   type PaginateOptions,
   type Paper,
-} from '@openartifactsai/export-kit';
+} from '@openhandoff/export-kit';
 
 /** Aim for Letter's 2550 pixels at 300 dpi, with one to three samples per CSS pixel. */
 export function flowPictureScale(width: number): number {

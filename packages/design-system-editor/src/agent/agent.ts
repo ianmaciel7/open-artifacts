@@ -9,9 +9,9 @@
  */
 
 import { contrastFigure, uiFormat, uiText } from '../i18n/locale.ts';
-import { fenceUntrusted, type AgentRequest, type AgentSendResult, type AgentStatus } from '@openartifactsai/runtime';
-import { ASK_TOO_LONG, agentResultMessage, askTooLong, sendFailure, watchAgentStatus } from '@openartifactsai/editor-kit';
-import { toast } from '@openartifactsai/ui';
+import { fenceUntrusted, type AgentRequest, type AgentSendResult, type AgentStatus } from '@openhandoff/runtime';
+import { ASK_TOO_LONG, agentResultMessage, askTooLong, sendFailure, watchAgentStatus } from '@openhandoff/editor-kit';
+import { toast } from '@openhandoff/ui';
 import { create } from 'zustand';
 import { isDirty, useFiles } from '../sync/files.ts';
 import { useView, type Focus } from '../app/view.ts';

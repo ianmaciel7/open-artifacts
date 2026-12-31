@@ -13,7 +13,7 @@
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { Catalog, refreshArtifacts, type HostConfig } from '@openartifactsai/host';
+import { Catalog, refreshArtifacts, type HostConfig } from '@openhandoff/host';
 import { d1Driver, ensureMigrated } from '../src/d1.ts';
 import { HUB_CALL_HEADER, REFRESH_BATCH, REFRESH_QUEUE_TABLE, REFRESH_RETRY_MS, REFRESH_TIMEOUT_MS, SiteHub, type HubStorage } from '../src/hub.ts';
 import { ROOM_CALL_HEADER } from '../src/room-calls.ts';

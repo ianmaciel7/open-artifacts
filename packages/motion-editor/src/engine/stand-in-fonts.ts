@@ -20,7 +20,7 @@ import {
   type FontFetcher,
   type FontModule,
   type OwnFontFileFace,
-} from '@openartifactsai/motion-core';
+} from '@openhandoff/motion-core';
 
 /** What stands in for a font file: the fetched bytes (`upright`: an italic file's family, fetched upright), `unshown`
  * when the face holds none of the letters the film shows, `null` when there is none. */

@@ -1,5 +1,5 @@
-import { EXPORT_SETTINGS } from '@openartifactsai/motion-core';
-import { STAGE_SANDBOX } from '@openartifactsai/motion-stage';
+import { EXPORT_SETTINGS } from '@openhandoff/motion-core';
+import { STAGE_SANDBOX } from '@openhandoff/motion-stage';
 import { RasterDecodeError, RasterGoneError, RasterStallError, SnapshotLimitError } from '../errors.ts';
 import { words } from '../words.ts';
 import { FOREIGN_OBJECT_TEST_SVG, rasterDocument } from './document.ts';

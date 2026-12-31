@@ -1,7 +1,7 @@
 import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactElement } from 'react';
-import { HOME_CAPTION, captionValue, placedCaption, placeCaptions, type CaptionPlace } from '@openartifactsai/motion-core';
-import type { StageCaption } from '@openartifactsai/motion-stage';
-import { cn } from '@openartifactsai/ui';
+import { HOME_CAPTION, captionValue, placedCaption, placeCaptions, type CaptionPlace } from '@openhandoff/motion-core';
+import type { StageCaption } from '@openhandoff/motion-stage';
+import { cn } from '@openhandoff/ui';
 import { togglePlay } from '../engine/actions.ts';
 import { nudgeOf } from '../group/picks.ts';
 import { changeLaid, laidNow, previewLaid, useLaidRecord } from '../laid/state.ts';

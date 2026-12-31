@@ -1,6 +1,6 @@
 /** What a locked thing refuses, and how its states are said. */
 
-import { toast } from '@openartifactsai/ui';
+import { toast } from '@openhandoff/ui';
 import * as words from './words.ts';
 
 export { nameWithStates, onlyStatesChanged } from './states.ts';

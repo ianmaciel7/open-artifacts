@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test, type TestContext } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { imageInfo, parseMarkdown } from '@openartifactsai/docs-core';
+import { imageInfo, parseMarkdown } from '@openhandoff/docs-core';
 import { exportArticle } from '../src/docs/article.ts';
 import { findChrome } from '../src/docs/chrome.ts';
 import { type ExportFormat, exportFile } from '../src/docs/export.ts';
@@ -14,10 +14,10 @@ import { readZip } from '../src/unzip.ts';
 
 const owner = { id: 'owner', name: 'Owner' };
 const built = existsSync(fileURLToPath(new URL('../../../dist/server/editors/docs/draw.html', import.meta.url)));
-const noDrawing = !findChrome() ? 'no Chrome here (set OPEN_ARTIFACTS_CHROME)' : !built ? 'the Docs editor is not built (npm run build)' : false;
+const noDrawing = !findChrome() ? 'no Chrome here (set OPEN_HANDOFF_CHROME)' : !built ? 'the Docs editor is not built (npm run build)' : false;
 
 function docOf(t: TestContext, markdown: string): DocStore {
-  const root = mkdtempSync(join(tmpdir(), 'open-artifacts-docs-formula-'));
+  const root = mkdtempSync(join(tmpdir(), 'open-handoff-docs-formula-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   let taken = 0;
   DocStore.create(docDirOf(root), 'Formulas', () => [{ id: '01cf13d2-7791', name: 'Formulas', blocks: parseMarkdown(markdown, { take: () => `m.${++taken}` }) }]);
@@ -91,7 +91,7 @@ test('a formula partly bold is still one formula', async t => {
 });
 
 test('an article for another editor has a picture of each formula, in its line and on the line its words stand on', { skip: noDrawing, timeout: 120_000 }, async t => {
-  const out = mkdtempSync(join(tmpdir(), 'open-artifacts-docs-formula-article-'));
+  const out = mkdtempSync(join(tmpdir(), 'open-handoff-docs-formula-article-'));
   t.after(() => rmSync(out, { recursive: true, force: true }));
   const made = await exportArticle(docOf(t, '## Of $x$\n\nHalf is $\\frac{1}{2}$, and $x$ is not $\\nope{x}$.'), owner, { links: 'notes', pictures: { types: ['image/png'] } }, out);
   assert.deepEqual(made.notes, []);

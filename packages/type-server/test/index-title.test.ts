@@ -22,7 +22,7 @@ const daemon = {
 } as unknown as TypeApiLike;
 
 before(async () => {
-  dir = await mkdtemp(join(tmpdir(), 'open-artifacts-index-title-'));
+  dir = await mkdtemp(join(tmpdir(), 'open-handoff-index-title-'));
   const assets = join(dir, 'assets');
   await mkdir(join(assets, 'editors', 'slides'), { recursive: true });
   await writeFile(join(assets, 'editors', 'slides', 'index.html'), '<!doctype html><title>slides</title>');

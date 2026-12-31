@@ -18,7 +18,7 @@ describe('docs in Chrome: formulas in a line of text', { skip: chromeSkip() || (
 
   before(async () => {
     const { dir } = install(typePath('docs'), 'docs');
-    docs = cli(dir, { OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmpDir('docs-formulas-state'), 'state'), HOME: tmpDir('docs-formulas-home'), OPEN_ARTIFACTS_USER: 'E2E' });
+    docs = cli(dir, { OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmpDir('docs-formulas-state'), 'state'), HOME: tmpDir('docs-formulas-home'), OPEN_HANDOFF_USER: 'E2E' });
     browser = await launch({ width: 1100, height: 800 });
   });
 
@@ -36,7 +36,7 @@ describe('docs in Chrome: formulas in a line of text', { skip: chromeSkip() || (
     const tab = (await docs.json(['create', root, '--markdown', source, '--name', 'Formulas'])).lids.f;
     const { url } = await docs.json(['open', root, '--json']);
     const page = await browser.load(url, { ready: `document.querySelector('.doc-text')`, ignore: [/\/favicon\.ico$/] });
-    const inDoc = expression => page.evaluate(`((document, window) => (${expression}))(...(frame => [frame.contentDocument, frame.contentWindow])(document.querySelector('iframe[name="open-artifacts-shell"]')))`);
+    const inDoc = expression => page.evaluate(`((document, window) => (${expression}))(...(frame => [frame.contentDocument, frame.contentWindow])(document.querySelector('iframe[name="open-handoff-shell"]')))`);
     /** The last line, its formulas as `⟨LaTeX⟩` and the open one as `⟨LaTeX|⟩`. */
     const line = () => inDoc(`(() => {
       const copy = [...document.querySelectorAll('.doc-text > p')].at(-1).cloneNode(true);

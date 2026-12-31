@@ -5,7 +5,7 @@
 
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { svgToBase64DataUrl, type Board, type BoardElement, type ImageElement } from '@openartifactsai/whiteboard-core';
+import { svgToBase64DataUrl, type Board, type BoardElement, type ImageElement } from '@openhandoff/whiteboard-core';
 import { drawnImageSrc } from '../src/export/drawn-svg.ts';
 import { CROP_IMAGE_CHANGED_ELSEWHERE, cropPictureChanged, cropTargetChanged, framingIn, framingWithoutCrop, showsPicture, type ImageFraming } from '../src/selection/crop-guard.ts';
 

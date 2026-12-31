@@ -6,9 +6,9 @@
 
 import { useEffect, useMemo, useState, type ReactElement } from 'react';
 import { X } from 'lucide-react';
-import { pinTooltip, threadAuthor } from '@openartifactsai/editor-kit';
-import { ThreadFace } from '@openartifactsai/editor-kit/react';
-import { cn } from '@openartifactsai/ui';
+import { pinTooltip, threadAuthor } from '@openhandoff/editor-kit';
+import { ThreadFace } from '@openhandoff/editor-kit/react';
+import { cn } from '@openhandoff/ui';
 import { useWorking } from '../stores/working.ts';
 import { formatPlaybackTime } from '../transport/time-format.ts';
 import type { TimelineMark } from './anchor-place.ts';

@@ -1,8 +1,8 @@
 import { useId, useRef, useState, type ReactElement } from 'react';
 import { create } from 'zustand';
-import { announce } from '@openartifactsai/editor-kit';
-import { Button, Dialog, isComposingKey } from '@openartifactsai/ui';
-import { MOST_RATIO_SPREAD, ratioShape, sameShape, type RatioPair, type RatioShape } from '@openartifactsai/motion-core';
+import { announce } from '@openhandoff/editor-kit';
+import { Button, Dialog, isComposingKey } from '@openhandoff/ui';
+import { MOST_RATIO_SPREAD, ratioShape, sameShape, type RatioPair, type RatioShape } from '@openhandoff/motion-core';
 import { askBlocked, askRatios } from './actions.ts';
 import { customRatioProblem, readRatioTerm, termText } from './custom-ratio.ts';
 import { useVersions } from './store.ts';

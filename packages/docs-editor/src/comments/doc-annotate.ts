@@ -7,7 +7,7 @@
  * thread's marks ride with its words when the text reflows or moves; when the words' box changed shape too much (a
  * narrower window rewrapped them) or they are gone, its card shows the picture taken when it was posted.
  */
-import type { AnnotateSurface, AnnotationBox, Camera } from '@openartifactsai/editor-kit';
+import type { AnnotateSurface, AnnotationBox, Camera } from '@openhandoff/editor-kit';
 import { getDocs } from '../app/store.ts';
 import type { DocAnchor } from './anchor.ts';
 import { docPicture } from './doc-picture.ts';

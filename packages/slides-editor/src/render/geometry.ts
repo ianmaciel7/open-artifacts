@@ -3,7 +3,7 @@
  * the outlines of polygon shapes. Shared by the renderer and the PPTX export.
  */
 
-export { bendHandle, bendAt } from '@openartifactsai/slides-core';
+export { bendHandle, bendAt } from '@openhandoff/slides-core';
 import {
   CONNECTOR_WIDTH,
   bendHandle,
@@ -18,7 +18,7 @@ import {
   type HeadKind,
   type Route,
   type ShapeKind,
-} from '@openartifactsai/slides-core';
+} from '@openhandoff/slides-core';
 
 /** A point in px. */
 export type Point = readonly [number, number];

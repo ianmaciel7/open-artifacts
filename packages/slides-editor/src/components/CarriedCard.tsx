@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { ArtifactName } from '@openartifactsai/editor-kit/react';
+import { ArtifactName } from '@openhandoff/editor-kit/react';
 import { artifactName } from '../lib/artifact-words.ts';
 import { useCardInfo } from '../services/linked-artifacts.ts';
 import { useStageGesture } from './stage/store.ts';

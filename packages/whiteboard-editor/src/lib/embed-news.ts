@@ -10,7 +10,7 @@
  */
 
 import { uiFormat, uiText } from '../i18n/locale.ts';
-import type { BoardElement } from '@openartifactsai/whiteboard-core';
+import type { BoardElement } from '@openhandoff/whiteboard-core';
 
 /** The timings of embed news, ms (see the module comment). */
 export const EMBED_NEWS_MS = {

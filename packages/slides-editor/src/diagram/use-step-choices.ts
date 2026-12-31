@@ -1,5 +1,5 @@
 import { useLayoutEffect, useState } from 'react';
-import { pathKey, type Slide } from '@openartifactsai/slides-core';
+import { pathKey, type Slide } from '@openhandoff/slides-core';
 import { stepChoices, type DiagramSpot, type StepChoices } from '../lib/diagram-steps.ts';
 import { deckAccent } from '../services/commands.ts';
 import { shownSetting } from '../services/diagram-setting.ts';

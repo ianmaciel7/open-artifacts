@@ -1,5 +1,5 @@
-import type { PresenceSelectionPoint, SelectionExtent, SourceAddress } from '@openartifactsai/data-core';
-import { SOURCE_ATTRIBUTE, getElementSourceIds, readSourceAddress } from '@openartifactsai/data-core';
+import type { PresenceSelectionPoint, SelectionExtent, SourceAddress } from '@openhandoff/data-core';
+import { SOURCE_ATTRIBUTE, getElementSourceIds, readSourceAddress } from '@openhandoff/data-core';
 import { isInternalDashboardAttribute } from './parse.ts';
 import { FETCH_PRIORITY_ATTRIBUTE } from './runtime.ts';
 

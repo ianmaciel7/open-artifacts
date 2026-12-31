@@ -1,6 +1,6 @@
 /** A request under way: what it is doing, or why nothing is seen of it, with a button that stops it. */
-import { Button } from '@openartifactsai/ui';
-import { uiText } from '@openartifactsai/ui/language';
+import { Button } from '@openhandoff/ui';
+import { uiText } from '@openhandoff/ui/language';
 import { LoaderCircle, WifiOff } from 'lucide-react';
 import { type ReactNode, useEffect, useState } from 'react';
 import { useCutOff } from '../offline/connection.ts';

@@ -5,9 +5,9 @@
  * change it.
  */
 
-import type { LinkElement } from '@openartifactsai/whiteboard-core';
+import type { LinkElement } from '@openhandoff/whiteboard-core';
 
-export { canEditInCard } from '@openartifactsai/editor-kit/card-in-use';
+export { canEditInCard } from '@openhandoff/editor-kit/card-in-use';
 
 /** Below this width (board pixels) the connected mark shows as an icon only. */
 export const CONNECTED_WORDS_MIN_WIDTH = 560;

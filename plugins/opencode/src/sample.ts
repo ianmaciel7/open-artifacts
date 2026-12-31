@@ -9,7 +9,7 @@
  * role's tag; the daemon describes the page's tools in that text and reads the calls from the answer (no `caps.tools`),
  * and the answer comes whole (no `caps.stream`).
  */
-import type { AdapterSampleCaps, SampleOptions, SampleRound, SampleRoundResult, SampleRunContext } from '@openartifactsai/harness-kit';
+import type { AdapterSampleCaps, SampleOptions, SampleRound, SampleRoundResult, SampleRunContext } from '@openhandoff/harness-kit';
 import type { OpenCodeContext, OpenCodeGenerate, OpenCodeGenerateError, OpenCodeModel, OpenCodeModelRef } from './opencode.ts';
 
 /**

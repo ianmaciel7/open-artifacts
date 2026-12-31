@@ -4,7 +4,7 @@
  * them. What such a click does to the item that has the focus.
  */
 
-import type { BoardElement } from '@openartifactsai/whiteboard-core';
+import type { BoardElement } from '@openhandoff/whiteboard-core';
 import { placementHint } from './item-hints.ts';
 import type { ToolName } from './tools.ts';
 

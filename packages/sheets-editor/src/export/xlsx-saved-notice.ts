@@ -2,7 +2,7 @@ import { hasUnsavedSidePaneTyping } from '../chips/dropdown-pane-edits.ts';
 import { isModalOpen } from '../ui/find.ts';
 import { isNothingOpenButPane } from '../state/edit-refusals.ts';
 import { interactiveInputsOfSheet } from '../formulas/fix/answer-checks.ts';
-import type { SheetId } from '@openartifactsai/sheets-core';
+import type { SheetId } from '@openhandoff/sheets-core';
 import type { PageState, XlsxFileSaved } from '../state/initial-state.ts';
 import type { WorkbookReads } from '../model/workbook.ts';
 import type { RefreshOfTable } from '../tables/connected-table-refresh.ts';

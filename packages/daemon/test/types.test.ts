@@ -3,14 +3,14 @@ import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { test } from 'node:test';
-import { DEFAULT_SETTINGS } from '@openartifactsai/protocol';
+import { DEFAULT_SETTINGS } from '@openhandoff/protocol';
 import { frameHostBin, hasInlineDeclaration, readTypeFolder, TypeRegistry } from '../src/types.ts';
 
 const ROOT = { root: '', scope: 'user', trusted: true } as const;
 
 /** A type folder with the given index.html (and artifact-type.json, when given). */
 function typeFolder(id: string, html: string, manifest?: object): string {
-  const dir = join(tempDir('open-artifacts-types-'), id);
+  const dir = join(tempDir('open-handoff-types-'), id);
   mkdirSync(dir);
   writeFileSync(join(dir, 'index.html'), html);
   if (manifest) writeFileSync(join(dir, 'artifact-type.json'), JSON.stringify(manifest));
@@ -33,12 +33,12 @@ test('an index.html with an inline // artifact.json block and no entry runs on f
   assert.match(bin, /server-sdk[/\\]bin[/\\]frame-host\.ts$/);
 });
 
-test('OPEN_ARTIFACTS_FRAME_HOST names the bin', () => {
-  process.env.OPEN_ARTIFACTS_FRAME_HOST = '/opt/frame-host.mjs';
+test('OPEN_HANDOFF_FRAME_HOST names the bin', () => {
+  process.env.OPEN_HANDOFF_FRAME_HOST = '/opt/frame-host.mjs';
   try {
     assert.equal(frameHostBin(), resolve('/opt/frame-host.mjs'));
   } finally {
-    delete process.env.OPEN_ARTIFACTS_FRAME_HOST;
+    delete process.env.OPEN_HANDOFF_FRAME_HOST;
   }
 });
 
@@ -70,7 +70,7 @@ test('a daemon older than the client is the one to replace', async () => {
 });
 
 test('a registry watches its folders for somebody who listens, and for nobody else', async () => {
-  const root = tempDir('open-artifacts-types-watched-');
+  const root = tempDir('open-handoff-types-watched-');
   const settings = { ...DEFAULT_SETTINGS, typeRoots: { ...DEFAULT_SETTINGS.typeRoots, user: root, extra: [] } };
   const registry = () => new TypeRegistry(() => settings, { builtinDir: null, installedDir: null, host: () => null });
   const watched = (r: TypeRegistry): number => (r as unknown as { watchers: Map<string, unknown> }).watchers.size;

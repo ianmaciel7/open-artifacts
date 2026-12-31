@@ -1,6 +1,6 @@
 /** The Route and Direction rows of a connector: what they show, and what choosing one changes. */
 
-import { mirroredTurn, turnedRound, type ConnectorNode, type Corner, type Route } from '@openartifactsai/slides-core';
+import { mirroredTurn, turnedRound, type ConnectorNode, type Corner, type Route } from '@openhandoff/slides-core';
 
 export type RouteChoice = Route | 'curved';
 

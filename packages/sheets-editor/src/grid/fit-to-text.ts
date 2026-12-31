@@ -1,4 +1,4 @@
-import type { ColumnId, DropdownOption, Edit } from '@openartifactsai/sheets-core';
+import type { ColumnId, DropdownOption, Edit } from '@openhandoff/sheets-core';
 import type { WholeCellFormat } from '../model/cell-format.ts';
 import type { CellId } from '../model/workbook.ts';
 import type { IfQueued, PageContext, PointerPressedTwice } from '../state/event-reducer.ts';

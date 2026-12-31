@@ -4,7 +4,7 @@
  * pressed over the timeline, or something else on the page is picked. With no pick, no card shows as picked.
  */
 
-import { isComposingKey } from '@openartifactsai/ui';
+import { isComposingKey } from '@openhandoff/ui';
 import { create } from 'zustand';
 import { useLaidUi } from '../laid/state.ts';
 import { OPEN_POPUP } from '../layers/press-away.ts';

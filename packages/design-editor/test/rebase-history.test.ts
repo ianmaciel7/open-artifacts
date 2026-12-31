@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'node:test';
-import { emptyCanvas } from '@openartifactsai/design-core';
+import { emptyCanvas } from '@openhandoff/design-core';
 import { clearedNotice } from '../src/lib/cleared-notice.ts';
 import type { BoardOp } from '../src/lib/ops.ts';
 import { createHistoryRebase, forgetBoard } from '../src/lib/rebase-history.ts';

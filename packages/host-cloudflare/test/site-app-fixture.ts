@@ -17,8 +17,8 @@
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { OpenArtifactsError } from '@openartifactsai/protocol';
-import { Catalog, HostEvents, sessionCookie, type AppCtx, type AppServices, type HostEventMap, type PrincipalRef, type Router } from '@openartifactsai/host';
+import { OpenHandoffError } from '@openhandoff/protocol';
+import { Catalog, HostEvents, sessionCookie, type AppCtx, type AppServices, type HostEventMap, type PrincipalRef, type Router } from '@openhandoff/host';
 import { FakePictures, HOME_HTML, SHELL_HTML, SIGNING_KEY, TYPES, bootOf, cookiesSet, type RequestOptions, type TestApp } from '../../host/test/app-fixture.ts';
 import type { ExecutionContext, ProductEnv } from '../src/bindings.ts';
 import { SiteHub } from '../src/hub.ts';
@@ -49,22 +49,22 @@ export interface FakeOptions {
 }
 
 /** A frame build that has the `page` type and none of its files: nothing here opens a page. */
-const PAGES = { types: [{ id: 'page', label: 'artifact-types/page', fingerprint: 'f'.repeat(16), manifest: { id: 'page' }, skill: '', indexHtml: null, files: {}, page: true }], client: { base: '/_open-artifacts/frame/ffff/', files: [] } } as unknown as FrameBuild;
+const PAGES = { types: [{ id: 'page', label: 'artifact-types/page', fingerprint: 'f'.repeat(16), manifest: { id: 'page' }, skill: '', indexHtml: null, files: {}, page: true }], client: { base: '/_open-handoff/frame/ffff/', files: [] } } as unknown as FrameBuild;
 
 async function fakeImport(_id: string, bytes: Uint8Array): Promise<{ type: string; title: string }> {
   let parsed: { type?: string; title?: string; bad?: boolean };
   try {
     parsed = JSON.parse(new TextDecoder().decode(bytes)) as typeof parsed;
   } catch {
-    throw new OpenArtifactsError('invalid_archive', 'Not a zip.', { status: 400 });
+    throw new OpenHandoffError('invalid_archive', 'Not a zip.', { status: 400 });
   }
-  if (parsed.bad) throw new OpenArtifactsError('invalid_archive', 'Not an artifact archive.', { status: 400 });
+  if (parsed.bad) throw new OpenHandoffError('invalid_archive', 'Not an artifact archive.', { status: 400 });
   return { type: parsed.type ?? 'whiteboard', title: parsed.title ?? 'Imported' };
 }
 
 function errorJson(error: unknown): Response {
-  const status = error instanceof OpenArtifactsError ? (error.status ?? 400) : 500;
-  const code = error instanceof OpenArtifactsError ? error.code : 'server_failed';
+  const status = error instanceof OpenHandoffError ? (error.status ?? 400) : 500;
+  const code = error instanceof OpenHandoffError ? error.code : 'server_failed';
   return Response.json({ code, message: error instanceof Error ? error.message : String(error) }, { status });
 }
 
@@ -73,7 +73,7 @@ export type SiteTestApp = TestApp & { site: Site; db: FakeD1; created: Array<{ i
 
 export async function makeApp(options: FakeOptions = {}): Promise<SiteTestApp> {
   if (options.router) throw new Error('The Cloudflare fixture serves the Worker\'s own router.');
-  const dir = await mkdtemp(join(tmpdir(), 'open-artifacts-site-app-'));
+  const dir = await mkdtemp(join(tmpdir(), 'open-handoff-site-app-'));
   const db = fakeD1(join(dir, 'catalog.db'));
   const heard = { 'artifact-touched': [], 'artifact-changed': [], 'thumbnails-changed': [], 'access-changed': [], 'folders-changed': [], outbox: [], 'agent-changed': [] } as unknown as TestApp['heard'];
   const refreshed: string[] = [];
@@ -99,10 +99,10 @@ export async function makeApp(options: FakeOptions = {}): Promise<SiteTestApp> {
     DB: db,
     ASSETS: {
       async fetch(request: Request): Promise<Response> {
-        if (new URL(request.url).pathname === '/_open-artifacts/shell/assets/index-Ab12.js') {
+        if (new URL(request.url).pathname === '/_open-handoff/shell/assets/index-Ab12.js') {
           return new Response('/* shell */', { headers: { 'content-type': 'text/javascript', 'cache-control': 'public, max-age=31536000, immutable' } });
         }
-        if (new URL(request.url).pathname === '/_open-artifacts/shell/assets/events-worker-0123456789ab.js') {
+        if (new URL(request.url).pathname === '/_open-handoff/shell/assets/events-worker-0123456789ab.js') {
           // Immutable headers, as the platform's static assets have.
           const answer = new Response('/* events worker */', { headers: { 'content-type': 'text/javascript', 'cache-control': 'public, max-age=31536000, immutable' } });
           Object.freeze(answer.headers);

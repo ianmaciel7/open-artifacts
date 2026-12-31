@@ -1,5 +1,5 @@
 import { uiText } from '../i18n/locale.ts';
-import { applySplices, attributeValue, formatAttribute, parseTemplate, type HtmlElement, type Splice } from '@openartifactsai/dc';
+import { applySplices, attributeValue, formatAttribute, parseTemplate, type HtmlElement, type Splice } from '@openhandoff/dc';
 
 const DIRECT_MEDIA = new Set(['img', 'picture', 'svg', 'video', 'canvas', 'audio']);
 const CONTROLS = new Set(['a', 'button', 'label', 'input', 'select', 'textarea', 'iframe', 'x-import']);

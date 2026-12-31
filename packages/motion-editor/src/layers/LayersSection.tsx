@@ -4,9 +4,9 @@
  */
 
 import { useEffect, useState, type ReactElement } from 'react';
-import { Button } from '@openartifactsai/ui';
+import { Button } from '@openhandoff/ui';
 import { FoldSection } from '../panels/FoldSection.tsx';
-import { findLayer } from '@openartifactsai/motion-stage/layers';
+import { findLayer } from '@openhandoff/motion-stage/layers';
 import { useFilm } from '../stores/film.ts';
 import { AnimateGroup } from './AnimateGroup.tsx';
 import { AppearanceGroup } from './AppearanceGroup.tsx';

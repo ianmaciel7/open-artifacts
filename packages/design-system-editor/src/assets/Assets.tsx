@@ -7,9 +7,9 @@
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { Copy, Download, FileIcon, Info, Pencil, Plus, Trash2, Upload, X } from 'lucide-react';
 import { useEffect, useRef, useState, type DragEvent, type KeyboardEvent, type MouseEvent, type SyntheticEvent } from 'react';
-import { assetGroupKey, type AssetItem, type TileSize } from '@openartifactsai/design-system-core';
-import { Button, ConfirmDialog, Dialog, IconButton, MenuItem, MenuLabel, MenuSeparator, TextInput, cn, toast, blurredWithWindow, isComposingKey, isSelectAllLetter, shortcutLetter } from '@openartifactsai/ui';
-import { announce } from '@openartifactsai/editor-kit';
+import { assetGroupKey, type AssetItem, type TileSize } from '@openhandoff/design-system-core';
+import { Button, ConfirmDialog, Dialog, IconButton, MenuItem, MenuLabel, MenuSeparator, TextInput, cn, toast, blurredWithWindow, isComposingKey, isSelectAllLetter, shortcutLetter } from '@openhandoff/ui';
+import { announce } from '@openhandoff/editor-kit';
 import { create } from 'zustand';
 import { useFiles } from '../sync/files.ts';
 import { useModel } from '../model/model.ts';
@@ -21,7 +21,7 @@ import { addAssetGroup, editIndex, editText, moveSelectedAssets, relocateAssets,
 import { announceRemoved } from '../history/announce.ts';
 import { droppedBrandFiles } from '../files/drop-files.ts';
 import { EDGE_SCROLL, NO_SELECTION, adjacentTile, extendSelection, nextSurvivor, clickSelection, draggedTiles, edgePull, moveTiles, pruneSelection, type AssetSelection } from './asset-selection.ts';
-import { useExportAllowed, useStillPicture } from '@openartifactsai/editor-kit/react';
+import { useExportAllowed, useStillPicture } from '@openhandoff/editor-kit/react';
 import { maybeSession } from '../host/session.ts';
 import { copyText, downloadFile } from '../files/downloads.ts';
 import { CommentBadge } from '../comments/Comments.tsx';

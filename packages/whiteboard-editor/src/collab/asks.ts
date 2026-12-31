@@ -13,10 +13,10 @@
 
 import { uiText } from '../i18n/locale.ts';
 import { create } from 'zustand';
-import { ASK_TOO_LONG, agentResultMessage, askTooLong, type AppliedTarget } from '@openartifactsai/editor-kit';
-import { toast } from '@openartifactsai/ui';
-import type { AgentSendResult, CommentThread, JsonRecord, JsonValue } from '@openartifactsai/runtime';
-import { boardPointTarget, createClaimKey, elementsWithinBox, type Box } from '@openartifactsai/whiteboard-core';
+import { ASK_TOO_LONG, agentResultMessage, askTooLong, type AppliedTarget } from '@openhandoff/editor-kit';
+import { toast } from '@openhandoff/ui';
+import type { AgentSendResult, CommentThread, JsonRecord, JsonValue } from '@openhandoff/runtime';
+import { boardPointTarget, createClaimKey, elementsWithinBox, type Box } from '@openhandoff/whiteboard-core';
 import type { Point, Rect } from '../lib/camera.ts';
 import { sendToAgent, useAgent } from '../services/agent.ts';
 import { maybeSession } from '../services/session.ts';

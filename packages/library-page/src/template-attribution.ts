@@ -1,10 +1,10 @@
 /**
- * Whether templates add Open Artifacts attribution (the template name and repository links) to artifact metadata:
- * remembered in this browser across templates (`open-artifacts.template-prompt.attribution`), and synced with the
+ * Whether templates add Open Handoff attribution (the template name and repository links) to artifact metadata:
+ * remembered in this browser across templates (`open-handoff.template-prompt.attribution`), and synced with the
  * daemon's `templateAttribution` setting when the host exposes Settings routes.
  */
 
-export const ATTRIBUTION_KEY = 'open-artifacts.template-prompt.attribution';
+export const ATTRIBUTION_KEY = 'open-handoff.template-prompt.attribution';
 
 type StorageRead = Pick<Storage, 'getItem'> | null | undefined;
 type StorageWrite = Pick<Storage, 'setItem' | 'removeItem'> | null | undefined;

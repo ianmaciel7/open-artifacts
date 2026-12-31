@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react';
-import { ChromeButton } from '@openartifactsai/editor-kit/react';
+import { ChromeButton } from '@openhandoff/editor-kit/react';
 import { FoldSection } from '../panels/FoldSection.tsx';
 import { showScene, hiddenScenesNow } from '../recut/actions.ts';
 import * as recutWords from '../recut/words.ts';

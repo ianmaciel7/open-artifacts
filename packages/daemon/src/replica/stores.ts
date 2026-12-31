@@ -4,7 +4,7 @@
  */
 
 import {
-  OpenArtifactsError,
+  OpenHandoffError,
   artifactUrl,
   linkSynced,
   ownStorePath,
@@ -21,11 +21,11 @@ import {
   type StoreTidyRequest,
   type StoreTidyResult,
   type StoreWrite,
-} from '@openartifactsai/protocol';
+} from '@openhandoff/protocol';
 import type { TypeInfo } from '../types.ts';
 import type { FileTree, MergeOutput } from './types.ts';
 
-/** Where a type's store has its files, by what its type declares (`openArtifacts.store`). */
+/** Where a type's store has its files, by what its type declares (`openHandoff.store`). */
 const DIRS: Readonly<Record<string, string>> = { doc: 'doc/', workbook: 'sheet/' };
 
 /** Which paths of a copy go which way. */
@@ -73,8 +73,8 @@ const encoded = (files: FileTree): StoreFileMap => Object.fromEntries([...files]
 /** An installed type can bring a type server from before there were these actions. */
 const known = <T>(call: Promise<T>, record: ArtifactRecord): Promise<T> =>
   call.catch((error: unknown) => {
-    if ((error as OpenArtifactsError)?.code !== 'unknown_action') throw error;
-    throw new OpenArtifactsError('unsupported', `The type ${record.type} is installed here in an older version, which cannot join what both sides changed. Update the type, then sync again.`, { status: 400 });
+    if ((error as OpenHandoffError)?.code !== 'unknown_action') throw error;
+    throw new OpenHandoffError('unsupported', `The type ${record.type} is installed here in an older version, which cannot join what both sides changed. Update the type, then sync again.`, { status: 400 });
   });
 
 /** Joins a store's files, which both sides changed. What differs and is not in `base` is asked about: nothing tells who changed it. */
@@ -91,7 +91,7 @@ export async function splitStore(actions: StoreActions, record: ArtifactRecord, 
   try {
     return await actions.split(record, request);
   } catch (error) {
-    if ((error as OpenArtifactsError).code !== 'unknown_action') throw error;
+    if ((error as OpenHandoffError).code !== 'unknown_action') throw error;
     return null;
   }
 }
@@ -102,9 +102,9 @@ export async function applyStore(actions: StoreActions, record: ArtifactRecord, 
   try {
     answer = await known(actions.apply(record, { files, by: { id: 'site', name: site }, home: true }), record);
   } catch (error) {
-    const { code } = error as OpenArtifactsError;
+    const { code } = error as OpenHandoffError;
     if (code !== 'invalid_store' && code !== 'too_large') throw error;
-    throw new OpenArtifactsError('invalid_store', `What ${site} has of ${artifactUrl(record.id)} could not be put in its folder here: ${(error as Error).message}`);
+    throw new OpenHandoffError('invalid_store', `What ${site} has of ${artifactUrl(record.id)} could not be put in its folder here: ${(error as Error).message}`);
   }
   return !('refused' in answer);
 }

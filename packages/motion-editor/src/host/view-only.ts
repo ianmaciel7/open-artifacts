@@ -2,11 +2,11 @@
  * The read-only host an inline page (`#view-inline`, see `display-mode.ts`) runs on: the film's store, read live, and
  * the viewer, as one who only watches. A write is refused (`not_granted`), and nothing else is offered (comments, the
  * agent, the room, assets, downloads, history…), so an embedded film cannot change the document or reach the agent.
- * Installed as `window.openartifacts` before the page connects (`session.ts`).
+ * Installed as `window.openhandoff` before the page connects (`session.ts`).
  */
 
 import { videoFlags } from './flags.ts';
-import { ArtifactError, type CapabilityMap, type CapabilityName, type CapabilityProvider, type DbCapability, type UserCapability } from '@openartifactsai/runtime';
+import { ArtifactError, type CapabilityMap, type CapabilityName, type CapabilityProvider, type DbCapability, type UserCapability } from '@openhandoff/runtime';
 import { EDITING_UNAVAILABLE, EMBEDDED_VIEW_ONLY, READ_ONLY_VIEWER } from './words.ts';
 
 function readOnlyDb(db: DbCapability): DbCapability {

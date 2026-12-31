@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { compileSlide, nodeAt, runsText, type Slide, type SlideNode } from '@openartifactsai/slides-core';
+import { compileSlide, nodeAt, runsText, type Slide, type SlideNode } from '@openhandoff/slides-core';
 import { placeAt, placeHolds, putFont, replaceFont } from '../src/lib/font-put.ts';
 import { nodeStacks, usedFamilies } from '../src/lib/font-use.ts';
 

@@ -1,4 +1,4 @@
-# Open Artifacts Desktop's release: the macOS build (Developer ID signed, notarized) and the Windows build (x64 installer
+# Open Handoff Desktop's release: the macOS build (Developer ID signed, notarized) and the Windows build (x64 installer
 # and portable ZIP, unsigned) of one desktop-vX.Y.Z tag, published together by one job. See apps/desktop/RELEASING.md.
 name: Desktop release
 
@@ -243,8 +243,8 @@ jobs:
         env:
           OA_MAC_SIGNING_SHA1: ${{ vars.OA_MAC_SIGNING_SHA1 }}
           OA_APPLE_TEAM_ID: ${{ vars.OA_APPLE_TEAM_ID }}
-          OA_NOTARY_PROFILE: open-artifacts-notary
-          OA_MAC_KEYCHAIN: ${{ runner.temp }}/open-artifacts-signing.keychain-db
+          OA_NOTARY_PROFILE: open-handoff-notary
+          OA_MAC_KEYCHAIN: ${{ runner.temp }}/open-handoff-signing.keychain-db
         run: npm run package:release
       - name: Test the signed packaged app and installed artifact apps
         if: env.RELEASE_MODE != 'validate'
@@ -256,7 +256,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: success() && env.RELEASE_MODE != 'validate'
         with:
-          name: open-artifacts-desktop-macos-arm64
+          name: open-handoff-desktop-macos-arm64
           compression-level: 0
           retention-days: 14
           if-no-files-found: error
@@ -294,7 +294,7 @@ jobs:
         run: npm run test:packaged
       - uses: actions/upload-artifact@v7
         with:
-          name: open-artifacts-desktop-windows-x64
+          name: open-handoff-desktop-windows-x64
           compression-level: 0
           retention-days: 14
           if-no-files-found: error
@@ -323,8 +323,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name open-artifacts-desktop-macos-arm64 --dir "$RUNNER_TEMP/desktop-candidate"
-          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name open-artifacts-desktop-windows-x64 --dir "$RUNNER_TEMP/desktop-candidate-windows"
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name open-handoff-desktop-macos-arm64 --dir "$RUNNER_TEMP/desktop-candidate"
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name open-handoff-desktop-windows-x64 --dir "$RUNNER_TEMP/desktop-candidate-windows"
       - name: Require both CI runs and the npm candidate
         env:
           GH_TOKEN: ${{ github.token }}

@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { quietEnv } from './no-browser.mjs';
 
 /**
- * The environment the CLI sees: none of node:test's own variables, no daemon (OPEN_ARTIFACTS_*, or OPEN_ARTIFACT_*, their
+ * The environment the CLI sees: none of node:test's own variables, no daemon (OPEN_HANDOFF_*, or OPEN_HANDOFF_*, their
  * names before 0.23, which the CLI still reads), no design systems from this machine, and the state folder and HOME the
  * suite gave it. What keeps pages off the person's screen stays (no-browser.mjs).
  */
@@ -18,9 +18,9 @@ function childEnv(base, extra = {}) {
   const env = { ...process.env, ...base, ...extra };
   delete env.NODE_TEST_CONTEXT;
   delete env.NODE_OPTIONS;
-  delete env.OPEN_ARTIFACTS_DESIGN_SYSTEMS;
-  delete env.OPEN_ARTIFACTS_ASSETS;
-  for (const key of Object.keys(env)) if (/^OPEN_ARTIFACTS?_/.test(key) && !(key in base) && !(key in extra) && !(key in quietEnv)) delete env[key];
+  delete env.OPEN_HANDOFF_DESIGN_SYSTEMS;
+  delete env.OPEN_HANDOFF_ASSETS;
+  for (const key of Object.keys(env)) if (/^OPEN_HANDOFF?_/.test(key) && !(key in base) && !(key in extra) && !(key in quietEnv)) delete env[key];
   return env;
 }
 
@@ -162,7 +162,7 @@ function warmCli(script) {
   };
 }
 
-/** The CLI of an installed type folder, with the suite's own environment (`env`: OPEN_ARTIFACTS_TYPE_SERVER_HOME, HOME). */
+/** The CLI of an installed type folder, with the suite's own environment (`env`: OPEN_HANDOFF_TYPE_SERVER_HOME, HOME). */
 export function cli(typeDir, base = {}) {
   const script = path.join(typeDir, 'scripts', 'cli.mjs');
   const cwd = path.dirname(typeDir);

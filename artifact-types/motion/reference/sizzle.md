@@ -87,7 +87,7 @@ decides, and on how to look at stills, `look.md` does.
    thought.
 2. **Their pictures** (`finalize.md` §1). One shell command copies and cleans them and lays out a contact sheet; look at
    it once, and crop only what needs it (a logo, cut tight to its edges). Upload them one by one with
-   `open-artifacts upload <root> <file>`, or under a host `Artifact {action: "call", url, name: "upload", args: {file:
+   `open-handoff upload <root> <file>`, or under a host `Artifact {action: "call", url, name: "upload", args: {file:
    "<absolute path>"}}`; each answers with its `/_blob/<id>` url and type. Work in your scratch directory or the working
    directory, not `/tmp` or your home folder. This is also when you bring in what a design system supplies (its logo, its icons,
    pictures and fonts), to the extent `design-systems.md` permits. A screenshot is uploaded whole with private details covered, and the only

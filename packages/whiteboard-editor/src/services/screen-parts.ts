@@ -35,7 +35,7 @@ import {
   type ScreenPartRef,
   type ScreenPartRefusal,
   type ScreenParts,
-} from '@openartifactsai/whiteboard-core';
+} from '@openhandoff/whiteboard-core';
 import { focusBoardHome, isInSelectionBar } from '../elements/embed-control.ts';
 import type { Point } from '../lib/camera.ts';
 import { LAYER_EDIT_LABELS, LAYER_MESSAGES, LAYER_REENTRY_GRACE_MS, drawingPointAt, drawingSlop, layerHiddenEndedMessage, layerSelectedMessage, layerShownMessage } from '../lib/layer-picking.ts';

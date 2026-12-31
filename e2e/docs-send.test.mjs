@@ -36,7 +36,7 @@ const filesOf = folder => fs.readdirSync(folder, { recursive: true, withFileType
 
 for (const [where, env] of [
   ['an ordinary daemon', {}],
-  ['a daemon confined to its workspace', { OPEN_ARTIFACTS_WORKSPACE_FOLDERS_ONLY: '1' }],
+  ['a daemon confined to its workspace', { OPEN_HANDOFF_WORKSPACE_FOLDERS_ONLY: '1' }],
 ]) {
   describe(`sending a doc to WeChat from ${where}`, { skip: skip() }, () => {
     const ctx = {};
@@ -51,7 +51,7 @@ for (const [where, env] of [
       ctx.id = await ctx.daemon.adopt(ctx.doc);
       ctx.server = JSON.parse(fs.readFileSync(path.join(ctx.daemon.home, 'daemon.json'), 'utf8'));
       const record = fs.readFileSync(path.join(ctx.daemon.home, 'artifacts', `${ctx.id}.json`), 'utf8');
-      assert.equal('workspaceDirectory' in JSON.parse(record), !!env.OPEN_ARTIFACTS_WORKSPACE_FOLDERS_ONLY, record);
+      assert.equal('workspaceDirectory' in JSON.parse(record), !!env.OPEN_HANDOFF_WORKSPACE_FOLDERS_ONLY, record);
       ctx.said = [await ctx.daemon.command(['send', 'targets', 'add', 'official', '--provider', 'wechat', '--set', `appId=${ctx.wechat.appId}`, '--set', `apiBase=${ctx.wechat.origin}`, '--secret-stdin'], ctx.wechat.appSecret)];
     }, { timeout: 60000 });
 
@@ -74,8 +74,8 @@ for (const [where, env] of [
       const { url, token } = ctx.server;
       const headers = {
         'Content-Type': 'application/json', Authorization: `Bearer ${token}`,
-        'X-Open-Artifacts-Harness': 'dsh', 'X-Open-Artifacts-Session': 'docs-send',
-        'X-Open-Artifacts-Workspace': encodeURIComponent(path.dirname(ctx.doc)),
+        'X-Open-Handoff-Harness': 'dsh', 'X-Open-Handoff-Session': 'docs-send',
+        'X-Open-Handoff-Workspace': encodeURIComponent(path.dirname(ctx.doc)),
       };
       const response = await fetch(`${url}/mcp`, { method: 'POST', headers, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) });
       const { result, error } = await response.json();
@@ -97,7 +97,7 @@ for (const [where, env] of [
       assert.match(description, /send_targets/);
       const [tab] = Object.keys(JSON.parse(fs.readFileSync(path.join(ctx.doc, 'doc/doc.json'), 'utf8')).tabs);
       const record = await artifact({ action: 'read', url: `${ctx.server.url}/a/${ctx.id}#${tab}` });
-      assert.equal(record.url, `open-artifacts://artifact/${ctx.id}`);
+      assert.equal(record.url, `open-handoff://artifact/${ctx.id}`);
       ctx.url = record.url;
       assert.equal(record.actions, undefined, 'a read started the docs server');
       assert.match(record.send_hint, /name: "send", args: \{\}/);
@@ -145,7 +145,7 @@ for (const [where, env] of [
     });
 
     it('replaces the draft after a change, then with the whole doc of two tabs', T, async () => {
-      const call = (name, args) => ctx.daemon.command(['artifact', JSON.stringify({ action: 'call', url: `open-artifacts://artifact/${ctx.id}`, name, args })]);
+      const call = (name, args) => ctx.daemon.command(['artifact', JSON.stringify({ action: 'call', url: `open-handoff://artifact/${ctx.id}`, name, args })]);
       await call('update', { call: { ref: { object: 'node', id: '' }, payload: { ops: [{ op: 'insert', target: { kind: 'root' }, side: 'end', with: { as: 'blocks', from: { kind: 'inline', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'A last word.' }] }] } } }] } } });
       // An account that lost its comments still gets the draft, and the command says so.
       ctx.wechat.state.comments = false;
@@ -198,7 +198,7 @@ for (const [where, env] of [
 
     it('sends a text that WeChat refuses for one of its links, with the addresses written out', T, async () => {
       const [first] = JSON.parse(await send('--json')).facts.tabs;
-      const add = markdown => ctx.daemon.command(['artifact', JSON.stringify({ action: 'call', url: `open-artifacts://artifact/${ctx.id}`, name: 'update', args: { call: { ref: { object: 'node', id: first.id }, payload: { ops: [{ op: 'insert', target: { kind: 'root' }, side: 'end', source: { markdown } }] } } } })]);
+      const add = markdown => ctx.daemon.command(['artifact', JSON.stringify({ action: 'call', url: `open-handoff://artifact/${ctx.id}`, name: 'update', args: { call: { ref: { object: 'node', id: first.id }, payload: { ops: [{ op: 'insert', target: { kind: 'root' }, side: 'end', source: { markdown } }] } } } })]);
       const content = () => ctx.wechat.drafts.get(ctx.draft).content;
       await add('[An article](https://mp.weixin.qq.com/s/there) and [the platform](https://mp.weixin.qq.com/).');
       assert.doesNotMatch(await send('--to', 'official', '--tab', 'all'), /link/);
@@ -213,7 +213,7 @@ for (const [where, env] of [
     it('leaves the table of contents out, keeps bold that opens on code, and draws the chart large', T, async () => {
       const [first] = JSON.parse(await send('--json')).facts.tabs;
       const markdown = ['## 目录', '', '```toc', '```', '', '- **`.step`（跨 CAD 工业交换格式）**：可带入其他软件，不过**不会携带历史树**，也无法导出为 `STEP`。'].join('\n');
-      await ctx.daemon.command(['artifact', JSON.stringify({ action: 'call', url: `open-artifacts://artifact/${ctx.id}`, name: 'update', args: { call: { ref: { object: 'node', id: first.id }, payload: { ops: [{ op: 'insert', target: { kind: 'root' }, side: 'end', source: { markdown } }] } } } })]);
+      await ctx.daemon.command(['artifact', JSON.stringify({ action: 'call', url: `open-handoff://artifact/${ctx.id}`, name: 'update', args: { call: { ref: { object: 'node', id: first.id }, payload: { ops: [{ op: 'insert', target: { kind: 'root' }, side: 'end', source: { markdown } }] } } } })]);
       await send('--to', 'official', '--tab', 'all');
       const { content } = ctx.wechat.drafts.get(ctx.draft);
       const words = content.replace(/<strong>/g, '[').replace(/<\/strong>/g, ']').replace(/<[^>]*>/g, '');
@@ -226,7 +226,7 @@ for (const [where, env] of [
     it('keeps code as it is laid out and a wide table’s columns readable, both scrolling sideways on a phone', T, async () => {
       const [first] = JSON.parse(await send('--json')).facts.tabs;
       const markdown = ['```', 'part "Arm" {', '    outline = slot(from: [0, 0], to: [length, 0], width: 24)', '}', '```', '', '| Compared | Three.js | Blender | Industrial CAD | Builds |', '| --- | --- | --- | --- | --- |', '| Geometry | Triangle meshes and shaders | Polygon meshes | Exact surfaces and solids | WebAssembly |', '', '| Yes | No |', '| --- | --- |', '| 1 | 2 |'].join('\n');
-      await ctx.daemon.command(['artifact', JSON.stringify({ action: 'call', url: `open-artifacts://artifact/${ctx.id}`, name: 'update', args: { call: { ref: { object: 'node', id: first.id }, payload: { ops: [{ op: 'insert', target: { kind: 'root' }, side: 'end', source: { markdown } }] } } } })]);
+      await ctx.daemon.command(['artifact', JSON.stringify({ action: 'call', url: `open-handoff://artifact/${ctx.id}`, name: 'update', args: { call: { ref: { object: 'node', id: first.id }, payload: { ops: [{ op: 'insert', target: { kind: 'root' }, side: 'end', source: { markdown } }] } } } })]);
       await send('--to', 'official', '--tab', 'all');
       const { content } = ctx.wechat.drafts.get(ctx.draft);
       // The page the draft is read on: a phone's width, words set to both edges, letters set apart.
@@ -253,7 +253,7 @@ for (const [where, env] of [
     it('sends a diagram and a formula as pictures, and a CSV block as a table', T, async () => {
       const [first] = JSON.parse(await send('--json')).facts.tabs;
       const markdown = ['```mermaid', 'flowchart LR', '  A[Draft] --> B[Review]', '```', '', '```latex', 'E = mc^2', '```', '', '```csv', 'Region,Orders', 'North,120', '```'].join('\n');
-      await ctx.daemon.command(['artifact', JSON.stringify({ action: 'call', url: `open-artifacts://artifact/${ctx.id}`, name: 'update', args: { call: { ref: { object: 'node', id: first.id }, payload: { ops: [{ op: 'insert', target: { kind: 'root' }, side: 'end', source: { markdown } }] } } } })]);
+      await ctx.daemon.command(['artifact', JSON.stringify({ action: 'call', url: `open-handoff://artifact/${ctx.id}`, name: 'update', args: { call: { ref: { object: 'node', id: first.id }, payload: { ops: [{ op: 'insert', target: { kind: 'root' }, side: 'end', source: { markdown } }] } } } })]);
       assert.doesNotMatch(await send('--to', 'official', '--tab', 'all'), /source/);
       const { content } = ctx.wechat.drafts.get(ctx.draft);
       const drawn = pictures(content).filter(({ alt }) => alt === 'Mermaid diagram' || alt === 'E = mc^2');
@@ -264,7 +264,7 @@ for (const [where, env] of [
     });
 
     it('leaves nothing behind in the doc’s folder and says no secret', T, async () => {
-      const left = filesOf(ctx.doc).filter(name => /^exports\/|article|open-artifacts-send/.test(name));
+      const left = filesOf(ctx.doc).filter(name => /^exports\/|article|open-handoff-send/.test(name));
       assert.deepEqual(left, []);
       for (const secret of [ctx.wechat.appSecret, ...ctx.wechat.tokens()]) {
         assert.ok(!ctx.said.join('\n').includes(secret), 'the command said a secret');

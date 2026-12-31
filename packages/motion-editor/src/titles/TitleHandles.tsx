@@ -1,7 +1,7 @@
 import { useId, useLayoutEffect, useRef, type KeyboardEvent, type PointerEvent, type ReactElement } from 'react';
-import { cn } from '@openartifactsai/ui';
-import { MAX_HAND_TITLE_SIZE, MIN_HAND_TITLE_SIZE, keepTitleInFrame, titleEdge, type HandTitle } from '@openartifactsai/motion-core';
-import type { TitleBox } from '@openartifactsai/motion-stage';
+import { cn } from '@openhandoff/ui';
+import { MAX_HAND_TITLE_SIZE, MIN_HAND_TITLE_SIZE, keepTitleInFrame, titleEdge, type HandTitle } from '@openhandoff/motion-core';
+import type { TitleBox } from '@openhandoff/motion-stage';
 import { useComments } from '../comments/comments.ts';
 import type { StageOverlayContext } from '../player/overlays.ts';
 import { usePlayback } from '../stores/playback.ts';

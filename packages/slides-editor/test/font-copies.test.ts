@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'node:test';
-import type { StoredFontFace } from '@openartifactsai/editor-kit';
-import { parseDeckIndex, type DeckFace } from '@openartifactsai/slides-core';
+import type { StoredFontFace } from '@openhandoff/editor-kit';
+import { parseDeckIndex, type DeckFace } from '@openhandoff/slides-core';
 import { guardFontCopies, plainestCopies, rewriteInstalledFace, withCopies } from '../src/services/installed-face.ts';
 import { lacksCopies, missingFamilies } from '../src/lib/missing-fonts.ts';
 import { configureDeck, useDeck } from '../src/state/deck.ts';

@@ -3,7 +3,7 @@
  * record, with the question and the Permissions panel drawn from the store (`components/DevicePermissions.tsx`).
  */
 
-import { deviceConsentUnit, FRAME_DEVICE_CAPABILITIES, type DeviceCapability, type PageToShell, type ShellToPage } from '@openartifactsai/protocol';
+import { deviceConsentUnit, FRAME_DEVICE_CAPABILITIES, type DeviceCapability, type PageToShell, type ShellToPage } from '@openhandoff/protocol';
 import { deviceConsentOf } from '../lib/device-consent.ts';
 import { createDevicePermissions, type DevicePermissions, type DeviceUi } from './device-permission.ts';
 import { useShell } from './store.ts';
@@ -72,13 +72,13 @@ function permissionsHere(): DevicePermissions | null {
   if (bound?.id !== boot.id) {
     bound?.permissions.destroy();
     const { consent, visit } = deviceConsentOf(boot);
-    bound = { id: boot.id, permissions: createDevicePermissions({ consent, visit, ui, delegates, changed: (states) => send({ openArtifacts: 'devices_changed', states }) }) };
+    bound = { id: boot.id, permissions: createDevicePermissions({ consent, visit, ui, delegates, changed: (states) => send({ openHandoff: 'devices_changed', states }) }) };
   }
   return bound.permissions;
 }
 
 /** One `devices` message from the page's inner shell. */
-export async function onDevices(message: Extract<PageToShell, { openArtifacts: 'devices' }>, to: Send): Promise<void> {
+export async function onDevices(message: Extract<PageToShell, { openHandoff: 'devices' }>, to: Send): Promise<void> {
   const { id, op, names } = message;
   const permissions = permissionsHere();
   if (!permissions || typeof id !== 'string' || !id || id.length > 200 || !Array.isArray(names) || names.length > 32) return;
@@ -87,15 +87,15 @@ export async function onDevices(message: Extract<PageToShell, { openArtifacts: '
     if (op === 'states') {
       const states = await permissions.declare(names);
       useShell.setState({ pageDevices: names.filter((name) => states[name] !== undefined && states[name] !== 'unavailable') });
-      to({ openArtifacts: 'devices_r', id, states });
+      to({ openHandoff: 'devices_r', id, states });
     } else if (op === 'request') {
-      to({ openArtifacts: 'devices_r', id, states: await permissions.request(names, message.gesture === true) });
+      to({ openHandoff: 'devices_r', id, states: await permissions.request(names, message.gesture === true) });
     } else if (op === 'manage') {
-      to({ openArtifacts: 'devices_r', id, states: await permissions.manage({ byPage: true, models: message.models === true }) });
+      to({ openHandoff: 'devices_r', id, states: await permissions.manage({ byPage: true, models: message.models === true }) });
     }
   } catch {
     // The decisions could not be read or kept: the page's devices stay as they were.
-    to({ openArtifacts: 'devices_r', id, states: null });
+    to({ openHandoff: 'devices_r', id, states: null });
   }
 }
 
@@ -107,5 +107,5 @@ export function hasPermissions(names: readonly Parameters<typeof deviceConsentUn
 /** The Permissions panel, from the Shell's own menu; the page hears what changed once it closes. */
 export async function openDevicePanel(): Promise<void> {
   const states = await permissionsHere()?.manage({ byPage: false }).catch(() => null);
-  if (states) send({ openArtifacts: 'devices_changed', states });
+  if (states) send({ openHandoff: 'devices_changed', states });
 }

@@ -1,6 +1,6 @@
 /** The lines of the import summary: what the deck lost on the way in, and what it still holds. */
 
-import { uiLocale } from '@openartifactsai/ui/language';
+import { uiLocale } from '@openhandoff/ui/language';
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { importMessages, type ImportMessage } from './import-messages.ts';
 import type { ImportSummaryNote } from './import-model.ts';

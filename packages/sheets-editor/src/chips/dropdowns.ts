@@ -1,4 +1,4 @@
-import type { CellsOfDropdownAnswer, Color, DropdownContents, DropdownOption, Edit, StretchOfADropdown } from '@openartifactsai/sheets-core';
+import type { CellsOfDropdownAnswer, Color, DropdownContents, DropdownOption, Edit, StretchOfADropdown } from '@openhandoff/sheets-core';
 import type { AtMenuOffer } from '../i18n/menu-labels.ts';
 import { activeAnchorCell, selectionAtCell, scrollToShowActiveCell, moveActiveCellTo, isSameCell, anchorCellOf, mergedAreaOrCellOf, isSearchingSeveralOptions } from '../selection/model.ts';
 import { cleanEnteredCellText } from '../format/shown-text.ts';

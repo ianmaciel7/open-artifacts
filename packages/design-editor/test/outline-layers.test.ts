@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { attributeValue, elementChildren, parseTemplate, type HtmlElement } from '@openartifactsai/dc';
+import { attributeValue, elementChildren, parseTemplate, type HtmlElement } from '@openhandoff/dc';
 import { arrowStep, atStackEnd, isStacked, layerDrop, layerOrder, stepNeighbour, noteRowOrder, rowRange, type ListRow } from '../src/lib/outline-layers.ts';
 import { buildOutline, climbAfter, leavesStacked, outdentOf, reorderOp } from '../src/lib/outline.ts';
 

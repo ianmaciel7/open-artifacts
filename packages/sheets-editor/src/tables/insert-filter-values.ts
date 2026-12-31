@@ -1,4 +1,4 @@
-import type { Edit, Filter } from '@openartifactsai/sheets-core';
+import type { Edit, Filter } from '@openhandoff/sheets-core';
 import { filterOfEntries } from './filter-model.ts';
 import { ownFiltersOfSheet, refreshStaleOwnFilters } from './own-filters.ts';
 import { ownFilterRecordsArea } from './own-filter-actions.ts';

@@ -72,7 +72,7 @@ describe('people from outside', () => {
   } as unknown as TypeApiLike;
 
   const share = async (body: Record<string, unknown>): Promise<{ links: Record<string, { url: string }> }> => {
-    const res = await fetch(new URL('/__open-artifacts/share', page), {
+    const res = await fetch(new URL('/__open-handoff/share', page), {
       method: 'POST',
       headers: { authorization: `Bearer ${secret}`, 'content-type': 'application/json' },
       body: JSON.stringify({ id, ...body }),
@@ -90,12 +90,12 @@ describe('people from outside', () => {
     fetch(new URL('_api/db/write', page), { method: 'POST', headers: { ...headers, 'content-type': 'application/json' }, body: JSON.stringify({ client: 'eve', writes }) });
 
   before(async () => {
-    dir = await mkdtemp(join(tmpdir(), 'open-artifacts-outsiders-'));
+    dir = await mkdtemp(join(tmpdir(), 'open-handoff-outsiders-'));
     const assets = join(dir, 'assets');
     await mkdir(join(assets, 'editors', 'whiteboard'), { recursive: true });
     await writeFile(join(assets, 'editors', 'whiteboard', 'index.html'), '<!doctype html><title>Whiteboard</title>');
     await mkdir(join(assets, 'shell'), { recursive: true });
-    await writeFile(join(assets, 'shell/index.html'), '<script>window.boot = /*__OPEN_ARTIFACTS_BOOT__*/null;</script>');
+    await writeFile(join(assets, 'shell/index.html'), '<script>window.boot = /*__OPEN_HANDOFF_BOOT__*/null;</script>');
     await writeFile(join(assets, 'support.js'), '/* runtime */');
     root = join(dir, 'Retro');
     server = createTypeServer({ assetsDir: assets, secret, idleMs: 0, downloadsDir: join(dir, 'downloads'), daemon, lanAddresses: () => [], isLocal: (req) => req.headers['x-test-guest'] === undefined });

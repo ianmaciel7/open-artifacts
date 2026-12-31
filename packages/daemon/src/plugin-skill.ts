@@ -3,20 +3,20 @@
  * which assembles the same plugin.
  *
  * A plugin that gives its app the tools itself carries the entry form: `quickstart` answers the steps and `help` the
- * rest, so the whole skill (`skills/open-artifacts/SKILL.md`) would say them twice. The other files of the skill folder
+ * rest, so the whole skill (`skills/open-handoff/SKILL.md`) would say them twice. The other files of the skill folder
  * (`reference/`, `scripts/`, `vendor/`) are the same in every plugin.
  */
 
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { renderSkill, type HarnessProfile } from '@openartifactsai/protocol';
+import { renderSkill, type HarnessProfile } from '@openhandoff/protocol';
 
 /** The front matter of the Agent Skills format. */
 const STANDARD_KEYS = new Set(['name', 'description', 'license', 'compatibility', 'metadata', 'allowed-tools']);
 
 /**
  * Plugins whose app refuses a skill with any other key. GitHub Copilot CLI leaves the whole skill out for our
- * `argument-hint` (1.0.128: "Skill frontmatter contains unsupported field"), and `/open-artifacts` with it. In a
+ * `argument-hint` (1.0.128: "Skill frontmatter contains unsupported field"), and `/open-handoff` with it. In a
  * person's own skills folder it takes the key.
  */
 const STANDARD_ONLY = new Set(['copilot']);

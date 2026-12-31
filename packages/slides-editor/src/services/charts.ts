@@ -15,7 +15,7 @@ import {
   type ChartNode,
   type ChartSpec,
   type NodePath,
-} from '@openartifactsai/slides-core';
+} from '@openhandoff/slides-core';
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { chartPaints } from '../lib/chart-colors.ts';
 import { withoutPart } from '../lib/chart-parts.ts';

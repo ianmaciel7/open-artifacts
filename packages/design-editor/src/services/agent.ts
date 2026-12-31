@@ -10,11 +10,11 @@
 import { characterPrefix } from '../lib/character-limit.ts';
 import { markOtherCopy } from './own-copy.ts';
 import { hasTranslation, uiFormat, uiText } from '../i18n/locale.ts';
-import { boardsOnPage, buildViewContext, framesInView, type DesignViewContext, type SelectedElement } from '@openartifactsai/design-core';
-import { elementKind, elementLabel, parseDcDocument, parseTemplate, resolveElement, type TemplateModel } from '@openartifactsai/dc';
-import { fenceUntrusted, type AgentSendResult, type AgentStatus } from '@openartifactsai/runtime';
-import { agentResultMessage, askTooLong, sendFailure, watchAgentStatus, writeClipboardText } from '@openartifactsai/editor-kit';
-import { toast } from '@openartifactsai/ui';
+import { boardsOnPage, buildViewContext, framesInView, type DesignViewContext, type SelectedElement } from '@openhandoff/design-core';
+import { elementKind, elementLabel, parseDcDocument, parseTemplate, resolveElement, type TemplateModel } from '@openhandoff/dc';
+import { fenceUntrusted, type AgentSendResult, type AgentStatus } from '@openhandoff/runtime';
+import { agentResultMessage, askTooLong, sendFailure, watchAgentStatus, writeClipboardText } from '@openhandoff/editor-kit';
+import { toast } from '@openhandoff/ui';
 import { create } from 'zustand';
 import { isDirty, useDocument } from '../state/document.ts';
 import { useView } from '../state/view.ts';

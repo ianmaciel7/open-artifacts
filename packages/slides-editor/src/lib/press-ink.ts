@@ -4,7 +4,7 @@
  * Everything here works on plain numbers; `stage/press-through.ts` measures.
  */
 
-import type { Rect } from '@openartifactsai/slides-core';
+import type { Rect } from '@openhandoff/slides-core';
 
 /** Words larger than this are decoration: what lies over them keeps the press. */
 export const DECORATION_SIZE = 128;

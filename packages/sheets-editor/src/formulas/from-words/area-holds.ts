@@ -1,4 +1,4 @@
-import type { RowId } from '@openartifactsai/sheets-core';
+import type { RowId } from '@openhandoff/sheets-core';
 import type { CellArea } from '../../selection/model.ts';
 /** A kind of value an area holds, as the formulas written from words tell them apart. */
 export type HeldKind =

@@ -6,10 +6,10 @@
 import { uiText } from './i18n/locale.ts';
 import { Loader2, TriangleAlert } from 'lucide-react';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { Button, EmptyState, toast } from '@openartifactsai/ui';
-import { inSafari, watchTextareaArrows } from '@openartifactsai/ui/textarea-arrows';
-import { isTextField } from '@openartifactsai/editor-kit';
-import { COMMENT_CURSOR } from '@openartifactsai/editor-kit/react';
+import { Button, EmptyState, toast } from '@openhandoff/ui';
+import { inSafari, watchTextareaArrows } from '@openhandoff/ui/textarea-arrows';
+import { isTextField } from '@openhandoff/editor-kit';
+import { COMMENT_CURSOR } from '@openhandoff/editor-kit/react';
 import { useFiles } from './sync/files.ts';
 import { useModel } from './model/model.ts';
 import { useView, type SectionId } from './app/view.ts';

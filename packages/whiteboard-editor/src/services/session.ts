@@ -1,5 +1,5 @@
 /**
- * The page's connection to its host: installs `window.openartifacts` (unless
+ * The page's connection to its host: installs `window.openhandoff` (unless
  * a host already did) and resolves every capability the board uses.
  *
  * Only `db` is required: a board is its document store. Everything else is
@@ -7,7 +7,7 @@
  * comment mode; no `agent`: Ask is hidden; no `room`: no live cursors; no
  * `history`: no version history; no `sample`: stickers are not drawn on
  * request). What the viewer may do follows their role
- * (`roleAbilities`, `@openartifactsai/editor-kit`): guests never get the owner's agent or host downloads.
+ * (`roleAbilities`, `@openhandoff/editor-kit`): guests never get the owner's agent or host downloads.
  */
 
 import type {
@@ -22,9 +22,9 @@ import type {
   SampleCapability,
   ShellConnection,
   Viewer,
-} from '@openartifactsai/runtime';
-import { connectHost, sessionSlot, type RoleAbilities } from '@openartifactsai/editor-kit';
-import { setVideoLimit } from '@openartifactsai/editor-kit/video-shrink';
+} from '@openhandoff/runtime';
+import { connectHost, sessionSlot, type RoleAbilities } from '@openhandoff/editor-kit';
+import { setVideoLimit } from '@openhandoff/editor-kit/video-shrink';
 import { embeddedAt, insideAnotherAt } from '../lib/embedded.ts';
 import { MAX_VIDEO_UPLOAD_BYTES } from '../lib/media.ts';
 
@@ -46,7 +46,7 @@ export interface Session extends RoleAbilities {
   viewer: Viewer;
   /** This page's own peer id (`viewer.id` when there is no room). */
   peerId: string;
-  /** The Open Artifacts Shell framing this page, if any. */
+  /** The Open Handoff Shell framing this page, if any. */
   shell: ShellConnection | null;
 }
 

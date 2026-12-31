@@ -3,7 +3,7 @@
  * pages asked of models). The switch, with why they are off when the environment turned them off; what is sent, and what
  * never is; the counts waiting to be sent, word for word; and the last requests sent, word for word, with their answers.
  */
-import { STATISTICS_LOG_MAX, STATISTICS_PAGE, STATISTICS_USAGE_PATH, type StatisticsReason } from '@openartifactsai/protocol';
+import { STATISTICS_ENDPOINT, STATISTICS_LOG_MAX, STATISTICS_PAGE, STATISTICS_USAGE_PATH, type StatisticsReason } from '@openhandoff/protocol';
 import { useEffect, useState } from 'react';
 import type { Key } from '../i18n.ts';
 import { Icon, ICON } from '../look.tsx';
@@ -52,7 +52,7 @@ export function StatisticsSection() {
   };
 
   if (!view) return read.error ? <SettingsNote tone="danger">{read.error}</SettingsNote> : <Loading t={t} />;
-  const environment = ENVIRONMENT[view.reason];
+  const environment = view.reason === 'environment' && !STATISTICS_ENDPOINT ? 'statisticsOffUnavailable' : ENVIRONMENT[view.reason];
   const starts = view.startsAt && Date.parse(view.startsAt) > Date.now() ? view.startsAt : null;
   return (
     <div className="oa-set-stack" data-testid="settings-statistics" data-reason={view.reason}>
@@ -92,10 +92,12 @@ export function StatisticsSection() {
               <Icon d={ICON.external} size={12} />
               {t('statisticsDocs')}
             </a>
-            <a className="oa-set-ext" href={STATISTICS_PAGE} target="_blank" rel="noopener noreferrer" data-testid="statistics-public">
-              <Icon d={ICON.external} size={12} />
-              {t('statisticsPublic')}
-            </a>
+            {STATISTICS_PAGE && (
+              <a className="oa-set-ext" href={STATISTICS_PAGE} target="_blank" rel="noopener noreferrer" data-testid="statistics-public">
+                <Icon d={ICON.external} size={12} />
+                {t('statisticsPublic')}
+              </a>
+            )}
           </>
         }
       >

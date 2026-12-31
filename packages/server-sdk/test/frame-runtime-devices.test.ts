@@ -45,7 +45,7 @@ function page(devices?: { declared: string[]; delegated: string[] }): Page {
     }
   }
   const win: Record<string, unknown> = {
-    __OPEN_ARTIFACTS_FRAME: { shellOrigin: SHELL, id: 'art_x', grants: ['permissions'], stubs: [], contract: '0.2.92' },
+    __OPEN_HANDOFF_FRAME: { shellOrigin: SHELL, id: 'art_x', grants: ['permissions'], stubs: [], contract: '0.2.92' },
     location: { pathname: '/_f/abc/' },
     document: { readyState: 'complete', addEventListener: () => undefined, removeEventListener: () => undefined, createElement: el, head: el(), documentElement: el(), body: el(), querySelectorAll: () => [] },
     addEventListener: (name: string, fn: (event: unknown) => void) => void (listeners.get(name) ?? listeners.set(name, []).get(name)!).push(fn),
@@ -169,20 +169,20 @@ describe('the page side of devices', () => {
   it('touches nothing when the page declares no device, and answers about one without asking', async () => {
     const p = page();
     assert.equal(await p.run('navigator.requestMIDIAccess()'), 'midi');
-    assert.equal(await p.run("openArtifacts.permissions.state('camera')"), 'unavailable');
-    assert.deepEqual(JSON.parse(await p.run("openArtifacts.permissions.request(['camera']).then(JSON.stringify)")), { camera: 'unavailable' });
+    assert.equal(await p.run("openHandoff.permissions.state('camera')"), 'unavailable');
+    assert.deepEqual(JSON.parse(await p.run("openHandoff.permissions.request(['camera']).then(JSON.stringify)")), { camera: 'unavailable' });
     assert.equal(p.asked().length, 0);
   });
 
   it("permissions: a device's state, a request and the panel are asked of the shell", async () => {
     const p = page({ declared: ['camera', 'screenshare'], delegated: ['screenshare'] });
-    const state = p.run("openArtifacts.permissions.state('camera')");
+    const state = p.run("openHandoff.permissions.state('camera')");
     await turns();
     assert.deepEqual(p.asked().at(-1)!.args, [{ device: 'camera' }]);
     p.answer(p.asked().at(-1)!.id, 'prompt');
     assert.equal(await state, 'prompt');
 
-    const managed = p.run('openArtifacts.permissions.manage()');
+    const managed = p.run('openHandoff.permissions.manage()');
     await turns();
     assert.equal(p.asked().at(-1)!.method, 'manage');
     p.answer(p.asked().at(-1)!.id, null);

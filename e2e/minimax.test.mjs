@@ -1,10 +1,10 @@
 // The MiniMax Code plugin, as MiniMax Code loads and runs it: the plugin the skill build writes
-// (`skills/open-artifacts/vendor/agent-plugins/minimax/`, the same files as `dist/plugins/minimax/`), copied to where
-// MiniMax keeps a local plugin (`~/.minimax/plugins/open-artifacts`, under a temporary home whose path has a space), then
+// (`skills/open-handoff/vendor/agent-plugins/minimax/`, the same files as `dist/plugins/minimax/`), copied to where
+// MiniMax keeps a local plugin (`~/.minimax/plugins/open-handoff`, under a temporary home whose path has a space), then
 // run as MiniMax runs it. A hook is the command of `hooks/hooks.json` with `${NAME}` filled in from the hook's
 // environment, run by the system shell in the session's folder, with Claude Code's input on stdin and only the
-// variables MiniMax passes on (so no OPEN_ARTIFACTS_HOME: the hooks and the bridge find the default home under the
-// temporary one). The MCP server is `open-artifacts.mcp.json`'s command and arguments, `./` resolved against the
+// variables MiniMax passes on (so no OPEN_HANDOFF_HOME: the hooks and the bridge find the default home under the
+// temporary one). The MCP server is `open-handoff.mcp.json`'s command and arguments, `./` resolved against the
 // plugin's folder, started once in the home folder. The runtime is this build's (the built skill, registered in the
 // home's runtimes.json): nothing is downloaded, and no test reaches the network.
 //
@@ -37,13 +37,13 @@ import { quietEnv } from './lib/no-browser.mjs';
 import { removeTmp, repoRoot, tmpDir } from './lib/target.mjs';
 
 const T = { timeout: 300000 };
-const SKILL = path.join(repoRoot, 'skills', 'open-artifacts');
+const SKILL = path.join(repoRoot, 'skills', 'open-handoff');
 const BUILT = path.join(SKILL, 'vendor', 'agent-plugins', 'minimax');
-const LAUNCHER = 'skills/open-artifacts/scripts/open-artifacts.mjs';
+const LAUNCHER = 'skills/open-handoff/scripts/open-handoff.mjs';
 
 /** Why this suite cannot run here, or false. */
 function skipReason() {
-  const needed = ['vendor/open-artifacts.mjs', 'vendor/runtime.json', 'vendor/shell', `vendor/agent-plugins/minimax/${LAUNCHER}`];
+  const needed = ['vendor/open-handoff.mjs', 'vendor/runtime.json', 'vendor/shell', `vendor/agent-plugins/minimax/${LAUNCHER}`];
   const missing = needed.filter(f => !fs.existsSync(path.join(SKILL, f)));
   return missing.length ? `the skill folder is not built (npm run build, node scripts/build-skill.mjs): no ${missing.join(', ')}` : false;
 }
@@ -113,7 +113,7 @@ describe('MiniMax Code plugin: loaded, its hooks and its MCP server run as MiniM
   /** A call to the daemon's API with its token. */
   const api = async (name, body) => {
     const state = JSON.parse(fs.readFileSync(path.join(ctx.home, 'daemon.json'), 'utf8'));
-    const res = await fetch(`${state.url}/api/open-artifacts.${name}`, { method: 'POST', headers: { Authorization: `Bearer ${state.token}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const res = await fetch(`${state.url}/api/open-handoff.${name}`, { method: 'POST', headers: { Authorization: `Bearer ${state.token}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
     const text = await res.text();
     assert.equal(res.status, 200, `${name}: ${res.status} ${text}`);
     return JSON.parse(text);
@@ -140,14 +140,14 @@ describe('MiniMax Code plugin: loaded, its hooks and its MCP server run as MiniM
     const root = tmpDir('minimax');
     ctx.userHome = path.join(root, 'user home');
     // MiniMax's data folder and its plugins (MINIMAX_DATA_DIR unset), and a project.
-    ctx.plugin = path.join(ctx.userHome, '.minimax', 'plugins', 'open-artifacts');
+    ctx.plugin = path.join(ctx.userHome, '.minimax', 'plugins', 'open-handoff');
     ctx.project = path.join(ctx.userHome, 'Projects', 'e2e-project');
     fs.mkdirSync(ctx.project, { recursive: true });
     fs.cpSync(BUILT, ctx.plugin, { recursive: true });
     ctx.hooks = JSON.parse(fs.readFileSync(path.join(ctx.plugin, 'hooks', 'hooks.json'), 'utf8'));
     ctx.session = 'minimax-e2e-session-1';
-    // The default Open Artifacts home under the temporary one: this build's runtime registered, a port of its own.
-    ctx.home = path.join(ctx.userHome, '.agents', 'open-artifacts');
+    // The default Open Handoff home under the temporary one: this build's runtime registered, a port of its own.
+    ctx.home = path.join(ctx.userHome, '.agents', 'open-handoff');
     fs.mkdirSync(ctx.home, { recursive: true });
     fs.writeFileSync(path.join(ctx.home, 'runtimes.json'), JSON.stringify({ runtimes: [{ dir: SKILL, version, harness: 'minimax' }] }));
     fs.writeFileSync(path.join(ctx.home, 'settings.json'), JSON.stringify({ serverPort: await freePort() }));
@@ -163,11 +163,11 @@ describe('MiniMax Code plugin: loaded, its hooks and its MCP server run as MiniM
     ctx.hookRoot = path.join(ctx.userHome, '.minimax', 'v2', 'plugin-hook-cache', 'sha256-tree-v1-e2e');
     fs.cpSync(ctx.plugin, ctx.hookRoot, { recursive: true });
     readOnly(ctx.hookRoot, true);
-    const hookData = path.join(ctx.userHome, '.minimax', 'v2', 'plugin-data', 'hooks', 'open-artifacts');
+    const hookData = path.join(ctx.userHome, '.minimax', 'v2', 'plugin-data', 'hooks', 'open-handoff');
     fs.mkdirSync(hookData, { recursive: true });
     ctx.hookEnv = { ...base, MINIMAX_PLUGIN_ROOT: ctx.hookRoot, CLAUDE_PLUGIN_ROOT: ctx.hookRoot, CODEX_PLUGIN_ROOT: ctx.hookRoot, PLUGIN_ROOT: ctx.hookRoot, CLAUDE_PLUGIN_DATA: hookData, PLUGIN_DATA: hookData, MINIMAX_PROJECT_DIR: ctx.project, CLAUDE_PROJECT_DIR: ctx.project, CODEX_PROJECT_DIR: ctx.project };
     // The MCP server: nothing names a session or a folder. (No registry reachable: a download would fail at once.)
-    ctx.mcpEnv = { ...base, OPEN_ARTIFACTS_REGISTRY: 'http://127.0.0.1:9/' };
+    ctx.mcpEnv = { ...base, OPEN_HANDOFF_REGISTRY: 'http://127.0.0.1:9/' };
     ctx.pending = new Map();
     ctx.nextId = 0;
   });
@@ -192,10 +192,10 @@ describe('MiniMax Code plugin: loaded, its hooks and its MCP server run as MiniM
   it('(a) the plugin is one MiniMax loads: its rules, this version, the skill every plugin carries', T, () => {
     assert.deepEqual(miniMaxPluginProblems(ctx.plugin), []);
     const manifest = JSON.parse(fs.readFileSync(path.join(ctx.plugin, ...MINIMAX_MANIFEST.split('/')), 'utf8'));
-    assert.equal(manifest.name, 'open-artifacts');
+    assert.equal(manifest.name, 'open-handoff');
     assert.equal(manifest.version, version);
     assert.equal(fs.existsSync(path.join(ctx.plugin, 'plugin.json')), false, 'no Agent Plugins manifest at the root');
-    assert.equal(fs.readFileSync(path.join(ctx.plugin, 'skills', 'open-artifacts', 'SKILL.md'), 'utf8'), fs.readFileSync(path.join(SKILL, 'SKILL.md'), 'utf8'));
+    assert.equal(fs.readFileSync(path.join(ctx.plugin, 'skills', 'open-handoff', 'SKILL.md'), 'utf8'), fs.readFileSync(path.join(SKILL, 'SKILL.md'), 'utf8'));
     const files = filesUnder(ctx.plugin).sort();
     assert.ok(files.length < 32, files.join(', '));
     assert.ok(!files.some(f => /(^|\/)(src|test|vendor|node_modules)\//.test(f) || f.endsWith('.ts')), files.join(', '));
@@ -230,8 +230,8 @@ describe('MiniMax Code plugin: loaded, its hooks and its MCP server run as MiniM
   });
 
   it('(d) the MCP server MiniMax starts in the home folder makes the artifact in the session’s folder, for the session', T, async () => {
-    const config = JSON.parse(fs.readFileSync(path.join(ctx.plugin, 'open-artifacts.mcp.json'), 'utf8'));
-    const server = config.mcpServers['open-artifacts'];
+    const config = JSON.parse(fs.readFileSync(path.join(ctx.plugin, 'open-handoff.mcp.json'), 'utf8'));
+    const server = config.mcpServers['open-handoff'];
     assert.equal(server.type, 'stdio');
     const args = server.args.map(arg => (/^\.\.?[\\/]/.test(arg) ? path.resolve(ctx.plugin, arg) : arg));
     ctx.mcp = spawn(server.command, args, { cwd: ctx.userHome, env: { ...ctx.mcpEnv, ...(server.env ?? {}) }, stdio: ['pipe', 'pipe', 'pipe'] });
@@ -248,7 +248,7 @@ describe('MiniMax Code plugin: loaded, its hooks and its MCP server run as MiniM
     ctx.mcp.stdin.write(`${JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' })}\n`);
     const tools = (await rpc('tools/list')).result.tools.map(t => t.name);
     for (const name of ['Artifact', 'ArtifactData', 'ArtifactComments']) assert.ok(tools.includes(name), tools.join(', '));
-    const made = await artifact({ action: 'publish', type_url: 'open-artifacts://type/page', title: 'MiniMax page', open: 'never' });
+    const made = await artifact({ action: 'publish', type_url: 'open-handoff://type/page', title: 'MiniMax page', open: 'never' });
     assert.ok(made.root.startsWith(path.join(ctx.project, 'artifacts') + path.sep), `in the session's folder: ${made.root}`);
     ctx.made = made;
     const listed = await artifact({ action: 'list' });

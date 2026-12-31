@@ -4,22 +4,22 @@
 //   dist/site/worker.js    the product Worker, packages/host-cloudflare/src/worker.ts (wrangler.jsonc)
 //   dist/rooms/worker.js   the rooms test Worker, src/dev-worker.ts (wrangler.rooms.jsonc; never deploy it)
 //   dist/*/sheets.wasm     the Sheets engine, beside each bundle (workerd compiles it at upload)
-//   dist/assets/           static assets: _open-artifacts/{editors,shell,home,support.js,frame/<hash>} and _headers
+//   dist/assets/           static assets: _open-handoff/{editors,shell,home,support.js,frame/<hash>} and _headers
 //
 // Each Worker's folder holds its bundle and its wasm and nothing else: with `no_bundle`, wrangler uploads as modules
 // every file under the entry's folder (`base_dir`) that a module rule matches (`find_additional_modules`), so the
 // static assets, and the other Worker, live in sibling folders outside it.
 //
-// The product bundle imports `open-artifacts:build`, made here: the version, the type table (each type's id and the
+// The product bundle imports `open-handoff:build`, made here: the version, the type table (each type's id and the
 // title the Library shows, its manifest, skill text and reference files, from artifact-types/*) and the Shell's and home page's
 // index.html templates (served with their boot by the Worker; not static assets), and the frame engine's (`frames`):
 // the `page` type (its manifest and artifact-type/ files, a few KiB) and where the frame client's browser files are in
-// the static assets (_open-artifacts/frame/<hash>/, the hash of their bytes, so a path never serves two builds). It imports `open-artifacts:plugins`
+// the static assets (_open-handoff/frame/<hash>/, the hash of their bytes, so a path never serves two builds). It imports `open-handoff:plugins`
 // too: plugins.mjs here (the host plugins OA_PLUGINS may name), or the file OA_PLUGINS_MODULE names when set. A plugin
-// imports `@openartifactsai/host-plugin` (and `/testing`, `/contract`) from the repository's copy, wherever its file is.
+// imports `@openhandoff/host-plugin` (and `/testing`, `/contract`) from the repository's copy, wherever its file is.
 //
 // Aliases: `node:fs` and `node:fs/promises` (and the bare `fs`, `fs/promises`) become the SQLite file system of
-// packages/host-cloudflare/src/fs, for every importer but that file system itself; `@openartifactsai/wasm-sheets/node`
+// packages/host-cloudflare/src/fs, for every importer but that file system itself; `@openhandoff/wasm-sheets/node`
 // becomes packages/host-cloudflare/src/wasm/sheets.ts, whose `.wasm` import is left to workerd. Every other `node:*`
 // stays a workerd built-in (nodejs_compat).
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -36,14 +36,14 @@ const fsDir = join(pkg, 'fs') + '/';
 // OA_BUILD_DIST builds into another folder (a test's Worker with other plugins, beside the one `wrangler dev` serves).
 const dist = process.env.OA_BUILD_DIST?.trim() ? resolve(process.env.OA_BUILD_DIST.trim()) : join(here, 'dist');
 // OA_WORKER_ENTRY bundles another entry as the product Worker: one that wraps the classes of worker.ts (more bindings,
-// another router). It may import `open-artifacts:build` and `open-artifacts:plugins`, as worker.ts does.
+// another router). It may import `open-handoff:build` and `open-handoff:plugins`, as worker.ts does.
 const workerEntry = process.env.OA_WORKER_ENTRY?.trim() ? resolve(process.env.OA_WORKER_ENTRY.trim()) : join(pkg, 'worker.ts');
 const server = join(repo, 'dist/server');
 const daemon = join(repo, 'dist/daemon');
-const wasm = join(repo, 'packages/wasm-sheets/generated/open_artifacts_sheets_bg.wasm');
+const wasm = join(repo, 'packages/wasm-sheets/generated/open_handoff_sheets_bg.wasm');
 // The frame client's browser files (the inner shell, the page runtime, the comment views), built by `npm run build`.
 const frameClient = join(daemon, 'frame-host', 'client');
-// The bundled host plugins (`open-artifacts:plugins`).
+// The bundled host plugins (`open-handoff:plugins`).
 const pluginsModule = process.env.OA_PLUGINS_MODULE?.trim() ? resolve(process.env.OA_PLUGINS_MODULE.trim()) : join(here, 'plugins.mjs');
 if (!existsSync(pluginsModule)) {
   console.error(`build: ${pluginsModule} is missing (the host plugins to bundle; OA_PLUGINS_MODULE names another file).`);
@@ -83,7 +83,7 @@ function referencesOf(dir) {
   return out;
 }
 
-/** What `open-artifacts:build` holds. */
+/** What `open-handoff:build` holds. */
 async function buildInfo() {
   const { TYPES, isTypeName } = await import(pathToFileURL(join(repo, 'packages/type-server/src/types.ts')).href);
   const version = JSON.parse(readFileSync(join(repo, 'packages/host-cloudflare/package.json'), 'utf8')).version;
@@ -135,14 +135,14 @@ function hashOf(files) {
 }
 
 /**
- * The frame engine's part of `open-artifacts:build`: the free-page type `page` (the Node site runs it the same way; the
+ * The frame engine's part of `open-handoff:build`: the free-page type `page` (the Node site runs it the same way; the
  * frame types of a type catalog are a later step), and the frame client's files in the static assets.
  */
 function frameInfo(typesDir) {
   const types = [];
   const dir = join(typesDir, 'page');
   const manifest = JSON.parse(readFileSync(join(dir, 'artifact-type.json'), 'utf8'));
-  if (manifest.openArtifacts?.style !== 'page') throw new Error('build: artifact-types/page is not a page type (openArtifacts.style).');
+  if (manifest.openHandoff?.style !== 'page') throw new Error('build: artifact-types/page is not a page type (openHandoff.style).');
   const own = filesUnder(join(dir, 'artifact-type'), dir);
   let indexHtml = null;
   try {
@@ -162,7 +162,7 @@ function frameInfo(typesDir) {
     page: true,
   });
   const client = filesUnder(frameClient, frameClient);
-  return { types, client: { base: `/_open-artifacts/frame/${hashOf(client)}/`, files: client.map(([name]) => name) } };
+  return { types, client: { base: `/_open-handoff/frame/${hashOf(client)}/`, files: client.map(([name]) => name) } };
 }
 
 const aliases = {
@@ -170,12 +170,12 @@ const aliases = {
   fs: join(fsDir, 'index.ts'),
   'node:fs/promises': join(fsDir, 'promises.ts'),
   'fs/promises': join(fsDir, 'promises.ts'),
-  '@openartifactsai/wasm-sheets/node': join(pkg, 'wasm/sheets.ts'),
+  '@openhandoff/wasm-sheets/node': join(pkg, 'wasm/sheets.ts'),
 };
 const hostPluginApi = {
-  '@openartifactsai/host-plugin': join(repo, 'packages/host-plugin/src/index.ts'),
-  '@openartifactsai/host-plugin/testing': join(repo, 'packages/host-plugin/src/testing.ts'),
-  '@openartifactsai/host-plugin/contract': join(repo, 'packages/host-plugin/src/contract.ts'),
+  '@openhandoff/host-plugin': join(repo, 'packages/host-plugin/src/index.ts'),
+  '@openhandoff/host-plugin/testing': join(repo, 'packages/host-plugin/src/testing.ts'),
+  '@openhandoff/host-plugin/contract': join(repo, 'packages/host-plugin/src/contract.ts'),
 };
 // workerd's inflate checks maxOutputLength against its buffer, not the bytes unpacked (src/zlib.ts).
 const zlibShim = join(pkg, 'zlib.ts');
@@ -201,21 +201,21 @@ async function bundle(entry, outfile) {
     define: { 'import.meta.url': '"file:///bundle/worker.js"' },
     plugins: [
       {
-        name: 'open-artifacts-cloudflare',
+        name: 'open-handoff-cloudflare',
         setup(build) {
-          build.onResolve({ filter: /^(node:)?fs(\/promises)?$|^@openartifactsai\/wasm-sheets\/node$/ }, (args) => {
+          build.onResolve({ filter: /^(node:)?fs(\/promises)?$|^@openhandoff\/wasm-sheets\/node$/ }, (args) => {
             if (args.importer.startsWith(fsDir)) return null;
             return { path: aliases[args.path] };
           });
           build.onResolve({ filter: /^(node:)?zlib$/ }, (args) => (args.importer === zlibShim ? null : { path: zlibShim }));
           // The engine: a module workerd compiles at upload, beside the bundle.
           build.onResolve({ filter: /\.wasm$/ }, () => ({ path: './sheets.wasm', external: true }));
-          build.onResolve({ filter: /^open-artifacts:build$/ }, () => ({ path: 'open-artifacts:build', namespace: 'open-artifacts-build' }));
-          build.onResolve({ filter: /^open-artifacts:plugins$/ }, () => ({ path: pluginsModule }));
+          build.onResolve({ filter: /^open-handoff:build$/ }, () => ({ path: 'open-handoff:build', namespace: 'open-handoff-build' }));
+          build.onResolve({ filter: /^open-handoff:plugins$/ }, () => ({ path: pluginsModule }));
           // A plugin imports the plugin API without installing it, wherever its file lives (as on the Node host):
           // the host's own copy.
-          build.onResolve({ filter: /^@openartifactsai\/host-plugin(\/(testing|contract))?$/ }, (args) => ({ path: hostPluginApi[args.path] }));
-          build.onLoad({ filter: /.*/, namespace: 'open-artifacts-build' }, () => ({ contents: `export default ${JSON.stringify(info)};`, loader: 'js' }));
+          build.onResolve({ filter: /^@openhandoff\/host-plugin(\/(testing|contract))?$/ }, (args) => ({ path: hostPluginApi[args.path] }));
+          build.onLoad({ filter: /.*/, namespace: 'open-handoff-build' }, () => ({ contents: `export default ${JSON.stringify(info)};`, loader: 'js' }));
         },
       },
     ],
@@ -229,7 +229,7 @@ async function bundle(entry, outfile) {
 await bundle(workerEntry, join(dist, 'site', 'worker.js'));
 await bundle('dev-worker.ts', join(dist, 'rooms', 'worker.js'));
 
-const assets = join(dist, 'assets/_open-artifacts');
+const assets = join(dist, 'assets/_open-handoff');
 mkdirSync(assets, { recursive: true });
 cpSync(join(server, 'editors'), join(assets, 'editors'), { recursive: true });
 cpSync(join(server, 'shell'), join(assets, 'shell'), { recursive: true });
@@ -237,7 +237,7 @@ cpSync(join(server, 'support.js'), join(assets, 'support.js'));
 // The frame client under its content hash (the Worker fetches each file once per isolate and serves it itself, from the
 // artifact's object, `no-store`: the inner shell's addresses are relative to a page token; see src/frames.ts).
 cpSync(frameClient, join(dist, 'assets', info.frames.client.base), { recursive: true });
-// The home page's files; its index.html is a template the Worker serves with its boot (in `open-artifacts:build`).
+// The home page's files; its index.html is a template the Worker serves with its boot (in `open-handoff:build`).
 cpSync(join(daemon, 'home'), join(assets, 'home'), { recursive: true, filter: (source) => source !== join(daemon, 'home', 'index.html') });
 // Headers the platform adds to static assets (the Node host's: hashed Shell, home, frame and editor files cached a
 // year, non-hashed editor files kept `no-cache`, `nosniff`, and `Origin-Agent-Cluster`, which every page of both

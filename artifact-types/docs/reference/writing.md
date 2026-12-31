@@ -88,7 +88,7 @@ the sentence is `<footnote … footnote='7'/>`, and the note it points to sits a
 - With new words: markdown in one `insert` (or `replace`), `[^1]` right after the words it is about and a line
   `[^1]: The note.` in the same source—or split across ops of the same `update` call using the same label
   (`[^1]` in an earlier op, `[^1]: The note.` in a later op). The note lands at the tab's end however the source
-  orders it; a mark written without its note gets an empty note there, and `open-artifacts check` warns on empty
+  orders it; a mark written without its note gets an empty note there, and `open-handoff check` warns on empty
   or orphaned footnotes.
 - After words already there: two ops in one write. An `insert` after the last character of those words with
   `{"as": "inline", "from": {"kind": "inline", "content": [{"type": "footnote", "footnote": N}]}}`, and an `insert`

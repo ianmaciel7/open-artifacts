@@ -4,11 +4,11 @@
  * is, then what it made. What it shows is decided in `send.ts`; the form and the send are in the store, so closing the panel loses neither.
  */
 
-import type { SendError, SendField, SendRun, SendTargetView } from '@openartifactsai/protocol';
-import { SEND_PROVIDERS, sendLength } from '@openartifactsai/protocol';
-import { ServiceLogo } from '@openartifactsai/library-page';
-import { sendAgentHints, sendCallbackOf, sendDraftsOf, sendErrorDetail, sendErrorSetting, sendErrorWords, sendIpWhere, sendServiceName, sendTargetKind, sendTargetState, sendTargetTitle, sendText, sentences } from '@openartifactsai/library-page/settings';
-import { SwitchInput, TextArea, TextInput, cn } from '@openartifactsai/ui';
+import type { SendError, SendField, SendRun, SendTargetView } from '@openhandoff/protocol';
+import { SEND_PROVIDERS, sendLength } from '@openhandoff/protocol';
+import { ServiceLogo } from '@openhandoff/library-page';
+import { sendAgentHints, sendCallbackOf, sendDraftsOf, sendErrorDetail, sendErrorSetting, sendErrorWords, sendIpWhere, sendServiceName, sendTargetKind, sendTargetState, sendTargetTitle, sendText, sentences } from '@openhandoff/library-page/settings';
+import { SwitchInput, TextArea, TextInput, cn } from '@openhandoff/ui';
 import { Check, CircleCheck, Copy, ExternalLink, FileText, ImagePlus, LoaderCircle, Newspaper, Plus, Send, SquareTerminal, TriangleAlert } from 'lucide-react';
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { api } from '../../../lib/api.ts';

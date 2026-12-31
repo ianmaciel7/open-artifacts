@@ -4,8 +4,8 @@ import {
   ALL_FORMATS, AudioSample, AudioSampleSink, AudioSampleSource, BlobSource, BufferTarget, EncodedPacketSink,
   EncodedVideoPacketSource, Input, Output, WavOutputFormat, type InputAudioTrack,
 } from 'mediabunny';
-import { defaultTracks, firstAudioCodec } from '@openartifactsai/editor-kit/video-codecs';
-import { MAX_PAGE_VIDEO_BYTES } from '@openartifactsai/motion-core';
+import { defaultTracks, firstAudioCodec } from '@openhandoff/editor-kit/video-codecs';
+import { MAX_PAGE_VIDEO_BYTES } from '@openhandoff/motion-core';
 import { createMp4Output, withoutResizableArrayBuffers } from '../video/output.ts';
 import { VideoPartError } from './problem.ts';
 

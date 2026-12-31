@@ -1,7 +1,7 @@
 import { afterViewFocus } from './view-notices.ts';
 import { uiText } from '../i18n/labels.ts';
-import { announce, writeClipboard } from '@openartifactsai/editor-kit';
-import { toast } from '@openartifactsai/ui';
+import { announce, writeClipboard } from '@openhandoff/editor-kit';
+import { toast } from '@openhandoff/ui';
 import {
   createPageWrites,
   deletePageWrites,
@@ -15,7 +15,7 @@ import {
   type FilmPage,
   type FilmView,
   type JsonObject,
-} from '@openartifactsai/motion-core';
+} from '@openhandoff/motion-core';
 import { storedFilmDocuments, writeStoredFilmDocuments } from '../host/live-film.ts';
 import { maybeSession } from '../host/session.ts';
 import { isRunning, useExport } from '../export/store.ts';

@@ -10,7 +10,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import type { Duplex } from 'node:stream';
-import type { RemoteDevice } from '@openartifactsai/protocol';
+import type { RemoteDevice } from '@openhandoff/protocol';
 import { files, writeJson } from './paths.ts';
 
 /** How long a sign-in for a visit lasts. */

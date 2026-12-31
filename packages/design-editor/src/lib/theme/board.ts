@@ -1,6 +1,6 @@
 /** Reading one artboard for the Theme tab: its slots, the look it matches, and what it remembers. */
 
-import { parseDcDocument, replaceTemplate } from '@openartifactsai/dc';
+import { parseDcDocument, replaceTemplate } from '@openhandoff/dc';
 import { contrast, hue, hueBand, hueCount, isChromatic, lightness, sameFamily, solid } from './color.ts';
 import { collectUses, type Analysis, type ColorUse, type TypeUse } from './analyze.ts';
 import type { El } from './scan.ts';

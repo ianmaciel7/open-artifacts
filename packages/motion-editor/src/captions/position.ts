@@ -1,4 +1,4 @@
-import { captionInset, captionValue, movedCaption, placedCaption, resizeCaption, type CaptionPlace } from '@openartifactsai/motion-core';
+import { captionInset, captionValue, movedCaption, placedCaption, resizeCaption, type CaptionPlace } from '@openhandoff/motion-core';
 import { resizeCentered, snapRect, type Guide, type Point, type Rect } from '../snap/geometry.ts';
 
 export type Grip = 'move' | 'corner' | 'w' | 'e';

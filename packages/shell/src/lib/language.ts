@@ -4,13 +4,13 @@
  * setting on the pages it serves (`<html data-ui-language>`); a site keeps the choice in this browser. Small on purpose:
  * the script that watches the app load is built with it.
  */
-import type { UiLanguage } from '@openartifactsai/protocol';
-import { languageTagOf } from '@openartifactsai/protocol/language';
+import type { UiLanguage } from '@openhandoff/protocol';
+import { languageTagOf } from '@openhandoff/protocol/language';
 
 export const LANGUAGE_ATTRIBUTE = 'data-ui-language';
-export const LANGUAGE_KEY = 'open-artifacts:language';
+export const LANGUAGE_KEY = 'open-handoff:language';
 /** Where a view keeps the language its app said (session storage). */
-export const SAID_LANGUAGE_KEY = 'open-artifacts:app-language';
+export const SAID_LANGUAGE_KEY = 'open-handoff:app-language';
 
 /** The choices, in the order the settings list them. */
 export const LANGUAGES = ['en', 'zh-CN', 'pt-BR', 'ko'] as const satisfies readonly UiLanguage[];

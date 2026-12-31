@@ -2,7 +2,7 @@
  * The agent's tools: `Artifact`, `ArtifactData` and `ArtifactComments`.
  *
  * The daemon implements them once; MCP (`POST /mcp`), the Harness API's
- * `tools.call`, the HTTP polling API and the `open-artifacts` command line all land
+ * `tools.call`, the HTTP polling API and the `open-handoff` command line all land
  * there. Adapters that register the tools in their harness themselves use
  * {@link TOOL_SCHEMAS} and {@link TOOL_DESCRIPTIONS}.
  */
@@ -83,10 +83,10 @@ export const HELP_ACTION = 'help';
  * `record` (`{paths, author: {id, name}}`, after the write). Never an agent's `call`.
  */
 export const HISTORY_ACTIONS = {
-  list: 'open-artifacts.history.list',
-  read: 'open-artifacts.history.read',
-  start: 'open-artifacts.history.start',
-  record: 'open-artifacts.history.record',
+  list: 'open-handoff.history.list',
+  read: 'open-handoff.history.read',
+  start: 'open-handoff.history.start',
+  record: 'open-handoff.history.record',
 } as const;
 
 /** `Artifact move`'s `library_folder` (and `from`) for the top level of the library, out of every folder. */
@@ -102,12 +102,12 @@ export type CommentsAction = (typeof COMMENTS_ACTIONS)[number];
 
 /**
  * The last sentence of a take-over prompt (the empty artifact's, the Shell's "Ask agent"). The prompt names an artifact
- * of the Open Artifacts home that made it; an agent whose daemon serves another home (a development app's own, another
- * `OPEN_ARTIFACTS_HOME`) has no such artifact. Adopting the folder there would make a second record on the same folder,
+ * of the Open Handoff home that made it; an agent whose daemon serves another home (a development app's own, another
+ * `OPEN_HANDOFF_HOME`) has no such artifact. Adopting the folder there would make a second record on the same folder,
  * whose writes the app's page never sees: the agent says so instead.
  */
 export const TAKE_OVER_OTHER_HOME =
-  'If adopt answers that there is no such artifact, your Open Artifacts uses another home than the app this message came from: do not adopt its folder (the app would not see your changes); tell the person, in one line, to send it from an app on your home or to connect you to the app\'s.';
+  'If adopt answers that there is no such artifact, your Open Handoff uses another home than the app this message came from: do not adopt its folder (the app would not see your changes); tell the person, in one line, to send it from an app on your home or to connect you to the app\'s.';
 
 /** A file to write with `publish`: text, or base64 bytes; `null` deletes. */
 export type PublishFile = string | { content: string; encoding?: 'utf8' | 'base64' } | null;
@@ -152,7 +152,7 @@ export interface ArtifactArgs {
   folder?: string;
   /**
    * publish without url, import: where the new artifact's folder goes, for this one artifact: `home` (the person's
-   * Open Artifact folder, under the project's name) or `workspace` (the working folder). The folder's name is still
+   * Open Handoff folder, under the project's name) or `workspace` (the working folder). The folder's name is still
    * made from the title. Omitted: what the settings say. `folder` (an exact path) comes before it.
    */
   location?: 'home' | 'workspace';
@@ -408,7 +408,7 @@ export interface QuickstartArtifact {
 
 /**
  * A marketplace template installed automatically during `quickstart` or `publish`: one of the official marketplace, or of
- * a marketplace the app that carries Open Artifacts lets agents install from (`embedding-host.ts`).
+ * a marketplace the app that carries Open Handoff lets agents install from (`embedding-host.ts`).
  */
 export interface InstalledDirectTemplate {
   entry: string;
@@ -446,12 +446,12 @@ export interface QuickstartResult {
   types_total?: number;
   /** Present when an uninstalled marketplace template was installed automatically for this call. */
   installed_template?: InstalledDirectTemplate;
-  /** Uninstalled templates from the official marketplace, one line each (`<slug>@open-artifacts: …`), when no installed type matched. */
+  /** Uninstalled templates from the official marketplace, one line each (`<slug>@open-handoff: …`), when no installed type matched. */
   official_templates?: string[];
   /** Guidance on using `official_templates`. */
   official_templates_note?: string;
   /**
-   * In an app that carries Open Artifacts and lets agents install from marketplaces of its own: what
+   * In an app that carries Open Handoff and lets agents install from marketplaces of its own: what
    * {@link official_templates} is elsewhere, one line each (`<slug>@<marketplace>: …`).
    */
   installable_templates?: string[];
@@ -491,20 +491,20 @@ const ARTIFACT_SCHEMA: ToolInputSchema = {
     },
     type: {
       type: 'string',
-      description: 'list: only artifacts of this type (an id, or open-artifacts://type/<id>){{#design-system}}; with design-system, the default design system that applies comes first, marked default (folder, you or site){{/}}. quickstart: the type already chosen (an id or <slug>@<marketplace>: one you were told, or one whose catalog or official_templates line fits). If not installed locally, an exact match in the official marketplace (open-artifacts) is searched and installed automatically.',
+      description: 'list: only artifacts of this type (an id, or open-handoff://type/<id>){{#design-system}}; with design-system, the default design system that applies comes first, marked default (folder, you or site){{/}}. quickstart: the type already chosen (an id or <slug>@<marketplace>: one you were told, or one whose catalog or official_templates line fits). If not installed locally, an exact match in the official marketplace (open-handoff) is searched and installed automatically.',
     },
     query: { type: 'string', description: 'list: only artifacts whose title (or, for a page, its description) contains this text.' },
     limit: { type: 'integer', description: 'list: how many to return (default 50, at most 200). read (file list): how many files (default and at most 400).' },
     cursor: { type: 'string', description: 'list / read (file list): the next_cursor of the previous page.' },
     type_url: {
       type: 'string',
-      description: 'publish without url: the type to create from (open-artifacts://type/<id> or open-artifacts://type/<slug>@<marketplace>). If not installed locally, an exact match in the official marketplace (open-artifacts) is searched and installed automatically. read without url: the type to describe.',
+      description: 'publish without url: the type to create from (open-handoff://type/<id> or open-handoff://type/<slug>@<marketplace>). If not installed locally, an exact match in the official marketplace (open-handoff) is searched and installed automatically. read without url: the type to describe.',
     },
     title: { type: 'string', description: "publish without url: the new artifact's name. quickstart: the name it will have, to find similar ones." },
     folder: {
       type: 'string',
       description:
-        "publish without url, import: the exact folder for the new artifact (absolute, or relative to the workspace; for import, one that does not exist yet), only when the person named one. Omitted: Open Artifacts chooses the folder and its name. adopt: the folder to add.",
+        "publish without url, import: the exact folder for the new artifact (absolute, or relative to the workspace; for import, one that does not exist yet), only when the person named one. Omitted: Open Handoff chooses the folder and its name. adopt: the folder to add.",
     },
     base: {
       type: 'string',
@@ -515,7 +515,7 @@ const ARTIFACT_SCHEMA: ToolInputSchema = {
       type: 'string',
       enum: ['home', 'workspace'],
       description:
-        "publish without url, import: where the new artifact's folder goes when the person asked: workspace (in the project, under the working folder) or home (the person's Open Artifacts folder). Omitted: what the person's settings say. The folder is named from the title either way.",
+        "publish without url, import: where the new artifact's folder goes when the person asked: workspace (in the project, under the working folder) or home (the person's Open Handoff folder). Omitted: what the person's settings say. The folder is named from the title either way.",
     },
     library_folder: {
       type: 'string',
@@ -530,7 +530,7 @@ const ARTIFACT_SCHEMA: ToolInputSchema = {
       type: 'string',
       description: 'import: the copy link of an artifact shared to the web (https://<host>/a/<id>/copy), or its share page link (https://<host>/a/<id>); or the address of an artifact on a site the person is signed in to (https://<site>/a/art_…){{#design|slides|design-system|page}}; or the link of{{or design: a design canvas|slides: a slide deck|design-system: a design system|page: a page}} shared on claude.ai (https://claude.ai/artifact/<id>){{/}}.',
     },
-    url: { type: 'string', description: 'An artifact: open-artifacts://artifact/<id>, as publish returned it. A local read also accepts a loopback page URL (/a/art_…#…). Use the returned url for subsequent calls.' },
+    url: { type: 'string', description: 'An artifact: open-handoff://artifact/<id>, as publish returned it. A local read also accepts a loopback page URL (/a/art_…#…). Use the returned url for subsequent calls.' },
     files: {
       type: 'object',
       additionalProperties: true,
@@ -578,7 +578,7 @@ const ARTIFACT_SCHEMA: ToolInputSchema = {
     cloud: {
       type: 'string',
       description:
-        "share: publish the artifact to this cloud remote (its name, as `open-artifacts remote list` shows it). Requires agentMayPublish on that site or delegated sharing access.",
+        "share: publish the artifact to this cloud remote (its name, as `open-handoff remote list` shows it). Requires agentMayPublish on that site or delegated sharing access.",
     },
     answers: {
       type: 'array',
@@ -598,7 +598,7 @@ const DATA_SCHEMA: ToolInputSchema = {
   type: 'object',
   properties: {
     action: { type: 'string', enum: DATA_ACTIONS, description: 'What to do: get, list, query, set, update, delete, str_replace or batch.' },
-    url: { type: 'string', description: 'The artifact (open-artifacts://artifact/<id>).' },
+    url: { type: 'string', description: 'The artifact (open-handoff://artifact/<id>).' },
     collection: { type: 'string', description: 'The collection: alone for list / query (query needs it), with doc_id for one document.' },
     doc_id: { type: 'string', description: 'With collection: the document to get / set / update / delete / str_replace.' },
     path: { type: 'string', description: 'collection/doc_id, instead of the two.' },
@@ -633,7 +633,7 @@ const COMMENTS_SCHEMA: ToolInputSchema = {
   type: 'object',
   properties: {
     action: { type: 'string', enum: COMMENTS_ACTIONS, description: 'What to do: read, reply, resolve, reopen or wait.' },
-    url: { type: 'string', description: 'The artifact (open-artifacts://artifact/<id>). wait: optional.' },
+    url: { type: 'string', description: 'The artifact (open-handoff://artifact/<id>). wait: optional.' },
     thread_id: { type: 'string', description: 'read / reply / resolve / reopen: the full thread ID (after ";thread=" in the message), the thread\'s number as "#12" (its pin shows it), a unique prefix of at least three characters, or, for reply, the ID on a message\'s "Request:" line.' },
     text: { type: 'string', description: 'reply: the answer.' },
     resolve: { type: 'boolean', description: 'reply: resolve the thread too.' },
@@ -679,7 +679,7 @@ export const TOOL_SCHEMAS: Record<ToolName, ToolInputSchema> = schemasFor();
 const DESCRIPTIONS: Record<ToolName, string> = {
   Artifact: [
     'Make and change artifacts: typed folders of files that open as live pages the person can view, edit, comment on and export.{{#docs}} To send an existing local doc to WeChat Official Account drafts (微信公众号草稿箱), Feishu (飞书), Google Docs or a blog, check send_targets from read {url} first. Use call {url, name: "send", args: {}} for fields and permissions. WeChat saves drafts only.{{/}} Actions:',
-    '- quickstart {intent, type?}: call first for a new artifact. With type (or an intent that names a type exactly) it returns the call that creates it, the steps for this app and similar artifacts that already exist — and if type is not installed locally, searches the official marketplace (open-artifacts) and installs an exact match automatically. With any other intent it returns the catalog of installed templates and types plus uninstalled official_templates: choose one and call quickstart again with its type.',
+    '- quickstart {intent, type?}: call first for a new artifact. With type (or an intent that names a type exactly) it returns the call that creates it, the steps for this app and similar artifacts that already exist — and if type is not installed locally, searches the official marketplace (open-handoff) and installs an exact match automatically. With any other intent it returns the catalog of installed templates and types plus uninstalled official_templates: choose one and call quickstart again with its type.',
     '- list {scope: "mine" | "all" | "types" | "folders", type?, query?}: find existing artifacts (each with its library_folder when it is in one), the installed types, or the person\'s library folders.',
     "- publish {type_url, title, folder?, open?}: create an artifact; the result carries its root folder and the type's instructions. publish {url, files, if_match?, check?}: write files when you have no file tools of your own.{{#page}} A page artifact also takes capabilities (on create or write): the runtime capabilities its page may use.{{/}}",
     '- move {url, library_folder, from?}: file an artifact in a library folder (fld_..., from list scope "folders"), or at the top level ("top"). Only when the person asks.',

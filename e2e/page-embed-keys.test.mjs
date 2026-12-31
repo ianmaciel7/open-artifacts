@@ -28,12 +28,12 @@ describe('a live card and its board', { skip: skipFor('slides') || skipFor('whit
 
   before(async () => {
     const overrides = {
-      OPEN_ARTIFACTS_HOME: tmpDir('embed-keys-daemon'),
-      OPEN_ARTIFACTS_TYPE_SERVER_HOME: tmpDir('embed-keys-state'),
-      OPEN_ARTIFACTS_USER_TYPES: tmpDir('embed-keys-types'),
-      OPEN_ARTIFACTS_BROWSER: 'none',
+      OPEN_HANDOFF_HOME: tmpDir('embed-keys-daemon'),
+      OPEN_HANDOFF_TYPE_SERVER_HOME: tmpDir('embed-keys-state'),
+      OPEN_HANDOFF_USER_TYPES: tmpDir('embed-keys-types'),
+      OPEN_HANDOFF_BROWSER: 'none',
     };
-    fs.writeFileSync(path.join(overrides.OPEN_ARTIFACTS_HOME, 'connectors.json'), JSON.stringify({ mcpServers: { board: { command: process.execPath, args: [BOARD_MCP] } } }));
+    fs.writeFileSync(path.join(overrides.OPEN_HANDOFF_HOME, 'connectors.json'), JSON.stringify({ mcpServers: { board: { command: process.execPath, args: [BOARD_MCP] } } }));
     previous = Object.fromEntries(Object.keys(overrides).map(key => [key, process.env[key]]));
     Object.assign(process.env, overrides);
     const { startDaemon } = await import('../packages/daemon/src/daemon.ts');
@@ -54,7 +54,7 @@ describe('a live card and its board', { skip: skipFor('slides') || skipFor('whit
   /** An artifact with these files: its address on this computer, its id and its folder. */
   async function make(type, title, files, capabilities) {
     const made = await api(state, 'tools.call', {
-      name: 'Artifact', arguments: { action: 'publish', type_url: `open-artifacts://type/${type}`, title, ...(capabilities && { capabilities }) },
+      name: 'Artifact', arguments: { action: 'publish', type_url: `open-handoff://type/${type}`, title, ...(capabilities && { capabilities }) },
       caller: { harness: 'e2e', session: 'card-input', workspace: tmpDir('embed-keys-workspace') },
     });
     assert.equal(made.error, undefined, JSON.stringify(made.error));
@@ -64,7 +64,7 @@ describe('a live card and its board', { skip: skipFor('slides') || skipFor('whit
       fs.mkdirSync(path.dirname(path.join(root, name)), { recursive: true });
       fs.writeFileSync(path.join(root, name), typeof body === 'string' ? body : JSON.stringify(body));
     }
-    return { id, root, href: `open-artifacts://artifact/${id}`, url: `${state.url}/a/${id}` };
+    return { id, root, href: `open-handoff://artifact/${id}`, url: `${state.url}/a/${id}` };
   }
 
   /** A doc longer than its card. */
@@ -88,7 +88,7 @@ describe('a live card and its board', { skip: skipFor('slides') || skipFor('whit
   /** Where a point of the card's page is in the window: shares of the frame `frame`, below the Shell's bar. */
   async function pointIn(page, frame, x, y) {
     const [left, top, width, height] = await read(page, `(r => r && [r.left, r.top, r.width, r.height])(${frame}?.getBoundingClientRect())`);
-    const [outerLeft, outerTop] = await page.evaluate(`(r => r ? [r.left, r.top] : [0, 0])(document.querySelector('iframe[name="open-artifacts-shell"]')?.getBoundingClientRect())`);
+    const [outerLeft, outerTop] = await page.evaluate(`(r => r ? [r.left, r.top] : [0, 0])(document.querySelector('iframe[name="open-handoff-shell"]')?.getBoundingClientRect())`);
     return [outerLeft + left + width * x, outerTop + top + height * y];
   }
   const wheel = (page, [x, y], deltaX, deltaY, modifiers = 0) => page.cdp('Input.dispatchMouseEvent', { type: 'mouseWheel', x, y, deltaX, deltaY, modifiers });
@@ -107,14 +107,14 @@ describe('a live card and its board', { skip: skipFor('slides') || skipFor('whit
     const live = `<div data-artifact="${doc.href}" data-live="read" style="position:absolute;left:160px;top:140px;width:1600px;height:800px"><p>Long text</p></div>`;
     const words = id => `<p style="position:absolute;left:100px;top:100px;width:600px">${id}</p>`;
     const deck = await makeDeck('Show', { one: words('one'), two: live, three: words('three') });
-    const page = await browser.load(`${deck.url}#slide-~two`, { ready: `!!document.querySelector('[data-open-artifacts-stage] iframe')` });
+    const page = await browser.load(`${deck.url}#slide-~two`, { ready: `!!document.querySelector('[data-open-handoff-stage] iframe')` });
     t.after(() => page.close());
     const button = `[...document.querySelectorAll('button')].find(b => (b.getAttribute('aria-label') ?? b.textContent).trim() === 'Ways to present')`;
     await page.click(...await pointIn(page, button, 0.5, 0.5));
     const here = `[...document.querySelectorAll('[role="menuitem"]')].find(el => el.textContent.startsWith('This window'))`;
     await hit(page, `!!${here}`, 'the Present menu did not open');
     await page.click(...await pointIn(page, here, 0.5, 0.5));
-    const on = id => `!!document.querySelector('[role="dialog"][aria-label="Presentation"] [data-open-artifacts-mode="present"][data-open-artifacts-slide="${id}"]')`;
+    const on = id => `!!document.querySelector('[role="dialog"][aria-label="Presentation"] [data-open-handoff-mode="present"][data-open-handoff-slide="${id}"]')`;
     const frame = `document.querySelector('[role="dialog"][aria-label="Presentation"] iframe')`;
     const inDoc = expression => `(location.hostname.startsWith('docs.type.') ? (${expression}) : undefined)`;
     const into = async () => {
@@ -153,7 +153,7 @@ describe('a live card and its board', { skip: skipFor('slides') || skipFor('whit
       'db/files/index.html.json': { text: '<main><h1 id="prices">Fruit prices</h1><p>January review</p></main>' },
     });
     const deck = await makeDeck('Edited', { one: `<div data-artifact="${numbers.href}" data-live="edit" style="position:absolute;left:200px;top:200px;width:1000px;height:600px"><p>Fruit prices</p></div>` });
-    const frame = `document.querySelector('[data-open-artifacts-stage] iframe')`;
+    const frame = `document.querySelector('[data-open-handoff-stage] iframe')`;
     const page = await browser.load(deck.url, { ready: `!!${frame}` });
     t.after(() => page.close());
     const inside = expression => `(location.hostname.startsWith('data.type.') ? (${expression}) : undefined)`;
@@ -240,7 +240,7 @@ describe('a live card and its board', { skip: skipFor('slides') || skipFor('whit
 
   /** A page that runs `script` with `embed` and shows these elements. */
   const embedder = (title, body, script, head = '') => `<!doctype html><html><head><title>${title}</title>${head}<style>body { margin: 0; background: #fff } .slot { margin: 10px }</style></head>
-<body>${body}<script>(async () => { const embed = await openArtifacts.use('embed'); const views = window.views = {}; ${script}; window.ready = true })();</script></body></html>`;
+<body>${body}<script>(async () => { const embed = await openHandoff.use('embed'); const views = window.views = {}; ${script}; window.ready = true })();</script></body></html>`;
   /** In the frame of the page with this title. */
   const inPage = (title, expression) => `(document.title === ${JSON.stringify(title)} && location.pathname.startsWith('/_f/') ? (() => (${expression}))() : undefined)`;
   const openPage = async (t, made, title) => {
@@ -259,7 +259,7 @@ describe('a live card and its board', { skip: skipFor('slides') || skipFor('whit
   </body></html>`;
   const SHOP = `<!doctype html><html><head><title>Shop</title></head><body><p id="view"></p><script>
     const show = () => { document.getElementById('view').textContent = location.hash + location.search }; addEventListener('hashchange', show); show();
-    openArtifacts.use('embed').then(embed => { document.body.dataset.host = JSON.stringify(embed.host()) })</script></body></html>`;
+    openHandoff.use('embed').then(embed => { document.body.dataset.host = JSON.stringify(embed.host()) })</script></body></html>`;
 
   it('in another page, shows only the part a link names, and opens the page and the route it names', T, async t => {
     const guide = await make('page', 'Guide', { 'index.html': GUIDE, 'shop/index.html': SHOP });
@@ -301,7 +301,7 @@ describe('a live card and its board', { skip: skipFor('slides') || skipFor('whit
         <button id="go">Go</button><div></div><input id="end"><script>
         const end = document.getElementById('end'); end.scrollIntoView(); end.focus({ preventScroll: true }); end.blur();
         document.getElementById('go').onclick = () => end.scrollIntoView();
-        openArtifacts.use('embed').then(embed => embed.onInput(input => { if (input) { end.scrollIntoView(); end.focus(); window.heard = true } }))</script></body></html>`,
+        openHandoff.use('embed').then(embed => embed.onInput(input => { if (input) { end.scrollIntoView(); end.focus(); window.heard = true } }))</script></body></html>`,
     });
     const report = await make('page', 'Around', {
       'index.html': embedder('Around', '<div class="slot" id="one"></div><p style="height:1500px"></p>', `views.one = await embed.render(document.getElementById('one'), { slug: ${JSON.stringify(mover.id)} })`),
@@ -421,7 +421,7 @@ describe('a live card and its board', { skip: skipFor('slides') || skipFor('whit
     assert.deepEqual(heard[0], ['tool-input', { arguments: { of: 'team' } }]);
     assert.equal(heard[1][0], 'tool-result');
     assert.equal(heard[1][1].structuredContent.name, 'show_board');
-    assert.equal(await read(page, inApp('board.host.hostInfo.name')), 'Open Artifacts');
+    assert.equal(await read(page, inApp('board.host.hostInfo.name')), 'Open Handoff');
 
     await page.evaluateAll(inApp(`void document.getElementById('count').click()`));
     await hit(page, inApp(`document.getElementById('said').textContent.startsWith('calls: ')`), 'the app could not call its connector');

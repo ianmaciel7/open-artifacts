@@ -1,6 +1,6 @@
 /** Which scene card shows as picked, as the playhead moves. Pure. */
 
-import type { ClockPart } from '@openartifactsai/motion-core';
+import type { ClockPart } from '@openhandoff/motion-core';
 
 /** A picked part's key, and whether the playhead has reached it since it was picked. */
 export type PickedScene = { key: string; reached: boolean } | null;

@@ -7,10 +7,10 @@
  * is reset, so the result looks like the source.
  */
 
-import { boardRadiusCss, normalizeBoardRadius, type BoardRadius } from '@openartifactsai/design-core';
+import { boardRadiusCss, normalizeBoardRadius, type BoardRadius } from '@openhandoff/design-core';
 import { uiFormat, uiText } from '../i18n/locale.ts';
-import { formatHex, parseColor, rgbaToOklch } from '@openartifactsai/ui/color';
-import type { CanvasNote, NoteColor } from '@openartifactsai/design-core';
+import { formatHex, parseColor, rgbaToOklch } from '@openhandoff/ui/color';
+import type { CanvasNote, NoteColor } from '@openhandoff/design-core';
 import { DEFAULT_STICKY, NOTE_PALETTE, noteColor, noteFontSize, noteStroke } from './notes.ts';
 import { NOTE_BORDER_WIDTH, NOTE_RECT_RADIUS, shapeFill } from './note-look.ts';
 

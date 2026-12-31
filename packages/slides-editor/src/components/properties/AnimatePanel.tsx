@@ -19,9 +19,9 @@ import {
   type Slide,
   type TimingEasing,
   type TimingEffect,
-} from '@openartifactsai/slides-core';
-import { Button } from '@openartifactsai/ui';
-import { announce } from '@openartifactsai/editor-kit';
+} from '@openhandoff/slides-core';
+import { Button } from '@openhandoff/ui';
+import { announce } from '@openhandoff/editor-kit';
 import { uiFormat, uiText } from '../../i18n/locale.ts';
 import { ARRIVAL_MARK, ROW_MARK } from '../../lib/focus-landing.ts';
 import { objectName } from '../../lib/object-names.ts';

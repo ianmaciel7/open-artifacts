@@ -14,14 +14,14 @@ import fs from 'node:fs';
 import { createServer } from 'node:net';
 import path from 'node:path';
 import { after, before, describe, it } from 'node:test';
-import { createHarness } from '@openartifactsai/harness-kit';
+import { createHarness } from '@openhandoff/harness-kit';
 import { almostEmptyPicture, areaScript, captureRecipe, shownScript } from '../packages/library-page/src/library/capture.ts';
 import { findChrome, launch } from './lib/browser.mjs';
 import { until } from './lib/http.mjs';
 import { browserOff, removeTmp, repoRoot, tmpDir } from './lib/target.mjs';
 
 const T = { timeout: 120000 };
-const CLI = path.join(repoRoot, 'packages', 'daemon', 'src', 'bin', 'open-artifacts.ts');
+const CLI = path.join(repoRoot, 'packages', 'daemon', 'src', 'bin', 'open-handoff.ts');
 const SHOTS = process.env.OA_E2E_SHOTS || null;
 /** An artifact of each type with something in it. */
 const SAMPLES = {
@@ -67,7 +67,7 @@ describe('the thumbnails of the library', { skip: skip() }, () => {
   const caller = { session: 'maker-1' };
   /** One of the daemon's library routes. */
   const api = async (route, { query = {}, body, raw } = {}) => {
-    const response = await fetch(`${ctx.state.url}/api/open-artifacts.${route}?${new URLSearchParams(query)}`, {
+    const response = await fetch(`${ctx.state.url}/api/open-handoff.${route}?${new URLSearchParams(query)}`, {
       method: body !== undefined || raw ? 'POST' : 'GET',
       headers: { Authorization: `Bearer ${ctx.state.token}`, 'Content-Type': raw ? 'image/jpeg' : 'application/json' },
       ...(raw ? { body: raw } : body !== undefined ? { body: JSON.stringify(body) } : {}),
@@ -106,14 +106,14 @@ describe('the thumbnails of the library', { skip: skip() }, () => {
       ...process.env,
       HOME: userHome,
       USERPROFILE: userHome,
-      OPEN_ARTIFACTS_HOME: ctx.home,
-      OPEN_ARTIFACTS_USER_TYPES: path.join(root, 'types'),
-      OPEN_ARTIFACTS_INSTALLED_TYPES: path.join(root, 'installed-types'),
-      OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(root, 'servers'),
-      OPEN_ARTIFACTS_BROWSER: 'none',
-      OPEN_ARTIFACTS_IDLE_MS: '0',
+      OPEN_HANDOFF_HOME: ctx.home,
+      OPEN_HANDOFF_USER_TYPES: path.join(root, 'types'),
+      OPEN_HANDOFF_INSTALLED_TYPES: path.join(root, 'installed-types'),
+      OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(root, 'servers'),
+      OPEN_HANDOFF_BROWSER: 'none',
+      OPEN_HANDOFF_IDLE_MS: '0',
     };
-    for (const key of ['OPEN_ARTIFACTS_EXTRA_TYPES', 'OPEN_ARTIFACTS_SHELL_DIR', 'OPEN_ARTIFACTS_HOME_DIR', 'OPEN_ARTIFACTS_REMOTE', 'OPEN_ARTIFACTS_REMOTE_TOKEN', 'OPEN_ARTIFACTS_HARNESS', 'OPEN_ARTIFACTS_SESSION', 'OPEN_ARTIFACTS_DAEMON_BIN']) delete env[key];
+    for (const key of ['OPEN_HANDOFF_EXTRA_TYPES', 'OPEN_HANDOFF_SHELL_DIR', 'OPEN_HANDOFF_HOME_DIR', 'OPEN_HANDOFF_REMOTE', 'OPEN_HANDOFF_REMOTE_TOKEN', 'OPEN_HANDOFF_HARNESS', 'OPEN_HANDOFF_SESSION', 'OPEN_HANDOFF_DAEMON_BIN']) delete env[key];
     const port = await freePort();
     assert.notEqual(port, 4800);
     let out = '';
@@ -140,7 +140,7 @@ describe('the thumbnails of the library', { skip: skip() }, () => {
         fs.mkdirSync(folder);
         fs.writeFileSync(path.join(folder, 'index.html'), PAGE);
       }
-      const adopted = await ctx.host.call('Artifact', { action: 'adopt', folder, type_url: `open-artifacts://type/${type}`, title: `Some ${type}` }, caller);
+      const adopted = await ctx.host.call('Artifact', { action: 'adopt', folder, type_url: `open-handoff://type/${type}`, title: `Some ${type}` }, caller);
       assert.equal(adopted.error, undefined, JSON.stringify(adopted.error));
       ctx.made[type] = { id: adopted.url.split('/').pop(), folder };
     }
@@ -170,7 +170,7 @@ describe('the thumbnails of the library', { skip: skip() }, () => {
       const page = pages.find(([type]) => type === 'page')[1];
       assert.equal(almostEmptyPicture(await pictureOf(page, 'page', 'blank-page')), true, 'the picture of an empty page');
       for (const [type, page] of pages) {
-        await ctx.host.saveThumbnail(`open-artifacts://artifact/${ctx.blank[type]}`, await pictureOf(page, 'any', `blank-${type}`));
+        await ctx.host.saveThumbnail(`open-handoff://artifact/${ctx.blank[type]}`, await pictureOf(page, 'any', `blank-${type}`));
         assert.equal((await viewOf(ctx.blank[type])).thumbnail, null, type);
       }
     } finally {
@@ -208,7 +208,7 @@ describe('the thumbnails of the library', { skip: skip() }, () => {
     assert.equal(changed.thumbnail, before.thumbnail);
     assert.equal(changed.thumbnailWanted, undefined);
     await keep(id, changed.contentAt, ctx.made.docs.jpeg);
-    await ctx.host.saveThumbnail(`open-artifacts://artifact/${id}`, ctx.made.docs.jpeg);
+    await ctx.host.saveThumbnail(`open-handoff://artifact/${id}`, ctx.made.docs.jpeg);
     const after = await viewOf(id);
     assert.equal(after.thumbnail, before.thumbnail);
     assert.deepEqual(Buffer.from(await (await fetch(ctx.state.url + after.thumbnail)).arrayBuffer()), jpeg);

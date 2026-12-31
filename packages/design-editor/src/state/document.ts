@@ -14,7 +14,7 @@
  */
 
 import { create } from 'zustand';
-import { emptyCanvas, jsonEqual, mergeCanvas, parseCanvas, type Canvas, type CanvasNote } from '@openartifactsai/design-core';
+import { emptyCanvas, jsonEqual, mergeCanvas, parseCanvas, type Canvas, type CanvasNote } from '@openhandoff/design-core';
 import { roomRefusal } from '../lib/canvas-room.ts';
 import { createBoardMerger, type BoardMerger } from '../lib/merge-board.ts';
 import { applyOp, replayOps, type BoardOp, type OpResult } from '../lib/ops.ts';

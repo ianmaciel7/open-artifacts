@@ -1,9 +1,9 @@
 /**
- * The `open-artifacts` daemon: one per user (per `OPEN_ARTIFACTS_HOME`). On one loopback port it
+ * The `open-handoff` daemon: one per user (per `OPEN_HANDOFF_HOME`). On one loopback port it
  * serves the Shell (`/a/<id>`), the home page (`/`), their built assets
- * (`/_open-artifacts/shell/*`, `/_open-artifacts/home/*`), static entries on per-artifact origins
- * (`<id>.frame.localhost:<port>`), the Library API (`/api/open-artifacts.*`), the Type
- * API (`/api/open-artifacts.type.*`), the HTTP polling API, MCP (`POST /mcp`) and the
+ * (`/_open-handoff/shell/*`, `/_open-handoff/home/*`), static entries on per-artifact origins
+ * (`<id>.frame.localhost:<port>`), the Library API (`/api/open-handoff.*`), the Type
+ * API (`/api/open-handoff.type.*`), the HTTP polling API, MCP (`POST /mcp`) and the
  * Harness API (WebSocket `/__harness`); and it starts the type servers that
  * serve every other page.
  */
@@ -15,198 +15,12 @@ import { cp } from 'node:fs/promises';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import { userInfo } from 'node:os';
 import { basename, dirname, extname, isAbsolute, join, resolve, sep } from 'node:path';
-import { WorkspaceDirectory, readSharingState } from '@openartifactsai/protocol/workspace-files';
+import { WorkspaceDirectory, readSharingState } from '@openhandoff/protocol/workspace-files';
 import { holdsLock, lockHolder, takeLock } from './daemon-lock.ts';
 import { Readable, type Duplex } from 'node:stream';
 import { fileURLToPath } from 'node:url';
-import {
-  DATA_REFRESH_ACTION,
-  DESIGN_SYSTEM_ERRORS,
-  DESIGN_SYSTEM_TYPE,
-  type DesignSystemDefaultRequest,
-  type DesignSystemDefaultResponse,
-  PREVIEW_ACTION,
-  HARNESS_PATH,
-  HARNESS_SUBPROTOCOL,
-  LEGACY_HARNESS_SUBPROTOCOL,
-  LEGACY_SHELL_PARAMS,
-  adoptLegacyRequest,
-  currentArtifactsUrl,
-  languageTagOf,
-  withLegacyMarker,
-  LIBRARY_ROUTES,
-  MCP_MODERN_ERRORS,
-  MCP_PROTOCOL_VERSIONS,
-  McpEventsError,
-  eventsRequest,
-  mcpError,
-  modernHeaderMismatch,
-  modernHttpStatus,
-  requestEra,
-  WEB_SHARE_ROUTES,
-  SITES_ROUTES,
-  SHARES_ROUTES,
-  LOCAL_SITE,
-  SHARE_ROLES_WIDEST_FIRST,
-  OpenArtifactsError,
-  LINK_AGENT_NAME_MAX,
-  type LinkAgentState,
-  LINK_STARTER_PREFIX,
-  PROFILE_STARTER_PREFIX,
-  SHELL_FRAME_NAME,
-  SHELL_PARAMS,
-  TYPE_API_ROUTES,
-  ARTIFACT_INFO_MAX_LINKS,
-  findArtifacts,
-  mayFindArtifacts,
-  RESTRICTED_FRAME_SANDBOX,
-  TYPE_SERVER_ROUTES,
-  artifactIdOf,
-  installedTypeCsp,
-  restrictedTypeNotice,
-  artifactAddress,
-  artifactUrl,
-  askRequestText,
-  attachmentLines,
-  ASK_ATTACHMENT_BYTES,
-  START_FILE_LIMITS,
-  startFilePath,
-  errorBody,
-  PWA_MANIFEST_PATH,
-  PWA_SW_CSP,
-  PWA_SW_PATH,
-  serviceWorkerScript,
-  webAppManifest,
-  shellComputer,
-  shellPath,
-  VIEW_TICKET_PARAM,
-  WORK_HERE_PARAMS,
-  hereOrigin,
-  withWorkHere,
-  type WithdrawnResponse,
-  type WorkHere,
-  taskMessage,
-  type ArtifactDetail,
-  type ArtifactRecord,
-  type HandedTo,
-  type TypeApiArtifactInfo,
-  type TypeApiArtifactSearchRequest,
-  type TypeApiArtifactInfoRequest,
-  type TypeApiArtifactPictureRequest,
-  type TypeApiSystemSource,
-  type TypeApiSystemSourceRequest,
-  type ArtifactView,
-  type AddArtifactRequest,
-  type AssignArtifactRequest,
-  type AssignArtifactResult,
-  type OpenSessionRequest,
-  type OpenSessionResult,
-  type StartSessionRequest,
-  type StartSessionResult,
-  type TypeServerRestartRequest,
-  type TypeServerRestartResult,
-  type TypeServersResponse,
-  type AskRequest,
-  type BlankArtifactRequest,
-  type CreateArtifactRequest,
-  type CreateFolderRequest,
-  type DeleteFolderRequest,
-  type FolderResponse,
-  type FoldersResponse,
-  type MoveToFolderRequest,
-  type MoveToFolderResult,
-  type UpdateFolderRequest,
-  FOLDER_ERRORS,
-  FOLDER_LIMITS,
-  type RelocateArtifactRequest,
-  type DaemonHealth,
-  type DataRefreshResult,
-  type DaemonState,
-  type InboxMessage,
-  type LibraryEvent,
-  type OpenArtifactsSettings,
-  type ResolvedEntry,
-  type SessionRef,
-  type ShareRequest,
-  type ShareView,
-  type ShellBoot,
-  type TypeApiArtifact,
-  type TypeApiEvent,
-  type TypeApiPresence,
-  type TypeApiTask,
-  type TypeApiWakeRequest,
-  type TypeApiWakeResult,
-  type TypesProject,
-  type TypesResponse,
-  type TypesSitesResponse,
-  type TypeScope,
-  type WakePayload,
-  THIRD_PARTY_NOTICE,
-  type ConfigSetRequest,
-  type LibraryAccessStatus,
-  type DesktopSettings,
-  type EmbedResponse,
-  type TypeView,
-  type ThumbnailPickRequest,
-  type ThumbnailViewRequest,
-  type UpdateArtifactRequest,
-  type WakeRequestItem,
-  type WakeStatus,
-  type WakeThread,
-  type TypePackagePreview,
-  type SiteTypeVisibility,
-  SITE_TYPE_VISIBILITIES,
-  siteTypePageOf,
-  siteTypePagePath,
-  SAMPLE_LIBRARY_ROUTES,
-  DEVICE_CONSENT_UNITS,
-  type DeviceConsentUnit,
-  MEDIA_LIBRARY_ROUTES,
-  SEND_LIBRARY_ROUTES,
-  type SendErrorCode,
-  type SendLibraryEvent,
-  type SendNowhere,
-  type SendRequest,
-  type SendTargetConfig,
-  parseProviderRef,
-  type SampleLibraryEvent,
-  type PageMcpLibraryEvent,
-  REPLICA_EVENT,
-  REPLICA_ROUTES,
-  STORE_ACTIONS,
-  type ReplicaMode,
-  type ReplicaPulled,
-  type ReplicaState,
-  type ReplicaStatus,
-  type ReplicaVersionText,
-  type RecentSessionInfo,
-  declaredMcpServers,
-  type TypeApiSampleRequest,
-  type TypeApiMediaRequest,
-  type MediaStreamEvent,
-  type MediaArtifactRequest,
-  isMediaKind,
-  MEDIA_KINDS,
-  isMediaErrorCode,
-  pageMediaRequestProblem,
-  MEDIA_BLOB_REF,
-  type TypeApiSampleToolRequest,
-  SAMPLE_ROUND_TIMEOUT_MS,
-  SESSION_START_TIMEOUT_MS,
-  type SessionModelsResult,
-  type SessionStartResult,
-  type AdapterSampleCaps,
-  TAKE_OVER_OTHER_HOME,
-  readWebShareOrigin,
-  webShareAccountUrl,
-  packageFileName,
-  parseGithubTypeSource,
-  type GithubTypeSource,
-  type InstalledDirectTemplate,
-  hostTitle,
-  parseEntryKey,
-} from '@openartifactsai/protocol';
-import { archiveEntries, sendArchive as sendFolderArchive, zipBytes } from '@openartifactsai/server-sdk/zip';
+import { DATA_REFRESH_ACTION, DESIGN_SYSTEM_ERRORS, DESIGN_SYSTEM_TYPE, type DesignSystemDefaultRequest, type DesignSystemDefaultResponse, PREVIEW_ACTION, HARNESS_PATH, HARNESS_SUBPROTOCOL, languageTagOf, LIBRARY_ROUTES, MCP_MODERN_ERRORS, MCP_PROTOCOL_VERSIONS, McpEventsError, eventsRequest, mcpError, modernHeaderMismatch, modernHttpStatus, requestEra, WEB_SHARE_ROUTES, SITES_ROUTES, SHARES_ROUTES, LOCAL_SITE, SHARE_ROLES_WIDEST_FIRST, OpenHandoffError, LINK_AGENT_NAME_MAX, type LinkAgentState, LINK_STARTER_PREFIX, PROFILE_STARTER_PREFIX, SHELL_FRAME_NAME, SHELL_PARAMS, TYPE_API_ROUTES, ARTIFACT_INFO_MAX_LINKS, findArtifacts, mayFindArtifacts, RESTRICTED_FRAME_SANDBOX, TYPE_SERVER_ROUTES, artifactIdOf, installedTypeCsp, restrictedTypeNotice, artifactAddress, artifactUrl, askRequestText, attachmentLines, ASK_ATTACHMENT_BYTES, START_FILE_LIMITS, startFilePath, errorBody, PWA_MANIFEST_PATH, PWA_SW_CSP, PWA_SW_PATH, serviceWorkerScript, webAppManifest, shellComputer, shellPath, VIEW_TICKET_PARAM, WORK_HERE_PARAMS, hereOrigin, withWorkHere, type WithdrawnResponse, type WorkHere, taskMessage, type ArtifactDetail, type ArtifactRecord, type HandedTo, type TypeApiArtifactInfo, type TypeApiArtifactSearchRequest, type TypeApiArtifactInfoRequest, type TypeApiArtifactPictureRequest, type TypeApiSystemSource, type TypeApiSystemSourceRequest, type ArtifactView, type AddArtifactRequest, type AssignArtifactRequest, type AssignArtifactResult, type OpenSessionRequest, type OpenSessionResult, type StartSessionRequest, type StartSessionResult, type TypeServerRestartRequest, type TypeServerRestartResult, type TypeServersResponse, type AskRequest, type BlankArtifactRequest, type CreateArtifactRequest, type CreateFolderRequest, type DeleteFolderRequest, type FolderResponse, type FoldersResponse, type MoveToFolderRequest, type MoveToFolderResult, type UpdateFolderRequest, FOLDER_ERRORS, FOLDER_LIMITS, type RelocateArtifactRequest, type DaemonHealth, type DataRefreshResult, type DaemonState, type InboxMessage, type LibraryEvent, type OpenHandoffSettings, type ResolvedEntry, type SessionRef, type ShareRequest, type ShareView, type ShellBoot, type TypeApiArtifact, type TypeApiEvent, type TypeApiPresence, type TypeApiTask, type TypeApiWakeRequest, type TypeApiWakeResult, type TypesProject, type TypesResponse, type TypesSitesResponse, type TypeScope, type WakePayload, THIRD_PARTY_NOTICE, type ConfigSetRequest, type LibraryAccessStatus, type DesktopSettings, type EmbedResponse, type TypeView, type ThumbnailPickRequest, type ThumbnailViewRequest, type UpdateArtifactRequest, type WakeRequestItem, type WakeStatus, type WakeThread, type TypePackagePreview, type SiteTypeVisibility, SITE_TYPE_VISIBILITIES, siteTypePageOf, siteTypePagePath, SAMPLE_LIBRARY_ROUTES, DEVICE_CONSENT_UNITS, type DeviceConsentUnit, MEDIA_LIBRARY_ROUTES, SEND_LIBRARY_ROUTES, type SendErrorCode, type SendLibraryEvent, type SendNowhere, type SendRequest, type SendTargetConfig, parseProviderRef, type SampleLibraryEvent, type PageMcpLibraryEvent, REPLICA_EVENT, REPLICA_ROUTES, STORE_ACTIONS, type ReplicaMode, type ReplicaPulled, type ReplicaState, type ReplicaStatus, type ReplicaVersionText, type RecentSessionInfo, declaredMcpServers, type TypeApiSampleRequest, type TypeApiMediaRequest, type MediaStreamEvent, type MediaArtifactRequest, isMediaKind, MEDIA_KINDS, isMediaErrorCode, pageMediaRequestProblem, MEDIA_BLOB_REF, type TypeApiSampleToolRequest, SAMPLE_ROUND_TIMEOUT_MS, SESSION_START_TIMEOUT_MS, type SessionModelsResult, type SessionStartResult, type AdapterSampleCaps, TAKE_OVER_OTHER_HOME, readWebShareOrigin, webShareAccountUrl, packageFileName, parseGithubTypeSource, type GithubTypeSource, type InstalledDirectTemplate, hostTitle, parseEntryKey } from '@openhandoff/protocol';
+import { archiveEntries, sendArchive as sendFolderArchive, zipBytes } from '@openhandoff/server-sdk/zip';
 import { DATA_TYPE, DataRefresher } from './data-refresh.ts';
 import { HarnessHub, SESSION_MODEL_TEXT_MAX, systemBrowse, systemLaunchDesktop, type PollParams } from './harness.ts';
 import { embedOrigins, remoteOf, type ViewSink } from './harness-embed.ts';
@@ -235,11 +49,11 @@ import { OrcaKindProbe, orcaPlace } from './orca-cli.ts';
 import { OrcaWaker, type OrcaWakerOptions } from './orca-wake.ts';
 import { HOME_HARNESS, Ownership, ownerGoneMs } from './ownership.ts';
 import { Statistics } from './statistics.ts';
-import { ensureDir, expandHome, files, homeResolution, inside, openArtifactsHome, readJson, realInside, writeJson } from './paths.ts';
+import { ensureDir, expandHome, files, homeResolution, inside, openHandoffHome, readJson, realInside, writeJson } from './paths.ts';
 import { ACTION_CALL_MS, TypeServers } from './servers.ts';
 import { proxyRequest, proxyUpgrade, type ProxyTarget } from './local-proxy.ts';
 import { OwnerAccess, type OwnerOptions } from './owner-access.ts';
-import { artifactHostOf, localTypeOrigin, loopbackHostPort, retargetLocalName, typeHostOf } from '@openartifactsai/protocol/local-names';
+import { artifactHostOf, localTypeOrigin, loopbackHostPort, retargetLocalName, typeHostOf } from '@openhandoff/protocol/local-names';
 import { badModeVariable, nodeChildren } from './node-children.ts';
 import { readPreset, type CloudPreset } from './preset.ts';
 import { ReleaseGuard, releaseView, writeMarkerRelease } from './release-guard.ts';
@@ -278,8 +92,8 @@ import { CardPictures, cardAddress, pictureSize } from './card-pictures.ts';
 import { daemonChangelog } from './changelog.ts';
 import { remoteArchiveBytes, remoteErrorBody } from './remote-archive.ts';
 import { ownRuntime } from './client.ts';
-import { APP_PID_VARIABLE, macLaunchdSession, startDaemonProcess } from '@openartifactsai/harness-kit';
-import { pidOf, whenProcessGone } from '@openartifactsai/server-sdk/child';
+import { APP_PID_VARIABLE, macLaunchdSession, startDaemonProcess } from '@openhandoff/harness-kit';
+import { pidOf, whenProcessGone } from '@openhandoff/server-sdk/child';
 import { configSet, syncEveryOf, SYNC_EVERY_WORDS } from './config.ts';
 import { isSomeoneElses, ownerOf, ownersOnly } from './replica/mode.ts';
 import { ReplicaService } from './replica/service.ts';
@@ -326,9 +140,9 @@ import { TemplateUpdates } from './template-updates.ts';
 import { dismissWithdrawn, noteWithdrawn, withdrawnNotices } from './withdrawn-templates.ts';
 import { WakeRouter, type WakeItem, type WakeResult } from './wake.ts';
 import { askAttachments, markAskAttachmentsSent, saveAskAttachment } from './ask-attachments.ts';
-import { acceptWebSocket, type WebSocketConnection } from '@openartifactsai/server-sdk/ws';
-import { findChrome, snapshotPage, snapshotPageAndRead } from '@openartifactsai/server-sdk/snapshot';
-import { areaScript, captureRecipe } from '@openartifactsai/library-page/library';
+import { acceptWebSocket, type WebSocketConnection } from '@openhandoff/server-sdk/ws';
+import { findChrome, snapshotPage, snapshotPageAndRead } from '@openhandoff/server-sdk/snapshot';
+import { areaScript, captureRecipe } from '@openhandoff/library-page/library';
 import pkg from '../package.json' with { type: 'json' };
 
 /** How long `GET harnesses` waits for the apps' records to name the sessions it lists, ms: later titles show next time. */
@@ -341,27 +155,27 @@ const here = dirname(fileURLToPath(import.meta.url));
 
 /**
  * The daemon's version (its package version). Imported, not read from disk,
- * so a bundled daemon (the DSH plugin's vendor/open-artifacts.mjs) keeps its own version.
+ * so a bundled daemon (the DSH plugin's vendor/open-handoff.mjs) keeps its own version.
  */
 export const VERSION: string = (pkg as { version?: string }).version ?? '0.0.0';
 
 /**
- * Where the built Shell or home app lives: `$OPEN_ARTIFACTS_SHELL_DIR` / `$OPEN_ARTIFACTS_HOME_DIR`,
+ * Where the built Shell or home app lives: `$OPEN_HANDOFF_SHELL_DIR` / `$OPEN_HANDOFF_HOME_DIR`,
  * else `<repo>/dist/daemon/<name>` resolved from this module's location.
  */
 export function defaultUiDir(name: 'shell' | 'home'): string {
-  const fromEnv = name === 'shell' ? process.env.OPEN_ARTIFACTS_SHELL_DIR : process.env.OPEN_ARTIFACTS_HOME_DIR;
+  const fromEnv = name === 'shell' ? process.env.OPEN_HANDOFF_SHELL_DIR : process.env.OPEN_HANDOFF_HOME_DIR;
   return fromEnv ? resolve(fromEnv) : resolve(here, '..', '..', '..', 'dist', 'daemon', name);
 }
 
 /** The placeholder in the Shell's `index.html` that the boot object replaces. */
-export const BOOT_PLACEHOLDER = '/*__OPEN_ARTIFACTS_BOOT__*/null';
+export const BOOT_PLACEHOLDER = '/*__OPEN_HANDOFF_BOOT__*/null';
 
 /** Base paths of the built apps (their Vite `base`). */
-export const UI_PATHS = { shell: '/_open-artifacts/shell/', home: '/_open-artifacts/home/' } as const;
+export const UI_PATHS = { shell: '/_open-handoff/shell/', home: '/_open-handoff/home/' } as const;
 
 /**
- * The library page (the shared `@openartifactsai/library-page`, built with the home page into its `library/` folder):
+ * The library page (the shared `@openhandoff/library-page`, built with the home page into its `library/` folder):
  * the home page at `/` too, and what `ShowArtifact` with no `url` shows, in an agent app's sidebar or side pane.
  */
 export const LIBRARY_PATH = `${UI_PATHS.home}library/`;
@@ -372,11 +186,11 @@ const PREINSTALL_RETRY_MS = 5 * 60_000;
 const OFFICIAL_CHECK_MS = 6 * 60 * 60_000;
 /** The longest a call that needs a template waits for `preinstall` to end. */
 const PREINSTALL_WAIT_MS = 10_000;
-const PAGE_IDLE_MS = Number(process.env.OPEN_ARTIFACTS_PAGE_IDLE_MS ?? 15 * 60_000);
+const PAGE_IDLE_MS = Number(process.env.OPEN_HANDOFF_PAGE_IDLE_MS ?? 15 * 60_000);
 /** How long a long action may run before its end is no longer delivered. */
 const TASK_TTL_MS = 24 * 60 * 60_000;
 /** After an agent's write action answers, page writes within this long are still the agent's. */
-const ACTING_GRACE_MS = Number(process.env.OPEN_ARTIFACTS_ACTING_GRACE_MS ?? 3_000);
+const ACTING_GRACE_MS = Number(process.env.OPEN_HANDOFF_ACTING_GRACE_MS ?? 3_000);
 /** `open: "after_first_write"`: how often to look for the content, how long to let it settle, and when to give up. */
 const OPEN_POLL_MS = 1_000;
 const OPEN_SETTLE_MS = 1_500;
@@ -499,7 +313,7 @@ const CONTENT_TYPES: Record<string, string> = {
 
 /** A static entry's own origin: `http://<artifact id>.frame.localhost:<port>`. */
 
-/** `GET /api/open-artifacts.type.icon?id=`: a type's icon, for the home page (not the Type API, despite its prefix). */
+/** `GET /api/open-handoff.type.icon?id=`: a type's icon, for the home page (not the Type API, despite its prefix). */
 const TYPE_ICON_ROUTE = 'type.icon';
 
 const contentType = (file: string): string => CONTENT_TYPES[extname(file).toLowerCase()] ?? 'application/octet-stream';
@@ -529,7 +343,7 @@ function sendHtml(res: ServerResponse, html: string, contentSecurityPolicy: stri
 /** A static type of an untrusted root (installed, or a project not trusted yet): its page is framed by the Shell. */
 /** What an agent is told of `types.install`, `types.update` and `types.uninstall` ({@link personDecides}). */
 const TYPE_CHANGES = 'Installing, updating and uninstalling a type are';
-const TYPE_CHANGES_HOW = 'run open-artifacts types install | update | uninstall in their own terminal, or use the Types tab of the home page';
+const TYPE_CHANGES_HOW = 'run open-handoff types install | update | uninstall in their own terminal, or use the Types tab of the home page';
 
 const restrictedStatic = (type: { trusted: boolean; entry: { kind: string } | null } | null | undefined): boolean => !!type && !type.trusted && type.entry?.kind === 'static';
 
@@ -540,7 +354,7 @@ function readBody(req: IncomingMessage, limit = 4 << 20): Promise<Buffer> {
     req.on('data', (chunk: Buffer) => {
       size += chunk.length;
       if (size > limit) {
-        rejectBody(new OpenArtifactsError('too_large', 'The request body is too large.', { status: 413 }));
+        rejectBody(new OpenHandoffError('too_large', 'The request body is too large.', { status: 413 }));
         req.destroy();
       } else chunks.push(chunk);
     });
@@ -554,8 +368,8 @@ function jpegOf(picture: unknown): Buffer | null {
   if (picture === null || picture === undefined || picture === '') return null;
   const prefix = 'data:image/jpeg;base64,';
   const image = typeof picture === 'string' && picture.startsWith(prefix) ? Buffer.from(picture.slice(prefix.length), 'base64') : null;
-  if (!image || image.length < 4 || image[0] !== 0xff || image[1] !== 0xd8) throw new OpenArtifactsError('invalid_argument', 'picture: a JPEG as a data:image/jpeg;base64, URL, or null.');
-  if (image.length > 4 << 20) throw new OpenArtifactsError('invalid_argument', 'picture: at most 4 MiB.', { status: 413 });
+  if (!image || image.length < 4 || image[0] !== 0xff || image[1] !== 0xd8) throw new OpenHandoffError('invalid_argument', 'picture: a JPEG as a data:image/jpeg;base64, URL, or null.');
+  if (image.length > 4 << 20) throw new OpenHandoffError('invalid_argument', 'picture: at most 4 MiB.', { status: 413 });
   return image;
 }
 
@@ -566,14 +380,14 @@ async function readJsonBody<T = Record<string, unknown>>(req: IncomingMessage, l
     const parsed = JSON.parse(buffer.toString('utf8')) as unknown;
     return parsed && typeof parsed === 'object' ? (parsed as Partial<T>) : {};
   } catch {
-    throw new OpenArtifactsError('invalid_argument', 'The body is not JSON.');
+    throw new OpenHandoffError('invalid_argument', 'The body is not JSON.');
   }
 }
 
 /** The Chrome pictures of artifacts are taken with; refused without one. */
 function pictureChrome(): string {
   const chrome = findChrome();
-  if (!chrome) throw new OpenArtifactsError('unsupported', 'No Chrome on this computer to take the picture with.', { fix: 'Install Google Chrome, or set OPEN_ARTIFACTS_CHROME.' });
+  if (!chrome) throw new OpenHandoffError('unsupported', 'No Chrome on this computer to take the picture with.', { fix: 'Install Google Chrome, or set OPEN_HANDOFF_CHROME.' });
   return chrome;
 }
 
@@ -615,7 +429,7 @@ const SEND_STATUS: Partial<Record<SendErrorCode, number>> = {
 
 /** HTTP status of a failure. */
 function statusOf(error: unknown): number {
-  if (error instanceof OpenArtifactsError && error.status) return error.status;
+  if (error instanceof OpenHandoffError && error.status) return error.status;
   const { code } = errorBody(error);
   switch (code) {
     case 'not_found':
@@ -700,7 +514,7 @@ const FALLBACK_SHELL = `<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Open Artifacts</title>
+<title>Open Handoff</title>
 <style>
   html, body { margin: 0; height: 100%; background: #fff; color: #222; font: 14px/1.5 system-ui, sans-serif; }
   iframe { display: block; border: 0; width: 100%; height: 100%; }
@@ -708,20 +522,17 @@ const FALLBACK_SHELL = `<!doctype html>
   pre { white-space: pre-wrap; background: #f4f4f4; padding: 12px; border-radius: 6px; }
   @media (prefers-color-scheme: dark) { html, body { background: #161616; color: #ddd; } pre { background: #222; } }
 </style>
-<script>window.__OPEN_ARTIFACTS_BOOT__ = ${BOOT_PLACEHOLDER};</script>
+<script>window.__OPEN_HANDOFF_BOOT__ = ${BOOT_PLACEHOLDER};</script>
 </head>
 <body>
 <script>
 (() => {
-  const boot = window.__OPEN_ARTIFACTS_BOOT__;
+  const boot = window.__OPEN_HANDOFF_BOOT__;
   document.title = boot.title;
   if (boot.page) {
     const at = new URL(boot.page, location.href);
     at.searchParams.set(${JSON.stringify(SHELL_PARAMS.shell)}, location.origin);
     at.searchParams.set(${JSON.stringify(SHELL_PARAMS.id)}, boot.id);
-    // Under their names before the rename too: a page that bundles an older runtime finds its Shell by them.
-    at.searchParams.set(${JSON.stringify(LEGACY_SHELL_PARAMS.shell)}, location.origin);
-    at.searchParams.set(${JSON.stringify(LEGACY_SHELL_PARAMS.id)}, boot.id);
     const frame = document.createElement('iframe');
     frame.name = ${JSON.stringify(SHELL_FRAME_NAME)};
     const restricted = boot.pageKind === 'static' && Boolean(boot.sandbox);
@@ -757,11 +568,11 @@ const FALLBACK_SHELL = `<!doctype html>
 export interface DaemonOptions {
   /** Port to listen on; `0` picks one. Default: settings `serverPort` (the next free one when taken). */
   port?: number;
-  /** Exit after this long with nothing connected, ms; `0` never. Default `$OPEN_ARTIFACTS_IDLE_MS`, else 30 min. */
+  /** Exit after this long with nothing connected, ms; `0` never. Default `$OPEN_HANDOFF_IDLE_MS`, else 30 min. */
   idleMs?: number;
   /**
    * The process of the app this daemon ends with: once it is gone, the daemon closes. `null`: none. Default
-   * `$OPEN_ARTIFACTS_APP_PID`, which the kit sets for a host with `daemon.endWithApp`.
+   * `$OPEN_HANDOFF_APP_PID`, which the kit sets for a host with `daemon.endWithApp`.
    */
   appPid?: number | null;
   /** No log lines on stderr. */
@@ -782,13 +593,13 @@ export interface DaemonOptions {
    */
   browse?: ((url: string) => boolean) | null;
   /**
-   * Starts the Open Artifacts Desktop app with an `open-artifacts://artifact/<id>` link (`openInDesktop` on, the app not
+   * Starts the Open Handoff Desktop app with an `open-handoff://artifact/<id>` link (`openInDesktop` on, the app not
    * connected): true when it was started. `null` never does. Default {@link systemLaunchDesktop}.
    */
   launchDesktop?: ((url: string) => Promise<boolean>) | null;
   /**
    * Shows an agent's page in the Orca workspace that holds the session's folder (`workspace`), when the browser step
-   * did not open it (no screen here, or `$OPEN_ARTIFACTS_BROWSER` `orca`): true when it was shown. `null` never does.
+   * did not open it (no screen here, or `$OPEN_HANDOFF_BROWSER` `orca`): true when it was shown. `null` never does.
    * Default {@link openPageInOrca}.
    */
   openInOrca?: ((workspace: string, url: string) => Promise<boolean>) | null;
@@ -879,7 +690,7 @@ export class Daemon extends EventEmitter<{ exit: [] }> {
   port = 0;
   /** Bearer token of the Library and Harness APIs and MCP. */
   readonly token = randomBytes(24).toString('base64url');
-  settings: OpenArtifactsSettings;
+  settings: OpenHandoffSettings;
   private readonly ownerAccess: OwnerAccess;
   /** Only the authenticated HTTPS handlers mark requests. A header cannot opt a caller in. */
   private readonly ownerRequests = new WeakSet<IncomingMessage>();
@@ -916,7 +727,7 @@ export class Daemon extends EventEmitter<{ exit: [] }> {
   private readonly nudgeChecks = new Map<string, { at: number; ok: boolean }>();
   /** In-flight automatic installs of official marketplace templates, keyed by slug. */
   private readonly entryInstalling = new Map<string, Promise<InstalledDirectTemplate & { alreadyInstalled?: boolean }>>();
-  /** Templates agents need that the person decides about, in an app that carries Open Artifacts. */
+  /** Templates agents need that the person decides about, in an app that carries Open Handoff. */
   private readonly installRequests: InstallRequests;
   /** When {@link preinstall} last ran with something left to do; `Infinity`: nothing is left. */
   private preinstallAt = Infinity;
@@ -986,14 +797,12 @@ export class Daemon extends EventEmitter<{ exit: [] }> {
   private readonly quiet: boolean;
   private readonly logFile: string;
   private readonly eventClients = new Set<ServerResponse>();
-  /** The Library event streams a session's own monitor or channel bridge reads (`open-artifacts watch`, `mcp --channel`). */
+  /** The Library event streams a session's own monitor or channel bridge reads (`open-handoff watch`, `mcp --channel`). */
   private readonly monitors = new Map<ServerResponse, SessionMonitor>();
   /** Artifacts whose Shell page this daemon served or booted since it started (see {@link shellShowing}). */
   private readonly shellsServed = new Set<string>();
   private readonly typeEventClients = new Set<TypeEventClient>();
   private readonly typeTokens = new Map<string, string>();
-  /** Requests that came in under a path from before the rename (`adoptLegacyRequest`). */
-  private readonly legacyRequests = new WeakSet<IncomingMessage>();
   private readonly tokenTypes = new Map<string, string>();
   private readonly pages = new Map<string, OpenPage>();
   /** Opens for the Shell by artifact id: one in flight per artifact, kept {@link BOOT_REUSE_MS} once settled. */
@@ -1025,7 +834,7 @@ export class Daemon extends EventEmitter<{ exit: [] }> {
 
   constructor(options: DaemonOptions = {}) {
     super();
-    ensureDir(openArtifactsHome(), 0o700);
+    ensureDir(openHandoffHome(), 0o700);
     ensureDir(files.logs());
     this.preset = readPreset();
     // Read again for each daemon: a limit that does not read stops the start (`embedding-host.ts`).
@@ -1033,7 +842,7 @@ export class Daemon extends EventEmitter<{ exit: [] }> {
     const packaged = packagedNotes();
     this.settings = loadSettings(this.preset);
     this.wantPort = options.port ?? this.settings.serverPort;
-    this.idleMs = options.idleMs ?? Number(process.env.OPEN_ARTIFACTS_IDLE_MS ?? 30 * 60_000);
+    this.idleMs = options.idleMs ?? Number(process.env.OPEN_HANDOFF_IDLE_MS ?? 30 * 60_000);
     this.appPid = options.appPid !== undefined ? options.appPid : pidOf(process.env[APP_PID_VARIABLE]);
     this.quiet = options.quiet ?? false;
     this.shellDir = resolve(options.shellDir ?? defaultUiDir('shell'));
@@ -1318,7 +1127,7 @@ export class Daemon extends EventEmitter<{ exit: [] }> {
         typeOf: (record) => this.typeOf(record),
         history: (record, action, args) => {
           const type = this.typeOf(record);
-          if (!type?.entry || type.entry.kind === 'static' || !type.entry.actions || typeLocation(type).remote) throw new OpenArtifactsError('unsupported', `${record.type} keeps no version history here.`);
+          if (!type?.entry || type.entry.kind === 'static' || !type.entry.actions || typeLocation(type).remote) throw new OpenHandoffError('unsupported', `${record.type} keeps no version history here.`);
           return this.servers.call(type, 'POST', `${TYPE_SERVER_ROUTES.actions}${encodeURIComponent(action)}`, { id: record.id, root: this.store.authorizedRoot(record), args }, undefined, ACTION_CALL_MS);
         },
         stores: {
@@ -1368,15 +1177,15 @@ export class Daemon extends EventEmitter<{ exit: [] }> {
       shareBack: (id, share, folders) => this.folderShares?.shareBack(id, share, folders),
       // A type with a page of its own goes to a service that does not show it as a page made with its type's page.
       typeOf: (record) => this.typeOf(record),
-      ...(Number(process.env.OPEN_ARTIFACTS_SHARE_AUTO_MS) > 0 ? { autoDelayMs: Number(process.env.OPEN_ARTIFACTS_SHARE_AUTO_MS) } : {}),
-      ...(Number(process.env.OPEN_ARTIFACTS_SHARE_AUTO_MIN_MS) >= 0 && process.env.OPEN_ARTIFACTS_SHARE_AUTO_MIN_MS ? { autoMinIntervalMs: Number(process.env.OPEN_ARTIFACTS_SHARE_AUTO_MIN_MS) } : {}),
+      ...(Number(process.env.OPEN_HANDOFF_SHARE_AUTO_MS) > 0 ? { autoDelayMs: Number(process.env.OPEN_HANDOFF_SHARE_AUTO_MS) } : {}),
+      ...(Number(process.env.OPEN_HANDOFF_SHARE_AUTO_MIN_MS) >= 0 && process.env.OPEN_HANDOFF_SHARE_AUTO_MIN_MS ? { autoMinIntervalMs: Number(process.env.OPEN_HANDOFF_SHARE_AUTO_MIN_MS) } : {}),
     });
     this.data = new DataRefresher({
       store: this.store,
       settings: () => this.settings,
       run: async (record, args) => {
         const type = this.typeOf(record);
-        if (!type) throw new OpenArtifactsError('not_found', `The type ${record.type} is not installed.`);
+        if (!type) throw new OpenHandoffError('not_found', `The type ${record.type} is not installed.`);
         return this.servers.call<DataRefreshResult>(type, 'POST', `${TYPE_SERVER_ROUTES.actions}${encodeURIComponent(DATA_REFRESH_ACTION)}`, { id: record.id, root: this.store.authorizedRoot(record), args }, undefined, DATA_REFRESH_MS);
       },
       sync: async (id) => void (await (this.replicas.isLocal(this.store.get(id)) ? this.replicas.sync(id, { reason: 'asked' }) : this.link.syncNow(id))),
@@ -1432,7 +1241,7 @@ export class Daemon extends EventEmitter<{ exit: [] }> {
       },
       emit: (event) => this.libraryEvent(event),
       log,
-      ...(Number(process.env.OPEN_ARTIFACTS_SHARE_AUTO_MS) > 0 ? { autoDelayMs: Number(process.env.OPEN_ARTIFACTS_SHARE_AUTO_MS) } : {}),
+      ...(Number(process.env.OPEN_HANDOFF_SHARE_AUTO_MS) > 0 ? { autoDelayMs: Number(process.env.OPEN_HANDOFF_SHARE_AUTO_MS) } : {}),
     });
     this.folders.extend = (view, record, all, artifacts) => this.folderShares.extendView(view, record, all, artifacts);
     this.titles = new ArtifactTitles({ store: this.store, servers: this.servers, link: this.link, typeOf: (record) => this.typeOf(record), log });
@@ -1575,7 +1384,7 @@ export class Daemon extends EventEmitter<{ exit: [] }> {
         else startDaemonProcess(candidate.bin, { env });
         this.emit('exit');
       },
-      ...(process.env.OPEN_ARTIFACTS_RUNTIME_CHECK_DELAY_MS ? { checkDelayMs: Number(process.env.OPEN_ARTIFACTS_RUNTIME_CHECK_DELAY_MS) } : {}),
+      ...(process.env.OPEN_HANDOFF_RUNTIME_CHECK_DELAY_MS ? { checkDelayMs: Number(process.env.OPEN_HANDOFF_RUNTIME_CHECK_DELAY_MS) } : {}),
     });
     this.changelog = daemonChangelog({
       version: VERSION,
@@ -1619,9 +1428,9 @@ export class Daemon extends EventEmitter<{ exit: [] }> {
         const folder = this.harnesses?.workspaceOf(ref) ?? ref.workspace;
         return (await this.orcaKind.read(folder && isAbsolute(folder) && existsSync(folder) ? folder : undefined)) === 'server';
       },
-      openArtifacts: async (url, caller) => {
+      openHandoff: async (url, caller) => {
         const result = await this.tools.call('Artifact', { action: 'open', url }, caller);
-        if (result.error) throw new OpenArtifactsError(result.error.code, result.error.message);
+        if (result.error) throw new OpenHandoffError(result.error.code, result.error.message);
         return { opened: !!result.opened, ...(typeof result.view_url === 'string' ? { view_url: result.view_url } : {}) };
       },
     });
@@ -1686,7 +1495,7 @@ export class Daemon extends EventEmitter<{ exit: [] }> {
     this.server.on('upgrade', (req: IncomingMessage, socket: Duplex, head: Buffer) => this.onUpgrade(req, socket, head));
   }
 
-  /** Appends a line to the daemon log (and stderr with `OPEN_ARTIFACTS_LOG_STDERR=1`). */
+  /** Appends a line to the daemon log (and stderr with `OPEN_HANDOFF_LOG_STDERR=1`). */
   log(line: string): void {
     const text = `[${new Date().toISOString()}] ${line}\n`;
     try {
@@ -1694,7 +1503,7 @@ export class Daemon extends EventEmitter<{ exit: [] }> {
     } catch {
       /* nowhere to log */
     }
-    if (!this.quiet && process.env.OPEN_ARTIFACTS_LOG_STDERR === '1') process.stderr.write(text);
+    if (!this.quiet && process.env.OPEN_HANDOFF_LOG_STDERR === '1') process.stderr.write(text);
   }
 
   /** The daemon's base URL. */
@@ -1773,14 +1582,14 @@ export class Daemon extends EventEmitter<{ exit: [] }> {
   }
 
   /**
-   * `GET /api/open-artifacts.view?view=&id=[&key=]`: the Shell of a top-level view claims its ticket (or comes back with
+   * `GET /api/open-handoff.view?view=&id=[&key=]`: the Shell of a top-level view claims its ticket (or comes back with
    * its key) and gets the host's commands as an event stream, the first event (`view`) carrying its key (where no
    * WebSocket opens: {@link viewSocket} is the same claim). `POST {view,
    * key, event}`: what the Shell says to its host, on to the adapter. Only pages of this origin.
    */
   private async viewChannel(req: IncomingMessage, res: ServerResponse, url: URL, get: boolean): Promise<void> {
     const site = req.headers['sec-fetch-site'];
-    if (!this.originOk(req) || (site !== undefined && site !== 'same-origin')) throw new OpenArtifactsError('not_granted', 'Only the Shell of this daemon opens a view.', { status: 403 });
+    if (!this.originOk(req) || (site !== undefined && site !== 'same-origin')) throw new OpenHandoffError('not_granted', 'Only the Shell of this daemon opens a view.', { status: 403 });
     if (!get) {
       const body = await readJsonBody<{ view?: unknown; key?: unknown; event?: unknown }>(req);
       return sendJson(res, 200, this.harnesses.embed.event(String(body.view ?? ''), String(body.key ?? ''), body.event));
@@ -1837,11 +1646,11 @@ export class Daemon extends EventEmitter<{ exit: [] }> {
 
   /** Listens, takes the lock and writes `daemon.json`. */
   async start(): Promise<this> {
-    ensureDir(openArtifactsHome());
-    // One daemon per OPEN_ARTIFACTS_HOME: the lock holds this process's pid.
+    ensureDir(openHandoffHome());
+    // One daemon per OPEN_HANDOFF_HOME: the lock holds this process's pid.
     const lock = files.lock();
     const taken = await takeLock(lock, files.daemon());
-    const conflict = (pid: number): Error => new OpenArtifactsError('conflict', `Another open-artifacts daemon (pid ${pid}) runs for ${openArtifactsHome()}.`);
+    const conflict = (pid: number): Error => new OpenHandoffError('conflict', `Another open-handoff daemon (pid ${pid}) runs for ${openHandoffHome()}.`);
     if (taken.heldBy !== null) throw conflict(taken.heldBy);
     if (taken.left && taken.left.pid !== process.pid) this.log(`took over the lock left by pid ${taken.left.pid}: ${taken.left.reason}`);
     let port = this.wantPort;
@@ -1867,7 +1676,7 @@ export class Daemon extends EventEmitter<{ exit: [] }> {
     writeJson(files.daemon(), state, 0o600);
     this.timer = setInterval(() => this.tick(), 30_000);
     this.timer.unref?.();
-    this.log(`daemon ${VERSION} listening at ${this.origin} (home ${openArtifactsHome()})`);
+    this.log(`daemon ${VERSION} listening at ${this.origin} (home ${openHandoffHome()})`);
     if (this.appPid) {
       const app = this.appPid;
       this.log(`this daemon ends with the app that started it (pid ${app})`);
@@ -2071,7 +1880,7 @@ export class Daemon extends EventEmitter<{ exit: [] }> {
     try {
       await this.openPage(record);
       const shown = await this.harnesses.show(caller, { url: artifactUrl(id), view_url: this.viewUrl(id), title: record.title });
-      this.log(`opened ${id} after the first write${shown === 'browser' ? ' in the browser' : shown === 'desktop' ? ' in Open Artifacts Desktop' : shown === 'orca' ? ' in Orca' : shown ? '' : ': the app did not show it'}`);
+      this.log(`opened ${id} after the first write${shown === 'browser' ? ' in the browser' : shown === 'desktop' ? ' in Open Handoff Desktop' : shown === 'orca' ? ' in Orca' : shown ? '' : ': the app did not show it'}`);
     } catch (error) {
       this.log(`opening ${id} after the first write failed: ${(error as Error)?.message ?? error}`);
     }
@@ -2241,10 +2050,10 @@ export class Daemon extends EventEmitter<{ exit: [] }> {
 
   /**
    * Whether pages of type servers that answer by name get addresses on the daemon's port (`<label>.type.localhost`),
-   * so one forwarded port reaches them all. `OPEN_ARTIFACTS_EDITOR_ADDRESSES=ports` keeps each server's own port.
+   * so one forwarded port reaches them all. `OPEN_HANDOFF_EDITOR_ADDRESSES=ports` keeps each server's own port.
    */
   private get editorsByName(): boolean {
-    return process.env.OPEN_ARTIFACTS_EDITOR_ADDRESSES !== 'ports';
+    return process.env.OPEN_HANDOFF_EDITOR_ADDRESSES !== 'ports';
   }
 
   /**
@@ -2335,14 +2144,14 @@ export class Daemon extends EventEmitter<{ exit: [] }> {
     const out = await startProfileSession(harness, request, { log: (line) => this.log(line) });
     if (out.started) return { harness, result: { started: true, ...(out.session ? { session: out.session } : {}) } };
     if (out.reason === 'invalid_model') {
-      throw new OpenArtifactsError('invalid_argument', `${request.model} is not a model ${app} offers here.`, {
+      throw new OpenHandoffError('invalid_argument', `${request.model} is not a model ${app} offers here.`, {
         fix: `Pick a model ${LIBRARY_ROUTES.sessionModels}?adapter=${PROFILE_STARTER_PREFIX}${harness} lists, or leave it out: the session then runs on the app's default.`,
       });
     }
     if (out.reason === 'unavailable') {
-      throw new OpenArtifactsError('unavailable', `${app} cannot start a session now: ${out.message}.`, { fix: `Open ${app} and try again.`, status: 502 });
+      throw new OpenHandoffError('unavailable', `${app} cannot start a session now: ${out.message}.`, { fix: `Open ${app} and try again.`, status: 502 });
     }
-    throw new OpenArtifactsError('unavailable', `${app} could not start a session: ${out.message}`, {
+    throw new OpenHandoffError('unavailable', `${app} could not start a session: ${out.message}`, {
       fix: 'Look in the app: a session that did start takes the artifact over by itself. Otherwise try again.',
       status: 502,
     });
@@ -2358,14 +2167,14 @@ export class Daemon extends EventEmitter<{ exit: [] }> {
     const out = await this.hostStarters.start(id, { ...request, cwd: project ?? record.root, title: record.title });
     if (out.started) return { harness, result: { started: true } };
     if (out.reason === 'invalid_model') {
-      throw new OpenArtifactsError('invalid_argument', `${app}: ${out.message}.`, {
+      throw new OpenHandoffError('invalid_argument', `${app}: ${out.message}.`, {
         fix: `Pick a model ${LIBRARY_ROUTES.sessionModels}?adapter=${id} lists, and one of its efforts, or leave both out: the session then runs on the app's default.`,
       });
     }
     if (out.reason === 'unavailable') {
-      throw new OpenArtifactsError('unavailable', `${app} cannot start a session now: ${out.message}.`, { fix: `Open ${app.split(' · ')[0]} and try again.`, status: 502 });
+      throw new OpenHandoffError('unavailable', `${app} cannot start a session now: ${out.message}.`, { fix: `Open ${app.split(' · ')[0]} and try again.`, status: 502 });
     }
-    throw new OpenArtifactsError('unavailable', `${app} could not start a session: ${out.message}`, {
+    throw new OpenHandoffError('unavailable', `${app} could not start a session: ${out.message}`, {
       fix: 'Look in the app: a session that did start takes the artifact over by itself. Otherwise try again.',
       status: 502,
     });
@@ -2388,12 +2197,12 @@ export class Daemon extends EventEmitter<{ exit: [] }> {
    * artifact leaves its owner once the app is open ({@link released}), so what the person sends next waits for the new
    * session.
    */
-  private async startByLink(req: IncomingMessage, record: ArtifactRecord, id: string, body: Partial<StartSessionRequest>, none: () => OpenArtifactsError): Promise<StartSessionResult> {
+  private async startByLink(req: IncomingMessage, record: ArtifactRecord, id: string, body: Partial<StartSessionRequest>, none: () => OpenHandoffError): Promise<StartSessionResult> {
     // Checked again here, not only where the apps are listed: a page elsewhere must not open one on this screen.
     const link = this.opensAppsFor(req) ? await this.appLinks.find(id) : null;
     if (!link) throw none();
     if (body.model || body.effort) {
-      throw new OpenArtifactsError('invalid_argument', `${link.title} is opened by a link, which does not take a model.`, { fix: 'Leave model and effort out: the person picks them in the app.' });
+      throw new OpenHandoffError('invalid_argument', `${link.title} is opened by a link, which does not take a model.`, { fix: 'Leave model and effort out: the person picks them in the app.' });
     }
     const next = await this.openWithPrompt(record, link, {
       typed: body.text === undefined || body.text === null ? '' : askRequestText(body.text),
@@ -2425,10 +2234,10 @@ export class Daemon extends EventEmitter<{ exit: [] }> {
     ]);
     const max = AppLinks.maxChars(link);
     if (text.length > max) {
-      throw new OpenArtifactsError('too_large', `${link.title} takes at most ${max} characters in a link, and this message has ${text.length}.`, { fix: 'Copy the prompt from the artifact\'s page and paste it into the app.', status: 413 });
+      throw new OpenHandoffError('too_large', `${link.title} takes at most ${max} characters in a link, and this message has ${text.length}.`, { fix: 'Copy the prompt from the artifact\'s page and paste it into the app.', status: 413 });
     }
     if (!(await this.appLinks.open(link, text))) {
-      throw new OpenArtifactsError('unavailable', `${link.title} could not be opened.`, { fix: 'Copy the prompt from the artifact\'s page and paste it into the app.', status: 502 });
+      throw new OpenHandoffError('unavailable', `${link.title} could not be opened.`, { fix: 'Copy the prompt from the artifact\'s page and paste it into the app.', status: 502 });
     }
     markAskAttachmentsSent(attachments);
     this.log(`audit: opened ${link.title} (${id}) with the prompt for ${record.id} filled in, asked by ${by}`);
@@ -2468,13 +2277,13 @@ export class Daemon extends EventEmitter<{ exit: [] }> {
     const by = `the owner on the site ${name}`;
     if (fresh) {
       const link = await this.newSessionLink(record);
-      if (!link) throw new OpenArtifactsError('unavailable', 'no app here opens with a new session.');
+      if (!link) throw new OpenHandoffError('unavailable', 'no app here opens with a new session.');
       await this.openWithPrompt(record, link, { by });
       return;
     }
-    if (!record.owner) throw new OpenArtifactsError('conflict', 'no session has it.');
+    if (!record.owner) throw new OpenHandoffError('conflict', 'no session has it.');
     const out = await this.sessionOpener.open(record.owner);
-    if (!out.opened) throw new OpenArtifactsError('unavailable', out.reason);
+    if (!out.opened) throw new OpenHandoffError('unavailable', out.reason);
     this.log(`audit: opened ${out.mode} for ${record.id} (${sessionKeyOf(record.owner) ?? record.owner.harness}), asked by ${by}`);
   }
 
@@ -2495,7 +2304,7 @@ export class Daemon extends EventEmitter<{ exit: [] }> {
   /**
    * Who asked for a publishing or site change, for the daemon's log (`audit:` lines): a page of this daemon's origin
    * (the Shell or the home page, in this computer's browser), or a process holding the daemon token, which says what it
-   * is with `X-Open-Artifacts-Client` (`cli`) and, inside an agent's session, `X-Open-Artifacts-Agent`. Those headers are
+   * is with `X-Open-Handoff-Client` (`cli`) and, inside an agent's session, `X-Open-Handoff-Agent`. Those headers are
    * the caller's word: a process that leaves them out is logged as one that did not say what it is.
    */
   private askedBy(req: IncomingMessage, route: string): string {
@@ -2510,14 +2319,14 @@ export class Daemon extends EventEmitter<{ exit: [] }> {
     };
     if (this.ownerRequests.has(req)) return `the owner over HTTPS, route ${route}`;
     if (!this.hasToken(req)) return `a page of this daemon in this computer's browser (the Shell), route ${route}`;
-    const agent = header('x-open-artifacts-agent');
-    const who = header('x-open-artifacts-client') === 'cli' ? 'the open-artifacts command line' : 'a process holding the daemon token that did not say what it is';
+    const agent = header('x-open-handoff-agent');
+    const who = header('x-open-handoff-client') === 'cli' ? 'the open-handoff command line' : 'a process holding the daemon token that did not say what it is';
     return `${who}${agent ? ` inside the agent session ${agent}` : ''}, route ${route}`;
   }
 
   /** Apply the same delegation as the CLI without dropping the session from audit messages. */
   private agentDenied(req: IncomingMessage, act: PersonAct, site?: string): boolean {
-    return !!req.headers['x-open-artifacts-agent'] && !agentMay(act, site, loadSettings(this.preset));
+    return !!req.headers['x-open-handoff-agent'] && !agentMay(act, site, loadSettings(this.preset));
   }
 
   private hasToken(req: IncomingMessage): boolean {
@@ -2526,7 +2335,7 @@ export class Daemon extends EventEmitter<{ exit: [] }> {
 
   private async onRequest(req: IncomingMessage, res: ServerResponse): Promise<void> {
     // An idle session that waits for messages, again and again, is no use of the daemon: it may still end.
-    if (!req.url?.startsWith('/api/open-artifacts.session.idle')) this.lastActivity = Date.now();
+    if (!req.url?.startsWith('/api/open-handoff.session.idle')) this.lastActivity = Date.now();
     if (!this.ownerRequests.has(req) && !this.hostAllowed(req)) {
       req.resume();
       res.writeHead(421, { 'Content-Type': 'text/plain; charset=utf-8' }).end('Misdirected request');
@@ -2534,24 +2343,21 @@ export class Daemon extends EventEmitter<{ exit: [] }> {
     }
     // An artifact's or a type server's name: its page, never one of the daemon's routes (nor renamed like them).
     if (this.frameIdOf(req.headers.host) !== null || typeHostOf(req.headers.host)) return this.namedRequest(req, res);
-    // A peer from before the rename (an adapter, a CLI, a page) uses `/api/open-artifact.*`, `/__open-artifact/*` and
-    // `X-Open-Artifact-*`: the same routes.
-    if (adoptLegacyRequest(req)) this.legacyRequests.add(req);
     const url = new URL(req.url ?? '/', 'http://local');
     const p = url.pathname;
     // The daemon is for this computer; shared pages are the type servers'.
     if (!isLoopback(req.socket.remoteAddress) && !this.ownerRequests.has(req)) return this.notFound(req, res);
-    if (p === '/__open-artifacts/health') {
+    if (p === '/__open-handoff/health') {
       const session = macLaunchdSession();
       const health: DaemonHealth = {
-        openArtifacts: 1,
+        openHandoff: 1,
         version: VERSION,
         pid: process.pid,
         nodeChildren: nodeChildren(),
         ...(session !== undefined && session !== 'Aqua' ? { launchdSession: session } : {}),
       };
-      // `openArtifact` too: a `harness-kit` from before the rename finds a running daemon by it.
-      return sendJson(res, 200, withLegacyMarker(health));
+      // `openHandoff` too: a `harness-kit` from before the rename finds a running daemon by it.
+      return sendJson(res, 200, health);
     }
     // A `media.create` call's one-time file addresses (an adapter whose files are not on this computer's disk).
     if (this.mediaLinks.handle(req, res, p)) return;
@@ -2606,7 +2412,7 @@ export class Daemon extends EventEmitter<{ exit: [] }> {
     if (p.startsWith(UI_PATHS.home)) return this.staticUnder(req, res, this.homeDir, p.slice(UI_PATHS.home.length));
     const shell = /^\/a\/(art_[0-9a-z]+)\/?$/.exec(p);
     if (shell) return this.shellPage(req, res, shell[1]!, url);
-    if (p.startsWith('/api/open-artifacts.')) return this.api(req, res, p.slice('/api/open-artifacts.'.length), url);
+    if (p.startsWith('/api/open-handoff.')) return this.api(req, res, p.slice('/api/open-handoff.'.length), url);
     if (p === '/mcp') return this.mcp(req, res);
     return this.notFound(req, res);
   }
@@ -2694,11 +2500,11 @@ export class Daemon extends EventEmitter<{ exit: [] }> {
       res,
       `<!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Open Artifacts</title>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Open Handoff</title>
 <style>body{font:14px/1.6 system-ui,sans-serif;max-width:720px;margin:48px auto;padding:0 24px;color:#222}span{color:#888;margin-left:8px}@media (prefers-color-scheme:dark){body{background:#161616;color:#ddd}a{color:#8ab4f8}}</style>
 </head>
 <body>
-<h1>Open Artifacts</h1>
+<h1>Open Handoff</h1>
 ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one with the Artifact tool.</p>'}
 </body>
 </html>
@@ -2824,7 +2630,7 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
     return (await this.link.leadsBack(record.remote!.name)) ? { origin, key: this.workHere.keyOf(record.id) } : null;
   }
 
-  /** `GET /a/<id>?open_artifacts_work=local`: the page that makes a live artifact a local copy (`work-here.ts`). */
+  /** `GET /a/<id>?open_handoff_work=local`: the page that makes a live artifact a local copy (`work-here.ts`). */
   private workLocalPage(req: IncomingMessage, res: ServerResponse, record: ArtifactRecord | null, url: URL): void {
     const nonce = randomBytes(16).toString('base64');
     // Without a key: the person chose it in an app that shows the artifact, whose ticket this is. A page's link has none.
@@ -2995,7 +2801,7 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
     const result = await this.tools.call('Artifact', { action: 'adopt', folder, ...(title ? { title } : {}) }, {});
     if (result.error) {
       if (result.error.code === 'not_found' || result.error.code === 'invalid_argument') return null;
-      throw new OpenArtifactsError(result.error.code, result.error.message);
+      throw new OpenHandoffError(result.error.code, result.error.message);
     }
     const id = artifactIdOf(String(result.url ?? ''));
     return id ? this.store.update(id, { owner: null, createdBy: null }) : null;
@@ -3012,7 +2818,7 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
     await this.openPage(record, { lang: langOf(req) });
     if (this.bootOf(record).empty) {
       const title = this.typeOf(record)?.title ?? record.type;
-      throw new OpenArtifactsError('unsupported', `${title} writes no starting files: an agent writes this artifact.`);
+      throw new OpenHandoffError('unsupported', `${title} writes no starting files: an agent writes this artifact.`);
     }
     this.contentStamps.delete(record.root);
     this.broadcast({ type: 'artifacts/changed', id: record.id });
@@ -3022,7 +2828,7 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
   /** A folder a Library call names (absolute or `~/...`), resolved; it must exist and be a folder. */
   private folderArg(value: unknown): string {
     const given = typeof value === 'string' ? value.trim() : '';
-    if (!given || (!isAbsolute(given) && !given.startsWith('~'))) throw new OpenArtifactsError('invalid_argument', 'folder: an absolute path (or ~/...).');
+    if (!given || (!isAbsolute(given) && !given.startsWith('~'))) throw new OpenHandoffError('invalid_argument', 'folder: an absolute path (or ~/...).');
     const root = resolve(expandHome(given));
     let dir = false;
     try {
@@ -3030,14 +2836,14 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
     } catch {
       /* missing */
     }
-    if (!dir) throw new OpenArtifactsError('not_found', `No folder ${root}.`);
+    if (!dir) throw new OpenHandoffError('not_found', `No folder ${root}.`);
     return root;
   }
 
   private async duplicate(record: ArtifactRecord, name?: string): Promise<ArtifactRecord> {
     const source = this.store.authorizedRoot(record);
     const blocked = this.typeOf(record)?.blocked;
-    if (blocked) throw new OpenArtifactsError('unsupported', blocked.reason);
+    if (blocked) throw new OpenHandoffError('unsupported', blocked.reason);
     const workspace = record.workspaceDirectory;
     const inherited = {
       type: record.type, typeSource: record.typeSource, typeRelease: record.typeRelease, typeUid: record.typeUid ?? null, owner: record.owner,
@@ -3053,7 +2859,7 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
     };
     if (record.type === 'docs') {
       const type = this.typeOf(record);
-      if (!type) throw new OpenArtifactsError('unsupported', 'The Docs type is unavailable.');
+      if (!type) throw new OpenHandoffError('unsupported', 'The Docs type is unavailable.');
       if (workspace) await this.openPage(record);
       const copy = await this.servers.call<{ root: string; name: string }>(type, 'POST', TYPE_SERVER_ROUTES.actions + 'duplicate',
         { root: source, id: record.id, args: { name: name ?? (record.title.slice(0, 249) + ' (copy)') } }, undefined, ACTION_CALL_MS);
@@ -3118,7 +2924,7 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
   /** The thumbnail's Library API address, or `null` when none exists. */
   private thumbnailUrlOf(record: ArtifactRecord): string | null {
     const v = this.thumbnails.version(record);
-    return v && `/api/open-artifacts.${LIBRARY_ROUTES.thumbnail}?id=${encodeURIComponent(record.id)}&v=${encodeURIComponent(v)}`;
+    return v && `/api/open-handoff.${LIBRARY_ROUTES.thumbnail}?id=${encodeURIComponent(record.id)}&v=${encodeURIComponent(v)}`;
   }
 
   /**
@@ -3139,7 +2945,7 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
       }
       const type = this.typeOf(record);
       if (url !== artifactUrl(record.id) || !type || (type.scope !== 'builtin' && type.runtime !== 'frame') || typeLocation(type).remote) {
-        throw new OpenArtifactsError('unsupported', 'No local preview for this artifact.');
+        throw new OpenHandoffError('unsupported', 'No local preview for this artifact.');
       }
       if (comments) {
         const threads = await this.tools.openThreads(record);
@@ -3178,7 +2984,7 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
     const width = Math.round(Number(request.width));
     const height = Math.round(Number(request.height));
     if (!(width >= 320 && width <= 3840 && height >= 240 && height <= 2160)) {
-      throw new OpenArtifactsError('invalid_argument', 'width and height: the view in CSS pixels, 320 to 3840 wide and 240 to 2160 high.');
+      throw new OpenHandoffError('invalid_argument', 'width and height: the view in CSS pixels, 320 to 3840 wide and 240 to 2160 high.');
     }
     const hash = typeof request.hash === 'string' && request.hash.startsWith('#') ? request.hash.slice(0, 2000) : '';
     const chrome = pictureChrome();
@@ -3197,11 +3003,11 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
   private async linkedPicture(asker: ArtifactRecord, request: Partial<TypeApiArtifactPictureRequest>, gone: AbortSignal): Promise<Buffer> {
     const link = typeof request.link === 'string' && request.link.length <= 4096 ? request.link : '';
     const record = linkedRecord(link, this.store.list());
-    if (!record || record.id === asker.id) throw new OpenArtifactsError('not_found', 'The link names no other artifact on this computer.');
+    if (!record || record.id === asker.id) throw new OpenHandoffError('not_found', 'The link names no other artifact on this computer.');
     const size = pictureSize(request);
     // Its page is on its host, where the browser that takes the picture is not signed in.
     const site = this.siteOf(record);
-    if (site && this.link.reachable(site.name)) throw new OpenArtifactsError('unsupported', 'A published artifact is not pictured on this computer.');
+    if (site && this.link.reachable(site.name)) throw new OpenHandoffError('unsupported', 'A published artifact is not pictured on this computer.');
     const chrome = pictureChrome();
     return this.cardPictures.take(cardAddress(record, link), size, (page) => snapshotPageAndRead(chrome, page), gone);
   }
@@ -3240,23 +3046,23 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
   /** One of `STORE_ACTIONS` on the type server that writes the artifact's doc or workbook here. */
   private storeAction<T>(record: ArtifactRecord, action: string, args: unknown): Promise<T> {
     const type = this.typeOf(record);
-    if (!type?.entry || type.entry.kind === 'static' || typeLocation(type).remote) throw new OpenArtifactsError('unsupported', `Nothing on this computer can write a ${record.type} artifact.`);
+    if (!type?.entry || type.entry.kind === 'static' || typeLocation(type).remote) throw new OpenHandoffError('unsupported', `Nothing on this computer can write a ${record.type} artifact.`);
     return this.servers.call<T>(type, 'POST', `${TYPE_SERVER_ROUTES.actions}${encodeURIComponent(action)}`, { id: record.id, root: this.store.authorizedRoot(record), args }, undefined, STORE_CALL_MS);
   }
 
   /** How a published artifact's copy here stands; `not_found` for one that is not published. */
   private replicaStatusOf(record: ArtifactRecord): ReplicaStatus {
     const status = this.replicas.status(record.id);
-    if (!status) throw new OpenArtifactsError('not_found', `${artifactUrl(record.id)} is not published to a site: it is only on this computer.`);
+    if (!status) throw new OpenHandoffError('not_found', `${artifactUrl(record.id)} is not published to a site: it is only on this computer.`);
     return status;
   }
 
   /** One version of a file whose sync waits for an answer. Only a conflict's own files are read, by the path it has. */
   private conflictVersion(record: ArtifactRecord, path: string, side: string): ReplicaVersionText {
-    if (side !== 'base' && side !== 'local' && side !== 'site') throw new OpenArtifactsError('invalid_argument', 'side: base, local or site.');
+    if (side !== 'base' && side !== 'local' && side !== 'site') throw new OpenHandoffError('invalid_argument', 'side: base, local or site.');
     this.replicaStatusOf(record);
     const version = this.replicas.version(record.id, path, side);
-    if (!version) throw new OpenArtifactsError('not_found', `No ${side} version of ${path || 'that file'} waits for an answer.`, { status: 404 });
+    if (!version) throw new OpenHandoffError('not_found', `No ${side} version of ${path || 'that file'} waits for an answer.`, { status: 404 });
     return version;
   }
 
@@ -3278,7 +3084,7 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
       typeTitle: type?.title ?? record.type,
       typeMissing: !type,
       root: record.root,
-      // Moved or renamed outside Open Artifacts (or deleted): the record still names the old place.
+      // Moved or renamed outside Open Handoff (or deleted): the record still names the old place.
       folderMissing: !existsSync(record.root),
       project: record.project ?? null,
       folderId: this.folders.liveId(record.folderId),
@@ -3390,7 +3196,7 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
    * token) or this daemon's own Shell and home page: a call that carries any other `Origin` (an artifact's page on
    * `*.frame.localhost`, a type server's page on its own port, another site) is refused even with the token, and so is
    * a browser's cross-site request. An agent needs full access for `types.enable`, `types.disable` and `types.trust`.
-   * `X-Open-Artifacts-Agent` is the caller's word, as in {@link askedBy}.
+   * `X-Open-Handoff-Agent` is the caller's word, as in {@link askedBy}.
    */
   private typesRefusal(req: IncomingMessage, name: string): string | null {
     const from = this.originRefusal(req, name);
@@ -3400,11 +3206,11 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
       return personDecides('Turning a type on or off and trusting a project are', 'settings', 'run it in their own terminal, or use the Types tab of the home page');
     }
     if (name === LIBRARY_ROUTES.typesAttribution && this.agentDenied(req, 'config-set')) {
-      return personDecides('Changing template attribution is', 'settings', 'use Settings → Types or More options on the home page, or run open-artifacts config set templateAttribution in their own terminal');
+      return personDecides('Changing template attribution is', 'settings', 'use Settings → Types or More options on the home page, or run open-handoff config set templateAttribution in their own terminal');
     }
     const sites: string[] = [LIBRARY_ROUTES.typesPublish, LIBRARY_ROUTES.typesUnpublish];
     if (sites.includes(name) && this.agentDenied(req, 'type-publish')) {
-      return personDecides('Publishing a type to a site and taking it off are', 'sharing', 'run open-artifacts types publish | unpublish in their own terminal');
+      return personDecides('Publishing a type to a site and taking it off are', 'sharing', 'run open-handoff types publish | unpublish in their own terminal');
     }
     // `types.install` is checked in `typesCall` once the staged package is read, because entries of the marketplaces an
     // agent installs from may be installed by its session while any other package is person-only unless full access is set.
@@ -3421,9 +3227,9 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
    */
   private originRefusal(req: IncomingMessage, name: string): string | null {
     const origin = req.headers.origin;
-    if (origin !== undefined && !this.ownOrigin(origin, req)) return `${name} comes from the open-artifacts command line or this daemon's own page, not from ${origin}.`;
+    if (origin !== undefined && !this.ownOrigin(origin, req)) return `${name} comes from the open-handoff command line or this daemon's own page, not from ${origin}.`;
     const site = req.headers['sec-fetch-site'];
-    if (site !== undefined && site !== 'same-origin' && site !== 'none') return `${name} comes from the open-artifacts command line or this daemon's own page, not from another site.`;
+    if (site !== undefined && site !== 'same-origin' && site !== 'none') return `${name} comes from the open-handoff command line or this daemon's own page, not from another site.`;
     return null;
   }
 
@@ -3459,7 +3265,7 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
   }
 
   private async typesCall(req: IncomingMessage, res: ServerResponse, name: string, get: boolean): Promise<void> {
-    if (get) throw new OpenArtifactsError('invalid_argument', `${name} is a POST.`, { status: 405 });
+    if (get) throw new OpenHandoffError('invalid_argument', `${name} is a POST.`, { status: 405 });
     const refusal = this.typesRefusal(req, name);
     if (refusal) {
       req.resume();
@@ -3469,7 +3275,7 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
     const body = await readJsonBody<Record<string, unknown>>(req);
     const workspace = typeof body.workspace === 'string' && isAbsolute(body.workspace) ? resolve(body.workspace) : null;
     const project = typeof body.project === 'string' && body.project ? body.project : null;
-    if (project !== null && !isAbsolute(project)) throw new OpenArtifactsError('invalid_argument', 'project: the project folder, as an absolute path.');
+    if (project !== null && !isAbsolute(project)) throw new OpenHandoffError('invalid_argument', 'project: the project folder, as an absolute path.');
     const o = { settings: this.settings, registry: this.types, workspace: workspace ?? (body.scope === 'project' ? project : null) ?? this.settings.homeWorkspace };
     const changed = (): void => this.typesChanged();
     const R = LIBRARY_ROUTES;
@@ -3478,7 +3284,7 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
       const made = body.asTemplate === true && !body.base ? this.store.require(body.artifact).type : null;
       const from = made && BUILTIN_TYPE_IDS.includes(made) ? made : body.base;
       const refused = refusalHere({ id: String(body.id ?? 'new'), scope: 'user', base: from ? basesOf(from) : [] });
-      if (refused) throw new OpenArtifactsError('unsupported', refused.reason, { status: 403 });
+      if (refused) throw new OpenHandoffError('unsupported', refused.reason, { status: 403 });
     }
     switch (name) {
       case R.typesNew: {
@@ -3495,8 +3301,8 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
       case R.typesFrom: {
         if (body.skill !== undefined) {
           // An agent skill's folder by path, made into a template: the command line's only, as a saved page's.
-          if (!this.hasToken(req)) throw new OpenArtifactsError('not_granted', `${R.typesFrom} with a skill folder is for the command line: open-artifacts types from-skill <folder> --base <type> --id <id>.`, { status: 403 });
-          if (typeof body.skill !== 'string' || !isAbsolute(body.skill)) throw new OpenArtifactsError('invalid_argument', 'skill: the skill\'s folder, as an absolute path.');
+          if (!this.hasToken(req)) throw new OpenHandoffError('not_granted', `${R.typesFrom} with a skill folder is for the command line: open-handoff types from-skill <folder> --base <type> --id <id>.`, { status: 403 });
+          if (typeof body.skill !== 'string' || !isAbsolute(body.skill)) throw new OpenHandoffError('invalid_argument', 'skill: the skill\'s folder, as an absolute path.');
           const made = templateFromSkill(body.skill, { id: body.id, scope: body.scope, name: body.name, project, base: body.base }, o);
           this.log(`audit: made the template ${made.id} from the skill ${made.source} at ${made.dir}, asked by ${this.askedBy(req, name)}`);
           if (made.scope === 'project' && project) this.typeProjects.add(resolve(project));
@@ -3515,8 +3321,8 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
         }
         if (body.path !== undefined) {
           // A folder or file by path: the command line's (it holds the token), never a page's, this daemon's included.
-          if (!this.hasToken(req)) throw new OpenArtifactsError('not_granted', `${R.typesFrom} with a path is for the command line: open-artifacts types from <path> --id <id>.`, { status: 403 });
-          if (typeof body.path !== 'string' || !isAbsolute(body.path)) throw new OpenArtifactsError('invalid_argument', 'path: the saved page (a folder or an .html file), as an absolute path.');
+          if (!this.hasToken(req)) throw new OpenHandoffError('not_granted', `${R.typesFrom} with a path is for the command line: open-handoff types from <path> --id <id>.`, { status: 403 });
+          if (typeof body.path !== 'string' || !isAbsolute(body.path)) throw new OpenHandoffError('invalid_argument', 'path: the saved page (a folder or an .html file), as an absolute path.');
           const made = typeFromSaved(body.path, { id: body.id, scope: body.scope, name: body.name, project }, o);
           this.log(`audit: made the type ${made.id} from the saved page ${made.source} at ${made.dir}, asked by ${this.askedBy(req, name)}`);
           if (made.scope === 'project' && project) this.typeProjects.add(resolve(project));
@@ -3537,20 +3343,20 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
         const workspace = typeof body.project === 'string' && body.project.trim() ? body.project.trim() : (o.workspace ?? undefined);
         const scope = body.scope === 'user' || body.scope === 'project' ? body.scope : null;
         const type = this.types.list(workspace, { includeShadowed: scope !== null }).find((t) => t.id === id && (!scope || t.scope === scope));
-        if (!type) throw new OpenArtifactsError('not_found', `No type ${id}.`, { fix: 'open-artifacts types list shows them.' });
+        if (!type) throw new OpenHandoffError('not_found', `No type ${id}.`, { fix: 'open-handoff types list shows them.' });
         if (type.scope !== 'user' && type.scope !== 'project') {
           const from = type.scope === 'installed' ? typeSourceOf(type).installedFrom : undefined;
           const what = type.scope === 'builtin' ? 'a built-in type' : type.scope === 'installed' ? `installed${from ? ` from ${from}` : ''}` : `a type of ${type.dir}`;
-          throw new OpenArtifactsError('unsupported', `${id} is ${what}: only your own types (your types folder's, a project's) are exported.`, {
+          throw new OpenHandoffError('unsupported', `${id} is ${what}: only your own types (your types folder's, a project's) are exported.`, {
             fix: type.scope === 'installed' ? 'Get it where it was installed from.' : undefined,
           });
         }
         const check = checkType(type.dir, { ...o, forShare: true });
         if (!check.ok) {
-          throw new OpenArtifactsError('check_failed', `${id} is not ready to share:\n${check.errors.map((e) => `  - ${e.message}`).join('\n')}`, {
+          throw new OpenHandoffError('check_failed', `${id} is not ready to share:\n${check.errors.map((e) => `  - ${e.message}`).join('\n')}`, {
             status: 422,
             current: { check },
-            fix: `Fix what open-artifacts types check ${id} --for-share lists (your agent can), then export it again.`,
+            fix: `Fix what open-handoff types check ${id} --for-share lists (your agent can), then export it again.`,
           });
         }
         const packed = await packTypeBytes(type.dir, o);
@@ -3563,7 +3369,7 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
           'Content-Type': 'application/zip',
           'Content-Length': bytes.length,
           'Content-Disposition': `attachment; filename="${fileName}"`,
-          'X-Open-Artifacts-Sha256': packed.sha256,
+          'X-Open-Handoff-Sha256': packed.sha256,
           'Cache-Control': 'no-store',
           'X-Content-Type-Options': 'nosniff',
         });
@@ -3574,14 +3380,14 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
         // By id only: a page of this daemon has no business reading folders by path.
         const id = String(body.id ?? '');
         const type = this.types.list(o.workspace ?? undefined).find((t) => t.id === id);
-        if (!type) throw new OpenArtifactsError('not_found', `No type ${id}.`);
+        if (!type) throw new OpenHandoffError('not_found', `No type ${id}.`);
         return sendJson(res, 200, checkType(type.dir, { ...o, forShare: body.forShare === true }));
       }
       case R.typesEnable:
       case R.typesDisable: {
         const enabled = name === R.typesEnable;
         const blocked = enabled ? this.types.get(String(body.id ?? ''), o.workspace)?.blocked : undefined;
-        if (blocked) throw new OpenArtifactsError('unsupported', blocked.reason, { status: 403 });
+        if (blocked) throw new OpenHandoffError('unsupported', blocked.reason, { status: 403 });
         const out = setTypeEnabled(body.id, enabled);
         this.log(`audit: turned the type ${String(body.id)} ${enabled ? 'on' : 'off'}, asked by ${this.askedBy(req, name)}`);
         changed();
@@ -3595,7 +3401,7 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
         return sendJson(res, 200, out);
       }
       case R.typesAttribution: {
-        if (typeof body.enabled !== 'boolean') throw new OpenArtifactsError('invalid_argument', 'enabled: true or false.');
+        if (typeof body.enabled !== 'boolean') throw new OpenHandoffError('invalid_argument', 'enabled: true or false.');
         saveSettings({ templateAttribution: body.enabled });
         this.log(`audit: turned template attribution ${body.enabled ? 'on' : 'off'}, asked by ${this.askedBy(req, name)}`);
         changed();
@@ -3604,7 +3410,7 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
       case R.typesInstall:
       case R.typesUpdate: {
         const id = typeof body.id === 'string' ? body.id : null;
-        if (name === R.typesUpdate && !id) throw new OpenArtifactsError('invalid_argument', 'id: the installed type to update.');
+        if (name === R.typesUpdate && !id) throw new OpenHandoffError('invalid_argument', 'id: the installed type to update.');
         // types.update {id} without sha256: a preview of what its recorded source holds now.
         if (name === R.typesUpdate && typeof body.sha256 !== 'string') {
           const recorded = updateSource(id!);
@@ -3628,7 +3434,7 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
             // Not staged: refused below as any other.
           }
           if (!direct) {
-            throw new OpenArtifactsError(
+            throw new OpenHandoffError(
               'not_granted',
               personDecides(TYPE_CHANGES, 'templates', TYPE_CHANGES_HOW),
               { status: 403 },
@@ -3639,7 +3445,7 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
         const as = name === R.typesUpdate ? id : typeof body.as === 'string' && body.as ? body.as : null;
         const expectUid = name === R.typesUpdate ? updateSource(id!).uid : undefined;
         const pkg = await readTypePackage(staged.bytes, staged.source, { as, registry: this.types, entry: staged.marketplace ? `${staged.marketplace.slug}@${staged.marketplace.name}` : null });
-        if (name === R.typesUpdate && pkg.preview.id !== id) throw new OpenArtifactsError('invalid_argument', `That package installs ${pkg.preview.id}, not ${id}.`);
+        if (name === R.typesUpdate && pkg.preview.id !== id) throw new OpenHandoffError('invalid_argument', `That package installs ${pkg.preview.id}, not ${id}.`);
         // Its folder is about to be replaced: the server working in it ends first (the next open starts the new one).
         await this.servers.release(pkg.preview.id);
         const had = Object.values(installedIndex().types).some((t) => t.uid === pkg.preview.uid);
@@ -3650,7 +3456,7 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
         // A template of the official marketplace that was not here yet adds one to its public count (statistics.ts).
         // `counted`: what the person was shown before they confirmed it, which an agent's session cannot say for them.
         if (name === R.typesInstall && !had && this.marketplaces.officialInstall(staged.marketplace)) {
-          const said = typeof body.counted === 'boolean' && !(body.counted && req.headers['x-open-artifacts-agent']) ? body.counted : undefined;
+          const said = typeof body.counted === 'boolean' && !(body.counted && req.headers['x-open-handoff-agent']) ? body.counted : undefined;
           this.statistics.installed(staged.marketplace!.slug, installed.version, said);
         }
         return sendJson(res, 200, installed);
@@ -3658,25 +3464,25 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
       case R.typesPublish:
       case R.typesUnpublish: {
         const id = typeof body.id === 'string' ? body.id : '';
-        if (!id) throw new OpenArtifactsError('invalid_argument', 'id: the type.');
+        if (!id) throw new OpenHandoffError('invalid_argument', 'id: the type.');
         const remote = typeof body.remote === 'string' && body.remote ? body.remote : this.link.defaultRemote();
-        if (!remote) throw new OpenArtifactsError('invalid_argument', 'Which site? Pass --remote <name>.', { fix: 'open-artifacts remote list shows them; add one with open-artifacts remote add <name> <https://host>.' });
+        if (!remote) throw new OpenHandoffError('invalid_argument', 'Which site? Pass --remote <name>.', { fix: 'open-handoff remote list shows them; add one with open-handoff remote add <name> <https://host>.' });
         if (name === R.typesUnpublish) {
           const out = await this.link.unpublishType(id, remote);
           this.log(`audit: unpublished the type ${id} from ${remote} (${out.removed ? 'removed' : `delisted, ${out.artifacts} artifact(s) use it`}), asked by ${this.askedBy(req, name)}`);
           return sendJson(res, 200, out);
         }
         const visibility = body.visibility === undefined ? undefined : String(body.visibility);
-        if (visibility !== undefined && !(SITE_TYPE_VISIBILITIES as readonly string[]).includes(visibility)) throw new OpenArtifactsError('invalid_argument', 'visibility is private, site or link.');
+        if (visibility !== undefined && !(SITE_TYPE_VISIBILITIES as readonly string[]).includes(visibility)) throw new OpenHandoffError('invalid_argument', 'visibility is private, site or link.');
         const type = this.types.get(id, workspace ?? undefined);
-        if (!type) throw new OpenArtifactsError('not_found', `No type ${id} on this computer.`, { fix: 'open-artifacts types lists them.' });
+        if (!type) throw new OpenHandoffError('not_found', `No type ${id} on this computer.`, { fix: 'open-handoff types lists them.' });
         const out = await this.link.publishType(type, remote, visibility as SiteTypeVisibility | undefined, workspace);
         this.log(`audit: published the type ${type.id} ${out.type.version} (uid ${out.type.uid}, sha256 ${out.type.sha256}, ${out.change}, visibility ${out.type.visibility}) from ${type.dir} to ${remote}, asked by ${this.askedBy(req, name)}`);
         return sendJson(res, 200, out);
       }
       case R.typesUninstall: {
         const id = String(body.id ?? '');
-        if (body.scope !== undefined && body.scope !== 'user') throw new OpenArtifactsError('invalid_argument', 'scope: omit it for an installed type, or "user" for one of your own types folder.');
+        if (body.scope !== undefined && body.scope !== 'user') throw new OpenHandoffError('invalid_argument', 'scope: omit it for an installed type, or "user" for one of your own types folder.');
         // As for an update: the server working in the folder ends before the folder goes.
         await this.servers.release(id);
         if (body.scope === 'user') {
@@ -3702,7 +3508,7 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
     const got = await this.marketplaces.entryPackage(entry, o);
     const pkg = await readTypePackage(got.bytes, got.source, { as, registry: this.types, entry: `${got.marketplace.slug}@${got.marketplace.name}` });
     if (pkg.preview.uid !== got.uid) {
-      throw new OpenArtifactsError('type_mismatch', `${entry} is listed as uid ${got.uid}, but its files are another type (uid ${pkg.preview.uid}): it is not installed.`);
+      throw new OpenHandoffError('type_mismatch', `${entry} is listed as uid ${got.uid}, but its files are another type (uid ${pkg.preview.uid}): it is not installed.`);
     }
     stagePackage(got.bytes, got.source, { marketplace: got.marketplace });
     return { ...pkg.preview, marketplace: { ...got.marketplace, sourceText: got.sourceText, official: got.official, verified: got.verified } };
@@ -3711,12 +3517,12 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
   /**
    * Fetches, verifies and installs an entry (`<slug>@<marketplace>`) for whoever may: an agent, from a marketplace it
    * installs from by itself (`Marketplaces.installsDirectly`); the person who said yes to an agent's request; the app
-   * that carries Open Artifacts, for its `preinstall`. Two installs of one entry at once share one. A local type of the
+   * that carries Open Handoff, for its `preinstall`. Two installs of one entry at once share one. A local type of the
    * same id and another uid is neither replaced nor hidden. Only the official marketplace's templates are counted.
    */
   private async installEntry(entry: string, asked: { by: string; workspace: string | null; agent?: boolean }): Promise<InstalledDirectTemplate & { alreadyInstalled?: boolean }> {
     if (asked.agent && !this.marketplaces.installsDirectly(parseEntryKey(entry)?.marketplace ?? '')) {
-      throw new OpenArtifactsError('not_granted', `An agent does not install ${entry} by itself on this computer.`, { status: 403 });
+      throw new OpenHandoffError('not_granted', `An agent does not install ${entry} by itself on this computer.`, { status: 403 });
     }
     const key = entry.toLowerCase();
     const pending = this.entryInstalling.get(key);
@@ -3738,13 +3544,13 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
     // Refuse to install if a non-installed local type (builtin, user, project, extra) already occupies this id with a different uid.
     const clash = types.find((t) => t.id === slug && t.uid !== got.uid);
     if (clash) {
-      throw new OpenArtifactsError('conflict', `Another local type already uses the id ${slug} (${clash.scope}).`, {
-        fix: `Install ${entry} under another id: open-artifacts types install ${entry} --as <id>.`,
+      throw new OpenHandoffError('conflict', `Another local type already uses the id ${slug} (${clash.scope}).`, {
+        fix: `Install ${entry} under another id: open-handoff types install ${entry} --as <id>.`,
       });
     }
     const pkg = await readTypePackage(got.bytes, got.source, { registry: this.types, entry });
     if (pkg.preview.uid !== got.uid) {
-      throw new OpenArtifactsError('type_mismatch', `${entry} is listed as uid ${got.uid}, but its files are another type (uid ${pkg.preview.uid}): it is not installed.`);
+      throw new OpenHandoffError('type_mismatch', `${entry} is listed as uid ${got.uid}, but its files are another type (uid ${pkg.preview.uid}): it is not installed.`);
     }
     await this.servers.release(pkg.preview.id);
     const had = Object.values(installedIndex().types).some((t) => t.uid === pkg.preview.uid);
@@ -3789,7 +3595,7 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
   }
 
   /**
-   * Installs what the app that carries Open Artifacts asks for in `preinstall`, each once: one the person took away
+   * Installs what the app that carries Open Handoff asks for in `preinstall`, each once: one the person took away
    * stays away. One of a marketplace in a folder (the app's own files) follows that folder: a newer app's templates
    * replace the older ones at its next start. What cannot be read now (offline) is tried again ({@link tick}).
    */
@@ -3831,19 +3637,19 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
    * The `statistics*` routes (`statistics.ts`), all answered with the state as it is then ({@link StatisticsView}). From
    * the command line or this daemon's own pages only. The writes are the person's: the switch as any setting (an agent
    * needs full access), and the notice and the record never an agent's, whatever its access, since they stand for what a
-   * person saw. `GET statistics?opened=1`: a home page a person is looking at, which counts as using Open Artifacts.
+   * person saw. `GET statistics?opened=1`: a home page a person is looking at, which counts as using Open Handoff.
    */
   private async statisticsCall(req: IncomingMessage, res: ServerResponse, name: string, url: URL, get: boolean): Promise<void> {
     const R = LIBRARY_ROUTES;
     if (get !== (name === R.statistics)) {
       req.resume();
-      throw new OpenArtifactsError('invalid_argument', `${name} is a ${get ? 'write (POST)' : 'read (GET)'}.`, { status: 405 });
+      throw new OpenHandoffError('invalid_argument', `${name} is a ${get ? 'write (POST)' : 'read (GET)'}.`, { status: 405 });
     }
-    const agent = !!req.headers['x-open-artifacts-agent'];
+    const agent = !!req.headers['x-open-handoff-agent'];
     const refusal =
       this.originRefusal(req, name) ??
       (!get && (name === R.statisticsSet ? this.agentDenied(req, 'config-set') : agent)
-        ? personDecides('The anonymous statistics are', 'settings', 'use Settings → Statistics on the home page, or run open-artifacts statistics in their own terminal')
+        ? personDecides('The anonymous statistics are', 'settings', 'use Settings → Statistics on the home page, or run open-handoff statistics in their own terminal')
         : null);
     if (refusal) {
       req.resume();
@@ -3856,10 +3662,10 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
     const body = await readJsonBody<Record<string, unknown>>(req);
     if (name === R.statisticsNotice) {
       const where = (['home', 'terminal', 'settings'] as const).find((place) => place === body.where);
-      if (!where) throw new OpenArtifactsError('invalid_argument', 'where: home, terminal or settings.');
+      if (!where) throw new OpenHandoffError('invalid_argument', 'where: home, terminal or settings.');
       this.statistics.told(where);
     } else if (name === R.statisticsSet) {
-      if (typeof body.on !== 'boolean') throw new OpenArtifactsError('invalid_argument', 'on: true or false.');
+      if (typeof body.on !== 'boolean') throw new OpenHandoffError('invalid_argument', 'on: true or false.');
       const where = body.where === 'terminal' ? 'terminal' : 'settings';
       saveSettings({ statistics: body.on });
       this.settings = loadSettings(this.preset);
@@ -3904,11 +3710,11 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
     const write = writes.includes(name);
     if (write === get) {
       req.resume();
-      throw new OpenArtifactsError('invalid_argument', `${name} is a ${write ? 'POST' : 'read (GET)'}.`, { status: 405 });
+      throw new OpenHandoffError('invalid_argument', `${name} is a ${write ? 'POST' : 'read (GET)'}.`, { status: 405 });
     }
     const refusal =
       this.originRefusal(req, name) ??
-      (write && this.agentDenied(req, 'marketplace-update') ? personDecides('Adding, removing and reading a marketplace again are', 'marketplaces', 'use Templates on the home page, or run open-artifacts marketplace in their own terminal') : null);
+      (write && this.agentDenied(req, 'marketplace-update') ? personDecides('Adding, removing and reading a marketplace again are', 'marketplaces', 'use Templates on the home page, or run open-handoff marketplace in their own terminal') : null);
     if (refusal) {
       req.resume();
       return sendJson(res, 403, { code: 'not_granted', message: refusal });
@@ -3925,7 +3731,7 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
         return sendJson(res, 200, { withdrawn: withdrawnNotices(this.store.list(), (uid) => this.marketplaces.officialVersion(uid)) } satisfies WithdrawnResponse);
       case R.marketplacesWithdrawnDismiss: {
         const { digest } = await readJsonBody<{ digest?: unknown }>(req);
-        if (typeof digest !== 'string' || !dismissWithdrawn(digest)) throw new OpenArtifactsError('not_found', 'digest: of a withdrawn version that marketplaces.withdrawn lists.');
+        if (typeof digest !== 'string' || !dismissWithdrawn(digest)) throw new OpenHandoffError('not_found', 'digest: of a withdrawn version that marketplaces.withdrawn lists.');
         this.broadcast({ type: 'types/changed' });
         return sendJson(res, 200, { ok: true });
       }
@@ -3950,10 +3756,10 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
         const body = await readJsonBody<Record<string, unknown>>(req);
         const asked = this.askedBy(req, name);
         if (name === R.marketplacesAdd) {
-          if (typeof body.source !== 'string' || !body.source) throw new OpenArtifactsError('invalid_argument', 'source: the marketplace (owner/repo, an https:// address, or a folder as an absolute path).');
+          if (typeof body.source !== 'string' || !body.source) throw new OpenHandoffError('invalid_argument', 'source: the marketplace (owner/repo, an https:// address, or a folder as an absolute path).');
           const as = typeof body.as === 'string' && body.as ? body.as : null;
           // A preview asked in any other form than a boolean is not taken for an add.
-          if (body.preview !== undefined && typeof body.preview !== 'boolean') throw new OpenArtifactsError('invalid_argument', 'preview: true to read it without adding it, or left out.');
+          if (body.preview !== undefined && typeof body.preview !== 'boolean') throw new OpenHandoffError('invalid_argument', 'preview: true to read it without adding it, or left out.');
           // Read only, to show the person what adding it would add: nothing is written, so nothing is logged as done.
           if (body.preview === true) return sendJson(res, 200, await this.marketplaces.preview(body.source, { as }));
           const added = await this.marketplaces.add(body.source, { as });
@@ -4024,7 +3830,7 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
         const parsed = JSON.parse(raw.toString('utf8')) as unknown;
         if (parsed && typeof parsed === 'object') body = parsed as Record<string, unknown>;
       } catch {
-        throw new OpenArtifactsError('invalid_argument', 'The body is not JSON.');
+        throw new OpenHandoffError('invalid_argument', 'The body is not JSON.');
       }
       if (typeof body.data === 'string') bytes = Buffer.from(body.data, 'base64');
     } else {
@@ -4043,7 +3849,7 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
         if (github) return sendJson(res, 200, await this.githubPreview(github, as));
         // Only an address: a page of this daemon has no business reading files by path.
         if (typeof body.url !== 'string' || !isAddress(body.url)) {
-          throw new OpenArtifactsError('invalid_argument', 'Send the package (its bytes, or { name, data } in base64), { url } with its https:// address or a GitHub repository (owner/repo[/path]), or { entry } (<slug>@<marketplace>).');
+          throw new OpenHandoffError('invalid_argument', 'Send the package (its bytes, or { name, data } in base64), { url } with its https:// address or a GitHub repository (owner/repo[/path]), or { entry } (<slug>@<marketplace>).');
         }
         const fromSite = await this.sitePackage(body.url);
         if (fromSite) return sendJson(res, 200, await this.stagedPreview(fromSite.bytes, fromSite.source, as, fromSite.site));
@@ -4052,7 +3858,7 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
       return sendJson(res, 200, await this.stagedPreview(bytes, label, as));
     }
     const folder = typeof body.folder === 'string' && body.folder ? body.folder : undefined;
-    if (folder && !isAbsolute(folder)) throw new OpenArtifactsError('invalid_argument', 'folder: where to put it, as an absolute path.');
+    if (folder && !isAbsolute(folder)) throw new OpenHandoffError('invalid_argument', 'folder: where to put it, as an absolute path.');
     const workspace = this.settings.homeWorkspace ?? null;
     // In the home's artifacts folder, named from the archive's folder or the share's title, unless `folder` says where.
     const where = (named: string): string => (folder ? resolve(folder) : this.newHomeFolder(named));
@@ -4078,7 +3884,7 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
       return sendJson(res, 201, { ...this.artifactView(done.record), files: copy.files, bytes: copy.bytes, copied_from: copy.copiedFrom, ...(copy.notes.length ? { notes: copy.notes } : {}) });
     }
     if (!bytes || !bytes.byteLength) {
-      throw new OpenArtifactsError('invalid_argument', "Send the zip (an artifact's archive or a Motion film's source ZIP: its bytes, or { name, data } in base64), or { url } with the copy link of an artifact shared to the web or the link of a design canvas, a slide deck, a design system or a page shared on claude.ai.");
+      throw new OpenHandoffError('invalid_argument', "Send the zip (an artifact's archive or a Motion film's source ZIP: its bytes, or { name, data } in base64), or { url } with the copy link of an artifact shared to the web or the link of a design canvas, a slide deck, a design system or a page shared on claude.ai.");
     }
     const done = await this.importArchive(bytes, { label, workspace, where: (read) => where(read.top), adopt: (root) => this.adoptFolder(root), asked: this.askedBy(req, name) });
     return sendJson(res, 201, { ...this.artifactView(done.record), files: done.files, bytes: done.bytes, ...(done.notes.length ? { notes: done.notes } : {}) });
@@ -4112,7 +3918,7 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
     } finally {
       if (!record) rmSync(unpacked.root, { recursive: true, force: true });
     }
-    if (!record) throw new OpenArtifactsError('bad_archive', `${o.label} could not be added as an artifact.`);
+    if (!record) throw new OpenHandoffError('bad_archive', `${o.label} could not be added as an artifact.`);
     // Adding the folder wrote its marker anew: what the archive's said of where it came from goes back in.
     this.keepMarkerOrigin(record, read.marker.raw);
     const type = `${read.type.id}${read.marker.typeUid ? `, uid ${read.marker.typeUid}` : ''}`;
@@ -4144,19 +3950,19 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
   async openPage(record: ArtifactRecord, context: { lang?: string | undefined; shell?: string } = {}): Promise<Omit<OpenPage, 'lastUsed'>> {
     record = { ...record, root: this.store.authorizedRoot(record) };
     const type = this.typeOf(record);
-    if (!type) throw new OpenArtifactsError('type_missing', `The type ${record.type} is not installed.`);
+    if (!type) throw new OpenHandoffError('type_missing', `The type ${record.type} is not installed.`);
     // It stays in the library, its files as they are: only its page does not open here.
-    if (type.blocked) throw new OpenArtifactsError('unsupported', type.blocked.reason);
+    if (type.blocked) throw new OpenHandoffError('unsupported', type.blocked.reason);
     const mismatch = typeMismatch(record, type);
     if (mismatch) throw mismatch;
     // A template has no page: an artifact made with it is an artifact of its base. A record that names one (a marker
     // written by hand) does not open.
     if (isTemplateType(type)) {
-      throw new OpenArtifactsError('type_not_runnable', `${type.id} is a template: it has no page, and its artifacts are ${type.base.join(' or ')} artifacts.`, {
-        fix: `Make the artifact with it (Artifact publish with type_url open-artifacts://type/${type.id}), or set its type to ${type.base[0] ?? 'its base'}.`,
+      throw new OpenHandoffError('type_not_runnable', `${type.id} is a template: it has no page, and its artifacts are ${type.base.join(' or ')} artifacts.`, {
+        fix: `Make the artifact with it (Artifact publish with type_url open-handoff://type/${type.id}), or set its type to ${type.base[0] ?? 'its base'}.`,
       });
     }
-    if (!type.runnable || !type.entry) throw new OpenArtifactsError('type_not_runnable', type.problems.join(' ') || `${type.id} cannot open.`);
+    if (!type.runnable || !type.entry) throw new OpenHandoffError('type_not_runnable', type.problems.join(' ') || `${type.id} cannot open.`);
     const kind = type.entry.kind;
     let out: Omit<OpenPage, 'lastUsed'>;
     if (kind === 'static') {
@@ -4172,7 +3978,7 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
       } : undefined;
       const got = await this.servers.open(type, record, { ...(context.lang ? { lang: context.lang } : {}), shell: context.shell ?? this.origin, ownerOrigins });
       if (remoteBrowser && kind === 'server' && !this.servers.answersByName(type.id)) {
-        throw new OpenArtifactsError('unsupported', 'This editor needs a local browser. Its server does not support named addresses.');
+        throw new OpenHandoffError('unsupported', 'This editor needs a local browser. Its server does not support named addresses.');
       }
       // By name on the daemon's port when the server answers so: one forwarded port reaches every type's pages.
       const named = (address: string): string => (this.editorsByName || remoteBrowser ? this.servers.addressByName(type.id, address, String(this.port)) : address);
@@ -4182,7 +3988,7 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
           const at = new URL(address);
           const expected = kind === 'server' ? localTypeOrigin(type.id, String(this.port)) : null;
           if (expected ? at.origin !== expected : at.protocol !== 'https:' || at.hostname === new URL(context.shell!).hostname) {
-            throw new OpenArtifactsError('unsupported', 'This editor needs a local browser. Its page does not have a separate HTTPS origin.');
+            throw new OpenHandoffError('unsupported', 'This editor needs a local browser. Its page does not have a separate HTTPS origin.');
           }
         }
       }
@@ -4263,7 +4069,7 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
     if (typeMismatch(record, type)) return this.notFound(req, res);
     // The Shell's frame address visited as a page of its own (copied, opened from history): the Shell shows it. The
     // bare address (`page_url`, "Open in new tab") stays the page without the Shell.
-    const shell = url.searchParams.get(SHELL_PARAMS.shell) ?? url.searchParams.get(LEGACY_SHELL_PARAMS.shell);
+    const shell = url.searchParams.get(SHELL_PARAMS.shell);
     if (req.method === 'GET' && req.headers['sec-fetch-dest'] === 'document' && shell !== null) {
       // The Shell that framed it, when that is this computer's (another port behind a forward); never anywhere else.
       const back = /^http:\/\/[^/?#]+$/.test(shell) && loopbackHostPort(shell.slice('http://'.length)) !== null ? shell : this.origin;
@@ -4309,7 +4115,7 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
 
   /**
    * `artifact.archive`: the artifact's folder as a zip, passed on from its
-   * type server's `/__open-artifacts/archive` as it streams (`HEAD`: the
+   * type server's `/__open-handoff/archive` as it streams (`HEAD`: the
    * headers, or 413 for a folder too large to zip). A static type's folder is
    * zipped here. A type without a server, or whose server has no such route,
    * answers `unsupported`.
@@ -4325,8 +4131,8 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
     const headers: Record<string, string> = { 'Content-Type': 'application/zip', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' };
     const disposition = answer.headers.get('content-disposition');
     if (disposition) headers['Content-Disposition'] = disposition;
-    const summary = answer.headers.get('x-open-artifacts-zip');
-    if (record.type === 'design-system' && summary && /^\d{1,5},\d{1,10},\d{1,10}$/.test(summary)) headers['X-Open-Artifacts-Zip'] = summary;
+    const summary = answer.headers.get('x-open-handoff-zip');
+    if (record.type === 'design-system' && summary && /^\d{1,5},\d{1,10},\d{1,10}$/.test(summary)) headers['X-Open-Handoff-Zip'] = summary;
     if (head || !answer.body) {
       void answer.body?.cancel();
       res.writeHead(200, headers).end();
@@ -4341,11 +4147,11 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
     body.pipe(res);
   }
 
-  /** The type server's answer to `/__open-artifacts/archive` for the artifact, refused answers thrown. */
+  /** The type server's answer to `/__open-handoff/archive` for the artifact, refused answers thrown. */
   private async archiveAnswer(record: ArtifactRecord, method: 'GET' | 'HEAD', timeoutMs?: number): Promise<Response> {
     const type = this.typeOf(record);
     const entry = type?.entry;
-    const unsupported = (): OpenArtifactsError => new OpenArtifactsError('unsupported', `${type?.title ?? record.type} folders cannot be zipped here.`);
+    const unsupported = (): OpenHandoffError => new OpenHandoffError('unsupported', `${type?.title ?? record.type} folders cannot be zipped here.`);
     if (!type || !entry || entry.kind === 'static') throw unsupported();
     await this.openPage(record);
     const answer = await this.servers.fetchRaw(type, method, TYPE_SERVER_ROUTES.archive, { id: record.id }, timeoutMs);
@@ -4354,7 +4160,7 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
       const body = typeLocation(type).remote ? await remoteErrorBody(type, answer) : ((await answer.json().catch(() => null)) as { code?: unknown; message?: unknown } | null);
       if (answer.status === 404 || answer.status === 405) throw unsupported();
       const code = typeof body?.code === 'string' ? body.code : answer.status === 413 ? 'too_large' : 'server_failed';
-      throw new OpenArtifactsError(code, typeof body?.message === 'string' ? body.message : `${type.id}: the zip answered ${answer.status}.`, { status: answer.status });
+      throw new OpenHandoffError(code, typeof body?.message === 'string' ? body.message : `${type.id}: the zip answered ${answer.status}.`, { status: answer.status });
     }
     return answer;
   }
@@ -4369,7 +4175,7 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
     return new Uint8Array(await answer.arrayBuffer());
   }
 
-  /** The artifact's LAN sharing, through its type server's `/__open-artifacts/share`. */
+  /** The artifact's LAN sharing, through its type server's `/__open-handoff/share`. */
   private async shareOf(record: ArtifactRecord): Promise<ShareAccess> {
     if (isSomeoneElses(record)) throw ownersOnly(record, 'share it');
     const type = this.typeOf(record);
@@ -4385,12 +4191,12 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
         },
       };
     }
-    throw new OpenArtifactsError('unsupported', `${type?.title ?? record.type} pages cannot be shared on the network.`);
+    throw new OpenHandoffError('unsupported', `${type?.title ?? record.type} pages cannot be shared on the network.`);
   }
 
   // ---- Type API: what the type servers this daemon started call back ------------------------------------------------
 
-  /** The Type API token of a type (`OPEN_ARTIFACTS_TYPE_TOKEN`). */
+  /** The Type API token of a type (`OPEN_HANDOFF_TYPE_TOKEN`). */
   typeToken(typeId: string): string {
     let token = this.typeTokens.get(typeId);
     if (!token) {
@@ -4476,14 +4282,14 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
     const typeId = auth.startsWith('Bearer ') ? this.tokenTypes.get(auth.slice(7)) : undefined;
     if (!typeId || !isLoopback(req.socket.remoteAddress)) {
       req.resume();
-      return sendJson(res, 401, { code: 'not_granted', message: 'The Type API takes the OPEN_ARTIFACTS_TYPE_TOKEN of a server this daemon started.' });
+      return sendJson(res, 401, { code: 'not_granted', message: 'The Type API takes the OPEN_HANDOFF_TYPE_TOKEN of a server this daemon started.' });
     }
     const get = req.method === 'GET';
     const theirs = (raw: unknown): ArtifactRecord => {
       const id = artifactIdOf(String(raw ?? ''));
       const record = id ? this.store.get(id) : null;
       // Another type's artifact is as good as none.
-      if (!record || record.type !== typeId) throw new OpenArtifactsError('not_found', `No artifact ${String(raw)} of type ${typeId}.`);
+      if (!record || record.type !== typeId) throw new OpenHandoffError('not_found', `No artifact ${String(raw)} of type ${typeId}.`);
       return record;
     };
     if (name.startsWith('mcp.')) {
@@ -4495,14 +4301,14 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
     if (name === TYPE_API_ROUTES.sample) {
       // The one streamed Type API answer: once the body reads and names one of the type's artifacts, every outcome is a
       // line of the stream (models/service.ts), not an HTTP status. Its body may carry images, so it may be larger.
-      if (get) throw new OpenArtifactsError('invalid_argument', `type.${name} is a POST.`, { status: 405 });
+      if (get) throw new OpenHandoffError('invalid_argument', `type.${name} is a POST.`, { status: 405 });
       const request = await readJsonBody<TypeApiSampleRequest>(req, SAMPLE_BODY_LIMIT);
       const record = theirs(request.id);
       return this.models.stream(this.sampleArtifact(record), request, res);
     }
     if (name === TYPE_API_ROUTES.media) {
       // Streamed as `sample` is: once the body names one of the type's artifacts, every outcome is a line.
-      if (get) throw new OpenArtifactsError('invalid_argument', `type.${name} is a POST.`, { status: 405 });
+      if (get) throw new OpenHandoffError('invalid_argument', `type.${name} is a POST.`, { status: 405 });
       const request = await readJsonBody<TypeApiMediaRequest>(req, 256 * 1024);
       return this.mediaStream(theirs(request.id), request, res);
     }
@@ -4546,14 +4352,14 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
         const request = body as Partial<TypeApiArtifactSearchRequest>;
         const asker = theirs(request.id);
         if (this.typeOf(asker)?.scope !== 'builtin' || !mayFindArtifacts(asker.type)) {
-          throw new OpenArtifactsError('not_granted', 'Only the built-in editors look up the artifacts on this computer.', { status: 403 });
+          throw new OpenHandoffError('not_granted', 'Only the built-in editors look up the artifacts on this computer.', { status: 403 });
         }
         return sendJson(res, 200, findArtifacts(this.store.list(), String(request.query ?? ''), { except: asker.id, cursor: request.cursor }));
       }
       case TYPE_API_ROUTES.artifactPicture: {
         const asker = theirs((body as Partial<TypeApiArtifactPictureRequest>).id);
         if (this.typeOf(asker)?.scope !== 'builtin' || !mayFindArtifacts(asker.type)) {
-          throw new OpenArtifactsError('not_granted', 'Only the built-in editors take pictures of the artifacts on this computer.', { status: 403 });
+          throw new OpenHandoffError('not_granted', 'Only the built-in editors take pictures of the artifacts on this computer.', { status: 403 });
         }
         const gone = new AbortController();
         res.on('close', () => gone.abort());
@@ -4575,7 +4381,7 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
         const record = theirs(request.id);
         const threads = Array.isArray(request.threads) ? request.threads.filter((t): t is WakeThread => !!t && typeof t === 'object' && !!t.id) : [];
         const requests = Array.isArray(request.requests) ? request.requests.filter((r) => !!r && typeof r === 'object' && typeof r.text === 'string') : [];
-        if (!threads.length && !requests.length) throw new OpenArtifactsError('invalid_argument', 'wake needs threads or requests.');
+        if (!threads.length && !requests.length) throw new OpenHandoffError('invalid_argument', 'wake needs threads or requests.');
         // Every request has an id from here on: its page follows it by that id (`presence.requests`).
         const named = requests.map((r) => ({ ...r, id: typeof r.id === 'string' && r.id ? r.id.slice(0, 128) : `req_${randomBytes(6).toString('hex')}` }) as WakeRequestItem);
         const waits: Array<WakeResult | Promise<WakeResult>> = [
@@ -4613,7 +4419,7 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
             .map((raw) => theirs(raw).id),
         );
         res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store', Connection: 'keep-alive' });
-        res.write(': open-artifacts\n\n');
+        res.write(': open-handoff\n\n');
         const client: TypeEventClient = { res, typeId, ids };
         this.typeEventClients.add(client);
         for (const id of ids) {
@@ -4656,14 +4462,14 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
         // Long actions report here: progress is logged; the end goes to the agent that started the action.
         const report = body as Partial<TypeApiTask>;
         const task = typeof report.task === 'string' ? report.task.slice(0, 200) : '';
-        if (!task) throw new OpenArtifactsError('invalid_argument', 'task needs the task id.');
+        if (!task) throw new OpenHandoffError('invalid_argument', 'task needs the task id.');
         const error = report.error === undefined || report.error === null ? '' : typeof report.error === 'string' ? report.error : JSON.stringify(report.error);
         this.log(`type ${typeId} task ${task}: ${report.done ? 'done' : 'progress'}${error ? ` (error ${error.slice(0, 200)})` : ''}`);
         if (report.done) this.taskEnded(typeId, { ...report, task } as TypeApiTask);
         return sendJson(res, 200, { ok: true });
       }
       case TYPE_API_ROUTES.sampleTool: {
-        if (get) throw new OpenArtifactsError('invalid_argument', `type.${name} is a POST.`, { status: 405 });
+        if (get) throw new OpenHandoffError('invalid_argument', `type.${name} is a POST.`, { status: 405 });
         const request = body as Partial<TypeApiSampleToolRequest>;
         return sendJson(res, 200, this.models.tool(theirs(request.id).id, request));
       }
@@ -4677,7 +4483,7 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
         return sendJson(res, 200, { state: this.models.grants.lookup(artifact.id, artifact.typeId, artifact.imagesDeclared === true, artifact.ownOnly, artifact.webSearchDeclared).state });
       }
       default:
-        throw new OpenArtifactsError('not_found', `No Type API call ${name}.`);
+        throw new OpenHandoffError('not_found', `No Type API call ${name}.`);
     }
   }
 
@@ -4744,17 +4550,17 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
     const id = typeof body.artifactId === 'string' ? body.artifactId : '';
     const record = this.store.require(id);
     const kind = body.kind;
-    if (kind !== undefined && !isMediaKind(kind)) throw new OpenArtifactsError('invalid_argument', `kind: ${MEDIA_KINDS.join(', ')}.`);
+    if (kind !== undefined && !isMediaKind(kind)) throw new OpenHandoffError('invalid_argument', `kind: ${MEDIA_KINDS.join(', ')}.`);
     let said: string;
     if (body.forget === true) {
       const changed = this.mediaConsent.forget(record.id, kind);
       said = `took back the media permission of ${record.id}${kind ? ` for ${kind}` : ''}${changed ? '' : ' (there was none)'}`;
     } else if (body.source !== undefined) {
-      if (!kind) throw new OpenArtifactsError('invalid_argument', 'kind: the kind whose source changes.');
+      if (!kind) throw new OpenHandoffError('invalid_argument', 'kind: the kind whose source changes.');
       const source = body.source;
       if (source !== null) {
-        if (typeof source !== 'string' || !source) throw new OpenArtifactsError('invalid_argument', 'source: a media source name, harness:<app>, or null for the default.');
-        if (!this.media.makes(source, kind)) throw new OpenArtifactsError('invalid_argument', `source: ${source} does not make ${kind} here.`);
+        if (typeof source !== 'string' || !source) throw new OpenHandoffError('invalid_argument', 'source: a media source name, harness:<app>, or null for the default.');
+        if (!this.media.makes(source, kind)) throw new OpenHandoffError('invalid_argument', `source: ${source} does not make ${kind} here.`);
       }
       this.models.grants.setMedia(record.id, (m) => {
         if (source === null) {
@@ -4763,7 +4569,7 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
       });
       said = source === null ? `made ${record.id} use the default ${kind} source` : `made ${record.id} use the media source ${source} for ${kind}`;
     } else {
-      throw new OpenArtifactsError('invalid_argument', 'source (with kind) or forget: true.');
+      throw new OpenHandoffError('invalid_argument', 'source (with kind) or forget: true.');
     }
     return { said, media: this.models.grants.read().artifacts?.[record.id]?.media ?? {} };
   }
@@ -4796,8 +4602,8 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
     if (type && type.scope !== 'builtin' && !type.trusted) {
       typeNotice =
         type.scope === 'installed'
-          ? `This page comes from the type ${type.title}, installed from a package: it is not one of Open Artifacts' own.`
-          : `This page comes from the type ${type.title} of a project folder you have not trusted: it is not one of Open Artifacts' own.`;
+          ? `This page comes from the type ${type.title}, installed from a package: it is not one of Open Handoff' own.`
+          : `This page comes from the type ${type.title} of a project folder you have not trusted: it is not one of Open Handoff' own.`;
     } else if (record.guestEditedAt) {
       typeNotice = 'Someone you share this page with on your network has changed it since you made it.';
     }
@@ -4819,13 +4625,13 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
   /**
    * Why a call to one of the person's model routes is refused, or null: a write (and `models.test`, which spends a
    * request with the key) comes only from the CLI (the token) or this daemon's own Shell and home page, never with
-   * another `Origin`, and never from inside an agent's session (`X-Open-Artifacts-Agent`, the caller's word, as in
+   * another `Origin`, and never from inside an agent's session (`X-Open-Handoff-Agent`, the caller's word, as in
    * {@link typesRefusal}). The reads are anyone's on this computer, as every Library read, and answer no key.
    */
   private modelsRefusal(req: IncomingMessage, name: string): string | null {
     const from = this.originRefusal(req, name);
     if (from) return from;
-    if (!req.headers['x-open-artifacts-agent']) return null;
+    if (!req.headers['x-open-handoff-agent']) return null;
     const S = SAMPLE_LIBRARY_ROUTES;
     if (name === S.grantsAnswer) return "Allowing a page to use a model is for the person to decide: they answer in the dialog of the artifact's page.";
     if (name === S.grantsRevoke) return "Taking back or refusing a page's use of a model is for the person to decide: they change it in the AI models panel of the artifact's page" + (oursOnly(", or in the home page's settings") ?? '') + '.';
@@ -4840,7 +4646,7 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
     const S = SAMPLE_LIBRARY_ROUTES;
     const reads: string[] = [S.modelsList, S.modelsCatalog, S.grantsList, S.usageSummary];
     if (reads.includes(name)) {
-      if (!get) throw new OpenArtifactsError('invalid_argument', `${name} is a read (GET).`, { status: 405 });
+      if (!get) throw new OpenHandoffError('invalid_argument', `${name} is a read (GET).`, { status: 405 });
       if (name === S.modelsList) {
         await this.models.refreshHarnesses();
         return sendJson(res, 200, this.models.list());
@@ -4860,7 +4666,7 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
       }
       return sendJson(res, 200, { ...this.models.usageSummary(one), connectors: this.pageMcp.usage(one) });
     }
-    if (get) throw new OpenArtifactsError('invalid_argument', `${name} is a write (POST).`, { status: 405 });
+    if (get) throw new OpenHandoffError('invalid_argument', `${name} is a write (POST).`, { status: 405 });
     const refusal = this.modelsRefusal(req, name);
     if (refusal) {
       req.resume();
@@ -4914,13 +4720,13 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
         if (body.provider !== undefined) {
           const ref = typeof body.provider === 'string' ? parseProviderRef(body.provider) : null;
           if (!ref || (ref.kind === 'provider' && !this.models.list().providers.some((p) => p.name === ref.name))) {
-            throw new OpenArtifactsError('invalid_argument', `provider: no model source ${String(body.provider)}.`);
+            throw new OpenHandoffError('invalid_argument', `provider: no model source ${String(body.provider)}.`);
           }
         }
         const facts = typeof body.provider === 'string' ? this.models.harnessFacts(body.provider) : { artifactOnly: false };
         // A read-only command line reads files while it writes: it may be allowed for one artifact at a time only.
         if (facts.artifactOnly && (body.scope === 'type' || body.scope === 'all')) {
-          throw new OpenArtifactsError('invalid_argument', `${String(body.provider)} can be allowed for one artifact only (scope: artifact).`);
+          throw new OpenHandoffError('invalid_argument', `${String(body.provider)} can be allowed for one artifact only (scope: artifact).`);
         }
         const changed = this.models.grants.revoke(body, facts.who);
         // The person chose the source for this page themselves (its `permissions.request`, or the panel): never the
@@ -4939,11 +4745,11 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
       }
       case S.grantsDevices: {
         const { artifactId, units, state } = body;
-        if (typeof artifactId !== 'string' || !artifactId) throw new OpenArtifactsError('invalid_argument', 'artifactId: the artifact whose devices these are.');
+        if (typeof artifactId !== 'string' || !artifactId) throw new OpenHandoffError('invalid_argument', 'artifactId: the artifact whose devices these are.');
         if (!Array.isArray(units) || !units.length || !units.every((unit): unit is DeviceConsentUnit => DEVICE_CONSENT_UNITS.includes(unit as DeviceConsentUnit))) {
-          throw new OpenArtifactsError('invalid_argument', `units: some of ${DEVICE_CONSENT_UNITS.join(', ')}.`);
+          throw new OpenHandoffError('invalid_argument', `units: some of ${DEVICE_CONSENT_UNITS.join(', ')}.`);
         }
-        if (state !== 'granted' && state !== 'denied' && state !== null) throw new OpenArtifactsError('invalid_argument', 'state: granted, denied or null.');
+        if (state !== 'granted' && state !== 'denied' && state !== null) throw new OpenHandoffError('invalid_argument', 'state: granted, denied or null.');
         const record = this.store.require(artifactIdOf(artifactId) ?? artifactId);
         const devices = this.models.grants.setDevices(record.id, units, state);
         const what = state === 'granted' ? 'allowed' : state === 'denied' ? 'did not allow' : 'forgot the decision about';
@@ -4951,7 +4757,7 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
         return sendJson(res, 200, { ok: true, devices });
       }
       default:
-        throw new OpenArtifactsError('not_found', `No call ${name}.`);
+        throw new OpenHandoffError('not_found', `No call ${name}.`);
     }
   }
 
@@ -4963,19 +4769,19 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
   private async mediaCall(req: IncomingMessage, res: ServerResponse, name: string, get: boolean): Promise<void> {
     const M = MEDIA_LIBRARY_ROUTES;
     if (name === M.mediaList) {
-      if (!get) throw new OpenArtifactsError('invalid_argument', `${name} is a read (GET).`, { status: 405 });
+      if (!get) throw new OpenHandoffError('invalid_argument', `${name} is a read (GET).`, { status: 405 });
       return sendJson(res, 200, await this.media.list());
     }
-    if (get) throw new OpenArtifactsError('invalid_argument', `${name} is a write (POST).`, { status: 405 });
+    if (get) throw new OpenHandoffError('invalid_argument', `${name} is a write (POST).`, { status: 405 });
     const from = this.originRefusal(req, name);
     const refusal =
       from ??
-      (req.headers['x-open-artifacts-agent']
+      (req.headers['x-open-handoff-agent']
         ? name === M.mediaTest || name === M.mediaDescribe
           ? `Testing a media source runs it with its key. ${personStep('settings', 'test it', 'The person tests it in the model settings of the home page.')}`
           : name === M.mediaArtifact
             ? "Choosing an artifact's media source, and allowing or refusing its page's media calls, are for the person to decide: they do it in the AI models panel of the artifact's page."
-            : personDecides("Adding, changing and removing media sources, their limits, and whether a kind always comes from their source rather than your app's own tool, are", 'settings', 'do it in the model settings of the home page (or with open-artifacts media in their own terminal)')
+            : personDecides("Adding, changing and removing media sources, their limits, and whether a kind always comes from their source rather than your app's own tool, are", 'settings', 'do it in the model settings of the home page (or with open-handoff media in their own terminal)')
         : null);
     if (refusal) {
       req.resume();
@@ -5021,7 +4827,7 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
         return sendJson(res, 200, result);
       }
       default:
-        throw new OpenArtifactsError('not_found', `No call ${name}.`);
+        throw new OpenHandoffError('not_found', `No call ${name}.`);
     }
   }
 
@@ -5044,20 +4850,20 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
     const from = this.originRefusal(req, name);
     if (from) return refuse(from);
     const reads: string[] = [S.sendList, S.sendFacts, S.sendPicture, S.sendRun];
-    if (reads.includes(name) !== get) throw new OpenArtifactsError('invalid_argument', `${name} is a ${get ? 'write (POST)' : 'read (GET)'}.`, { status: 405 });
+    if (reads.includes(name) !== get) throw new OpenHandoffError('invalid_argument', `${name} is a ${get ? 'write (POST)' : 'read (GET)'}.`, { status: 405 });
     const setup: string[] = [S.sendSet, S.sendRemove, S.sendTest, S.sendCheck, S.sendSignIn, S.sendSignOut, S.sendAgent];
     if (setup.includes(name) && this.agentDenied(req, 'send-targets')) {
-      return refuse(personDecides('Adding, changing, removing and testing send targets, signing in to them, and letting agents send there, are', 'settings', 'do it in Settings → Send targets on the home page, or with open-artifacts send targets in their own terminal'));
+      return refuse(personDecides('Adding, changing, removing and testing send targets, signing in to them, and letting agents send there, are', 'settings', 'do it in Settings → Send targets on the home page, or with open-handoff send targets in their own terminal'));
     }
-    const theirs = (): string => personDecides('Sending an artifact there is', 'sharing', 'send it from the Export page of its Share panel or with open-artifacts send in their own terminal, or turn on “Let agents send here” on that page');
+    const theirs = (): string => personDecides('Sending an artifact there is', 'sharing', 'send it from the Export page of its Share panel or with open-handoff send in their own terminal, or turn on “Let agents send here” on that page');
     // An agent gives a picture as a file, so this is only for one the person lets share.
     if (name === S.sendUpload && this.agentDenied(req, 'send')) return refuse(theirs());
-    const agent = !!req.headers['x-open-artifacts-agent'];
+    const agent = !!req.headers['x-open-handoff-agent'];
     const permit = (target: SendTargetConfig): void => {
       if (agent && !agentMaySend(target, loadSettings(this.preset))) throw new SendFailure('not_granted', theirs());
     };
     if (name === S.sendSignIn && this.ownerRequests.has(req)) {
-      return refuse('Sign in on the computer Open Artifacts runs on: the service sends the browser back to that computer’s own address.');
+      return refuse('Sign in on the computer Open Handoff runs on: the service sends the browser back to that computer’s own address.');
     }
     const by = (): string => this.askedBy(req, name);
     const artifact = (given: unknown): string => this.store.require(given as string).id;
@@ -5134,7 +4940,7 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
           return sendJson(res, 200, run);
         }
         default:
-          throw new OpenArtifactsError('not_found', `No call ${name}.`);
+          throw new OpenHandoffError('not_found', `No call ${name}.`);
       }
     } catch (error) {
       if (!(error instanceof SendFailure)) throw error;
@@ -5145,9 +4951,9 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
 
   /** The page a person's browser comes back to from a sign-in (`send.callback`). */
   private async sendCallback(req: IncomingMessage, res: ServerResponse, url: URL): Promise<void> {
-    if (req.method !== 'GET') throw new OpenArtifactsError('invalid_argument', `${SEND_LIBRARY_ROUTES.sendCallback} is a page (GET).`, { status: 405 });
+    if (req.method !== 'GET') throw new OpenHandoffError('invalid_argument', `${SEND_LIBRARY_ROUTES.sendCallback} is a page (GET).`, { status: 405 });
     // Owner access has no such page, and nobody else's computer has a sign-in here.
-    if (this.ownerRequests.has(req) || !isLoopback(req.socket.remoteAddress)) throw new OpenArtifactsError('not_found', `No call ${SEND_LIBRARY_ROUTES.sendCallback}.`);
+    if (this.ownerRequests.has(req) || !isLoopback(req.socket.remoteAddress)) throw new OpenHandoffError('not_found', `No call ${SEND_LIBRARY_ROUTES.sendCallback}.`);
     const { page, said } = await this.send.callback(url.searchParams);
     if (said) this.log(`audit: ${said}`);
     res
@@ -5176,7 +4982,7 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
       return sendJson(res, 403, { code: 'not_granted', message: refusal });
     }
     const reads: string[] = [W.account, W.status, W.facts, W.list];
-    if (reads.includes(name) !== get) throw new OpenArtifactsError('invalid_argument', `${name} is a ${get ? 'write (POST)' : 'read (GET)'}.`, { status: 405 });
+    if (reads.includes(name) !== get) throw new OpenHandoffError('invalid_argument', `${name} is a ${get ? 'write (POST)' : 'read (GET)'}.`, { status: 405 });
     const personOnly: Record<string, string> = {
       [W.signIn]: 'Signing this computer in to the share service',
       [W.signInWait]: 'Waiting for sign-in',
@@ -5190,7 +4996,7 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
     const account: string[] = [W.signIn, W.signInWait, W.signInCancel, W.signOut];
     if (personOnly[name] && this.agentDenied(req, account.includes(name) ? 'share-login' : 'share-start')) {
       req.resume();
-      return sendJson(res, 403, { code: 'not_granted', message: personDecides(`${personOnly[name]} is`, 'sharing', 'run open-artifacts share or open-artifacts account in their own terminal') });
+      return sendJson(res, 403, { code: 'not_granted', message: personDecides(`${personOnly[name]} is`, 'sharing', 'run open-handoff share or open-handoff account in their own terminal') });
     }
     const body = get ? {} : await readJsonBody<Record<string, unknown>>(req);
     const id = (): unknown => (get ? url.searchParams.get('id') : (body.id ?? body.url));
@@ -5200,7 +5006,7 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
     };
     const bool = (value: unknown, field: string): boolean | undefined => {
       if (value === undefined || value === null) return undefined;
-      if (typeof value !== 'boolean') throw new OpenArtifactsError('invalid_argument', `${field}: true or false.`);
+      if (typeof value !== 'boolean') throw new OpenHandoffError('invalid_argument', `${field}: true or false.`);
       return value;
     };
     const hub = this.webShare;
@@ -5267,7 +5073,7 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
       case W.refresh:
         return sendJson(res, 200, await hub.refresh(id()));
       default:
-        throw new OpenArtifactsError('not_found', `No /api/open-artifacts.${name}.`);
+        throw new OpenHandoffError('not_found', `No /api/open-handoff.${name}.`);
     }
   }
 
@@ -5281,16 +5087,16 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
   private sharingGate(req: IncomingMessage, name: string, get: boolean, reads: string[], personOnly: Record<string, string>): { status: number; code: string; message: string } | null {
     const refusal = this.originRefusal(req, name);
     if (refusal) return { status: 403, code: 'not_granted', message: refusal };
-    if (reads.includes(name) !== get) throw new OpenArtifactsError('invalid_argument', `${name} is a ${get ? 'write (POST)' : 'read (GET)'}.`, { status: 405 });
+    if (reads.includes(name) !== get) throw new OpenHandoffError('invalid_argument', `${name} is a ${get ? 'write (POST)' : 'read (GET)'}.`, { status: 405 });
     if (personOnly[name] && this.agentDenied(req, name.startsWith('sites.') ? 'remote-add' : 'share-start')) {
-      return { status: 403, code: 'not_granted', message: personDecides(`${personOnly[name]} is`, 'sharing', 'run open-artifacts site or open-artifacts share in their own terminal') };
+      return { status: 403, code: 'not_granted', message: personDecides(`${personOnly[name]} is`, 'sharing', 'run open-handoff site or open-handoff share in their own terminal') };
     }
     return null;
   }
 
-  /** Who asks a folder route: a caller that says it runs inside an agent's session (`X-Open-Artifacts-Agent`), or the person. */
+  /** Who asks a folder route: a caller that says it runs inside an agent's session (`X-Open-Handoff-Agent`), or the person. */
   private folderCaller(req: IncomingMessage): { agent: boolean } {
-    return { agent: !!req.headers['x-open-artifacts-agent'] };
+    return { agent: !!req.headers['x-open-handoff-agent'] };
   }
 
   /**
@@ -5305,12 +5111,12 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
       return sendJson(res, 403, { code: 'not_granted', message: refusal });
     }
     const reads: string[] = [R.foldersShareFacts, R.foldersShareStatus];
-    if (reads.includes(name) !== get) throw new OpenArtifactsError('invalid_argument', `${name} is a ${get ? 'write (POST)' : 'read (GET)'}.`, { status: 405 });
+    if (reads.includes(name) !== get) throw new OpenHandoffError('invalid_argument', `${name} is a ${get ? 'write (POST)' : 'read (GET)'}.`, { status: 405 });
     if (!get && this.agentDenied(req, 'folder-share')) {
       req.resume();
       return sendJson(res, 403, {
         code: 'not_granted',
-        message: personDecides('Sharing a folder is', 'sharing', "run open-artifacts folder share in their own terminal, or use the folder's Share button in the library"),
+        message: personDecides('Sharing a folder is', 'sharing', "run open-handoff folder share in their own terminal, or use the folder's Share button in the library"),
       });
     }
     const body = get ? {} : await readJsonBody<Record<string, unknown>>(req);
@@ -5345,7 +5151,7 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
         return sendJson(res, 200, done.view);
       }
       default:
-        throw new OpenArtifactsError('not_found', `No /api/open-artifacts.${name}.`);
+        throw new OpenHandoffError('not_found', `No /api/open-handoff.${name}.`);
     }
   }
 
@@ -5412,16 +5218,16 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
       }
       case S.settings: {
         if (body.agentMayPublish !== undefined && this.agentDenied(req, 'agent-access')) {
-          throw new OpenArtifactsError('not_granted', 'Only the person changes agent permissions.');
+          throw new OpenHandoffError('not_granted', 'Only the person changes agent permissions.');
         }
         const said: string[] = [];
         if (typeof body.site === 'string' && body.site) {
           const entry = sites.require(body.site);
           for (const key of ['autoShare', 'sync', 'syncEvery'] as const) {
-            if (body[key] !== undefined) throw new OpenArtifactsError('invalid_argument', `${key} is a setting of sharing as a whole: send it without site.`);
+            if (body[key] !== undefined) throw new OpenHandoffError('invalid_argument', `${key} is a setting of sharing as a whole: send it without site.`);
           }
-          if (body.stopShares !== undefined && typeof body.stopShares !== 'boolean') throw new OpenArtifactsError('invalid_argument', 'stopShares: true or false.');
-          if (body.stopShares === true && body.enabled !== false) throw new OpenArtifactsError('invalid_argument', 'stopShares goes with enabled: false.');
+          if (body.stopShares !== undefined && typeof body.stopShares !== 'boolean') throw new OpenHandoffError('invalid_argument', 'stopShares: true or false.');
+          if (body.stopShares === true && body.enabled !== false) throw new OpenHandoffError('invalid_argument', 'stopShares goes with enabled: false.');
           // Stopped first, while the site is on: what could not be stopped is said, and the site is turned off all the same.
           let stopped: { stopped: string[]; failed: { id: string; message: string }[] } | null = null;
           if (body.stopShares === true && entry.id !== LOCAL_SITE) stopped = await this.shares.stopAll(entry.id);
@@ -5433,26 +5239,26 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
           if (said.length) this.log(`audit: ${said.join(', ')}, asked by ${who()}`);
           return sendJson(res, 200, { ...(await sites.list()), ...(stopped ? { stopped: stopped.stopped, failed: stopped.failed } : {}) });
         }
-        if (body.stopShares !== undefined || body.agentMayPublish !== undefined) throw new OpenArtifactsError('invalid_argument', 'stopShares and agentMayPublish go with a site.');
+        if (body.stopShares !== undefined || body.agentMayPublish !== undefined) throw new OpenHandoffError('invalid_argument', 'stopShares and agentMayPublish go with a site.');
         const patch: SharingPatch = {};
         if (body.enabled !== undefined) {
-          if (typeof body.enabled !== 'boolean') throw new OpenArtifactsError('invalid_argument', 'enabled: true or false.');
+          if (typeof body.enabled !== 'boolean') throw new OpenHandoffError('invalid_argument', 'enabled: true or false.');
           patch.enabled = body.enabled;
           said.push(`sharing to the web ${body.enabled ? 'on' : 'off'}`);
         }
         if (body.autoShare !== undefined) {
-          if (body.autoShare !== 'auto' && body.autoShare !== 'manual') throw new OpenArtifactsError('invalid_argument', 'autoShare: auto or manual.');
+          if (body.autoShare !== 'auto' && body.autoShare !== 'manual') throw new OpenHandoffError('invalid_argument', 'autoShare: auto or manual.');
           patch.autoShare = body.autoShare;
           said.push(`automatic sharing ${body.autoShare === 'auto' ? 'on' : 'off'}`);
         }
         if (body.sync !== undefined) {
-          if (body.sync !== 'auto' && body.sync !== 'manual') throw new OpenArtifactsError('invalid_argument', 'sync: auto or manual.');
+          if (body.sync !== 'auto' && body.sync !== 'manual') throw new OpenHandoffError('invalid_argument', 'sync: auto or manual.');
           patch.sync = body.sync;
           said.push(`local copies sync ${body.sync === 'auto' ? 'by themselves' : 'only when asked'}`);
         }
         if (body.syncEvery !== undefined) {
           const minutes = syncEveryOf(body.syncEvery);
-          if (minutes === null) throw new OpenArtifactsError('invalid_argument', `syncEvery: ${SYNC_EVERY_WORDS}.`);
+          if (minutes === null) throw new OpenHandoffError('invalid_argument', `syncEvery: ${SYNC_EVERY_WORDS}.`);
           patch.syncEvery = minutes;
           said.push(minutes ? `sites checked every ${minutes} minutes` : 'no background check of sites');
         }
@@ -5461,7 +5267,7 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
         return sendJson(res, 200, await sites.list());
       }
       default:
-        throw new OpenArtifactsError('not_found', `No /api/open-artifacts.${name}.`);
+        throw new OpenHandoffError('not_found', `No /api/open-handoff.${name}.`);
     }
   }
 
@@ -5482,11 +5288,11 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
     if ((name === H.start || name === H.stop) && this.agentDenied(req, 'share-start')) {
       const site = this.shares.publishSite(body, name === H.stop);
       if (!site || this.agentDenied(req, name === H.stop ? 'unpublish' : 'publish', site)) {
-        throw new OpenArtifactsError('not_granted', personDecides('Sharing this artifact is', 'sharing', 'use the Share panel, or delegate sharing in Settings'));
+        throw new OpenHandoffError('not_granted', personDecides('Sharing this artifact is', 'sharing', 'use the Share panel, or delegate sharing in Settings'));
       }
     }
     if ((body.withType === true || body.data !== undefined) && this.agentDenied(req, body.withType === true ? 'type-publish' : 'data')) {
-      throw new OpenArtifactsError('not_granted', 'Sharing access does not include publishing a type or confirming live data.');
+      throw new OpenHandoffError('not_granted', 'Sharing access does not include publishing a type or confirming live data.');
     }
     const shares = this.shares;
     const who = (): string => this.askedBy(req, name);
@@ -5522,7 +5328,7 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
       case H.refresh:
         return sendJson(res, 200, await shares.refresh(body));
       default:
-        throw new OpenArtifactsError('not_found', `No /api/open-artifacts.${name}.`);
+        throw new OpenHandoffError('not_found', `No /api/open-handoff.${name}.`);
     }
   }
 
@@ -5557,16 +5363,16 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
     if (['cloud.settings', 'remotes.add', 'remotes.add.cancel', 'remotes.add.wait', 'remotes.remove', 'artifacts.data'].includes(name) &&
         this.agentDenied(req, name === 'artifacts.data' ? 'data' : 'remote-add')) {
       req.resume();
-      throw new OpenArtifactsError('not_granted', 'Managing sites and publishing live data require the person’s approval.');
+      throw new OpenHandoffError('not_granted', 'Managing sites and publishing live data require the person’s approval.');
     }
     switch (name) {
       case 'owner.access': {
         if (get || !this.hasToken(req) || req.headers.origin !== undefined || this.workspaceFoldersOnly || this.ownerRequests.has(req)) {
           req.resume();
-          throw new OpenArtifactsError('not_granted', 'Use the local command line to manage owner access.');
+          throw new OpenHandoffError('not_granted', 'Use the local command line to manage owner access.');
         }
         const { action, options, device } = await readJsonBody<{ action: string; options: OwnerOptions; device?: string }>(req);
-        if (action !== 'status' && this.agentDenied(req, 'owner-access')) throw new OpenArtifactsError('not_granted', 'Only the person manages owner access.');
+        if (action !== 'status' && this.agentDenied(req, 'owner-access')) throw new OpenHandoffError('not_granted', 'Only the person manages owner access.');
         return sendJson(res, 200, await this.ownerAccess.command(action, options, device));
       }
       case R.artifacts: {
@@ -5574,7 +5380,7 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
         const harness = url.searchParams.get('harness');
         // `sharing=shared|private`: shared on any site (this network, a snapshot, a live site) or on none.
         const sharing = url.searchParams.get('sharing');
-        if (sharing && sharing !== 'shared' && sharing !== 'private') throw new OpenArtifactsError('invalid_argument', 'sharing: shared or private.');
+        if (sharing && sharing !== 'shared' && sharing !== 'private') throw new OpenHandoffError('invalid_argument', 'sharing: shared or private.');
         const records = this.store.list().filter((a) => (!type || a.type === type) && (!harness || a.owner?.harness === harness));
         await this.shares.refreshSummaries(records);
         const list = sharing ? records.filter((a) => this.shares.sharedAnywhere(a) === (sharing === 'shared')) : records;
@@ -5596,7 +5402,7 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
       }
       case R.boot: {
         // The Shell's finished boot: joins the open its page started; `fresh=1` (the frame was refused) opens again.
-        if (!get) throw new OpenArtifactsError('invalid_argument', `${R.boot} is a read (GET).`);
+        if (!get) throw new OpenHandoffError('invalid_argument', `${R.boot} is a read (GET).`);
         const record = this.store.require(url.searchParams.get('id'));
         this.shellsServed.add(record.id);
         this.replicaTriggers.opened(record.id);
@@ -5616,7 +5422,7 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
       case R.typesSites: {
         // A read, but it asks the connected sites as the person: from the CLI or this daemon's own pages only. Not refused
         // to an agent (like types.preview): it changes nothing, and the answer carries the third-party notice.
-        if (!get) throw new OpenArtifactsError('invalid_argument', `${R.typesSites} is a read (GET).`, { status: 405 });
+        if (!get) throw new OpenHandoffError('invalid_argument', `${R.typesSites} is a read (GET).`, { status: 405 });
         const refusal = this.typesRefusal(req, name);
         if (refusal) return sendJson(res, 403, { code: 'not_granted', message: refusal });
         const lists = await this.link.siteTypeLists({ only: url.searchParams.get('remote') || null });
@@ -5630,7 +5436,7 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
       }
       case TYPE_ICON_ROUTE: {
         const type = this.types.get(String(url.searchParams.get('id') ?? ''), url.searchParams.get('workspace') || undefined);
-        if (!type?.icon) throw new OpenArtifactsError('not_found', 'No icon.');
+        if (!type?.icon) throw new OpenHandoffError('not_found', 'No icon.');
         return this.sendFile(req, res, inside(type.dir, type.icon), 'no-cache');
       }
       case R.typesServers: {
@@ -5640,17 +5446,17 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
       case R.typesRestart: {
         // The person restarts a type's server (a host's button): as artifacts.assign, not from another origin, not from
         // inside a session. Open pages of the type reconnect; the next one that needs the server starts it again.
-        if (get) throw new OpenArtifactsError('invalid_argument', `${name} is a POST.`, { status: 405 });
+        if (get) throw new OpenHandoffError('invalid_argument', `${name} is a POST.`, { status: 405 });
         const refusal =
           this.originRefusal(req, name) ??
-          (req.headers['x-open-artifacts-agent'] ? 'Restarting a type server is for the person to decide: they restart it from their own app or terminal.' : null);
+          (req.headers['x-open-handoff-agent'] ? 'Restarting a type server is for the person to decide: they restart it from their own app or terminal.' : null);
         if (refusal) {
           req.resume();
           return sendJson(res, 403, { code: 'not_granted', message: refusal });
         }
         const body = await readJsonBody<Partial<TypeServerRestartRequest>>(req);
         const id = typeof body.id === 'string' ? body.id : '';
-        if (!id) throw new OpenArtifactsError('invalid_argument', 'id: the type whose server to restart.');
+        if (!id) throw new OpenHandoffError('invalid_argument', 'id: the type whose server to restart.');
         const was = this.servers.status(id);
         const stopped = !!was && (was.state === 'running' || was.state === 'starting');
         this.servers.stop(id);
@@ -5761,11 +5567,11 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
         // adapter is asked now (`session.models`), and its answer is cut to what is safe to show. A read, but it calls
         // the app: from the command line or this daemon's own pages only, as types.sites. No models is an answer too
         // (an adapter without `caps.sessions.models`, one that is gone or did not answer), never an error.
-        if (!get) throw new OpenArtifactsError('invalid_argument', `${R.sessionModels} is a read (GET).`, { status: 405 });
+        if (!get) throw new OpenHandoffError('invalid_argument', `${R.sessionModels} is a read (GET).`, { status: 405 });
         const refusal = this.originRefusal(req, name);
         if (refusal) return sendJson(res, 403, { code: 'not_granted', message: refusal });
         const adapter = url.searchParams.get('adapter') ?? '';
-        if (!adapter) throw new OpenArtifactsError('invalid_argument', `adapter: the id of a connected adapter, as ${R.harnesses} lists it in adapters[].id.`);
+        if (!adapter) throw new OpenHandoffError('invalid_argument', `adapter: the id of a connected adapter, as ${R.harnesses} lists it in adapters[].id.`);
         // An app the daemon starts itself: the models the running app lists, as its profile says where, else the profile's.
         // An agent of an app that hosts several: the models that app lists for it.
         const profiled = profileStarterHarness(adapter);
@@ -5777,7 +5583,7 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
         return sendJson(res, 200, answer);
       }
       case R.desktopSettings: {
-        // The Open Artifacts Desktop app's settings this daemon acts on: GET reads them; POST is the person's (the app's
+        // The Open Handoff Desktop app's settings this daemon acts on: GET reads them; POST is the person's (the app's
         // settings dialog), so not from another origin and not from inside an agent's session, as cloud.settings.
         if (get) {
           const answer: DesktopSettings = { openInDesktop: this.settings.openInDesktop === true };
@@ -5785,16 +5591,16 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
         }
         const refusal =
           this.originRefusal(req, name) ??
-          (req.headers['x-open-artifacts-agent'] ? 'Opening agents\' artifacts in Open Artifacts Desktop is for the person to decide: they turn it on or off in the app\'s settings.' : null);
+          (req.headers['x-open-handoff-agent'] ? 'Opening agents\' artifacts in Open Handoff Desktop is for the person to decide: they turn it on or off in the app\'s settings.' : null);
         if (refusal) {
           req.resume();
           return sendJson(res, 403, { code: 'not_granted', message: refusal });
         }
         const body = await readJsonBody<Partial<DesktopSettings>>(req);
-        if (typeof body.openInDesktop !== 'boolean') throw new OpenArtifactsError('invalid_argument', 'openInDesktop: true or false.');
+        if (typeof body.openInDesktop !== 'boolean') throw new OpenHandoffError('invalid_argument', 'openInDesktop: true or false.');
         saveSettings({ openInDesktop: body.openInDesktop });
         this.settings = loadSettings(this.preset);
-        this.log(`audit: agents' artifacts open ${body.openInDesktop ? 'in Open Artifacts Desktop' : 'as their app says'}, asked by ${this.askedBy(req, name)}`);
+        this.log(`audit: agents' artifacts open ${body.openInDesktop ? 'in Open Handoff Desktop' : 'as their app says'}, asked by ${this.askedBy(req, name)}`);
         const answer: DesktopSettings = { openInDesktop: this.settings.openInDesktop === true };
         return sendJson(res, 200, answer);
       }
@@ -5808,7 +5614,7 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
           return sendJson(res, 403, { code: 'not_granted', message: refusal });
         }
         if (name === R.accessStatus) {
-          if (!get) throw new OpenArtifactsError('invalid_argument', `${name} is a read (GET).`, { status: 405 });
+          if (!get) throw new OpenHandoffError('invalid_argument', `${name} is a read (GET).`, { status: 405 });
           const answer: LibraryAccessStatus = { agentAccess: this.settings.agentAccess ?? 'protected' };
           if (!this.workspaceFoldersOnly) {
             const problem = this.ownerAccess.problem;
@@ -5817,26 +5623,26 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
           }
           return sendJson(res, 200, answer);
         }
-        if (get) throw new OpenArtifactsError('invalid_argument', `${name} is a write (POST).`, { status: 405 });
+        if (get) throw new OpenHandoffError('invalid_argument', `${name} is a write (POST).`, { status: 405 });
         if (name === R.accessSignOut) {
           if (this.ownerRequests.has(req) || this.workspaceFoldersOnly || this.agentDenied(req, 'owner-access')) {
             req.resume();
-            return sendJson(res, 403, { code: 'not_granted', message: personDecides('Signing a device out of this library is', 'settings', 'do it in Settings → Access & limits on this computer, or run open-artifacts access logout in their own terminal') });
+            return sendJson(res, 403, { code: 'not_granted', message: personDecides('Signing a device out of this library is', 'settings', 'do it in Settings → Access & limits on this computer, or run open-handoff access logout in their own terminal') });
           }
           this.ownerAccess.signOut((await readJsonBody<{ device?: unknown }>(req)).device);
           return sendJson(res, 200, {});
         }
         const body = await readJsonBody<ConfigSetRequest>(req);
-        if (name === R.setAgentAccess && typeof body.value !== 'string') throw new OpenArtifactsError('invalid_argument', 'Choose an agent access level.');
+        if (name === R.setAgentAccess && typeof body.value !== 'string') throw new OpenHandoffError('invalid_argument', 'Choose an agent access level.');
         // The settings view can only change this one value. It has no general config.set bridge.
         const request = name === R.setAgentAccess ? { key: 'agentAccess', value: body.value } : body;
         if (this.agentDenied(req, configAct(request.key))) {
-          return sendJson(res, 403, { code: 'not_granted', message: personDecides('Changing this setting is', 'settings', 'run open-artifacts config set in their own terminal') });
+          return sendJson(res, 403, { code: 'not_granted', message: personDecides('Changing this setting is', 'settings', 'run open-handoff config set in their own terminal') });
         }
         const done = configSet(request as ConfigSetRequest);
         this.settings = loadSettings(this.preset);
         // Set to on in the person's own terminal is being told; by an agent they gave full access, it is not.
-        if (done.key === 'statistics') this.statistics.settingChanged(done.value === true && !req.headers['x-open-artifacts-agent'] ? 'terminal' : null);
+        if (done.key === 'statistics') this.statistics.settingChanged(done.value === true && !req.headers['x-open-handoff-agent'] ? 'terminal' : null);
         if (done.key === 'templateAttribution') this.broadcast({ type: 'types/changed' });
         if (done.key === 'keyStorage') await this.keys.settle();
         this.log(`audit: ${done.value === null ? 'removed' : 'set'} ${done.key}${done.value === null ? '' : ` = ${JSON.stringify(done.value)}`} in ${done.file}${done.scope === 'local' ? ` (for ${done.project})` : ''}, asked by ${this.askedBy(req, name)}`);
@@ -5879,7 +5685,7 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
         const record = this.store.require(get ? url.searchParams.get('id') : (body.id ?? body.url));
         const access = await this.shareOf(record);
         if (get) return sendJson(res, 200, await access.view());
-        if (this.agentDenied(req, 'share-settings')) throw new OpenArtifactsError('not_granted', 'Use the Share panel to change network sharing.');
+        if (this.agentDenied(req, 'share-settings')) throw new OpenHandoffError('not_granted', 'Use the Share panel to change network sharing.');
         // The type server checks each part; this passes on only what has the right shape.
         const change: Omit<ShareRequest, 'id'> = {
           ...(typeof body.lan === 'boolean' ? { lan: body.lan } : {}),
@@ -5901,7 +5707,7 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
           try {
             image = declared ? readFileSync(declared.file) : this.thumbnails.read(record);
           } catch {
-            throw new OpenArtifactsError('not_found', 'No thumbnail yet.');
+            throw new OpenHandoffError('not_found', 'No thumbnail yet.');
           }
           // The address carries the content stamp (v=), so a new picture is a new address.
           res
@@ -5914,14 +5720,14 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
           return;
         }
         const image = await readBody(req, 4 << 20);
-        if (image.length < 4 || image[0] !== 0xff || image[1] !== 0xd8) throw new OpenArtifactsError('invalid_argument', 'The body is not a JPEG.');
+        if (image.length < 4 || image[0] !== 0xff || image[1] !== 0xd8) throw new OpenHandoffError('invalid_argument', 'The body is not a JPEG.');
         const thumbnail = this.thumbnails.save(record, image, { v: url.searchParams.get('v') || undefined, drawn: url.searchParams.get('drawn') === '1' });
         // A share whose live revision went up without a preview gets this one, a moment later (never before answering).
         this.webShare.previewSoon(record.id);
         return sendJson(res, 200, { thumbnail });
       }
       case R.thumbnailPick: {
-        if (get) throw new OpenArtifactsError('invalid_argument', `${R.thumbnailPick} is a write (POST).`, { status: 405 });
+        if (get) throw new OpenHandoffError('invalid_argument', `${R.thumbnailPick} is a write (POST).`, { status: 405 });
         const body = await readJsonBody<ThumbnailPickRequest>(req, 6 << 20);
         const record = this.store.require(body.id);
         const image = jpegOf(body.picture);
@@ -5931,7 +5737,7 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
         return sendJson(res, 200, this.artifactView(record, req));
       }
       case R.thumbnailView: {
-        if (get) throw new OpenArtifactsError('invalid_argument', `${R.thumbnailView} is a write (POST).`, { status: 405 });
+        if (get) throw new OpenHandoffError('invalid_argument', `${R.thumbnailView} is a write (POST).`, { status: 405 });
         const body = await readJsonBody<ThumbnailViewRequest & { url: string }>(req);
         const image = await this.viewPicture(this.store.require(body.id ?? body.url), body, langOf(req));
         res.writeHead(200, { 'Content-Type': 'image/png', 'Cache-Control': 'no-store', 'Content-Length': image.length }).end(image);
@@ -5940,7 +5746,7 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
       case R.restore: {
         const body = await readJsonBody<{ id: string }>(req);
         const record = this.store.restore(artifactIdOf(body.id));
-        if (!record) throw new OpenArtifactsError('not_found', 'Nothing to restore.');
+        if (!record) throw new OpenHandoffError('not_found', 'Nothing to restore.');
         this.folderShares.restored(record);
         return sendJson(res, 200, this.artifactView(record, req));
       }
@@ -5949,7 +5755,7 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
         const record = this.touchOpened(this.store.require(body.id ?? body.url));
         if (this.ownerRequests.has(req)) {
           const boot = await this.shellBoot(record, req);
-          if (boot.problem) throw new OpenArtifactsError('server_failed', boot.problem);
+          if (boot.problem) throw new OpenHandoffError('server_failed', boot.problem);
           return sendJson(res, 200, { view_url: this.viewUrl(record.id, req), page: boot.page, page_url: boot.pageUrl, shownInHarness: false });
         }
         const page = await this.openPage(record, { lang: langOf(req) });
@@ -5966,7 +5772,7 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
         const record = this.store.require(body.id ?? body.url);
         if (this.ownerRequests.has(req)) {
           const boot = await this.shellBoot(record, req);
-          if (boot.problem) throw new OpenArtifactsError('server_failed', boot.problem);
+          if (boot.problem) throw new OpenHandoffError('server_failed', boot.problem);
           return sendJson(res, 200, { view_url: this.viewUrl(record.id, req), page: boot.page, page_url: boot.pageUrl, shownInHarness: false });
         }
         const page = await this.openPage(record, { lang: langOf(req) });
@@ -5975,24 +5781,24 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
       case R.create: {
         // From the home page: a type and a title, no session. The artifact belongs to nobody until an agent adopts it.
         const body = await readJsonBody<CreateArtifactRequest>(req);
-        const typeId = currentArtifactsUrl(String(body.type ?? '')).replace(/^open-artifacts:\/\/type\//, '');
-        if (!typeId) throw new OpenArtifactsError('invalid_argument', 'type: the type id (or open-artifacts://type/<id>) to create from.');
+        const typeId = String(body.type ?? '').replace(/^open-handoff:\/\/type\//, '');
+        if (!typeId) throw new OpenHandoffError('invalid_argument', 'type: the type id (or open-handoff://type/<id>) to create from.');
         const folder = typeof body.folder === 'string' && body.folder.trim() ? body.folder.trim() : undefined;
-        if (folder && !isAbsolute(folder) && !folder.startsWith('~')) throw new OpenArtifactsError('invalid_argument', 'folder: an absolute path (or ~/...).');
+        if (folder && !isAbsolute(folder) && !folder.startsWith('~')) throw new OpenHandoffError('invalid_argument', 'folder: an absolute path (or ~/...).');
         // Checked before anything is made: a folder that is not there makes nothing.
         const folderId = typeof body.folderId === 'string' && body.folderId ? body.folderId : null;
-        if (folderId && !this.folders.get(folderId)) throw new OpenArtifactsError('not_found', `No folder ${JSON.stringify(folderId)} to file it in.`);
+        if (folderId && !this.folders.get(folderId)) throw new OpenHandoffError('not_found', `No folder ${JSON.stringify(folderId)} to file it in.`);
         const caller: SessionRef = { harness: HOME_HARNESS, session: null, workspace: this.settings.homeWorkspace };
         const blank = body.blank === true;
         // Blank is started by the person, with no agent: the start form's values are for an agent's first request.
         if (blank && body.start !== undefined) {
-          throw new OpenArtifactsError('invalid_argument', 'blank and start do not go together: blank starts it with no agent, and start is the first request to one.', {
+          throw new OpenHandoffError('invalid_argument', 'blank and start do not go together: blank starts it with no agent, and start is the first request to one.', {
             fix: 'Send blank: true to start it by hand, or start (with prompt) to hand it to an agent.',
           });
         }
         // Started from the type's form: its values are checked (and the request to the agent written) before anything is made.
         const startType = body.start !== undefined ? this.types.get(typeId, caller.workspace) : null;
-        if (body.start !== undefined && !startType) throw new OpenArtifactsError('type_missing', `No type ${typeId} is installed.`);
+        if (body.start !== undefined && !startType) throw new OpenHandoffError('type_missing', `No type ${typeId} is installed.`);
         const askedBase = typeof body.base === 'string' && body.base ? body.base : undefined;
         const started = startType ? startRequestFor(startType, body.start, { base: askedBase, folderId }) : null;
         const createBase = askedBase ?? (startType ? startPromptBaseOf(startType, body.start) : undefined);
@@ -6000,7 +5806,7 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
           'Artifact',
           {
             action: 'publish',
-            type_url: `open-artifacts://type/${typeId}`,
+            type_url: `open-handoff://type/${typeId}`,
             title: String(body.title ?? '').slice(0, 200),
             ...(folder ? { folder: expandHome(folder) } : {}),
             ...(blank ? { open: 'never' } : {}),
@@ -6008,7 +5814,7 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
           },
           caller,
         );
-        if (made.error) return sendJson(res, statusOf(new OpenArtifactsError(made.error.code, made.error.message)), made.error);
+        if (made.error) return sendJson(res, statusOf(new OpenHandoffError(made.error.code, made.error.message)), made.error);
         let record = this.store.update(artifactIdOf(made.url)!, { owner: null, createdBy: null, ...(folderId ? { folderId } : {}) });
         if (blank) {
           try {
@@ -6044,10 +5850,10 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
       }
       case R.unrestrict: {
         // Lifting the restriction on third-party HTML requires the owner or full CLI access, as with types.trust.
-        if (get) throw new OpenArtifactsError('invalid_argument', `${name} is a POST.`, { status: 405 });
+        if (get) throw new OpenHandoffError('invalid_argument', `${name} is a POST.`, { status: 405 });
         const refusal =
           this.originRefusal(req, name) ??
-          (this.agentDenied(req, 'artifact-unrestrict') ? `Lifting the restriction of an artifact someone else wrote is for the person to decide, once they have read it: they use the button on its page${oursOnly(', or run open-artifacts unrestrict <id> in their own terminal') ?? ''}.` : null);
+          (this.agentDenied(req, 'artifact-unrestrict') ? `Lifting the restriction of an artifact someone else wrote is for the person to decide, once they have read it: they use the button on its page${oursOnly(', or run open-handoff unrestrict <id> in their own terminal') ?? ''}.` : null);
         if (refusal) {
           req.resume();
           return sendJson(res, 403, { code: 'not_granted', message: refusal });
@@ -6056,7 +5862,7 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
         const record = this.store.require(typeof body.id === 'string' ? body.id : typeof body.url === 'string' ? body.url : null);
         // Its owner and its editors go on writing in it: what the person has read is not what runs after the next sync.
         if (isSomeoneElses(record)) {
-          throw new OpenArtifactsError('unsupported', `${artifactUrl(record.id)} is a copy of ${ownerOf(record)}'s artifact, which they and its editors go on changing: it runs restricted for as long as it syncs.`, { status: 400, fix: `Its page on the site has what the site allows: ${record.remote?.url ?? ''}` });
+          throw new OpenHandoffError('unsupported', `${artifactUrl(record.id)} is a copy of ${ownerOf(record)}'s artifact, which they and its editors go on changing: it runs restricted for as long as it syncs.`, { status: 400, fix: `Its page on the site has what the site allows: ${record.remote?.url ?? ''}` });
         }
         if (!record.restricted) return sendJson(res, 200, { ...this.artifactView(record, req), changed: false });
         const next = this.store.update(record.id, { restricted: null });
@@ -6086,13 +5892,13 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
         const marked = readJson<{ id?: unknown } | null>(join(root, '.artifact.json'), null);
         const of = typeof marked?.id === 'string' ? this.store.get(marked.id) : null;
         if (of && !existsSync(of.root)) {
-          throw new OpenArtifactsError('conflict', `${root} is the folder of ${of.id} ("${of.title}"), which the library has at ${of.root}, a folder that is gone.`, {
+          throw new OpenHandoffError('conflict', `${root} is the folder of ${of.id} ("${of.title}"), which the library has at ${of.root}, a folder that is gone.`, {
             fix: `Relocate that artifact instead: ${LIBRARY_ROUTES.relocate} { id: "${of.id}", folder: "${root}" }.`,
           });
         }
         const record = await this.adoptFolder(root);
         if (!record) {
-          throw new OpenArtifactsError('invalid_argument', `${root} holds no artifact of a type this computer knows: no .artifact.json, and no type's marker files.`);
+          throw new OpenHandoffError('invalid_argument', `${root} holds no artifact of a type this computer knows: no .artifact.json, and no type's marker files.`);
         }
         this.log(`audit: added the folder ${root} as ${record.id} (${record.type}), asked by ${this.askedBy(req, name)}`);
         return sendJson(res, 201, this.artifactView(record, req));
@@ -6102,14 +5908,14 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
         const record = this.store.require(body.id ?? body.url);
         const root = this.folderArg(body.folder);
         const marked = readJson<{ id?: unknown } | null>(join(root, '.artifact.json'), null);
-        if (!marked) throw new OpenArtifactsError('invalid_argument', `${root} has no .artifact.json: it is not an artifact's folder.`);
+        if (!marked) throw new OpenHandoffError('invalid_argument', `${root} has no .artifact.json: it is not an artifact's folder.`);
         if (marked.id !== record.id) {
-          throw new OpenArtifactsError('conflict', `${root} is not the folder of ${record.id}: its .artifact.json names ${typeof marked.id === 'string' ? marked.id : 'no id'}.`, {
+          throw new OpenHandoffError('conflict', `${root} is not the folder of ${record.id}: its .artifact.json names ${typeof marked.id === 'string' ? marked.id : 'no id'}.`, {
             fix: `Choose the folder ${record.id} was moved to, or add this one as an artifact of its own (${LIBRARY_ROUTES.add}).`,
           });
         }
         const other = this.store.byRoot(root);
-        if (other && other.id !== record.id) throw new OpenArtifactsError('conflict', `${root} is already the folder of ${other.id}.`);
+        if (other && other.id !== record.id) throw new OpenHandoffError('conflict', `${root} is already the folder of ${other.id}.`);
         if (resolve(record.root) === root) return sendJson(res, 200, this.artifactView(record, req));
         // Its page, watcher and stamps were the old folder's.
         this.closePage(record);
@@ -6125,7 +5931,7 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
         // which artifact is theirs to decide: as types.enable, not from another origin, not from inside a session.
         const refusal =
           this.originRefusal(req, name) ??
-          (req.headers['x-open-artifacts-agent'] ? 'Handing an artifact to a session is for the person to decide: they pick the session in the Ask pane of its page.' : null);
+          (req.headers['x-open-handoff-agent'] ? 'Handing an artifact to a session is for the person to decide: they pick the session in the Ask pane of its page.' : null);
         if (refusal) {
           req.resume();
           return sendJson(res, 403, { code: 'not_granted', message: refusal });
@@ -6135,7 +5941,7 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
         // The session that has it now, if any: it leaves that one only when the person said so (`move`).
         const had = sessionKeyOf(record.owner);
         if (had && body.move !== true) {
-          throw new OpenArtifactsError('conflict', `${record.id} belongs to the session ${had} already.`, {
+          throw new OpenHandoffError('conflict', `${record.id} belongs to the session ${had} already.`, {
             fix: 'Only an artifact no session owns is assigned. The person moves it by picking another session in the Ask pane of its page (move: true); a session takes it with Artifact {action: "adopt", url}.',
           });
         }
@@ -6148,7 +5954,7 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
           // Not attached: one seen lately whose app the daemon can ask to start a turn in it (`recent`).
           const recent = key ? this.recentSessions().find((s) => s.key === key) : undefined;
           if (!recent) {
-            throw new OpenArtifactsError('not_found', `No session ${key || '(none given)'} is online now.`, {
+            throw new OpenHandoffError('not_found', `No session ${key || '(none given)'} is online now.`, {
               fix: `Pick one of the sessions ${R.harnesses} lists with live: true, or one it lists as recent (its key).`,
             });
           }
@@ -6168,10 +5974,10 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
           // after, where the turn's hook (or its first tool call, the adopt it is told to make) finds it.
           const woke = await nudgeSession(owner, view.url, {
             log: (line) => this.log(line),
-            text: `Open Artifacts: the person handed you an artifact from its page. ${handOverPrompt(record, view.typeTitle, this.bootOf(record).empty)}`,
+            text: `Open Handoff: the person handed you an artifact from its page. ${handOverPrompt(record, view.typeTitle, this.bootOf(record).empty)}`,
           });
           if (!woke) {
-            throw new OpenArtifactsError('unavailable', `${app} did not take the message for that session, so the artifact was not handed over.`, {
+            throw new OpenHandoffError('unavailable', `${app} did not take the message for that session, so the artifact was not handed over.`, {
               fix: `Open ${app} and try again, pick another session, or start a new one.`,
               status: 502,
             });
@@ -6204,7 +6010,7 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
         // in <App>"). Theirs to decide, as artifacts.assign: not from another origin, not from inside a session.
         const refusal =
           this.originRefusal(req, name) ??
-          (req.headers['x-open-artifacts-agent'] ? 'Starting a session for an artifact is for the person to decide: they pick the app in the Ask pane of its page.' : null);
+          (req.headers['x-open-handoff-agent'] ? 'Starting a session for an artifact is for the person to decide: they pick the app in the Ask pane of its page.' : null);
         if (refusal) {
           req.resume();
           return sendJson(res, 403, { code: 'not_granted', message: refusal });
@@ -6214,14 +6020,14 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
         // The session that has it now, if any: it leaves that one only when the person said so (`move`).
         const had = sessionKeyOf(record.owner);
         if (had && body.move !== true) {
-          throw new OpenArtifactsError('conflict', `${record.id} belongs to the session ${had} already.`, {
+          throw new OpenHandoffError('conflict', `${record.id} belongs to the session ${had} already.`, {
             fix: 'A session is only started for an artifact no session owns. The person moves it by picking a new session in the Ask pane of its page (move: true); a session takes it with Artifact {action: "adopt", url}.',
           });
         }
         const from = had ? `, moved from ${had}` : '';
         const adapterId = typeof body.adapter === 'string' ? body.adapter : '';
-        const noStarter = (): OpenArtifactsError =>
-          new OpenArtifactsError('not_found', `No connected app ${adapterId || '(none given)'} can start a session now.`, {
+        const noStarter = (): OpenHandoffError =>
+          new OpenHandoffError('not_found', `No connected app ${adapterId || '(none given)'} can start a session now.`, {
             fix: `Pick one of the adapters ${R.harnesses} lists with caps.sessions.start (its id).`,
           });
         // Either a connected adapter that starts sessions (`session.start`), an app the daemon starts itself with
@@ -6244,22 +6050,22 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
           const value = body[field];
           if (value === undefined || value === null) return '';
           if (typeof value !== 'string' || value.trim().length > SESSION_MODEL_TEXT_MAX) {
-            throw new OpenArtifactsError('invalid_argument', `${field}: an id ${R.sessionModels} lists, at most ${SESSION_MODEL_TEXT_MAX} characters.`);
+            throw new OpenHandoffError('invalid_argument', `${field}: an id ${R.sessionModels} lists, at most ${SESSION_MODEL_TEXT_MAX} characters.`);
           }
           return value.trim();
         };
         const model = picked('model');
         const effort = picked('effort');
-        if (effort && !model) throw new OpenArtifactsError('invalid_argument', 'effort goes with model: it is one of the efforts that model offers.', { fix: 'Send model too, or leave effort out.' });
+        if (effort && !model) throw new OpenHandoffError('invalid_argument', 'effort goes with model: it is one of the efforts that model offers.', { fix: 'Send model too, or leave effort out.' });
         // Whether an app the daemon starts itself offers the model is checked when it starts (`startByProfile`): the
         // running app may be asked for its list.
         if (profileStart && effort) {
-          throw new OpenArtifactsError('invalid_argument', `${app} takes a model, not a reasoning effort.`, {
+          throw new OpenHandoffError('invalid_argument', `${app} takes a model, not a reasoning effort.`, {
             fix: `Pick a model ${R.sessionModels}?adapter=${adapterId} lists, without an effort, or leave both out: the session then runs on the app's default.`,
           });
         }
         if (model && starter && starter.caps.sessions?.models !== true) {
-          throw new OpenArtifactsError('invalid_argument', `${app} does not offer a choice of model (its adapter does not declare caps.sessions.models).`, {
+          throw new OpenHandoffError('invalid_argument', `${app} does not offer a choice of model (its adapter does not declare caps.sessions.models).`, {
             fix: `Leave model and effort out: the session then runs on the app's default. A model is one ${R.sessionModels}?adapter=${adapterId} lists.`,
           });
         }
@@ -6290,19 +6096,19 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
           const { code, message } = errorBody(error);
           this.log(`start ${record.id}: session.start on ${startHarness} failed (${code}): ${message}`);
           if (code === 'timeout') {
-            throw new OpenArtifactsError('timeout', `${app} did not answer in ${Math.round(SESSION_START_TIMEOUT_MS / 1000)} seconds, so it is not known whether it started a session.`, {
+            throw new OpenHandoffError('timeout', `${app} did not answer in ${Math.round(SESSION_START_TIMEOUT_MS / 1000)} seconds, so it is not known whether it started a session.`, {
               fix: 'Look in the app: a session that did start takes the artifact over by itself. Otherwise try again.',
               status: 504,
             });
           }
-          if (code === 'disconnected') throw new OpenArtifactsError('disconnected', `${app} disconnected before it started a session.`, { fix: 'Open the app and try again.', status: 502 });
-          throw new OpenArtifactsError('unavailable', `${app} could not start a session: ${message}`, { status: 502 });
+          if (code === 'disconnected') throw new OpenHandoffError('disconnected', `${app} disconnected before it started a session.`, { fix: 'Open the app and try again.', status: 502 });
+          throw new OpenHandoffError('unavailable', `${app} could not start a session: ${message}`, { status: 502 });
         });
         // The adapter went away between the check and the call.
         if (!started) throw noStarter();
         const { harness, result } = started;
         if (!result.started) {
-          throw new OpenArtifactsError('unavailable', `${app} did not start a session.`, { fix: 'Try again, or start a session in the app yourself and hand the artifact to it.', status: 502 });
+          throw new OpenHandoffError('unavailable', `${app} did not start a session.`, { fix: 'Try again, or start a session in the app yourself and hand the artifact to it.', status: 502 });
         }
         markAskAttachmentsSent(attachments);
         // The start request went in the session's first words: it no longer waits (the ledger hears who has it, or, with
@@ -6350,10 +6156,10 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
       }
       case R.openSession: {
         // Opens the artifact's owner session (or activates its app) on this computer: the person's call only.
-        if (get) throw new OpenArtifactsError('invalid_argument', `${R.openSession} is a POST.`);
+        if (get) throw new OpenHandoffError('invalid_argument', `${R.openSession} is a POST.`);
         const refusal =
           this.originRefusal(req, name) ??
-          (req.headers['x-open-artifacts-agent'] ? 'Opening an app is for the person to decide.' : null);
+          (req.headers['x-open-handoff-agent'] ? 'Opening an app is for the person to decide.' : null);
         if (refusal) {
           req.resume();
           return sendJson(res, 403, { code: 'not_granted', message: refusal });
@@ -6365,12 +6171,12 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
         const body = await readJsonBody<OpenSessionRequest & { url?: string }>(req);
         const record = this.store.require(body.id ?? body.url);
         if (!record.owner) {
-          throw new OpenArtifactsError('conflict', `${record.id} has no owner session to open.`);
+          throw new OpenHandoffError('conflict', `${record.id} has no owner session to open.`);
         }
         const app = this.harnesses.titleOf(record.owner.harness) ?? record.owner.harness;
         const out = await this.sessionOpener.open(record.owner);
         if (!out.opened) {
-          throw new OpenArtifactsError('unavailable', `Could not open ${app}: ${out.reason}.`, { status: 502 });
+          throw new OpenHandoffError('unavailable', `Could not open ${app}: ${out.reason}.`, { status: 502 });
         }
         this.log(`audit: opened ${out.mode} for ${record.id} (${sessionKeyOf(record.owner) ?? record.owner.harness}), asked by ${this.askedBy(req, name)}`);
         const answer: OpenSessionResult = { opened: true, mode: out.mode };
@@ -6398,14 +6204,14 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
           return sendJson(res, 200, answer);
         }
         // The person's own choice: an agent's session reads it (Artifact list marks it) but does not make it.
-        if (req.headers['x-open-artifacts-agent']) {
-          throw new OpenArtifactsError('not_granted', 'Choosing a default design system is for the person: they use the menu of the design system in the library.', { status: 403 });
+        if (req.headers['x-open-handoff-agent']) {
+          throw new OpenHandoffError('not_granted', 'Choosing a default design system is for the person: they use the menu of the design system in the library.', { status: 403 });
         }
         const body = await readJsonBody<DesignSystemDefaultRequest>(req);
-        if (body.level !== 'you') throw new OpenArtifactsError('invalid_argument', "level is 'you': this computer's library has no site default.");
-        if (typeof body.on !== 'boolean') throw new OpenArtifactsError('invalid_argument', 'on is true or false.');
+        if (body.level !== 'you') throw new OpenHandoffError('invalid_argument', "level is 'you': this computer's library has no site default.");
+        if (typeof body.on !== 'boolean') throw new OpenHandoffError('invalid_argument', 'on is true or false.');
         const record = this.store.require(body.id);
-        if (record.type !== DESIGN_SYSTEM_TYPE) throw new OpenArtifactsError(DESIGN_SYSTEM_ERRORS.invalid, 'Only a design system can be a default design system.', { status: 400 });
+        if (record.type !== DESIGN_SYSTEM_TYPE) throw new OpenHandoffError(DESIGN_SYSTEM_ERRORS.invalid, 'Only a design system can be a default design system.', { status: 400 });
         const was = this.designDefaults.chosen();
         if (body.on && was !== record.id) this.designDefaults.choose(record.id);
         else if (!body.on && was === record.id) this.designDefaults.choose(null);
@@ -6418,7 +6224,7 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
         return sendJson(res, 200, answer);
       }
       case R.foldersCreate: {
-        if (get) throw new OpenArtifactsError('invalid_argument', `${R.foldersCreate} is a write (POST).`, { status: 405 });
+        if (get) throw new OpenHandoffError('invalid_argument', `${R.foldersCreate} is a write (POST).`, { status: 405 });
         const body = await readJsonBody<CreateFolderRequest>(req);
         const parentId = typeof body.parentId === 'string' && body.parentId ? body.parentId : null;
         const caller = this.folderCaller(req);
@@ -6437,13 +6243,13 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
         return sendJson(res, 201, answer);
       }
       case R.foldersUpdate: {
-        if (get) throw new OpenArtifactsError('invalid_argument', `${R.foldersUpdate} is a write (POST).`, { status: 405 });
+        if (get) throw new OpenHandoffError('invalid_argument', `${R.foldersUpdate} is a write (POST).`, { status: 405 });
         const body = await readJsonBody<UpdateFolderRequest>(req);
         const caller = this.folderCaller(req);
         if (body.follow !== undefined) this.folderShares.checkFollow(body.follow, { agent: this.agentDenied(req, 'folder-follow') });
         // A folder's design system is the person's choice, as their own default is: an agent's session reads it only.
-        if (body.designSystem !== undefined && req.headers['x-open-artifacts-agent']) {
-          throw new OpenArtifactsError('not_granted', "Choosing a folder's design system is for the person: they use the folder's menu in the library.", { status: 403 });
+        if (body.designSystem !== undefined && req.headers['x-open-handoff-agent']) {
+          throw new OpenHandoffError('not_granted', "Choosing a folder's design system is for the person: they use the folder's menu in the library.", { status: 403 });
         }
         const record = this.folders.update(
           String(body.id ?? ''),
@@ -6455,7 +6261,7 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
         return sendJson(res, 200, answer);
       }
       case R.foldersDelete: {
-        if (get) throw new OpenArtifactsError('invalid_argument', `${R.foldersDelete} is a write (POST).`, { status: 405 });
+        if (get) throw new OpenHandoffError('invalid_argument', `${R.foldersDelete} is a write (POST).`, { status: 405 });
         const body = await readJsonBody<DeleteFolderRequest>(req);
         const parentId = this.folders.get(String(body.id ?? ''))?.parentId ?? null;
         const done = this.folders.remove(String(body.id ?? ''), { etag: body.etag, contents: body.contents });
@@ -6463,12 +6269,12 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
         return sendJson(res, 200, done);
       }
       case R.foldersMove: {
-        if (get) throw new OpenArtifactsError('invalid_argument', `${R.foldersMove} is a write (POST).`, { status: 405 });
+        if (get) throw new OpenHandoffError('invalid_argument', `${R.foldersMove} is a write (POST).`, { status: 405 });
         const body = await readJsonBody<MoveToFolderRequest>(req);
-        if (body.kind !== 'artifact' && body.kind !== 'folder') throw new OpenArtifactsError('invalid_argument', "kind: 'artifact' or 'folder'.");
+        if (body.kind !== 'artifact' && body.kind !== 'folder') throw new OpenHandoffError('invalid_argument', "kind: 'artifact' or 'folder'.");
         const to = typeof body.to === 'string' && body.to ? body.to : null;
         const from = body.from === undefined ? undefined : typeof body.from === 'string' && body.from ? body.from : null;
-        if (body.publish !== undefined && typeof body.publish !== 'boolean') throw new OpenArtifactsError('invalid_argument', 'publish: true or false.');
+        if (body.publish !== undefined && typeof body.publish !== 'boolean') throw new OpenHandoffError('invalid_argument', 'publish: true or false.');
         const caller = this.folderCaller(req);
         const what = body.kind === 'artifact' ? { kind: 'artifact' as const, id: this.store.require(body.id).id } : { kind: 'folder' as const, id: String(body.id ?? '') };
         const place = (): string | null =>
@@ -6514,7 +6320,7 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
       case R.foldersSuggestions:
         return sendJson(res, 200, this.folderShares.suggestions(url.searchParams.get('id')));
       case R.foldersSuggestionsDismiss: {
-        if (get) throw new OpenArtifactsError('invalid_argument', `${R.foldersSuggestionsDismiss} is a write (POST).`, { status: 405 });
+        if (get) throw new OpenHandoffError('invalid_argument', `${R.foldersSuggestionsDismiss} is a write (POST).`, { status: 405 });
         return sendJson(res, 200, this.folderShares.dismiss(await readJsonBody<Record<string, unknown>>(req)));
       }
       case R.foldersShareFacts:
@@ -6542,10 +6348,10 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
       case R.attach: {
         // An image the person adds to a message in the Ask pane: theirs to send, from this daemon's Shell (or the
         // CLI's token), not from another origin and not from inside a session. Kept in the artifact's agent channel.
-        if (get) throw new OpenArtifactsError('invalid_argument', `${name} is a POST.`, { status: 405 });
+        if (get) throw new OpenHandoffError('invalid_argument', `${name} is a POST.`, { status: 405 });
         const refusal =
           this.originRefusal(req, name) ??
-          (req.headers['x-open-artifacts-agent'] ? 'Images for the Ask pane are the person\'s to add: they add them in the Ask pane of the artifact\'s page.' : null);
+          (req.headers['x-open-handoff-agent'] ? 'Images for the Ask pane are the person\'s to add: they add them in the Ask pane of the artifact\'s page.' : null);
         if (refusal) {
           req.resume();
           return sendJson(res, 403, { code: 'not_granted', message: refusal });
@@ -6554,10 +6360,10 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
         const declared = Number(req.headers['content-length']);
         if (Number.isFinite(declared) && declared > ASK_ATTACHMENT_BYTES) {
           req.resume();
-          throw new OpenArtifactsError('too_large', `An image is at most ${ASK_ATTACHMENT_BYTES / 1_000_000} MB.`, { status: 413 });
+          throw new OpenHandoffError('too_large', `An image is at most ${ASK_ATTACHMENT_BYTES / 1_000_000} MB.`, { status: 413 });
         }
         const bytes = await readBody(req, ASK_ATTACHMENT_BYTES).catch((error: unknown) => {
-          throw error instanceof OpenArtifactsError && error.code === 'too_large' ? new OpenArtifactsError('too_large', `An image is at most ${ASK_ATTACHMENT_BYTES / 1_000_000} MB.`, { status: 413 }) : error;
+          throw error instanceof OpenHandoffError && error.code === 'too_large' ? new OpenHandoffError('too_large', `An image is at most ${ASK_ATTACHMENT_BYTES / 1_000_000} MB.`, { status: 413 }) : error;
         });
         const kept = saveAskAttachment(record.root, url.searchParams.get('name'), bytes);
         this.log(`audit: kept the image ${kept.attachment} (${kept.type}, ${kept.size} bytes) for a message about ${record.id}, asked by ${this.askedBy(req, name)}`);
@@ -6566,10 +6372,10 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
       case R.source: {
         // A file the person added on the type's start form: theirs, from this daemon's pages (or the CLI's token), not
         // from another origin and not from inside a session (an agent writes its files itself). Into `sources/`.
-        if (get) throw new OpenArtifactsError('invalid_argument', `${name} is a POST.`, { status: 405 });
+        if (get) throw new OpenHandoffError('invalid_argument', `${name} is a POST.`, { status: 405 });
         const refusal =
           this.originRefusal(req, name) ??
-          (req.headers['x-open-artifacts-agent'] ? "The start form's files are the person's to add: they add them on the form." : null);
+          (req.headers['x-open-handoff-agent'] ? "The start form's files are the person's to add: they add them on the form." : null);
         if (refusal) {
           req.resume();
           return sendJson(res, 403, { code: 'not_granted', message: refusal });
@@ -6580,10 +6386,10 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
         const declared = Number(req.headers['content-length']);
         if (Number.isFinite(declared) && declared > START_FILE_LIMITS.bytes) {
           req.resume();
-          throw new OpenArtifactsError('too_large', most, { status: 413, fix });
+          throw new OpenHandoffError('too_large', most, { status: 413, fix });
         }
         const bytes = await readBody(req, START_FILE_LIMITS.bytes).catch((error: unknown) => {
-          throw error instanceof OpenArtifactsError && error.code === 'too_large' ? new OpenArtifactsError('too_large', most, { status: 413, fix }) : error;
+          throw error instanceof OpenHandoffError && error.code === 'too_large' ? new OpenHandoffError('too_large', most, { status: 413, fix }) : error;
         });
         const kept = saveStartFile(this.store.authorizedRoot(record), url.searchParams.get('name'), bytes);
         this.log(`audit: kept ${kept.path} (${kept.size} bytes) in ${record.id} from its start form, asked by ${this.askedBy(req, name)}`);
@@ -6613,7 +6419,7 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
         const body = await readJsonBody<Record<string, unknown> & { caller?: Partial<SessionRef> }>(req);
         const { caller, ...args } = body;
         const result = await this.tools.call('Artifact', { ...args, action: 'adopt' }, caller ?? {});
-        return sendJson(res, result.error ? statusOf(new OpenArtifactsError(result.error.code, result.error.message)) : 200, result);
+        return sendJson(res, result.error ? statusOf(new OpenHandoffError(result.error.code, result.error.message)) : 200, result);
       }
       case R.tools: {
         // For an adapter without a WebSocket: the tools' schemas and the always-on note.
@@ -6628,7 +6434,7 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
         return sendJson(res, 200, await this.tools.call(String(body.name ?? ''), body.arguments ?? {}, body.caller ?? {}, { messages }));
       }
       case 'hook': {
-        // A harness hook (`open-artifacts hook <event>`): remember the session and its processes, hand it what waited
+        // A harness hook (`open-handoff hook <event>`): remember the session and its processes, hand it what waited
         // (unless `take: false`: a later hook of the same turn hands it over).
         const body = await readJsonBody<{
           harness: string;
@@ -6674,7 +6480,7 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
         return sendJson(res, 200, { messages });
       }
       case 'session.idle': {
-        // A background hook of an idle session waits for messages (`open-artifacts watch --rewake`, idle-wait.ts): answers
+        // A background hook of an idle session waits for messages (`open-handoff watch --rewake`, idle-wait.ts): answers
         // once some wait in its inbox, without taking them, with the artifacts they come from. `end: 'none'` for a
         // session that owns no artifact and used none lately: nothing can come for it. One that did use one waits, for
         // the person can pick it for their comments (`recent`). `again`: the same hook goes on after its time was up.
@@ -6758,8 +6564,8 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
           adopted = record !== null;
         }
         if (!record) {
-          throw new OpenArtifactsError('not_found', `No artifact in ${body.folder}.`, {
-            fix: `Give the artifact id, or the folder an artifact lives in. To make the folder an artifact first, adopt it with its type: open-artifacts artifact '{"action":"adopt","folder":"${folder ?? body.folder}","type_url":"open-artifacts://type/<type>"}' (open-artifacts types lists them).`,
+          throw new OpenHandoffError('not_found', `No artifact in ${body.folder}.`, {
+            fix: `Give the artifact id, or the folder an artifact lives in. To make the folder an artifact first, adopt it with its type: open-handoff artifact '{"action":"adopt","folder":"${folder ?? body.folder}","type_url":"open-handoff://type/<type>"}' (open-handoff types lists them).`,
           });
         }
         let remote = typeof body.remote === 'string' ? body.remote : '';
@@ -6770,19 +6576,19 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
           const names = Object.keys(this.link.remotes.list());
           const chosen = this.link.defaultRemote();
           if (!chosen) {
-            throw new OpenArtifactsError('invalid_argument', names.length ? `Which remote? ${names.join(', ')}.` : 'No remote yet.', {
-              fix: names.length ? 'Pass --remote <name>, or choose the default: open-artifacts remote default <name>.' : 'Add one: open-artifacts remote add <name> <https://host>.',
+            throw new OpenHandoffError('invalid_argument', names.length ? `Which remote? ${names.join(', ')}.` : 'No remote yet.', {
+              fix: names.length ? 'Pass --remote <name>, or choose the default: open-handoff remote default <name>.' : 'Add one: open-handoff remote add <name> <https://host>.',
             });
           }
           remote = chosen;
         }
         if (this.agentDenied(req, 'publish', remote) || (body.data === true && this.agentDenied(req, 'data'))) {
-          throw new OpenArtifactsError('not_granted', 'This agent session may not publish the requested content to that site.');
+          throw new OpenHandoffError('not_granted', 'This agent session may not publish the requested content to that site.');
         }
         const already = record.remote?.name === remote;
         // `withType` (the CLI's --with-type): the artifact's own type goes to the site's catalog first.
         if (body.withType === true && this.agentDenied(req, 'type-publish')) {
-          throw new OpenArtifactsError('not_granted', personDecides('Publishing a type to a site is', 'sharing', 'run open-artifacts publish <id> --with-type in their own terminal'), { status: 403 });
+          throw new OpenHandoffError('not_granted', personDecides('Publishing a type to a site is', 'sharing', 'run open-handoff publish <id> --with-type in their own terminal'), { status: 403 });
         }
         const next = await this.link.publish(record, remote, { withType: body.withType === true });
         const confirmsData = next.type === DATA_TYPE && body.data === true && next.dataPublish !== true;
@@ -6807,7 +6613,7 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
         // it; `refresh` runs its queries now. A person's act (the Share panel), never the agent's.
         const body = await readJsonBody<{ id: string; url: string; publish: boolean; refresh: boolean }>(req);
         const record = this.store.require(body.id ?? body.url);
-        if (record.type !== DATA_TYPE) throw new OpenArtifactsError('invalid_argument', `${artifactUrl(record.id)} is not a Data dashboard.`);
+        if (record.type !== DATA_TYPE) throw new OpenHandoffError('invalid_argument', `${artifactUrl(record.id)} is not a Data dashboard.`);
         if (isSomeoneElses(record) && (body.publish === true || body.refresh === true)) throw ownersOnly(record, 'publish its data');
         if (typeof body.publish === 'boolean') {
           if (body.publish !== (record.dataPublish === true)) {
@@ -6817,7 +6623,7 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
         }
         if (body.refresh === true) {
           const fresh = this.store.require(record.id);
-          if (!this.data.eligible(fresh)) throw new OpenArtifactsError('invalid_argument', fresh.remote ? 'Its data is not published: confirm publishing its data first.' : 'It is not published.');
+          if (!this.data.eligible(fresh)) throw new OpenHandoffError('invalid_argument', fresh.remote ? 'Its data is not published: confirm publishing its data first.' : 'It is not published.');
           await this.data.refresh(record.id, { reason: 'asked here' });
         }
         return sendJson(res, 200, this.data.status(record.id));
@@ -6827,7 +6633,7 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
         const record = this.store.require(body.id ?? body.url);
         const from = record.remote?.name;
         if (isSomeoneElses(record)) throw ownersOnly(record, 'take it off the site');
-        if (this.agentDenied(req, 'unpublish', from)) throw new OpenArtifactsError('not_granted', 'This agent session may not unpublish from that site.');
+        if (this.agentDenied(req, 'unpublish', from)) throw new OpenHandoffError('not_granted', 'This agent session may not unpublish from that site.');
         // Nothing changed here since the last sync, nor anything new there, is lost with the site's copy.
         await this.shares.syncBeforeLeaving(record);
         const next = await this.link.unpublish(record);
@@ -6851,28 +6657,28 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
         return sendJson(res, 200, result);
       }
       case REPLICA_ROUTES.mode: {
-        if (get) throw new OpenArtifactsError('invalid_argument', `${REPLICA_ROUTES.mode} is a POST.`, { status: 405 });
+        if (get) throw new OpenHandoffError('invalid_argument', `${REPLICA_ROUTES.mode} is a POST.`, { status: 405 });
         const body = await readJsonBody<{ id: string; url: string; mode: unknown }>(req);
         const record = this.store.require(body.id ?? body.url);
         const before = this.replicaStatusOf(record);
-        if (body.mode !== 'local' && body.mode !== 'live') throw new OpenArtifactsError('invalid_argument', 'mode: local or live.');
+        if (body.mode !== 'local' && body.mode !== 'live') throw new OpenHandoffError('invalid_argument', 'mode: local or live.');
         const status = await this.setReplicaMode(record.id, body.mode).catch((error: unknown) => {
           // Why this artifact cannot be a local copy is about the request, not the library's state (REPLICA_ROUTES).
-          if (error instanceof OpenArtifactsError && error.code === 'unsupported') throw new OpenArtifactsError(error.code, error.message, { ...(error.fix ? { fix: error.fix } : {}), status: 400 });
+          if (error instanceof OpenHandoffError && error.code === 'unsupported') throw new OpenHandoffError(error.code, error.message, { ...(error.fix ? { fix: error.fix } : {}), status: 400 });
           throw error;
         });
         if (status.mode !== before.mode) this.log(`audit: ${record.id} is edited on ${status.mode === 'local' ? 'this computer' : status.site} now, asked by ${this.askedBy(req, name)}`);
         return sendJson(res, 200, status);
       }
       case REPLICA_ROUTES.version: {
-        if (!get) throw new OpenArtifactsError('invalid_argument', `${REPLICA_ROUTES.version} is a read (GET).`, { status: 405 });
+        if (!get) throw new OpenHandoffError('invalid_argument', `${REPLICA_ROUTES.version} is a read (GET).`, { status: 405 });
         const record = this.store.require(url.searchParams.get('id'));
         return sendJson(res, 200, this.conflictVersion(record, url.searchParams.get('path') ?? '', url.searchParams.get('side') ?? ''));
       }
       case REPLICA_ROUTES.pull: {
-        if (get) throw new OpenArtifactsError('invalid_argument', `${REPLICA_ROUTES.pull} is a POST.`, { status: 405 });
+        if (get) throw new OpenHandoffError('invalid_argument', `${REPLICA_ROUTES.pull} is a POST.`, { status: 405 });
         const { link } = await readJsonBody<{ link: unknown }>(req);
-        if (typeof link !== 'string' || !link.trim()) throw new OpenArtifactsError('invalid_argument', "link: the address of an artifact on a connected site.");
+        if (typeof link !== 'string' || !link.trim()) throw new OpenHandoffError('invalid_argument', "link: the address of an artifact on a connected site.");
         const asked = this.askedBy(req, name);
         const copy = await this.replicas.pull(link.trim(), { asked });
         // One that does not sync was logged as the import it is.
@@ -6881,7 +6687,7 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
         return sendJson(res, 200, answer);
       }
       case REPLICA_ROUTES.ended: {
-        if (get) throw new OpenArtifactsError('invalid_argument', `${REPLICA_ROUTES.ended} is a POST.`, { status: 405 });
+        if (get) throw new OpenHandoffError('invalid_argument', `${REPLICA_ROUTES.ended} is a POST.`, { status: 405 });
         const body = await readJsonBody<{ id: string; url: string }>(req);
         const record = this.store.require(body.id ?? body.url);
         if (record.endedCopy) {
@@ -6891,49 +6697,49 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
         return sendJson(res, 200, {});
       }
       case R.runtimeStatus: {
-        if (!get) throw new OpenArtifactsError('invalid_argument', `${R.runtimeStatus} is a read (GET).`);
+        if (!get) throw new OpenHandoffError('invalid_argument', `${R.runtimeStatus} is a read (GET).`);
         const refusal = this.originRefusal(req, name);
-        if (refusal) throw new OpenArtifactsError('not_granted', refusal);
+        if (refusal) throw new OpenHandoffError('not_granted', refusal);
         return sendJson(res, 200, this.runtime.status());
       }
       case R.runtimeChangelog: {
-        if (!get) throw new OpenArtifactsError('invalid_argument', `${R.runtimeChangelog} is a read (GET).`);
+        if (!get) throw new OpenHandoffError('invalid_argument', `${R.runtimeChangelog} is a read (GET).`);
         const refusal = this.originRefusal(req, name);
-        if (refusal) throw new OpenArtifactsError('not_granted', refusal);
+        if (refusal) throw new OpenHandoffError('not_granted', refusal);
         return sendJson(res, 200, await this.changelog(url.searchParams.get('upcoming') === '1'));
       }
       case R.runtimeCheck: {
-        if (get) throw new OpenArtifactsError('invalid_argument', `${R.runtimeCheck} is a write (POST).`);
+        if (get) throw new OpenHandoffError('invalid_argument', `${R.runtimeCheck} is a write (POST).`);
         const refusal = this.originRefusal(req, name);
-        if (refusal) throw new OpenArtifactsError('not_granted', refusal);
+        if (refusal) throw new OpenHandoffError('not_granted', refusal);
         return sendJson(res, 200, await this.runtime.check());
       }
       case R.runtimeUpdate: {
-        if (get) throw new OpenArtifactsError('invalid_argument', `${R.runtimeUpdate} is a write (POST).`);
+        if (get) throw new OpenHandoffError('invalid_argument', `${R.runtimeUpdate} is a write (POST).`);
         const refusal = this.originRefusal(req, name);
-        if (refusal) throw new OpenArtifactsError('not_granted', refusal);
+        if (refusal) throw new OpenHandoffError('not_granted', refusal);
         if (this.agentDenied(req, 'runtime-update')) {
-          throw new OpenArtifactsError('not_granted', personDecides('Updating the Open Artifacts runtime is', 'settings', 'use the home page or run `open-artifacts runtime update` in their own terminal'));
+          throw new OpenHandoffError('not_granted', personDecides('Updating the Open Handoff runtime is', 'settings', 'use the home page or run `open-handoff runtime update` in their own terminal'));
         }
         const body = await readJsonBody<{ version?: string }>(req);
         return sendJson(res, 200, await this.runtime.call('runtime.update', body));
       }
       case R.runtimePolicy: {
-        if (get) throw new OpenArtifactsError('invalid_argument', `${R.runtimePolicy} is a write (POST).`);
+        if (get) throw new OpenHandoffError('invalid_argument', `${R.runtimePolicy} is a write (POST).`);
         const refusal = this.originRefusal(req, name);
-        if (refusal) throw new OpenArtifactsError('not_granted', refusal);
+        if (refusal) throw new OpenHandoffError('not_granted', refusal);
         if (this.agentDenied(req, 'runtime-policy')) {
-          throw new OpenArtifactsError('not_granted', personDecides('Changing the Open Artifacts runtime update policy is', 'settings', 'use the home page or run `open-artifacts runtime policy` in their own terminal'));
+          throw new OpenHandoffError('not_granted', personDecides('Changing the Open Handoff runtime update policy is', 'settings', 'use the home page or run `open-handoff runtime policy` in their own terminal'));
         }
         const body = await readJsonBody<{ policy?: unknown }>(req);
         return sendJson(res, 200, this.runtime.setPolicy(body.policy as never));
       }
       case R.runtimeRestart: {
-        if (get) throw new OpenArtifactsError('invalid_argument', `${R.runtimeRestart} is a write (POST).`);
+        if (get) throw new OpenHandoffError('invalid_argument', `${R.runtimeRestart} is a write (POST).`);
         const refusal = this.originRefusal(req, name);
-        if (refusal) throw new OpenArtifactsError('not_granted', refusal);
+        if (refusal) throw new OpenHandoffError('not_granted', refusal);
         if (this.agentDenied(req, 'daemon-restart')) {
-          throw new OpenArtifactsError('not_granted', personDecides('Restarting the Open Artifacts daemon is', 'settings', 'use the home page or run `open-artifacts daemon restart` in their own terminal'));
+          throw new OpenHandoffError('not_granted', personDecides('Restarting the Open Handoff daemon is', 'settings', 'use the home page or run `open-handoff daemon restart` in their own terminal'));
         }
         const plan = this.runtime.prepareSwitchNow();
         if (!plan.restarting) return sendJson(res, 200, { restarting: false, to: null });
@@ -6948,7 +6754,7 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
         return sendJson(res, 200, { restarting: true, to: plan.to });
       }
       case 'session.attach':
-        return sendJson(res, 200, this.harnesses.pollAttach(await this.pollBody(req), { legacyNames: this.legacyRequests.has(req) }));
+        return sendJson(res, 200, this.harnesses.pollAttach(await this.pollBody(req)));
       case 'session.wait': {
         const body = await this.pollBody(req);
         const abort = new AbortController();
@@ -6994,14 +6800,14 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
       case SHARES_ROUTES.list:
         return this.sharesCall(req, res, name, url, get);
       default:
-        throw new OpenArtifactsError('not_found', `No /api/open-artifacts.${name}.`);
+        throw new OpenHandoffError('not_found', `No /api/open-handoff.${name}.`);
     }
   }
 
-  /** A polling call's body, with the harness from `X-Open-Artifacts-Harness` when the body names none. */
+  /** A polling call's body, with the harness from `X-Open-Handoff-Harness` when the body names none. */
   private async pollBody(req: IncomingMessage): Promise<PollParams> {
     const body = (await readJsonBody<PollParams>(req)) as PollParams;
-    const header = req.headers['x-open-artifacts-harness'];
+    const header = req.headers['x-open-handoff-harness'];
     if (!body.harness && typeof header === 'string') body.harness = header;
     return body;
   }
@@ -7032,7 +6838,7 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
     // The bridge carries the token; a browser page cannot (it has no Authorization to give and its Origin is refused).
     if (!authorized) {
       req.resume();
-      return sendJson(res, 401, { jsonrpc: '2.0', id: null, error: { code: -32001, message: 'Unauthorized: run `open-artifacts mcp`, which carries the daemon token.' } });
+      return sendJson(res, 401, { jsonrpc: '2.0', id: null, error: { code: -32001, message: 'Unauthorized: run `open-handoff mcp`, which carries the daemon token.' } });
     }
     let body: McpMessage | McpMessage[];
     try {
@@ -7064,7 +6870,7 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
     }
     const out = await one(body);
     // A client that samples gets its own session, for its stream; the others share one.
-    if (out) return sendJson(res, 200, out, { 'Mcp-Session-Id': sampling ?? (this.mcpSampling.knows(mcpSession) ? mcpSession! : 'open-artifacts') });
+    if (out) return sendJson(res, 200, out, { 'Mcp-Session-Id': sampling ?? (this.mcpSampling.knows(mcpSession) ? mcpSession! : 'open-handoff') });
     res.writeHead(202).end();
   }
 
@@ -7149,7 +6955,7 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
       socket.end('HTTP/1.1 403 Forbidden\r\n\r\n');
       return;
     }
-    adoptLegacyRequest(req);
+    
     const url = new URL(req.url ?? '/', 'http://local');
     if (url.pathname === HARNESS_PATH) {
       // Adapters are processes on this computer: a browser's Origin is not welcome here, nor is the network.
@@ -7157,14 +6963,11 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
         socket.end('HTTP/1.1 403 Forbidden\r\n\r\n');
         return;
       }
-      // An adapter from before the rename asks for `open-artifact-harness` only; it is answered in that name.
-      const asked = String(req.headers['sec-websocket-protocol'] ?? '').split(',').map((name) => name.trim());
-      const legacyNames = !asked.includes(HARNESS_SUBPROTOCOL) && asked.includes(LEGACY_HARNESS_SUBPROTOCOL);
-      const ws = acceptWebSocket(req, socket, head, [HARNESS_SUBPROTOCOL, LEGACY_HARNESS_SUBPROTOCOL]);
-      if (ws) this.harnesses.accept(ws, { legacyNames });
+      const ws = acceptWebSocket(req, socket, head, [HARNESS_SUBPROTOCOL]);
+      if (ws) this.harnesses.accept(ws);
       return;
     }
-    if (url.pathname === `/api/open-artifacts.${LIBRARY_ROUTES.view}`) return this.viewSocket(req, socket, head, url);
+    if (url.pathname === `/api/open-handoff.${LIBRARY_ROUTES.view}`) return this.viewSocket(req, socket, head, url);
     socket.end('HTTP/1.1 404 Not Found\r\n\r\n');
   }
 
@@ -7217,7 +7020,7 @@ ${rows ? `<ul>\n${rows}\n</ul>` : '<p>No artifacts yet. Ask an agent to make one
   }
 }
 
-/** Starts a daemon in this process (`open-artifacts daemon run`, tests). */
+/** Starts a daemon in this process (`open-handoff daemon run`, tests). */
 export async function startDaemon(options: DaemonOptions = {}): Promise<Daemon> {
   const daemon = new Daemon(options);
   await daemon.start();

@@ -1,9 +1,9 @@
 /** Adding pictures and videos: from a paste, a drop or the file picker, uploaded to the host and put in as `media` atoms. */
-import { blobRef } from '@openartifactsai/docs-core';
-import { type AssetRecord, isArtifactError } from '@openartifactsai/runtime';
-import { announce } from '@openartifactsai/editor-kit';
-import { toast } from '@openartifactsai/ui';
-import { uiFormat, uiText } from '@openartifactsai/ui/language';
+import { blobRef } from '@openhandoff/docs-core';
+import { type AssetRecord, isArtifactError } from '@openhandoff/runtime';
+import { announce } from '@openhandoff/editor-kit';
+import { toast } from '@openhandoff/ui';
+import { uiFormat, uiText } from '@openhandoff/ui/language';
 import type { Attrs, Node as PMNode } from 'prosemirror-model';
 import { NodeSelection, type Transaction } from 'prosemirror-state';
 import type { EditorView } from 'prosemirror-view';

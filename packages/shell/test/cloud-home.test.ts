@@ -6,7 +6,7 @@
 
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { ArtifactView } from '@openartifactsai/protocol';
+import type { ArtifactView } from '@openhandoff/protocol';
 import { createLibraryApi } from '../src/lib/api.ts';
 import { accessLogoutOf, homeBootOf, signOutTarget, signsInThroughAccess } from '../src/lib/cloud.ts';
 import { translate, type MessageKey } from '../src/lib/i18n.ts';
@@ -233,8 +233,8 @@ describe('the Trash view', () => {
     assert.equal((await api.trashed()).length, 1);
     await assert.rejects(api.purge('art_1'), (error: { status?: number; code?: string }) => error.status === 501 && error.code === 'unsupported');
     assert.deepEqual(calls, [
-      { url: '/api/open-artifacts.artifacts?trashed=1', method: 'GET', body: null },
-      { url: '/api/open-artifacts.artifacts.purge', method: 'POST', body: { id: 'art_1' } },
+      { url: '/api/open-handoff.artifacts?trashed=1', method: 'GET', body: null },
+      { url: '/api/open-handoff.artifacts.purge', method: 'POST', body: { id: 'art_1' } },
     ]);
   });
 });
@@ -277,7 +277,7 @@ describe('the words', () => {
   });
 
   it("says the not-an-artifact refusal the way the Export page names the zip", () => {
-    assert.equal(translate('en', 'uploadNotArtifact'), 'That zip is not an Open Artifacts folder. Use “Whole folder (.zip)” from an artifact’s Export page.');
+    assert.equal(translate('en', 'uploadNotArtifact'), 'That zip is not an Open Handoff folder. Use “Whole folder (.zip)” from an artifact’s Export page.');
     assert.ok(translate('en', 'uploadNotArtifact').includes(translate('en', 'archiveLabel')));
     assert.ok(translate('zh-CN', 'uploadNotArtifact').includes(translate('zh-CN', 'archiveLabel')));
   });

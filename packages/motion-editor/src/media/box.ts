@@ -1,4 +1,4 @@
-import { LOGO_INSET_PERCENT, MIN_LAID_BOX_SIDE, type LaidBox } from '@openartifactsai/motion-core';
+import { LOGO_INSET_PERCENT, MIN_LAID_BOX_SIDE, type LaidBox } from '@openhandoff/motion-core';
 
 const thousandths = (seconds: number): number => Math.round(seconds * 1000) / 1000;
 

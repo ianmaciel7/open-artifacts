@@ -7,7 +7,7 @@
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { LINK_API_PREFIX, OpenArtifactsError, type LinkEvent } from '@openartifactsai/protocol';
+import { LINK_API_PREFIX, OpenHandoffError, type LinkEvent } from '@openhandoff/protocol';
 import { nodeTitles } from '../src/node/rooms.ts';
 import { AccessCache } from '../src/core/authz/access.ts';
 import { Catalog } from '../src/core/catalog/catalog.ts';
@@ -44,7 +44,7 @@ export interface LinkHost {
   advance(ms: number): void;
   /** A request to the Link routes; `token` sends `Authorization: Bearer`. */
   fetch(path: string, init?: { method?: string; token?: string; body?: unknown; headers?: Record<string, string>; signal?: AbortSignal; cookie?: string; origin?: string | null }): Promise<Response>;
-  /** `POST /api/open-artifacts.link.<name>` with a JSON body. */
+  /** `POST /api/open-handoff.link.<name>` with a JSON body. */
   call(name: string, token: string, body?: unknown): Promise<Response>;
   person(name: string): Promise<{ user: UserRecord; cookie: string }>;
   /** A Link token for a user, issued directly. */
@@ -69,7 +69,7 @@ export async function makeLinkHost(
     plugins?: Array<{ plugin: unknown; config?: Record<string, unknown> }>;
   } = {},
 ): Promise<LinkHost> {
-  const dir = await mkdtemp(join(tmpdir(), 'open-artifacts-host-link-'));
+  const dir = await mkdtemp(join(tmpdir(), 'open-handoff-host-link-'));
   const dataDir = join(dir, 'data');
   await mkdir(join(dataDir, 'artifacts'), { recursive: true });
   const driver = openSqlite(join(dir, 'catalog.db'));
@@ -99,9 +99,9 @@ export async function makeLinkHost(
       try {
         parsed = JSON.parse(new TextDecoder().decode(bytes)) as typeof parsed;
       } catch {
-        throw new OpenArtifactsError('invalid_archive', 'Not a zip.', { status: 400 });
+        throw new OpenHandoffError('invalid_archive', 'Not a zip.', { status: 400 });
       }
-      if (parsed.bad) throw new OpenArtifactsError('not_artifact', 'Not an artifact archive.', { status: 400 });
+      if (parsed.bad) throw new OpenHandoffError('not_artifact', 'Not an artifact archive.', { status: 400 });
       for (const [path, text] of Object.entries(parsed.files ?? { 'index.html': '<h1>hi</h1>' })) {
         await mkdir(dirname(join(rootOf(id), path)), { recursive: true });
         await writeFile(join(rootOf(id), path), text);
@@ -119,7 +119,7 @@ export async function makeLinkHost(
       options.action ??
       (async (id, name, args) => {
         actions.push({ id, name, args });
-        if (name === 'nope') throw new OpenArtifactsError('method_not_found', `No action ${name}.`, { status: 404 });
+        if (name === 'nope') throw new OpenHandoffError('method_not_found', `No action ${name}.`, { status: 404 });
         return { ok: true, name };
       }),
     titles,

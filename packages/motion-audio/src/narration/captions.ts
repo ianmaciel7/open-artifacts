@@ -1,5 +1,5 @@
-import { playSeconds } from '@openartifactsai/motion-core';
-import type { PlaySeconds } from '@openartifactsai/motion-core';
+import { playSeconds } from '@openhandoff/motion-core';
+import type { PlaySeconds } from '@openhandoff/motion-core';
 import type { FilmTimeline } from '../timeline.ts';
 import { takeKey } from './plan.ts';
 import type { NarrationPlan } from './plan.ts';

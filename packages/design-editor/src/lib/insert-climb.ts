@@ -1,4 +1,4 @@
-import { getAttribute, insertHtml, parseTemplate, type HtmlElement, type InsertPosition, type TemplateModel } from '@openartifactsai/dc';
+import { getAttribute, insertHtml, parseTemplate, type HtmlElement, type InsertPosition, type TemplateModel } from '@openhandoff/dc';
 
 /** Where an insert goes: relative to an element, or (`null`) at the end of the template. */
 export interface InsertSpot {

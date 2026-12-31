@@ -1,5 +1,5 @@
 /** ProseMirror plugin decorating spelling and mechanical issues and applying quick fixes. */
-import { announce } from '@openartifactsai/editor-kit';
+import { announce } from '@openhandoff/editor-kit';
 import { closeHistory } from 'prosemirror-history';
 import { Plugin, PluginKey } from 'prosemirror-state';
 import { Decoration, DecorationSet, type EditorView } from 'prosemirror-view';
@@ -7,7 +7,7 @@ import { suggestingNow } from '../suggest/mode.ts';
 import { crosses, type KeptFix, keptOf, mapKept, reopened, rowsOf, standing, withKept } from './kept.ts';
 import { analyzeDoc, passKey, type SpellingIssue } from './rules.ts';
 import { closeFixCard, openFixCard, setBatchCount, setIgnored, useSpelling } from './store.ts';
-import { uiText, uiFormat } from '@openartifactsai/ui/language';
+import { uiText, uiFormat } from '@openhandoff/ui/language';
 
 export const SPELLING_REFRESH = 'spelling:refresh';
 

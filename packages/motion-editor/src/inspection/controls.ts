@@ -10,8 +10,8 @@ import {
   WHOLE_FILM,
   type FilmControl,
   type ControlValue,
-} from '@openartifactsai/motion-core';
-import type { JsonRecord } from '@openartifactsai/runtime';
+} from '@openhandoff/motion-core';
+import type { JsonRecord } from '@openhandoff/runtime';
 import { changedArea, rounded, sampleControls, trialValues } from './request.ts';
 import { contactSheet, type Tile } from './sheet.ts';
 import type { CheckStage } from './stage.ts';

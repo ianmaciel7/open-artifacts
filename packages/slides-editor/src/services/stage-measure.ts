@@ -1,6 +1,6 @@
 /** What the stage shows right now, for commands that go by the drawn size of an element. */
 
-import { nodeAt, rotationOf, type NodePath, type Rect, type ReplacedPlace, type ShownPicture, type Slide } from '@openartifactsai/slides-core';
+import { nodeAt, rotationOf, type NodePath, type Rect, type ReplacedPlace, type ShownPicture, type Slide } from '@openhandoff/slides-core';
 import { elementOf, hostRect, measureBox } from '../components/stage/geometry.ts';
 import type { ResizeMember } from '../lib/multi-resize.ts';
 import type { DrawnBoxes } from '../lib/replace-selection.ts';
@@ -8,13 +8,13 @@ import { stageScale, useView } from '../state/view.ts';
 
 /** The slide as the stage draws it. */
 export function stageRoot(): HTMLElement | null {
-  return document.querySelector<HTMLElement>('[data-open-artifacts-stage] [data-open-artifacts-slide]');
+  return document.querySelector<HTMLElement>('[data-open-handoff-stage] [data-open-handoff-slide]');
 }
 
 /** The slide `id` as the stage draws it; null when another slide is there. */
 export function stageSlide(id: string | null): HTMLElement | null {
   const root = stageRoot();
-  return root?.dataset.openArtifactsSlide === id ? root : null;
+  return root?.dataset.openHandoffSlide === id ? root : null;
 }
 
 /** The elements at `paths` with their boxes as the stage draws them, in slide coordinates; none when one is not drawn. */

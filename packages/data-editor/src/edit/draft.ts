@@ -5,8 +5,8 @@
  * with its own undo until they end.
  */
 
-import type { DashboardFile } from '@openartifactsai/data-core';
-import { DASHBOARD_ENTRY_FILENAME, areDashboardFilesEqual } from '@openartifactsai/data-core';
+import type { DashboardFile } from '@openhandoff/data-core';
+import { DASHBOARD_ENTRY_FILENAME, areDashboardFilesEqual } from '@openhandoff/data-core';
 import { createPageTemplate, serializeNodeHtml, type DraftTwins, type PageKeptMarkup } from '../page/parse.ts';
 import type { PageHandle } from '../page/runtime.ts';
 import { LINK_ATTRIBUTES, applyLinkAttributes, isInlineWrapper, readInlineRuns, writeInlineRuns, type InlineRun } from './runs.ts';

@@ -22,7 +22,7 @@ import {
   type PageFolder,
   type PageHost,
   type Translate,
-} from '@openartifactsai/library-page';
+} from '@openhandoff/library-page';
 import { createRoot } from 'react-dom/client';
 import { TOKEN_CSS } from '../../../packages/shell/src/home/library/tokens.ts';
 

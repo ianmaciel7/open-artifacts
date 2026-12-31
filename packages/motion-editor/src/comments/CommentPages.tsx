@@ -4,7 +4,7 @@
  */
 
 import { useMemo, type ReactElement } from 'react';
-import { AllComments, type AgentBadge, type CommentPages } from '@openartifactsai/editor-kit/react';
+import { AllComments, type AgentBadge, type CommentPages } from '@openhandoff/editor-kit/react';
 import { selectChapters, selectParts, useFilm } from '../stores/film.ts';
 import { usePlayback } from '../stores/playback.ts';
 import { sceneNumber } from '../timeline/words.ts';

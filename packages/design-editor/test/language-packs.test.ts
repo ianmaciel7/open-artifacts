@@ -5,7 +5,7 @@ import { it } from 'node:test';
 import * as ts from 'typescript';
 import { formatLabel, languages } from '../src/i18n/locale.ts';
 import { builtinTweaks } from '../src/lib/tweaks/builtins.ts';
-import { ANNOTATE_WORDS } from '@openartifactsai/editor-kit';
+import { ANNOTATE_WORDS } from '@openhandoff/editor-kit';
 
 /** Look for the actual English strings, including the numbered holes of a tagged template. */
 function editorMessages(): Set<string> {

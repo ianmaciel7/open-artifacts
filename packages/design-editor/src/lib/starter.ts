@@ -5,7 +5,7 @@
  */
 
 import { uiText } from '../i18n/locale.ts';
-import type { Canvas } from '@openartifactsai/design-core';
+import type { Canvas } from '@openhandoff/design-core';
 import { newBoardSource } from './frame.ts';
 import { contrast, toHex } from './theme/color.ts';
 import type { ColorRole, LookStyle, LookTheme } from './theme/look.ts';

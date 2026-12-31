@@ -1,12 +1,12 @@
 # Runtime capabilities of a page
 
-A page reaches Open Artifacts through `window.openArtifacts`: one frozen, read-only object the runtime defines before
-the page's own scripts run. `window.openArtifacts.use(name)` resolves to the capability's namespace,
+A page reaches Open Handoff through `window.openHandoff`: one frozen, read-only object the runtime defines before
+the page's own scripts run. `window.openHandoff.use(name)` resolves to the capability's namespace,
 or to `null` when it is not declared or not available here. A declared capability is also a property from the start
-(`window.openArtifacts.db`), but `use()` is the call that works everywhere.
+(`window.openHandoff.db`), but `use()` is the call that works everywhere.
 
-`window.claude` is the same object, so a page written for claude.ai runs as it is, and so is `window.openArtifact`, the
-name before the rename. Write `window.openArtifacts` in a new page.
+`window.claude` is the same object, so a page written for claude.ai runs as it is, and so is `window.openHandoff`, the
+name before the rename. Write `window.openHandoff` in a new page.
 
 Declare capabilities with `Artifact` `publish`'s `capabilities` argument (see `SKILL.md`). `artifact`,
 `permissions` and `hot` are always there, and so is `embed` on this computer and on a site; every other one needs
@@ -15,8 +15,8 @@ declaring.
 Every call returns a promise. A failed call rejects with an `Error` whose `code` says why (`not_granted`,
 `invalid_argument`, `conflict`, `too_large`, `unavailable`, …) and whose `message` is for people.
 
-`openArtifacts` is a taken global name: a top-level `const`, `let`, `class` or `function openArtifacts` in a classic script
-is a SyntaxError: call `window.openArtifacts.use(…)`, or keep it under another name (`const oa = window.openArtifacts`).
+`openHandoff` is a taken global name: a top-level `const`, `let`, `class` or `function openHandoff` in a classic script
+is a SyntaxError: call `window.openHandoff.use(…)`, or keep it under another name (`const oa = window.openHandoff`).
 `claude` is not taken: `const claude = window.claude` at the top of a classic script works.
 
 The TypeScript declarations are in `reference/capabilities.d.ts` beside this file.
@@ -30,7 +30,7 @@ segments names a document). They are stored as files under `<root>/db/`, shared 
 reads and writes the same documents with `ArtifactData`.
 
 ```js
-const db = await window.openArtifacts.use('db');
+const db = await window.openHandoff.use('db');
 const doc = db.doc('settings/main');
 await doc.set({ theme: 'dark' });            // replace
 await doc.update({ counts: { visits: 1 } }); // merge into an existing document; {"__delete__": true} removes a field
@@ -58,7 +58,7 @@ const stop = notes.onSnapshot((s) => render(s.docs), (err) => console.warn(err.c
 
 ### `network`
 
-After declaring `network`, `await (await window.openArtifacts.use('network')).origins()` returns a fresh array of external HTTPS origins granted to the type by its host. The built-in page type returns an empty array. The page's capability declaration cannot grant network access.
+After declaring `network`, `await (await window.openHandoff.use('network')).origins()` returns a fresh array of external HTTPS origins granted to the type by its host. The built-in page type returns an empty array. The page's capability declaration cannot grant network access.
 
 ### `artifact`: the page itself
 
@@ -68,7 +68,7 @@ Always granted (also as `use('self')`).
 - `publish(html)`: replaces `index.html` with a whole new document. It is refused with `conflict` when the page
   changed since this view loaded it (this view's own `publish` calls do not count). Afterwards every open view
   reloads, this one too. A page may send itself back as `'<!doctype html>\n' + document.documentElement.outerHTML`:
-  the runtime Open Artifacts puts in the served `<head>` is left out of the file.
+  the runtime Open Handoff puts in the served `<head>` is left out of the file.
 - `publish({ 'path': content, … }, { ifMatch })`: writes other files beside the page (text, a `Blob` or bytes;
   `null` deletes). `ifMatch` maps a path to the sha256 it must still have (or `null`: must not exist). The publishing
   view skips its own changes. If the same version includes edits from elsewhere, this view also gets the update.
@@ -172,16 +172,16 @@ map opens its card beside the All comments list.
 - `reveal(id)` asks the page to bring a pin into view. For several pins at the same spot the second argument holds
   `{ group: true, ids, whole: true }`. Use `ids` to bring them into view together.
 - `controller.domAnchor(element, event)` records a point within an element. If a scroll root has temporary bottom
-  space for a card, set `--open-artifacts-comment-tail` on it to that size in pixels and remove it with the space.
+  space for a card, set `--open-handoff-comment-tail` on it to that size in pixels and remove it with the space.
 - Call `controller.release()` when the page no longer manages pins. This restores built-in placement.
 
 ### `sample`: ask a model to write
 
-The person's own model sources answer: an API key they saved in Open Artifacts, or an agent app on this computer. The
+The person's own model sources answer: an API key they saved in Open Handoff, or an agent app on this computer. The
 page never sees a key, and the person allows each page first (see "Who allows it" below).
 
 ```js
-const sample = await window.openArtifacts.use('sample');
+const sample = await window.openHandoff.use('sample');
 const { text } = await sample('Summarize in one sentence:\n\n' + article, {
   onText: ({ text }) => (out.textContent = text),
   signal: controller.signal,
@@ -227,7 +227,7 @@ const data = await sample.json('Give {"title", "tags"} for this text as JSON:\n\
   does a call over the person's limits (the artifact's hour, the source's day). Before the page side of `sample` has loaded, 6 calls may wait;
   one more rejects `queue_overflow` at once.
 
-Who allows it: the first call of a page opens a dialog in the Open Artifacts window where the person picks a source
+Who allows it: the first call of a page opens a dialog in the Open Handoff window where the person picks a source
 and allows this page, every Page artifact, or every artifact ("Always allow"). While it is open the call waits; a
 refusal rejects `not_granted`. A page allowed by its type or by "Always allow" runs without a dialog, and the window
 says so under its bar with a "Not this page" button. The window's AI mark shows the page's calls and tokens, and its
@@ -235,7 +235,7 @@ AI models panel shows the source, the numbers and the recent calls (a refused on
 total or hourly limit; refusals of the same code in the same minute show as one row with ×N), and lets the person
 change the source or stop allowing the page. A source that reads files while it writes (an agent app's command line
 run read-only) can be allowed for this page only, and the dialog says so.
-Where no Open Artifacts window shows the page, the call waits on an "Allow in Open Artifacts" link instead.
+Where no Open Handoff window shows the page, the call waits on an "Allow in Open Handoff" link instead.
 
 **Web search.** Declare `capabilities: {"sample": {"webSearch": true}}`, then ask for it call by call:
 
@@ -274,7 +274,7 @@ again (or `permissions.request('sample')`).
 
 ### `mcp`: tools of the person's connectors
 
-A connector is an MCP server the person set up in Open Artifacts on this computer (`connectors.json`), or one an agent
+A connector is an MCP server the person set up in Open Handoff on this computer (`connectors.json`), or one an agent
 app lends while it is connected (`host:<name>`, as `host:github`). The page names every tool it may call:
 
 ```json
@@ -288,7 +288,7 @@ and every call rejects `server_not_connected`. `notes` also names a declared con
 (its calls reject `server_not_found` until the person adds it).
 
 ```js
-const mcp = await window.openArtifacts.use('mcp');
+const mcp = await window.openHandoff.use('mcp');
 const gh = mcp.server('github');
 const issues = await gh.search_issues({ q: 'is:open label:bug' });            // the answer's payload
 const r = await mcp.callTool('github', 'create_issue', { title: 'Typo' });   // the whole answer
@@ -322,7 +322,7 @@ const stop = mcp.watchTool('github', 'search_issues', { q: 'is:open' }, (e) =>
   marked read-only is never cached and never shared.
 - A call runs at most 2 minutes on the connector.
 
-Who allows it: the first `callTool` to a connector opens a dialog in the Open Artifacts window that names the page,
+Who allows it: the first `callTool` to a connector opens a dialog in the Open Handoff window that names the page,
 the connector and the tools it declares, with "Don't allow" focused. The answer counts for this artifact only, never
 for its type or every artifact. Then a read-only tool runs. Any other call asks again, showing the tool and its
 whole arguments with their size (and a warning when the connector says it may delete or overwrite data): "Allow
@@ -332,7 +332,7 @@ next waits behind it. "Don't allow", Escape or a press outside rejects `not_gran
 allow" more calls of that tool reject `not_granted` without asking. An artifact runs 4 connector calls at once, 16 more
 wait, and 3600 run an hour; past them a call rejects `rate_limited` (with `retryAfterMs`). The window's
 "AI models and connectors" panel lists each connector the page may use, with its call counts (never arguments or
-results), and "Stop allowing". Where no Open Artifacts window shows the page, the call waits on an "Allow in Open
+results), and "Stop allowing". Where no Open Handoff window shows the page, the call waits on an "Allow in Open
 Artifact" link instead.
 
 `permissions.state('mcp:<server>')` tells, without asking, whether the person allowed that declared connector:
@@ -359,7 +359,7 @@ What to do with each code (`error.code`; a code you do not know is `upstream_err
 | `capability_disabled` | This view may not call connectors (a picture of the page). | Show the page without the data. |
 | `capability_removed` | This runtime does not have the method. | Work without it. |
 
-On a site (a page published to a self-hosted Open Artifacts), connectors are not served: `use('mcp')` still gives the
+On a site (a page published to a self-hosted Open Handoff), connectors are not served: `use('mcp')` still gives the
 namespace, and every call rejects `server_not_connected`. Write the page so it still works without them.
 
 ### `media`: speech, transcripts, pictures, music, sound effects and video
@@ -377,7 +377,7 @@ asked for one, say it is set up in Settings → Models.
 each one as one of the page's uploads (`/_blob/<id>`, which the page loads like any other).
 
 ```js
-const media = await window.openArtifacts.use('media');
+const media = await window.openHandoff.use('media');
 if (media) {
   const { images } = await media.image({ prompt: 'A lighthouse at dusk, flat colours', aspect: '16:9' }, {
     onProgress: ({ done, total, note }) => showProgress(done, total, note),
@@ -430,7 +430,7 @@ Every failure rejects with an `Error` whose `code` says why:
 | `session_expired` | The service refused the source's key. | Say so: the person fixes it in Settings → Models. |
 | `capability_disabled` | This view may not make media (a picture of the page). | Show the page without it. |
 
-Degrade, never break: `use('media')` is `null` for a guest, on a site that makes none, and on an older Open Artifacts; `limits()` says
+Degrade, never break: `use('media')` is `null` for a guest, on a site that makes none, and on an older Open Handoff; `limits()` says
 `null` for a kind with no source, and `available: false` for one that cannot answer now; a speech source without
 `timestamps` gives no word times, and a transcript source with `segments: false` gives the text as one segment, with no
 times. Line captions up with each clip's start instead.
@@ -449,7 +449,7 @@ it to the agent and others.
 - The first call asks. **Allow** loads the page again with the device (keep what matters with `hot`), so the person
   presses your button once more. **Decline** is remembered: calls fail at once, and only the person lifts it, under
   **Permissions** in the title menu. A dialog closed unanswered is not remembered.
-- Call from a button, or after `await openArtifacts.use('permissions')`: a call made while the page is still loading is
+- Call from a button, or after `await openHandoff.use('permissions')`: a call made while the page is still loading is
   refused by the browser without asking.
 - A refused call fails as the browser's own refusal does (`NotAllowedError`, a geolocation error `code: 1`, a speech
   `error` event `not-allowed`): show what the page offers without the device.
@@ -457,7 +457,7 @@ it to the agent and others.
 - `unavailable`, with no dialog: in an embed, a card or a picture of the page, a view with nothing around the page to
   ask the person, and a browser that does not give the device. Someone viewing
   a shared page without an account is asked at each visit, and only for the camera, microphone, speech and motion.
-- Open Artifacts Desktop gives an artifact on the person's computer the camera, the microphone and the location.
+- Open Handoff Desktop gives an artifact on the person's computer the camera, the microphone and the location.
   `midi`, `motion` and `screenshare` are `unavailable` there, and speech recognition ends with a `network` error even
   where the state reads `granted`; a page of a site gets no device.
 
@@ -480,7 +480,7 @@ Always granted.
 
 ### `hot`: the page across a change of its files
 
-Always there, as `window.openArtifacts.hot` (and `use('hot')`), and never declared. When the artifact's files change,
+Always there, as `window.openHandoff.hot` (and `use('hot')`), and never declared. When the artifact's files change,
 open views reload. The old view stays on the screen until the new one has drawn, for at most 6 seconds, so a page needs
 no loading screen for this; what the person scrolls, types and presses meanwhile goes to the new view. The view stays on
 the words the person was reading, also when text or late pictures above them move the page, and boxes with an `id` keep
@@ -509,10 +509,10 @@ recompute that state (for example, whether Save is enabled) without repeating wr
 - `restart({ note?, required? })`: reload now, handing over the snapshot. `note` (lowercase letters, digits and
   `._:-`, at most 64) comes back in the next view's `from.note`; `required: "hard-reload"` hands nothing over.
 
-- `hot` is missing outside an Open Artifacts view (a file opened by hand): write it with `?.`.
+- `hot` is missing outside an Open Handoff view (a file opened by hand): write it with `?.`.
 
 ```js
-const hot = window.openArtifacts?.hot;
+const hot = window.openHandoff?.hot;
 hot?.accept(async (update) => {
   if (update.changed?.length === 1 && update.changed[0] === 'scores.json') {
     update.adopt();                                    // fetch('scores.json') now reads the new file
@@ -525,7 +525,7 @@ hot?.accept(async (update) => {
 
 ### `embed`: another artifact, live in the page
 
-Never declared. On this computer and on an Open Artifacts site `use('embed')` gives it to every page; in a shared copy
+Never declared. On this computer and on an Open Handoff site `use('embed')` gives it to every page; in a shared copy
 and anywhere else embeds do not run, it is `null`, so write `embed?.render?.(…)` and give the element words of its own.
 
 A page can show another artifact of the same place (this computer, or the site the page is on: a page, a dashboard, a
@@ -536,12 +536,12 @@ instead.
 ```html
 <div id="kpis"><a href="LINK">Open the Q3 dashboard</a></div>
 <script type="module">
-  const embed = await window.openArtifacts.use('embed');
+  const embed = await window.openHandoff.use('embed');
   const view = await embed?.render?.(document.getElementById('kpis'), { slug: 'art_…' });
 </script>
 ```
 
-- `slug` is the artifact's id (`art_…`), its `open-artifacts://artifact/<id>` address or its `/a/<id>` page on this
+- `slug` is the artifact's id (`art_…`), its `open-handoff://artifact/<id>` address or its `/a/<id>` page on this
   computer or on the site. For one part, end it with `#` and the part's id: a page's `#name`, a deck's `#slide-2`, a dashboard card's
   `#<id>`, a doc's heading, a design's `#artboard-<name>` (that artboard alone and view-only; an interactive one
   plays). The whole artifact still loads, so a part hides nothing from the viewer. The form
@@ -624,7 +624,7 @@ Write the page so it still works.
 | `tts` | `capability_disabled` |
 | `paste` | `capability_disabled` |
 
-On a site (a page published to a self-hosted Open Artifacts), `sample` runs with each viewer's own key, added in the
+On a site (a page published to a self-hosted Open Handoff), `sample` runs with each viewer's own key, added in the
 same dialog and kept in their browser, and never searches the web. A viewer may have none, and a site may turn it off, where every call rejects
 `tools_unavailable`: treat `not_granted` and `tools_unavailable` as outcomes the page shows, not as bugs.
 

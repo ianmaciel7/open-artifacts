@@ -34,7 +34,7 @@ import { fakeGitHub } from './lib/fake-github.mjs';
 import { browserOff, removeTmp, repoRoot, tmpDir } from './lib/target.mjs';
 
 const T = { timeout: 90000 };
-const BIN = path.join(repoRoot, 'packages', 'daemon', 'src', 'bin', 'open-artifacts.ts');
+const BIN = path.join(repoRoot, 'packages', 'daemon', 'src', 'bin', 'open-handoff.ts');
 
 function freePort() {
   return new Promise((resolve, reject) => {
@@ -54,19 +54,19 @@ async function computer(root, agentVariables, github) {
   fs.writeFileSync(path.join(c.home, 'settings.json'), JSON.stringify({ homeWorkspace: c.workspace }));
   c.port = await freePort();
   const env = { ...process.env };
-  for (const name of ['NODE_TEST_CONTEXT', 'NODE_OPTIONS', 'OPEN_ARTIFACTS_EXTRA_TYPES', 'OPEN_ARTIFACTS_SHELL_DIR', 'OPEN_ARTIFACTS_HOME_DIR', 'OPEN_ARTIFACTS_REMOTE', 'OPEN_ARTIFACTS_REMOTE_TOKEN', 'OPEN_ARTIFACTS_HARNESS', 'OPEN_ARTIFACTS_SESSION', 'OPEN_ARTIFACTS_TRUST_PROJECTS', ...agentVariables]) delete env[name];
+  for (const name of ['NODE_TEST_CONTEXT', 'NODE_OPTIONS', 'OPEN_HANDOFF_EXTRA_TYPES', 'OPEN_HANDOFF_SHELL_DIR', 'OPEN_HANDOFF_HOME_DIR', 'OPEN_HANDOFF_REMOTE', 'OPEN_HANDOFF_REMOTE_TOKEN', 'OPEN_HANDOFF_HARNESS', 'OPEN_HANDOFF_SESSION', 'OPEN_HANDOFF_TRUST_PROJECTS', ...agentVariables]) delete env[name];
   Object.assign(env, {
-    OPEN_ARTIFACTS_HOME: c.home,
-    OPEN_ARTIFACTS_USER_TYPES: c.types,
-    OPEN_ARTIFACTS_INSTALLED_TYPES: c.installed,
-    OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(root, 'servers'),
-    OPEN_ARTIFACTS_PORT: String(c.port),
-    OPEN_ARTIFACTS_IDLE_MS: '0',
-    OPEN_ARTIFACTS_BROWSER: 'none',
+    OPEN_HANDOFF_HOME: c.home,
+    OPEN_HANDOFF_USER_TYPES: c.types,
+    OPEN_HANDOFF_INSTALLED_TYPES: c.installed,
+    OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(root, 'servers'),
+    OPEN_HANDOFF_PORT: String(c.port),
+    OPEN_HANDOFF_IDLE_MS: '0',
+    OPEN_HANDOFF_BROWSER: 'none',
     // GitHub is the stand-in: nothing of this suite reaches the real one (the official marketplace is never read).
-    OPEN_ARTIFACTS_GITHUB_API: `${github}/api`,
-    OPEN_ARTIFACTS_GITHUB_RAW: `${github}/raw`,
-    OPEN_ARTIFACTS_GITHUB_GIT: `${github}/git`,
+    OPEN_HANDOFF_GITHUB_API: `${github}/api`,
+    OPEN_HANDOFF_GITHUB_RAW: `${github}/raw`,
+    OPEN_HANDOFF_GITHUB_GIT: `${github}/git`,
   });
   c.env = env;
   return c;
@@ -80,7 +80,7 @@ async function startDaemon(c) {
   for (;;) {
     try {
       c.state = JSON.parse(fs.readFileSync(path.join(c.home, 'daemon.json'), 'utf8'));
-      const r = await fetch(`${c.state.url}/api/open-artifacts.types`, { headers: { Authorization: `Bearer ${c.state.token}` } });
+      const r = await fetch(`${c.state.url}/api/open-handoff.types`, { headers: { Authorization: `Bearer ${c.state.token}` } });
       if (r.ok) return;
     } catch {}
     if (c.child.exitCode !== null || Date.now() > end) throw new Error(`the daemon of ${c.root} did not start: ${stderr}`);
@@ -97,7 +97,7 @@ function stopDaemon(c) {
   });
 }
 
-/** `open-artifacts …` from source in `c`'s own working folder: its exit code, output and errors. */
+/** `open-handoff …` from source in `c`'s own working folder: its exit code, output and errors. */
 const cli = async (c, args, env = {}) => {
   try {
     const { stdout, stderr } = await promisify(execFile)(process.execPath, [BIN, ...args], { cwd: c.cwd, env: { ...c.env, ...env }, timeout: 60000 });
@@ -114,7 +114,7 @@ const json = run => {
 /** Says the official list was last read `minutes` ago on the computer `c`. */
 function readAgo(c, minutes) {
   for (const name of ['state.json', 'read.json']) {
-    const file = path.join(c.home, 'marketplaces', 'open-artifacts', name);
+    const file = path.join(c.home, 'marketplaces', 'open-handoff', name);
     fs.writeFileSync(file, JSON.stringify({ ...JSON.parse(fs.readFileSync(file, 'utf8')), readAt: new Date(Date.now() - minutes * 60000).toISOString() }));
   }
 }
@@ -124,7 +124,7 @@ function writeTemplate(dir, { slug, base, name, extra = {} }) {
   fs.rmSync(dir, { recursive: true, force: true });
   fs.mkdirSync(dir, { recursive: true });
   const description = `${name}: a template for ${base} artifacts.`;
-  const manifest = { slug, uid: randomUUID(), name, title: name, description, summary: `${name}, in one line.`, version: '1.0.0', skill: 'SKILL.md', base, intents: [slug], when: `The person asks for a ${name.toLowerCase()}.`, engines: { openArtifacts: '>=1' }, ...extra };
+  const manifest = { slug, uid: randomUUID(), name, title: name, description, summary: `${name}, in one line.`, version: '1.0.0', skill: 'SKILL.md', base, intents: [slug], when: `The person asks for a ${name.toLowerCase()}.`, engines: { openHandoff: '>=1' }, ...extra };
   fs.writeFileSync(path.join(dir, 'artifact-type.json'), `${JSON.stringify(manifest, null, 2)}\n`);
   fs.writeFileSync(path.join(dir, 'SKILL.md'), `---\nname: ${slug}\ndescription: >-\n  ${description}\n---\n\n# ${name}\n\nA template on ${base}: only what it adds.\n`);
 }
@@ -136,12 +136,12 @@ function writeMarket(dir, { name, title, entries, more = {} }) {
   fs.writeFileSync(path.join(dir, 'marketplace.json'), JSON.stringify({ schema: 1, name, title, entries: entries.map(e => ({ source: `./types/${e.slug}` })), ...more }, null, 2));
 }
 
-const OFFICIAL_REPO = 'openartifactsai/open-artifacts-templates';
+const OFFICIAL_REPO = 'ianmaciel7/open-handoff';
 
 /** Publishes the official marketplace listing `entries`, with its lock (built on the computer `c`); its commit. */
 async function pushOfficial(c, gh, entries) {
   const dir = path.join(c.root, 'repos', 'official-locked');
-  writeMarket(dir, { name: 'open-artifacts', title: 'Open Artifacts', entries });
+  writeMarket(dir, { name: 'open-handoff', title: 'Open Handoff', entries });
   const built = await cli(c, ['marketplace', 'build', dir]);
   assert.equal(built.code, 0, built.stdout + built.stderr);
   return gh.push(OFFICIAL_REPO, dir);
@@ -151,7 +151,7 @@ describe('marketplaces on the home page', { skip: browserOff || !findChrome() ? 
   const ctx = {};
   const shots = screenshots();
   // A read that fails answers an error status: expected, and said on the page.
-  const IGNORE = [/favicon\.ico/, /HTTP (403|404): .*open-artifacts\.marketplaces\.add/, /HTTP 409: .*open-artifacts\.marketplaces\.add/];
+  const IGNORE = [/favicon\.ico/, /HTTP (403|404): .*open-handoff\.marketplaces\.add/, /HTTP 409: .*open-handoff\.marketplaces\.add/];
   const card = key => `[data-gallery-card=${JSON.stringify(key)}]`;
   const chip = id => `[data-testid=gallery-chip][data-source=${JSON.stringify(id)}]`;
   const SOURCE = '[data-testid=gallery-source]';
@@ -209,7 +209,7 @@ describe('marketplaces on the home page', { skip: browserOff || !findChrome() ? 
     return state(page);
   };
   const submitOff = page => page.evaluate("document.querySelector('[data-testid=market-add-submit]').disabled");
-  const open = (browser = ctx.browser) => browser.load(`${ctx.c.state.url}/#templates`, { ready: `!!document.querySelector('${card('one-pager@open-artifacts')}')`, ignore: IGNORE });
+  const open = (browser = ctx.browser) => browser.load(`${ctx.c.state.url}/#templates`, { ready: `!!document.querySelector('${card('one-pager@open-handoff')}')`, ignore: IGNORE });
 
   before(async () => {
     ctx.gh = fakeGitHub();
@@ -217,17 +217,17 @@ describe('marketplaces on the home page', { skip: browserOff || !findChrome() ? 
     const { agentVariables } = await import('../packages/daemon/src/agent-session.ts');
     ctx.agents = [...agentVariables([path.join(repoRoot, 'packages', 'daemon', 'harnesses')]).keys()];
     ctx.c = await computer(tmpDir('marketplaces-page'), ctx.agents, ctx.github);
-    ctx.c.env.OPEN_ARTIFACTS_OFFICIAL_SITE_URL = `http://127.0.0.1:${await freePort()}`;
+    ctx.c.env.OPEN_HANDOFF_OFFICIAL_SITE_URL = `http://127.0.0.1:${await freePort()}`;
     const repo = name => path.join(ctx.c.root, 'repos', name);
     // The official marketplace (in the settings by default) and the third parties' repositories.
-    writeMarket(repo('official'), { name: 'open-artifacts', title: 'Open Artifacts', entries: [{ slug: 'one-pager', base: 'docs', name: 'One-pager' }, { slug: 'talk', base: 'slides', name: 'Talk' }] });
+    writeMarket(repo('official'), { name: 'open-handoff', title: 'Open Handoff', entries: [{ slug: 'one-pager', base: 'docs', name: 'One-pager' }, { slug: 'talk', base: 'slides', name: 'Talk' }] });
     ctx.gh.push(OFFICIAL_REPO, repo('official'));
     writeMarket(repo('awesome'), {
       name: 'awesome',
       title: 'Awesome Templates',
       entries: [
         { slug: 'weekly', base: 'docs', name: 'Weekly report' },
-        { slug: 'okr', base: 'data', name: 'OKR board', extra: { openArtifacts: { network: ['https://api.github.com'] } } },
+        { slug: 'okr', base: 'data', name: 'OKR board', extra: { openHandoff: { network: ['https://api.github.com'] } } },
       ],
       more: { description: 'Weekly reports and OKR boards.', owner: { name: 'Jim' } },
     });
@@ -259,19 +259,19 @@ describe('marketplaces on the home page', { skip: browserOff || !findChrome() ? 
   it('Templates: a menu of the sources, each with its count, the official one as Official; its row has no Remove', T, async () => {
     const page = await open();
     try {
-      assert.ok(await page.waitFor(`!!document.querySelector('${card('talk@open-artifacts')}')`, 20000));
-      assert.deepEqual(await sources(page), [['all', 2], ['market:open-artifacts', 2], ['installed', 0]]);
+      assert.ok(await page.waitFor(`!!document.querySelector('${card('talk@open-handoff')}')`, 20000));
+      assert.deepEqual(await sources(page), [['all', 2], ['market:open-handoff', 2], ['installed', 0]]);
       await clickOn(page, SOURCE);
-      assert.equal(await text(page, chip('market:open-artifacts')), 'Official2', 'named Official, not by its title');
-      assert.equal(await page.evaluate(`document.querySelector('${chip('market:open-artifacts')}').dataset.kind`), 'official');
-      await clickOn(page, chip('market:open-artifacts'));
-      assert.ok(await page.waitFor(sourceIs('market:open-artifacts'), 5000));
+      assert.equal(await text(page, chip('market:open-handoff')), 'Official2', 'named Official, not by its title');
+      assert.equal(await page.evaluate(`document.querySelector('${chip('market:open-handoff')}').dataset.kind`), 'official');
+      await clickOn(page, chip('market:open-handoff'));
+      assert.ok(await page.waitFor(sourceIs('market:open-handoff'), 5000));
       assert.equal(await page.evaluate('document.querySelectorAll("[data-gallery-card]").length'), 2);
       // Its row: Official, where it is, how many and when read; Refresh, and no Remove.
-      const row = '[data-testid=market-row][data-gallery-market-row=open-artifacts]';
+      const row = '[data-testid=market-row][data-gallery-market-row=open-handoff]';
       assert.ok(await page.waitFor(`!!document.querySelector('${row}')`, 10000));
       assert.equal(await text(page, `${row} [data-testid=template-official]`), 'Official');
-      assert.match(await text(page, `${row} [data-testid=market-row-line]`), /^openartifactsai\/open-artifacts-templates#main · 2 templates · read (just now|now|\d+ seconds? ago)$/);
+      assert.match(await text(page, `${row} [data-testid=market-row-line]`), /^ianmaciel7\/open-handoff#main · 2 templates · read (just now|now|\d+ seconds? ago)$/);
       assert.equal(await page.evaluate(`!!document.querySelector('${row} [data-testid=gallery-market-refresh]')`), true);
       assert.equal(await page.evaluate(`!!document.querySelector('${row} [data-testid=gallery-market-remove]')`), false, 'no Remove for the official marketplace');
       await shots(page, 'marketplaces-official.png');
@@ -298,7 +298,7 @@ describe('marketplaces on the home page', { skip: browserOff || !findChrome() ? 
       ]);
       assert.equal(await page.evaluate("document.querySelector('[data-testid=market-add-name]').value"), 'awesome');
       assert.equal(await text(page, '[data-testid=market-add-key]'), 'You’d install one as weekly@awesome. The name is used on this computer only.');
-      assert.match(await text(page, '[data-testid=market-add-unreviewed]'), /Open Artifacts hasn’t reviewed them\. Adding a marketplace installs nothing/);
+      assert.match(await text(page, '[data-testid=market-add-unreviewed]'), /Open Handoff hasn’t reviewed them\. Adding a marketplace installs nothing/);
       assert.equal(await submitOff(page), false);
       assert.equal(settings().marketplaces?.awesome, undefined, 'reading it added nothing');
       await shots(page, 'marketplaces-add-preview.png');
@@ -309,7 +309,7 @@ describe('marketplaces on the home page', { skip: browserOff || !findChrome() ? 
       assert.ok(await page.waitFor(`${sourceIs('market:awesome')}`, 10000), 'it is not the source picked');
       assert.ok(await page.waitFor(`!!document.querySelector('${card('weekly@awesome')}') && !!document.querySelector('${card('okr@awesome')}')`, 20000), 'its cards are not shown');
       assert.equal(await page.evaluate('document.querySelectorAll("[data-gallery-card]").length'), 2);
-      assert.deepEqual(await sources(page), [['all', 4], ['market:open-artifacts', 2], ['installed', 0], ['market:awesome', 2]]);
+      assert.deepEqual(await sources(page), [['all', 4], ['market:open-handoff', 2], ['installed', 0], ['market:awesome', 2]]);
       assert.equal(await text(page, SOURCE), 'Awesome Templates');
       const row = '[data-gallery-market-row=awesome]';
       assert.equal(await text(page, `${row} [data-testid=market-row-third-party]`), 'Third-party');
@@ -344,7 +344,7 @@ describe('marketplaces on the home page', { skip: browserOff || !findChrome() ? 
       await clickOn(page, '[data-testid=market-add-settings]');
       assert.ok(await page.waitFor("!document.querySelector('[data-testid=gallery-add-dialog]') && !!document.querySelector('[data-testid=install-type]')", 10000), 'Settings → Types did not open');
       await page.evaluate("location.hash = '#templates'");
-      assert.ok(await page.waitFor(`!!document.querySelector('${card('one-pager@open-artifacts')}')`, 10000));
+      assert.ok(await page.waitFor(`!!document.querySelector('${card('one-pager@open-handoff')}')`, 10000));
       // Not allowed by this computer's settings: said plainly, with the daemon's words naming what is.
       const before = fs.readFileSync(path.join(ctx.c.home, 'settings.json'), 'utf8');
       fs.writeFileSync(path.join(ctx.c.home, 'settings.json'), JSON.stringify({ ...JSON.parse(before), allowedMarketplaces: [OFFICIAL_REPO, 'jim/awesome-templates'] }));
@@ -360,11 +360,11 @@ describe('marketplaces on the home page', { skip: browserOff || !findChrome() ? 
       }
       // Added already: how many it has, and Show it goes to its chip.
       assert.equal(await read(page, `https://github.com/${OFFICIAL_REPO}/tree/main`), 'added');
-      assert.equal(await text(page, '[data-testid=market-add-state] .oa-gadd-alert-text'), 'This marketplace is added already, as open-artifacts, with 2 templates.');
+      assert.equal(await text(page, '[data-testid=market-add-state] .oa-gadd-alert-text'), 'This marketplace is added already, as open-handoff, with 2 templates.');
       assert.equal(await submitOff(page), true);
       await shots(page, 'marketplaces-added-already.png');
       await clickOn(page, '[data-testid=market-add-show]');
-      assert.ok(await page.waitFor(`!document.querySelector('[data-testid=gallery-add-dialog]') && ${sourceIs('market:open-artifacts')}`, 10000), 'Show it did not pick it');
+      assert.ok(await page.waitFor(`!document.querySelector('[data-testid=gallery-add-dialog]') && ${sourceIs('market:open-handoff')}`, 10000), 'Show it did not pick it');
       assert.deepEqual(page.problems, []);
     } finally {
       await page.close();
@@ -400,7 +400,7 @@ describe('marketplaces on the home page', { skip: browserOff || !findChrome() ? 
       // The daemon refuses a name the page did not know was taken: said the same way, and the list is read again.
       assert.equal(await read(page, 'jim/kits/templates'), 'preview');
       assert.equal(await page.evaluate("document.querySelector('[data-testid=market-add-name]').value"), 'kits');
-      const r = await fetch(`${ctx.c.state.url}/api/open-artifacts.marketplaces.add`, {
+      const r = await fetch(`${ctx.c.state.url}/api/open-handoff.marketplaces.add`, {
         method: 'POST',
         headers: { 'content-type': 'application/json', authorization: `Bearer ${ctx.c.state.token}` },
         body: JSON.stringify({ source: ctx.localKits }),
@@ -501,7 +501,7 @@ describe('marketplaces on the home page', { skip: browserOff || !findChrome() ? 
     /** The official repository's next commit, listing `more` besides its first two templates. */
     const publish = (...more) => {
       const dir = path.join(ctx.c.root, 'repos', `official-${more.length}`);
-      writeMarket(dir, { name: 'open-artifacts', title: 'Open Artifacts', entries: [...OFFICIAL, ...more] });
+      writeMarket(dir, { name: 'open-handoff', title: 'Open Handoff', entries: [...OFFICIAL, ...more] });
       ctx.gh.push(OFFICIAL_REPO, dir);
     };
     const asked = () => ctx.gh.requests.filter(r => r.path.startsWith(`/api/repos/${OFFICIAL_REPO}/commits/`)).length;
@@ -515,7 +515,7 @@ describe('marketplaces on the home page', { skip: browserOff || !findChrome() ? 
     let page = await open();
     try {
       assert.ok(await page.waitFor(settled, 20000));
-      assert.equal(await page.evaluate(has('explainer@open-artifacts')), false, 'read less than an hour ago: not read again');
+      assert.equal(await page.evaluate(has('explainer@open-handoff')), false, 'read less than an hour ago: not read again');
       assert.equal(asked(), before);
     } finally {
       await page.close();
@@ -524,15 +524,15 @@ describe('marketplaces on the home page', { skip: browserOff || !findChrome() ? 
     readAgo(ctx.c, 61);
     page = await open();
     try {
-      assert.ok(await page.waitFor(has('explainer@open-artifacts'), 20000), 'an hour-old list is read again by itself');
+      assert.ok(await page.waitFor(has('explainer@open-handoff'), 20000), 'an hour-old list is read again by itself');
       assert.ok(await page.waitFor(settled, 20000));
       assert.equal(asked(), before + 1);
 
       publish(explainer, { slug: 'recap', base: 'slides', name: 'Recap' });
-      assert.equal(await page.evaluate(has('recap@open-artifacts')), false);
+      assert.equal(await page.evaluate(has('recap@open-handoff')), false);
       await shots(page, 'marketplaces-refresh.png');
       await clickOn(page, '[data-testid=gallery-refresh]');
-      assert.ok(await page.waitFor(has('recap@open-artifacts'), 20000), 'Refresh reads it at once');
+      assert.ok(await page.waitFor(has('recap@open-handoff'), 20000), 'Refresh reads it at once');
       assert.ok(await page.waitFor(settled, 20000));
       assert.deepEqual(page.problems, []);
     } finally {
@@ -547,13 +547,13 @@ describe('marketplaces on the home page', { skip: browserOff || !findChrome() ? 
     readAgo(ctx.c, 61);
     page = await open();
     try {
-      const line = '[data-gallery-market-row=open-artifacts] [data-testid=market-row-line]';
+      const line = '[data-gallery-market-row=open-handoff] [data-testid=market-row-line]';
       assert.ok(await page.waitFor(`document.querySelector('${line}')?.dataset.tone === 'danger'`, 20000), 'the failed read is said on its row');
-      assert.equal(await page.evaluate(has('recap@open-artifacts')), true, 'the cards read before stay');
+      assert.equal(await page.evaluate(has('recap@open-handoff')), true, 'the cards read before stay');
     } finally {
       await page.close();
     }
-    const home = await ctx.browser.load(`${ctx.c.state.url}/`, { ready: `!!document.querySelector('[data-testid=home-templates] ${card('one-pager@open-artifacts')}')`, ignore: IGNORE });
+    const home = await ctx.browser.load(`${ctx.c.state.url}/`, { ready: `!!document.querySelector('[data-testid=home-templates] ${card('one-pager@open-handoff')}')`, ignore: IGNORE });
     await home.close();
   });
 
@@ -561,7 +561,7 @@ describe('marketplaces on the home page', { skip: browserOff || !findChrome() ? 
     const uid = randomUUID();
     const c = ctx.c;
     const topic = { id: 'topic', label: 'Topic', type: 'text' };
-    const site = { openArtifacts: { network: ['https://api.example.com'] } };
+    const site = { openHandoff: { network: ['https://api.example.com'] } };
     const others = [];
     const publish = async (extra, ...more) => {
       others.push(...more);
@@ -573,20 +573,20 @@ describe('marketplaces on the home page', { skip: browserOff || !findChrome() ? 
     const DETAIL = '[data-testid=gallery-detail]';
     /** The home page, once it lists `key`, with Recap's start form open. */
     const openForm = async key => {
-      const page = await ctx.browser.load(`${c.state.url}/`, { ready: shelf('recap@open-artifacts'), ignore: IGNORE });
+      const page = await ctx.browser.load(`${c.state.url}/`, { ready: shelf('recap@open-handoff'), ignore: IGNORE });
       assert.ok(await page.waitFor(shelf(key), 20000), 'the home page reads an hour-old list again');
-      await clickOn(page, `[data-testid=home-templates] ${card('recap@open-artifacts')}`);
+      await clickOn(page, `[data-testid=home-templates] ${card('recap@open-handoff')}`);
       assert.ok(await page.waitFor(`!!document.querySelector('${FORM} [data-testid=template-version]')`, 10000), 'the start form did not open');
       return page;
     };
     await publish({ version: '1.0.0' });
-    json(await cli(c, ['marketplace', 'update', 'open-artifacts', '--json']));
-    json(await cli(c, ['types', 'install', 'recap@open-artifacts', '--yes']));
+    json(await cli(c, ['marketplace', 'update', 'open-handoff', '--json']));
+    json(await cli(c, ['types', 'install', 'recap@open-handoff', '--yes']));
 
     // Nothing more asked: updated in place, the form now the new version's, with what was typed.
     await publish({ version: '1.1.0', inputs: [topic, { id: 'audience', label: 'Audience', type: 'text' }] }, { slug: 'minutes', base: 'docs', name: 'Minutes' });
     readAgo(c, 61);
-    let page = await openForm('minutes@open-artifacts');
+    let page = await openForm('minutes@open-handoff');
     try {
       assert.equal(await text(page, `${FORM} [data-testid=template-version]`), '1.0.0');
       assert.equal(await text(page, `${FORM} [data-testid=template-update]`), 'Update to 1.1.0');
@@ -605,7 +605,7 @@ describe('marketplaces on the home page', { skip: browserOff || !findChrome() ? 
       await publish({ version: '1.1.0', inputs: [topic, { id: 'audience', label: 'Audience', type: 'text' }] }, { slug: 'agenda', base: 'docs', name: 'Agenda' });
       readAgo(c, 61);
       await page.evaluate("document.dispatchEvent(new Event('visibilitychange'))");
-      assert.ok(await page.waitFor(shelf('agenda@open-artifacts'), 20000), 'coming back reads it again');
+      assert.ok(await page.waitFor(shelf('agenda@open-handoff'), 20000), 'coming back reads it again');
       assert.deepEqual(page.problems, []);
     } finally {
       await page.close();
@@ -614,7 +614,7 @@ describe('marketplaces on the home page', { skip: browserOff || !findChrome() ? 
     // It reaches another site: the link opens the details, which say so, and Update there brings it.
     await publish({ version: '1.2.0', ...site }, { slug: 'notes', base: 'docs', name: 'Notes' });
     readAgo(c, 61);
-    page = await openForm('notes@open-artifacts');
+    page = await openForm('notes@open-handoff');
     try {
       await clickOn(page, `${FORM} [data-testid=template-update]`);
       assert.ok(await page.waitFor(`!!document.querySelector('${DETAIL} [data-change=NetAdded]')`, 20000), 'the details do not say what it asks for');
@@ -632,7 +632,7 @@ describe('marketplaces on the home page', { skip: browserOff || !findChrome() ? 
     await publish({ version: '1.3.0', ...site }, { slug: 'digest', base: 'docs', name: 'Digest' });
     fs.appendFileSync(path.join(c.installed, 'recap', 'SKILL.md'), '\nMy own rule.\n');
     readAgo(c, 61);
-    page = await openForm('digest@open-artifacts');
+    page = await openForm('digest@open-handoff');
     try {
       await clickOn(page, `${FORM} [data-testid=template-update]`);
       assert.ok(await page.waitFor(`!!document.querySelector('${DETAIL} [data-testid=gallery-update-edited]')`, 20000), 'the details do not say the changes are replaced');
@@ -648,15 +648,15 @@ describe('marketplaces on the home page', { skip: browserOff || !findChrome() ? 
 
   it("Templates opened for the first time while GitHub's API answers 429 shows the official templates", T, async () => {
     const first = await computer(tmpDir('marketplaces-first'), ctx.agents, ctx.github);
-    first.env.OPEN_ARTIFACTS_OFFICIAL_SITE_URL = ctx.c.env.OPEN_ARTIFACTS_OFFICIAL_SITE_URL;
+    first.env.OPEN_HANDOFF_OFFICIAL_SITE_URL = ctx.c.env.OPEN_HANDOFF_OFFICIAL_SITE_URL;
     const commit = await pushOfficial(first, ctx.gh, [{ slug: 'one-pager', base: 'docs', name: 'One-pager' }, { slug: 'talk', base: 'slides', name: 'Talk' }]);
     ctx.gh.limit(429);
     try {
       await startDaemon(first);
-      const page = await ctx.browser.load(`${first.state.url}/#templates`, { ready: `!!document.querySelector('${card('one-pager@open-artifacts')}')`, ignore: IGNORE });
+      const page = await ctx.browser.load(`${first.state.url}/#templates`, { ready: `!!document.querySelector('${card('one-pager@open-handoff')}')`, ignore: IGNORE });
       try {
         assert.equal(await page.evaluate('document.querySelectorAll("[data-gallery-card]").length'), 2);
-        const line = '[data-gallery-market-row=open-artifacts] [data-testid=market-row-line]';
+        const line = '[data-gallery-market-row=open-handoff] [data-testid=market-row-line]';
         assert.ok(await page.waitFor(`!!document.querySelector('${line}')`, 10000));
         assert.match(await text(page, line), /· 2 templates · read /);
         assert.notEqual(await page.evaluate(`document.querySelector('${line}').dataset.tone ?? null`), 'danger');
@@ -664,7 +664,7 @@ describe('marketplaces on the home page', { skip: browserOff || !findChrome() ? 
       } finally {
         await page.close();
       }
-      assert.equal(JSON.parse(fs.readFileSync(path.join(first.home, 'marketplaces', 'open-artifacts', 'read.json'), 'utf8')).at, commit);
+      assert.equal(JSON.parse(fs.readFileSync(path.join(first.home, 'marketplaces', 'open-handoff', 'read.json'), 'utf8')).at, commit);
     } finally {
       ctx.gh.limit(null);
       await stopDaemon(first);

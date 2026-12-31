@@ -9,7 +9,7 @@
  * Platform neutral: no Node or DOM APIs.
  */
 
-import { OpenArtifactsError } from './errors.ts';
+import { OpenHandoffError } from './errors.ts';
 import { HELP_ACTION, type ToolDefinition, type ToolName } from './tools.ts';
 
 /** By tool and action, what the action takes besides `action`, the ones it needs first. */
@@ -84,7 +84,7 @@ export function actionHelp(definition: ToolDefinition, action?: unknown, topics?
   const one = typeof action === 'string' && Object.hasOwn(ACTION_ARGUMENTS[tool], action) ? action : null;
   if (!one && tool === 'Artifact') {
     // What a type can do is not an action of the tool: `upload` and `check` are looked for here all the same.
-    const asked = typeof action === 'string' && action && action !== HELP_ACTION ? `Artifact has no action ${action}. If it is a type or a template (/open-artifacts ${action}), make one with {action: "quickstart", type: "${action}", intent}. If it is one of an artifact's own actions, run it with {action: "call", url, name: "${action}", args}; {action: "read", url} lists those.\n` : '';
+    const asked = typeof action === 'string' && action && action !== HELP_ACTION ? `Artifact has no action ${action}. If it is a type or a template (/open-handoff ${action}), make one with {action: "quickstart", type: "${action}", intent}. If it is one of an artifact's own actions, run it with {action: "call", url, name: "${action}", args}; {action: "read", url} lists those.\n` : '';
     return `${asked}Ask {action: "${HELP_ACTION}", name: "<action>"} what one takes: ${all.join(', ')}.${topics ? `\n${topics}` : ''}`;
   }
   const takes = [...new Set((one ? [one] : all).flatMap((name) => argumentsOf(definition, name)))];
@@ -134,7 +134,7 @@ export function toolInput(definition: ToolDefinition, given: Record<string, unkn
   const action = actionOf(tool, given.action);
   // An unknown action is the tool's own to refuse, but for what it may bring along.
   const refuse = (message: string): never => {
-    throw new OpenArtifactsError('invalid_argument', message, { fix: actionHelp(definition, action ?? undefined) });
+    throw new OpenHandoffError('invalid_argument', message, { fix: actionHelp(definition, action ?? undefined) });
   };
   let input: Record<string, unknown> = { ...given };
   const called = tool === 'Artifact' && action === 'call';

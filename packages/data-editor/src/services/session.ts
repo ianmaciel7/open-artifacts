@@ -1,5 +1,5 @@
 /**
- * The page's connection to its host: installs `window.openartifacts` (unless
+ * The page's connection to its host: installs `window.openhandoff` (unless
  * a host already did) and resolves every capability the data page uses.
  *
  * Only `db` is required: the page is its document store. Without `mcp` the
@@ -19,8 +19,8 @@ import type {
   RoomCapability,
   ShellConnection,
   Viewer,
-} from '@openartifactsai/runtime';
-import { connectHost, sessionSlot, type RoleAbilities } from '@openartifactsai/editor-kit';
+} from '@openhandoff/runtime';
+import { connectHost, sessionSlot, type RoleAbilities } from '@openhandoff/editor-kit';
 import { editingFrame, plainEmbed } from '../platform/frame.ts';
 import { inlineAbilities, isInlineView, readOnlyDb } from '../platform/inline-view.ts';
 

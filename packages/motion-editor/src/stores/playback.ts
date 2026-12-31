@@ -4,7 +4,7 @@
  */
 
 import { create } from 'zustand';
-import { playSeconds, type PlaySeconds } from '@openartifactsai/motion-core';
+import { playSeconds, type PlaySeconds } from '@openhandoff/motion-core';
 import { readPreferences } from './preferences.ts';
 
 export interface PlaybackState {

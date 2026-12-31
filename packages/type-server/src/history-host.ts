@@ -1,7 +1,7 @@
 /**
  * The server side of the version history ({@link History}): what it tracks
  * of an artifact folder, how changes reach it, and the page routes
- * (`_api/history*`, `@openartifactsai/runtime/http-api`).
+ * (`_api/history*`, `@openhandoff/runtime/http-api`).
  *
  * Tracked paths: every file under `project/` (`project/canvas.json`) and,
  * for a db-backed type, every document (`db/elements/n1`, kept as two-space
@@ -36,7 +36,7 @@ import {
   type JsonRecord,
   type PublishBatch,
   type Viewer,
-} from '@openartifactsai/runtime/capabilities';
+} from '@openhandoff/runtime/capabilities';
 import {
   API,
   SHA_HEADER,
@@ -48,9 +48,9 @@ import {
   type HistoryResponse,
   type HistoryRestoreRequest,
   type HistoryRestoreResponse,
-} from '@openartifactsai/runtime/http-api';
-import { DB_DIR, DbStore } from '@openartifactsai/server-sdk/db';
-import { readWhole } from '@openartifactsai/protocol/workspace-files';
+} from '@openhandoff/runtime/http-api';
+import { DB_DIR, DbStore } from '@openhandoff/server-sdk/db';
+import { readWhole } from '@openhandoff/protocol/workspace-files';
 import { HttpError, asInertFile, mimeOf, readJson, send, sendJson } from './http.ts';
 import { HISTORY_AGENT, HISTORY_SYSTEM, History, MAX_DIFF_BYTES, textOf, type HistoryOptions, type StoredVersion } from './history.ts';
 import { ArtifactStore, PROJECT_DIR, pagePathProblem, writeAtomic } from './store.ts';

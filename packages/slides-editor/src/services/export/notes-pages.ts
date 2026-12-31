@@ -1,6 +1,6 @@
 /** Speaker notes set on the pages that follow a slide in a PDF. */
 
-import { FIT_FLOOR } from '@openartifactsai/slides-core';
+import { FIT_FLOOR } from '@openhandoff/slides-core';
 import { paginate, wrapLines } from './notes.ts';
 
 /** What the pages hold at the usual size of the text. */

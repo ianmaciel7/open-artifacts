@@ -5,7 +5,7 @@
 
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { normalizePages, type NoteElement } from '@openartifactsai/whiteboard-core';
+import { normalizePages, type NoteElement } from '@openhandoff/whiteboard-core';
 import { anchorBox, anchorGone, anchorPlace, areaCommentDraft, draftOnPage, elementCommentLabel, itemCommentDraft, marksCommentDraft, pointCommentDraft, threadAnchor } from '../src/collab/comment-places.ts';
 
 const note = (id: string, x: number, y: number, text = 'Q3 goals'): NoteElement => ({ type: 'note', id, x, y, w: 100, h: 100, color: 'yellow', text, tilt: 0 });

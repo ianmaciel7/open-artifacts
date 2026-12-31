@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
-import { type DiskDoc, isAtom, isBreak, proposalIds, Refusal } from '@openartifactsai/docs-core';
-import type { DocSessionResponse, DocTabResponse } from '@openartifactsai/runtime/doc-api';
+import { type DiskDoc, isAtom, isBreak, proposalIds, Refusal } from '@openhandoff/docs-core';
+import type { DocSessionResponse, DocTabResponse } from '@openhandoff/runtime/doc-api';
 import { Slice } from 'prosemirror-model';
 import { schema } from '../src/editor/schema.ts';
 import { REFUSALS, flattenSlice, intentOf, planDeleteChar, planEnter, planFormat, planInsert, planRemove, textContent } from '../src/suggest/typing.ts';

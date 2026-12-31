@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { hexGoesOn, leaveColor, readHex, readPercent, typeColor, wentBackMessage, type ColorDraft } from '../src/lib/color-draft.ts';
-import type { Rgba } from '@openartifactsai/slides-core';
+import type { Rgba } from '@openhandoff/slides-core';
 
 const VALUE = 'rgba(51, 102, 153, 0.5)';
 const AT: Rgba = { r: 51, g: 102, b: 153, a: 0.5 };

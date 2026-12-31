@@ -1,5 +1,5 @@
 /**
- * What this computer keeps of each local copy's last sync: `<OPEN_ARTIFACTS_HOME>/replicas/<artifact id>/`.
+ * What this computer keeps of each local copy's last sync: `<OPEN_HANDOFF_HOME>/replicas/<artifact id>/`.
  *
  * - `base/<sha256>`: the contents both sides last agreed on, by their hash: what a merge compares both sides with. Which
  *   path has which is the record's (`remote.base`). Contents of `_blobs/` are not kept, being named by content already.
@@ -12,9 +12,9 @@
 
 import { chmodSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
-import { ARTIFACT_ID, whenFree, type ConflictChoice, type ConflictKind, type ReplicaConflict } from '@openartifactsai/protocol';
+import { ARTIFACT_ID, whenFree, type ConflictChoice, type ConflictKind, type ReplicaConflict } from '@openhandoff/protocol';
 import { etagOf } from '../link-files.ts';
-import { openArtifactsHome, writeFileAtomic, writeJson } from '../paths.ts';
+import { openHandoffHome, writeFileAtomic, writeJson } from '../paths.ts';
 import type { ConflictWords } from './types.ts';
 
 export { whenFree };
@@ -180,7 +180,7 @@ const wholeNumber = (value: unknown): number => (Number.isSafeInteger(value) && 
 export class ReplicaStore {
   private readonly home: string;
 
-  constructor(home = join(openArtifactsHome(), 'replicas')) {
+  constructor(home = join(openHandoffHome(), 'replicas')) {
     this.home = home;
   }
 

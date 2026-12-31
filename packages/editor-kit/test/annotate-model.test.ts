@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { ANNOTATION_COLORS, ANNOTATION_LIMITS, ANNOTATION_WIDTHS, type AnnotationMark } from '@openartifactsai/runtime';
+import { ANNOTATION_COLORS, ANNOTATION_LIMITS, ANNOTATION_WIDTHS, type AnnotationMark } from '@openhandoff/runtime';
 import {
   aspectMatches,
   bendFromPoint,

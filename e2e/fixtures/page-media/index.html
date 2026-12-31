@@ -32,7 +32,7 @@
   (async () => {
     const $ = (id) => document.getElementById(id);
     const runs = (window.runs = []);
-    const media = await window.openArtifacts.use('media');
+    const media = await window.openHandoff.use('media');
     window.limits = media ? JSON.parse(JSON.stringify(await media.limits())) : null;
     $('status').textContent = media ? 'Ready' : 'No media here';
     $('status').dataset.ready = '1';

@@ -3,11 +3,11 @@
  * is printed by Chrome on the host's computer, or, where there is none (or on a cloud host), by this browser's print
  * dialog on the same print page.
  */
-import { ExportNotes, isSourceNote, noteLeft } from '@openartifactsai/docs-core';
-import { assertMayExport, mayExportHere, saveFile } from '@openartifactsai/editor-kit';
-import type { DocExportedFile } from '@openartifactsai/runtime';
-import type { DocExportFormat, DocPaper } from '@openartifactsai/runtime/doc-api';
-import { toast } from '@openartifactsai/ui';
+import { ExportNotes, isSourceNote, noteLeft } from '@openhandoff/docs-core';
+import { assertMayExport, mayExportHere, saveFile } from '@openhandoff/editor-kit';
+import type { DocExportedFile } from '@openhandoff/runtime';
+import type { DocExportFormat, DocPaper } from '@openhandoff/runtime/doc-api';
+import { toast } from '@openhandoff/ui';
 import { docClient } from '../app/doc-client.ts';
 import { session } from '../app/session.ts';
 import { getDocs, useDocs } from '../app/store.ts';
@@ -16,7 +16,7 @@ import { type ExportScope, askExportScope, hasSeveralTabs } from './export-scope
 import { saveMarkdown } from './markdown-export.ts';
 import { getTopBar, setTopBar } from './store.ts';
 import { allTabsFailure, COULDNT_PRINT, couldntTitle, defaultPaper, EXPORT_THIS_TAB, type ExportNoteLike, exportedTitle, exportFailure, fileTypeText, leftOutText, notesText, otherNotes, PRINT_CANT, PRINT_LOADING, PRINTING, printToPdfWords, SAVE_SINGLE_FILE, stillGifText, zippedText } from './words.ts';
-import { uiText, uiFormat } from '@openartifactsai/ui/language';
+import { uiText, uiFormat } from '@openhandoff/ui/language';
 
 export interface ExportChoice {
   format: DocExportFormat;

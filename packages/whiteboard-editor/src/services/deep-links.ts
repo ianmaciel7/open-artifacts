@@ -13,9 +13,9 @@
  * only ring the element they go to: see `link-card.ts`.)
  */
 
-import { boardPageAnchorId, boardPages, pageAtAddress, elementAnchorId, groupAnchorId, type ElementId, type PageId } from '@openartifactsai/whiteboard-core';
-import type { ChromeCommand } from '@openartifactsai/runtime';
-import { startPartReport } from '@openartifactsai/editor-kit/part-report';
+import { boardPageAnchorId, boardPages, pageAtAddress, elementAnchorId, groupAnchorId, type ElementId, type PageId } from '@openhandoff/whiteboard-core';
+import type { ChromeCommand } from '@openhandoff/runtime';
+import { startPartReport } from '@openhandoff/editor-kit/part-report';
 import { describeElement } from '../elements/describe.ts';
 import { useBoard } from '../state/board.ts';
 import { currentMeasures } from '../state/measures.ts';

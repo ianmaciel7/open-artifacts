@@ -2,7 +2,7 @@
  * Saving a doc as Markdown: its pictures go beside the text in a zip, and where that file can't be made or saved, the
  * text goes alone. The host makes the whole file; a host that takes no pictures along answers the text as it is.
  */
-import { downloadCancelled, type SaveRefusal, saveRefusal } from '@openartifactsai/editor-kit';
+import { downloadCancelled, type SaveRefusal, saveRefusal } from '@openhandoff/editor-kit';
 
 /** Refusals of the doc, the person or the moment, not of the pictures. */
 const REFUSED = new Set(['not_writer', 'not_granted', 'no_node', 'no_tab', 'not_found', 'not_a_doc', 'rate_limited']);

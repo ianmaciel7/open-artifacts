@@ -38,7 +38,7 @@ import {
   type SharesView,
   type SiteSignInResult,
   type SiteSignInStart,
-} from '@openartifactsai/protocol';
+} from '@openhandoff/protocol';
 import { api, readDaemon } from '../src/client.ts';
 import { startDaemon, type Daemon } from '../src/daemon.ts';
 import { files } from '../src/paths.ts';
@@ -64,11 +64,11 @@ type Answer<T> = T & { code?: string; message?: string; fix?: string; preview?: 
 const call = <T>(name: string, body?: unknown, query?: Record<string, string>, headers?: Record<string, string>): Promise<Answer<T>> =>
   api<Answer<T>>(state, name, body, { ...(query ? { query } : {}), ...(headers ? { headers } : {}) });
 
-const AGENT = { 'X-Open-Artifacts-Agent': 'claude-code%20session%20s1' };
+const AGENT = { 'X-Open-Handoff-Agent': 'claude-code%20session%20s1' };
 const log = (): string => readFileSync(join(files.logs(), 'daemon.log'), 'utf8');
 
 function artifact(title: string, options: { project?: string; folderId?: string } = {}): string {
-  const root = tempDir('open-artifacts-folder-art-');
+  const root = tempDir('open-handoff-folder-art-');
   writeFileSync(join(root, 'index.json'), JSON.stringify({ title }));
   const record = daemon.store.create({ root, type: 'slides', title, ...(options.folderId ? { folderId: options.folderId } : {}) });
   return options.project ? daemon.store.update(record.id, { project: options.project, updatedAt: record.updatedAt }).id : record.id;
@@ -92,10 +92,10 @@ const get = async (id: string): Promise<FolderView> => (await call<FoldersRespon
 const status = (id: string, fresh = false): Promise<Answer<FolderShareStatus>> => call(R.foldersShareStatus, undefined, { id, ...(fresh ? { fresh: '1' } : {}) });
 
 before(async () => {
-  process.env.OPEN_ARTIFACTS_SHARE_AUTO_MS = '50';
+  process.env.OPEN_HANDOFF_SHARE_AUTO_MS = '50';
   team = await startFoldersShareServer({ name: 'Team Share' });
   plain = await startFoldersShareServer({ name: 'Plain', folders: false });
-  const shellDir = tempDir('open-artifacts-shell-');
+  const shellDir = tempDir('open-handoff-shell-');
   daemon = await startDaemon({ port: 0, quiet: true, shellDir, homeDir: `${shellDir}/no-home`, browse: () => true });
   state = (await readDaemon())!;
   await addSite(team, 'team');
@@ -103,14 +103,14 @@ before(async () => {
 });
 
 after(async () => {
-  delete process.env.OPEN_ARTIFACTS_SHARE_AUTO_MS;
+  delete process.env.OPEN_HANDOFF_SHARE_AUTO_MS;
   daemon?.close();
   await team?.close();
   await plain?.close();
 });
 
 test('the record: a description, a home page, a source and follow, each checked', async () => {
-  const project = tempDir('open-artifacts-folder-project-');
+  const project = tempDir('open-handoff-folder-project-');
   const a = artifact('In the project', { project });
   const made = await create({ name: 'Q3 review', description: 'Line one\nLine two', source: { kind: 'project', project } });
   assert.equal(made.code, undefined, JSON.stringify(made));
@@ -148,7 +148,7 @@ test('the record: a description, a home page, a source and follow, each checked'
 });
 
 test('a source: suggestions, dismissing them, and follow auto filing a new artifact by itself', async () => {
-  const project = tempDir('open-artifacts-folder-suggest-');
+  const project = tempDir('open-handoff-folder-suggest-');
   const f = (await create({ name: 'Suggests', source: { kind: 'project', project }, artifacts: [] })).folder;
   const s1 = artifact('Suggested one', { project });
   const s2 = artifact('Suggested two', { project });
@@ -363,7 +363,7 @@ test('moves into and out of a shared folder: previewed, confirmed, sent or not; 
   assert.equal(daemon.store.require(c).share ?? null, null);
   // So is the Artifact tool's move: it waits there, not sent.
   const d = artifact('Agent tool moves in', { folderId: outside.id });
-  const viaTool = (await daemon.tools.call('Artifact', { action: 'move', url: `open-artifacts://artifact/${d}`, library_folder: shared.id }, { harness: 'claude-code', session: 's1', workspace: tempDir('open-artifacts-move-ws-') })) as Record<string, unknown>;
+  const viaTool = (await daemon.tools.call('Artifact', { action: 'move', url: `open-handoff://artifact/${d}`, library_folder: shared.id }, { harness: 'claude-code', session: 's1', workspace: tempDir('open-handoff-move-ws-') })) as Record<string, unknown>;
   assert.equal(viaTool.error, undefined, JSON.stringify(viaTool));
   assert.equal(daemon.store.require(d).folderId, shared.id);
   await new Promise((r) => setTimeout(r, 200));
@@ -448,7 +448,7 @@ test('an artifact shared through a folder: its view, the delete answers, the log
   daemon.store.restore(m);
   // An agent's delete: its note and web_share too.
   const t = daemon.store.require(n).share!;
-  const byAgent = await api<{ result?: { web_share?: string; note?: string }; error?: unknown } & { web_share?: string; note?: string }>(state, 'tools.call', { name: 'Artifact', arguments: { action: 'delete', url: `open-artifacts://artifact/${n}` } });
+  const byAgent = await api<{ result?: { web_share?: string; note?: string }; error?: unknown } & { web_share?: string; note?: string }>(state, 'tools.call', { name: 'Artifact', arguments: { action: 'delete', url: `open-handoff://artifact/${n}` } });
   assert.equal(byAgent.error, undefined, JSON.stringify(byAgent));
   const told = byAgent.result ?? byAgent;
   assert.equal(told.web_share, t.url);
@@ -461,7 +461,7 @@ test('the preview a shared artifact lacks: sent once a thumbnail is stored here,
   const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 16, 0x4a, 0x46, 0x49, 0x46, 0, 1, 0xff, 0xd9]);
   // As the library page posts a thumbnail it took.
   const thumbnail = async (id: string): Promise<void> => {
-    const saved = await fetch(`${state.url}/api/open-artifacts.${R.thumbnail}?id=${encodeURIComponent(id)}&drawn=1`, {
+    const saved = await fetch(`${state.url}/api/open-handoff.${R.thumbnail}?id=${encodeURIComponent(id)}&drawn=1`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${state.token}`, 'Content-Type': 'image/jpeg' },
       body: jpeg,
@@ -582,7 +582,7 @@ test('the command line: folder create, show, list, move with its preview, share 
   // Inside an agent session: sharing and follow auto are refused before anything is asked.
   run = await cli(['folder', 'share', id!, '--site', 'team', '--yes'], true);
   assert.notEqual(run.code, 0);
-  assert.match(run.stderr, /open-artifacts folder share/);
+  assert.match(run.stderr, /open-handoff folder share/);
   run = await cli(['folder', 'follow', id!, 'auto'], true);
   assert.notEqual(run.code, 0);
 

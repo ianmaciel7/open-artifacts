@@ -15,7 +15,7 @@ import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
-import { artifactUrl, type ArtifactView, type DaemonState, type LibraryEvent, type SessionRef, type TypeApiPresence } from '@openartifactsai/protocol';
+import { artifactUrl, type ArtifactView, type DaemonState, type LibraryEvent, type SessionRef, type TypeApiPresence } from '@openhandoff/protocol';
 import { readDaemon } from '../src/client.ts';
 import { startDaemon, type Daemon } from '../src/daemon.ts';
 import { extractHookReply } from '../src/hook-reply.ts';
@@ -36,7 +36,7 @@ test('extractHookReply: Antigravity transcript.jsonl picks the final response of
       source: 'SYSTEM_SDK',
       type: 'SYSTEM_MESSAGE',
       status: 'DONE',
-      content: 'The following system message was injected by a PreInvocation hook:\n[Artifact edit request sent to agent]\nArtifact: open-artifacts://artifact/art_0mx00ncvzddd5787e5db28e0f\nRequest: ask_0c5ef3730f16\n\n帮我修改一下视频：brand 换成 Open Artifacts',
+      content: 'The following system message was injected by a PreInvocation hook:\n[Artifact edit request sent to agent]\nArtifact: open-handoff://artifact/art_0mx00ncvzddd5787e5db28e0f\nRequest: ask_0c5ef3730f16\n\n帮我修改一下视频：brand 换成 Open Handoff',
     }),
     JSON.stringify({
       step_index: 248,
@@ -51,11 +51,11 @@ test('extractHookReply: Antigravity transcript.jsonl picks the final response of
       source: 'MODEL',
       type: 'PLANNER_RESPONSE',
       status: 'DONE',
-      content: '已完成品牌与链接更新：**Open Artifacts**。',
+      content: '已完成品牌与链接更新：**Open Handoff**。',
     }),
   ];
   writeFileSync(file, lines.join('\r\n') + '\r\n');
-  assert.equal(extractHookReply({ transcriptPath: file, terminationReason: 'NO_TOOL_CALL' }), '已完成品牌与链接更新：**Open Artifacts**。');
+  assert.equal(extractHookReply({ transcriptPath: file, terminationReason: 'NO_TOOL_CALL' }), '已完成品牌与链接更新：**Open Handoff**。');
   assert.equal(extractHookReply({ transcriptPath: file, terminationReason: 'USER_CANCELED' }), null, 'a canceled turn sends no reply');
 
   // A new turn starts and stops before any model reply: the previous turn's answer is not echoed.
@@ -74,7 +74,7 @@ test('extractHookReply: Antigravity transcript.jsonl picks the final response of
   const huge = join(dir, 'huge.jsonl');
   const padding = Array.from({ length: 600 }, (_, i) => JSON.stringify({ step_index: i, source: 'MODEL', type: 'GENERIC', content: 'x'.repeat(600) }));
   writeFileSync(huge, [...padding, ...lines.slice(1)].join('\n') + '\n');
-  assert.equal(extractHookReply({ transcriptPath: huge }), '已完成品牌与链接更新：**Open Artifacts**。');
+  assert.equal(extractHookReply({ transcriptPath: huge }), '已完成品牌与链接更新：**Open Handoff**。');
 });
 
 test('extractHookReply: direct fields, Claude Code / Cursor JSONL, and Codex rollout JSONL', () => {
@@ -133,7 +133,7 @@ before(async () => {
     },
   });
   state = (await readDaemon())!;
-  const res = await fetch(`${state.url}/api/open-artifacts.events`, {
+  const res = await fetch(`${state.url}/api/open-handoff.events`, {
     headers: { authorization: `Bearer ${state.token}` },
     signal: stopStream.signal,
   });
@@ -169,10 +169,10 @@ test('Ask -> Antigravity PreInvocation -> Stop: marks owner wakes/working and de
   assert.equal(initialView.owner?.working, false);
 
   // Person sends from Desktop's Ask pane.
-  const askRes = await fetch(`${state.url}/api/open-artifacts.artifacts.ask`, {
+  const askRes = await fetch(`${state.url}/api/open-handoff.artifacts.ask`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', origin: state.url },
-    body: JSON.stringify({ id: record.id, text: 'brand 换成 Open Artifacts' }),
+    body: JSON.stringify({ id: record.id, text: 'brand 换成 Open Handoff' }),
   });
   const asked = (await askRes.json()) as { via: string; id: string; nudged?: boolean };
   assert.equal(asked.via, 'inbox');
@@ -181,7 +181,7 @@ test('Ask -> Antigravity PreInvocation -> Stop: marks owner wakes/working and de
   assert.ok(nudged.includes(`antigravity:${owner.session}`));
 
   // PreInvocation hook runs (`UserPromptSubmit`): takes the request and marks the artifact as working.
-  const preRes = await fetch(`${state.url}/api/open-artifacts.hook`, {
+  const preRes = await fetch(`${state.url}/api/open-handoff.hook`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', authorization: `Bearer ${state.token}` },
     body: JSON.stringify({ event: 'UserPromptSubmit', harness: owner.harness, session: owner.session, workspace, pids: [] }),
@@ -194,8 +194,8 @@ test('Ask -> Antigravity PreInvocation -> Stop: marks owner wakes/working and de
   assert.equal(daemon.artifactView(record).owner?.working, true, 'owner is marked working while the hook turn runs');
 
   // Stop hook runs at the end of the turn with the extracted reply.
-  const replyText = '已完成品牌与链接更新：**Open Artifacts**（页面已实时刷新）。';
-  const stopRes = await fetch(`${state.url}/api/open-artifacts.hook`, {
+  const replyText = '已完成品牌与链接更新：**Open Handoff**（页面已实时刷新）。';
+  const stopRes = await fetch(`${state.url}/api/open-handoff.hook`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', authorization: `Bearer ${state.token}` },
     body: JSON.stringify({ event: 'Stop', harness: owner.harness, session: owner.session, workspace, pids: [], reply: replyText }),
@@ -206,7 +206,7 @@ test('Ask -> Antigravity PreInvocation -> Stop: marks owner wakes/working and de
   assert.equal(afterView.owner?.working, false, 'working clears when Stop ends the turn');
   const entry = afterView.requests?.find((r) => r.id === asked.id);
   assert.equal(entry?.state, 'done');
-  assert.equal(entry?.text, 'brand 换成 Open Artifacts');
+  assert.equal(entry?.text, 'brand 换成 Open Handoff');
   assert.equal(entry?.reply, replyText);
   assert.ok(entry?.repliedAt);
 
@@ -218,7 +218,7 @@ test('Ask -> Antigravity PreInvocation -> Stop: marks owner wakes/working and de
   assert.ok(sseReply, 'request/state SSE broadcasts the reply live');
 
   // Type API presence (untrusted page view) exposes state only, never text or reply.
-  const presRes = await fetch(`${state.url}/api/open-artifacts.type.presence?id=${record.id}`, {
+  const presRes = await fetch(`${state.url}/api/open-handoff.type.presence?id=${record.id}`, {
     headers: { Authorization: `Bearer ${daemon.typeToken('motion')}` },
   });
   const presence = (await presRes.json()) as TypeApiPresence;
@@ -232,14 +232,14 @@ test('ArtifactComments reply answers an Ask request explicitly, and Stop does no
   const owner: SessionRef = { harness: 'antigravity', session: 'explicit-reply-session', workspace };
   const record = daemon.store.create({ root: join(workspace, 'explicit'), type: 'motion', owner, title: 'Explicit' });
 
-  const askRes = await fetch(`${state.url}/api/open-artifacts.artifacts.ask`, {
+  const askRes = await fetch(`${state.url}/api/open-handoff.artifacts.ask`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', origin: state.url },
     body: JSON.stringify({ id: record.id, text: '缩短片尾 2 秒' }),
   });
   const asked = (await askRes.json()) as { id: string };
 
-  await fetch(`${state.url}/api/open-artifacts.hook`, {
+  await fetch(`${state.url}/api/open-handoff.hook`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', authorization: `Bearer ${state.token}` },
     body: JSON.stringify({ event: 'UserPromptSubmit', harness: owner.harness, session: owner.session, workspace, pids: [] }),
@@ -256,7 +256,7 @@ test('ArtifactComments reply answers an Ask request explicitly, and Stop does no
   assert.equal(toolOut.request_id, asked.id);
 
   // Stop runs with a generic conversational closing: explicit reply wins.
-  await fetch(`${state.url}/api/open-artifacts.hook`, {
+  await fetch(`${state.url}/api/open-handoff.hook`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', authorization: `Bearer ${state.token}` },
     body: JSON.stringify({ event: 'Stop', harness: owner.harness, session: owner.session, workspace, pids: [], reply: 'Done!' }),

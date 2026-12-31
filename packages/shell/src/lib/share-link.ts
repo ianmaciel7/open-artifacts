@@ -10,7 +10,7 @@
  * {@link RoleChoice}s from its own state and draws the {@link CopyPlan} this returns.
  */
 
-import { isLoopbackHostName, type GeneralAccess, type ShareRole, type ShareView } from '@openartifactsai/protocol';
+import { isLoopbackHostName, type GeneralAccess, type ShareRole, type ShareView } from '@openhandoff/protocol';
 import type { MessageKey } from './i18n.ts';
 
 /** The roles in the picker: the narrowest first, as "Can view" is what most people send. */

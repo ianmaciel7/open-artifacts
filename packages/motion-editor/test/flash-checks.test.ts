@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import type { FlashFrameAnalyzer } from '@openartifactsai/wasm-motion';
+import type { FlashFrameAnalyzer } from '@openhandoff/wasm-motion';
 import { FlashChecks } from '../src/flash/checks.ts';
 import { inspectScene, type PulledFrame } from '../src/flash/inspect.ts';
 import { flashProgress } from '../src/flash/progress.ts';

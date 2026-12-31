@@ -1,6 +1,6 @@
 /** The place on the slide on stage for something added without one. */
 
-import { SLIDE_HEIGHT, SLIDE_WIDTH, type Rect } from '@openartifactsai/slides-core';
+import { SLIDE_HEIGHT, SLIDE_WIDTH, type Rect } from '@openhandoff/slides-core';
 import { clearRect, takenAreas, type Size } from '../lib/free-spot.ts';
 import { useView } from '../state/view.ts';
 import { stageSlide } from './stage-measure.ts';

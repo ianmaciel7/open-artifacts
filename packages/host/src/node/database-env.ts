@@ -4,7 +4,7 @@
  */
 
 import { readFileSync } from 'node:fs';
-import { isPrivateNetworkHostName } from '@openartifactsai/protocol';
+import { isPrivateNetworkHostName } from '@openhandoff/protocol';
 import { ConfigError } from '../core/config.ts';
 
 export interface PostgresSettings {

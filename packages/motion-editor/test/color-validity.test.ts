@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { FilmModule } from '@openartifactsai/motion-core';
+import type { FilmModule } from '@openhandoff/motion-core';
 import { isPaintable } from '../src/colors/validity.ts';
 
 const choices = (stage: string, extras: FilmModule[] = []) => {

@@ -6,7 +6,7 @@
  */
 
 import { create } from 'zustand';
-import { orderElementsForReading, type BoardElement, type ElementId } from '@openartifactsai/whiteboard-core';
+import { orderElementsForReading, type BoardElement, type ElementId } from '@openhandoff/whiteboard-core';
 import { itemAfterRemoval } from '../lib/board-entry.ts';
 import { useBoard } from './board.ts';
 import { currentMeasures } from './measures.ts';

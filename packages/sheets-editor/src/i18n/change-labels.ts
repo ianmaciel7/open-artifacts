@@ -1,6 +1,6 @@
 import type { NumberFormatChoice } from '../format/number-format-choices.ts';
 import type { DecimalPlacesStep } from '../format/decimal-places.ts';
-import type { Color, HorizontalAlignment, NumberFormat, Underline, VerticalAlignment, Wrap } from '@openartifactsai/sheets-core';
+import type { Color, HorizontalAlignment, NumberFormat, Underline, VerticalAlignment, Wrap } from '@openhandoff/sheets-core';
 import type {
   DropdownClearedCellsOffer,
   DropdownOptionDeletedOffer,

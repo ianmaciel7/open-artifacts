@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { contrastRatio } from '@openartifactsai/ui/color';
+import { contrastRatio } from '@openhandoff/ui/color';
 import { READABLE, cellInkOn, fillHex, readableFill, readsWell } from '../src/tables/custom-fill.ts';
 
 describe('a cell fill of one’s own', () => {

@@ -13,16 +13,16 @@ const json = (file: string): unknown => JSON.parse(readFileSync(resolve(PLUGIN, 
 
 // 2026-12-09 (issue #140): with no `when`, Claude Code started the monitor in every interactive session and ran it to
 // the session's end, so `/goal` kept deferring its check and apps that wait for no background task (Orca's
-// automations) never saw a session finish, also where Open Artifacts was never used. Claude Code compares
+// automations) never saw a session finish, also where Open Handoff was never used. Claude Code compares
 // `on-skill-invoke:` with the name the skill was invoked by, plugin and skill: the skill's name alone never starts it.
-test('the comments monitor starts the first time the session uses the open-artifacts skill', () => {
+test('the comments monitor starts the first time the session uses the open-handoff skill', () => {
   const monitors = json('monitors/monitors.json') as Array<{ name: string; command: string; description: string; when?: string }>;
   assert.equal(monitors.length, 1);
   const [monitor] = monitors;
   const plugin = (json('.claude-plugin/plugin.json') as { name: string }).name;
-  const skill = /^name:\s*(\S+)\s*$/m.exec(readFileSync(resolve(ROOT, 'skills', 'open-artifacts', 'SKILL.md'), 'utf8'))?.[1];
-  assert.equal(plugin, 'open-artifacts');
-  assert.equal(skill, 'open-artifacts');
+  const skill = /^name:\s*(\S+)\s*$/m.exec(readFileSync(resolve(ROOT, 'skills', 'open-handoff', 'SKILL.md'), 'utf8'))?.[1];
+  assert.equal(plugin, 'open-handoff');
+  assert.equal(skill, 'open-handoff');
   assert.equal(monitor!.when, `on-skill-invoke:${plugin}:${skill}`);
   assert.match(monitor!.command, / watch --harness claude-code$/);
 });

@@ -12,7 +12,7 @@
  * the lines only.
  */
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { templateNameIn, type TypesFromResponse } from '@openartifactsai/protocol';
+import { templateNameIn, type TypesFromResponse } from '@openhandoff/protocol';
 import type { PageArtifact } from '../library/routes.ts';
 import { usePageEnv } from '../env.tsx';
 import { isKey, type Translate } from '../i18n.ts';

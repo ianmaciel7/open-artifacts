@@ -1,7 +1,7 @@
 /** Edits made while the server can't be reached, joined with what others wrote meanwhile once it can. */
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
-import type { DocState } from '@openartifactsai/docs-core';
+import type { DocState } from '@openhandoff/docs-core';
 import { docToPage, type PageNode } from '../src/sync/page.ts';
 import { changesSince } from '../src/offline/changes.ts';
 import { type CaughtUp, type DocTransport, onCaughtUp, type Rejoin } from '../src/sync/tab-sync.ts';

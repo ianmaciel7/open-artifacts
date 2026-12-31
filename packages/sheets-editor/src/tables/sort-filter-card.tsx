@@ -1,6 +1,6 @@
 import { Icon } from '../kit/icon.tsx';
 import { withAskInChatPrompt, askInChatLabel } from '../format/custom-format-row.tsx';
-import type { ColumnId } from '@openartifactsai/sheets-core';
+import type { ColumnId } from '@openhandoff/sheets-core';
 import type { SuggestedAsk } from '../state/initial-state.ts';
 import type { RowsAsked, RowsAskedForAct } from '../state/event-reducer.ts';
 import type { RuleColumn } from '../messages/conditional-format.ts';

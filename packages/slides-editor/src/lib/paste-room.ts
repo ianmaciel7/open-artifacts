@@ -1,6 +1,6 @@
 /** Whether a slide and the deck still hold what is about to go in, and what to say when they do not. */
 
-import { countEffects, countElements, countSlideCells, countSlideEmbeds, LIMITS, type Diagnostic, type Slide, type SlideNode } from '@openartifactsai/slides-core';
+import { countEffects, countElements, countSlideCells, countSlideEmbeds, LIMITS, type Diagnostic, type Slide, type SlideNode } from '@openhandoff/slides-core';
 import { uiFormat, uiText } from '../i18n/locale.ts';
 
 export const slideFullWords = (): string => uiText('This slide is full \u2014 remove an element first.');

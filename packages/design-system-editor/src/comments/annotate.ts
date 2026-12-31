@@ -1,6 +1,6 @@
 /**
  * Drawing on the design system in comment mode: its surface of the shared annotation tools
- * (`@openartifactsai/editor-kit`, annotate/surface.ts), and the place every comment records for the agent.
+ * (`@openhandoff/editor-kit`, annotate/surface.ts), and the place every comment records for the agent.
  *
  * - Space: one page of the system in CSS pixels from its top-left corner (`comments/annotate-space.ts`):
  *   `{kind: 'system', unit: 'px', width, at: {section: 'colors'}}`, and in Files the file open there. The pages are
@@ -18,14 +18,14 @@
  *   `README.md`), labelled with the value they show, and inside an item its parts when they can be told apart: a
  *   colour's swatch per theme, a text style's sample, and what a component's preview frame draws (its buttons and
  *   labels).
- * - Picture: the region of the page as it shows, drawn from its computed HTML (`@openartifactsai/export-kit`), the
+ * - Picture: the region of the page as it shows, drawn from its computed HTML (`@openhandoff/export-kit`), the
  *   component previews (frames of this page's own origin) drawn from their own documents over it. A video, a frame
  *   that cannot be read, a canvas drawn from another site or a picture that cannot be fetched fails the picture (the
  *   composer offers Try again and Post without picture) rather than leaving a hole.
  */
 
-import type { AnnotateSurface, AnnotationBox, AnnotationSpace, AnnotationTarget, Camera, CommentPlace } from '@openartifactsai/editor-kit';
-import { captureHtml, documentFonts, foreignObjectSvg, rasterize } from '@openartifactsai/export-kit';
+import type { AnnotateSurface, AnnotationBox, AnnotationSpace, AnnotationTarget, Camera, CommentPlace } from '@openhandoff/editor-kit';
+import { captureHtml, documentFonts, foreignObjectSvg, rasterize } from '@openhandoff/export-kit';
 import { pageName, parseAnchor, serializeAnchor, type SystemAnchor, type SystemItem } from './comment-anchors.ts';
 import { cut, grow, holderOf, itemTarget, meets, pageOfSpace, sameSystemSpace, spaceOfPage, type ItemFacts, type MarksPage } from './annotate-space.ts';
 import { useFiles } from '../sync/files.ts';

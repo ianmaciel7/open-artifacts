@@ -19,7 +19,7 @@
 //   const held = fake.hold(path)                  the next request waits: `await held.arrived`, then `held.release()`
 //
 // Point the daemon at them with the `apiBase` setting (WeChat), the `endpoint` setting (the site),
-// `OPEN_ARTIFACTS_SEND_FEISHU_URL` and `OPEN_ARTIFACTS_SEND_GOOGLE_URL` (`startFakeSendServices()` answers these as `env`).
+// `OPEN_HANDOFF_SEND_FEISHU_URL` and `OPEN_HANDOFF_SEND_GOOGLE_URL` (`startFakeSendServices()` answers these as `env`).
 //
 // Types: fake-send-services.d.mts.
 
@@ -650,7 +650,7 @@ export async function startFakeMicropub({ mode = 'full', token = id('blog-token-
       wordpress: { 'syndicate-to': [], 'post-types': [{ type: 'article', name: 'Article' }, { type: 'note', name: 'Note' }], q: ['config', 'source', 'category'] },
       static: { 'post-types': [{ type: 'article', name: 'Article', properties: ['name', 'summary', 'category', 'content', 'featured', 'post-status'] }, { type: 'note', name: 'Note' }], categories: ['news'] },
       full: {
-        'open-artifacts': {
+        'open-handoff': {
           v: 1,
           label: 'My blog',
           body: 'markdown',
@@ -811,7 +811,7 @@ export async function startFakeSendServices(options = {}) {
     feishu,
     google,
     micropub,
-    env: { OPEN_ARTIFACTS_SEND_FEISHU_URL: feishu.origin, OPEN_ARTIFACTS_SEND_GOOGLE_URL: google.origin },
+    env: { OPEN_HANDOFF_SEND_FEISHU_URL: feishu.origin, OPEN_HANDOFF_SEND_GOOGLE_URL: google.origin },
     async close() {
       await Promise.all([wechat.close(), feishu.close(), google.close(), micropub.close()]);
     },

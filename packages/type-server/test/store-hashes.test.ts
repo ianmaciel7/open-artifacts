@@ -13,7 +13,7 @@ import { ArtifactStore } from '../src/store.ts';
 const sha = (text: string): string => createHash('sha256').update(text).digest('hex');
 
 test('a file saved twice from outside within one tick: its hash is the one now, and a write based on the first is a conflict', async (t) => {
-  const dir = await mkdtemp(join(tmpdir(), 'open-artifacts-store-hashes-'));
+  const dir = await mkdtemp(join(tmpdir(), 'open-handoff-store-hashes-'));
   t.after(() => rm(dir, { recursive: true, force: true }));
   await mkdir(join(dir, 'project'), { recursive: true });
   const store = new ArtifactStore(dir);

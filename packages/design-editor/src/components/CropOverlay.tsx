@@ -9,7 +9,7 @@
 
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
-import { attributeValue, resolveElement, styleMap } from '@openartifactsai/dc';
+import { attributeValue, resolveElement, styleMap } from '@openhandoff/dc';
 import { useDocument } from '../state/document.ts';
 import { useView } from '../state/view.ts';
 import { followCropModifiers } from '../services/crop-modifiers.ts';
@@ -19,8 +19,8 @@ import { boardApi } from '../services/frames.ts';
 import { templateOf } from '../services/agent.ts';
 import { edit } from '../services/commands.ts';
 import { announce } from '../services/announce.ts';
-import { isTextField } from '@openartifactsai/editor-kit';
-import { isComposingKey } from '@openartifactsai/ui';
+import { isTextField } from '@openhandoff/editor-kit';
+import { isComposingKey } from '@openhandoff/ui';
 import { liveElementOf } from '../services/capture.ts';
 import { changeElementCrop, viewBoxCrop } from '../lib/element-crop.ts';
 import { CROP_MESSAGES, cropKeyAction } from '../lib/note-crop.ts';

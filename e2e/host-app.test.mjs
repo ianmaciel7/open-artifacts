@@ -1,4 +1,4 @@
-// End-to-end test of an app that carries Open Artifacts as part of its own product (`host` of createHarness), in Chrome:
+// End-to-end test of an app that carries Open Handoff as part of its own product (`host` of createHarness), in Chrome:
 // the example app (examples/host-app) with its own page, its own home, the templates it ships with, and a daemon the
 // kit starts from source. Nothing reaches the network. A person opens the app's page: its Templates lists what the app
 // ships, the preinstalled one is ready, the one on a type the app leaves out says why, and no button installs it. They
@@ -20,7 +20,7 @@ import http from 'node:http';
 import path from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { buildSync } from 'esbuild';
-import { readDaemon, stopDaemon } from '@openartifactsai/harness-kit';
+import { readDaemon, stopDaemon } from '@openhandoff/harness-kit';
 import { startApp } from '../examples/host-app/app.mjs';
 import { declaration } from '../examples/host-app/declaration.mjs';
 import { findChrome, launch, screenshots } from './lib/browser.mjs';
@@ -36,9 +36,9 @@ const card = name => `[...document.querySelectorAll('#templates li')].find(li =>
 const button = (name, text) => `[...(${card(name)}?.querySelectorAll('button') ?? [])].find(b => b.textContent === ${JSON.stringify(text)})`;
 const chat = "document.getElementById('chat').textContent";
 
-describe('an app that carries Open Artifacts', { skip }, () => {
+describe('an app that carries Open Handoff', { skip }, () => {
   const data = tmpDir('host-app');
-  const home = path.join(data, 'open-artifacts');
+  const home = path.join(data, 'open-handoff');
   const workspace = path.join(data, 'chat');
   const kept = { ...process.env };
   let app;
@@ -51,15 +51,15 @@ describe('an app that carries Open Artifacts', { skip }, () => {
 
   before(async () => {
     fs.mkdirSync(workspace, { recursive: true });
-    for (const name of ['OPEN_ARTIFACTS_HOME', 'OPEN_ARTIFACTS_USER_TYPES', 'OPEN_ARTIFACTS_INSTALLED_TYPES', 'OPEN_ARTIFACTS_HOME_WORKSPACE', 'NODE_TEST_CONTEXT']) delete process.env[name];
+    for (const name of ['OPEN_HANDOFF_HOME', 'OPEN_HANDOFF_USER_TYPES', 'OPEN_HANDOFF_INSTALLED_TYPES', 'OPEN_HANDOFF_HOME_WORKSPACE', 'NODE_TEST_CONTEXT']) delete process.env[name];
     Object.assign(process.env, {
-      OPEN_ARTIFACTS_DAEMON_BIN: path.join(repoRoot, 'packages', 'daemon', 'src', 'bin', 'open-artifacts.ts'),
-      OPEN_ARTIFACTS_PORT: '0',
-      OPEN_ARTIFACTS_BROWSER: 'none',
-      OPEN_ARTIFACTS_GITHUB_API: 'http://127.0.0.1:9',
-      OPEN_ARTIFACTS_GITHUB_RAW: 'http://127.0.0.1:9',
-      OPEN_ARTIFACTS_REGISTRY: 'http://127.0.0.1:9/',
-      OPEN_ARTIFACTS_STATISTICS: 'off',
+      OPEN_HANDOFF_DAEMON_BIN: path.join(repoRoot, 'packages', 'daemon', 'src', 'bin', 'open-handoff.ts'),
+      OPEN_HANDOFF_PORT: '0',
+      OPEN_HANDOFF_BROWSER: 'none',
+      OPEN_HANDOFF_GITHUB_API: 'http://127.0.0.1:9',
+      OPEN_HANDOFF_GITHUB_RAW: 'http://127.0.0.1:9',
+      OPEN_HANDOFF_REGISTRY: 'http://127.0.0.1:9/',
+      OPEN_HANDOFF_STATISTICS: 'off',
     });
     app = await startApp({ home, workspace, runtime: undefined });
     browser = await launch();
@@ -88,7 +88,7 @@ describe('an app that carries Open Artifacts', { skip }, () => {
     const rows = await page.evaluate("[...document.querySelectorAll('#templates li')].map(li => [li.querySelector('strong').textContent, li.querySelector('p').textContent, li.querySelector('button')?.textContent ?? null])");
     assert.deepEqual(rows.map(([name, , action]) => [name, action]), [['Meeting brief', 'Use'], ['Status report', 'Install'], ['Sprint review', 'Install'], ['Landing page', null]]);
     assert.match(rows[3][1], /My App does not offer/);
-    assert.ok(!/official|Open Artifacts/i.test(await page.evaluate('document.body.innerText')));
+    assert.ok(!/official|Open Handoff/i.test(await page.evaluate('document.body.innerText')));
     await shots(page, 'host-app-1-start.png');
   });
 
@@ -125,7 +125,7 @@ describe('an app that carries Open Artifacts', { skip }, () => {
   });
 
   it('shows our Templates view alone in a frame of the app, when it wants no page of its own', T, async () => {
-    const embed = buildSync({ stdin: { contents: "export { embedLibrary } from '@openartifactsai/harness-kit/embed';", resolveDir: repoRoot, loader: 'js' }, bundle: true, format: 'iife', globalName: 'kit', write: false }).outputFiles[0].text;
+    const embed = buildSync({ stdin: { contents: "export { embedLibrary } from '@openhandoff/harness-kit/embed';", resolveDir: repoRoot, loader: 'js' }, bundle: true, format: 'iife', globalName: 'kit', write: false }).outputFiles[0].text;
     const { url } = await readDaemon(home);
     own = http.createServer((_req, res) => res.writeHead(200, { 'Content-Type': 'text/html' }).end(`<!doctype html><iframe id="f" style="width:1200px;height:800px"></iframe><script>${embed}</script><script>window.said = []; window.lib = kit.embedLibrary(document.getElementById('f'), { url: ${JSON.stringify(url)}, view: 'templates', harness: 'my-app', onReady: () => said.push('ready') });</script>`));
     await new Promise(done => own.listen(0, '127.0.0.1', done));
@@ -150,7 +150,7 @@ describe('an app that carries Open Artifacts', { skip }, () => {
     elsewhere = http.createServer((req, res) => (heard.push(req.url), res.writeHead(404).end()));
     await new Promise(done => elsewhere.listen(0, '127.0.0.1', done));
     const other = `http://127.0.0.1:${elsewhere.address().port}`;
-    Object.assign(process.env, { OPEN_ARTIFACTS_GITHUB_API: other, OPEN_ARTIFACTS_GITHUB_RAW: other });
+    Object.assign(process.env, { OPEN_HANDOFF_GITHUB_API: other, OPEN_HANDOFF_GITHUB_RAW: other });
     const far = path.join(data, 'far');
     fs.mkdirSync(far);
     fs.writeFileSync(path.join(far, 'marketplace.json'), JSON.stringify({ schema: 1, name: 'far', entries: [{ source: 'github:some/repo/poster' }, { package: `${other}/poster.zip`, sha256: '0'.repeat(64) }] }));

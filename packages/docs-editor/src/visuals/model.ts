@@ -1,5 +1,5 @@
-import { type DocState, walk } from '@openartifactsai/docs-core';
-import { uiFormat } from '@openartifactsai/ui/language';
+import { type DocState, walk } from '@openhandoff/docs-core';
+import { uiFormat } from '@openhandoff/ui/language';
 
 export type VisualPart =
   | { text: string }

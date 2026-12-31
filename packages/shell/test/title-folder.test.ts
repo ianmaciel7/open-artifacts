@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { folderList } from '@openartifactsai/library-page/library';
+import { folderList } from '@openhandoff/library-page/library';
 import { hasTitleFolders, stillInFolder, titleFolder } from '../src/shell/title-folder.ts';
 
 const cloud = { user: { id: 'u1', name: 'Ada' }, role: 'owner' as const, appOrigin: 'https://oa.example', signInUrl: '/in', signOutUrl: '/out' };

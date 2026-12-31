@@ -1,10 +1,10 @@
-# 把 Open Artifacts 做进你的产品
+# 把 Open Handoff 做进你的产品
 
 [English](host-app.md)
 
-读完后，你的产品可以把 Open Artifacts 当成自己的一部分来提供：只开放你要的类型，自己的模板第一次启动就在，安装在你自己的页面里完成，Agent 需要模板时通过你的应用来问用户。用户不需要打开我们的首页，也不需要终端。
+读完后，你的产品可以把 Open Handoff 当成自己的一部分来提供：只开放你要的类型，自己的模板第一次启动就在，安装在你自己的页面里完成，Agent 需要模板时通过你的应用来问用户。用户不需要打开我们的首页，也不需要终端。
 
-这里讲的都只适用于有**自己的 Open Artifacts 主目录**（你应用数据里的一个文件夹）的应用。加入用户共用作品库（`~/.agents/open-artifacts`）的应用，和用户的其他 Agent 应用共用同一份，那里提供什么由用户决定，`host` 在那里会被拒绝。
+这里讲的都只适用于有**自己的 Open Handoff 主目录**（你应用数据里的一个文件夹）的应用。加入用户共用作品库（`~/.agents/open-handoff`）的应用，和用户的其他 Agent 应用共用同一份，那里提供什么由用户决定，`host` 在那里会被拒绝。
 
 [`examples/host-app`](../../examples/host-app/README.md) 是一个把这些全做了一遍的小应用。
 
@@ -13,7 +13,7 @@
 ```js
 const oa = await createHarness({
   harness: 'my-app',
-  home: join(app.getPath('userData'), 'open-artifacts'),   // 你自己的，绝不是共用的那个
+  home: join(app.getPath('userData'), 'open-handoff'),   // 你自己的，绝不是共用的那个
   runtime,
   host: {
     title: 'My App',
@@ -43,9 +43,9 @@ kit 在启动 daemon 之前，把它写进主目录的 `host.json`。daemon、�
 
 不写的字段不改变任何行为，所以以后的版本增加类型或字段时，没提到它的应用照旧。想保持现状的应用，把 `builtins` 列出来。
 
-**写错了就不启动。** 字段拼错、类型不存在、用了共用主目录，或者主目录的 `host.json` 写的是另一个应用，`createHarness` 都会抛出 `invalid_host`。`host.json` 读不懂时 daemon 不启动。看不懂的限制绝不会当成“没有限制”。出于同样的理由，kit 不使用不认识这个文件的旧运行时：它回答 `unsupported`，解决办法是附带更新的 `@openartifactsai/cli`。
+**写错了就不启动。** 字段拼错、类型不存在、用了共用主目录，或者主目录的 `host.json` 写的是另一个应用，`createHarness` 都会抛出 `invalid_host`。`host.json` 读不懂时 daemon 不启动。看不懂的限制绝不会当成“没有限制”。出于同样的理由，kit 不使用不认识这个文件的旧运行时：它回答 `unsupported`，解决办法是附带更新的 `@openhandoff/cli`。
 
-有两个文件夹会挪进主目录，所以你的应用不碰用户自己的东西：类型来自 `<home>/artifact-types`（不是 `~/.agents/artifact-types`），没有指定位置的作品放在 `<home>/workspace`（不是 `~/OpenArtifacts`）。
+有两个文件夹会挪进主目录，所以你的应用不碰用户自己的东西：类型来自 `<home>/artifact-types`（不是 `~/.agents/artifact-types`），没有指定位置的作品放在 `<home>/workspace`（不是 `~/OpenHandoff`）。
 
 ### 限制怎么起作用
 
@@ -53,7 +53,7 @@ kit 在启动 daemon 之前，把它写进主目录的 `host.json`。daemon、�
 
 - 你不提供的类型，不出现在 Agent 的说明、工具和目录里。技能正文和描述、常驻提示词、工具定义、`quickstart` 的步骤都按你提供的内置类型写；daemon 给的是这样，没有 daemon 应答时 kit 自己给的（`installSkill`、`tools()`）也是这样，你不用自己删改。Agent 硬要用，会被拒绝并得到原因：“My App does not offer page artifacts.”
 - 给人看的列表里会标出来，不会藏起来：条目上的 `blocked` 写着原因。
-- `builtins` 限制的是提供什么，不是应用里带了什么。想让安装包里也不带某些类型，就用 [`open-artifacts runtime pack`](runtime.zh-CN.md#只带你提供的类型) 生成要发布的运行时。里面没有的类型，按你不提供的类型处理，原因会写明：“My App was packaged without motion artifacts.”
+- `builtins` 限制的是提供什么，不是应用里带了什么。想让安装包里也不带某些类型，就用 [`open-handoff runtime pack`](runtime.zh-CN.md#只带你提供的类型) 生成要发布的运行时。里面没有的类型，按你不提供的类型处理，原因会写明：“My App was packaged without motion artifacts.”
 - 有几种 base 的模板只保留你提供的那几种，一种都不剩才拒绝。一个作品只用一种 base，去掉的那些只是不再可选：列表、预览、表单和 agent 都看不到它们，也看不到用它们的开头提示；模板更新时多出一种，照样能更新。以模板自己的文件为准，不以市场的列表为准：安装和更新时都会重新读一遍。
 - 加限制之前做的作品留在作品库里。打开时会说明为什么打不开；文件不动，取消限制后又能打开。
 
@@ -72,9 +72,9 @@ kit 在启动 daemon 之前，把它写进主目录的 `host.json`。daemon、�
 市场是一个带 `marketplace.json` 的文件夹或 GitHub 仓库（[格式](../custom-types.zh-CN.md#市场)）。`source` 可以是 `owner/repo[/path][#ref]`、`https://` 地址，或者文件夹的绝对路径。
 
 - **放在应用里的文件夹，离线也能用。** 打包的 Electron 应用要把它放在 asar 外面（`extraResources`）：daemon 是另一个进程，只读普通文件。
-- **显示你的名字。** “官方”两个字和旁边的标志只属于 Open Artifacts 的市场。你的市场显示它自己的标题。`open-artifacts` 这个名字是保留的。
+- **显示你的名字。** “官方”两个字和旁边的标志只属于 Open Handoff 的市场。你的市场显示它自己的标题。`open-handoff` 这个名字是保留的。
 - **它的安装不进我们的公开计数。**
-- **也可以同时列出我们的**：`{ name: 'open-artifacts' }`，不写 `source`。只有它的模板标为官方。
+- **也可以同时列出我们的**：`{ name: 'open-handoff' }`，不写 `source`。只有它的模板标为官方。
 - **用户和 Agent 都删不掉它。** 你的应用的下一个版本可以不再列它；从它装的模板会留下。
 - **`agentInstall: true`** 让 Agent 在工作需要时直接安装它的模板，不问用户。默认是 false。整个 `marketplaces` 都不写时，保留官方市场，并且这一项是开的，和别处一样。
 
@@ -120,16 +120,16 @@ showArtifact(made.viewUrl);
 - **这些函数是承诺。** 字段和函数只增不减。背后的 HTTP 路由没有这个承诺，所以请调用函数，不要直接调路由。
 - **它们代表用户的操作。** `install` 不会再问任何人。在用户点击时调用，或者作为你产品自己的决定来调用，绝不要当作工具交给 Agent。
 - **文字是发布者写的。** 名字、简介和标签按纯文本显示，不要当 HTML。
-- 自己画表单时，可以用我们表单的逻辑，都在 `@openartifactsai/protocol` 里：`startFormLayout(view)` 说明哪些放前面、哪些放进更多选项；用户填写时，`selectStartPrompt` 和 `startFormProblems` 保证状态正确。
+- 自己画表单时，可以用我们表单的逻辑，都在 `@openhandoff/protocol` 里：`startFormLayout(view)` 说明哪些放前面、哪些放进更多选项；用户填写时，`selectStartPrompt` 和 `startFormProblems` 保证状态正确。
 
 ### 在框架里用我们的“模板”页
 
 不想自己写页面时，把我们的放进框架，不带首页的其他部分：
 
 ```js
-import { embedLibrary } from '@openartifactsai/harness-kit/embed';
+import { embedLibrary } from '@openhandoff/harness-kit/embed';
 
-embedLibrary(iframe, { url, view: 'templates', harness: 'my-app', onOpenArtifact, onMessage });
+embedLibrary(iframe, { url, view: 'templates', harness: 'my-app', onOpenHandoff, onMessage });
 ```
 
 传 `template: '<slug>@<marketplace>'` 时直接打开那个模板。它用市场自己的标题显示你的市场，去掉你的应用不提供的操作（添加市场、制作模板），其余和[作品库页面](embedding.zh-CN.md#作品库页面)一样：传 `language` 让它用你应用的语言显示。`embedLibrary` 的选项和 `oa.templates` 一样，只增不减。
@@ -149,7 +149,7 @@ Agent 可能需要一个还没安装的模板：用户点了名，或者它最�
    可以直接返回 `'install'` 或 `'decline'`；也可以什么都不返回，等用户点了再调 `oa.templates.answer(request.id, …)`。之后，每个在等的会话都会通过 `wake` 收到一条消息，Agent 接着做：用这个模板，或者不用。
 3. **两样都没有**：Agent 告诉用户在你应用的哪里安装模板（`places.templates`），或者说你的应用没有这个地方。
 
-不管有几个会话在等，一个模板只有一个请求。请求存在磁盘上，直到有了答复；重启后会用同一个 `id` 再来一次，所以第二天才答复也有效。市场不在了，或者市场里不再有这个模板，请求就此结束。用户用别的办法装上了这个模板，就算答应了。被拒绝后，同一个会话两分钟内不会再问。答复来自你的应用自己的连接。Agent 没有做这件事的工具，在 Agent 的会话里运行 `open-artifacts harness --stdio` 也拿不到这个能力。有一处由用户决定：在这个主目录的设置里把 `agentAccess` 设为 `full`，Agent 就能像用户一样用命令行安装模板；你的应用不提供的东西仍然装不了。
+不管有几个会话在等，一个模板只有一个请求。请求存在磁盘上，直到有了答复；重启后会用同一个 `id` 再来一次，所以第二天才答复也有效。市场不在了，或者市场里不再有这个模板，请求就此结束。用户用别的办法装上了这个模板，就算答应了。被拒绝后，同一个会话两分钟内不会再问。答复来自你的应用自己的连接。Agent 没有做这件事的工具，在 Agent 的会话里运行 `open-handoff harness --stdio` 也拿不到这个能力。有一处由用户决定：在这个主目录的设置里把 `agentAccess` 设为 `full`，Agent 就能像用户一样用命令行安装模板；你的应用不提供的东西仍然装不了。
 
 告知结果的消息，原因是 `task`，不是 `owner`：把它作为通知交给 Agent（[唤醒](wake.zh-CN.md)）。`wake` 应当能让空闲的会话开始新的一轮，否则 Agent 要等用户写了话才继续。
 
@@ -159,10 +159,10 @@ Agent 可能需要一个还没安装的模板：用户点了名，或者它最�
 
 ## 你的应用运行别的 Agent 应用时
 
-你的应用可能会启动 Claude Code、Codex、Pi 或别的 Agent 应用来当自己的 Agent，而用户可能给那个应用装了它自己的 Open Artifacts 插件。插件的工具会和你的工具并排出现，做出的作品会进用户自己的作品库，而不是你的主目录。启动 Agent 时在环境变量里加上 **`OPEN_ARTIFACTS_PLUGIN=off`**，插件就不参与这个会话。什么都不会写到磁盘上，用户自己的会话里插件照常。
+你的应用可能会启动 Claude Code、Codex、Pi 或别的 Agent 应用来当自己的 Agent，而用户可能给那个应用装了它自己的 Open Handoff 插件。插件的工具会和你的工具并排出现，做出的作品会进用户自己的作品库，而不是你的主目录。启动 Agent 时在环境变量里加上 **`OPEN_HANDOFF_PLUGIN=off`**，插件就不参与这个会话。什么都不会写到磁盘上，用户自己的会话里插件照常。
 
 ```js
-import { PLUGIN_SWITCH } from '@openartifactsai/harness-kit';
+import { PLUGIN_SWITCH } from '@openhandoff/harness-kit';
 
 spawn('pi', args, { env: { ...process.env, [PLUGIN_SWITCH]: 'off' } });
 ```
@@ -178,8 +178,8 @@ spawn('pi', args, { env: { ...process.env, [PLUGIN_SWITCH]: 'off' } });
 | Antigravity、Devin、Kimi Work、Trae、WorkBuddy | 应用会不会把环境变量传下去没有文档，也没有试过 |
 
 - Agent 再启动的 Agent 会继承这个开关，这是应该的：那仍然是你的会话。
-- 它不影响你自己的连接（`createHarness`、`open-artifacts harness --stdio`），也不影响你附带的运行时。如果你自己把我们的 MCP 服务器（`open-artifacts mcp`）给了 Agent，在那个服务器自己的 `env` 里写 `OPEN_ARTIFACTS_PLUGIN=on`。
-- 用户单独安装的 skill（不带插件）和 `PATH` 上的 `open-artifacts` 仍然可用。
+- 它不影响你自己的连接（`createHarness`、`open-handoff harness --stdio`），也不影响你附带的运行时。如果你自己把我们的 MCP 服务器（`open-handoff mcp`）给了 Agent，在那个服务器自己的 `env` 里写 `OPEN_HANDOFF_PLUGIN=on`。
+- 用户单独安装的 skill（不带插件）和 `PATH` 上的 `open-handoff` 仍然可用。
 - 比这个开关更早的插件不认识它。所以也要在 Agent 的说明里写清楚哪些是你的工具。
 
 ## 不用 JavaScript 时
@@ -198,16 +198,16 @@ spawn('pi', args, { env: { ...process.env, [PLUGIN_SWITCH]: 'off' } });
 }
 ```
 
-- 运行 `open-artifacts daemon start` 和 `open-artifacts harness --stdio` 时，把 `OPEN_ARTIFACTS_HOME` 设成这个主目录。
+- 运行 `open-handoff daemon start` 和 `open-handoff harness --stdio` 时，把 `OPEN_HANDOFF_HOME` 设成这个主目录。
 - `daemon.json` 里的 `host` 是 daemon 启动时那份文件的 SHA-256。它和你的文件不一致时，重启 daemon。没有这一项，说明运行时太旧：不要用它。
 - 要接收安装请求，声明 `caps.installs`，并处理 [`install.request`](../spec/harness-api.zh-CN.md#installrequest)。
-- 你的程序可以不用我们的页面安装：`open-artifacts types install <模板>@<市场> --yes`。不加 `--yes` 时它会在终端里问。
+- 你的程序可以不用我们的页面安装：`open-handoff types install <模板>@<市场> --yes`。不加 `--yes` 时它会在终端里问。
 
 ## 它做不到什么
 
 - 不能用在用户共用的主目录里；两个应用也不能共用一个这样的主目录。
 - 不支持需要登录的市场。
-- 作品里注明用了哪个模板和 Open Artifacts 的那一行，没有字段可以去掉。
+- 作品里注明用了哪个模板和 Open Handoff 的那一行，没有字段可以去掉。
 - 它说的是你的产品提供什么，不是防着用户的墙：电脑是用户的，他们可以改这个文件，也可以另外运行一份。防范模板代码的措施见[安全](security.zh-CN.md#类型包)。
 
 ## 另见

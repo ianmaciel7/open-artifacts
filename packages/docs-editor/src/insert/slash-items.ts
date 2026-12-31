@@ -2,8 +2,8 @@
  * What the slash menu (and the foot toolbar's More menu) puts in: headings, a table and a dropdown first, then the rest
  * from A to Z, plus a code block in a named language and the dropdown templates when the query names them.
  */
-import { announce } from '@openartifactsai/editor-kit';
-import { uiFormat, uiLocale, uiText } from '@openartifactsai/ui/language';
+import { announce } from '@openhandoff/editor-kit';
+import { uiFormat, uiLocale, uiText } from '@openhandoff/ui/language';
 import { setBlockType } from 'prosemirror-commands';
 import type { EditorState } from 'prosemirror-state';
 import type { EditorView } from 'prosemirror-view';

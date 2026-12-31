@@ -1,5 +1,5 @@
 /**
- * The site's discovery document, `GET /.well-known/open-artifacts` on the app origin (`docs/spec/site-discovery.md`):
+ * The site's discovery document, `GET /.well-known/open-handoff` on the app origin (`docs/spec/site-discovery.md`):
  * what a client (the Share panel of a computer that links to this site) learns before anyone signs in, built from the
  * site's own configuration.
  *
@@ -21,14 +21,14 @@
  * `sign_in: true` (a folder's link opens only for people signed in).
  */
 
-import { buildSiteDiscovery, FOLDER_LIMITS, LINK_API_PREFIX, SITE_DISCOVERY_PATH, siteOrigin, withAccountCaps, type GeneralAccess, type LinkHello, type ShareRole, type SiteAccountCaps, type SiteDiscovery, type SitePeopleKind, type SyncFolderCaps } from '@openartifactsai/protocol';
+import { buildSiteDiscovery, FOLDER_LIMITS, LINK_API_PREFIX, SITE_DISCOVERY_PATH, siteOrigin, withAccountCaps, type GeneralAccess, type LinkHello, type ShareRole, type SiteAccountCaps, type SiteDiscovery, type SitePeopleKind, type SyncFolderCaps } from '@openhandoff/protocol';
 import { roleAtLeast } from '../authz/roles.ts';
 import type { BaseCtx } from '../http.ts';
 import type { HostConfig, Principal } from '../types.ts';
 
 
-/** The Link protocol version this host speaks: what `link.hello` calls `openArtifacts`. */
-export const LINK_PROTOCOL_VERSION: LinkHello['openArtifacts'] = 1;
+/** The Link protocol version this host speaks: what `link.hello` calls `openHandoff`. */
+export const LINK_PROTOCOL_VERSION: LinkHello['openHandoff'] = 1;
 
 /** How long a client may keep the document, seconds: a change of configuration shows within minutes. */
 export const DISCOVERY_MAX_AGE_SECONDS = 300;

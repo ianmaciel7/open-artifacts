@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { composite, contrastRatio, parseBackground, plainFill, toRgba, type Rgba, type ShapeNode } from '@openartifactsai/slides-core';
+import { composite, contrastRatio, parseBackground, plainFill, toRgba, type Rgba, type ShapeNode } from '@openhandoff/slides-core';
 import { SHAPE_POLYGONS } from './geometry.ts';
 
 /**

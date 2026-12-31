@@ -1,11 +1,11 @@
 {
-  "name": "@openartifactsai/server-sdk",
+  "name": "@openhandoff/server-sdk",
   "version": "0.43.2",
   "private": true,
   "type": "module",
-  "description": "Shared code for Open Artifacts type servers: the server skeleton, the Type API client, LAN sharing and a minimal WebSocket server.",
+  "description": "Shared code for Open Handoff type servers: the server skeleton, the Type API client, LAN sharing and a minimal WebSocket server.",
   "bin": {
-    "open-artifacts-frame-host": "bin/frame-host.ts"
+    "open-handoff-frame-host": "bin/frame-host.ts"
   },
   "exports": {
     ".": "./src/index.ts",
@@ -36,12 +36,12 @@
     "./chrome": "./src/chrome.ts"
   },
   "dependencies": {
-    "@openartifactsai/protocol": "0.43.2"
+    "@openhandoff/protocol": "0.43.2"
   },
   "devDependencies": {
-    "@openartifactsai/editor-kit": "0.43.2",
-    "@openartifactsai/runtime": "0.43.2",
-    "@openartifactsai/ui": "0.43.2"
+    "@openhandoff/editor-kit": "0.43.2",
+    "@openhandoff/runtime": "0.43.2",
+    "@openhandoff/ui": "0.43.2"
   },
   "engines": {
     "node": ">=22.18"

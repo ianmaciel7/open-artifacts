@@ -1,11 +1,11 @@
 /**
- * Places the agent asks to show (`open-artifacts show`, the agent status's
+ * Places the agent asks to show (`open-handoff show`, the agent status's
  * `shows`): the view turns to the place's page and frames it. Only while the
  * view may follow the agent (services/follow-agent): a person who took over
  * keeps their view. A request the board finds when it opens is not acted on.
  */
 
-import type { AgentView } from '@openartifactsai/runtime';
+import type { AgentView } from '@openhandoff/runtime';
 import { placeToShow, SHOW_RETRY_MS, SHOW_SEARCH_MS } from '../lib/show-place.ts';
 import { useBoard } from '../state/board.ts';
 import { currentMeasures } from '../state/measures.ts';

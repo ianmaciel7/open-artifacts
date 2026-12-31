@@ -1,8 +1,8 @@
-import { parseTsv } from '@openartifactsai/editor-kit';
+import { parseTsv } from '@openhandoff/editor-kit';
 import {
   LIMITS, cellPictures, chartToCells, compileSlide, nodeText, normalizeRuns, parseHtml, plainRuns, serializeNode, withoutCellPictures, wordsOrPictures,
   type HtmlElement, type HtmlNode, type Run, type SlideNode, type StyleMap, type TableCell, type TableNode,
-} from '@openartifactsai/slides-core';
+} from '@openhandoff/slides-core';
 import { keepSpaces, linesMarkup, linesOfNode, readyToCopy } from './copy-words.ts';
 import { isSeen, lineText, linesAsText, runsOfLines, withLead, type PasteLine } from './paste-lines.ts';
 import { markdownTable } from './paste-markdown.ts';

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { EmbedNode } from '@openartifactsai/slides-core';
+import type { EmbedNode } from '@openhandoff/slides-core';
 import { keepsCodeFrame } from '../src/components/present/leaving.ts';
 import { EMBED_CSP, embedDocument } from '../src/render/embed-still.ts';
 

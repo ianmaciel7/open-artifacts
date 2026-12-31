@@ -11,7 +11,7 @@
  */
 
 import { create } from 'zustand';
-import { resolveWordPick, wordPickOf, type BoardElement, type PickedWords, type WordPick } from '@openartifactsai/whiteboard-core';
+import { resolveWordPick, wordPickOf, type BoardElement, type PickedWords, type WordPick } from '@openhandoff/whiteboard-core';
 import { modalOpen } from '../services/overlays.ts';
 import { useBoard } from '../state/board.ts';
 import { useSelection } from '../state/selection.ts';

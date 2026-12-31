@@ -7,7 +7,7 @@
  * editor stores), so any editor can wire its own panel and preview to it.
  */
 
-import type { ChromeCommand, HistoryCapability } from '@openartifactsai/runtime';
+import type { ChromeCommand, HistoryCapability } from '@openhandoff/runtime';
 
 /** What {@link wireVersionHistory} connects. */
 export interface VersionHistoryWiring {

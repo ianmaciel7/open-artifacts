@@ -3,7 +3,7 @@
  * ends of a flow and grounds the source colours are marked for the sheet (diagram-theme.ts), arrowheads are redrawn small
  * and even, and a pie's names go where the whole pie still fits a narrow page.
  */
-import { relativeLuminance, toRgba } from '@openartifactsai/ui/color';
+import { relativeLuminance, toRgba } from '@openhandoff/ui/color';
 import { groupMessages } from './diagram-parts.ts';
 import { MARK_SCALE } from './diagram-theme.ts';
 

@@ -1,13 +1,13 @@
 /**
  * The Design editor's announcements: selection, page, mode and tool changes
- * read out through the store-free announcer of `@openartifactsai/editor-kit`
+ * read out through the store-free announcer of `@openhandoff/editor-kit`
  * (which this module re-exports).
  */
 
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { ENTER_KEY } from '../lib/shortcut-sheet.ts';
-import { announce } from '@openartifactsai/editor-kit';
-import { boardsOnPage, isLockedObject, type Canvas, type CanvasNote } from '@openartifactsai/design-core';
+import { announce } from '@openhandoff/editor-kit';
+import { boardsOnPage, isLockedObject, type Canvas, type CanvasNote } from '@openhandoff/design-core';
 import { useDocument } from '../state/document.ts';
 import { useView, type Selection } from '../state/view.ts';
 import { templateOf } from './agent.ts';
@@ -16,9 +16,9 @@ import { describeElement, detailOf } from '../lib/outline.ts';
 import { noteName } from '../lib/comment-anchors.ts';
 import { sectionHolds, sectionSelectedSentence } from '../lib/section-holds.ts';
 import { selectionCounts, selectionSummary } from '../lib/selection.ts';
-import { resolveElement } from '@openartifactsai/dc';
+import { resolveElement } from '@openhandoff/dc';
 
-export { announce, announcementText, ANNOUNCE_LIMIT, useAnnouncer } from '@openartifactsai/editor-kit';
+export { announce, announcementText, ANNOUNCE_LIMIT, useAnnouncer } from '@openhandoff/editor-kit';
 
 /** An artboard's name as people see it: its title, else its file name. */
 export const boardTitle = (path: string): string => useDocument.getState().canvas.boards[path]?.title || path.replace(/^.*\//, '').replace(/\.dc\.html$/, '');

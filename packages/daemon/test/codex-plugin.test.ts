@@ -10,11 +10,11 @@ type Handler = { command: string; commandWindows?: string };
 const { hooks } = JSON.parse(readFileSync(file, 'utf8')) as { hooks: Record<string, { hooks: Handler[] }[]> };
 
 test('Codex hooks find the launcher from the session folder and pass through the event and stdin', () => {
-  const root = tempDir('open-artifacts Codex #159-');
-  const cwd = tempDir('open-artifacts-session-');
-  const scripts = join(root, 'skills', 'open-artifacts', 'scripts');
+  const root = tempDir('open-handoff Codex #159-');
+  const cwd = tempDir('open-handoff-session-');
+  const scripts = join(root, 'skills', 'open-handoff', 'scripts');
   mkdirSync(scripts, { recursive: true });
-  writeFileSync(join(scripts, 'open-artifacts.mjs'), `
+  writeFileSync(join(scripts, 'open-handoff.mjs'), `
     import { readFileSync } from 'node:fs';
     console.log(JSON.stringify({ args: process.argv.slice(2), input: readFileSync(0, 'utf8') }));
   `);

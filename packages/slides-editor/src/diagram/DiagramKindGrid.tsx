@@ -1,7 +1,7 @@
 /** The types a diagram can be drawn as, each a small picture of its steps. */
 
 import type { ReactNode } from 'react';
-import { DIAGRAM_KINDS, type DiagramKind, type NodePath } from '@openartifactsai/slides-core';
+import { DIAGRAM_KINDS, type DiagramKind, type NodePath } from '@openhandoff/slides-core';
 import { ChoiceGrid } from '../components/ChoiceGrid.tsx';
 import { uiText } from '../i18n/locale.ts';
 import { DIAGRAM_PICTURE, diagramPicture } from '../lib/diagram-pictures.ts';

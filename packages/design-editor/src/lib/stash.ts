@@ -3,15 +3,15 @@
  * artboards and canvas index that differ from the saved files are copied
  * (a "stash"). If the tab closes before the save lands, the next visit
  * compares the stash with what was loaded and offers to bring it back.
- * Storage, age and JSON comparison are `@openartifactsai/editor-kit`'s.
+ * Storage, age and JSON comparison are `@openhandoff/editor-kit`'s.
  */
 
-import { mergeCanvas, parseCanvas, serializeCanvas } from '@openartifactsai/design-core';
+import { mergeCanvas, parseCanvas, serializeCanvas } from '@openhandoff/design-core';
 import { coversWrite, createBoardMerger } from './merge-board.ts';
 import { uiFormat } from '../i18n/locale.ts';
-import { normalizeJson, stashFresh, storedJson, type StoredJson } from '@openartifactsai/editor-kit';
+import { normalizeJson, stashFresh, storedJson, type StoredJson } from '@openhandoff/editor-kit';
 
-export { STASH_KEEP_MS } from '@openartifactsai/editor-kit';
+export { STASH_KEEP_MS } from '@openhandoff/editor-kit';
 
 /** A stored copy of unsaved work. */
 export interface Stash {
@@ -149,7 +149,7 @@ export type StashStorage = StoredJson<Stash>;
  * two people of one browser each have their own. Alone, the page's path.
  */
 export function stashKey(artifactId: string | null | undefined, viewerId: string, pathname: string): string {
-  return `open-artifacts-design:recovery:${artifactId ? `${artifactId}:${viewerId}` : pathname}`;
+  return `open-handoff-design:recovery:${artifactId ? `${artifactId}:${viewerId}` : pathname}`;
 }
 
 /**

@@ -3,8 +3,8 @@
  * undo step; undo puts it back in the row of scenes.
  */
 
-import { announce } from '@openartifactsai/editor-kit';
-import { toast } from '@openartifactsai/ui';
+import { announce } from '@openhandoff/editor-kit';
+import { toast } from '@openhandoff/ui';
 import {
   HAND_TITLES_MODULE,
   LAID_MODULE,
@@ -16,7 +16,7 @@ import {
   sceneModuleName,
   sceneRecutEntries,
   withRecutEntriesText,
-} from '@openartifactsai/motion-core';
+} from '@openhandoff/motion-core';
 import { moduleDocuments, writeStep } from '../clips/edits.ts';
 import { videoSceneFilm } from '../clips/remove-video.ts';
 import { filmSource } from '../host/live-film.ts';

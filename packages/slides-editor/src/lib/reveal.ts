@@ -19,16 +19,16 @@ export interface Offset {
 }
 
 /** Asks the stage to bring the selected element (or the caret) into view: sent after a keyboard selection. */
-export const REVEAL_FOCUS_EVENT = 'open-artifacts-slides:reveal-focus';
+export const REVEAL_FOCUS_EVENT = 'open-handoff-slides:reveal-focus';
 
 /** Sent just before a zoom step, so the stage can keep in view what was in view. */
-export const ZOOM_STEP_EVENT = 'open-artifacts-slides:zoom-step';
+export const ZOOM_STEP_EVENT = 'open-handoff-slides:zoom-step';
 
 /** Asks the stage to zoom to the selection. */
-export const ZOOM_SELECTION_EVENT = 'open-artifacts-slides:zoom-selection';
+export const ZOOM_SELECTION_EVENT = 'open-handoff-slides:zoom-selection';
 
 /** Asks the view on screen to show the match the find bar moved to. */
-export const SHOW_MATCH_EVENT = 'open-artifacts-slides:show-match';
+export const SHOW_MATCH_EVENT = 'open-handoff-slides:show-match';
 
 /** Room left around the selection when the stage zooms to it, in screen pixels. */
 const SELECTION_ROOM = 48;

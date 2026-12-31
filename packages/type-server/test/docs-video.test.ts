@@ -5,7 +5,7 @@ import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, describe, it } from 'node:test';
-import { type Block, isAtom, mediaType, videoType, walk } from '@openartifactsai/docs-core';
+import { type Block, isAtom, mediaType, videoType, walk } from '@openhandoff/docs-core';
 import { putDocBlob } from '../src/docs/blobs.ts';
 import { birth, type DocPerson, runCall } from '../src/docs/calls.ts';
 import { DocStore, docDirOf } from '../src/docs/store.ts';
@@ -35,7 +35,7 @@ describe('videos outside the page', () => {
   });
 
   it('keeps an uploaded MP4 as a video when markdown places it, and exports it by name', async () => {
-    const root = mkdtempSync(join(tmpdir(), 'open-artifacts-docs-video-'));
+    const root = mkdtempSync(join(tmpdir(), 'open-handoff-docs-video-'));
     roots.push(root);
     assert.equal(birth(docDirOf(root), { name: 'Clips', doc: { markdown: '# Clips\n\nBefore the clip.\n' } }, person).status, 200);
     const store = DocStore.open(docDirOf(root));

@@ -1,6 +1,6 @@
 // End-to-end test that an artifact's Durable Object goes quiet (decision 30), on the product Worker under
 // `wrangler dev` with `OA_DEBUG_STATS=1`: the room's SQLite counters and the isolate's live timers are read from
-// `/__open-artifacts/stats?id=`.
+// `/__open-handoff/stats?id=`.
 //
 // (a) With one page connected (an event stream, then a WebSocket) and nothing happening for 60 s, the only live timers
 //     are the connections' keep-alives, and the room reads and writes no rows. (Before the type server's events mode,
@@ -81,7 +81,7 @@ async function site(label, vars = {}) {
       OA_ROOM_IDLE_CLOSE_MS: String(IDLE_CLOSE_MS),
       ...vars,
     },
-    ready: async origin => (await fetch(`${origin}/__open-artifacts/health`)).status === 200,
+    ready: async origin => (await fetch(`${origin}/__open-handoff/health`)).status === 200,
   });
   const user = { id: `usr_e2e${randomBytes(6).toString('hex')}`, token: randomBytes(32).toString('base64url') };
   const now = new Date().toISOString();
@@ -90,13 +90,13 @@ async function site(label, vars = {}) {
   s.as = (route, init = {}) => fetch(`${s.app}${route}`, { ...init, headers: { cookie: `oa_session=${user.token}`, ...(init.headers ?? {}) } });
   /** Imports the sample of `type`; answers its id, its page's URL and origin, and how to read its room's stats. */
   s.import = async type => {
-    const imported = await s.as('/api/open-artifacts.artifacts.import', { method: 'POST', headers: { 'content-type': 'application/zip' }, body: await zipFolder(sampleOf(type)) });
+    const imported = await s.as('/api/open-handoff.artifacts.import', { method: 'POST', headers: { 'content-type': 'application/zip' }, body: await zipFolder(sampleOf(type)) });
     assert.equal(imported.status, 201, `${type}: ${await imported.clone().text()}`);
     const { id } = await imported.json();
-    const { pageUrl: page } = await (await s.as(`/api/open-artifacts.artifacts.boot?id=${id}`)).json();
+    const { pageUrl: page } = await (await s.as(`/api/open-handoff.artifacts.boot?id=${id}`)).json();
     assert.match(page, new RegExp(`^http://.*\\.content\\.localhost:\\d+/${type}/[^/]+/$`));
     const stats = async () => {
-      const res = await fetch(`${s.app}/__open-artifacts/stats?id=${id}`);
+      const res = await fetch(`${s.app}/__open-handoff/stats?id=${id}`);
       assert.equal(res.status, 200);
       const body = await res.json();
       assert.ok(body.room && !body.room.error, JSON.stringify(body.room));
@@ -182,7 +182,7 @@ describe('cloudflare: an artifact\'s object goes quiet', { skip: skip() }, () =>
     assert.ok(await until(async () => (await s.stats()).connections === 0, 10000, 200), 'event stream: the page that left is still counted');
   });
 
-  // openartifactsai/open-artifacts#182: a Sheet's object stayed in memory, its clock ticking for the open page.
+  // ianmaciel7/open-handoff#182: a Sheet's object stayed in memory, its clock ticking for the open page.
   it('(d) lets the object of every type hibernate while its WebSocket page sits idle, with no extra timers or writes', T, async () => {
     // All at once, so that one wait covers every built-in type (including whiteboard's resumed-socket and timer checks).
     const open = [];

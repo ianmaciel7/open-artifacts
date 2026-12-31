@@ -1,8 +1,8 @@
 import { OPEN_OVERLAY } from '../keyboard/install.ts';
 import { uiText } from '../i18n/labels.ts';
-import { announce, canWriteClipboard, writeClipboard } from '@openartifactsai/editor-kit';
-import { isComposingKey, shortcutLetter, toast } from '@openartifactsai/ui';
-import { fromBase64, toBase64 } from '@openartifactsai/motion-stage';
+import { announce, canWriteClipboard, writeClipboard } from '@openhandoff/editor-kit';
+import { isComposingKey, shortcutLetter, toast } from '@openhandoff/ui';
+import { fromBase64, toBase64 } from '@openhandoff/motion-stage';
 import {
   decodeFilm,
   packScene,
@@ -21,7 +21,7 @@ import {
   type ScenePacket,
   type TransferFault,
   type SceneFileReader,
-} from '@openartifactsai/motion-core';
+} from '@openhandoff/motion-core';
 import { assetBytes } from '../host/assets.ts';
 import { maybeSession } from '../host/session.ts';
 import { filmSource } from '../host/live-film.ts';
@@ -49,7 +49,7 @@ const errors: Record<TransferFault, string> = {
   format: uiText('This scene can\u2019t be pasted here.'),
 };
 const stale = uiText('The scene has changed since it was pasted. Your edits are still here.');
-const packetAttribute = 'data-open-artifacts-motion-scene';
+const packetAttribute = 'data-open-handoff-motion-scene';
 let pasting = false;
 const tell = (title: string) => {
   toast.add({ title });

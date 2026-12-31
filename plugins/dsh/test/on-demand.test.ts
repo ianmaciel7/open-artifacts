@@ -4,8 +4,8 @@
  */
 import assert from 'node:assert/strict';
 import { afterEach, describe, it } from 'node:test';
-import { startFakeDaemon, type FakeDaemon, type FakeDaemonOptions } from '@openartifactsai/harness-kit/testing';
-import { AGENT_PROMPT, ENTRY_TOOL, leanInstructions, leanToolDefinitions, onDemandPrompt, shortToolDefinitions, TOOL_DEFINITIONS, WAKE_SOURCE_KIND } from '@openartifactsai/protocol';
+import { startFakeDaemon, type FakeDaemon, type FakeDaemonOptions } from '@openhandoff/harness-kit/testing';
+import { AGENT_PROMPT, ENTRY_TOOL, leanInstructions, leanToolDefinitions, onDemandPrompt, shortToolDefinitions, TOOL_DEFINITIONS, WAKE_SOURCE_KIND } from '@openhandoff/protocol';
 import type { DshAgent, DshContext, DshEvents, DshInboxMessage, DshPromptSection, DshToolDefinition, DshTools } from '../src/server/dsh.ts';
 import { setup, wakeMessage, type Config } from '../src/server/index.ts';
 import { needsTools } from '../src/server/on-demand.ts';
@@ -23,7 +23,7 @@ type TestAgent = DshAgent & { id: string; say(text: string): Request; take(messa
 interface Past {
   /** The tools the session's last request named. */
   tools?: string[];
-  /** The Open Artifacts text in its system prompt. */
+  /** The Open Handoff text in its system prompt. */
   prompt?: string;
 }
 
@@ -120,11 +120,11 @@ describe('needsTools', () => {
   it('is a comment or request from a page, the command, or an address of ours', () => {
     const says = (text: string) => needsTools({ content: [{ type: 'text', text }], source: { kind: 'user' } });
     assert.equal(needsTools({ content: [], source: { kind: WAKE_SOURCE_KIND } }), true);
-    assert.equal(says('/open-artifacts slides about Q3'), true);
-    assert.equal(says('Please use\n/open-artifacts docs'), true);
-    assert.equal(says('Take over open-artifacts://artifact/a1'), true);
+    assert.equal(says('/open-handoff slides about Q3'), true);
+    assert.equal(says('Please use\n/open-handoff docs'), true);
+    assert.equal(says('Take over open-handoff://artifact/a1'), true);
     assert.equal(says('What is 2 + 2?'), false);
-    assert.equal(says('see packages/open-artifacts/README.md and /open-artifacts-old'), false);
+    assert.equal(says('see packages/open-handoff/README.md and /open-handoff-old'), false);
     assert.equal(needsTools(undefined), false);
   });
 });
@@ -143,7 +143,7 @@ describe('loading on demand', () => {
     const [one, other] = [dsh.agent('s1'), dsh.agent('s2')];
     one.say('Hello');
     other.say('Hello');
-    assert.match(String(await one.call(ENTRY_TOOL)), /has the Open Artifacts tools now \(Artifact, ArtifactData, ArtifactComments\)/);
+    assert.match(String(await one.call(ENTRY_TOOL)), /has the Open Handoff tools now \(Artifact, ArtifactData, ArtifactComments\)/);
     // The entry tool stays: the model's cached start of the request names it.
     assert.deepEqual(one.say('Go on'), { tools: [...OURS, ENTRY_TOOL].sort(), prompt: AGENT_PROMPT });
     assert.deepEqual(other.say('Go on'), { tools: [ENTRY_TOOL], prompt: SHORT });
@@ -156,9 +156,9 @@ describe('loading on demand', () => {
     assert.deepEqual(commented.take(comment), { tools: [...OURS, ENTRY_TOOL].sort(), prompt: AGENT_PROMPT });
     const asked = dsh.agent('s2');
     asked.say('Hello');
-    assert.equal(asked.say('/open-artifacts slides about Q3').prompt, AGENT_PROMPT);
+    assert.equal(asked.say('/open-handoff slides about Q3').prompt, AGENT_PROMPT);
     // From the first message there is nothing to add, so nothing to call.
-    for (const text of ['/open-artifacts slides about Q3', 'Take over open-artifacts://artifact/a1']) {
+    for (const text of ['/open-handoff slides about Q3', 'Take over open-handoff://artifact/a1']) {
       assert.deepEqual(dsh.agent('s3').say(text), { tools: [...OURS].sort(), prompt: AGENT_PROMPT });
     }
   });
@@ -235,7 +235,7 @@ describe('loading on demand', () => {
     // The app's other agents have the short ones.
     assert.deepEqual(OURS.map((name) => dsh.tools.get(name)?.description), shortToolDefinitions(TOOL_DEFINITIONS).map((tool) => tool.description));
     assert.deepEqual(session.take(comment), first);
-    assert.deepEqual(session.say('/open-artifacts slides about Q3'), first);
+    assert.deepEqual(session.say('/open-handoff slides about Q3'), first);
     // An agent that may use one of them is told of that one.
     const maker = dsh.agent('maker', { deny: ['ArtifactData', 'ArtifactComments'] }).say('Hello');
     assert.deepEqual(maker.tools, ['Artifact'], 'the lean tools do not get past what the app denies it');
@@ -253,12 +253,12 @@ describe('loading on demand', () => {
     assert.deepEqual(wrong.agent('s1').say('Hello').tools, [ENTRY_TOOL]);
     assert.ok(wrong.warnings.some((line) => line.includes('"lazy" is not one of always, on-demand')));
     // The variable that every plugin reads, when the setting does not say.
-    process.env.OPEN_ARTIFACTS_LOADING = 'always';
+    process.env.OPEN_HANDOFF_LOADING = 'always';
     try {
       assert.deepEqual((await started({})).agent('s1').say('Hello'), whole);
       assert.deepEqual((await started({ loading: 'on-demand' })).agent('s1').say('Hello').tools, [ENTRY_TOOL]);
     } finally {
-      delete process.env.OPEN_ARTIFACTS_LOADING;
+      delete process.env.OPEN_HANDOFF_LOADING;
     }
     const older = await started({}, {}, fakeDsh({ restricts: false }));
     assert.deepEqual(older.agent('s1').say('Hello'), whole);

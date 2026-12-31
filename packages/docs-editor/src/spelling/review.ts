@@ -2,8 +2,8 @@
  * The typos as the comments list shows them: a check of the whole tab, by the rules here and by the agent when there is
  * one, and what was decided about each. The decisions are kept with the browser tab's session.
  */
-import { announce } from '@openartifactsai/editor-kit';
-import { uiText } from '@openartifactsai/ui/language';
+import { announce } from '@openhandoff/editor-kit';
+import { uiText } from '@openhandoff/ui/language';
 import type { EditorState } from 'prosemirror-state';
 import type { EditorView } from 'prosemirror-view';
 import { create } from 'zustand';

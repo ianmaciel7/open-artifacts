@@ -6,7 +6,7 @@
 
 import { useMemo } from 'react';
 import { create } from 'zustand';
-import { toast } from '@openartifactsai/ui';
+import { toast } from '@openhandoff/ui';
 import {
   owedTakeSpans,
   withOwed,
@@ -32,7 +32,7 @@ import {
   type LaidRecord,
   type PlayedLaidLine,
   type TitleInk,
-} from '@openartifactsai/motion-core';
+} from '@openhandoff/motion-core';
 import { useComments } from '../comments/comments.ts';
 import { goTo } from '../engine/actions.ts';
 import { filmEngine } from '../engine/engine-context.ts';

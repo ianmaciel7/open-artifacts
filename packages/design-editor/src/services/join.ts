@@ -6,10 +6,10 @@
  */
 
 import { create } from 'zustand';
-import { elementChildren, elementPath, elementSource } from '@openartifactsai/dc';
-import { type Rect } from '@openartifactsai/design-core';
+import { elementChildren, elementPath, elementSource } from '@openhandoff/dc';
+import { type Rect } from '@openhandoff/design-core';
 import { shownBoards } from './prototype.ts';
-import { toast } from '@openartifactsai/ui';
+import { toast } from '@openhandoff/ui';
 import { allLoose, inPlaceCentre, JOIN_FAILED, joinMessages, joinTargetAt, type JoinNoun, type LooseObjects } from '../lib/join.ts';
 import { noteHtml } from '../lib/note-html.ts';
 import { arrangeLayers, boundsOf, type Layer } from '../lib/paste-layers.ts';

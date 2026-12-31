@@ -7,7 +7,7 @@
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { FOLDER_LIMITS, type FolderMovePreview, type FolderShareProgress, type FolderShareStatus, type FolderSiteShare, type SiteView } from '@openartifactsai/protocol';
+import { FOLDER_LIMITS, type FolderMovePreview, type FolderShareProgress, type FolderShareStatus, type FolderSiteShare, type SiteView } from '@openhandoff/protocol';
 import { previewWords, sharingKnown } from '../src/access.ts';
 import type { FolderApi, PageApi } from '../src/api.ts';
 import {

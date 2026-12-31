@@ -7,7 +7,7 @@
  */
 
 import { useLayoutEffect, useState } from 'react';
-import { pathKey, type NodePath } from '@openartifactsai/slides-core';
+import { pathKey, type NodePath } from '@openhandoff/slides-core';
 import { useDeck } from '../../state/deck.ts';
 import { useView } from '../../state/view.ts';
 import { uiText } from '../../i18n/locale.ts';
@@ -32,7 +32,7 @@ export interface ResolvedText {
 
 /** The rendered element at `path` on the stage. */
 export function stageElement(path: NodePath): HTMLElement | null {
-  const el = document.querySelector<HTMLElement>(`[data-open-artifacts-stage] [data-open-artifacts-path="${pathKey(path)}"]`);
+  const el = document.querySelector<HTMLElement>(`[data-open-handoff-stage] [data-open-handoff-path="${pathKey(path)}"]`);
   return el?.querySelector<HTMLElement>(':scope > [data-shape-label] > *') ?? el;
 }
 

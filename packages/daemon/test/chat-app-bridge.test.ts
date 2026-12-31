@@ -12,16 +12,16 @@ import { tmpdir } from 'node:os';
 import { dirname, join, parse } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { after, before, test } from 'node:test';
-import type { ArtifactRecord } from '@openartifactsai/protocol';
+import type { ArtifactRecord } from '@openhandoff/protocol';
 import { startDaemon, type Daemon } from '../src/daemon.ts';
 import { harnessProfile } from '../src/harness-profiles.ts';
 import { isNoProjectFolder, samePath } from '../src/paths.ts';
 
-const BIN = fileURLToPath(new URL('../src/bin/open-artifacts.ts', import.meta.url));
+const BIN = fileURLToPath(new URL('../src/bin/open-handoff.ts', import.meta.url));
 
 let daemon: Daemon;
 before(async () => {
-  daemon = await startDaemon({ port: 0, quiet: true, shellDir: tempDir('open-artifacts-shell-'), homeDir: tempDir('open-artifacts-no-home-') });
+  daemon = await startDaemon({ port: 0, quiet: true, shellDir: tempDir('open-handoff-shell-'), homeDir: tempDir('open-handoff-no-home-') });
 });
 after(() => daemon.close());
 
@@ -30,8 +30,8 @@ type Reply = { id?: number; result?: { content?: Array<{ text?: string }> }; err
 /** Runs the MCP bridge in `cwd` with `args`, sends `calls` (tools/call arguments of Artifact) and answers their results. */
 async function through(cwd: string, args: string[], calls: Array<Record<string, unknown>>): Promise<unknown[]> {
   // No session of whatever runs the tests (an agent app's variables) reaches the bridge.
-  const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^OPEN_ARTIFACTS?_(SESSION|HARNESS|NO_WORKSPACE)$|SESSION|_THREAD_ID$|CONVERSATION_ID$/.test(key)));
-  const child = spawn(process.execPath, [BIN, 'mcp', ...args], { cwd, env: { ...env, OPEN_ARTIFACTS_HOME: TEST_HOME }, stdio: ['pipe', 'pipe', 'pipe'] });
+  const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^OPEN_HANDOFF?_(SESSION|HARNESS|NO_WORKSPACE)$|SESSION|_THREAD_ID$|CONVERSATION_ID$/.test(key)));
+  const child = spawn(process.execPath, [BIN, 'mcp', ...args], { cwd, env: { ...env, OPEN_HANDOFF_HOME: TEST_HOME }, stdio: ['pipe', 'pipe', 'pipe'] });
   const replies: Reply[] = [];
   let buffer = '';
   child.stdout!.on('data', (chunk) => {
@@ -62,14 +62,14 @@ async function through(cwd: string, args: string[], calls: Array<Record<string, 
   }
 }
 
-const publish = (title: string) => ({ action: 'publish', type_url: 'open-artifacts://type/design', title, open: 'never' });
+const publish = (title: string) => ({ action: 'publish', type_url: 'open-handoff://type/design', title, open: 'never' });
 const made = (title: string): Promise<ArtifactRecord> => until(() => daemon.store.list().find((record) => record.title === title), 5_000);
 
 test('a drive root and the temp folder are no project; a folder inside one is', () => {
   assert.equal(isNoProjectFolder(parse(process.cwd()).root), true);
   assert.equal(isNoProjectFolder(tmpdir()), true);
   assert.equal(isNoProjectFolder(realpathSync(tmpdir())), true);
-  assert.equal(isNoProjectFolder(tempDir('open-artifacts-project-')), false);
+  assert.equal(isNoProjectFolder(tempDir('open-handoff-project-')), false);
   assert.equal(isNoProjectFolder(process.cwd()), false);
   if (process.platform === 'win32') {
     const windows = process.env.SystemRoot ?? 'C:\\Windows';
@@ -89,13 +89,13 @@ test('the gemini profile: an MCP-only app that cannot tell its chats apart', () 
   assert.equal(profile.sessionEnv, undefined);
   assert.equal(profile.hookDialect, undefined);
   assert.equal(profile.wakesIdle, false);
-  assert.equal(profile.policy?.artifacts, undefined, 'no workspace to keep them in: the Open Artifacts folder');
+  assert.equal(profile.policy?.artifacts, undefined, 'no workspace to keep them in: the Open Handoff folder');
   assert.deepEqual(profile.mcp?.args, ['mcp', '--harness', 'gemini']);
   assert.ok((profile.rules ?? '').length <= 4000);
   assert.match(profile.rules ?? '', /check the comments/);
 });
 
-test('started in the temp folder, a chat app is one session with no workspace: its artifacts go to the Open Artifacts folder', async () => {
+test('started in the temp folder, a chat app is one session with no workspace: its artifacts go to the Open Handoff folder', async () => {
   await through(tmpdir(), ['--harness', 'gemini'], [publish('Gemini deck')]);
   const record = await made('Gemini deck');
   assert.equal(record.owner?.harness, 'gemini');
@@ -108,7 +108,7 @@ test('started in the temp folder, a chat app is one session with no workspace: i
 });
 
 test('in a project folder the chat app keeps that folder as its workspace and gets no fixed session', async () => {
-  const project = tempDir('open-artifacts-gemini-project-');
+  const project = tempDir('open-handoff-gemini-project-');
   await through(project, ['--harness', 'gemini'], [publish('Project deck')]);
   const record = await made('Project deck');
   assert.equal(record.owner?.harness, 'gemini');

@@ -1,8 +1,8 @@
 /** What adding fonts and running out of room for them says. */
 
-import type { FontRefusal } from '@openartifactsai/editor-kit';
-import { LIMITS } from '@openartifactsai/slides-core';
-import { uiLocale } from '@openartifactsai/ui/language';
+import type { FontRefusal } from '@openhandoff/editor-kit';
+import { LIMITS } from '@openhandoff/slides-core';
+import { uiLocale } from '@openhandoff/ui/language';
 import { uiFormat, uiText } from '../i18n/locale.ts';
 
 /** Why a font cannot be added, on an option of the menu. */

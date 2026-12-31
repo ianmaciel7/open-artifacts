@@ -19,6 +19,6 @@
     "share": true,
     "actions": true
   },
-  "engines": { "openArtifacts": ">=1" },
-  "openArtifacts": { "style": "sheet", "store": "workbook", "comments": true, "exports": ["xlsx", "csv"] }
+  "engines": { "openHandoff": ">=1" },
+  "openHandoff": { "style": "sheet", "store": "workbook", "comments": true, "exports": ["xlsx", "csv"] }
 }

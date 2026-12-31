@@ -12,7 +12,7 @@
 import { join } from 'node:path';
 import type { AgentsContext } from '../context.ts';
 import type { AgentDriver } from '../driver.ts';
-import { LEGACY_NAME, PLUGIN_NAME } from '../files.ts';
+import { PLUGIN_NAME } from '../files.ts';
 import { claudeStyleFiles } from './claude-style.ts';
 import { ensureMarketplace, folderSource, manualSteps, managedRoot } from './shared.ts';
 
@@ -21,7 +21,6 @@ const configDir = (ctx: AgentsContext): string => ctx.env.CLAUDE_CONFIG_DIR || j
 const { marketplaceOf, installedOf, detect } = claudeStyleFiles({ configDir, manifest: join('.claude-plugin', 'plugin.json'), wrapper: 'claude-code' });
 
 const PLUGIN = `${PLUGIN_NAME}@${PLUGIN_NAME}`;
-const LEGACY = `${LEGACY_NAME}@${LEGACY_NAME}`;
 
 export const claudeCode: AgentDriver = {
   id: 'claude-code',
@@ -62,13 +61,8 @@ export const claudeCode: AgentDriver = {
         await io.run('step-marketplace-remove', ['plugin', 'marketplace', 'remove', PLUGIN_NAME, '--json'], { tolerate: true });
       }
     },
-    async removeLegacy(io) {
-      // Uninstalling what is not installed exits 1: only what the registry lists.
-      if (installedOf(io.ctx, LEGACY_NAME)) await io.run('step-legacy-uninstall', ['plugin', 'uninstall', LEGACY, '--json'], { tolerate: true });
-      if (marketplaceOf(io.ctx, LEGACY_NAME)) await io.run('step-legacy-marketplace-remove', ['plugin', 'marketplace', 'remove', LEGACY_NAME, '--json'], { tolerate: true });
-    },
   },
-  next: { install: ['claude-reload'], uninstall: ['claude-reload'], 'remove-legacy': ['claude-reload'] },
+  next: { install: ['claude-reload'], uninstall: ['claude-reload'] },
   guide: (ctx) =>
     manualSteps('claude-code', [
       `claude plugin marketplace add ${managedRoot(ctx)}`,

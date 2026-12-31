@@ -1,8 +1,8 @@
 import { uiText } from '../i18n/locale.ts';
 import { useMemo, useState, type ReactElement } from 'react';
 import { ArrowUpRight, BadgeCheck, Clock, FileSpreadsheet, Pencil, SquareArrowOutUpRight } from 'lucide-react';
-import { IconButton, Tooltip } from '@openartifactsai/ui';
-import { getDatasetQuery, getLinkHost, getUnquotedQueryParameters, type Dataset, type DatasetRun, type GetRun, type Parameters } from '@openartifactsai/data-core';
+import { IconButton, Tooltip } from '@openhandoff/ui';
+import { getDatasetQuery, getLinkHost, getUnquotedQueryParameters, type Dataset, type DatasetRun, type GetRun, type Parameters } from '@openhandoff/data-core';
 import { getCalculationWaits } from '../data/calculations.ts';
 import { getLastSuccessfulRun, isFailedDatasetRun } from '../data/query-store.ts';
 import { formatUpdatedAgo, getDatasetNotice, getDatasetUpdatedAt } from '../data/status.ts';

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { ArrowDown, ArrowUp, CornerDownRight, IndentDecrease, IndentIncrease, Plus, Trash2, type LucideIcon } from 'lucide-react';
-import type { StepMove, StepPlace } from '@openartifactsai/slides-core';
-import { ChromeMenuItem } from '@openartifactsai/editor-kit/react';
+import type { StepMove, StepPlace } from '@openhandoff/slides-core';
+import { ChromeMenuItem } from '@openhandoff/editor-kit/react';
 import type { StepChoices } from '../lib/diagram-steps.ts';
 import { STEP_EDIT_NAMES } from '../services/diagram.ts';
 

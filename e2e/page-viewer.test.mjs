@@ -84,7 +84,7 @@ const FORM =
 /** The stand-in for the browser's translator: `mark` before each text it translates. */
 const HOT = (word) =>
   `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Counter</title></head><body><h1>${word}</h1><p id="count"></p><script>
-var hot = window.openArtifacts && window.openArtifacts.hot;
+var hot = window.openHandoff && window.openHandoff.hot;
 var state = { count: 0 };
 if (hot) hot.snapshot(function () { return state; });
 function start(saved) { state = Object.assign({ count: 0 }, saved); document.getElementById('count').textContent = String(state.count); }
@@ -94,7 +94,7 @@ if (hot) hot.ready(start); else start({});
 /** The script the page type's instructions tell an agent to end a form with, read from them as written. */
 const KEEP_FIELDS = (() => {
   const skill = fs.readFileSync(path.join(repoRoot, 'artifact-types', 'page', 'SKILL.md'), 'utf8');
-  const found = skill.match(/<script type="module">const h=self\.openArtifacts\?\.hot[\s\S]*?<\/script>/);
+  const found = skill.match(/<script type="module">const h=self\.openHandoff\?\.hot[\s\S]*?<\/script>/);
   assert.ok(found, 'artifact-types/page/SKILL.md gives no field-keeping script');
   return found[0];
 })();
@@ -110,7 +110,7 @@ const SIGN_UP = (word) =>
 const ADOPTS =
   `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Scores</title></head><body><h1 id="word">…</h1><script>
 function show() { fetch('scores.json').then(function (r) { return r.json(); }).then(function (d) { document.getElementById('word').textContent = d.word; }); }
-window.openArtifacts.hot.accept(function (update) {
+window.openHandoff.hot.accept(function (update) {
   if (update.changed && update.changed.length === 1 && update.changed[0] === 'scores.json') { update.adopt(); show(); } else update.restart();
 });
 show();
@@ -174,22 +174,22 @@ describe("the frame, for the person viewing a page", { skip: skip() }, () => {
     const tmp = tmpDir('page-viewer');
     const workspace = path.join(tmp, 'workspace');
     fs.mkdirSync(workspace, { recursive: true });
-    for (const name of ['OPEN_ARTIFACTS_EXTRA_TYPES', 'OPEN_ARTIFACTS_SHELL_DIR', 'OPEN_ARTIFACTS_HOME_DIR', 'OPEN_ARTIFACTS_REMOTE', 'OPEN_ARTIFACTS_REMOTE_TOKEN', 'OPEN_ARTIFACTS_HARNESS', 'OPEN_ARTIFACTS_SESSION']) delete process.env[name];
+    for (const name of ['OPEN_HANDOFF_EXTRA_TYPES', 'OPEN_HANDOFF_SHELL_DIR', 'OPEN_HANDOFF_HOME_DIR', 'OPEN_HANDOFF_REMOTE', 'OPEN_HANDOFF_REMOTE_TOKEN', 'OPEN_HANDOFF_HARNESS', 'OPEN_HANDOFF_SESSION']) delete process.env[name];
     Object.assign(process.env, {
-      OPEN_ARTIFACTS_HOME: path.join(tmp, 'home'),
-      OPEN_ARTIFACTS_USER_TYPES: path.join(tmp, 'types'),
-      OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmp, 'servers'),
+      OPEN_HANDOFF_HOME: path.join(tmp, 'home'),
+      OPEN_HANDOFF_USER_TYPES: path.join(tmp, 'types'),
+      OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmp, 'servers'),
     });
     const { startDaemon } = await import('../packages/daemon/src/daemon.ts');
     ctx.daemon = await startDaemon({ port: await freePort(), idleMs: 0, quiet: true, browse: null });
     ctx.caller = { harness: 'dsh', session: 'e2e-page-viewer', workspace };
-    const made = await tool({ action: 'publish', type_url: 'open-artifacts://type/page', title: 'Untitled page', open: 'never' });
+    const made = await tool({ action: 'publish', type_url: 'open-handoff://type/page', title: 'Untitled page', open: 'never' });
     ctx.url = made.url;
     ctx.id = ctx.daemon.store.require(made.url).id;
     await write(FRENCH);
     ctx.browser = await launch({ width: 1100, height: 760, args: ['--lang=en-US'] });
     // The Share panel asks about sharing on the web, which this daemon has no service for.
-    ctx.page = await ctx.browser.load(`${ctx.daemon.origin}/a/${ctx.id}`, { ready: `(${IN_PAGE}) && !!document.getElementById('first')`, ignore: [/favicon\.ico/, /open-artifacts\.artifact\.share/] });
+    ctx.page = await ctx.browser.load(`${ctx.daemon.origin}/a/${ctx.id}`, { ready: `(${IN_PAGE}) && !!document.getElementById('first')`, ignore: [/favicon\.ico/, /open-handoff\.artifact\.share/] });
     assert.deepEqual(ctx.page.problems, []);
   });
 
@@ -370,11 +370,11 @@ describe("the frame, for the person viewing a page", { skip: skip() }, () => {
     await clickInPage('#name');
     await ctx.page.type('Private');
     await inShell("(document.querySelector('#stage iframe').contentWindow.postMessage({ __frame_hot_capture: true, gen: 1 }, '*'), true)");
-    assert.ok(await until("sessionStorage.getItem('open-artifacts:reload') ? true : undefined", 5000));
+    assert.ok(await until("sessionStorage.getItem('open-handoff:reload') ? true : undefined", 5000));
     await ctx.page.type(' text');
     assert.equal(await inPage(`${name}.value`), 'Private text');
-    assert.equal(await inPage("!!JSON.parse(sessionStorage.getItem('open-artifacts:reload')).focus"), false);
-    assert.equal(await inPage("sessionStorage.getItem('open-artifacts:reload-input')"), null);
+    assert.equal(await inPage("!!JSON.parse(sessionStorage.getItem('open-handoff:reload')).focus"), false);
+    assert.equal(await inPage("sessionStorage.getItem('open-handoff:reload-input')"), null);
     assert.deepEqual(ctx.page.problems, []);
   });
 
@@ -386,7 +386,7 @@ describe("the frame, for the person viewing a page", { skip: skip() }, () => {
     await ctx.page.type('Ms ');
     // What the frame's shell asks just before it loads the page again for a file change.
     await inShell("(document.querySelector('#stage iframe').contentWindow.postMessage({ __frame_hot_capture: true, gen: 1 }, '*'), true)");
-    assert.ok(await until("sessionStorage.getItem('open-artifacts:reload') ? true : undefined", 5000), 'the page kept nothing for the reload');
+    assert.ok(await until("sessionStorage.getItem('open-handoff:reload') ? true : undefined", 5000), 'the page kept nothing for the reload');
     await ctx.page.type('Ada');
     await clickInPage('#agree');
     assert.deepEqual(await inPage("({ name: document.getElementById('name').value, agree: document.getElementById('agree').checked })"), { name: 'Ms Ada', agree: true });
@@ -394,7 +394,7 @@ describe("the frame, for the person viewing a page", { skip: skip() }, () => {
     assert.ok(await until("!window.__before && document.readyState === 'complete' && document.getElementById('agree')?.checked ? true : undefined", 10000), 'the press was not played');
     assert.deepEqual(await inPage("({ name: document.getElementById('name').value, level: document.getElementById('level').value, tint: document.getElementById('tint').value })"), { name: 'Ms Ada', level: '3', tint: '#ff0000' });
     // The page keeps it until it is the one in front, for a file change that comes before that.
-    assert.ok(await until("sessionStorage.getItem('open-artifacts:reload') === null ? true : undefined", 5000), 'the page still keeps what it put back');
+    assert.ok(await until("sessionStorage.getItem('open-handoff:reload') === null ? true : undefined", 5000), 'the page still keeps what it put back');
     // A reload the shell did not ask for puts nothing back.
     await inPage('(window.__before = true, location.replace(location.href), true)');
     assert.ok(await until("!window.__before && document.readyState === 'complete' && document.getElementById('name') ? true : undefined", 10000), 'the page did not load again');
@@ -505,7 +505,7 @@ describe("the frame, for the person viewing a page", { skip: skip() }, () => {
     // A name the Shell keeps for itself is no view of the page: the address shows none.
     await inPage("(location.hash = 'settings', true)");
     assert.equal(await outerHash(''), '');
-    const linked = await ctx.browser.load(`${ctx.daemon.origin}/a/${ctx.id}#budget`, { ready: `(${IN_PAGE}) && document.getElementById('view')?.textContent === 'budget'`, ignore: [/favicon\.ico/, /open-artifacts\.artifact\.share/] });
+    const linked = await ctx.browser.load(`${ctx.daemon.origin}/a/${ctx.id}#budget`, { ready: `(${IN_PAGE}) && document.getElementById('view')?.textContent === 'budget'`, ignore: [/favicon\.ico/, /open-handoff\.artifact\.share/] });
     assert.deepEqual(linked.problems, []);
     await linked.close();
     assert.deepEqual(ctx.page.problems, []);

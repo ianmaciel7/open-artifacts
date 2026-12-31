@@ -5,7 +5,7 @@
  * tiles, and moving a stroke leaves its grain in place.
  */
 
-import { wbGeom } from '@openartifactsai/wasm-wb-geom';
+import { wbGeom } from '@openhandoff/wasm-wb-geom';
 import { drawingStrokeReplay, resolveStrokeReplay } from './stroke-replay.ts';
 import type { LookPoint } from './drawn-svg/look-geometry.ts';
 import { noiseTile, seedFromText } from './look-paint/noise.ts';

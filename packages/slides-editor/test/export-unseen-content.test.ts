@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { compileSlide, slideTitle, type Slide } from '@openartifactsai/slides-core';
+import { compileSlide, slideTitle, type Slide } from '@openhandoff/slides-core';
 import type { BleedBox } from '../src/services/bleed.ts';
 import { crossesSlide, filterSpread, isUnseen, keptPaths, magicNeighbours, sameContent, shadowPast, withoutNodes, withoutPictures, type Ink } from '../src/services/export/unseen-content.ts';
 

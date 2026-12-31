@@ -11,8 +11,8 @@ import {
   titleParts,
   type HandTitle,
   type TitlePart,
-} from '@openartifactsai/motion-core';
-import type { TitleBox } from '@openartifactsai/motion-stage';
+} from '@openhandoff/motion-core';
+import type { TitleBox } from '@openhandoff/motion-stage';
 import { filmSource } from '../host/live-film.ts';
 import { useFilm } from '../stores/film.ts';
 import { usePlayback } from '../stores/playback.ts';

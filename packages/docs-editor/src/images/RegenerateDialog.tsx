@@ -1,6 +1,6 @@
 /** "Regenerate image": the prompt a generated picture was made with, to edit or keep, then made again. */
-import { Button, Dialog, isComposingKey } from '@openartifactsai/ui';
-import { uiFormat, uiText } from '@openartifactsai/ui/language';
+import { Button, Dialog, isComposingKey } from '@openhandoff/ui';
+import { uiFormat, uiText } from '@openhandoff/ui/language';
 import { type ReactNode, useEffect, useState } from 'react';
 import { agentName } from '../comments/store.ts';
 import { findTarget } from './actions.ts';

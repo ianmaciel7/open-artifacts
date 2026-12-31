@@ -1,5 +1,5 @@
 import { uiLocale } from '../i18n/locale.ts';
-import { sanitizeSingleLine, type JsonValue } from '@openartifactsai/data-core';
+import { sanitizeSingleLine, type JsonValue } from '@openhandoff/data-core';
 
 /** JSON with object keys sorted, so equal values give equal text; `undefined` for what JSON can't hold. */
 export function stableStringify(value: unknown): string | undefined {

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { filmSeconds, type SceneEntry } from '@openartifactsai/motion-core';
+import { filmSeconds, type SceneEntry } from '@openhandoff/motion-core';
 import { readingsToShow } from '../src/reading/earlier.ts';
 import { sceneTexts, textParts } from '../src/reading/film-text.ts';
 

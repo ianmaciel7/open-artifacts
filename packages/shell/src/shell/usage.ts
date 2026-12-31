@@ -3,7 +3,7 @@
  * that a page started using a model without a dialog. No DOM, no store, so it runs under `node --test`.
  */
 
-import type { ArtifactUsageSummary, GrantScope, HarnessSourceView, ModelsListResponse, SampleUsageTotals, SampleUsedEvent, ShellToHost } from '@openartifactsai/protocol';
+import type { ArtifactUsageSummary, GrantScope, HarnessSourceView, ModelsListResponse, SampleUsageTotals, SampleUsedEvent, ShellToHost } from '@openhandoff/protocol';
 import type { Locale } from '../lib/i18n.ts';
 import { NO_USAGE, accuracyNotes, compactNumber, harnessOf, sourceLabelOf, tokensText, unreportedSourceOf, viaSentence, type Say } from '../lib/usage.ts';
 
@@ -142,12 +142,12 @@ export function noticeAfter(notice: UsageNotice | null, step: NoticeStep): Usage
  * hidden): the source by name, calls running, today's calls and tokens (`null` when none were reported), and whether
  * some of those numbers are not exact. `artifact` is filled in as it is sent.
  */
-export function modelUseMessage(event: SampleUsedEvent): Extract<ShellToHost, { openArtifacts: 'model_use' }> {
+export function modelUseMessage(event: SampleUsedEvent): Extract<ShellToHost, { openHandoff: 'model_use' }> {
   const today = event.today ?? NO_USAGE;
   const tokens = today.input + today.output;
   const reported = today.calls > today.unreported && tokens > 0;
   return {
-    openArtifacts: 'model_use',
+    openHandoff: 'model_use',
     artifact: '',
     source: event.source,
     running: Math.max(0, event.running),
@@ -158,10 +158,10 @@ export function modelUseMessage(event: SampleUsedEvent): Extract<ShellToHost, { 
 }
 
 /** The host's `model_notice` when the notice opens (the page started using a model without a dialog); else `null`. */
-export function modelNoticeMessage(before: UsageNotice | null, after: UsageNotice | null, artifactId: string): Extract<ShellToHost, { openArtifacts: 'model_notice' }> | null {
+export function modelNoticeMessage(before: UsageNotice | null, after: UsageNotice | null, artifactId: string): Extract<ShellToHost, { openHandoff: 'model_notice' }> | null {
   if (!after || after.artifactId !== artifactId || after.state !== 'shown') return null;
   if (before && before.artifactId === after.artifactId && before.state !== 'denied') return null;
-  return { openArtifacts: 'model_notice', artifact: '', source: after.source, scope: after.scope };
+  return { openHandoff: 'model_notice', artifact: '', source: after.source, scope: after.scope };
 }
 
 /** Whether the host takes the mark and the notice: a declared one, while the bar is hidden. */

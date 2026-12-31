@@ -9,8 +9,8 @@ import { readFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 import { after, afterEach, before, describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { SEND_ERROR_CODES, SEND_PROVIDERS, sendProviderOf, type SendError, type SendErrorCode, type SendFactsResponse, type SendRun, type SendStep, type SendTargetView, type ShellBoot } from '@openartifactsai/protocol';
-import { sendAgentHints, sendErrorWords, sendTargetTitle, sendText } from '@openartifactsai/library-page/settings';
+import { SEND_ERROR_CODES, SEND_PROVIDERS, sendProviderOf, type SendError, type SendErrorCode, type SendFactsResponse, type SendRun, type SendStep, type SendTargetView, type ShellBoot } from '@openhandoff/protocol';
+import { sendAgentHints, sendErrorWords, sendTargetTitle, sendText } from '@openhandoff/library-page/settings';
 import { transformSync } from 'esbuild';
 import { translate, type MessageKey } from '../src/lib/i18n.ts';
 import shellKo from '../src/lib/locales/ko.json' with { type: 'json' };
@@ -75,8 +75,8 @@ const targetOfService = (provider: string, more: Partial<SendTargetView> = {}): 
   return { name: provider, label: info.label, provider, format: info.format, settings: {}, secrets: {}, ...(info.titleMax ? { titleMax: info.titleMax } : {}), fields: info.fields, update: info.update, leaves: info.leaves, ready: true, ...more };
 };
 const WECHAT = targetOfService('wechat', { name: 'mp', label: 'Field Notes', settings: { appId: 'wx0123' }, secrets: { appSecret: { hint: '9f2c' } } });
-const FEISHU = targetOfService('feishu', { settings: { region: 'feishu', appId: 'cli_1' }, secrets: { appSecret: {} }, signIn: { state: 'in', callback: 'http://localhost:4800/api/open-artifacts.send.callback' } });
-const GOOGLE = targetOfService('google', { settings: { clientId: 'x' }, secrets: { clientSecret: {} }, signIn: { state: 'in', callback: 'http://localhost:4800/api/open-artifacts.send.callback' } });
+const FEISHU = targetOfService('feishu', { settings: { region: 'feishu', appId: 'cli_1' }, secrets: { appSecret: {} }, signIn: { state: 'in', callback: 'http://localhost:4800/api/open-handoff.send.callback' } });
+const GOOGLE = targetOfService('google', { settings: { clientId: 'x' }, secrets: { clientSecret: {} }, signIn: { state: 'in', callback: 'http://localhost:4800/api/open-handoff.send.callback' } });
 const PROGRAM: SendTargetView = { name: 'blog', label: 'My blog', command: ['node', 'send.mjs'], format: 'markdown', settings: {}, secrets: {}, fields: [{ name: 'section', label: 'Section', type: 'choice', required: true, choices: [{ id: 'notes', label: 'Notes' }, { id: 'essays', label: 'Essays' }] }], update: 'none', leaves: 'document', ready: true };
 
 /** A blog that says it keeps drafts, with a field of its own; `drafts` for one that says otherwise. */
@@ -499,7 +499,7 @@ describe('the calls behind it', () => {
     Object.defineProperty(globalThis, 'window', { value: Object.assign(page, { parent: page, top: page }), configurable: true, writable: true });
     globalThis.fetch = (async (input: string, init?: RequestInit) => {
       const url = new URL(input, place.origin);
-      const route = url.pathname.replace('/api/open-artifacts.', '');
+      const route = url.pathname.replace('/api/open-handoff.', '');
       calls.push({ route, query: url.searchParams, body: typeof init?.body === 'string' ? JSON.parse(init.body) : init?.body });
       const { status = 200, body } = answers(route, url.searchParams);
       return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
@@ -660,7 +660,7 @@ describe('the calls behind it', () => {
 
   it('says that signing in happens on the computer itself when the page is open on another device', async () => {
     open();
-    answers = (route) => (route === 'send.signin' ? { status: 403, body: { code: 'not_granted', message: 'Sign in on the computer Open Artifacts runs on.' } } : { body: answer() });
+    answers = (route) => (route === 'send.signin' ? { status: 403, body: { code: 'not_granted', message: 'Sign in on the computer Open Handoff runs on.' } } : { body: answer() });
     await actions.loadSend();
     await actions.signInSend('google');
     const error = state().errors.google!;

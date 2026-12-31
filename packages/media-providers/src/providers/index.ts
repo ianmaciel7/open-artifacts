@@ -1,6 +1,6 @@
 /** The vendors the package knows, by the name a source's `provider` says. */
 
-import type { MediaProviderInfo } from '@openartifactsai/protocol';
+import type { MediaProviderInfo } from '@openhandoff/protocol';
 import { ark } from './ark.ts';
 import { elevenlabs } from './elevenlabs.ts';
 import { gemini } from './gemini.ts';

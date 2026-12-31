@@ -5,7 +5,7 @@
  */
 
 // The keys module alone, not the package's views: node's test runner (no JSX) loads this file.
-import { isComposingKey } from '@openartifactsai/ui/keys';
+import { isComposingKey } from '@openhandoff/ui/keys';
 
 /** A keydown as the toolbar reads it: the browser's own event (React's has no `isComposing`). */
 export interface ToolbarKey {
