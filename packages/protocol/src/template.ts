@@ -108,7 +108,7 @@ export const isTemplateManifest = (manifest: Pick<ArtifactTypeManifest, 'base'> 
  * `starter`), with `/<base>` when the template has more than one base.
  */
 export function starterFolderOf(manifest: Pick<ArtifactTypeManifest, 'base' | 'starter'>, base: string): string {
-  const root = typeof manifest.starter === 'string' && manifest.starter.trim() ? manifest.starter.trim().replace(/\/+$/, '') : 'starter';
+  const root = typeof manifest.starter === 'string' && manifest.starter.trim() ? manifest.starter.trim().replace(/(?<!\/)\/+$/, '') : 'starter';
   return templateBases(manifest).length > 1 ? `${root}/${base}` : root;
 }
 
@@ -452,7 +452,7 @@ export function templateManifestProblems(manifest: ArtifactTypeManifest & Record
     if (manifest.entry !== undefined) out.push(fileProblem('template_entry', 'A template has no page of its own: leave "entry" out (its artifacts open in the base type\'s editor).'));
     if (files) {
       if (typeof manifest.starter === 'string' && manifest.starter.trim()) {
-        const root = manifest.starter.trim().replace(/\/+$/, '');
+        const root = manifest.starter.trim().replace(/(?<!\/)\/+$/, '');
         if (!files.some((f) => f === `${root}/` || f.startsWith(`${root}/`))) out.push(fileProblem('template_starter_missing', `"starter" names ${root}/, which the template does not have.`));
       }
     }
@@ -541,7 +541,7 @@ export const PROGRAM_EXTENSIONS: readonly string[] = Object.freeze(['.sh', '.bas
 export function templateFileProblems(manifest: Pick<ArtifactTypeManifest, 'base' | 'starter'>, paths: readonly string[]): TypeCheckProblem[] {
   if (!isTemplateManifest(manifest)) return [];
   const out: TypeCheckProblem[] = [];
-  const starter = typeof manifest.starter === 'string' && manifest.starter.trim() ? manifest.starter.trim().replace(/\/+$/, '') : 'starter';
+  const starter = typeof manifest.starter === 'string' && manifest.starter.trim() ? manifest.starter.trim().replace(/(?<!\/)\/+$/, '') : 'starter';
   for (const path of paths) {
     const p = path.replace(/\/$/, '');
     const top = p.split('/')[0]!;

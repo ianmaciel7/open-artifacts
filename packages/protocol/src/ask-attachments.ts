@@ -7,6 +7,7 @@
  */
 
 import { OpenHandoffError } from './errors.ts';
+import { trimEndWhile } from './trim.ts';
 
 /** At most this many images go with one message. */
 export const ASK_ATTACHMENT_MAX = 4;
@@ -65,13 +66,15 @@ export function askAttachmentName(name: unknown, type: AskAttachmentType): strin
   const endings = EXTENSIONS[type];
   const given = typeof name === 'string' ? (name.split(/[\\/]/).pop() ?? '') : '';
   // eslint-disable-next-line no-control-regex
-  let clean = given.normalize('NFC').replace(/[\u0000-\u001f\u007f<>:"|?*]/g, '').replace(/\s+/g, ' ').trim().replace(/^[.\s]+|[.\s]+$/g, '');
+  let clean = given.normalize('NFC').replace(/[\u0000-\u001f\u007f<>:"|?*]/g, '').replace(/\s+/g, ' ').trim().replace(/^[.\s]+/, '');
+  clean = trimEndWhile(clean, /[.\s]/);
   const dot = clean.lastIndexOf('.');
   const ending = dot > 0 ? clean.slice(dot + 1) : '';
   const own = endings.includes(ending.toLowerCase());
   let stem = own ? clean.slice(0, dot) : clean;
   const suffix = `.${own ? ending : endings[0]}`;
-  stem = [...stem].slice(0, NAME_MAX - suffix.length).join('').replace(/[.\s]+$/g, '');
+  stem = [...stem].slice(0, NAME_MAX - suffix.length).join('');
+  stem = trimEndWhile(stem, /[.\s]/);
   if (!stem || DEVICE.test(stem.split('.')[0] ?? '')) stem = stem ? `_${stem}` : 'image';
   clean = `${stem}${suffix}`;
   return clean;

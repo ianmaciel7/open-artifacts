@@ -217,7 +217,7 @@ function degrees(text: string): number | null {
 
 /** A number-or-percentage amount as a percentage. */
 function percent(text: string): number | null {
-  const match = /^([+-]?(?:\d+\.?\d*|\.\d+))(%)?$/.exec(text);
+  const match = /^([+-]?(?:\d+(?:\.\d*)?|\.\d+))(%)?$/.exec(text);
   if (!match) return null;
   const value = Number(match[1]);
   if (value < 0) return null;
