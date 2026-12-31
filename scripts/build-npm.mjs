@@ -170,7 +170,7 @@ function compileLibraries() {
   };
   writeJson(join(TSC_OUT, 'tsconfig.json'), tsconfig);
   try {
-    execFileSync(process.execPath, [join(ROOT, 'node_modules', 'typescript', 'bin', 'tsc'), '-p', join(TSC_OUT, 'tsconfig.json')], {
+    execFileSync(process.execPath, [join(ROOT, 'node_modules', '@typescript', 'native', 'bin', 'tsc'), '-p', join(TSC_OUT, 'tsconfig.json')], {
       cwd: ROOT,
       stdio: 'inherit',
     });
