@@ -107,7 +107,7 @@ function blockText(block: Block, context: TextContext): string | null {
       return items.length ? items.join('\n') : null;
     }
     case 'table': {
-      const rows = (block.children ?? []).map(row => (row.children ?? []).map(cell => blocksText(cell.children ?? [], context, ' ').replace(/\s*\n\s*/g, ' ')).join('\t'));
+      const rows = (block.children ?? []).map(row => (row.children ?? []).map(cell => blocksText(cell.children ?? [], context, ' ').replace(/(?<!\s)\s*\n\s*/g, ' ')).join('\t'));
       return rows.some(row => row.trim()) ? rows.join('\n') : null;
     }
     case 'horizontalRule':
