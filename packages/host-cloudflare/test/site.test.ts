@@ -229,6 +229,22 @@ test('without pages, or with pages on one domain, there is no published type API
   }
 });
 
+test('a site with published types still lists its built-in types to admins', async () => {
+  const app = await makeApp({ frames: FRAMES });
+  try {
+    assert.ok(app.ctx.siteTypes);
+    const nav = { 'sec-fetch-mode': 'navigate', 'sec-fetch-dest': 'document', accept: 'text/html' };
+    const home = async (cookie: string) => bootIn(await (await app.fetch('/', { cookie, headers: nav })).text()).cloud!;
+    const admin = await app.person('Admin', 'admin@example.com', { siteRole: 'admin' });
+    const cloud = await home(admin.cookie);
+    assert.equal(cloud.siteTypes, true);
+    assert.ok(cloud.builtinTypes?.some(({ id }) => id === 'page'));
+    assert.equal((await home((await app.person('Ada')).cookie)).builtinTypes, undefined);
+  } finally {
+    await app.close();
+  }
+});
+
 test('health answers on any host without a session; HEAD has no body', async () => {
   const app = await makeApp();
   try {

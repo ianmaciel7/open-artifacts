@@ -201,7 +201,7 @@ export interface Packument {
 
 /** Fetches the package's metadata from `registry` (an address ending with `/`); the runtime's unless `name` says another. */
 export async function fetchPackument(registry: string, name: string = RUNTIME_PACKAGE): Promise<Packument> {
-  const address = `${withSlash(registry)}${name.replace('/', '%2f')}`;
+  const address = `${withSlash(registry)}${name.replaceAll('/', '%2f')}`;
   const response = await get(address, 'application/json', 20_000);
   const body = await readBody(response, MAX_METADATA, 'The package metadata');
   try {

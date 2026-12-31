@@ -1,6 +1,6 @@
 /**
  * A site's own sections of the library page's Settings tab, drawn with the page's settings blocks: Types (the published
- * catalog or a one-domain site's built-in editors for admins), Default folder, Member sessions and Trash
+ * catalog or a one-domain site's built-in editors for admins), Default folder, Members and Trash
  * (Restore, and the owner's Delete forever after a confirmation; how long the site keeps it). The models of this browser
  * are the page's shared sections (site-library.ts's `siteSettings`). Every result is a line in its section.
  */
@@ -16,7 +16,7 @@ import {
   type SettingsSectionEntry,
 } from '@openhandoff/library-page';
 import type { LinkSiteType, SiteTypesResult, SiteTypeVisibility } from '@openhandoff/protocol';
-import { FolderInput, Shapes, ShieldUser, Trash2 } from 'lucide-react';
+import { FolderInput, Shapes, Trash2, Users } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { HomeCloud } from '../../lib/cloud.ts';
 import { ago } from '../../lib/format.ts';
@@ -28,7 +28,7 @@ import type { SiteSection } from '../site-library.ts';
 import { useHome } from '../store.ts';
 import { keepNote, offersPurge, trashRows, type TrashRow } from '../trash.ts';
 import { DefaultFolder } from './DefaultFolder.tsx';
-import { MemberSessions } from './MemberSessions.tsx';
+import { Members } from './Members.tsx';
 import { siteStore } from './SiteHome.tsx';
 
 const siteTypes = createSiteTypesApi();
@@ -71,7 +71,7 @@ function SiteTypeRow({ type }: { type: LinkSiteType }) {
   );
 }
 
-/** A one-domain site has no catalog API. Its home page carries just the built-in names and IDs. */
+/** The editors the site is built with, for its admins: names and IDs from the home page's boot (no catalog API). */
 function BuiltinTypesSection({ types }: { types: NonNullable<HomeCloud['builtinTypes']> }) {
   return (
     <SettingsGroup data-home-builtin-types="" title={t('siteBuiltinTypes')}>
@@ -107,7 +107,7 @@ function TypesSection() {
       <SettingsNote>
         {sentences(t('siteTypesNote'), result.publish.allowed ? t('siteTypesYouMayPublish') : result.publish.refusal ? t('siteTypesNoPublish', { why: result.publish.refusal }) : null)}
       </SettingsNote>
-      <SettingsGroup>
+      <SettingsGroup title={t('siteTypesPublished')}>
         {result.types.length ? (
           result.types.map((type) => <SiteTypeRow key={type.uid} type={type} />)
         ) : (
@@ -216,18 +216,25 @@ export function siteSettingsSections(sections: readonly SiteSection[]): Settings
     switch (section) {
       case 'types': {
         const builtin = homeBoot.cloud?.builtinTypes;
+        const published = !!homeBoot.cloud?.siteTypes;
+        const oneDomain = builtin?.some(({ id }) => id === 'page') ? 'siteTypesOneDomainPages' : 'siteTypesOneDomain';
         return {
           id: 'types',
           label: t('types'),
           icon: <Shapes {...ICON} />,
-          description: t(!builtin ? 'siteTypesSub' : builtin.some(({ id }) => id === 'page') ? 'siteTypesOneDomainPages' : 'siteTypesOneDomain'),
-          render: () => (builtin ? <BuiltinTypesSection types={builtin} /> : <TypesSection />),
+          description: t(!published ? oneDomain : builtin ? 'siteTypesAllSub' : 'siteTypesSub'),
+          render: () => (
+            <div className="oa-set-stack">
+              {builtin && <BuiltinTypesSection types={builtin} />}
+              {published && <TypesSection />}
+            </div>
+          ),
         };
       }
       case 'default-folder':
         return { id: section, label: t('defaultFolder'), icon: <FolderInput {...ICON} />, description: t('defaultFolderSub'), render: () => <DefaultFolder /> };
-      case 'member-sessions':
-        return { id: section, label: t('memberSessions'), icon: <ShieldUser {...ICON} />, description: t('memberSessionsSub'), render: () => <MemberSessions /> };
+      case 'members':
+        return { id: section, label: t('people'), icon: <Users {...ICON} />, description: t('peopleSub'), render: () => <Members /> };
       case 'trash':
         return { id: 'trash', label: t('trash'), icon: <Trash2 {...ICON} />, description: t('trashSub'), render: () => <TrashSection /> };
       default:

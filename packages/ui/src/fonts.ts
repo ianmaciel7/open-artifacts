@@ -228,7 +228,7 @@ export function googleFontStylesheetUrl(family: string, options: FontStylesheetO
 export function fontFamilyCss(family: string, category?: FontCategory): string {
   const generic = category === 'serif' ? 'serif' : category === 'monospace' ? 'monospace' : category === 'handwriting' ? 'cursive' : 'sans-serif';
   if (GENERIC_FAMILIES.has(family.toLowerCase())) return family;
-  const quoted = /^[a-z][a-z0-9-]*$/i.test(family) ? family : `"${family.replace(/"/g, '\\"')}"`;
+  const quoted = /^[a-z][a-z0-9-]*$/i.test(family) ? family : `"${family.replace(/["\\]/g, '\\$&')}"`;
   return `${quoted}, ${generic}`;
 }
 
