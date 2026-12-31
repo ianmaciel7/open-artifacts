@@ -92,7 +92,7 @@ Each release also includes `open-artifacts-gemini.zip`. The Gemini connector has
 - `node scripts/build.mjs --only <part>` where `<part>` is one of:
   - `cli` — bundles `dist/server/cli.mjs` (type server + standalone CLI)
   - `support` — bundles `dist/server/support.js` (`.dc.html` runtime)
-  - `editors` — runs Vite builds for all 8 editors in `packages/*-editor` (each in its own process)
+  - `editors` — runs Vite builds for all 8 editors in `packages/*-editor` (each in its own process, several at once: one per core and at most one per 3 GB of memory)
   - `types` — copies `dist/server/` into every `artifact-types/<type>/scripts/`
   - `shell` — builds `dist/daemon/shell/` and `dist/daemon/home/` (a site's home page and, in `home/library/`, the library page the daemon serves at `/` and MCP Apps views frame); the media providers' browser build (`packages/media-providers/browser-build.mjs`) goes into `dist/daemon/shell/assets/media-providers-<hash>.js`, which both pages load on a site's first media use
   - `frame` — builds `dist/daemon/frame-host/`; its `client/` holds `runtime.js`, `page.js`, `shell.js` and `imports.js`, plus `print.js`, `markdown.js`, `review.js` and `translate.js`, which `page.js` loads when the shell first asks for them, `sample.js`, `mcp.js` and `mcp-shell.js`, which a page loads only on its first `use("sample")` or `use("mcp")`, and `media-shell.js`, which the inner shell loads on a site page's first media call
