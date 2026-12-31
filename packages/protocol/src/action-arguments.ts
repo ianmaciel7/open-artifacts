@@ -19,7 +19,7 @@ export const ACTION_ARGUMENTS: Record<ToolName, Record<string, readonly string[]
     list: ['scope', 'type', 'query', 'limit', 'cursor', 'library_folder'],
     publish: ['type_url', 'title', 'folder', 'location', 'library_folder', 'base', 'open', 'have_instructions', 'url', 'files', 'if_match', 'check', 'capabilities'],
     move: ['url', 'library_folder', 'from'],
-    read: ['url', 'path', 'paths', 'at', 'limit', 'cursor', 'type_url'],
+    read: ['url', 'path', 'paths', 'at', 'limit', 'cursor', 'lines', 'type_url'],
     history: ['url', 'all'],
     open: ['url', 'panel'],
     call: ['url', 'name', 'args'],

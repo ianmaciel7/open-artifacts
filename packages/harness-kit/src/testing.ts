@@ -485,7 +485,8 @@ export async function startFakeDaemon(options: FakeDaemonOptions = {}): Promise<
       }
       case 'view.open': {
         const url = String((params as { url?: unknown }).url ?? '');
-        const match = /^open-handoff:\/\/artifact\/([^/?#]+)$/.exec(url) ?? new RegExp(`^${server.url.replace(/[.]/g, '\\.')}/a/([^/?#]+)/?(?:[?#].*)?$`).exec(url);
+        const match = /^open-handoff:\/\/artifact\/([^/?#]+)$/.exec(url) ??
+          (url.startsWith(server.url) && /^\/a\/([^/?#]+)\/?(?:[?#].*)?$/.exec(url.slice(server.url.length)));
         if (!match) return fail('invalid_argument', "url: one of this daemon's artifacts (open-handoff://artifact/<id> or its /a/<id> address).");
         const found = artifacts.get(match[1]!);
         if (!found) return fail('not_found', `No artifact ${match[1]}.`);

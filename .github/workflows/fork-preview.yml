@@ -5,7 +5,15 @@ name: Preview (fork)
 on:
   workflow_run:
     workflows: [Preview build (fork)]
-    types: [completed]
+    types: [requested, completed]
+  # A change to how previews are set up reaches the open ones without waiting for their next push.
+  push:
+    branches: [main]
+    paths:
+      - .github/fork/preview*.mjs
+      - .github/fork/wrangler-config.mjs
+      - .github/workflows/fork-preview.yml
+      - deploy/cloudflare/wrangler.jsonc
   # A second chance for a removal that failed. No pull_request_target: GitHub blocks it by default in public repositories.
   schedule:
     - cron: '40 5 * * *'
@@ -14,9 +22,50 @@ permissions:
   contents: read
 
 jobs:
+  # `pull-requests: write` belongs to the two jobs that only comment. The ones that install packages or hold secrets
+  # have no right to write: they hand what to say to `comment`, as `<pr>:<state>` pairs.
+
+  # Says on the pull request that its preview is on the way, or that its build failed. A cancelled build has a newer one.
+  building:
+    if: >-
+      (github.event.action == 'requested' || github.event.workflow_run.conclusion == 'failure') &&
+      vars.PREVIEW_ENABLED == 'true' &&
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.actor.login != 'dependabot[bot]' &&
+      github.event.workflow_run.pull_requests[0].number
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
+    concurrency:
+      group: preview-comment-${{ github.event.workflow_run.pull_requests[0].number }}
+    env:
+      PR: ${{ github.event.workflow_run.pull_requests[0].number }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OA_WRANGLER_OVERRIDES: ${{ vars.OA_WRANGLER_OVERRIDES }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+          STATE: ${{ github.event.action == 'requested' && 'building' || 'failed' }}
+        run: |
+          # A late run must not speak for a closed pull request or an older commit.
+          if [ "$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq '.state + " " + .head.sha')" = "open $SHA" ]; then
+            node .github/fork/preview-comment.mjs "$PR" "$STATE"
+          fi
+
   deploy:
     if: >-
-      github.event_name == 'workflow_run' &&
+      github.event.action == 'completed' &&
       vars.PREVIEW_ENABLED == 'true' &&
       github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.event == 'pull_request' &&
@@ -29,9 +78,10 @@ jobs:
     permissions:
       contents: read
       actions: read
-      pull-requests: read
     concurrency:
       group: preview-${{ github.event.workflow_run.pull_requests[0].number }}
+    outputs:
+      comments: ${{ steps.say.outputs.comments }}
     env:
       PR: ${{ github.event.workflow_run.pull_requests[0].number }}
     steps:
@@ -62,6 +112,7 @@ jobs:
           run-id: ${{ github.event.workflow_run.id }}
           github-token: ${{ github.token }}
       - name: Publish the preview
+        id: publish
         if: steps.open.outputs.yes == 'true'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -74,18 +125,75 @@ jobs:
           rm -rf deploy/cloudflare/dist
           mv "$RUNNER_TEMP/preview-dist" deploy/cloudflare/dist
           node .github/fork/preview.mjs deploy "$PR"
+      - name: Say where it is
+        id: say
+        if: always() && steps.open.outputs.yes == 'true'
+        env:
+          STATE: ${{ steps.publish.outputs.state || 'failed' }}
+        run: echo "comments=$PR:$STATE" >> "$GITHUB_OUTPUT"
+
+  # Publishes the open previews again, from what each pull request last built, with main's current setup.
+  refresh:
+    if: github.event_name == 'push' && vars.PREVIEW_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: preview
+    permissions:
+      contents: read
+      actions: read
+    concurrency:
+      group: preview-refresh
+    outputs:
+      comments: ${{ steps.publish.outputs.comments }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Install wrangler
+        run: cd deploy/cloudflare && npm ci
+      - name: Publish the open previews again
+        id: publish
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          OA_OWNER_KEY: ${{ secrets.PREVIEW_OWNER_KEY }}
+          OA_SIGNING_KEYS: ${{ secrets.PREVIEW_SIGNING_KEYS }}
+          OA_WRANGLER_OVERRIDES: ${{ vars.OA_WRANGLER_OVERRIDES }}
+          PREVIEW_MAX: ${{ vars.PREVIEW_MAX }}
+          PREVIEW_ONLY_OPEN: 'true'
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/pulls?state=open&per_page=100" --jq ".[] | select(.head.repo.full_name == \"$GITHUB_REPOSITORY\" and .user.login != \"dependabot[bot]\") | \"\(.number) \(.head.sha)\"" > "$RUNNER_TEMP/open"
+          said=""
+          while read -r pr sha; do
+            run="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/fork-preview-build.yml/runs?head_sha=$sha&status=success" --jq '.workflow_runs[0].id // empty')"
+            rm -rf "$RUNNER_TEMP/preview-dist" "$RUNNER_TEMP/state"
+            # Not built yet, or built while previews were off: its next build publishes it.
+            if [ -z "$run" ] || ! gh run download "$run" -n preview-dist -D "$RUNNER_TEMP/preview-dist"; then continue; fi
+            rm -rf deploy/cloudflare/dist
+            mv "$RUNNER_TEMP/preview-dist" deploy/cloudflare/dist
+            GITHUB_OUTPUT="$RUNNER_TEMP/state" node .github/fork/preview.mjs deploy "$pr" || echo "state=failed" > "$RUNNER_TEMP/state"
+            # Nothing written: it has no preview open.
+            [ -f "$RUNNER_TEMP/state" ] || continue
+            said="$said $pr:$(tail -n1 "$RUNNER_TEMP/state" | cut -d= -f2)"
+            echo "comments=$said" >> "$GITHUB_OUTPUT"
+          done < "$RUNNER_TEMP/open"
 
   remove:
     # Any value of PREVIEW_ENABLED, so turning previews off still cleans up the open ones.
-    if: vars.PREVIEW_ENABLED != ''
+    if: github.event.action != 'requested' && vars.PREVIEW_ENABLED != ''
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: preview
     permissions:
       contents: read
-      pull-requests: read
     concurrency:
       group: preview-sweep
+    outputs:
+      comments: ${{ steps.sweep.outputs.comments }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -95,6 +203,7 @@ jobs:
         with:
           node-version: 24
       - name: Remove the previews of closed pull requests
+        id: sweep
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           GH_TOKEN: ${{ github.token }}
@@ -102,3 +211,32 @@ jobs:
         run: |
           (cd deploy/cloudflare && npm ci)
           node .github/fork/preview.mjs sweep
+
+  comment:
+    needs: [deploy, refresh, remove]
+    # Also after a job that failed: what it did before failing is still said.
+    if: >-
+      always() &&
+      (needs.deploy.outputs.comments || needs.refresh.outputs.comments || needs.remove.outputs.comments)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OA_WRANGLER_OVERRIDES: ${{ vars.OA_WRANGLER_OVERRIDES }}
+          COMMENTS: ${{ needs.deploy.outputs.comments }} ${{ needs.refresh.outputs.comments }} ${{ needs.remove.outputs.comments }}
+        run: |
+          for said in $COMMENTS; do
+            node .github/fork/preview-comment.mjs "${said%%:*}" "${said#*:}" || echo "::warning::No comment on ${said%%:*}"
+          done

@@ -387,6 +387,8 @@ Users actively edit artifacts in the live browser page between turns. Always gua
 - **Reuse the existing artifact**: Find it with `Artifact {action: "list"}` and modify it in place. Do not create duplicate artifacts for new versions.
 - **Read before editing**: `list` flags user-edited artifacts as `changed`; `read` reports `changed_files`. Always re-read touched files/documents/cells before editing.
 - **Large file lists**: `Artifact {action: "read", url}` (and folder reads with `path`) returns up to 400 files per page with `total_files`. When more files remain, it returns `next_cursor`; pass `cursor` (and optional `limit`, up to 400) to page through the rest.
+- **Edit part of a file**: to change a text file without sending it whole, give `files: {"<path>": {"edits": [{"old": "…", "new": "…"}]}}` with that path's `if_match` (the `sha256` you read, or `"*"`). Edits apply in order, and each `old` must occur exactly once. If one is missing, repeated or the file changed since that `sha256`, nothing is written.
+- **Read part of a file**: `Artifact {action: "read", url, path, lines: "12-40"}` returns those lines, with `total_lines`, `next_line` when more follow, and the `sha256` of the whole file.
 - **Pass `if_match`**:
   - On `Artifact {action: "publish", url, files, if_match}`: pass each file's `sha256` from your last read.
   - On `ArtifactData` `set` / `delete` of an existing doc: pass `if_match: "<sha256>"`.

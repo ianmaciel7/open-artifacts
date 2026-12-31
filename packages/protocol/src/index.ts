@@ -98,6 +98,7 @@ export * from './card-input.ts';
 export * from './work-here.ts';
 export * from './pwa.ts';
 export * from './tools.ts';
+export * from './partial-files.ts';
 export * from './short-tools.ts';
 export * from './action-arguments.ts';
 export * from './lean-tools.ts';

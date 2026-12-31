@@ -292,7 +292,7 @@ describe('site library: Settings', () => {
   it('has sections only for a person who is signed in: Types where the site keeps them, the models where `sample` is the viewer’s, the language and Trash always', () => {
     assert.deepEqual(siteSections({ signedIn: false, types: true, models: true }), []);
     assert.deepEqual(siteSections({ signedIn: false, types: false, models: false, siteAdmin: true }), []);
-    assert.deepEqual(siteSections({ signedIn: true, types: false, models: false, siteAdmin: true }), ['default-folder', 'member-sessions', 'language', 'trash']);
+    assert.deepEqual(siteSections({ signedIn: true, types: false, models: false, siteAdmin: true }), ['default-folder', 'members', 'language', 'trash']);
     assert.deepEqual(siteSections({ signedIn: true, types: false, models: false }), ['default-folder', 'language', 'trash']);
     assert.deepEqual(siteSections({ signedIn: true, types: true, models: false }), ['types', 'default-folder', 'language', 'trash']);
     assert.deepEqual(siteSections({ signedIn: true, types: true, models: true }), ['types', 'models', 'access', 'usage', 'default-folder', 'language', 'trash']);
