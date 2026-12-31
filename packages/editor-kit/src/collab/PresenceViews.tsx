@@ -7,8 +7,8 @@
  * its peers' state into world boxes ({@link PeerBox}); these draw them.
  */
 
-import type { ComponentType, ReactElement, ReactNode } from 'react';
-import { Bot } from 'lucide-react';
+import type { CSSProperties, ComponentType, ReactElement, ReactNode } from 'react';
+import { Bot, Check } from 'lucide-react';
 import { Tooltip, cn } from '@openhandoff/ui';
 import { AGENT_COLOR, type PeerView } from './presence.ts';
 import { screenBox, type Box, type Camera } from './pins.ts';
@@ -21,8 +21,18 @@ export interface PeerBox {
   rect: Box;
   /** A chip over its top-right corner ("Ana is editing", "Agent edited"). */
   label?: string;
-  /** The chip carries the agent's mark and shines, and the outline pulses. */
-  agent?: boolean;
+  /** The agent's box: `working` makes the box glow, `done` draws a check in the chip. */
+  agent?: 'working' | 'done';
+  /** The agent's name on a pointer that glides into the box while it works. */
+  cursor?: string;
+}
+
+function Pointer({ color }: { color: string }): ReactNode {
+  return (
+    <svg width="18" height="18" viewBox="0 0 18 18" className="drop-shadow">
+      <path d="M2 1.5 L15 8.5 L9 10 L6.5 16 Z" fill={color} stroke="white" strokeWidth="1.2" strokeLinejoin="round" />
+    </svg>
+  );
 }
 
 /** Peers' outlines and chips, in screen space. */
@@ -34,17 +44,26 @@ export function PeerBoxes({ camera, boxes }: { camera: Camera; boxes: readonly P
         return (
           <div
             key={b.key}
-            className={cn('pointer-events-none absolute left-0 top-0 rounded-[2px] border-2', b.agent && 'animate-pulse')}
-            style={{ transform: `translate3d(${left}px, ${top}px, 0)`, width, height, borderColor: b.color }}
+            className={cn('pointer-events-none absolute left-0 top-0 rounded-[2px] border-2', b.agent && 'agent-box', b.agent === 'working' && 'agent-glow')}
+            style={{ transform: `translate3d(${left}px, ${top}px, 0)`, width, height, borderColor: b.color, '--agent-color': b.color } as CSSProperties}
           >
             {b.label ? (
               <span
                 role="status"
-                className={cn('absolute -top-6 right-0 flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-medium text-white shadow', b.agent && 'agent-shine')}
+                className={cn('absolute -top-6 right-0 flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-medium text-white shadow', b.agent === 'working' && 'agent-shine')}
                 style={{ background: b.color }}
               >
-                {b.agent ? <Bot className="size-3" /> : null}
+                {b.agent === 'working' ? <Bot className="size-3" /> : null}
+                {b.agent === 'done' ? <Check className="agent-check size-3" aria-hidden="true" /> : null}
                 {b.label}
+              </span>
+            ) : null}
+            {b.cursor ? (
+              <span className="agent-cursor absolute left-[60%] top-[55%]" aria-hidden="true">
+                <Pointer color={b.color} />
+                <span className="absolute left-3.5 top-4 whitespace-nowrap rounded-full px-1.5 py-px text-[11px] font-medium text-white" style={{ background: b.color }}>
+                  {b.cursor}
+                </span>
               </span>
             ) : null}
           </div>
@@ -84,9 +103,7 @@ export function PeerCursors<S>({
               : { left: 0, top: 0, transform: `translate3d(${c.x * camera.zoom + camera.x}px, ${c.y * camera.zoom + camera.y}px, 0)` }}
             aria-hidden="true"
           >
-            <svg width="18" height="18" viewBox="0 0 18 18" className="drop-shadow">
-              <path d="M2 1.5 L15 8.5 L9 10 L6.5 16 Z" fill={peer.color} stroke="white" strokeWidth="1.2" strokeLinejoin="round" />
-            </svg>
+            <Pointer color={peer.color} />
             {line ? (
               <span data-peer-line="" dir="auto" className="absolute left-3.5 top-4 w-max max-w-[240px] whitespace-pre-wrap rounded-[12px] px-2.5 py-1 text-[13px] leading-[18px] font-medium text-white [overflow-wrap:anywhere]" style={{ background: peer.color }}>
                 {line}

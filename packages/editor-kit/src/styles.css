@@ -195,3 +195,58 @@
     translate: 100%;
   }
 }
+
+/* The agent on a box: a light passes over it while the agent works on it, its pointer glides there, and the check draws once. */
+.agent-glow {
+  background:
+    linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--agent-color) 20%, transparent) 50%, transparent 70%) 0 0 / 250% 100%,
+    color-mix(in srgb, var(--agent-color) 5%, transparent);
+  box-shadow: 0 0 14px 1px color-mix(in srgb, var(--agent-color) 30%, transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .agent-box {
+    animation: agent-box-in 200ms ease-out;
+  }
+  .agent-box.agent-glow {
+    animation:
+      agent-box-in 200ms ease-out,
+      agent-glow-sweep 2.2s linear infinite,
+      agent-glow-breathe 1.8s ease-in-out infinite;
+  }
+  .agent-cursor {
+    animation: agent-cursor-in 700ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .agent-check path {
+    stroke-dasharray: 24;
+    animation: agent-check 350ms ease-out;
+  }
+}
+@keyframes agent-box-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes agent-glow-sweep {
+  from {
+    background-position: 100% 0, 0 0;
+  }
+  to {
+    background-position: 0 0, 0 0;
+  }
+}
+@keyframes agent-glow-breathe {
+  50% {
+    box-shadow: 0 0 6px 0 color-mix(in srgb, var(--agent-color) 18%, transparent);
+  }
+}
+@keyframes agent-cursor-in {
+  from {
+    opacity: 0;
+    translate: 48px 48px;
+  }
+}
+@keyframes agent-check {
+  from {
+    stroke-dashoffset: 24;
+  }
+}

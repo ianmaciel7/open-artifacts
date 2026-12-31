@@ -41,6 +41,8 @@ export function PresenceLayer(): ReactNode {
   const firstPage = canvas.pages[0]?.id ?? null;
   const here = (p: string | null | undefined): boolean => (p ?? firstPage) === (page ?? firstPage);
 
+  const cursorsShown = useOthersCursors((s) => s.shown);
+
   const boxes = useMemo((): PeerBox[] => {
     const out: PeerBox[] = [];
     for (const peer of peers) {
@@ -66,17 +68,16 @@ export function PresenceLayer(): ReactNode {
     }
     for (const path of agentWrote?.paths ?? []) {
       const e = canvas.boards[path];
-      if (e && here(e.page)) out.push({ key: `agent:${path}`, color: AGENT_COLOR, rect: e, label: uiText('Agent edited'), agent: true });
+      if (e && here(e.page)) out.push({ key: `agent:${path}`, color: AGENT_COLOR, rect: e, label: uiText('Agent edited'), agent: 'done' });
     }
     for (const path of working) {
       const e = canvas.boards[path];
-      if (e && here(e.page) && !agentWrote?.paths.includes(path)) out.push({ key: `agent-working:${path}`, color: AGENT_COLOR, rect: e, label: uiFormat`${agentName} is working`, agent: true });
+      if (e && here(e.page) && !agentWrote?.paths.includes(path)) out.push({ key: `agent-working:${path}`, color: AGENT_COLOR, rect: e, label: uiFormat`${agentName} is working`, agent: 'working', cursor: cursorsShown ? agentName : undefined });
     }
     return out;
     // layoutTick: element boxes move as artboards re-render.
-  }, [peers, agentWrote, working, agentName, canvas, page, layoutTick]);
+  }, [peers, agentWrote, working, agentName, canvas, page, layoutTick, cursorsShown]);
 
-  const cursorsShown = useOthersCursors((s) => s.shown);
   const camera = useLiveCamera(mode === 'canvas' && (boxes.length > 0 || peers.some(peer => peer.cursor && here(peer.state?.page))));
   if (mode !== 'canvas') return null;
   return (
