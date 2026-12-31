@@ -121,7 +121,7 @@ of claude.ai artifact is refused in the dialog, which says how to bring a Claude
 There is no standalone type CLI: a page needs the daemon to be served.
 
 `inspect` takes a CSS selector: the answer adds `element`, the measures of the first visible match and of what it holds
-(place, size, type, colours, padding, margin, gap, radius, border, shadow and the CSS custom properties its rules name). It works on this computer only, as
+(place, size, type, colours, padding, margin, gap, radius, border, shadow and the CSS custom properties its rules name), and `element_image`, a PNG of that match alone. It works on this computer only, as
 snapshots do.
 
 ### The `capabilities` argument

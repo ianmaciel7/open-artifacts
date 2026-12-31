@@ -660,6 +660,9 @@ describe('frame-host snapshot', () => {
     assert.equal(r.status, 200, r.text);
     assert.match(r.json.element, /\.card @20,\d+ 200x20 block .*margin 20px 20px 20px 20px \| font sans-serif \/ 20px \| tokens --space: 20px/);
     assert.match(none.json.element, /Nothing visible matches\./);
+    const shot = readPng(readFileSync(r.json.element_image));
+    assert.deepEqual([shot.width, shot.height], [200, 20]);
+    assert.equal(none.json.element_image, undefined);
     assert.equal(bad.status, 400, bad.text);
   });
 

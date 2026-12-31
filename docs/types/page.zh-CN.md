@@ -106,7 +106,7 @@ open-handoff import https://claude.ai/artifact/<id> --folder ./quiz      # 放�
 
 Page 没有独立的类型 CLI：页面需要守护进程来提供。
 
-`inspect` 接受一个 CSS 选择器：返回值会多出 `element`，即第一个可见匹配元素及其内部元素的尺寸数据（位置、大小、字体、颜色、内外边距、间距、圆角、边框、阴影，以及其样式规则引用的 CSS 自定义属性）。和截图一样，只在本机可用。
+`inspect` 接受一个 CSS 选择器：返回值会多出 `element`，即第一个可见匹配元素及其内部元素的尺寸数据（位置、大小、字体、颜色、内外边距、间距、圆角、边框、阴影，以及其样式规则引用的 CSS 自定义属性），并返回只包含该元素的 PNG `element_image`。和截图一样，只在本机可用。
 
 ### `capabilities` 参数
 

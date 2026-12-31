@@ -264,7 +264,7 @@ export const snapshotAction: ServerAction = {
         type: 'string',
         minLength: 1,
         maxLength: 500,
-        description: 'A CSS selector (a line of outline starts with one). The answer adds element: the first visible match and what it holds, each with place, size, type, colours, padding, margin, gap, radius, border, shadow and the CSS custom properties its rules name.',
+        description: 'A CSS selector (a line of outline starts with one). The answer adds element: the first visible match and what it holds, each with place, size, type, colours, padding, margin, gap, radius, border, shadow and the CSS custom properties its rules name; element_image is a PNG of it alone.',
       },
       after_ms: {
         type: 'integer',
@@ -354,6 +354,7 @@ export const snapshotAction: ServerAction = {
         ...(compareScreens ? { scrollOffsets: compareScreens.map((s) => s.y) } : {}),
         ...(hovers.length ? { hovers } : {}),
         ...(clicks.length ? { clicks } : {}),
+        ...(inspect !== undefined ? { shot: inspect as string } : {}),
         ...(waitMs !== undefined ? { waitMs } : {}),
         ...(afterMs !== undefined ? { afterMs } : {}),
       };
@@ -375,6 +376,8 @@ export const snapshotAction: ServerAction = {
     // The first picture is snapshot-<time>.png, subsequent ones snapshot-<time>-<n>.png.
     const images = pngs.map((_, n) => join(dir, n ? `snapshot-${stamp}-${n}.png` : `snapshot-${stamp}.png`));
     pngs.forEach((picture, n) => writeFileSync(images[n]!, picture));
+    const elementImage = inner?.shot ? join(dir, `snapshot-${stamp}-element.png`) : undefined;
+    if (elementImage) writeFileSync(elementImage, Buffer.from(inner!.shot!, 'base64'));
     const old = readdirSync(dir).filter((name) => /^snapshot-.*\.png$/.test(name)).sort();
     const keep = Math.max(SNAPSHOTS_KEPT, images.length);
     for (const name of old.slice(0, Math.max(0, old.length - keep))) rmSync(join(dir, name), { force: true });
@@ -409,6 +412,7 @@ export const snapshotAction: ServerAction = {
       bytes: png.length,
       ...(look ? { outline: fitted.outline } : {}),
       ...(fitted.element === undefined ? {} : { element: fitted.element }),
+      ...(elementImage ? { element_image: elementImage } : {}),
       clickable: fitted.clickable,
       problems: fitted.problems,
       ...(inner?.screenOffsets ? { screen_offsets: inner.screenOffsets } : {}),
