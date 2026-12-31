@@ -147,6 +147,8 @@ export interface SiteHostEnv {
     fetcher?: typeof fetch;
     /** What a new artifact of that type is called. */
     untitled(typeTitle: string): string;
+    /** Files the new artifact in the folder New was used in (asking when that changes who can open it), then opens it. */
+    finish(artifact: PageArtifact, into: string | null): Promise<void>;
     failed(message: string): void;
   };
 }
@@ -157,18 +159,16 @@ export interface SiteHostEnv {
  * artifacts, else at its Shell's address in the page's place. A folder's link is its page on the site (`/f/<id>`).
  */
 export function siteHost(env: SiteHostEnv): PageHost {
-  const host: PageHost = {
+  return {
     canCreate: () => !!env.make,
     create(type, into) {
       const make = env.make;
       if (!make || !type) return;
       const fetcher = make.fetcher ?? ((...args: Parameters<typeof fetch>) => fetch(...args));
       void (async () => {
-        const made = await libraryCall<Partial<ArtifactView>>(fetcher, LIBRARY_ROUTES.create, { body: { type: type.id, title: make.untitled(type.title) } });
-        if (!made.id) return;
-        // Made on a folder's page: filed there, by the same route a drag uses. Not filed: it stays at the top level.
-        if (into) await libraryCall(fetcher, LIBRARY_ROUTES.foldersMove, { body: { kind: 'artifact', id: made.id, to: into } }).catch((error: unknown) => make.failed(error instanceof Error ? error.message : String(error)));
-        await host.show({ url: `/a/${encodeURIComponent(made.id)}`, sessionId: '', title: made.title ?? '' }, null, into ?? undefined);
+        // At the top level the site files it in the person's default folder, as an upload there.
+        const made = await libraryCall<Partial<ArtifactView>>(fetcher, LIBRARY_ROUTES.create, { body: { type: type.id, title: make.untitled(type.title), ...(into ? {} : { useDefaultFolder: true }) } });
+        if (made.id) await make.finish(siteArtifact(made), into ?? null);
       })().catch((error: unknown) => make.failed(error instanceof Error ? error.message : String(error)));
     },
     folderLink: (id) => `${env.appOrigin}${pathOfFolder(id)}`,
@@ -192,7 +192,6 @@ export function siteHost(env: SiteHostEnv): PageHost {
     visible: () => env.visible(),
     storage: env.storage,
   };
-  return host;
 }
 
 /** What {@link keepCopyAction} needs; replaceable in tests. */

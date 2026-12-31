@@ -315,7 +315,7 @@ export function libraryRoutes(router: Router<AppCtx>): void {
   router.post(`/api/open-handoff.${LIBRARY_ROUTES.create}`, async (request, ctx) => {
     const { auth, person } = await signedIn(request, ctx);
     const body = await readJson<unknown>(request, LIBRARY_BODY_BYTES);
-    if (!isRecord(body) || typeof body.type !== 'string') throw invalid('The body is {type, title?}.');
+    if (!isRecord(body) || typeof body.type !== 'string') throw invalid('The body is {type, title?, useDefaultFolder?}.');
     const type = body.type;
     const info = ctx.builtinTypes().find((t) => t.id === type);
     if (!ctx.createContent || !info) throw httpError('unsupported', `This site makes no ${type} artifact from its home page.`, { status: 400 });
@@ -324,7 +324,8 @@ export function libraryRoutes(router: Router<AppCtx>): void {
     await guards.create(ctx, auth.principal, { type, title, via: 'site' });
     await ctx.createContent({ id, type, title });
     const row = await ctx.catalog.createArtifact({ id, type, title, ownerUser: person.id });
-    await fileInDefaultFolder(ctx, ctx, person, row, 'site');
+    // A folder's New files it there itself (with its own sharing confirmation), so only the top level asks for this.
+    if (body.useDefaultFolder === true) await fileInDefaultFolder(ctx, ctx, person, row, 'site');
     await ctx.catalog.appendAudit({ actorKind: 'user', actorId: person.id, artifactId: id, action: 'artifact.create', detail: { type, via: 'site' } });
     ctx.events.emit('artifact-changed', { id });
     emitEvent(ctx, 'artifact.created', { ...eventBase(row, auth.principal), via: 'site' });

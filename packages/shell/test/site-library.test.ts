@@ -209,18 +209,20 @@ describe('site library: the home page', () => {
     return { host, sent, went };
   }
 
-  it('makes an artifact of the picked type, files it in the folder, and opens it', async () => {
-    const { fetcher, calls } = fakeFetch({ 'artifacts.create': { id: 'art_9', title: 'Untitled Docs' }, 'folders.move': {} });
+  it('makes an artifact of the picked type and hands it on to be filed and opened', async () => {
+    const { fetcher, calls } = fakeFetch({ 'artifacts.create': { id: 'art_9', title: 'Untitled Docs' } });
     const failed: string[] = [];
-    const { host, went } = env(null, undefined, { fetcher, untitled: (type) => `Untitled ${type}`, failed: (message) => failed.push(message) });
+    const finished: unknown[] = [];
+    const { host } = env(null, undefined, { fetcher, untitled: (type) => `Untitled ${type}`, finish: async (artifact, into) => void finished.push([artifact.id, into]), failed: (message) => failed.push(message) });
     assert.equal(host.canCreate(), true);
     host.create({ id: 'docs', title: 'Docs' }, FOLDER.id);
+    host.create({ id: 'docs', title: 'Docs' }, null);
     await new Promise((done) => setTimeout(done, 20));
-    assert.deepEqual(calls.map((call) => [call.url.replace('/api/open-handoff.', ''), bodyOf(call)]), [
-      ['artifacts.create', { type: 'docs', title: 'Untitled Docs' }],
-      ['folders.move', { kind: 'artifact', id: 'art_9', to: FOLDER.id }],
-    ]);
-    assert.deepEqual([went, failed], [[`/f/${FOLDER.id}/art_9`], []]);
+    assert.deepEqual(calls.map(bodyOf), [
+      { type: 'docs', title: 'Untitled Docs' },
+      { type: 'docs', title: 'Untitled Docs', useDefaultFolder: true },
+    ], 'a folder\'s New leaves the default folder out');
+    assert.deepEqual([finished, failed], [[['art_9', FOLDER.id], ['art_9', null]], []]);
   });
 
   it('a signed-out visitor makes nothing and starts no session; a folder links to its page on the site', () => {

@@ -16,6 +16,7 @@ import {
   StoreProvider,
   usePage,
   type PageEnv,
+  type PageArtifact,
   type PageFolder,
 } from '@openhandoff/library-page';
 import { ExternalLink, LogIn, TriangleAlert, Upload, X } from 'lucide-react';
@@ -78,6 +79,10 @@ export const siteStore = createPageStore({
       ? {
           make: {
             untitled: (type: string) => t('untitledArtifact', { type }),
+            finish: (artifact: PageArtifact, into: string | null) => {
+              const state = siteStore.getState();
+              return state.finishUpload(artifact, state.folders.find((f) => f.id === into) ?? null, 'new');
+            },
             failed: (message: string) => siteStore.getState().showToast(message, 'error'),
           },
         }
