@@ -3,11 +3,18 @@
 //   node preview.mjs deploy <pr>
 //   node preview.mjs sweep
 import { execFileSync } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
 import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { parseJsonc } from './wrangler-config.mjs';
 
 export const PREFIX = 'oh-preview-';
+
+/** The preview Worker's secrets. Without a signing key each deploy makes its own, which only signs people out. */
+export function previewSecrets({ OA_SIGNING_KEYS, OA_OWNER_KEY }) {
+  if (!OA_OWNER_KEY) throw new Error('Set the PREVIEW_OWNER_KEY secret.');
+  return { OA_SIGNING_KEYS: OA_SIGNING_KEYS || randomBytes(48).toString('base64'), OA_OWNER_KEY };
+}
 
 /** The preview's config: the template, with only the account, zone and subdomain taken from production's overrides. */
 export function previewConfig(template, production, pr, databaseId) {
@@ -90,10 +97,9 @@ function main(action, pr) {
   const config = previewConfig(template, production, pr, all.find((db) => db.name === name).uuid);
   writeFileSync(new URL('wrangler.preview.jsonc', dir), JSON.stringify(config, null, 2));
 
-  const { OA_SIGNING_KEYS, OA_OWNER_KEY } = process.env;
-  if (!OA_SIGNING_KEYS || !OA_OWNER_KEY) throw new Error('Set the PREVIEW_SIGNING_KEYS and PREVIEW_OWNER_KEY secrets.');
+  const values = previewSecrets(process.env);
   const secrets = new URL('preview-secrets.json', dir);
-  writeFileSync(secrets, JSON.stringify({ OA_SIGNING_KEYS, OA_OWNER_KEY }), { mode: 0o600 });
+  writeFileSync(secrets, JSON.stringify(values), { mode: 0o600 });
   try {
     wrangler(['deploy', '-c', 'wrangler.preview.jsonc', '--secrets-file', 'preview-secrets.json'], { stdio: 'inherit' });
   } finally {
