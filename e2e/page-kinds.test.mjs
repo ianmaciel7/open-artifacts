@@ -245,7 +245,7 @@ describe('kinds of page', { skip: skip() }, () => {
     assert.match(html, /^<!doctype html>\n<html lang="en"><head>\n<meta charset="utf-8">/, 'the page as it was, without the runtime served in its <head>');
     assert.match(html, /<h1 id="heading">Second version<\/h1>/);
     assert.doesNotMatch(html, /_runtime\/|open-handoff-frame/, 'the injected runtime was not written into the page');
-    assert.equal((html.match(/<script>/g) ?? []).length, 1, 'one script, the page\'s own');
+    assert.equal(html.toLowerCase().split('<script').length - 1, 1, 'one script, the page\'s own');
     assert.deepEqual([...page.problems, ...other.problems], []);
     await other.close();
     await page.close();

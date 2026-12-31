@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { commentBody, MARKER } from './preview-comment.mjs';
 import { previewConfig, previewSecrets, stale, workerGone } from './preview.mjs';
+import { configFor } from './wrangler-config.mjs';
 import { parseJsonc } from './wrangler-config.mjs';
 
 const template = parseJsonc(readFileSync(new URL('../../deploy/cloudflare/wrangler.jsonc', import.meta.url), 'utf8'));
@@ -57,6 +58,14 @@ test('the sign-in screen, with placeholders only, goes to a build that knows the
   assert.deepEqual(JSON.parse(vars.OA_AUTH).map((auth) => auth.kind), ['owner-key', 'password', 'better-auth']);
   assert.match(vars.OA_AUTH, /"clientSecret":"preview-placeholder"/);
   assert.equal(vars.OA_OWNERS, 'preview@example.com');
+});
+
+test('a preview with the sign-in screen signs in through the main site', () => {
+  const config = previewConfig(template, production, 1, 'DB', { signInScreen: true });
+  assert.equal(config.vars.OA_RELAY_FROM, production.vars.OA_APP_ORIGIN);
+  assert.ok(config.compatibility_flags.includes('global_fetch_strictly_public'));
+  const main = configFor({ vars: {} }, { account_id: 'a', d1_databases: [{ database_id: 'abc' }], vars: { ...production.vars, OA_CONTENT_ORIGIN: 'https://{id}.example.com' } });
+  assert.equal(main.vars.OA_RELAY_TO, 'https://oh-preview-{n}.someone.workers.dev');
 });
 
 test('the pull request comment says the state and, when there is one, the address', () => {

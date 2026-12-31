@@ -3,6 +3,7 @@ import { describe, it } from 'node:test';
 import type { Node as PMNode } from 'prosemirror-model';
 import { dragEnd, tableNextTo, textPastTables } from '../src/editor/select-by-tables.ts';
 import { schema } from '../src/editor/schema.ts';
+import { findCaret } from './press.ts';
 
 const { nodes } = schema;
 type Block = string | PMNode;
@@ -13,10 +14,7 @@ const docOf = (...blocks: Block[]) => nodes.doc!.create(null, blocks.map(p));
 
 /** The position a mark stands at: `wo|rds` is before the `r` of the line `words`. */
 function at(doc: PMNode, place: string) {
-  let pos = -1;
-  doc.descendants((node, from) => {
-    if (pos < 0 && node.isTextblock && node.textContent === place.replace('|', '')) pos = from + 1 + place.indexOf('|');
-  });
+  const pos = findCaret(doc, place);
   assert.ok(pos >= 0, `no line ${place}`);
   return doc.resolve(pos);
 }

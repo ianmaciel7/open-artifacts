@@ -239,7 +239,9 @@ describe('the HTML exports', () => {
       { name: 'Other/Part.dc.html', data: 'another folder' },
       { name: 'Screens/font.woff', data: new Uint8Array(32) },
     ]);
-    assert.doesNotMatch(boot, /not a component|another folder|<script>/);
+    for (const unexpected of ['not a component', 'another folder', '<script>']) {
+      assert.equal(boot.includes(unexpected), false, unexpected);
+    }
     const run = (href: string, page: { __dcExport?: unknown } = {}) => {
       new Function('location', 'window', boot)(new URL(href), page);
       return page.__dcExport;

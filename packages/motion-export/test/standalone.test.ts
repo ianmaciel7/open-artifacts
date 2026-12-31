@@ -68,7 +68,7 @@ test('the page’s own records are left out, the takes added, and every scene dr
 test('licence texts sit in a comment they cannot end', () => {
   const html = standaloneHtml(input({ licences: [{ family: 'Inter', licence: 'OFL-1.1', text: 'Copyright --> <!-- sneaky --!>' }] }));
   const comment = html.slice(html.lastIndexOf('<!--\nThe typefaces'));
-  assert.equal(comment.match(/-->/g)?.length, 1);
+  assert.equal(comment.split('-->').length - 1, 1);
   assert.ok(comment.endsWith('-->\n'));
   assert.equal(escapeHtmlComment('a-->b--!>c<!-d'), 'a- >b- !>c< !-d');
 });

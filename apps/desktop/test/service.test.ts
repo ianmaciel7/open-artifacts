@@ -105,7 +105,8 @@ describe('the service panel', () => {
 
     assert.ok(await waitFor(`!!document.querySelector('[data-testid=service-servers] [data-type=docs]')`), await run<string>('document.body.innerText'));
     assert.equal(await run<string | undefined>(`document.querySelector('[data-testid=service-panel]').dataset.state`), 'running');
-    assert.match(await text('service-version'), new RegExp(present(daemon).version.replace(/\./g, '\\.')));
+    const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    assert.match(await text('service-version'), new RegExp(escapeRegExp(present(daemon).version)));
     assert.equal(present(daemon).version, CARRIED);
     assert.match(await text('service-version'), /comes with the app|随 App 附带/);
     assert.equal(await text('service-address'), `127.0.0.1:${port} · process ${present(daemon).pid}`);
@@ -128,7 +129,7 @@ describe('the service panel', () => {
     const harnesses = await library(daemon, 'harnesses');
     assert.equal(seen.apps.length, harnesses.adapters.length);
     // The runtime row says the version it runs.
-    assert.match(await text('runtime-row'), new RegExp(CARRIED.replace(/\./g, '\\.')));
+    assert.match(await text('runtime-row'), new RegExp(CARRIED.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
   });
 
   it("an editor's restart goes through types.restart: its server stops, the next page starts it again", T, async () => {

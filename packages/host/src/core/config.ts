@@ -12,12 +12,15 @@
  * | `OA_AUTH` | `[{"kind":"owner-key"}]` (JSON array of `AuthConfig`; `[]`: no built-in sign-in, plugins only) |
  * | `OA_ACCOUNT_LINKING` | `email` (`email`, `off`): link only when both the identity and an active account verified the address |
  * | `OA_OWNERS` | none (comma-separated emails) |
+ * | `OA_RELAY_TO` | off (preview origins that may sign in through this site; `{n}` stands for digits) |
+ * | `OA_RELAY_FROM` | off (the site a preview signs in through) |
  * | `OA_SIGNUP` | `invite` (`owners-only`, `invite`, `domain:<name>`, `open`) |
  * | `OA_LINK_MAX_ROLE` | `editor` |
  * | `OA_PUBLIC_ACCESS` | `true` |
  * | `OA_SITE_NAME` | the app origin's host: the name a client shows for the site (at most 80 characters), also its pages' titles |
  * | `OA_SITE_ICON` | none: an https address of a picture for it, also its pages' icon and `/favicon.ico` |
  * | `OA_OWNER_KEY` | none: the owner-key sign-in secret, at least 24 characters (without it the host generates one) |
+ * | `OA_OWNER_KEY_SIGNIN` | `false`: `true` offers the owner key even where another sign-in method can let an owner in (see `offeredProviders`) |
  * | `OA_OWNER_NAME` | none: the name the owner-key user starts with (`Owner`) |
  * | `OA_ALLOW_HTTP` | `false`: `true` allows plain http for any host name, not only this computer and a private network |
  * | `OA_CONTENT_SAME_SITE` | `false`: `true` lets the content origin be on the app origin's registrable domain (one domain for both) |
@@ -99,6 +102,9 @@ export function parseConfig(env: Record<string, string | undefined>): HostConfig
   const owners = (value('OA_OWNERS') ?? '').split(',').map((email) => email.trim().toLowerCase()).filter(Boolean);
   for (const email of owners) if (!/^[^\s@]+@[^\s@]+$/.test(email)) throw new ConfigError('OA_OWNERS', `"${email}" is not an email address.`);
 
+  const relayTo = parseRelay('OA_RELAY_TO', value('OA_RELAY_TO'), '{n}');
+  const relayFrom = parseRelay('OA_RELAY_FROM', value('OA_RELAY_FROM'));
+
   const signup = parseSignup(value('OA_SIGNUP') ?? 'invite');
   const linkMaxRole = value('OA_LINK_MAX_ROLE') ?? 'editor';
   if (!isShareRole(linkMaxRole)) throw new ConfigError('OA_LINK_MAX_ROLE', `must be editor, commenter or viewer, not "${linkMaxRole}".`);
@@ -109,6 +115,7 @@ export function parseConfig(env: Record<string, string | undefined>): HostConfig
 
   const ownerKey = value('OA_OWNER_KEY');
   if (ownerKey !== undefined && ownerKey.length < MIN_OWNER_KEY_LENGTH) throw new ConfigError('OA_OWNER_KEY', `must be at least ${MIN_OWNER_KEY_LENGTH} characters (leave it unset and the host generates one).`);
+  const ownerKeySignIn = parseBoolean('OA_OWNER_KEY_SIGNIN', value('OA_OWNER_KEY_SIGNIN') ?? 'false');
   const ownerName = value('OA_OWNER_NAME');
   const siteName = parseSiteName(value('OA_SITE_NAME'));
   const siteIcon = parseSiteIcon(value('OA_SITE_ICON'));
@@ -130,6 +137,8 @@ export function parseConfig(env: Record<string, string | undefined>): HostConfig
     auth,
     accountLinking,
     owners,
+    ...(relayTo ? { relayTo } : {}),
+    ...(relayFrom ? { relayFrom } : {}),
     signup,
     linkMaxRole,
     publicAccess,
@@ -142,6 +151,7 @@ export function parseConfig(env: Record<string, string | undefined>): HostConfig
     ...(siteName !== undefined ? { siteName } : {}),
     ...(siteIcon !== undefined ? { siteIcon } : {}),
     ...(ownerKey !== undefined ? { ownerKey } : {}),
+    ownerKeySignIn,
     ...(ownerName !== undefined ? { ownerName } : {}),
     ...(contentSameSite ? { contentSameSite: true } : {}),
     // Without one domain for both there is nothing to opt in to: pages run.
@@ -273,6 +283,14 @@ function parseBoolean(variable: string, text: string): boolean {
   if (['true', '1', 'yes', 'on'].includes(lower)) return true;
   if (['false', '0', 'no', 'off'].includes(lower)) return false;
   throw new ConfigError(variable, `must be true or false, not "${text}".`);
+}
+
+/** An https origin; `OA_RELAY_TO` has one `{n}` in its first label, so it can only name hosts of one domain. */
+function parseRelay(variable: string, raw: string | undefined, hole?: string): string | undefined {
+  if (raw === undefined) return undefined;
+  const origin = hole ? /^https:\/\/[a-z0-9-]*\{n\}[a-z0-9-]*(\.[a-z0-9-]+){2,}$/ : /^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)+$/;
+  if (!origin.test(raw)) throw new ConfigError(variable, `must be an https origin${hole ? ` with ${hole} in its first label` : ''}, not "${raw}".`);
+  return raw;
 }
 
 function parseSignup(text: string): SignupPolicy {

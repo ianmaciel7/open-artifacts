@@ -231,7 +231,7 @@ export interface PluginEventMap {
    * or by an agent's `create` (`mcp`). The host's Library has no "New" of its own: artifacts start on a computer or
    * with an agent.
    */
-  'artifact.created': { artifact: ArtifactRef; by: Actor; via: 'import' | 'link' | 'mcp' };
+  'artifact.created': { artifact: ArtifactRef; by: Actor; via: 'import' | 'link' | 'mcp' | 'site' };
   /** An artifact was renamed (`changes.title`) or its files changed (`changes.files`, paths in the artifact). */
   'artifact.changed': { artifact: ArtifactRef; by: Actor; changes: { title?: string; files?: string[] } };
   /** An artifact went to the trash. */
@@ -290,7 +290,7 @@ export interface GuardDetails {
    * `artifact.import` asked about first); a linked computer's first publish of an id (`link`, after `link.publish`);
    * an agent's `create` (`mcp`). There is no host "New".
    */
-  'artifact.create': { type: string; title: string; via: 'import' | 'link' | 'mcp' };
+  'artifact.create': { type: string; title: string; via: 'import' | 'link' | 'mcp' | 'site' };
   /**
    * An archive uploaded in the Library, asked before it is unpacked: so the type is not known yet (`type: null`) and
    * `artifact.create` follows with it. A linked computer's publish is `link.publish`, not this.

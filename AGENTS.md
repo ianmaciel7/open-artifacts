@@ -61,6 +61,9 @@ Typechecking, the unit pool and three isolated shards run in parallel. Each test
 Reproduce a shard with `npm run test:integration -- --shard 1/3` after building. The Ubuntu unit runner stages
 the skill and npm packages and runs `test:packaging`. Windows reuses its unit build for Desktop regressions.
 Desktop release still runs the full native suites. Run `npm run e2e` locally.
+`packages/daemon/test/surface-parity.test.ts` keeps the CLI, the local and site MCP servers, the Harness API and the
+skills offering the same things: add a tool, action, argument or CLI command to every surface, or list why not there.
+
 Tests must pass on both platforms. See "Tests that also run on Windows" in `docs/references/build-test-release.md`.
 
 ## Git workflow

@@ -168,7 +168,7 @@ const STUCK_PAGE =
 // A paragraph whose box is too short for its words, and a script that throws once the page has drawn.
 const CUTTING_PAGE =
   '<!doctype html><html><head><meta charset="utf-8"><title>Cuts</title><style>body{margin:0;font:16px/20px sans-serif}' +
-  '.card{width:200px;height:20px;overflow:hidden;margin:20px}</style></head><body><main><h1>Plans</h1>' +
+  ':root{--space:20px}.card{width:200px;height:20px;overflow:hidden;margin:var(--space)}</style></head><body><main><h1>Plans</h1>' +
   '<p class="card">One two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen.</p></main>' +
   '<script>throw new Error("late boom")</script></body></html>';
 /**
@@ -329,7 +329,7 @@ describe('frame-host snapshot', () => {
     const snap = listed.json.actions.find((a: { name: string }) => a.name === 'snapshot');
     assert.ok(snap, JSON.stringify(listed.json));
     assert.equal(snap.effect, 'read');
-    assert.deepEqual(Object.keys(snap.schema.properties).sort(), ['after_ms', 'clicks', 'compare_capture', 'height', 'hovers', 'scheme', 'screens', 'scroll', 'wait_ms', 'width']);
+    assert.deepEqual(Object.keys(snap.schema.properties).sort(), ['after_ms', 'clicks', 'compare_capture', 'height', 'hovers', 'inspect', 'scheme', 'screens', 'scroll', 'wait_ms', 'width']);
     assert.deepEqual(snap.schema.properties.scheme.enum, ['light', 'dark']);
     assert.equal(snap.schema.properties.clicks.maxItems, 10);
     assert.equal(snap.schema.additionalProperties, false);
@@ -649,6 +649,21 @@ describe('frame-host snapshot', () => {
     assert.equal(clean.status, 200, clean.text);
     assert.equal(typeof clean.json.outline, 'string');
     assert.deepEqual(clean.json.problems, []);
+  });
+
+  it('answers with the measures of one element when asked to inspect it', WITH_CHROME, async () => {
+    const [r, none, bad] = await Promise.all([
+      action('snapshot', CUTS, { width: 400, height: 300, inspect: '.card' }),
+      action('snapshot', CUTS, { width: 400, height: 300, inspect: '#gone"); throw 1; ("' }),
+      action('snapshot', CUTS, { inspect: '' }),
+    ]);
+    assert.equal(r.status, 200, r.text);
+    assert.match(r.json.element, /\.card @20,\d+ 200x20 block .*margin 20px 20px 20px 20px \| font sans-serif \/ 20px \| tokens --space: 20px/);
+    assert.match(none.json.element, /Nothing visible matches\./);
+    const shot = readPng(readFileSync(r.json.element_image));
+    assert.deepEqual([shot.width, shot.height], [200, 20]);
+    assert.equal(none.json.element_image, undefined);
+    assert.equal(bad.status, 400, bad.text);
   });
 
   it('names the files the page asked for that did not load and its console errors, never the runtime\'s own', WITH_CHROME, async () => {

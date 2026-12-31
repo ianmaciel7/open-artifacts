@@ -24,7 +24,7 @@ import { FrameSite } from './local.ts';
 /** Snapshots kept per artifact under `_agent/snapshots/`; older ones are removed (as the type server keeps). */
 export const SNAPSHOTS_KEPT = 40;
 
-const ARGS = new Set(['width', 'height', 'scheme', 'clicks', 'hovers', 'scroll', 'screens', 'compare_capture', 'wait_ms', 'after_ms']);
+const ARGS = new Set(['width', 'height', 'scheme', 'clicks', 'hovers', 'scroll', 'screens', 'compare_capture', 'wait_ms', 'after_ms', 'inspect']);
 const CAPTURE_MANIFEST = '_agent/capture/capture.json';
 
 const SNAPSHOT_NOTE = 'image is a PNG of the page as headless Chrome draws it now. Look at it with your own image or file tools.';
@@ -38,26 +38,33 @@ const MAX_PROBLEM_CHARS = 300;
 
 /** What the camera reads from the inner shell after the picture: the page's outline and problems, or null. */
 export const SHELL_LOOK = '(window.__openHandoffLook ? window.__openHandoffLook() : null)';
+/** The same, asked about one element too. The selector goes into the script as a string literal, never as code. */
+const lookScript = (inspect: string | undefined): string => (inspect === undefined ? SHELL_LOOK : `(window.__openHandoffLook ? window.__openHandoffLook(${JSON.stringify(inspect)}) : null)`);
 
 /** The page's outline and problems as the inner shell gave them; nothing when it gave none. */
-function lookOf(value: unknown): { outline: string; problems: string[] } | null {
+function lookOf(value: unknown): { outline: string; problems: string[]; element?: string } | null {
   if (!value || typeof value !== 'object') return null;
-  const { outline, problems } = value as Record<string, unknown>;
+  const { outline, problems, element } = value as Record<string, unknown>;
   if (typeof outline !== 'string') return null;
-  return { outline: outline.slice(0, 9000), problems: Array.isArray(problems) ? problems.filter((p): p is string => typeof p === 'string').slice(0, 40) : [] };
+  return {
+    outline: outline.slice(0, 9000),
+    problems: Array.isArray(problems) ? problems.filter((p): p is string => typeof p === 'string').slice(0, 40) : [],
+    ...(typeof element === 'string' ? { element: element.slice(0, 9000) } : {}),
+  };
 }
 
 /**
  * The answer's page text, ready for the agent: every character that shows nothing written as its escape, a problem cut
- * to {@link MAX_PROBLEM_CHARS}, and all three within {@link MAX_LOOK_CHARS} (the last problems go first, then the
- * clickable list is cut, then the outline), with a last problem saying how many were left out.
+ * to {@link MAX_PROBLEM_CHARS}, and all of it within {@link MAX_LOOK_CHARS} (the last problems go first, then the
+ * clickable list is cut, then the outline; an element asked about is kept), with a last problem saying how many were left out.
  */
-export function fitLook(look: { outline: string; clickable: string; problems: string[] }): { outline: string; clickable: string; problems: string[] } {
+export function fitLook(look: { outline: string; clickable: string; problems: string[]; element?: string }): { outline: string; clickable: string; problems: string[]; element?: string } {
   const cut = (text: string, max: number): string => (text.length > max ? `${text.slice(0, max - 1)}…` : text);
   let outline = visible(look.outline);
   let clickable = visible(look.clickable);
   const problems = [...new Set(look.problems)].map((p) => cut(visible(p), MAX_PROBLEM_CHARS));
-  const size = (): number => outline.length + clickable.length + problems.reduce((n, p) => n + p.length, 0);
+  const element = look.element === undefined ? undefined : visible(look.element);
+  const size = (): number => outline.length + (element?.length ?? 0) + clickable.length + problems.reduce((n, p) => n + p.length, 0);
   let left = 0;
   while (size() > MAX_LOOK_CHARS && problems.length > 10) {
     problems.pop();
@@ -66,7 +73,7 @@ export function fitLook(look: { outline: string; clickable: string; problems: st
   if (left) problems.push(`… and ${left} more problems, left out`);
   if (size() > MAX_LOOK_CHARS) clickable = cut(clickable, Math.max(500, clickable.length - (size() - MAX_LOOK_CHARS)));
   if (size() > MAX_LOOK_CHARS) outline = cut(outline, Math.max(500, outline.length - (size() - MAX_LOOK_CHARS)));
-  return { outline, clickable, problems };
+  return { outline, clickable, problems, ...(element === undefined ? {} : { element }) };
 }
 
 /** A selector list (`clicks` or `hovers`): at most {@link MAX_CLICKS} non-empty strings. */
@@ -253,6 +260,12 @@ export const snapshotAction: ServerAction = {
         type: 'integer',
         description: 'Extra delay in milliseconds (0 to 5000) before the first picture and after each scroll, hover or click.',
       },
+      inspect: {
+        type: 'string',
+        minLength: 1,
+        maxLength: 500,
+        description: 'A CSS selector (a line of outline starts with one). The answer adds element: the first visible match and what it holds, each with place, size, type, colours, padding, margin, gap, radius, border, shadow and the CSS custom properties its rules name; element_image is a PNG of it alone.',
+      },
       after_ms: {
         type: 'integer',
         description: 'Wait this many milliseconds (100 to 5000) after the last picture and take one extra picture; returns motion: { after_ms, changed } to verify animations visibly move.',
@@ -286,6 +299,10 @@ export const snapshotAction: ServerAction = {
     }
     if ((screens !== undefined || compareCapture) && (scroll !== undefined || hovers.length > 0 || clicks.length > 0 || afterMs !== undefined || (screens !== undefined && compareCapture))) {
       throw new FrameError('invalid_argument', 'snapshot: screens and compare_capture cannot be combined with each other or with scroll, hovers, clicks or after_ms.');
+    }
+    const inspect = args.inspect;
+    if (inspect !== undefined && (typeof inspect !== 'string' || !inspect.trim() || inspect.length > 500)) {
+      throw new FrameError('invalid_argument', 'snapshot: inspect is one CSS selector, at most 500 characters.');
     }
     const scheme = args.scheme ?? 'light';
     if (scheme !== 'light' && scheme !== 'dark') throw new FrameError('invalid_argument', 'snapshot: scheme is "light" or "dark".');
@@ -337,11 +354,12 @@ export const snapshotAction: ServerAction = {
         ...(compareScreens ? { scrollOffsets: compareScreens.map((s) => s.y) } : {}),
         ...(hovers.length ? { hovers } : {}),
         ...(clicks.length ? { clicks } : {}),
+        ...(inspect !== undefined ? { shot: inspect as string } : {}),
         ...(waitMs !== undefined ? { waitMs } : {}),
         ...(afterMs !== undefined ? { afterMs } : {}),
       };
       const budget = Math.min(82_000, 45_000 + actionCount * 3_000 + (afterMs ?? 0) + (waitMs ?? 0));
-      taken = await snapshotPageAndRead(chrome, { url: visit.url, width, height, scheme, ready: SHELL_READY, read: SHELL_LOOK, page, timeoutMs: budget });
+      taken = await snapshotPageAndRead(chrome, { url: visit.url, width, height, scheme, ready: SHELL_READY, read: lookScript(inspect), page, timeoutMs: budget });
     } catch (error) {
       throw new FrameError('failed', `snapshot: ${error instanceof Error ? error.message : String(error)}`, 500);
     } finally {
@@ -358,6 +376,8 @@ export const snapshotAction: ServerAction = {
     // The first picture is snapshot-<time>.png, subsequent ones snapshot-<time>-<n>.png.
     const images = pngs.map((_, n) => join(dir, n ? `snapshot-${stamp}-${n}.png` : `snapshot-${stamp}.png`));
     pngs.forEach((picture, n) => writeFileSync(images[n]!, picture));
+    const elementImage = inner?.shot ? join(dir, `snapshot-${stamp}-element.png`) : undefined;
+    if (elementImage) writeFileSync(elementImage, Buffer.from(inner!.shot!, 'base64'));
     const old = readdirSync(dir).filter((name) => /^snapshot-.*\.png$/.test(name)).sort();
     const keep = Math.max(SNAPSHOTS_KEPT, images.length);
     for (const name of old.slice(0, Math.max(0, old.length - keep))) rmSync(join(dir, name), { force: true });
@@ -380,7 +400,7 @@ export const snapshotAction: ServerAction = {
       // What clicking/hovering showed that the first view did not: a script error in a handler, text cut off in a tab.
       ...(lookOf(inner?.readAfter)?.problems ?? []).filter((p) => !look?.problems.includes(p)).map((p) => `after the actions: ${p}`),
     ];
-    const fitted = fitLook({ outline: look?.outline ?? '', clickable: inner?.clickable ?? '', problems });
+    const fitted = fitLook({ outline: look?.outline ?? '', clickable: inner?.clickable ?? '', problems, ...(look?.element === undefined ? {} : { element: look.element }) });
     const note = SNAPSHOT_NOTE + LOOK_NOTE + (images.length > 1 ? MULTI_NOTE : '');
     const pairs = compareScreens?.map((s, i) => ({ y: s.y, original: s.path, current: images[i]! })).filter((p) => !!p.current);
     return {
@@ -391,6 +411,8 @@ export const snapshotAction: ServerAction = {
       scheme,
       bytes: png.length,
       ...(look ? { outline: fitted.outline } : {}),
+      ...(fitted.element === undefined ? {} : { element: fitted.element }),
+      ...(elementImage ? { element_image: elementImage } : {}),
       clickable: fitted.clickable,
       problems: fitted.problems,
       ...(inner?.screenOffsets ? { screen_offsets: inner.screenOffsets } : {}),
