@@ -247,6 +247,27 @@ describe('host plugins on the Node host, behind a proxy', () => {
       assert.deepEqual(ended[0].detail, { user: target.id, sessions: 1, tokens: 0 });
       await shots(page, 'site-members-result.png');
       assert.deepEqual(page.problems, []);
+
+      // A failed action says so in its dialog; an account without an e-mail can still be signed out.
+      await page.evaluate(`(() => {
+        const real = window.fetch;
+        window.fetch = async (input, init) => {
+          const url = String(input);
+          if (url.endsWith('sessions.revoke')) return new Response('{}', { status: 500 });
+          const answer = await real(input, init);
+          if (!url.endsWith('admin.people')) return answer;
+          const list = await answer.json();
+          list.people.push({ id: 'no-email', name: 'No Email', email: null, avatar: null, admin: false, you: false });
+          return new Response(JSON.stringify(list), { headers: { 'content-type': 'application/json' } });
+        };
+      })()`);
+      await signOut();
+      await click('[data-revoke-member]');
+      assert.ok(await page.waitFor("document.querySelector('[role=dialog] .oa-set-note[data-tone=danger], [role=dialog] [role=alert]')", 10000), 'the dialog does not say that it failed');
+      await page.press('Escape');
+      await click('[data-member-menu="No Email"]');
+      assert.ok(await page.waitFor("document.querySelector('[data-action=sign-out]')", 10000), 'no sign-out without an e-mail');
+      assert.equal(await page.evaluate("!!document.querySelector('[data-action=remove]')"), false);
       await page.close();
     });
 

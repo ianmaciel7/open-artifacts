@@ -213,11 +213,12 @@ export function Members() {
                   detail={p.email ?? undefined}
                   avatar={p.avatar}
                   tag={t(p.admin ? 'peopleAdmin' : 'peopleMember')}
-                  {...(!p.admin && !p.you && p.email
+                  {...(!p.admin && !p.you
                     ? {
                         actions: [
                           { name: 'sign-out', label: t('memberRevoke'), run: () => ask({ kind: 'sign-out', person: p }) },
-                          { name: 'remove', label: t('peopleRemove'), danger: true, run: () => ask({ kind: 'remove', email: p.email!, pending: false }) },
+                          // Removing goes by e-mail; signing out goes by account, so it stays for an account without one.
+                          ...(p.email ? [{ name: 'remove', label: t('peopleRemove'), danger: true, run: () => ask({ kind: 'remove', email: p.email!, pending: false }) }] : []),
                         ],
                       }
                     : {})}
@@ -312,6 +313,7 @@ export function Members() {
         <Dialog label={t(asking.pending ? 'peopleCancelTitle' : 'peopleRemoveTitle', { email: asking.email })} onClose={close}>
           <h2>{t(asking.pending ? 'peopleCancelTitle' : 'peopleRemoveTitle', { email: asking.email })}</h2>
           <p>{t(asking.pending ? 'peopleNote' : 'peopleRemoveBody')}</p>
+          {error && <SettingsNote tone="danger">{t(error)}</SettingsNote>}
           <div className="oa-dialog-actions">
             <button type="button" className="oa-btn" disabled={busy} onClick={close}>
               {t('cancel')}
@@ -340,6 +342,7 @@ export function Members() {
             <bdi>{asking.person.email}</bdi>
           </p>
           <p>{t('memberEffect')}</p>
+          {error && <SettingsNote tone="danger">{t(error)}</SettingsNote>}
           <div className="oa-dialog-actions">
             <button type="button" className="oa-btn" disabled={busy} onClick={close}>
               {t('cancel')}
