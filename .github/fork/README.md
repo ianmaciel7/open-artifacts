@@ -1,57 +1,58 @@
-# CI/CD deste fork
+# CI/CD of this fork
 
-Só este fork tem esta pasta e os arquivos `fork-*.yml`. Nenhum arquivo do projeto original foi alterado, então puxar
-as novidades do original não dá conflito.
+Only this fork has this folder and the `fork-*.yml` workflows. No upstream file is changed, so syncing with upstream
+never conflicts.
 
-## Como funciona
+## How it works
 
-| Fluxo | Arquivo | O que faz |
+| Workflow | File | What it does |
 | --- | --- | --- |
-| Check, Check (Windows) | `ci.yml`, `ci-windows.yml` (do original) | Testam todo pedido de mudança e todo commit da `main`. |
-| Deploy (fork) | `fork-deploy.yml` | Publica o site na Cloudflare depois que o **Check** passou no MESMO commit da `main`. Desligado por padrão. |
-| Audit (fork) | `fork-audit.yml` | `npm audit` diário, só do que vai para o site. Não é obrigatório em pedido nenhum. |
+| Check, Check (Windows) | `ci.yml`, `ci-windows.yml` (upstream's) | Test every pull request and every commit on `main`. |
+| Deploy (fork) | `fork-deploy.yml` | Publishes the site to Cloudflare after **Check** passed for the SAME `main` commit. Off by default. |
+| Audit (fork) | `fork-audit.yml` | Daily `npm audit` of what ships. Not required on any pull request. |
 
-## O que deu errado antes, e o que muda
+## What went wrong before, and what changes
 
-| Problema antigo | Aqui |
+| Old problem | Here |
 | --- | --- |
-| A Cloudflare montava no push e esperava o GitHub com prazo de 17,5 min. Fila cheia: não publicava. | A publicação começa quando o Check termina (`workflow_run`). Não há prazo nem dois sistemas. |
-| Cada merge gastava de 9 a 18 min de build na Cloudflare e repetia os testes. | A Cloudflare não monta nada. Não ligue o Worker ao repositório (Workers Builds). |
-| Merges em rajada: uma publicação derrubava a outra. | Grupo `deploy-production`: uma por vez, e só a ponta da `main` é publicada. |
-| `npm audit` dentro do teste obrigatório deixava tudo vermelho sem ninguém mexer no código. | O original não tem isso no Check. O audit fica separado e não trava nada. |
-| Script próprio lia a versão logo depois do envio e recebia 404. | `wrangler deploy` envia e ativa numa chamada. |
-| Publicação esperava Linux e Windows. | Só espera o Check (Linux). O Windows continua rodando nos pedidos, mas não segura a publicação. |
+| Cloudflare started building on push and waited for GitHub with a 17.5 minute limit. A busy queue meant no deploy. | The deploy starts when Check ends (`workflow_run`). No time limit, no two systems. |
+| Every merge spent 9 to 18 build minutes on Cloudflare and ran the tests again. | Cloudflare builds nothing. Do not connect the Worker to the repository (Workers Builds). |
+| Merges in a burst: one deploy knocked out another. | The `deploy-production` group: one at a time, and only the tip of `main` is published. |
+| `npm audit` inside the required test turned everything red with no code change. | Upstream's Check has no audit. The audit runs apart and blocks nothing. |
+| Our own script read the version right after the upload and got a 404. | `wrangler deploy` uploads and activates in one call. |
+| The deploy waited for Linux and Windows. | It waits for Check (Linux) only. Windows still runs on pull requests but does not hold a deploy. |
 
-## Ligar a publicação (só o dono, uma vez)
+## Turning the deploy on (the owner, once)
 
-Nada é publicado enquanto a variável `DEPLOY_ENABLED` não existir.
+Nothing is published while the `DEPLOY_ENABLED` variable does not exist.
 
-1. Na Cloudflare, criar o banco: `wrangler d1 create open-artifacts` (guardar o id). Ver `deploy/cloudflare/README.md`,
-   passos 1 a 4, para os dois endereços e o registro de DNS.
-2. No GitHub, Settings > Environments > criar `production` com o segredo `CLOUDFLARE_API_TOKEN`. Para aprovar cada
-   publicação na mão, marcar "Required reviewers" ali.
-3. Settings > Variables > `OA_WRANGLER_OVERRIDES`, um JSON posto por cima do `deploy/cloudflare/wrangler.jsonc`:
+1. On Cloudflare, create the database: `wrangler d1 create open-artifacts` (keep the id). See
+   `deploy/cloudflare/README.md`, steps 1 to 4, for the two origins and the DNS record.
+2. On GitHub, Settings > Environments > create `production` with the secret `CLOUDFLARE_API_TOKEN`. To approve each
+   deploy by hand, tick "Required reviewers" there.
+3. Settings > Variables > `OA_WRANGLER_OVERRIDES`, a JSON laid over `deploy/cloudflare/wrangler.jsonc`:
 
    ```json
    {
-     "account_id": "<id da conta>",
-     "d1_databases": [{ "binding": "DB", "database_name": "open-artifacts", "database_id": "<id do banco>" }],
+     "account_id": "<account id>",
+     "d1_databases": [{ "binding": "DB", "database_name": "open-artifacts", "database_id": "<database id>" }],
      "workers_dev": true,
      "routes": [{ "pattern": "*.example.com/*", "zone_name": "example.com" }],
-     "vars": { "OA_APP_ORIGIN": "https://open-artifacts.<conta>.workers.dev", "OA_CONTENT_ORIGIN": "https://{id}.example.com" }
+     "vars": { "OA_APP_ORIGIN": "https://open-artifacts.<account>.workers.dev", "OA_CONTENT_ORIGIN": "https://{id}.example.com" }
    }
    ```
 
 4. Settings > Variables > `DEPLOY_ENABLED` = `true`.
-5. Depois da primeira publicação, guardar os segredos do Worker (`OA_SIGNING_KEYS`, `OA_OWNER_KEY`) com
-   `wrangler secret put`, como no passo 3 do `deploy/cloudflare/README.md`.
+5. After the first deploy, put the Worker's secrets (`OA_SIGNING_KEYS`, `OA_OWNER_KEY`) with `wrangler secret put`,
+   as in step 3 of `deploy/cloudflare/README.md`.
 
-Para testar sem publicar: Actions > Deploy (fork) > Run workflow, com "dry_run" marcado. Monta tudo e não envia nada.
+To try it without publishing: Actions > Deploy (fork) > Run workflow, with "dry_run" ticked. It builds everything and
+uploads nothing.
 
-## Regras
+## Rules
 
-- Ninguém junta em rajada. Regra da `main` recomendada: exigir a checagem `Node 24` e "branch atualizada".
-- Teste que falha às vezes é erro: conserta na hora.
-- "Publicado" só depois de ver o Deploy (fork) verde naquele commit.
-- Tags `v*` e `desktop-v*` disparam os fluxos de lançamento do original, que falham aqui por falta de segredos. Ao
-  puxar novidades, não envie tags para o fork.
+- Nobody merges in a burst. Recommended rule for `main`: require the `Node 24` check and an up-to-date branch.
+- A test that fails sometimes is a bug: fix it at once.
+- "Published" only after Deploy (fork) is green for that commit.
+- `v*` and `desktop-v*` tags start upstream's release workflows, which fail here for lack of secrets. When syncing
+  with upstream, do not push tags to the fork.
