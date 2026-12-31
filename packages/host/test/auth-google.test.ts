@@ -67,6 +67,20 @@ test('the owner who signed in by key without an address keeps one account with G
   await bare.close();
 });
 
+test('the owner who signed in with Google first keeps one account with the key', async () => {
+  const host = await makeHost({ ...env, OA_OWNERS: OWNER });
+  claims = { sub: 'g-4', email: OWNER, email_verified: true, name: 'Ada' };
+  assert.equal((await google(host)).callback.status, 303);
+  const signIn = await host.fetch('/auth/owner-key', form({ key: KEY }, host.config.appOrigin));
+  assert.equal(signIn.status, 303);
+  assert.equal(await host.catalog.countUsers(), 1);
+  const user = (await host.catalog.findUserByEmail(OWNER))!;
+  assert.equal(user.name, 'Ada');
+  assert.equal(user.siteRole, 'admin');
+  assert.equal((await host.catalog.findIdentity('owner-key', 'owner'))!.userId, user.id);
+  await host.close();
+});
+
 test('Google obeys owners-only signup, and an unverified address is not the owner', async () => {
   const host = await makeHost({ ...env, OA_OWNERS: OWNER });
   for (const bad of [{ sub: 'g-2', email: 'someone@example.com', email_verified: true }, { sub: 'g-3', email: OWNER, email_verified: false }]) {
