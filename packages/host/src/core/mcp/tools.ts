@@ -638,6 +638,10 @@ export class HostTools {
         throw httpError('unsupported', 'import is not available on a hosted server: a copy of an artifact shared to the web is made on the computer of the person who wants it.', {
           fix: 'Tell the person to paste the link into an agent app with Open Handoff on their own computer.',
         });
+      case 'sync':
+        throw httpError('unsupported', 'sync is not available on a hosted server: this is the site copy, and a computer syncs its own copy with it.', {
+          fix: 'Run Artifact {action: "sync", url} on the computer that holds the copy.',
+        });
       default:
         throw invalid(`Unknown action ${String(action)}.`);
     }
