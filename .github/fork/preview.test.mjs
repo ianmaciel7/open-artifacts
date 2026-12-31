@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { previewConfig, stale } from './preview.mjs';
+import { previewConfig, previewSecrets, stale } from './preview.mjs';
 import { parseJsonc } from './wrangler-config.mjs';
 
 const template = parseJsonc(readFileSync(new URL('../../deploy/cloudflare/wrangler.jsonc', import.meta.url), 'utf8'));
@@ -34,4 +34,12 @@ test('bad input is refused', () => {
 test('only previews of closed pull requests are removed', () => {
   const state = { 1: 'open', 2: 'closed' };
   assert.deepEqual(stale(['oh-preview-1', 'oh-preview-2', 'oh-preview-x', 'open-handoff'], (pr) => state[pr]), ['oh-preview-2']);
+});
+
+test('a preview needs only the owner key: the signing key is made when none is set', () => {
+  const made = previewSecrets({ OA_OWNER_KEY: 'owner', OA_SIGNING_KEYS: '' });
+  assert.ok(made.OA_SIGNING_KEYS.length >= 32);
+  assert.notEqual(made.OA_SIGNING_KEYS, previewSecrets({ OA_OWNER_KEY: 'owner' }).OA_SIGNING_KEYS);
+  assert.equal(previewSecrets({ OA_OWNER_KEY: 'owner', OA_SIGNING_KEYS: 'mine' }).OA_SIGNING_KEYS, 'mine');
+  assert.throws(() => previewSecrets({}), /PREVIEW_OWNER_KEY/);
 });
