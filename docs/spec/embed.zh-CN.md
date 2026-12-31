@@ -16,8 +16,6 @@
 
 每条消息都是一个对象，用键 `openHandoff` 给出它的名字。宿主协议版本：`1`（`HOST_PROTOCOL`）。文本字段截断到 8000 个字符（`MAX_HOST_TEXT`）。
 
-改名前（0.22 及以前）这个键是 `openHandoff`。Shell、首页和 kit 发消息时两个键都带，收到只有 `openHandoff` 的消息也当作有 `openHandoff` 来读，所以用旧版 kit 的宿主和新版 Shell（或反过来）仍能互相听懂。请写 `openHandoff`；改名前的 Shell 也可能把作品写成 `open-handoff://artifact/<id>`。
-
 ## 宿主 → Shell
 
 | 消息 | 字段 | |

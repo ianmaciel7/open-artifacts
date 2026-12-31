@@ -24,15 +24,6 @@ pi install ./plugins/pi
 
 只想试一次、不安装，用 `pi -e ./plugins/pi`。升级用 `pi update --extensions`；`agents install` 装的、固定了版本的包，改用 `open-handoff agents update pi` 升级。
 
-## 从 `pi-open-handoff` 换过来
-
-0.22 及以前这个包叫 `pi-open-handoff`，命令是 `/open-handoff`。换之前它照常能用，`pi update --extensions` 还会给它最后一次更新，0.23.0（见[Switching from the `open-handoff` plugin](../README.md#switching-from-the-open-handoff-plugin)）。`open-handoff agents migrate pi`（Desktop：**迁移**）会先装上新的，再删掉旧的。手动换装，之后开一个新的 Pi 会话：
-
-```bash
-pi remove npm:pi-open-handoff
-pi install npm:pi-open-handoff
-```
-
 ## 给 Pi 带来什么
 
 | 部分 | 作用 |

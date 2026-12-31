@@ -169,7 +169,6 @@ export function apply(ctx: DshContext, config: Config = {}): Plugin {
 
 /** {@link apply}, with what it builds on replaceable. */
 export function setup(ctx: DshContext, config: Config = {}, deps: SetupDeps = {}): Plugin {
-  // Our variables' names from before 0.23 (`OPEN_HANDOFF_*`) count, as their new ones.
   const log = (level: 'warn' | 'info', message: string) => ctx.logger?.[level]?.(`open-handoff: ${message}`);
   const agentName = config.agentName ?? 'Agent';
   const hostOpens = deps.hostOpens ?? new HostOpens();

@@ -22,10 +22,6 @@ import type {
   TypeApiMcpToolsResponse,
 } from '@openhandoff/protocol/page-mcp';
 
-// A daemon from before the rename starts type servers with `OPEN_HANDOFF_*` only: read as the new names everywhere
-// in this process (only names not set are added).
-
-
 /** The `OPEN_HANDOFF_*` variable names of {@link TypeServerEnv}. */
 const ENV_KEYS = ['OPEN_HANDOFF_PROTOCOL', 'OPEN_HANDOFF_TYPE', 'OPEN_HANDOFF_TYPE_DIR', 'OPEN_HANDOFF_PORT', 'OPEN_HANDOFF_SECRET', 'OPEN_HANDOFF_DAEMON_URL', 'OPEN_HANDOFF_DAEMON_PID', 'OPEN_HANDOFF_TYPE_TOKEN', 'OPEN_HANDOFF_STATE_DIR'] as const;
 
@@ -82,7 +78,6 @@ export class TypeApi {
   readonly token: string | null;
   /** Per-request timeout, ms. */
   readonly timeoutMs: number;
-  /** Whether the daemon is from before the rename (answers `/api/open-handoff.type.*` only); learned on the first 404. */
 
   /** Reads the daemon address and token from `options`, else from the environment. */
   constructor(options: TypeApiOptions = {}) {
@@ -93,7 +88,7 @@ export class TypeApi {
     this.timeoutMs = options.timeoutMs ?? 15_000;
   }
 
-  /** A Type API request: the new path first, the older one when a daemon from before the rename answers 404. */
+  /** A Type API request. */
   private fetchApi(url: string, init: RequestInit): Promise<Response> {
     return fetch(url, init);
   }

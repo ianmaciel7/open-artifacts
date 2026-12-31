@@ -1,10 +1,8 @@
 /**
  * `open-handoff://` links and what a start asks to open.
  *
- * The app takes two links. `open-handoff://artifact/<id>`, with an id `idArg` accepts (`library.ts`), and the same
- * link of before the rename, `open-handoff://artifact/<id>` (`LEGACY_SCHEME`, `legacy.ts`: links people wrote down
- * then), open an artifact. `open-handoff://install?entry=<slug>@<marketplace>` (this scheme only: it came after the
- * rename) opens that gallery entry's details, where Install waits for the person's click: a link never
+ * The app takes two links. `open-handoff://artifact/<id>`, with an id `idArg` accepts (`library.ts`),
+ * opens an artifact. `open-handoff://install?entry=<slug>@<marketplace>` opens that gallery entry's details, where Install waits for the person's click: a link never
  * installs anything. Any other form (another host, a path or query after the id, a Shell address, a type link) is
  * refused: the caller logs it and does nothing. Links come from three places: a start's arguments, macOS's `open-url` event (which may come
  * before the app is ready), and a second start's arguments, which the single-instance lock hands to the app running.
@@ -19,14 +17,14 @@ import { idArg } from './library.ts';
 
 /** The scheme. */
 export const SCHEME = 'open-handoff';
-/** The schemes taken: this one, and the one of before the rename. */
+/** The schemes taken. */
 export const SCHEMES = [SCHEME] as const;
 /** An artifact's link of one of {@link SCHEMES}: group 1 is the id as written. */
 export const ARTIFACT_LINK = new RegExp(`^(?:${SCHEMES.join('|')}):\\/\\/artifact\\/([^/?#\\s]+)$`, 'i');
 /** The longest link looked at. */
 const LINK_MAX = 300;
 
-/** The artifact id of `open-handoff://artifact/<id>` (or `open-handoff://artifact/<id>`), or null for anything else. */
+/** The artifact id of `open-handoff://artifact/<id>`, or null for anything else. */
 export function linkedArtifact(url: unknown) {
   if (typeof url !== 'string' || url.length > LINK_MAX) return null;
   const match = ARTIFACT_LINK.exec(url);

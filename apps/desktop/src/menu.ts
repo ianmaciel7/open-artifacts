@@ -269,8 +269,8 @@ export function menuTemplate({
 /**
  * The menu bar of an artifact installed as an app (`artifact-app.ts`): the app menu (About, the library in the desktop
  * app, Hide, Quit), File (Show Artifact Folder in Finder, Close Window), Edit, View (Reload, zoom, full screen) and
- * Window. `appName`: the app's name (the artifact's); macOS itself shows the package's `CFBundleName` ("Open
- * Artifact") as the bold name of the first menu, whatever its label here.
+ * Window. `appName`: the app's name (the artifact's); macOS itself shows the package's `CFBundleName` ("Open Handoff")
+ * as the bold name of the first menu, whatever its label here.
  */
 export function artifactMenuTemplate({
   t,

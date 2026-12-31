@@ -2919,6 +2919,41 @@ export class Catalog {
   }
 
   // -------------------------------------------------------------------------
+  // Passwords
+
+  async setPassword(userId: string, hash: string): Promise<void> {
+    const now = this.#iso();
+    await this.driver.run(
+      'INSERT INTO passwords (user_id, hash, tries, window_start, updated_at) VALUES (?, ?, 0, ?, ?) ON CONFLICT (user_id) DO UPDATE SET hash = excluded.hash, tries = 0, updated_at = excluded.updated_at',
+      [userId, hash, now, now],
+    );
+  }
+
+  /**
+   * Counts a try and answers the hash to check it against, or nothing when the account has no password or used its
+   * `limit` within `windowMs`. One statement counts, so tries made at the same moment cannot pass the limit together.
+   */
+  async takePasswordTry(userId: string, limit: number, windowMs: number): Promise<string | undefined> {
+    const now = this.#iso();
+    const stale = new Date(Date.parse(now) - windowMs).toISOString();
+    const taken = await this.driver.run(
+      'UPDATE passwords SET tries = CASE WHEN window_start <= ? THEN 1 ELSE tries + 1 END, window_start = CASE WHEN window_start <= ? THEN ? ELSE window_start END WHERE user_id = ? AND (window_start <= ? OR tries < ?)',
+      [stale, stale, now, userId, stale, limit],
+    );
+    if (taken.changes !== 1) return undefined;
+    return (await this.driver.get<{ hash: string }>('SELECT hash FROM passwords WHERE user_id = ?', [userId]))?.hash;
+  }
+
+  async clearPasswordTries(userId: string): Promise<void> {
+    await this.driver.run('UPDATE passwords SET tries = 0 WHERE user_id = ?', [userId]);
+  }
+
+  /** Ends the user's browser sessions but one (a new password signs the others out). */
+  async revokeOtherSessions(userId: string, keepIdHash: string): Promise<number> {
+    return (await this.driver.run('DELETE FROM sessions WHERE user_id = ? AND id_hash <> ?', [userId, keepIdHash])).changes;
+  }
+
+  // -------------------------------------------------------------------------
   // Site
 
   async getSite(key: string): Promise<string | undefined> {

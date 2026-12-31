@@ -25,29 +25,34 @@ export function pageLanguage(request: Request): PageLanguage {
 
 /** The card style (the type server's join page, plus secondary buttons and a notice line). */
 export const PAGE_CSS = `
-:root { color-scheme: light dark; --bg: #f7f6f3; --card: #fff; --fg: #1f1e1d; --muted: #6b6a66; --line: #e3e1dc; --accent: #ac5232; --warn: #b3261e; --shadow: 0 1px 2px rgb(0 0 0 / .05), 0 12px 40px rgb(0 0 0 / .07); }
-@media (prefers-color-scheme: dark) { :root { --bg: #161615; --card: #222120; --fg: #f2f1ee; --muted: #a8a6a0; --line: #3a3936; --warn: #f2b8b5; --shadow: none; } }
+:root { color-scheme: light dark; --bg: #f7f6f3; --card: #fff; --fg: #1f1e1d; --muted: #6b6a66; --line: #e3e1dc; --accent: #ac5232; --warn: #b3261e; }
+@media (prefers-color-scheme: dark) { :root { --bg: #161615; --card: #222120; --fg: #f2f1ee; --muted: #a8a6a0; --line: #3a3936; --warn: #f2b8b5; } }
 * { box-sizing: border-box; }
 body { margin: 0; min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; background: var(--bg); color: var(--fg); font: 15px/1.5 system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; padding: 16px; }
-main { width: min(400px, 100%); background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 32px 28px; box-shadow: var(--shadow); }
-h1 { font-size: 22px; line-height: 1.3; letter-spacing: -.01em; margin: 0 0 8px; word-break: break-word; }
-p { margin: 0 0 20px; color: var(--muted); }
+main { width: min(420px, 100%); background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 28px; }
+h1 { font-size: 20px; margin: 0 0 8px; word-break: break-word; }
+p { margin: 0 0 16px; color: var(--muted); }
 label { display: block; font-size: 13px; margin: 0 0 6px; color: var(--muted); }
-input { width: 100%; min-height: 44px; font: inherit; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; background: transparent; color: inherit; margin: 0 0 14px; }
-button, .button { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 44px; font: inherit; font-weight: 600; text-align: center; text-decoration: none; padding: 10px 14px; border: 1px solid transparent; border-radius: 10px; background: var(--accent); color: #fff; cursor: pointer; margin: 0 0 10px; transition: filter .12s; }
+input { width: 100%; min-height: 44px; font: inherit; padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: inherit; margin: 0 0 14px; }
+button, .button { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 44px; font: inherit; font-weight: 600; text-align: center; text-decoration: none; padding: 10px 14px; border: 1px solid transparent; border-radius: 8px; background: var(--accent); color: #fff; cursor: pointer; margin: 0 0 10px; transition: filter .12s; }
 button:hover, .button:hover { filter: brightness(.96); }
-.button.secondary, .button.google { background: transparent; color: var(--fg); border-color: var(--line); }
-.button.google { background: #fff; color: #1f1f1f; border-color: #747775; font-weight: 500; }
-@media (prefers-color-scheme: dark) { button:hover, .button:hover { filter: brightness(1.15); } .button.google { background: #131314; color: #e3e3e3; border-color: #8e918f; } }
+.button.secondary { background: transparent; color: var(--fg); border-color: var(--line); }
+/* Google's own fill and mark, with the same outline as the fields. */
+.button.google { background: #fff; color: #1f1f1f; border-color: var(--line); font-weight: 500; }
+@media (prefers-color-scheme: dark) { button:hover, .button:hover { filter: brightness(1.15); } .button.google { background: #131314; color: #e3e3e3; } }
 .button.google svg { flex: none; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-details { margin: 4px 0 0; border-top: 1px solid var(--line); }
-summary { min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; font-size: 13px; color: var(--muted); list-style: none; border-radius: 10px; }
+details { margin: 0; }
+summary { min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; font-size: 13px; color: var(--muted); list-style: none; border-radius: 8px; }
 summary::-webkit-details-marker { display: none; }
 summary::after { content: "▾"; }
 details[open] summary { margin-bottom: 8px; }
 details[open] summary::after { content: "▴"; }
 .error { color: var(--warn); }
+.or { display: flex; align-items: center; gap: 12px; font-size: 13px; margin: 6px 0 16px; }
+.or::before, .or::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
+.aside { font-size: 13px; text-align: center; margin: 2px 0 14px; }
+.aside a { color: var(--muted); }
 .note { font-size: 12px; margin: 14px 0 0; }
 a { color: var(--accent); overflow-wrap: anywhere; }
 .brand { display: block; height: 32px; width: auto; max-width: 100%; margin: 0 0 16px; }

@@ -6,7 +6,7 @@
  * when nothing says otherwise. A test that starts a daemon without naming one would write into the real
  * `~/OpenHandoff`; here it is a temporary folder, removed when the run ends.
  *
- * `OPEN_HANDOFF_APP_HOME`, and the variables' names before 0.23: see below.
+ * `OPEN_HANDOFF_APP_HOME`: see below.
  */
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';

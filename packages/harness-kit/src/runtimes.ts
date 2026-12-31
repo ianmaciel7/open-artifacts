@@ -19,9 +19,6 @@
  * An app may package a runtime with only the built-in types it offers (`runtime-pack.ts`; `types` in
  * `vendor/runtime.json`). Such a runtime is that app's: it never stands for a whole one ({@link mayStandFor}), is kept
  * under a name of its own ({@link runtimeFolderName}), and does not start in the home the person's agent apps share.
- *
- * Runtime folders of Open Handoff 0.22 and earlier name their entry and their package field differently
- * ({@link LEGACY_RUNTIME}); they are still runtimes here.
  */
 
 import { createHash } from 'node:crypto';
@@ -242,7 +239,7 @@ const readJsonFile = (file: string): unknown => {
 
 /**
  * The protocols a runtime's `package.json` (or the packument entry of its version) says: `openHandoff.protocols`,
- * else the field a 0.22 runtime wrote ({@link LEGACY_RUNTIME}). `null` when neither says.
+ * or `null` when absent.
  */
 export function packageProtocols(pkg: unknown): ProtocolRange | null {
   const fields = pkg && typeof pkg === 'object' ? (pkg as Record<string, { protocols?: unknown } | undefined>) : {};
@@ -251,8 +248,7 @@ export function packageProtocols(pkg: unknown): ProtocolRange | null {
 
 /**
  * What a runtime folder says about itself: its entry, version and protocols (`package.json`, then
- * `vendor/runtime.json`). `null` when it is not a runtime folder (no entry). The entry is {@link RUNTIME_ENTRY}, or
- * the old one in a folder an older version installed. `types` is there when the runtime was packaged with only these
+ * `vendor/runtime.json`). `null` when it is not a runtime folder (no entry). The entry is {@link RUNTIME_ENTRY}. `types` is there when the runtime was packaged with only these
  * built-in types.
  */
 export function runtimeInfo(dir: string): { bin: string; version: string | null; protocols: ProtocolRange | null; types?: string[] } | null {
@@ -450,16 +446,9 @@ export function isFolder(dir: string): boolean {
  */
 export const RUNTIME_VARIABLES = ['OPEN_HANDOFF_DAEMON_BIN', 'OPEN_HANDOFF_SHELL_DIR', 'OPEN_HANDOFF_HOME_DIR', 'OPEN_HANDOFF_BUILTIN_TYPES', 'OPEN_HANDOFF_HARNESS_PROFILES'] as const;
 
-/**
- * {@link RUNTIME_VARIABLES} by the names a 0.22 launcher sets (`OPEN_HANDOFF_*`). A process an older launcher started
- * may still hold them, and a newer daemon takes an old name for the new one when the new one is not set, so they are
- * dropped the same way.
- */
-
 /** `env` for starting `chosen`: without the entry override, nor the variables that point into another runtime's folder. */
 export function runtimeEnv(env: NodeJS.ProcessEnv, chosen: RuntimeCandidate, others: readonly RuntimeCandidate[]): NodeJS.ProcessEnv {
   const out: NodeJS.ProcessEnv = { ...env };
-  // The entry override, by either name (RUNTIME_VARIABLES and LEGACY_RUNTIME_VARIABLES both start with it).
   delete out[RUNTIME_VARIABLES[0]];
   const foreign = others.map((c) => c.dir ?? null).filter((dir): dir is string => !!dir && (!chosen.dir || realOrResolved(dir) !== realOrResolved(chosen.dir)));
   for (const name of [...RUNTIME_VARIABLES]) {

@@ -333,7 +333,7 @@ that; do not set it on a real site.
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `OA_DATA_DIR` | `~/.open-handoff-host` (`~/.open-handoff-host` when only that one exists: a host set up before 0.23) | The catalog (`host.db`), `artifacts/`, and `keys.json` on localhost. The Docker image sets `/data`. One host at a time: a second one on the same folder refuses to start. |
+| `OA_DATA_DIR` | `~/.open-handoff-host` | The catalog (`host.db`), `artifacts/`, and `keys.json` on localhost. The Docker image sets `/data`. One host at a time: a second one on the same folder refuses to start. |
 | `OA_DATABASE_URL` | none: `host.db` in the data folder | The catalog's Postgres database (tested on version 17), `postgres://user:password@host:5432/database`. See [Without a disk to keep](#without-a-disk-to-keep-postgres-and-azure-blob-storage). |
 | `OA_DATABASE_AUTH` | `password` | `azure` signs in to the database with the Azure managed identity the host runs as; the address then has the identity's name as its user and no password. |
 | `OA_ARTIFACTS_URL` | none: `artifacts/` and `types/` in the data folder | The Azure Blob Storage container the artifacts and published types are kept in, `https://<account>.blob.core.windows.net/<container>`, with a folder after it if you like. The data folder then holds copies of what is in use. |
@@ -432,10 +432,15 @@ too, in containers. **Not on Azure itself.**
   - An email counts only when the provider says it is verified (`email_verified`).
   - Groups come from the `groups` claim.
   - The callback URL to register with the provider is `<OA_APP_ORIGIN>/auth/oidc:<id>/callback`.
+- **E-mail and password** (`{"kind":"password"}`), only for accounts that exist: there is no sign-up. A person who
+  signed in another way less than 10 minutes ago chooses one at `/auth/password/set` (at least 12 characters), which
+  also replaces a forgotten one: no e-mail is sent. It needs a verified address on the account, signs that account's
+  other browsers out, and rests for 15 minutes after 10 tries. Passwords are stored as salted scrypt hashes.
 - **Google, through Better Auth** (`{"kind":"better-auth","clientId":"…","clientSecret":"…"}`). The button reads
   "Continue with Google". Register `<OA_APP_ORIGIN>/auth/google/callback` as the redirect URI. Better Auth runs without
   a database of its own: it only proves who the person is, and the host's users and sessions stay the only ones. Only a
-  verified address counts. The first sign-in with the first address of `OA_OWNERS` joins the owner-key account, when
+  verified address counts. The first address of `OA_OWNERS` and the owner key are one account, whichever signs in first:
+  a first Google sign-in joins the owner-key account, when
   that account has no address yet.
 - **GitHub** (`{"kind":"github","clientId":"…","clientSecret":"…"}`). Create an OAuth app (not a GitHub App) with the
   callback URL `<OA_APP_ORIGIN>/auth/github/callback`. The host asks for `read:user user:email`.
@@ -872,10 +877,6 @@ when the new version starts. Back up first.
 
 On [Cloudflare](../../docs/hosting-cloudflare.md), requests can check the D1 schema concurrently on first use.
 The Worker caches only a completed check, so another request can proceed if the first one stops.
-
-A host set up before 0.23 without `OA_DATA_DIR` keeps its data in `~/.open-handoff-host`, the old name. It goes on
-using that folder while there is no `~/.open-handoff-host`; nothing is moved. To use the new name, stop the host and
-rename the folder.
 
 Without Docker (each step was run here except the restart of a service):
 

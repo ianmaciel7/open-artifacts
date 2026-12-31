@@ -87,11 +87,7 @@ function npmrc(file: string | undefined): Record<string, string> {
   return out;
 }
 
-/**
- * The npm settings that name a registry for the package's scope: `@openhandoff:registry`, then the one of the
- * scope runtimes were published under before the rename (`@open-handoff:registry`, {@link LEGACY_RUNTIME}), so a
- * mirror someone set up for the old scope still serves the updates.
- */
+/** The npm setting that names a registry for the package's scope (`@openhandoff:registry`). */
 const REGISTRY_SCOPES = [RUNTIME_PACKAGE].map((name) => `${name.split('/')[0]}:registry`);
 
 /** A registry address ending with `/`. */
