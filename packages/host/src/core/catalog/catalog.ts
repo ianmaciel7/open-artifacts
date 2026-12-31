@@ -2956,8 +2956,9 @@ export class Catalog {
     return taken.changes === 1;
   }
 
-  async clearAddressTries(addressHash: string): Promise<void> {
-    await this.driver.run('DELETE FROM password_addresses WHERE address_hash = ?', [addressHash]);
+  /** Gives back the try a right password took. */
+  async returnAddressTry(addressHash: string): Promise<void> {
+    await this.driver.run('UPDATE password_addresses SET tries = tries - 1 WHERE address_hash = ? AND tries > 0', [addressHash]);
   }
 
   async clearPasswordTries(userId: string): Promise<void> {

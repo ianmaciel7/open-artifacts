@@ -200,3 +200,19 @@ test('one address runs out before it can pause the account', async () => {
   assert.equal((await login(PASSWORD, '203.0.113.9')).status, 303);
   await host.close();
 });
+
+test('a right password does not forgive the address its wrong guesses', async () => {
+  const host = await makeHost(withPassword);
+  const origin = host.config.appOrigin;
+  const login = (email: string, password: string) => {
+    const init = form({ email, password }, origin);
+    return host.fetch('/auth/password', { ...init, headers: { ...(init.headers as Record<string, string>), 'cf-connecting-ip': '203.0.113.9' } });
+  };
+  const cookies = await signedInByKey(host);
+  await host.fetch('/auth/password/set', { ...form({ password: PASSWORD }, origin), cookies });
+  for (let i = 0; i < 4; i++) assert.equal((await login('other@example.com', 'wrong password here')).status, 401);
+  assert.equal((await login(OWNER, PASSWORD)).status, 303);
+  assert.equal((await login('other@example.com', 'wrong password here')).status, 401);
+  assert.equal((await login(OWNER, PASSWORD)).status, 401);
+  await host.close();
+});

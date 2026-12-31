@@ -53,7 +53,8 @@ export function passwordProvider(): IdentityProvider {
       const right = password.length <= PASSWORD_MAX && (await verifyPassword({ hash: stored ?? (await decoy), password }));
       if (!user || !stored || !right) throw new SignInError('wrong_password');
       await ctx.catalog.clearPasswordTries(user.id);
-      if (addressHash) await ctx.catalog.clearAddressTries(addressHash);
+      // Only this try comes back: a right password must not forgive the address its wrong guesses at other accounts.
+      if (addressHash) await ctx.catalog.returnAddressTry(addressHash);
       return { identity: { provider: PASSWORD_PROVIDER, subject: user.id }, returnTo: safeReturnTo(form.get('return_to'), ctx.config) };
     },
   };
