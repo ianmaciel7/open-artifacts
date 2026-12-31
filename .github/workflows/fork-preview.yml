@@ -1,4 +1,4 @@
-# This fork only. Publishes the preview of a pull request and removes it when the pull request closes. Both jobs run the
+# This fork only. Publishes the preview of a pull request and removes those of closed pull requests. Both jobs run the
 # scripts and config of `main`, never the pull request's: its build is only data here (.github/fork/PREVIEW.md).
 name: Preview (fork)
 
@@ -6,10 +6,9 @@ on:
   workflow_run:
     workflows: [Preview build (fork)]
     types: [completed]
-  # Safe here: nothing of the pull request is checked out or run.
-  pull_request_target:
-    branches: [main]
-    types: [closed]
+  # A second chance for a removal that failed. No pull_request_target: GitHub blocks it by default in public repositories.
+  schedule:
+    - cron: '40 5 * * *'
 
 permissions:
   contents: read
@@ -58,7 +57,8 @@ jobs:
         if: steps.open.outputs.yes == 'true'
         with:
           name: preview-dist
-          path: deploy/cloudflare/dist
+          # Outside the checkout: the pull request's files must not land on main's scripts or config.
+          path: ${{ runner.temp }}/preview-dist
           run-id: ${{ github.event.workflow_run.id }}
           github-token: ${{ github.token }}
       - name: Publish the preview
@@ -71,20 +71,21 @@ jobs:
           PREVIEW_MAX: ${{ vars.PREVIEW_MAX }}
         run: |
           (cd deploy/cloudflare && npm ci)
+          rm -rf deploy/cloudflare/dist
+          mv "$RUNNER_TEMP/preview-dist" deploy/cloudflare/dist
           node .github/fork/preview.mjs deploy "$PR"
 
   remove:
     # Any value of PREVIEW_ENABLED, so turning previews off still cleans up the open ones.
-    if: >-
-      github.event_name == 'pull_request_target' &&
-      vars.PREVIEW_ENABLED != '' &&
-      github.event.pull_request.head.repo.full_name == github.repository &&
-      github.event.pull_request.user.login != 'dependabot[bot]'
+    if: vars.PREVIEW_ENABLED != ''
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: preview
+    permissions:
+      contents: read
+      pull-requests: read
     concurrency:
-      group: preview-${{ github.event.pull_request.number }}
+      group: preview-sweep
     steps:
       - uses: actions/checkout@v7
         with:
@@ -93,11 +94,11 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-      - name: Remove the preview
+      - name: Remove the previews of closed pull requests
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
           OA_WRANGLER_OVERRIDES: ${{ vars.OA_WRANGLER_OVERRIDES }}
-          PR: ${{ github.event.pull_request.number }}
         run: |
           (cd deploy/cloudflare && npm ci)
-          node .github/fork/preview.mjs delete "$PR"
+          node .github/fork/preview.mjs sweep

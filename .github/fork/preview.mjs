@@ -1,7 +1,7 @@
-// Deploys or removes the preview site of one pull request (.github/fork/PREVIEW.md). Runs from the checkout of `main`,
+// Deploys a pull request's preview site, or removes those of closed pull requests (.github/fork/PREVIEW.md). Runs from the checkout of `main`,
 // never from the pull request: the pull request only supplies the built files in deploy/cloudflare/dist.
 //   node preview.mjs deploy <pr>
-//   node preview.mjs delete <pr>
+//   node preview.mjs sweep
 import { execFileSync } from 'node:child_process';
 import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -38,29 +38,43 @@ export function previewConfig(template, production, pr, databaseId) {
   };
 }
 
+/** The open previews whose pull request is closed. `stateOf(number)` answers 'open' or 'closed'. */
+export function stale(databaseNames, stateOf) {
+  return databaseNames.filter((name) => {
+    const pr = new RegExp(`^${PREFIX}([1-9]\\d*)$`).exec(name)?.[1];
+    return pr !== undefined && stateOf(pr) === 'closed';
+  });
+}
+
 function main(action, pr) {
   const dir = new URL('../../deploy/cloudflare/', import.meta.url);
   const cwd = fileURLToPath(dir);
   const production = JSON.parse(process.env.OA_WRANGLER_OVERRIDES || '{}');
   const template = parseJsonc(readFileSync(new URL('wrangler.jsonc', dir), 'utf8'));
-  const name = `${PREFIX}${pr}`;
   const env = { ...process.env, CLOUDFLARE_ACCOUNT_ID: production.account_id };
   const wrangler = (args, options = {}) =>
     execFileSync('./node_modules/.bin/wrangler', args, { cwd, env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'], ...options });
   const databases = () => JSON.parse(wrangler(['d1', 'list', '--json'])).filter((db) => db.name.startsWith(PREFIX));
-  previewConfig(template, production, pr, 'check'); // Fails on bad input before anything is touched.
 
-  if (action === 'delete') {
-    try {
-      wrangler(['delete', name, '--force'], { stdio: ['ignore', 'pipe', 'pipe'] });
-    } catch (error) {
-      // 10007: no Worker of that name (the pull request never had a preview).
-      if (!/10007|does not exist/.test(`${error.stdout}${error.stderr}`)) throw new Error(`${error.stdout}${error.stderr}`);
+  // The database is what is counted, so it goes last: a failed removal is tried again by the next sweep.
+  if (action === 'sweep') {
+    const stateOf = (number) =>
+      execFileSync('gh', ['api', `repos/${process.env.GITHUB_REPOSITORY}/pulls/${number}`, '--jq', '.state'], { encoding: 'utf8' }).trim();
+    for (const name of stale(databases().map((db) => db.name), stateOf)) {
+      try {
+        wrangler(['delete', name, '--force'], { stdio: ['ignore', 'pipe', 'pipe'] });
+      } catch (error) {
+        // 10007: no Worker of that name (its deploy never finished).
+        if (!/10007|does not exist/.test(`${error.stdout}${error.stderr}`)) throw new Error(`${error.stdout}${error.stderr}`);
+      }
+      wrangler(['d1', 'delete', name, '--skip-confirmation']);
+      console.log(`Preview ${name} removed.`);
     }
-    if (databases().some((db) => db.name === name)) wrangler(['d1', 'delete', name, '--skip-confirmation']);
-    console.log(`Preview ${name} removed.`);
     return;
   }
+  const name = `${PREFIX}${pr}`;
+  previewConfig(template, production, pr, 'check'); // Fails on bad input before anything is touched.
+
   if (action !== 'deploy') throw new Error(`Unknown action: ${action}`);
 
   let all = databases();
