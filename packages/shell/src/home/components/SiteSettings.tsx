@@ -71,7 +71,7 @@ function SiteTypeRow({ type }: { type: LinkSiteType }) {
   );
 }
 
-/** A one-domain site has no catalog API. Its home page carries just the built-in names and IDs. */
+/** The editors the site is built with, for its admins: names and IDs from the home page's boot (no catalog API). */
 function BuiltinTypesSection({ types }: { types: NonNullable<HomeCloud['builtinTypes']> }) {
   return (
     <SettingsGroup data-home-builtin-types="" title={t('siteBuiltinTypes')}>
@@ -107,7 +107,7 @@ function TypesSection() {
       <SettingsNote>
         {sentences(t('siteTypesNote'), result.publish.allowed ? t('siteTypesYouMayPublish') : result.publish.refusal ? t('siteTypesNoPublish', { why: result.publish.refusal }) : null)}
       </SettingsNote>
-      <SettingsGroup>
+      <SettingsGroup title={t('siteTypesPublished')}>
         {result.types.length ? (
           result.types.map((type) => <SiteTypeRow key={type.uid} type={type} />)
         ) : (
@@ -216,12 +216,19 @@ export function siteSettingsSections(sections: readonly SiteSection[]): Settings
     switch (section) {
       case 'types': {
         const builtin = homeBoot.cloud?.builtinTypes;
+        const published = !!homeBoot.cloud?.siteTypes;
+        const oneDomain = builtin?.some(({ id }) => id === 'page') ? 'siteTypesOneDomainPages' : 'siteTypesOneDomain';
         return {
           id: 'types',
           label: t('types'),
           icon: <Shapes {...ICON} />,
-          description: t(!builtin ? 'siteTypesSub' : builtin.some(({ id }) => id === 'page') ? 'siteTypesOneDomainPages' : 'siteTypesOneDomain'),
-          render: () => (builtin ? <BuiltinTypesSection types={builtin} /> : <TypesSection />),
+          description: t(!published ? oneDomain : builtin ? 'siteTypesAllSub' : 'siteTypesSub'),
+          render: () => (
+            <div className="oa-set-stack">
+              {builtin && <BuiltinTypesSection types={builtin} />}
+              {published && <TypesSection />}
+            </div>
+          ),
         };
       }
       case 'default-folder':
